@@ -279,7 +279,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	public function testDeclaredReachIsCarriedOnTheDescriptor(): void {
 		$schema = $this->mockSchema(
@@ -376,6 +376,25 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 	}//end testSearchDefaultsToBoundedPageSize()
 
+	/**
+	 * A derived read carries the schema's virtual calculations, as `_extend=calculations` does on REST.
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-req-derived-004-search-verb-filters-pagination-projection-truncation
+	 */
+	public function testSearchAsksForTheVirtualCalculations(): void {
+		$entry = $this->enabledLeadEntry();
+		$provider = $this->provider([$entry]);
+
+		$this->objectService->expects($this->once())
+			->method('findAll')
+			->with($this->callback(fn ($config) => ($config['extend'] ?? null) === ['calculations']))
+			->willReturn([]);
+		$this->objectService->method('count')->willReturn(0);
+
+		$provider->invokeTool('pipelinq.lead.search', []);
+
+	}//end testSearchAsksForTheVirtualCalculations()
+
 	public function testSearchClampsPageSizeToMax(): void {
 		$entry = $this->enabledLeadEntry();
 		$provider = $this->provider([$entry]);
@@ -455,7 +474,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 
 		$this->objectService->expects($this->once())
 			->method('find')
-			->with(...FindCallShape::findArgs('uuid-1', [], false, null, $entry['schema'], true, true))
+			->with(...FindCallShape::findArgs('uuid-1', ['calculations'], false, null, $entry['schema'], true, true))
 			->willReturn($this->mockObject(['id' => 'uuid-1']));
 
 		$result = $provider->invokeTool('pipelinq.lead.get', ['id' => 'uuid-1']);

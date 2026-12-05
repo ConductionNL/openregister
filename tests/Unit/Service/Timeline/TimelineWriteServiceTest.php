@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -125,6 +125,29 @@ class TimelineWriteServiceTest extends TestCase {
 		$this->entries->method('record')->willReturn($entry);
 
 		return $entry;
+	}
+
+	/**
+	 * An entry for named groups is the record alone: no note every internal reader lists and no
+	 * reference showing its text from another object. Its mentions run, and the mention service
+	 * reaches the members among those named only (EntryMentionServiceTest).
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function testAnEntryForNamedGroupsWritesNoNoteAndNoReference(): void {
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-g');
+		$entry->setAudienceGroupList(['vertrouwenspersonen']);
+		$this->entries->expects($this->once())->method('record')
+			->with($this->anything(), $this->callback(static fn (array $data): bool => $data['commentId'] === null && $data['audienceGroups'] === ['vertrouwenspersonen'] && $data['message'] === 'Onthulling toegestaan, zie Z-2026-0044 en @jurist'))
+			->willReturn($entry);
+		$this->notes->expects($this->never())->method('createEntryNote');
+		$this->references->expects($this->never())->method('record');
+		$this->mentions->expects($this->once())->method('apply');
+
+		$written = $this->service->write($this->object(), ['message' => 'Onthulling toegestaan, zie Z-2026-0044 en @jurist', 'audienceGroups' => ['vertrouwenspersonen']]);
+
+		$this->assertSame('entry-g', $written->getUuid());
 	}
 
 	public function testAWriteLeavesANoteARecordItsReferencesAndItsMentions(): void {
@@ -251,6 +274,28 @@ class TimelineWriteServiceTest extends TestCase {
 		);
 
 		$this->assertSame('entry-a', $entry?->getUuid());
+	}
+
+	/**
+	 * A note for named groups gives its record the groups and records no reference;
+	 * the mention step runs, and itself reaches only the members.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function testProjectingANoteForNamedGroupsKeepsItsGroupsAndRecordsNoReference(): void {
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-g');
+		$entry->setAudienceGroupList(['vertrouwenspersonen']);
+		$this->entries->expects($this->once())->method('record')
+			->with($this->anything(), $this->callback(static fn (array $data): bool => $data['audienceGroups'] === ['vertrouwenspersonen']))
+			->willReturn($entry);
+		$this->references->expects($this->never())->method('record');
+		$this->mentions->expects($this->once())->method('apply');
+
+		$this->service->projectNote(
+			$this->object(),
+			new NoteProjection(['id' => 41, 'message' => 'zie Z-2026-0044', 'visibility' => 'internal', 'audienceGroups' => ['vertrouwenspersonen']], 'zaken', 'zaak')
+		);
 	}
 
 	public function testTheRecordBehindANoteComesFromTheEntries(): void {

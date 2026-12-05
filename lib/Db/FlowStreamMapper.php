@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class FlowStreamMapper extends QBMapper implements FlowStreamMapperInterface {
 	 *
 	 * @return int The reserved position, or 0 when the stream row does not exist.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function allocateNextSequence(string $runUuid, string $streamId): int {
 		$qb = $this->db->getQueryBuilder();

@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Service\Flow\FlowRunAuthorization;
+use OCA\OpenRegister\Service\Flow\FlowAccess;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
 use OCA\OpenRegister\Db\FlowRunMapper;
@@ -135,7 +137,8 @@ final class FlowApplicationSlugRoundTripTest extends TestCase {
 			),
 			new FlowRunDispatch(
 				$this->createMock(FlowRunService::class),
-				$this->createMock(FlowRunAdvancer::class)
+				$this->createMock(FlowRunAdvancer::class),
+				$this->adminAuthorization()
 			),
 			new FlowDeletionSweep(
 				$this->createMock(FlowRunMapper::class),
@@ -340,5 +343,21 @@ final class FlowApplicationSlugRoundTripTest extends TestCase {
 		$this->assertSame(3, $result);
 
 	}//end testCountForwardsTheApplicationSlugFilterToTheMapper()
+
+	/**
+	 * A run decision for an administrator, who sees every flow.
+	 *
+	 * Flow visibility (shared-credentials-and-flows) is not what this file
+	 * tests, so the caller is an administrator and no share rule applies.
+	 *
+	 * @return FlowRunAuthorization
+	 */
+	private function adminAuthorization(): FlowRunAuthorization {
+		$access = $this->createMock(FlowAccess::class);
+		$access->method('currentUser')->willReturn($this->createMock(IUser::class));
+		$access->method('callerIsAdmin')->willReturn(true);
+
+		return new FlowRunAuthorization(access: $access);
+	}//end adminAuthorization()
 
 }//end class

@@ -227,7 +227,7 @@ permission and `RuntimeException` when the register/schema ref cannot be
 resolved.
 
 The return SHALL be an array. Ungrouped: `{ value, backend, cached }` where
-`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max`, and
+`value` is an `int` for `count`, a `float` for `sum`/`avg`/`min`/`max` (the stored date string for `min`/`max` over a date property), and
 `null` for an empty matching set. Grouped: `{ groups: [{ key, value }], backend,
 cached }` with one bucket per distinct group value. `backend` SHALL report the
 engine that served the request (`postgres` / `mysql` / `sqlite` / `php-fallback`).
@@ -562,3 +562,105 @@ otherwise the declaring schema. A field on a related schema MUST NOT be rejected
 - **WHEN** the schema is saved after this fix
 - **THEN** the aggregation MUST validate successfully and MUST be resolvable via
   `/api/objects/aggregations/{register}/meeting/{name}`
+
+### Requirement: Min and max over a date property SHALL answer a date
+
+`min` and `max` over a property whose values are ISO-8601 dates or date-times
+(`format: date` / `date-time`) SHALL compare the values as points in time and
+answer the earliest or latest value as stored, not null. A column holding any
+numeric value keeps the numeric comparison. Because the native SQL casts the
+aggregated column to a number, min/max over a property declared `type: string`
+SHALL run on the PHP path.
+
+#### Scenario: A supplier's last delivery
+- **GIVEN** deliveries with `deliveredAt` `2026-11-03T09:00:00+01:00`, `2026-11-27T10:00:00+01:00` and `2026-02-14`
+- **WHEN** an aggregation asks `max` of `deliveredAt`
+- **THEN** the value MUST be `2026-11-27T10:00:00+01:00`
+- **AND** `min` MUST be `2026-02-14`
+
+#### Scenario: Offsets count, text order does not
+- **GIVEN** values `2026-11-27T23:30:00-02:00` and `2026-11-28T00:30:00Z`
+- **WHEN** `max` is asked
+- **THEN** the value MUST be `2026-11-27T23:30:00-02:00` (01:30Z on the 28th)
+
+### Requirement: Aggregation reads can be asked in one request
+
+OpenRegister SHALL serve `POST /api/objects/aggregations/batch` with a body
+`{reads: [{kind, register, schema, query}]}`, `kind` one of `value`,
+`grouped`, `timeseries` and `query` the query string of the read's GET. It
+SHALL answer `{results: [{status, data, cache}]}` with one result per read in
+the order asked, where `status` is the status that read's GET answers for the
+same caller (the same validation, filter spellings, RBAC, multitenancy and
+cache), `data` is the body its GET answers on success and the action's own
+`{error}` body on a refusal (the problem-details envelope of the API wraps an
+HTTP response, not an item of the batch), and `cache` is its `X-OR-Cache`
+verdict. Identical
+reads SHALL run once. A batch that is not a list, carries more than 50 reads,
+or has a read without a known kind, a scalar register and schema or a string
+query SHALL be refused whole with 400 and run nothing. A read that fails
+SHALL answer its own status while the other reads still answer; a read that
+throws SHALL answer 500 without the exception's message. The route SHALL be
+sheddable under database pressure, like the reads it carries.
+
+#### Scenario: a dashboard asks its tiles together
+- **GIVEN** a register `crm` with schemas `lead` and `deal`
+- **WHEN** a caller posts reads `value` of `crm/lead` with `metric=count` and `value` of `crm/deal` with `metric=sum&field=amount`
+- **THEN** the reply SHALL carry two results in that order, each the body its GET returns
+- @e2e exclude {no screen of its own; covered by AggregationControllerBatchTest and the live comparison against the GETs}
+
+#### Scenario: one read is refused
+- **GIVEN** a caller who may not aggregate schema `secret`
+- **WHEN** the batch carries a read of `secret` and a read of `lead`
+- **THEN** the first result SHALL be 403 and the second SHALL answer its value
+- @e2e exclude {covered by AggregationControllerBatchTest::testAReadThatIsRefusedAnswersItsGetsRefusalAndTheOthersStillAnswer}
+
+### Requirement: A client can tell whether the batch is served
+
+The platform capability (`openregister.platform`) SHALL carry
+`aggregationBatch: true` on every OpenRegister that serves the batch route, so
+a client never posts it to one that does not.
+
+#### Scenario: the capability names the batch
+- **WHEN** a client reads the capabilities
+- **THEN** `openregister.platform.aggregationBatch` SHALL be true
+- @e2e exclude {covered by PlatformCapabilityTest::testTheAggregationBatchIsAdvertised}
+
+### Requirement: A shipped report SHALL be able to rely on a stable count-by aggregation
+
+OpenRegister SHALL keep a stable report contract on the ad-hoc aggregation primitive: metric `count`, an optional
+`groupBy` on one field, a `filter` in the `findAll()` vocabulary, and optional `from`/`to` bounds on a named date
+field. Objects with no value for the group field SHALL be one group with key `null`.
+
+#### Scenario: open cases per handler
+- **GIVEN** register `dossiq`, schema `case`, with 3 open cases for `anna`, 1 for `bart` and 2 without an assignee
+- **WHEN** a consuming app runs `count` grouped by `assignee` with filter `{ isFinalStatus: false }`
+- **THEN** the groups SHALL be `anna: 3` and `bart: 1`
+- **AND** the 2 cases without an assignee SHALL be one group with key `null`, not dropped
+
+#### Scenario: cases per area in a period
+- **GIVEN** register `dossiq`, schema `case`, with `district` and `startDate`
+- **WHEN** a consuming app runs `count` grouped by `district` with `from` and `to` on `startDate`
+- **THEN** only cases whose `startDate` falls in `[from, to)` SHALL be counted
+- **AND** cases without a `district` SHALL be one group with key `null`
+
+### Requirement: The report contract SHALL keep its shape across releases
+
+The report contract SHALL be reachable in-process through `AggregationRunner::runAdhocByRef()` and over REST through
+`GET /api/objects/aggregations/{register}/{schema}/timeseries`, both answering `{ groups: [{ key, value }], backend,
+cached }`. A change to its request or response shape SHALL follow openregister's deprecation rule for a breaking change.
+
+#### Scenario: a renamed response key
+- **GIVEN** a release that would rename `groups[].value`
+- **WHEN** the change is proposed
+- **THEN** it SHALL be marked breaking and keep the old key through the deprecation period
+
+### Requirement: The report contract SHALL apply the caller's access before counting
+
+A count under the report contract SHALL apply the schema's `list` RBAC verdict for the active user and the active
+organisation's tenancy predicate before any SQL runs, exactly as `findAll()`, so a report never counts an object the
+caller could not list.
+
+#### Scenario: a handler without access to a case type
+- **GIVEN** a user who may list only the cases of their own organisation
+- **WHEN** a report counts cases grouped by `assignee`
+- **THEN** the counts SHALL include only that organisation's cases

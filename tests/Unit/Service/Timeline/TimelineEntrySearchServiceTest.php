@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);

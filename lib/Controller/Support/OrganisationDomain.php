@@ -44,7 +44,7 @@ final class OrganisationDomain {
 	 *                                                               `grant_manage`. Null only in legacy fixtures.
 	 * @param ?PromotionServiceInterface        $promotion           Promotes configuration to the next OTAP environment. Null only in legacy fixtures.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 *
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */

@@ -118,6 +118,17 @@
 					}}
 				</NcNoteCard>
 
+				<!--
+					A change held for approval (records-change-held-for-approval 4.1):
+					the delta, the submitter and the approver's task, above the record.
+				-->
+				<PendingChangePanel
+					v-if="relationContext"
+					:register="relationContext.register"
+					:schema="relationContext.schema"
+					:objectId="String(relationContext.id)"
+					:published="objectStore.objectItem" />
+
 				<span
 					><b>Uri:</b>
 					{{
@@ -269,9 +280,8 @@
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
 									v-if="unreadBadges.files"
-									class="tab-unread">
-									{{ unreadBadges.files }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.files" />
 							</template>
 							<NcButton
 								@click="openFolder(objectStore.objectItem.folder)">
@@ -319,15 +329,23 @@
 									</template>
 									<template #indicator>
 										<div class="fileLabelsContainer">
-											<NcCounterBubble
+											<span
 												v-for="label of attachment.labels"
-												:key="label">
+												:key="label"
+												class="fileLabel">
 												{{ label }}
-											</NcCounterBubble>
+											</span>
 										</div>
 									</template>
 									<template #subname>
 										{{ attachment?.type || 'Geen type' }}
+										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
+										<span
+											v-if="attachment?.publishedDigest?.sha256"
+											class="fileDigest"
+											:title="attachment.publishedDigest.sha256">
+											SHA-256 {{ attachment.publishedDigest.sha256.slice(0, 12) }}…
+										</span>
 									</template>
 									<template #actions>
 										<NcActionButton
@@ -381,9 +399,8 @@
 								{{ t('openregister', 'Syncs') }}
 								<NcCounterBubble
 									v-if="unreadBadges.syncs"
-									class="tab-unread">
-									{{ unreadBadges.syncs }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.syncs" />
 							</template>
 							<div class="tabPanel">
 								{{ t('openregister', 'No synchronizations found') }}
@@ -394,9 +411,8 @@
 								Emails
 								<NcCounterBubble
 									v-if="unreadBadges.emails"
-									class="tab-unread">
-									{{ unreadBadges.emails }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.emails" />
 							</template>
 							<EmailsTab
 								:register="relationContext.register"
@@ -408,9 +424,8 @@
 								Events
 								<NcCounterBubble
 									v-if="unreadBadges.events"
-									class="tab-unread">
-									{{ unreadBadges.events }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.events" />
 							</template>
 							<EventsTab
 								:register="relationContext.register"
@@ -422,9 +437,8 @@
 								Contacts
 								<NcCounterBubble
 									v-if="unreadBadges.contacts"
-									class="tab-unread">
-									{{ unreadBadges.contacts }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.contacts" />
 							</template>
 							<ContactsTab
 								:register="relationContext.register"
@@ -436,9 +450,8 @@
 								Deck
 								<NcCounterBubble
 									v-if="unreadBadges.deck"
-									class="tab-unread">
-									{{ unreadBadges.deck }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.deck" />
 							</template>
 							<DeckTab
 								:register="relationContext.register"
@@ -664,7 +677,7 @@ import {
 // from its folder), so a named import from '@conduction/nextcloud-vue' is
 // undefined and the Tasks tab rendered an empty <cntaskstab> element. Import
 // the component file directly, as App.vue does for CnObjectSidebar.
-// @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+// @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
 import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
@@ -697,6 +710,7 @@ import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import ObjectAccessLinks from '../../components/access-links/ObjectAccessLinks.vue'
 import DraftsTab from '../../components/object-drafts/DraftsTab.vue'
+import PendingChangePanel from '../../components/object-drafts/PendingChangePanel.vue'
 import ContactsTab from '../../components/object-relations/ContactsTab.vue'
 import DeckTab from '../../components/object-relations/DeckTab.vue'
 import EmailsTab from '../../components/object-relations/EmailsTab.vue'
@@ -707,9 +721,9 @@ import AppTab from '../../components/tabs/AppTab.vue'
 import AppTabs from '../../components/tabs/AppTabs.vue'
 import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
-import { navigationStore, objectStore, schemaStore } from '../../store/store.js'
+import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { flowRunsOf } from './objectFlowRuns.js'
-import { canTranslate, registerLanguages, translatableProperties, withTranslations } from './objectTranslation.js'
+import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
 	followProps,
@@ -828,6 +842,7 @@ export default {
 		RelationsTab,
 		ReferencedByTab,
 		DraftsTab,
+		PendingChangePanel,
 		CnIntegrationWidget,
 		CnObjectAccessTab,
 		CnObjectMetadataWidget,
@@ -933,7 +948,7 @@ export default {
 		 * The Follow toggle's props from the record's `@self`, or null when
 		 * the record has no address (design D-1, D-6).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {object|null}
 		 */
 		followToggle() {
@@ -946,7 +961,7 @@ export default {
 		 * The unread count per tab from the record's `@self.unreadCounts`,
 		 * shown as a badge on the tab (task 2.3).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
 		 * @return {{[key: string]: number}}
 		 */
 		unreadBadges() {
@@ -1175,15 +1190,20 @@ export default {
 				return
 			}
 			try {
+				// The page has loaded this record's register and schema into the
+				// stores already: read them there, and ask the server only for
+				// one that is not (another record's, or not loaded yet).
 				const [register, schema] = await Promise.all([
-					axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)),
-					axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)),
+					sameRecord(registerStore.registerItem, ctx.register)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/registers/${encodeURIComponent(ctx.register)}`)).then(({ data }) => data),
+					sameRecord(schemaStore.schemaItem, ctx.schema)
+						|| axios.get(generateUrl(`/apps/openregister/api/v1/schemas/${encodeURIComponent(ctx.schema)}`)).then(({ data }) => data),
 				])
 				if (this.translationKey === key) {
 					this.translation = {
 						key,
-						languages: registerLanguages(register.data),
-						translatable: translatableProperties(schema.data),
+						languages: registerLanguages(register),
+						translatable: translatableProperties(schema),
 					}
 				}
 			} catch {
@@ -1239,7 +1259,7 @@ export default {
 		 * record (design D-3). A page without a record (a failed load) sends
 		 * nothing.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markReadAfterRender() {
@@ -1257,7 +1277,7 @@ export default {
 		 * "Export PDF": download the record's readable fields as a PDF in the
 		 * house style; a refusal is shown, not downloaded.
 		 *
-		 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+		 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 		 * @return {Promise<void>}
 		 */
 		async exportPdf() {
@@ -1278,7 +1298,7 @@ export default {
 		 * record reached from a list read without it, `@self.can` (D-6). A
 		 * failure keeps the toggle's defaults: notifying, no picker.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async loadFollowContext() {
@@ -1305,7 +1325,7 @@ export default {
 		 * The record's schema: the one the schema store holds when it is that
 		 * schema, else read from the API; null when it cannot be read.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */
@@ -1326,7 +1346,7 @@ export default {
 		 * so the list the user returns to shows the record unread (design D-3).
 		 * When the server refuses, the user stays on the record.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markUnread() {
@@ -1347,7 +1367,7 @@ export default {
 		 * Show the server's message when a Follow change failed; the toggle
 		 * has flipped itself back already (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} message The server's message
 		 * @return {void}
 		 */
@@ -1358,7 +1378,7 @@ export default {
 		/**
 		 * The record went away or access was withdrawn: reload the page (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		onRecordGone() {
@@ -1373,7 +1393,7 @@ export default {
 		 * audience as the tab (`scope=all`), one row fetched, `total` read.
 		 * A failure leaves the badge off rather than showing a wrong number.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @return {Promise<void>}
 		 */
 		async countOpenTasks() {
@@ -1396,7 +1416,7 @@ export default {
 		/**
 		 * Take the open count the Tasks tab reports once it has loaded or changed.
 		 *
-		 * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
 		 * @param {number} count The open tasks the tab lists.
 		 * @return {void}
 		 */
@@ -1588,18 +1608,21 @@ export default {
 		 * @return {void}
 		 */
 		getFiles() {
+			// filesPlugin installs `fetchFiles` as the action and `getFiles` as a
+			// GETTER, so the old `typeof getFiles` guard skipped every fetch and
+			// the Files tab always read "no attachment" (as getRelations below).
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getFiles !== 'function'
+				|| typeof objectStore.fetchFiles !== 'function'
 			) {
 				return
 			}
 			this.fileLoading = true
 
 			objectStore
-				.getFiles(objectStore.objectItem.id, {
-					limit: this.pagination.files.limit,
-					page: this.pagination.files.currentPage,
+				.fetchFiles(objectStore.currentType, objectStore.objectItem.id, {
+					_limit: this.pagination.files.limit,
+					_page: this.pagination.files.currentPage,
 				})
 				.finally(() => {
 					this.fileLoading = false
@@ -1747,7 +1770,7 @@ export default {
 		 * ends up showing the near label.
 		 *
 		 * @param {object} relation - The relation row
-		 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+		 * @spec openspec/specs/referential-integrity/spec.md
 		 * @return {string}
 		 */
 		relationLabel(relation) {
@@ -1886,5 +1909,19 @@ h4 {
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
+}
+
+.fileDigest {
+	margin-inline-start: 8px;
+	font-family: var(--font-face-monospace, monospace);
+	color: var(--color-text-maxcontrast);
 }
 </style>

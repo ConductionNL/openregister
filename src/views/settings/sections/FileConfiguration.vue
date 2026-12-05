@@ -329,6 +329,15 @@
 					</p>
 				</div>
 
+				<!-- Mask form per detected type (REQ-PIS-010) -->
+				<div class="setting-item">
+					<label>{{ t('openregister', 'Mask form per type') }}</label>
+					<MaskFormSettings
+						:value="fileSettings.maskForms"
+						:disabled="fileSettings.maskForms === null"
+						@change="setMaskForms" />
+				</div>
+
 				<!-- Method Selector -->
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
@@ -898,6 +907,7 @@ import ConnectionTestIcon from './ConnectionTestIcon.vue'
 import DocumentStoreStatus from './DocumentStoreStatus.vue'
 import LabeledSelect from './LabeledSelect.vue'
 import MalwareScanStatus from './MalwareScanStatus.vue'
+import MaskFormSettings from './MaskFormSettings.vue'
 import OpenAnonymiserHint from './OpenAnonymiserHint.vue'
 import SettingsTextField from './SettingsTextField.vue'
 import { freshState } from '../../../services/initialState.js'
@@ -970,7 +980,7 @@ const MEBIBYTE = 1048576
  *
  * @param {object} settings The stored file settings.
  * @return {number} The ceiling in MB
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingMegabytes(settings) {
 	const maxBytes = Number(settings?.textExtraction?.maxBytes)
@@ -986,7 +996,7 @@ function ceilingMegabytes(settings) {
  *
  * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
  * @return {object} The `textExtraction` settings
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingField(megabytes) {
 	const value = Number(megabytes)
@@ -1064,20 +1074,29 @@ function applyPlainSettings(fileSettings, settings) {
 function applyRequireReview(fileSettings, settings) {
 	if (settings.anonymisation && typeof settings.anonymisation === 'object') {
 		fileSettings.requireReview = settings.anonymisation.requireReview === true
+		const maskForms = settings.anonymisation.maskForms
+		fileSettings.maskForms = maskForms && typeof maskForms === 'object' && !Array.isArray(maskForms) ? maskForms : {}
 	}
 }
 
 /**
  * The review setting to save: only once the stored one was loaded, so a save
- * before the load cannot switch the gate off.
+ * before the load cannot switch the gate off. The mask forms go along only
+ * once someone changed them; a save without them keeps the stored ones.
  *
  * @param {object} settings The form state
+ * @param {boolean} sendMaskForms Whether the mask forms were changed on screen
  * @return {object} The settings
  */
-function anonymisationFields(settings) {
-	return typeof settings.requireReview === 'boolean'
-		? { anonymisation: { requireReview: settings.requireReview } }
-		: {}
+function anonymisationFields(settings, sendMaskForms = false) {
+	const anonymisation = {}
+	if (typeof settings.requireReview === 'boolean') {
+		anonymisation.requireReview = settings.requireReview
+	}
+	if (sendMaskForms && settings.maskForms && typeof settings.maskForms === 'object') {
+		anonymisation.maskForms = settings.maskForms
+	}
+	return Object.keys(anonymisation).length > 0 ? { anonymisation } : {}
 }
 
 /**
@@ -1249,6 +1268,8 @@ function toFileType(row) {
  * The state every instance of this component starts from.
  */
 const INITIAL_STATE = {
+	// Whether the mask forms were changed on screen; only then does a save send them.
+	maskFormsChanged: false,
 	fileSettings: {
 		extractionScope: {
 			id: 'objects',
@@ -1278,6 +1299,8 @@ const INITIAL_STATE = {
 		entityPatternSets: null,
 		// null until the stored setting is loaded; see anonymisationFields().
 		requireReview: null,
+		// The mask form per detected type; null until loaded, like requireReview.
+		maskForms: null,
 	},
 
 	// A newly typed OpenAnonymiser password, sent once and then cleared.
@@ -1426,6 +1449,7 @@ export default {
 	name: 'FileConfiguration',
 
 	components: {
+		MaskFormSettings,
 		SettingsSection,
 		SettingsCard,
 		NcLoadingIcon,
@@ -1777,6 +1801,19 @@ export default {
 		},
 
 		/**
+		 * Store the mask form per detected type (REQ-PIS-010).
+		 *
+		 * @spec openspec/changes/anonymisation-placeholder-id-scope/tasks.md#task-9.5
+		 * @param {object} maskForms The `anonymisation.maskForms` map to save.
+		 * @return {Promise<void>}
+		 */
+		async setMaskForms(maskForms) {
+			this.fileSettings.maskForms = maskForms
+			this.maskFormsChanged = true
+			await this.saveSettings()
+		},
+
+		/**
 		 * Load object text extraction settings
 		 *
 		 * @spec exclude UI plumbing — admin-settings load hydrating local form state.
@@ -1992,7 +2029,7 @@ export default {
 				...recognitionFields(this.fileSettings),
 				...openAnonymiserFields(this.fileSettings),
 				...patternSetFields(this.fileSettings),
-				...anonymisationFields(this.fileSettings),
+				...anonymisationFields(this.fileSettings, this.maskFormsChanged),
 				enabledFileTypes: this.fileTypes
 					.filter((ft) => ft.enabled)
 					.map((ft) => ft.extension),

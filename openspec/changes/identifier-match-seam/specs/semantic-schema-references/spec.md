@@ -10,7 +10,11 @@ whose `findByIdentifier(identifier, value, kindUris)` answers,
 for every available schema implementing one of `kindUris`, the rows whose
 property annotated with `identifier` equals `value` exactly. Each answer
 SHALL carry only the owning app, the register and schema slugs, the row's
-uuid and its display name; never the number or any other field. The rows
+uuid and its display name; never the number or any other field. When the
+owning app claimed the register and schema with a deep link, the answer SHALL
+also carry `url`, that app's own page for the row, resolved from the row's
+uuid, register and schema alone; a template that asks for any other field of
+the row SHALL give no `url`. The rows
 SHALL be read without RBAC, so the asking app needs no read on the field,
 and with organisation scoping on, so a row outside the calling account's
 organisations SHALL be left out. An unknown
@@ -25,6 +29,13 @@ that provider only.
 - **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'])`
 - **THEN** it receives one entry with app `dossiq`, the register and schema slugs, the row's uuid and display name "Anna de Vries"
 - **AND** the entry holds no BSN
+
+#### Scenario: A match opens the owning app's own page
+
+- **GIVEN** the same row, and dossiq claims `brpPerson` with the deep link `/apps/dossiq/contacts/{uuid}`
+- **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'])`
+- **THEN** the entry carries `url` `/apps/dossiq/contacts/<the row's uuid>`
+- **AND** an app that claimed no deep link for the schema gives an entry without `url`
 
 #### Scenario: Another tenant's row is not answered
 

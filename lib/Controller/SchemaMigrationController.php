@@ -360,7 +360,7 @@ class SchemaMigrationController extends Controller {
 	 *
 	 * @return array The warnings.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	private function renameWarnings(array $plan): array {
 		if ($this->domain->renameWarnings === null) {

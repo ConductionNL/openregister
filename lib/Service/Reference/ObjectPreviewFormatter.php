@@ -370,7 +370,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return ReferenceCardDeclaration|null The declaration.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function declaredCard(int $schemaId): ?ReferenceCardDeclaration {
 		try {
@@ -398,7 +398,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardDescription(?ReferenceCardDeclaration $card, array $objectData, array $parsed): string {
 		if ($card !== null) {
@@ -427,7 +427,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 *
 	 * @return array<int, array{label: string, value: string}> The rows.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function cardProperties(?ReferenceCardDeclaration $card, array $objectData): array {
 		$rows = ($card?->summaryRows(objectData: $objectData) ?? []);

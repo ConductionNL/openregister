@@ -439,4 +439,15 @@ class TasksControllerTest extends TestCase {
 		$this->assertSame(400, $result->getStatus());
 		$this->assertStringContainsString('engine task', $result->getData()['error']);
 	}
+
+	public function testCreateAnswers403ForAListTheCallerMayNotWrite(): void {
+		$this->setupObjectValidation($this->createObjectEntity());
+		$this->request->method('getParams')->willReturn(['summary' => 'Bel terug', 'calendarId' => '42']);
+		$this->taskService->method('createObjectTask')
+			->willThrowException(new \OCA\OpenRegister\Exception\TaskListAccessDeniedException('You may not add a task to this task list.'));
+
+		$result = $this->controller->create('1', '2', 'test-uuid');
+
+		$this->assertSame(403, $result->getStatus());
+	}
 }

@@ -252,7 +252,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
 		$object = null;
@@ -564,7 +564,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				continue;
 			}
 
-			$lines[] = $key . ': ' . $value;
+			$lines[] = $key . ': ' . (string) $value;
 		}
 
 		return implode(PHP_EOL, $lines);

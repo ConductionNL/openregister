@@ -9,9 +9,9 @@
  * body with the engine's rendering when the gate accepts, and turns every
  * refusal into a DAV 403 so the client never records the change.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-ticking-off-the-vtodo-completes-the-engine-task-through-authorization
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
  */
 
 declare(strict_types=1);

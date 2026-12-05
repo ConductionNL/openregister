@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 Open Register Contributors
+SPDX-License-Identifier: EUPL-1.2
+-->
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>office_stand_in</id>
+	<name>Office stand-in (e2e only)</name>
+	<summary>Converts ODT to PDF with a local LibreOffice, for e2e stacks without an office server.</summary>
+	<description>Test fixture. Registers a Nextcloud file conversion provider (ODT to PDF) that runs the soffice binary on the web server. Never install it on a real instance.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>Open Register Contributors</author>
+	<namespace>OfficeStandIn</namespace>
+	<category>tools</category>
+	<dependencies>
+		<nextcloud min-version="31" max-version="35"/>
+	</dependencies>
+</info>

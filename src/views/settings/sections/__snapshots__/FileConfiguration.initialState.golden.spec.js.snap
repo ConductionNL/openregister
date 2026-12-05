@@ -109,6 +109,7 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
       "label": "Files Attached to Objects",
     },
     "includeInSearch": true,
+    "maskForms": null,
     "maxFileSize": 100,
     "openAnonymiserApiEndpoint": "",
     "openAnonymiserPasswordSet": false,
@@ -275,6 +276,7 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
       "llphantSupport": "yes",
     },
   ],
+  "maskFormsChanged": false,
   "objectSettings": {
     "extractionMode": {
       "id": "background",

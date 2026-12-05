@@ -76,6 +76,13 @@ class ExampleSetInstance {
 	];
 
 	/**
+	 * Everything a set fills in on an organisation it made when the organisation has none: its quota and its TOOI id.
+	 *
+	 * @var array<string, array{0: string, 1: string}>
+	 */
+	private const FILLED = self::QUOTA + ['tooi' => ['getTooi', 'setTooi']];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Hands out the organisation mapper on first use.
@@ -186,12 +193,12 @@ class ExampleSetInstance {
 	private function found(array $declared, array $made): ?array {
 		try {
 			$organisation = $this->mapper()->findBySlug(slug: $declared['slug']);
-			$quota        = null;
+			$filled       = null;
 			if (in_array((string) $organisation->getUuid(), $made, true) === true) {
-				$quota = (array) ($declared['quota'] ?? []);
+				$filled = $this->declaredFill(declared: $declared);
 			}
 
-			return $this->kept(found: $organisation, quota: $quota);
+			return $this->kept(found: $organisation, quota: $filled);
 		} catch (DoesNotExistException) {
 			return null;
 		} catch (Throwable $e) {
@@ -201,10 +208,28 @@ class ExampleSetInstance {
 	}//end found()
 
 	/**
-	 * An organisation that is there: kept, gaining the quota it lacks when the set made it.
+	 * What the set fills in on an organisation it made: the declared quota, and the TOOI id when one is declared.
+	 *
+	 * @param array<string, mixed> $declared The declared organisation.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-tooi-identifier
+	 */
+	private function declaredFill(array $declared): array {
+		$filled = (array) ($declared['quota'] ?? []);
+		if ((string) ($declared['tooi'] ?? '') !== '') {
+			$filled['tooi'] = (string) $declared['tooi'];
+		}
+
+		return $filled;
+	}//end declaredFill()
+
+	/**
+	 * An organisation that is there: kept, gaining the quota and TOOI id it lacks when the set made it.
 	 *
 	 * @param Organisation              $found The organisation as stored.
-	 * @param array<string, mixed>|null $quota The declared quota when this set made the organisation, null when it did not.
+	 * @param array<string, mixed>|null $quota The declared quota and TOOI id when this set made the organisation, null when it did not.
 	 *
 	 * @return array{uuid: string, created: bool, error: string}
 	 */
@@ -337,6 +362,10 @@ class ExampleSetInstance {
 		$organisation->setDescription($declared['description']);
 		$this->setTypeAndContact(organisation: $organisation, declared: $declared);
 		$this->setQuota(organisation: $organisation, quota: ($declared['quota'] ?? []));
+		if ((string) ($declared['tooi'] ?? '') !== '') {
+			$organisation->setTooi((string) $declared['tooi']);
+		}
+
 		foreach (($declared['members'] ?? []) as $member) {
 			$organisation->addUser($member);
 		}
@@ -405,17 +434,17 @@ class ExampleSetInstance {
 	}//end fillQuota()
 
 	/**
-	 * Give an organisation each declared quota it has none of.
+	 * Give an organisation each declared quota, and the TOOI id, it has none of.
 	 *
 	 * @param Organisation         $organisation The organisation as stored.
-	 * @param array<string, mixed> $quota        The declared quota.
+	 * @param array<string, mixed> $quota        The declared quota and TOOI id.
 	 *
-	 * @return bool Whether any quota was added.
+	 * @return bool Whether anything was added.
 	 */
 	private function addMissingQuota(Organisation $organisation, array $quota): bool {
 		$changed = false;
-		foreach (self::QUOTA as $key => [$getter, $setter]) {
-			if (isset($quota[$key]) === true && $organisation->$getter() === null) {
+		foreach (self::FILLED as $key => [$getter, $setter]) {
+			if (isset($quota[$key]) === true && in_array($organisation->$getter(), [null, ''], true) === true) {
 				$organisation->$setter($quota[$key]);
 				$changed = true;
 			}

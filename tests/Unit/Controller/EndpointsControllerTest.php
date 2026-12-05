@@ -596,6 +596,7 @@ class EndpointsControllerTest extends TestCase {
 			]);
 		$logs = [new EndpointLog()];
 		$this->endpointLogMapper->method('findAll')->willReturn($logs);
+		$this->endpointLogMapper->expects($this->once())->method('countAll')->willReturn(1);
 
 		$result = $this->controller->allLogs();
 
@@ -615,17 +616,15 @@ class EndpointsControllerTest extends TestCase {
 				['offset', null, 0],
 			]);
 		$paginatedLogs = [new EndpointLog(), new EndpointLog()];
-		$allEndpointLogs = [new EndpointLog(), new EndpointLog(), new EndpointLog()];
 
-		$this->endpointLogMapper->expects($this->exactly(2))
+		$this->endpointLogMapper->expects($this->once())
 			->method('findByEndpoint')
-			->willReturnCallback(function (int $endpointId, ?int $limit, ?int $offset) use ($paginatedLogs, $allEndpointLogs) {
+			->willReturnCallback(function (int $endpointId, ?int $limit, ?int $offset) use ($paginatedLogs) {
 				$this->assertEquals(5, $endpointId);
-				if ($limit === null && $offset === null) {
-					return $allEndpointLogs;
-				}
+				$this->assertEquals(10, $limit);
 				return $paginatedLogs;
 			});
+		$this->endpointLogMapper->expects($this->once())->method('countByEndpoints')->with([5])->willReturn(3);
 
 		$result = $this->controller->allLogs();
 

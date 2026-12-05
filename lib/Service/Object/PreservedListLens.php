@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Which preserved objects a list shows, and the SQL clause that says so.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
  */
 class PreservedListLens {
 
@@ -93,7 +93,7 @@ class PreservedListLens {
 	 *
 	 * @return string One of EXCLUDE, ONLY and ANY.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function modeFor(array $query): string {
 		if (array_key_exists(self::PARAMETER, $query) === false) {
@@ -120,7 +120,7 @@ class PreservedListLens {
 	 *
 	 * @return string|null The predicate, without a leading AND.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function clauseFor(PreservedListing $listing, string $columnPrefix): ?string {
 		if ($listing->mode === self::ANY) {

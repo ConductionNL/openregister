@@ -148,6 +148,73 @@ class BrpPersonProviderFamilyMockTest extends TestCase {
 	}//end testAnUnreadableSourceDegradesAsBefore()
 
 	/**
+	 * On the mock source a seeded person answers for their own BSN, address included, without an upstream call.
+	 *
+	 * @return void
+	 */
+	public function testASeededPersonIsLookedUpByTheirOwnBsn(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
+		$this->router->expects($this->never())->method('callWithMeta');
+
+		$answer = $this->provider()->lookupByBsn(bsn: self::RESIDENT);
+
+		$this->assertSame(1, $answer['total']);
+		$person = $answer['results'][0];
+		$this->assertSame(self::RESIDENT, $person['burgerservicenummer']);
+		$this->assertSame('Janssen', $person['naam']['geslachtsnaam']);
+		$this->assertSame(
+			[
+				'officieleStraatnaam' => 'Keizersgracht',
+				'korteStraatnaam' => 'Keizersgracht',
+				'huisnummer' => 100,
+				'postcode' => '1015AA',
+				'woonplaats' => 'Amsterdam',
+			],
+			$person['verblijfplaats']['verblijfadres']
+		);
+		$this->assertSame('0363010000100100', $person['verblijfplaats']['adresseerbaarObjectIdentificatie']);
+		$this->assertSame(200, $answer['meta']['status']);
+		$this->assertSame([self::RESIDENT], $this->asked);
+	}//end testASeededPersonIsLookedUpByTheirOwnBsn()
+
+	/**
+	 * A BSN the mock register does not hold falls through to the source's canned body, as before.
+	 *
+	 * @return void
+	 */
+	public function testAnUnseededBsnFallsThroughToTheCannedBody(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => true]);
+		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => ['status' => 200]]);
+
+		$this->assertSame(0, $this->provider()->lookupByBsn(bsn: '999990007')['total']);
+		$this->assertSame(['999990007'], $this->asked);
+	}//end testAnUnseededBsnFallsThroughToTheCannedBody()
+
+	/**
+	 * A real source is called upstream for a single lookup and never reads the register.
+	 *
+	 * @return void
+	 */
+	public function testARealSourceLooksUpUpstream(): void {
+		$this->router->method('sourceConfiguration')->willReturn(['mock' => false]);
+		$this->router->expects($this->once())->method('callWithMeta')->willReturn(['body' => ['personen' => []], 'meta' => []]);
+
+		$this->assertSame(0, $this->provider()->lookupByBsn(bsn: self::RESIDENT)['total']);
+		$this->assertSame([], $this->asked);
+	}//end testARealSourceLooksUpUpstream()
+
+	/**
+	 * A mock person that already carries a HaalCentraal `verblijfadres` keeps it as it is.
+	 *
+	 * @return void
+	 */
+	public function testAnAddressAlreadyInTheHaalCentraalShapeIsKept(): void {
+		$place = ['verblijfadres' => ['officieleStraatnaam' => 'Laan', 'huisnummer' => 1]];
+
+		$this->assertSame($place, BrpMockRegister::haalCentraalShape(person: ['verblijfplaats' => $place])['verblijfplaats']);
+	}//end testAnAddressAlreadyInTheHaalCentraalShapeIsKept()
+
+	/**
 	 * The shape maps the flat mock fields and leaves out what the person lacks.
 	 *
 	 * @return void

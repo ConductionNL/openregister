@@ -1,7 +1,7 @@
 {
 	"set": "kvk",
 	"title": "KVK (hackathon demo)",
-	"$comment": "The cast of the KVK example set, built for a hackathon with KVK's permission to use its house style, and OpenRegister's own fragment: a BRP row per cast person with a BSN, and a KVK row and branch per company. Every company, person, address and number is fictional: KVK numbers are 9-prefixed, vestigingsnummers start 990000, BSNs are 11-proof numbers from the BRP test block 999997xxx, a block no other shipped set uses, e-mail addresses end in .example, addresses are fictional streets in real Dutch cities, with the real municipality codes. Account ids are unique against the other shipped set, so both can share an instance. The human-readable cast and the scenario map live with the demo programme; the scenarios are the five registration stories of the KVK procedures research (a sole proprietorship that opens a second shop, a vof that becomes a bv through a notary, a foundation facing ex officio dissolution, a bv with late annual accounts that wants to wind up, a German GmbH's Dutch branch whose manager is threatened) plus a deregistration that is reversed. Installed with `occ openregister:example-set:install kvk`; dossiq and pipelinq add their parts in their own lib/Settings/example-sets/kvk.json.",
+	"$comment": "The cast of the KVK example set, built for a hackathon with KVK's permission to use its house style, and OpenRegister's own fragment: a BRP row per cast person with a BSN, and a KVK row and branch per company, and the BAG addresses of the registration story (the bakery at Broodmarkt 12, its second shop, Fenna's home and the address it moves to) with three other businesses registered at Broodmarkt 12, so an address check and an other-businesses-at-this-address list have something to show. Every company, person, address and number is fictional: KVK numbers are 9-prefixed, vestigingsnummers start 990000, BSNs are 11-proof numbers from the BRP test block 999997xxx, a block no other shipped set uses, e-mail addresses end in .example, addresses are fictional streets in real Dutch cities, with the real municipality codes. Account ids are unique against the other shipped set, so both can share an instance. The human-readable cast and the scenario map live with the demo programme; the scenarios are the five registration stories of the KVK procedures research (a sole proprietorship that opens a second shop, a vof that becomes a bv through a notary, a foundation facing ex officio dissolution, a bv with late annual accounts that wants to wind up, a German GmbH's Dutch branch whose manager is threatened) plus a deregistration that is reversed. Installed with `occ openregister:example-set:install kvk`; dossiq and pipelinq add their parts in their own lib/Settings/example-sets/kvk.json.",
 	"timezone": "Europe/Amsterdam",
 	"requires": [
 		{
@@ -10,6 +10,10 @@
 		},
 		{
 			"register": "kvk",
+			"mock": true
+		},
+		{
+			"register": "bag",
 			"mock": true
 		}
 	],
@@ -91,6 +95,14 @@
 				"subAdmins": [
 					"ruud"
 				]
+			},
+			{
+				"key": "controllers",
+				"gid": "controllers",
+				"displayName": "Controllers",
+				"subAdmins": [
+					"ruud"
+				]
 			}
 		],
 		"people": [
@@ -103,12 +115,19 @@
 				"familyName": "Verhoeven",
 				"email": "sanne.verhoeven@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "frontoffice · balie 2",
 				"function": "Registratiemedewerker frontoffice",
 				"groups": [
 					"medewerkers",
 					"registratie"
-				]
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig, balie 2"
+				}
 			},
 			{
 				"key": "yusuf",
@@ -119,12 +138,19 @@
 				"familyName": "Demir",
 				"email": "yusuf.demir@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "backoffice",
 				"function": "Registratiemedewerker backoffice",
 				"groups": [
 					"medewerkers",
 					"registratie"
-				]
+				],
+				"roles": [
+					"Registratiemedewerker"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "iris",
@@ -140,7 +166,14 @@
 				"groups": [
 					"medewerkers",
 					"ubo"
-				]
+				],
+				"roles": [
+					"Medewerker UBO-register"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "marco",
@@ -151,12 +184,19 @@
 				"familyName": "Hendriks",
 				"email": "marco.hendriks@kvk.example",
 				"role": "employee",
-				"department": "Kwaliteit Handelsregister",
+				"department": "kwaliteit Handelsregister",
 				"function": "Medewerker kwaliteit Handelsregister",
 				"groups": [
 					"medewerkers",
 					"kwaliteit"
-				]
+				],
+				"roles": [
+					"Medewerker kwaliteit Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "petra",
@@ -167,28 +207,49 @@
 				"familyName": "Kwakman",
 				"email": "petra.kwakman@kvk.example",
 				"role": "employee",
-				"department": "Handhaving Handelsregister",
+				"department": "handhaving",
 				"function": "Medewerker handhaving Handelsregister",
 				"groups": [
 					"medewerkers",
 					"handhaving"
-				]
+				],
+				"roles": [
+					"Medewerker handhaving Handelsregister"
+				],
+				"status": {
+					"status": "online",
+					"message": "Thuis",
+					"icon": "🏠"
+				}
 			},
 			{
 				"key": "thomas",
 				"uid": "thomas.akkerman",
-				"displayName": "mr. Thomas Akkerman",
+				"displayName": "Thomas Akkerman",
 				"givenName": "Thomas",
 				"prefix": "",
 				"familyName": "Akkerman",
 				"email": "thomas.akkerman@kvk.example",
 				"role": "employee",
-				"department": "Juridische zaken",
+				"department": "juridische zaken",
 				"function": "Juridisch medewerker",
 				"groups": [
 					"medewerkers",
 					"juridisch"
-				]
+				],
+				"roles": [
+					"Juridisch medewerker"
+				],
+				"status": {
+					"status": "away",
+					"message": "Verlof"
+				},
+				"absence": {
+					"fromDay": -4,
+					"untilDay": 1,
+					"status": "Verlof",
+					"message": "Met verlof"
+				}
 			},
 			{
 				"key": "noor",
@@ -199,12 +260,19 @@
 				"familyName": "El Idrissi",
 				"email": "noor.elidrissi@kvk.example",
 				"role": "employee",
-				"department": "Afscherming en privacy",
+				"department": "afscherming en privacy",
 				"function": "Medewerker afscherming en privacy",
 				"groups": [
 					"medewerkers",
 					"afscherming"
-				]
+				],
+				"roles": [
+					"Medewerker afscherming en privacy"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "ruud",
@@ -215,13 +283,21 @@
 				"familyName": "Hofstede",
 				"email": "ruud.hofstede@kvk.example",
 				"role": "employee",
-				"department": "Registratie",
+				"department": "teamleider registratie",
 				"function": "Teamleider registratie",
 				"groups": [
 					"medewerkers",
 					"registratie",
-					"kcc"
-				]
+					"kcc",
+					"controllers"
+				],
+				"roles": [
+					"Teamleider registratie"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "lotte",
@@ -232,12 +308,19 @@
 				"familyName": "Graaf",
 				"email": "lotte.degraaf@kvk.example",
 				"role": "employee",
-				"department": "Deponeringen",
+				"department": "deponeringen",
 				"function": "Medewerker deponeringen",
 				"groups": [
 					"medewerkers",
 					"deponeringen"
-				]
+				],
+				"roles": [
+					"Medewerker deponeringen"
+				],
+				"status": {
+					"status": "online",
+					"message": "Aanwezig"
+				}
 			},
 			{
 				"key": "esmee",
@@ -248,11 +331,14 @@
 				"familyName": "Vos",
 				"email": "esmee.vos@kvk.example",
 				"role": "employee",
-				"department": "Klantcontactcentrum",
+				"department": "klantcontactcentrum",
 				"function": "Klantadviseur",
 				"groups": [
 					"medewerkers",
 					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
 				]
 			},
 			{
@@ -264,11 +350,14 @@
 				"familyName": "Wolters",
 				"email": "bas.wolters@kvk.example",
 				"role": "employee",
-				"department": "Klantcontactcentrum",
+				"department": "klantcontactcentrum",
 				"function": "Klantadviseur",
 				"groups": [
 					"medewerkers",
 					"kcc"
+				],
+				"roles": [
+					"Klantadviseur"
 				]
 			},
 			{
@@ -701,10 +790,10 @@
 				"contact": "gerrit",
 				"email": "info@groenwerk.example",
 				"address": {
-					"street": "Polderweg",
+					"street": "Veenbloemweg",
 					"number": 5,
-					"postcode": "8021PD",
-					"city": "Zwolle"
+					"postcode": "3812ZX",
+					"city": "Amersfoort"
 				},
 				"sbi": {
 					"code": "81301",
@@ -713,7 +802,7 @@
 				"employees": 6,
 				"legalStatus": "Actief",
 				"statutoryName": "Groenwerk Van Dijk B.V.",
-				"statutorySeat": "Zwolle",
+				"statutorySeat": "Amersfoort",
 				"incorporatedOn": "{{date:-21}}",
 				"registeredOn": "{{date:-21}}",
 				"financialYearEnd": "12-31",
@@ -729,10 +818,10 @@
 						"identifier": "990000733101",
 						"name": "Groenwerk Van Dijk B.V.",
 						"address": {
-							"street": "Polderweg",
+							"street": "Veenbloemweg",
 							"houseNumber": "5",
-							"postcode": "8021PD",
-							"place": "Zwolle",
+							"postcode": "3812ZX",
+							"place": "Amersfoort",
 							"country": "Nederland"
 						},
 						"main": true,
@@ -1949,6 +2038,370 @@
 					{
 						"sbiCode": "{{cast:klusbedrijf.sbi.code}}",
 						"sbiOmschrijving": "{{cast:klusbedrijf.sbi.description}}",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "bag-pand-broodmarkt-12",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000412012",
+				"oorspronkelijkBouwjaar": "1898",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-broodmarkt-12",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000412012",
+				"huisnummer": 12,
+				"postcode": "3811KX",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Broodmarkt",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000412012"
+			}
+		},
+		{
+			"key": "bag-vbo-broodmarkt-12",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000412012",
+				"gebruiksdoel": [
+					"winkelfunctie",
+					"kantoorfunctie"
+				],
+				"oppervlakte": 210,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000412012",
+				"nummeraanduidingIdentificatie": "0307200000412012"
+			}
+		},
+		{
+			"key": "bag-pand-zuidersingel-41",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000123041",
+				"oorspronkelijkBouwjaar": "1932",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-zuidersingel-41",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000123041",
+				"huisnummer": 41,
+				"postcode": "3812KR",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Zuidersingel",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000123041"
+			}
+		},
+		{
+			"key": "bag-vbo-zuidersingel-41",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000123041",
+				"gebruiksdoel": [
+					"winkelfunctie"
+				],
+				"oppervlakte": 95,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000123041",
+				"nummeraanduidingIdentificatie": "0307200000123041"
+			}
+		},
+		{
+			"key": "bag-pand-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000588008",
+				"oorspronkelijkBouwjaar": "2009",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000588008",
+				"huisnummer": 8,
+				"postcode": "3812PL",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Korenmolenstraat",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000588008"
+			}
+		},
+		{
+			"key": "bag-vbo-korenmolenstraat-8",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000588008",
+				"gebruiksdoel": [
+					"winkelfunctie",
+					"industriefunctie"
+				],
+				"oppervlakte": 260,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000588008",
+				"nummeraanduidingIdentificatie": "0307200000588008"
+			}
+		},
+		{
+			"key": "bag-pand-kerkpad-7",
+			"register": "bag",
+			"schema": "pand",
+			"data": {
+				"identificatie": "0307100000300707",
+				"oorspronkelijkBouwjaar": "1965",
+				"status": "Pand in gebruik"
+			}
+		},
+		{
+			"key": "bag-adres-kerkpad-7",
+			"register": "bag",
+			"schema": "nummeraanduiding",
+			"data": {
+				"identificatie": "0307200000300707",
+				"huisnummer": 7,
+				"postcode": "3814BC",
+				"status": "Naamgeving uitgegeven",
+				"typeAdresseerbaarObject": "Verblijfsobject",
+				"openbareRuimteNaam": "Kerkpad",
+				"woonplaatsNaam": "Amersfoort",
+				"adresseerbaarObject": "0307010000300707"
+			}
+		},
+		{
+			"key": "bag-vbo-kerkpad-7",
+			"register": "bag",
+			"schema": "verblijfsobject",
+			"data": {
+				"identificatie": "0307010000300707",
+				"gebruiksdoel": [
+					"woonfunctie"
+				],
+				"oppervlakte": 104,
+				"status": "Verblijfsobject in gebruik",
+				"pandIdentificatie": "0307100000300707",
+				"nummeraanduidingIdentificatie": "0307200000300707"
+			}
+		},
+		{
+			"key": "kvk-vanleeuwen",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90145672",
+				"naam": "Banketbakkerij Van Leeuwen",
+				"handelsnamen": [
+					{
+						"naam": "Banketbakkerij Van Leeuwen",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "1994-03-01",
+				"materieleRegistratie": {
+					"datumAanvang": "1994-03-01",
+					"datumEinde": "2025-06-30"
+				},
+				"totaalWerkzamePersonen": 4,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "10711",
+						"sbiOmschrijving": "Brood- en banketbakkerijen",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": false
+			}
+		},
+		{
+			"key": "vestiging-vanleeuwen",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000145601",
+				"kvkNummer": "90145672",
+				"eersteHandelsnaam": "Banketbakkerij Van Leeuwen",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 4,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Banketbakkerij Van Leeuwen",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "10711",
+						"sbiOmschrijving": "Brood- en banketbakkerijen",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-eemkwartier",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90633418",
+				"naam": "Administratiekantoor Eemkwartier",
+				"handelsnamen": [
+					{
+						"naam": "Administratiekantoor Eemkwartier",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "2019-09-02",
+				"materieleRegistratie": {
+					"datumAanvang": "2019-09-02"
+				},
+				"totaalWerkzamePersonen": 1,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "69209",
+						"sbiOmschrijving": "Administratiekantoren (geen accountants)",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-eemkwartier",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000633401",
+				"kvkNummer": "90633418",
+				"eersteHandelsnaam": "Administratiekantoor Eemkwartier",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 1,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Administratiekantoor Eemkwartier",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "69209",
+						"sbiOmschrijving": "Administratiekantoren (geen accountants)",
+						"indHoofdactiviteit": "Ja"
+					}
+				]
+			}
+		},
+		{
+			"key": "kvk-eemlicht",
+			"register": "kvk",
+			"schema": "maatschappelijke-activiteit",
+			"data": {
+				"kvkNummer": "90718345",
+				"naam": "Eemlicht Fotografie",
+				"handelsnamen": [
+					{
+						"naam": "Eemlicht Fotografie",
+						"volgorde": 0
+					}
+				],
+				"rechtsvorm": "Eenmanszaak",
+				"uitgebreideRechtsvorm": "Eenmanszaak",
+				"formeleRegistratiedatum": "2022-04-11",
+				"materieleRegistratie": {
+					"datumAanvang": "2022-04-11"
+				},
+				"totaalWerkzamePersonen": 1,
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "74201",
+						"sbiOmschrijving": "Portret- en sociale fotografie",
+						"indHoofdactiviteit": "Ja"
+					}
+				],
+				"indNonMailing": "Nee",
+				"actief": true
+			}
+		},
+		{
+			"key": "vestiging-eemlicht",
+			"register": "kvk",
+			"schema": "vestiging",
+			"data": {
+				"vestigingsnummer": "990000718301",
+				"kvkNummer": "90718345",
+				"eersteHandelsnaam": "Eemlicht Fotografie",
+				"indHoofdvestiging": "Ja",
+				"indCommercieleVestiging": "Ja",
+				"totaalWerkzamePersonen": 1,
+				"adressen": [
+					{
+						"type": "bezoekadres",
+						"straatnaam": "Broodmarkt",
+						"huisnummer": 12,
+						"postcode": "3811KX",
+						"plaats": "Amersfoort",
+						"land": "Nederland"
+					}
+				],
+				"handelsnamen": [
+					{
+						"naam": "Eemlicht Fotografie",
+						"volgorde": 0
+					}
+				],
+				"sbiActiviteiten": [
+					{
+						"sbiCode": "74201",
+						"sbiOmschrijving": "Portret- en sociale fotografie",
 						"indHoofdactiviteit": "Ja"
 					}
 				]

@@ -103,6 +103,14 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			'anonymous with a forged userId' => [['params' => ['userId' => 'alice', 'requestedBy' => 'alice'], 'anonymous' => true]],
 			'anonymous with stats' => [['params' => $stats, 'anonymous' => true]],
 			'signed-in non-admin with stats' => [['params' => $stats, 'admin' => false]],
+			'only the registers holding a schema' => [['params' => ['schema' => ['3']]]],
+			'one schema id as a single value' => [['params' => ['schema' => '1']]],
+			'holding filter is paged after it narrows' => [['params' => ['schema' => [2, 3], '_limit' => 1, '_offset' => 1]]],
+			'holding filter with stats' => [['params' => ['schema' => [500]] + $stats]],
+			'schema totals keep the schema ids' => [['params' => ['_extend' => ['@self.stats', '@self.schemaStats']]]],
+			'schema totals for a non-admin' => [['params' => ['_extend' => ['@self.stats', '@self.schemaStats']], 'admin' => false]],
+			'schema totals without stats change nothing' => [['params' => ['_extend' => ['@self.schemaStats']]]],
+			'schema totals with schemas expand as before' => [['params' => ['_extend' => ['schemas', '@self.stats', '@self.schemaStats']]]],
 		];
 	}
 
@@ -129,6 +137,17 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			foreach ($args[0] as $id) {
 				if ($id < 100) {
 					$found[$id] = $this->schema($id);
+				}
+			}
+
+			return $found;
+		});
+		$schemaMapper->method('existingIds')->willReturnCallback(function (array $ids) {
+			$this->calls[] = ['schemaMapper.existingIds' => $ids];
+			$found = [];
+			foreach ($ids as $id) {
+				if ((int)$id < 100) {
+					$found[(int)$id] = (int)$id;
 				}
 			}
 
@@ -205,10 +224,11 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			];
 		});
 		$service->method('getSchemaObjectCounts')->willReturnCallback(function (...$args) {
-			$this->calls[] = ['registerService.getSchemaObjectCounts' => [$args[0], array_map(fn (Schema $s) => $s->getId(), $args[1])]];
+			$this->calls[] = ['registerService.getSchemaObjectCounts' => [$args[0], array_map(fn (Schema|int $s) => $s instanceof Schema ? $s->getId() : $s, $args[1])]];
 			$counts = [];
 			foreach ($args[1] as $schema) {
-				$counts[$schema->getId()] = ['total' => 10 * $schema->getId(), 'deleted' => 1, 'invalid' => 2, 'locked' => 0, 'size' => 100];
+				$id = $schema instanceof Schema ? $schema->getId() : $schema;
+				$counts[$id] = ['total' => 10 * $id, 'deleted' => 1, 'invalid' => 2, 'locked' => 0, 'size' => 100];
 			}
 
 			return $counts;

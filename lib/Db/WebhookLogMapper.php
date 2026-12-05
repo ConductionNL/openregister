@@ -103,6 +103,28 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	}//end findByWebhook()
 
 	/**
+	 * The number of logs findByWebhook() lists unbounded, counted in the database.
+	 *
+	 * @param int $webhookId Webhook ID
+	 *
+	 * @return int The number of logs.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.1
+	 */
+	public function countByWebhook(int $webhookId): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('COUNT(*)'))
+			->from($this->getTableName())
+			->where($qb->expr()->eq('webhook', $qb->createNamedParameter($webhookId, IQueryBuilder::PARAM_INT)));
+
+		$result = $qb->executeQuery();
+		$count  = (int) $result->fetchOne();
+		$result->closeCursor();
+
+		return $count;
+	}//end countByWebhook()
+
+	/**
 	 * Find failed logs that need retry
 	 *
 	 * @param DateTime $before Before timestamp

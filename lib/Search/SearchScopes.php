@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ namespace OCA\OpenRegister\Search;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 final class SearchScopes {
 
@@ -110,7 +110,7 @@ final class SearchScopes {
 	 *
 	 * @return self The scopes.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public static function parse(mixed $raw): self {
 		$found = ['app' => [], 'register' => [], 'schema' => [], self::FILES => [], 'unparsed' => []];
@@ -141,7 +141,7 @@ final class SearchScopes {
 	 *
 	 * @return boolean True when at least one scope narrows something.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function narrows(): bool {
 		return ($this->apps !== [] || $this->registers !== [] || $this->schemas !== [] || $this->filesOnly === true);
@@ -163,7 +163,7 @@ final class SearchScopes {
 	 *
 	 * @return array<int, int> The schema ids to search.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function narrowSchemas(array $schemas): array {
 		if ($this->schemas === [] && $this->registers === [] && $this->apps === []) {

@@ -44,7 +44,7 @@ final class ArchivalDeclarationValidators {
 	 *
 	 * @return ElementMappingValidatorInterface
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public static function elementMapping(): ElementMappingValidatorInterface {
 		return new ElementMappingValidator(catalogue: new MdtoElementCatalogue());

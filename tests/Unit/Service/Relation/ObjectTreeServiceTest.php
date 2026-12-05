@@ -23,7 +23,7 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace Unit\Service\Relation;
@@ -330,7 +330,7 @@ class ObjectTreeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	public function testANodeWithoutANameIsCalledByTheDeclaredPartyName(): void {
 		$this->unnamed = true;
@@ -354,7 +354,7 @@ class ObjectTreeServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	public function testTheDeclaredNameIsReadThroughTheRedaction(): void {
 		$this->unnamed = true;

@@ -1779,6 +1779,283 @@ OpenRegister's administrator settings SHALL include a permission matrix with one
 - **THEN** the response is 403 and the authorization is unchanged
 - @e2e exclude {asserted by the controller unit test in task 2.2}
 
+### Requirement: An empty rule list means one thing in each layer (REQ-RBAC-142)
+
+A schema cascade SHALL treat an empty or absent action as denied, because nothing
+runs after it. A property authorization block SHALL treat an action it does not
+name as carrying no restriction at that layer, with the object cascade still
+deciding. Neither SHALL be changed to match the other without first measuring the
+declarations that rely on it.
+
+#### Scenario: a named property action still narrows
+
+- **GIVEN** a property naming a group for `read`
+- **WHEN** somebody outside that group reads it
+- **THEN** it is refused
+
+#### Scenario: an unnamed property action does not narrow
+
+- **GIVEN** the same property, naming nothing for `update`
+- **WHEN** the property layer is asked
+- **THEN** it raises no objection, and the object cascade decides
+- @e2e exclude {layer semantics, covered by unit tests}
+
+#### Scenario: a schema cascade's empty action is denied
+
+- **GIVEN** a schema cascade declaring an action as an empty list
+- **WHEN** permission is checked
+- **THEN** it is denied, with only the admin and owner bypasses surviving
+
+### Requirement: A grant may name a role slot on the record rather than a principal (REQ-GSR-001)
+
+A per-object grant MAY name a party role declared on the record instead of a
+user or a group. The verbs SHALL be held by whoever occupies that role at the
+moment access is evaluated, SHALL move with the occupant when the role is
+reassigned, and SHALL be held by nobody while the role is vacant. No grant
+SHALL be copied onto the occupant. The scopes read SHALL name the slot as the
+source of such a grant.
+
+#### Scenario: the right follows the behandelaar
+
+- **GIVEN** a case with a grant of `update` to the role `behandelaar`, held by one user
+- **WHEN** the role is reassigned to a colleague
+- **THEN** the colleague may update the case
+- **AND** the first user may no longer update it
+- **AND** no grant was edited
+
+#### Scenario: an empty slot grants nothing
+
+- **GIVEN** the same case with the role vacant
+- **WHEN** any user's access is evaluated
+- **THEN** nobody holds the slot's verbs
+
+#### Scenario: the answer names the slot
+
+- **GIVEN** a user holding access only through the slot
+- **WHEN** their scopes are read for the case
+- **THEN** the source of the grant is the role slot
+
+### Requirement: A party relationship may grant dated access to the other party's records (REQ-GSR-002)
+
+A party relationship type MAY declare the verbs it grants on the records of
+the party at the other end. The grant SHALL hold only while the relationship
+record's period is current, SHALL be resolved at evaluation time rather than
+written onto the records, and SHALL be reported by the scopes read with the
+relationship as its source. A relationship that has ended or has not started
+SHALL grant nothing.
+
+#### Scenario: a gemachtigde reads what they are entitled to read
+
+- **GIVEN** a relationship type `gemachtigde of` declaring `read`, and a current relationship between two parties
+- **WHEN** the gemachtigde reads a record of the other party
+- **THEN** the read is allowed
+- **AND** the scopes read names the relationship as the source
+
+#### Scenario: the access ends with the mandate
+
+- **GIVEN** the same relationship, whose period has passed
+- **WHEN** the same read is attempted
+- **THEN** it is refused
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+#### Scenario: nothing is written onto the records
+
+- **GIVEN** a relationship granting access to forty records
+- **WHEN** the relationship is created
+- **THEN** no grant is written on any of the forty
+
+### Requirement: Handing work to somebody is its own verb (REQ-GSR-003)
+
+`assign` SHALL be part of the governed permission vocabulary and SHALL
+appear in the published permission catalogue. Reassigning a record SHALL be
+gated on `assign` for the record rather than on an administrator check.
+`assign` SHALL be grantable without `update`, and holding `update` SHALL NOT
+imply it.
+
+#### Scenario: a coordinator who cannot edit can still hand work over
+
+- **GIVEN** a user holding `read` and `assign` on a record and not `update`
+- **WHEN** they reassign it to a colleague
+- **THEN** the reassignment succeeds
+- **AND** a write to the record's data is still refused
+
+#### Scenario: an editor cannot reassign by virtue of editing
+
+- **GIVEN** a user holding `read` and `update` and not `assign`
+- **WHEN** they try to reassign the record
+- **THEN** the reassignment is refused
+
+#### Scenario: the verb is discoverable
+
+- **GIVEN** the permission catalogue
+- **WHEN** it is read
+- **THEN** `assign` is listed with its description
+- @e2e exclude {catalogue read, covered by unit tests}
+
+### Requirement: Emergency self-granted access is declared, bounded and announced (REQ-GSR-004)
+
+A schema MAY declare that emergency self-granted access is available, naming
+the verbs it may grant and its maximum duration. A principal SHALL be able
+to take such a grant on one record only by supplying a reason. The grant
+SHALL carry exactly the declared verbs, SHALL expire at the declared
+duration without any action, and SHALL NOT be renewable beyond an
+administered limit. Taking it SHALL notify a declared recipient at that
+moment. A schema that does not declare it SHALL refuse the attempt.
+
+#### Scenario: somebody at the counter is helped, on the record
+
+- **GIVEN** a schema declaring emergency access granting `read` for four hours
+- **WHEN** a handler takes it on one record with a reason
+- **THEN** they may read that record
+- **AND** the declared recipient is notified at that moment
+
+#### Scenario: it is not a route to administration
+
+- **GIVEN** the same declaration
+- **WHEN** the handler attempts to update the record under the grant
+- **THEN** the write is refused
+
+#### Scenario: it ends by itself
+
+- **GIVEN** the same grant, four hours later
+- **WHEN** the handler reads the record again
+- **THEN** the read is refused
+- @e2e exclude {time-dependent, covered by unit tests with a clock fixture}
+
+#### Scenario: a schema that does not allow it refuses
+
+- **GIVEN** a schema declaring no emergency access
+- **WHEN** a principal attempts to take it
+- **THEN** the attempt is refused naming the schema
+
+### Requirement: A grant may be marked as not travelling to descendants (REQ-GSR-005)
+
+A per-object grant MAY be marked as not inheritable. Such a grant SHALL hold
+on the object it is written on and SHALL NOT be resolved for any descendant
+through the declared hierarchy, while remaining distinct from a deny, which
+removes a verb inside its scope. The scopes read and the access review SHALL
+report the flag beside the provenance of every grant.
+
+#### Scenario: access to the parent does not reach the children
+
+- **GIVEN** a root object with a `read` grant marked not inheritable, and a child
+- **WHEN** the grantee reads the child
+- **THEN** the read is refused
+
+#### Scenario: it is not a deny
+
+- **GIVEN** the same grantee holding a separate inheritable `read` grant on the root through a group
+- **WHEN** they read the child
+- **THEN** the read is allowed through the inheritable grant
+
+#### Scenario: the review can be finished
+
+- **GIVEN** an object whose grants include inherited, direct and not-inheritable ones
+- **WHEN** the access review is read
+- **THEN** every grant names its source and whether it travels
+- @e2e exclude {discovery endpoint, covered by Newman}
+
+### Requirement: Rules an app projects at runtime are declared rights (REQ-RPG-001)
+
+OpenRegister SHALL offer apps the Kernel contract `RuntimeGroupRightsInterface`
+to declare, per register or schema the app ships, the authorization rules it
+writes at runtime for the groups it declares. A declaration SHALL replace the
+app's earlier runtime declaration for that register or schema, and an empty one
+SHALL withdraw it. The group-rights reconciler (REQ-RAH-003) SHALL treat a
+runtime-declared rule as declared: it SHALL keep it, and restore it when it is
+missing. It SHALL honour only rules of groups the app declares, on registers
+and schemas of that app; a runtime rule of any other group SHALL be ignored.
+
+#### Scenario: a handling team keeps its cases after another app imports
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuleTheAppDeclaredAtRuntimeIsKept; live check done 5 Dec 2026 (runtime-projected-group-rights 3.1). -->
+
+- **GIVEN** dossiq declares group `behandelaars` and, at runtime, declares and writes `{group: behandelaars, match: {caseType: {$in: [ct-1]}}}` on read and update of schema `case`
+- **WHEN** another app's configuration imports and the reconciler runs
+- **THEN** the rule is still on `case`, and no audit row names it
+
+#### Scenario: a withdrawn team rule is removed
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testWithoutTheRuntimeDeclarationTheSameRuleIsRemoved. -->
+
+- **GIVEN** the team left every case type and dossiq declared the block without its rule
+- **WHEN** the reconciler runs
+- **THEN** the rule is removed and an audit row names the removal
+
+#### Scenario: a runtime declaration cannot grant another group
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testARuntimeRuleForAGroupTheAppDoesNotDeclareIsIgnored. -->
+
+- **GIVEN** an app declares at runtime a `delete` rule for `team-noord`, a group it does not declare
+- **WHEN** the reconciler runs
+- **THEN** `team-noord` is not given `delete`
+
+### Requirement: An administrator exports the full authorisation matrix with provenance (REQ-RAH-001)
+
+`GET /api/permissions/matrix` SHALL be administrator only and SHALL accept `format` (`csv` or `json`) and `level` (`group` or `user`). It SHALL list one row per subject (group, or user with their groups), register, schema and action from the permission catalogue, with `granted` true or false and the deciding rule as REQ-PPD-004 names it (register default, schema rule, role, object grant, ancestor or deny). Per-object grants SHALL be listed as their own rows. The export SHALL carry `generatedAt`, `generatedBy`, the instance id, the row count and a SHA-256 of the rows, as CSV header comment lines or JSON fields, SHALL be streamed, and SHALL write one administrative audit row naming the export's hash.
+
+#### Scenario: an auditor receives the matrix
+- **GIVEN** two registers, five schemas, groups `woo-coordinator` and `redactie`, and a deny on `update` for `redactie` on schema `besluit`
+- **WHEN** a functional administrator downloads the matrix as CSV from the permissions page
+- **THEN** every group, schema and action pair is a row, `redactie` and `besluit` and `update` reads `granted false` with the deny as rule, and the header names who generated it, when, the row count and the hash
+
+#### Scenario: a non-administrator cannot export
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixControllerTest::testANonAdministratorGets403; hydra semantic-auth gate. -->
+
+- **GIVEN** a signed-in user who is not an administrator
+- **WHEN** they call the export
+- **THEN** the response is 403
+
+#### Scenario: the hash proves the file
+<!-- @e2e exclude Covered by PHPUnit PermissionMatrixExporterTest::testTheHashCoversTheRows. -->
+
+- **GIVEN** an exported matrix
+- **WHEN** a row is altered afterwards
+- **THEN** the SHA-256 of the rows no longer matches the header and the audit row
+
+### Requirement: Nobody grants a right they do not hold (REQ-RAH-002)
+
+Every write that grants a right (schema and register authorization blocks and role matrix, object shares carrying permissions, organisation roles, derived grant rules, API tokens) SHALL call one `GrantCeiling` check before storing. For a caller who is not a Nextcloud administrator, a grant SHALL be refused with 403 `{error: "grant-exceeds-granter", excess: [{register, schema, action}]}` when it gives an action on a register or schema the caller does not hold there by effective scope, and `manage` SHALL never be grantable. Nothing SHALL be stored on refusal. A grant within the caller's rights SHALL be stored as today.
+
+#### Scenario: a functional administrator cannot hand out more than they have
+- **GIVEN** a delegated administrator who holds `read` and `update` on schema `publicatie` and is not a Nextcloud administrator
+- **WHEN** they edit the schema's authorization to give group `redactie` `delete`
+- **THEN** the save is refused naming `delete` on `publicatie`, and the block is unchanged
+
+#### Scenario: every grant path is guarded
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingCoverageTest::testEveryGrantWriteCallsTheCeiling, which lists the grant writing actions and asserts each calls GrantCeiling, failing on a new one without it. -->
+
+- **GIVEN** the grant writing actions of the app
+- **WHEN** the suite runs
+- **THEN** each calls `GrantCeiling` before it stores
+
+#### Scenario: a share cannot carry more than its sharer holds
+<!-- @e2e exclude Covered by PHPUnit GrantCeilingTest::testAShareBeyondTheSharersRightsIsRefused through ObjectSharingController::createShare. -->
+
+- **GIVEN** a user with `read` only on an object
+- **WHEN** they share it with `update`
+- **THEN** the share is refused naming `update`
+
+### Requirement: A product-owned group's rights are restored to what the product declares (REQ-RAH-003)
+
+The configuration import SHALL store, per app, the rights its configuration declares for each declared group. `GroupReconciler` SHALL, for declared groups only, restore a declared right missing from a live authorization block and remove a right present in a live block but not declared, SHALL write one administrative audit row per change naming the group, the register or schema, the action, the direction and the app that declares it, and SHALL log it. It SHALL run on `GroupReconcilerJob` and at the end of every configuration import. It SHALL NOT change group membership, and SHALL NOT change entries for groups the app does not declare.
+
+#### Scenario: an edited product group is reverted on upgrade
+- **GIVEN** opencatalogi declares group `woo-redactie` with `update` on schema `publicatie`, and an administrator removed that right and added `delete`
+- **WHEN** opencatalogi is upgraded and its configuration imports
+- **THEN** `woo-redactie` again holds `update` and no longer holds `delete` on `publicatie`, and two audit rows name the reverts
+
+#### Scenario: the organisation's own groups are left alone
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testAnUndeclaredGroupIsNotTouched. -->
+
+- **GIVEN** an organisation group `team-noord` added to the same schema
+- **WHEN** the reconciler runs
+- **THEN** `team-noord`'s entries are unchanged
+
+#### Scenario: membership is the organisation's
+<!-- @e2e exclude Covered by PHPUnit GroupReconcilerRightsTest::testMembershipIsNeverChanged. -->
+
+- **GIVEN** five users added to `woo-redactie` by an administrator
+- **WHEN** the reconciler runs
+- **THEN** the five are still members
+
 ## ZGW Autorisaties Mapping Guide
 
 OpenRegister's existing group-based RBAC maps directly to ZGW autorisaties concepts. No additional code is required -- this is a configuration and documentation concern.

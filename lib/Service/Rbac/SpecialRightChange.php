@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * A change of the groups that hold the special right to manage grants on an
  * organisation's records: the list before the save and the list after it.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class SpecialRightChange {
 	/**
@@ -35,7 +35,7 @@ final class SpecialRightChange {
 	 * @param array<int|string, mixed> $before The list before.
 	 * @param array<int|string, mixed> $after  The list after.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function __construct(
 		public readonly array $before,

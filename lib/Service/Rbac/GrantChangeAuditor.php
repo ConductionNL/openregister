@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Turns a change of who may reach a record into audit-trail entries.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class GrantChangeAuditor implements GrantChangeAuditorInterface {
 
@@ -110,7 +110,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordGrant(ObjectEntity $object, array $grant, ?string $admittedAs): void {
 		$changed = $this->describe(grant: $grant, admittedAs: $admittedAs);
@@ -126,7 +126,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordRevoke(ObjectEntity $object, array $grant, ?string $admittedAs): void {
 		$changed = $this->describe(grant: $grant, admittedAs: $admittedAs);
@@ -142,7 +142,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordOwnerGroup(ObjectEntity $object, ?string $before, ?string $after): void {
 		if ($before === $after) {
@@ -163,7 +163,7 @@ class GrantChangeAuditor implements GrantChangeAuditorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordSpecialRight(string $organisationUuid, SpecialRightChange $change): void {
 		$key = 'organisation ' . $organisationUuid . ': ' . OrganisationSpecialRights::GRANT_MANAGE;

@@ -26,7 +26,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -197,7 +197,7 @@ class FlowStream extends Entity implements JsonSerializable {
 	 *
 	 * @throws LengthException When the path would exceed the column.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public static function childPath(string $parentPath, int $index): string {
 		$path = $parentPath . '.' . str_pad((string)$index, self::SEGMENT_WIDTH, '0', STR_PAD_LEFT);
@@ -224,7 +224,7 @@ class FlowStream extends Entity implements JsonSerializable {
 	 *
 	 * @return string The common prefix; the root path when nothing is shared.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public static function commonPrefix(array $paths): string {
 		$paths = array_values(array_filter($paths, static fn (mixed $path): bool => is_string($path) === true && $path !== ''));

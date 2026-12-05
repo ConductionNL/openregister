@@ -103,7 +103,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testLabelCardinalityStaysBounded(): void {
 		$open = [];
@@ -139,7 +139,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testFewFlowsHaveNoOtherSeries(): void {
 		$mapper = $this->createMock(originalClassName: TaskMapper::class);

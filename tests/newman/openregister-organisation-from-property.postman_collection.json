@@ -1,0 +1,1134 @@
+{
+	"info": {
+		"name": "OpenRegister organisation from a property",
+		"description": "openspec/changes/object-organisation-from-a-property task 1.3 (REQ-OOP-001): a schema declaring x-openregister-organisation.fromProperty, an object created by a member of two organisations naming the second, read by a user of only the first (absent) and of only the second (present); the 403 non-member and 422 unknown refusals with their bodies. Creates and removes its own accounts, organisations, schema and register.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "username",
+			"value": "admin"
+		},
+		{
+			"key": "password",
+			"value": "admin"
+		},
+		{
+			"key": "user_password",
+			"value": "Oop-Pass-123-x"
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "org_a",
+			"value": ""
+		},
+		{
+			"key": "org_b",
+			"value": ""
+		},
+		{
+			"key": "schema_id",
+			"value": ""
+		},
+		{
+			"key": "register_id",
+			"value": ""
+		},
+		{
+			"key": "object_id",
+			"value": ""
+		}
+	],
+	"protocolProfileBehavior": {
+		"disableCookies": true
+	},
+	"item": [
+		{
+			"name": "Setup: account oop-both",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\":\"oop-both-{{run}}\",\"password\":\"{{user_password}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: account oop-a",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\":\"oop-a-{{run}}\",\"password\":\"{{user_password}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: account oop-b",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\":\"oop-b-{{run}}\",\"password\":\"{{user_password}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: organisation A",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('org_a', pm.response.json().organisation.uuid);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\":\"Organisation A {{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: organisation B",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('org_b', pm.response.json().organisation.uuid);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"name\":\"Organisation B {{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: oop-both joins organisation A",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_a}}/join",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userId\":\"oop-both-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: oop-both joins organisation B",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_b}}/join",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userId\":\"oop-both-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: oop-a joins organisation A",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_a}}/join",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userId\":\"oop-a-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: oop-b joins organisation B",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/organisations/{{org_b}}/join",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userId\":\"oop-b-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Import a schema that takes the organisation from its organization property",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"const s = pm.response.json();",
+							"pm.collectionVariables.set('schema_id', s.id);",
+							"pm.test('the annotation is kept', () => pm.expect(s.configuration['x-openregister-organisation']).to.eql({ fromProperty: 'organization' }));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Organisation from a property {{run}}\",\"slug\":\"oop-{{run}}\",\"properties\":{\"title\":{\"type\":\"string\"},\"organization\":{\"type\":\"string\",\"format\":\"uuid\"}},\"configuration\":{\"x-openregister-organisation\":{\"fromProperty\":\"organization\"}},\"authorization\":{\"create\":[\"user:oop-both-{{run}}\",\"user:oop-a-{{run}}\"],\"read\":[\"user:oop-both-{{run}}\",\"user:oop-a-{{run}}\",\"user:oop-b-{{run}}\"],\"update\":[\"user:oop-both-{{run}}\"]}}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: a register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('register_id', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Organisation from a property {{run}}\",\"slug\":\"oop-reg-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: the register lists the schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemas\":[{{schema_id}}]}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A member of both creates an object naming the second organisation",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"const o = pm.response.json();",
+							"pm.collectionVariables.set('object_id', o.id);",
+							"pm.test('the object belongs to the organisation the property names', () => pm.expect(o['@self'].organisation).to.equal(pm.collectionVariables.get('org_b')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Publicatie {{run}}\",\"organization\":\"{{org_b}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-both-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A user of only the first organisation does not find it",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('absent (404)', () => pm.expect(pm.response.code).to.equal(404));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-a-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Nor in the list",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"pm.test('the object is not listed', () => pm.expect(pm.response.json().results.map(r => r.id)).to.not.include(pm.collectionVariables.get('object_id')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-a-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "A user of only the second organisation reads it",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"pm.test('present, in the second organisation', () => { const o = pm.response.json(); pm.expect(o.id).to.equal(pm.collectionVariables.get('object_id')); pm.expect(o['@self'].organisation).to.equal(pm.collectionVariables.get('org_b')); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-b-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "And in the list",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"pm.test('the object is listed', () => pm.expect(pm.response.json().results.map(r => r.id)).to.include(pm.collectionVariables.get('object_id')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-b-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Naming an organisation the caller is not a member of is refused with 403",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('403', () => pm.expect(pm.response.code).to.equal(403));",
+							"const b = pm.response.json();",
+							"pm.test('the body names the refusal, the property and the organisation', () => { pm.expect(b.error).to.equal('organisation-not-a-member'); pm.expect(b.property).to.equal('organization'); pm.expect(b.organisation).to.equal(pm.collectionVariables.get('org_b')); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Niet van mij {{run}}\",\"organization\":\"{{org_b}}\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-a-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Naming an organisation that does not exist is refused with 422",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('422', () => pm.expect(pm.response.code).to.equal(422));",
+							"const b = pm.response.json();",
+							"pm.test('the body names the refusal, the property and the organisation', () => { pm.expect(b.error).to.equal('organisation-unknown'); pm.expect(b.property).to.equal('organization'); pm.expect(b.organisation).to.equal('00000000-0000-4000-8000-000000000000'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Onbekend {{run}}\",\"organization\":\"00000000-0000-4000-8000-000000000000\"}"
+				},
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "oop-both-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the object",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: account oop-both",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is removed', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users/oop-both-{{run}}?format=json"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: account oop-a",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is removed', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users/oop-a-{{run}}?format=json"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: account oop-b",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is removed', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users/oop-b-{{run}}?format=json"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		}
+	]
+}

@@ -1,0 +1,636 @@
+{
+	"info": {
+		"name": "OpenRegister records API (REQ-RAT-001)",
+		"description": "records-api-and-table-stated task 2.1: on a schema of its own, list, create, read, replace, patch and delete a record, and a 403 on delete for a signed-in caller outside the delete rule of the schema (an action the schema does not list is open to everyone, docs/features/organisation-roles.md). Self-cleaning. Run: newman run tests/integration/openregister-records-api.postman_collection.json --env-var base_url=http://localhost:8080 --env-var admin_user=admin --env-var admin_password=admin",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "rat_user",
+			"value": ""
+		},
+		{
+			"key": "rat_password",
+			"value": ""
+		},
+		{
+			"key": "rat_schema_id",
+			"value": ""
+		},
+		{
+			"key": "rat_register_id",
+			"value": ""
+		},
+		{
+			"key": "rat_object_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Records API (REQ-RAT-001)",
+			"item": [
+				{
+					"name": "0. Create a caller without delete rights",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the caller is created', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('rat_user', 'rat-reader-' + Date.now());",
+									"pm.collectionVariables.set('rat_password', 'Rat-Reader-Pass-' + Date.now());"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v1.php/cloud/users?format=json",
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "userid",
+									"value": "{{rat_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{rat_password}}"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "1. Create a schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the schema is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.collectionVariables.set('rat_schema_id', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"Melding {{$timestamp}}\",\n \"slug\": \"rat-melding-{{$timestamp}}\",\n \"required\": [\n  \"omschrijving\"\n ],\n \"properties\": {\n  \"omschrijving\": {\n   \"type\": \"string\"\n  },\n  \"prioriteit\": {\n   \"type\": \"string\"\n  }\n },\n \"authorization\": {\n  \"create\": [\n   \"authenticated\"\n  ],\n  \"read\": [\n   \"authenticated\"\n  ],\n  \"update\": [\n   \"authenticated\"\n  ],\n  \"delete\": [\n   \"admin\"\n  ]\n }\n}"
+						}
+					}
+				},
+				{
+					"name": "2. Create a register holding it",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the register is created', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"pm.collectionVariables.set('rat_register_id', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"title\": \"Meldingen {{$timestamp}}\",\n \"slug\": \"rat-meldingen-{{$timestamp}}\",\n \"schemas\": [\n  \"{{rat_schema_id}}\"\n ]\n}"
+						}
+					}
+				},
+				{
+					"name": "3. Create a record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('create answers 201', () => pm.response.to.have.status(201));",
+									"const self = pm.response.json()['@self'];",
+									"pm.test('the record has an id', () => pm.expect(self.id).to.be.a('string'));",
+									"pm.collectionVariables.set('rat_object_id', self.id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"omschrijving\": \"Lantaarnpaal kapot\",\n \"prioriteit\": \"laag\"\n}"
+						}
+					}
+				},
+				{
+					"name": "4. List the records",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('list answers 200', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('the list holds the record', () => pm.expect(body.results.map(r => r['@self'].id)).to.include(pm.collectionVariables.get('rat_object_id')));",
+									"pm.test('the list is paged', () => { pm.expect(body).to.have.property('total'); pm.expect(body).to.have.property('page'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}"
+					}
+				},
+				{
+					"name": "5. Read the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('read answers 200', () => pm.response.to.have.status(200));",
+									"pm.test('read returns the stored values', () => pm.expect(pm.response.json().omschrijving).to.eql('Lantaarnpaal kapot'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}"
+					}
+				},
+				{
+					"name": "6. Replace the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('replace answers 200', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('replace stores the new value', () => pm.expect(body.omschrijving).to.eql('Lantaarnpaal hersteld'));",
+									"pm.test('replace drops a value it does not carry', () => pm.expect(body.prioriteit === undefined || body.prioriteit === null).to.be.true);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"omschrijving\": \"Lantaarnpaal hersteld\"\n}"
+						}
+					}
+				},
+				{
+					"name": "7. Patch the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('patch answers 200', () => pm.response.to.have.status(200));",
+									"const body = pm.response.json();",
+									"pm.test('patch sets the given value', () => pm.expect(body.prioriteit).to.eql('hoog'));",
+									"pm.test('patch keeps the other values', () => pm.expect(body.omschrijving).to.eql('Lantaarnpaal hersteld'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n \"prioriteit\": \"hoog\"\n}"
+						}
+					}
+				},
+				{
+					"name": "8. A caller without the right may not delete",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('delete without the right answers 403', () => pm.response.to.have.status(403));"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// The administrator's session cookie would win over this request's basic auth.",
+									"pm.cookies.jar().clear(pm.environment.replaceIn('{{base_url}}'), () => {});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{rat_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{rat_password}}",
+									"type": "string"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "9. The record is still there",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the refused delete left the record', () => pm.response.to.have.status(200));"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Drop the caller's session so the administrator's basic auth applies again.",
+									"pm.cookies.jar().clear(pm.environment.replaceIn('{{base_url}}'), () => {});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}"
+					}
+				},
+				{
+					"name": "10. Delete the record",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('delete answers 204 or 200', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}"
+					}
+				},
+				{
+					"name": "11. The record is gone",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a deleted record reads 404', () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{rat_register_id}}/{{rat_schema_id}}/{{rat_object_id}}"
+					}
+				},
+				{
+					"name": "12. Clean up: register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register removed', () => pm.expect(pm.response.code).to.be.below(300));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{rat_register_id}}"
+					}
+				},
+				{
+					"name": "13. Clean up: schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema removed', () => pm.expect(pm.response.code).to.be.below(300));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{rat_schema_id}}"
+					}
+				},
+				{
+					"name": "14. Clean up: caller",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('caller removed', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"url": "{{base_url}}/ocs/v1.php/cloud/users/{{rat_user}}?format=json"
+					}
+				}
+			]
+		}
+	]
+}

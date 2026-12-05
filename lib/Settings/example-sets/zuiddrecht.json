@@ -153,6 +153,14 @@
 				"subAdmins": [
 					"pieter"
 				]
+			},
+			{
+				"key": "college",
+				"gid": "zuiddrecht-college",
+				"displayName": "College van B&W",
+				"subAdmins": [
+					"pieter"
+				]
 			}
 		],
 		"people": [
@@ -881,6 +889,23 @@
 				}
 			},
 			{
+				"key": "karinverbeek",
+				"uid": "karin.verbeek",
+				"displayName": "Karin Verbeek",
+				"givenName": "Karin",
+				"prefix": "",
+				"familyName": "Verbeek",
+				"email": "karin.verbeek@zuiddrecht.example",
+				"role": "employee",
+				"department": "College van B&W",
+				"groups": [
+					"medewerkers",
+					"college"
+				],
+				"function": "Wethouder verkeer en openbare ruimte",
+				"$comment": "The alderman (wethouder) for traffic and public space, portfolio holder of the Lindelaan cycle path lighting: her mail in Lars de Koning's inbox asks him to prepare the college decision, so she is a known sender and the Portefeuillehouder on that case. Not Karin Smit (key karin), the business contact."
+			},
+			{
 				"key": "marieke",
 				"uid": "marieke.visser",
 				"displayName": "Marieke Visser",
@@ -1370,6 +1395,7 @@
 				"key": "gemeente",
 				"name": "Gemeente Zuiddrecht",
 				"slug": "zuiddrecht",
+				"tooi": "https://identifier.overheid.nl/tooi/id/gemeente/gm9999",
 				"description": "De voorbeeldgemeente van de Zuiddrecht demo. Alles van deze organisatie is demo-inhoud.",
 				"members": [
 					"daan",
@@ -1400,7 +1426,8 @@
 					"samira",
 					"noor",
 					"lars",
-					"marieke"
+					"marieke",
+					"karinverbeek"
 				]
 			},
 			{

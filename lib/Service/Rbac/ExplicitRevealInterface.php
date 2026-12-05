@@ -51,7 +51,7 @@ interface ExplicitRevealInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function grantFor(string $objectId, string $reveal): void;
 
@@ -69,7 +69,7 @@ interface ExplicitRevealInterface {
 	 *
 	 * @throws ExplicitRevealQueryException When the query names such a property.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function refuseOracleQuery(array $query, ?Schema $schema): void;
 }//end interface

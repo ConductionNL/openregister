@@ -631,7 +631,7 @@ class ArchivalDecisionResolver {
      *
      * @return array<string, mixed> The decision, with the process facts.
      *
-     * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+     * @spec openspec/specs/retention-management/spec.md
      */
     private function withProcessRecord(array $decision, array $retention): array {
         $row = ArchivalText::fromString(value: ($retention['selectielijstRow'] ?? null));

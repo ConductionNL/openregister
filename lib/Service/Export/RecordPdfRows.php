@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Export;
  * says the user may not read it, so a field the user cannot read never reaches
  * the PDF, not even its label. It reads nothing itself.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
  */
 final class RecordPdfRows {
 
@@ -62,7 +62,7 @@ final class RecordPdfRows {
 	 *
 	 * @return RowsTable The rows, one per readable field.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-single-record-exports-as-a-pdf
 	 */
 	public function table(string $title, ?string $uuid, array $properties, callable $readable, callable $value): RowsTable {
 		$rows = [];

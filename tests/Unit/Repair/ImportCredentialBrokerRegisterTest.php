@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-broker-organisation-scope/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-credential-broker-organisation-scope/tasks.md
  */
 
 declare(strict_types=1);

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
  */
 
 declare(strict_types=1);
@@ -279,6 +279,25 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertTrue($this->chunkSearches[0]->allowUnrankedFallback);
 	}//end testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject()
 
+	public function testAHitInsideAZipNamesTheArchiveAndTheMemberPath(): void {
+		$member = self::chunk(fileId: 70, text: 'De kapvergunning Lindelaan is verleend.');
+		$member['metadata'] = ['member' => 'brieven/bezwaar-2024.pdf'];
+		$provider = $this->provider(
+			chunks: [$member],
+			owners: [70 => 'zaak-1'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1')]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'kapvergunning Lindelaan']);
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('aanslag-70.txt › brieven/bezwaar-2024.pdf', $entries[0]['title']);
+		$this->assertSame('brieven/bezwaar-2024.pdf', $entries[0]['attributes']['member']);
+		$this->assertSame('aanslag-70.txt', $entries[0]['attributes']['fileName']);
+		$this->assertSame('70', $entries[0]['attributes']['fileId']);
+		$this->assertStringEndsWith('Aanslag zaak-1', $entries[0]['subline']);
+	}//end testAHitInsideAZipNamesTheArchiveAndTheMemberPath()
+
 	public function testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit(): void {
 		$provider = $this->provider(
 			chunks: [self::chunk(fileId: 70, text: 'dijkgraaf')],
@@ -371,7 +390,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles(): void {
 		$provider = $this->provider(

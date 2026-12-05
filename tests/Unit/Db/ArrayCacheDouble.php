@@ -49,29 +49,29 @@ final class ArrayCacheDouble implements ICache {
 	 */
 	public array $cleared = [];
 
-	public function get(string $key) {
+	public function get($key) {
 		return $this->values[$key] ?? null;
 	}
 
-	public function set(string $key, $value, int $ttl = 0) {
+	public function set($key, $value, $ttl = 0) {
 		$this->values[$key] = $value;
-		$this->ttls[$key]   = $ttl;
+		$this->ttls[$key]   = (int) $ttl;
 		return true;
 	}
 
-	public function hasKey(string $key) {
+	public function hasKey($key) {
 		return array_key_exists($key, $this->values);
 	}
 
-	public function remove(string $key) {
+	public function remove($key) {
 		unset($this->values[$key]);
 		return true;
 	}
 
-	public function clear(string $prefix = '') {
-		$this->cleared[] = $prefix;
+	public function clear($prefix = '') {
+		$this->cleared[] = (string) $prefix;
 		foreach (array_keys($this->values) as $key) {
-			if (str_starts_with($key, $prefix) === true) {
+			if (str_starts_with((string) $key, (string) $prefix) === true) {
 				unset($this->values[$key]);
 			}
 		}

@@ -65,7 +65,7 @@ trait EntityRbacTrait {
 	 * @return bool True if user has permission, false otherwise
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
 	 */
 	protected function hasRbacPermission(string $action, string $entityType): bool {
 		if ($this->isCurrentUserAdmin() === true) {
@@ -120,7 +120,7 @@ trait EntityRbacTrait {
 	 *
 	 * @return bool True when `public` is granted the action.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-an-entity-may-declare-anonymous-access-and-it-must-be-honoured
 	 */
 	private function publicPolicyAllows(string $action, string $entityType): bool {
 		$organisation = $this->policyOrganisation();
@@ -148,7 +148,7 @@ trait EntityRbacTrait {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, string $action, string $entityType, bool $ruleExists): void {
 		$cause = 'no-rule';
@@ -290,7 +290,7 @@ trait EntityRbacTrait {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function groupsGrant(array $userGroups, mixed $allowedGroups): bool {
 		return $this->entityRuleEvaluator()->anyGroupAllowed(userGroups: $userGroups, allowedGroups: $allowedGroups);
@@ -304,7 +304,7 @@ trait EntityRbacTrait {
 	 *
 	 * @return AuthorizationRuleEvaluator The evaluator.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function entityRuleEvaluator(): AuthorizationRuleEvaluator {
 		return new AuthorizationRuleEvaluator();

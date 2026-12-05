@@ -66,4 +66,42 @@ class GenericSettingsControllerTest extends TestCase {
 			);
 		}
 	}//end testCreateAndLoadAreFullAdminOnly()
+
+	public function testIndexCarriesTheTogglesAndTheirDeclarations(): void {
+		$svc = $this->createMock(AppHostSettingsService::class);
+		$svc->method('getSettings')->willReturn(['isAdmin' => true]);
+		$svc->method('featureSettings')->willReturn(['features' => ['ai-summary' => false], 'featureDeclarations' => [['key' => 'ai-summary', 'label' => 'AI summary', 'default' => true]]]);
+
+		$data = $this->controller($svc)->index()->getData();
+
+		$this->assertSame(['ai-summary' => false], $data['features']);
+		$this->assertSame('AI summary', $data['featureDeclarations'][0]['label']);
+	}//end testIndexCarriesTheTogglesAndTheirDeclarations()
+
+	public function testUpdateWritesTheToggles(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['features' => ['ai-summary' => false]]);
+		$svc = $this->createMock(AppHostSettingsService::class);
+		$svc->expects($this->once())->method('updateFeatures')->with(['ai-summary' => false])->willReturn(['ai-summary' => false]);
+		$svc->method('updateSettings')->willReturn(['isAdmin' => true]);
+		$svc->method('featureSettings')->willReturn(['features' => ['ai-summary' => false], 'featureDeclarations' => []]);
+
+		$response = (new GenericSettingsController('myapp', $request, $svc))->update();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['ai-summary' => false], $response->getData()['config']['features']);
+	}//end testUpdateWritesTheToggles()
+
+	public function testAnUndeclaredToggleRefusesTheWholeRequest(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['features' => ['unknown' => true], 'register' => 'r-1']);
+		$svc = $this->createMock(AppHostSettingsService::class);
+		$svc->method('updateFeatures')->willThrowException(new \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException(appId: 'myapp', key: 'unknown'));
+		$svc->expects($this->never())->method('updateSettings');
+
+		$response = (new GenericSettingsController('myapp', $request, $svc))->update();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertStringContainsString('unknown', $response->getData()['message']);
+	}//end testAnUndeclaredToggleRefusesTheWholeRequest()
 }//end class

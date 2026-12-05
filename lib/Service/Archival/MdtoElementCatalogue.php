@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ class MdtoElementCatalogue {
 	 *
 	 * @throws RuntimeException When the XSD is missing, unreadable or yields no elements.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function elements(): array {
 		if ($this->catalogue !== null) {
@@ -103,7 +103,7 @@ class MdtoElementCatalogue {
 	 *
 	 * @throws RuntimeException When the XSD cannot be read.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function mandatory(): array {
 		return array_keys(array_filter($this->elements()));
@@ -116,7 +116,7 @@ class MdtoElementCatalogue {
 	 *
 	 * @return bool True when the XSD declares it on an informatieobject.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function knows(string $element): bool {
 		return array_key_exists($element, $this->elements());

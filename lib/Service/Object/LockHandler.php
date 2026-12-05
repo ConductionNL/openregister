@@ -204,9 +204,15 @@ class LockHandler {
 	 * @throws NotAuthorizedException If a user who may not update the object asks for its lock.
 	 *
 	 * @spec openspec/specs/lock-needs-update-permission/spec.md#requirement-a-user-lock-needs-update-permission-on-the-object
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	private function lockStoredObject(array $context, PublishedLockRequest $request): array {
 		$this->authorization->assertMayLock(context: $context);
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; locking it stays with that organisation.
+		if ($this->stores->magicMapper->readsOnlyAsShippedConfiguration(row: $context['object']) === true) {
+			throw new NotAuthorizedException(message: 'You may not lock this object.');
+		}
 
 		// Use MagicMapper for lock operation.
 		$objectAfter = $this->stores->magicMapper->lockObjectEntity(
@@ -220,7 +226,7 @@ class LockHandler {
 		// The run bookkeeping lets the terminal listener and the sweep find a run's
 		// lock without reading objects; the payload on the object stays the sole
 		// authority for the write guard.
-		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep($request->runUuid, $request->nodeId));
+		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep(runUuid: $request->runUuid, nodeId: $request->nodeId));
 		$this->stores->auditTrailMapper->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'lock'));
 		$this->logLocked(after: $objectAfter, request: $request);
 

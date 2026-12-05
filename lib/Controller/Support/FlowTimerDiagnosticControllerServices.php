@@ -30,7 +30,7 @@ use OCP\IUserSession;
 /**
  * The collaborators of FlowTimerDiagnosticController, wired by DI autowiring.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class FlowTimerDiagnosticControllerServices {
 	/**
@@ -41,7 +41,7 @@ final class FlowTimerDiagnosticControllerServices {
 	 * @param TermDiagnosticInterface $diagnostic The engine, narrating.
 	 * @param WorkingCalendarDefinitionsInterface $calendars Builds and validates the calendar definition.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

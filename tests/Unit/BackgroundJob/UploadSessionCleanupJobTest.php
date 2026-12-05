@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
+ * @spec openspec/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
  */
 
 declare(strict_types=1);
@@ -109,7 +109,8 @@ class UploadSessionCleanupJobTest extends TestCase {
 			settings: new FileSettingsHandler(appConfig: $appConfig),
 			files: $this->createMock(FileWriterInterface::class),
 			clock: $clock,
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			malwareCheck: new \OCA\OpenRegister\Tests\Unit\Service\File\PassingUploadMalwareCheck()
 		);
 	}//end service()
 

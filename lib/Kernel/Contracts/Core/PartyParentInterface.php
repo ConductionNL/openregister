@@ -37,7 +37,7 @@ interface PartyParentInterface {
 	 *
 	 * @return array{property: string, maxDepth: int, nameProperty: string|null}|null The declaration, the depth as the annotation states it.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function parentOf(Schema $schema): ?array;
 }//end interface

@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\PortalTaskDelivery
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 class PortalTaskDeliverySummariseGoldenTest extends TestCase {
 	private const T1 = '2026-03-01T10:00:00+00:00';

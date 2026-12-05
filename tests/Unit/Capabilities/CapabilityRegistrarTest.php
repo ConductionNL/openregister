@@ -68,7 +68,7 @@ class CapabilityRegistrarTest extends TestCase {
 	 * The search scopes capability Nextcloud constructs on every page render is the
 	 * on-demand wrapper: building it resolves nothing from the container.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 *
 	 * @return void
 	 */

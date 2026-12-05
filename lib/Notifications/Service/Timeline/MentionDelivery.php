@@ -27,7 +27,7 @@ use OCP\Notification\IManager;
 /**
  * How a mention notification is sent and where its link points.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final readonly class MentionDelivery {
 	/**

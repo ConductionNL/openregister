@@ -10,7 +10,7 @@
  * without a deadline, any other rung or timer, and a second fire for the same
  * deadline record nothing; a moved deadline is warned again.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 
 declare(strict_types=1);

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md
+ * @spec openspec/specs/federation/spec.md
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * FAIL CLOSED. A schema that cannot be read, or a cascade that cannot be
  * resolved, refuses: the object is not served.
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+ * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
  */
 class RemoteRecipientGate {
 
@@ -86,7 +86,7 @@ class RemoteRecipientGate {
 	 *
 	 * @return array<int, string> `remote:*`, and `remote:<cloud id>` when the share names one.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public static function principalsOf(FederatedShare $share): array {
 		$principals = [self::ANY_REMOTE];
@@ -107,7 +107,7 @@ class RemoteRecipientGate {
 	 *
 	 * @return bool True when the object must not be served or written for this verb.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
 		try {

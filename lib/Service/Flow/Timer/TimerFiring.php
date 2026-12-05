@@ -37,7 +37,7 @@ final class TimerFiring {
 	 * @param string|null $rungKey    The rung's stable key, for a rung fire.
 	 * @param string|null $rungTrigger The rung's trigger (preBreach, slaBreached or postBreach), for a rung fire.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function __construct(
 		public readonly string $kind,

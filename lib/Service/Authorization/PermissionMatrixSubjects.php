@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IUserManager;
 /**
  * Reads every group, or every user and their groups, from Nextcloud.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 class PermissionMatrixSubjects {
 
@@ -42,7 +42,7 @@ class PermissionMatrixSubjects {
 	 * @param IGroupManager $groupManager Lists the groups and a user's groups.
 	 * @param IUserManager  $userManager  Walks every user.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function __construct(
 		private readonly IGroupManager $groupManager,
@@ -57,7 +57,7 @@ class PermissionMatrixSubjects {
 	 *
 	 * @return array<int, PermissionMatrixSubject> The subjects.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function of(string $level): array {
 		$subjects = $this->groups();

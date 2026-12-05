@@ -553,6 +553,21 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				</div>
 			</div>
 
+			<!-- Field rights per role (modelling-field-access-editor 2.1, board OrProperty):
+			the property's authorization block, enforced by PropertyRbacHandler. -->
+			<div class="fieldAccessSection">
+				<h5 class="fieldAccessTitle">
+					{{ t('openregister', 'Field rights per role') }}
+				</h5>
+				<CnPropertyAccessEditor
+					:modelValue="properties.authorization || null"
+					:groups="accessGroups"
+					:required="properties.required === true"
+					:schemaAuthorization="schemaStore.schemaItem?.authorization || null"
+					:disabled="loading"
+					@update:modelValue="setPropertyAuthorization" />
+			</div>
+
 			<!-- Computed value (computed-values-by-json-ast). The JSON AST is the
 			     engine an administrator authors: it diffs cleanly in a schema
 			     history and cannot reach a function nobody reviewed. Twig
@@ -809,6 +824,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -844,6 +860,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
@@ -886,13 +903,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -951,6 +969,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </template>
 
 <script>
+import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -972,6 +991,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 import SchemaRelationFields from './SchemaRelationFields.vue'
 import { ensureRegisterAndSchemaLists } from '../../composables/registerSchemaLists.js'
+import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 import { fetchSchemaIndexes } from '../../services/schemaIndexes.js'
 import {
 	codedStoreOptions,
@@ -1141,6 +1161,7 @@ function requestState() {
 		schemaLoading: false,
 		selectedRegister: null,
 		selectedSchema: null,
+		accessGroups: [],
 	}
 }
 
@@ -1158,6 +1179,7 @@ export default {
 		NcDateTimePicker,
 		NcTextArea,
 		SchemaRelationFields,
+		CnPropertyAccessEditor,
 	},
 
 	data() {
@@ -1178,7 +1200,7 @@ export default {
 		/**
 		 * The validation keywords a message row may pick.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 * @return {Array<string>}
 		 */
 		messageKeywords() {
@@ -1574,9 +1596,42 @@ export default {
 		this.loadRegistersAndSchemas()
 		this.loadOperatorCatalogue()
 		this.loadTextSearchIndexAvailability()
+		this.loadAccessGroups()
 	},
 
 	methods: {
+		/**
+		 * Load the Nextcloud groups the field access editor offers. Without
+		 * them the editor still shows Everyone and Signed-in users.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @return {Promise<void>}
+		 */
+		async loadAccessGroups() {
+			try {
+				const ids = await fetchGroupIds()
+				this.accessGroups = ids ? groupOptions(ids) : []
+			} catch {
+				this.accessGroups = []
+			}
+		},
+
+		/**
+		 * Keep the editor's authorization block on the property, or drop the
+		 * key when the editor names nothing.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
+		 * @param {object|null} block The property's new authorization block
+		 * @return {void}
+		 */
+		setPropertyAuthorization(block) {
+			if (block) {
+				this.properties.authorization = block
+				return
+			}
+			delete this.properties.authorization
+		},
+
 		/**
 		 * Ask the schema's index list whether this instance can build a
 		 * text-search index. A schema that is not saved yet has no list, and a
@@ -1772,7 +1827,7 @@ export default {
 		 * that is a single string.
 		 *
 		 * @param {object|undefined} messages The stored `x-error-messages`
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		hydrateMessageRows(messages) {
 			this.messageRows = []
@@ -1795,7 +1850,7 @@ export default {
 		/**
 		 * Add an empty validation message row.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		addMessageRow() {
 			this.messageRows.push({ keyword: 'pattern', language: 'nl', message: '' })
@@ -1805,7 +1860,7 @@ export default {
 		 * Remove one validation message row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		removeMessageRow(index) {
 			this.messageRows.splice(index, 1)
@@ -1818,7 +1873,7 @@ export default {
 		 * Rows without a keyword or a message are left out, and the key is
 		 * removed when no message is left.
 		 *
-		 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+		 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 		 */
 		applyMessageRows() {
 			const byKeyword = {}
@@ -1851,7 +1906,7 @@ export default {
 		 * Load the stored names per language into editable rows.
 		 *
 		 * @param {object|undefined} titles The stored `titles`, language code to name
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		hydrateTitleRows(titles) {
 			if (!titles || typeof titles !== 'object' || Array.isArray(titles)) {
@@ -1867,7 +1922,7 @@ export default {
 		/**
 		 * Add an empty row for a name in another language.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		addTitleRow() {
 			this.titleRows.push({ language: '', name: '' })
@@ -1877,7 +1932,7 @@ export default {
 		 * Remove one name-per-language row.
 		 *
 		 * @param {number} index The row
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		removeTitleRow(index) {
 			this.titleRows.splice(index, 1)
@@ -1888,7 +1943,7 @@ export default {
 		 * language or a name, and without the key at all when none is left, so
 		 * clearing every name removes `titles` from the property.
 		 *
-		 * @spec openspec/changes/modelling-field-names-per-language/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
+		 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-can-carry-its-name-in-several-languages
 		 */
 		applyTitleRows() {
 			const titles = {}
@@ -2569,6 +2624,16 @@ export default {
 }
 
 .objectConfigurationContainer,
+.fieldAccessSection {
+	margin-block: calc(var(--default-grid-baseline) * 4);
+	text-align: start;
+}
+
+.fieldAccessTitle {
+	margin-block-end: calc(var(--default-grid-baseline) * 2);
+	font-weight: bold;
+}
+
 .indexSwitchHint {
 	margin-block: 0 calc(var(--default-grid-baseline) * 2);
 	margin-inline-start: calc(var(--default-grid-baseline) * 9);

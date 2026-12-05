@@ -9,7 +9,7 @@
  * such an address into the tab that holds the section before the page mounts,
  * and bring the section into view once its tab has drawn.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 
 /** The tab ids of the admin page, in strip order (the fragment; never renamed). */
@@ -43,13 +43,14 @@ export const SECTION_TABS = Object.freeze({
  *
  * @param {Window} win The window whose address is read and replaced.
  * @return {string} The section id the old address pointed at, or '' when nothing changed.
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function moveSectionAnchorToTab(win = globalThis.window) {
 	if (!win?.location || !win.history?.replaceState) {
 		return ''
 	}
 	const anchor = decodeURIComponent(String(win.location.hash || '').replace(/^#/, ''))
+		|| linkedSectionAnchor(win.location.href)
 	if (anchor === '' || ADMIN_TAB_IDS.includes(anchor)) {
 		return ''
 	}
@@ -63,31 +64,81 @@ export function moveSectionAnchorToTab(win = globalThis.window) {
 	return anchor
 }
 
+/** The `section` query values a deep link may carry, and the section anchor each opens. */
+export const LINKED_SECTIONS = Object.freeze({
+	calendars: 'working-calendars',
+})
+
 /**
- * Scroll the element with this id into view as soon as it exists. A lazy tab
- * draws its panel a few frames after mount, so this looks again on each
- * animation frame, up to `frames` times, then gives up quietly.
+ * The section anchor a deep link's `section` query names (the term diagnostic's
+ * `?section=calendars&calendar=…` link), or '' when it names none.
+ *
+ * @param {string} href The page address.
+ * @return {string} The section anchor.
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-the-diagnostic-is-reachable-from-the-calendar-admin-page-and-by-deep-link
+ */
+export function linkedSectionAnchor(href) {
+	let section
+	try {
+		section = new URL(href).searchParams.get('section') ?? ''
+	} catch {
+		return ''
+	}
+	return Object.hasOwn(LINKED_SECTIONS, section) ? LINKED_SECTIONS[section] : ''
+}
+
+/**
+ * Scroll the element with this id into view as soon as it exists, and keep it
+ * there while the tab settles. A lazy tab draws its panel a few frames after
+ * mount, so this looks again on each animation frame, up to `frames` times,
+ * then gives up quietly. Once found, the cards above it still load and grow
+ * (Text extraction above LLM configuration), which pushed the section out of
+ * view again; so for `settle` more frames the element is scrolled back
+ * whenever its top moved, until the reader scrolls, types or clicks.
  *
  * @param {string} id The element id.
  * @param {object} options The document and frame scheduler to use.
  * @param {Document} options.doc The document to look in.
  * @param {(callback: () => void) => void} options.nextFrame Schedules a callback for the next frame.
  * @param {number} options.frames How many frames to look before giving up.
+ * @param {number} options.settle How many frames to keep the element in place after it is found.
  * @return {void}
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-an-older-section-link-opens-the-tab-that-holds-the-section
  */
 export function scrollToWhenDrawn(id, {
 	doc = globalThis.document,
 	nextFrame = (cb) => globalThis.window.requestAnimationFrame(cb),
 	frames = 120,
+	settle = 180,
 } = {}) {
 	if (!id || !doc) {
 		return
+	}
+	let readerMoved = false
+	const stop = () => {
+		readerMoved = true
+	}
+	const events = ['wheel', 'touchstart', 'keydown', 'mousedown']
+	const hold = (element, target, left) => {
+		if (readerMoved || left <= 0) {
+			events.forEach((name) => doc.removeEventListener?.(name, stop))
+			return
+		}
+		const now = element.getBoundingClientRect?.().top ?? target
+		if (Math.abs(now - target) > 2) {
+			element.scrollIntoView({ block: 'start' })
+		}
+		nextFrame(() => hold(element, target, left - 1))
 	}
 	const look = (left) => {
 		const element = doc.getElementById(id)
 		if (element) {
 			element.scrollIntoView({ block: 'start' })
+			if (settle > 0) {
+				events.forEach((name) => doc.addEventListener?.(name, stop, { passive: true, once: true }))
+				const target = element.getBoundingClientRect?.().top ?? 0
+				nextFrame(() => hold(element, target, settle))
+			}
 			return
 		}
 		if (left > 0) {

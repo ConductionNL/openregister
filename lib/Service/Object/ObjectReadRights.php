@@ -31,7 +31,7 @@ use OCP\IUserSession;
 /**
  * Asks the permission handler for `read` as the given user, with the object's owner and RBAC on.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
  */
 class ObjectReadRights implements ObjectReadRightsInterface {
 
@@ -64,8 +64,8 @@ class ObjectReadRights implements ObjectReadRightsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
 	 */
 	public function mayRead(string $userId, ObjectEntityInterface $object, SchemaInterface $schema): bool {
 		if (($object instanceof ObjectEntity) === false || ($schema instanceof Schema) === false) {
@@ -91,7 +91,7 @@ class ObjectReadRights implements ObjectReadRightsInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
 	 */
 	private function asUser(string $userId, callable $check): bool {
 		$previous = $this->session?->getUser();

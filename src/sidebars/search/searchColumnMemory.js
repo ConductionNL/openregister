@@ -9,7 +9,7 @@
  * full or cleared answers "nothing remembered", and the table then shows its
  * default columns, as it did before.
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  */
 
 const PREFIX = 'openregister:search-columns:'
@@ -30,7 +30,7 @@ function keyFor(schemaId) {
 /**
  * Remember the columns picked for a schema. An empty list forgets them.
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @param {string|number|null|undefined} schemaId The schema.
  * @param {Array<string>} columns The visible column keys.
  * @return {void}
@@ -54,7 +54,7 @@ export function rememberSearchColumns(schemaId, columns) {
 /**
  * The columns remembered for a schema; an empty list when none are.
  *
- * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
  * @param {string|number|null|undefined} schemaId The schema.
  * @return {Array<string>} The column keys.
  */

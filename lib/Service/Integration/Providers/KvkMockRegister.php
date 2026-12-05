@@ -23,7 +23,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/company-lookup-mock-register/tasks.md
+ * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
  */
 
 declare(strict_types=1);
@@ -31,15 +31,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
  * Reads companies from the mock KvK register.
  *
- * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+ * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
  */
 class KvkMockRegister {
 
@@ -79,11 +79,11 @@ class KvkMockRegister {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function isInstalled(): bool {
 		try {
-			$register = $this->container->get(RegisterMapper::class)->find(id: self::REGISTER, _rbac: false, _multitenancy: false);
+			$register = $this->container->get(RegisterMapperInterface::class)->find(id: self::REGISTER, _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			return false;
 		}
@@ -98,7 +98,7 @@ class KvkMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function byNumber(string $kvkNumber): array {
 		$kvkNumber = trim($kvkNumber);
@@ -125,7 +125,7 @@ class KvkMockRegister {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	public function search(string $text, int $limit, int $page): array {
 		$limit  = max(1, min(100, $limit));
@@ -149,8 +149,12 @@ class KvkMockRegister {
 			'kvkNummer' => (string)($company['kvkNummer'] ?? ''),
 			'naam' => (string)($company['naam'] ?? ''),
 			'type' => 'rechtspersoon',
-			'actief' => (($company['actief'] ?? true) === false) ? 'Nee' : 'Ja',
+			'actief' => 'Ja',
 		];
+		if (($company['actief'] ?? true) === false) {
+			$row['actief'] = 'Nee';
+		}
+
 		foreach (['rechtsvorm', 'handelsnamen', 'totaalWerkzamePersonen', 'sbiActiviteiten', 'formeleRegistratiedatum'] as $field) {
 			if (array_key_exists($field, $company) === true) {
 				$row[$field] = $company[$field];
@@ -211,11 +215,15 @@ class KvkMockRegister {
 	 */
 	private function objects(string $schema, array $config): array {
 		$config['filters'] = (($config['filters'] ?? []) + ['register' => self::REGISTER, 'schema' => $schema]);
-		$found = $this->container->get(ObjectService::class)->findAll(config: $config, _rbac: false, _multitenancy: false);
+		$found = $this->container->get(ObjectOperationsInterface::class)->findAll(config: $config, _rbac: false, _multitenancy: false);
 
 		$objects = [];
 		foreach (($found['results'] ?? $found) as $entity) {
-			$data = ($entity instanceof ObjectEntity === true) ? $entity->getObject() : $entity;
+			$data = $entity;
+			if ($entity instanceof ObjectEntity === true) {
+				$data = $entity->getObject();
+			}
+
 			if (is_array($data) === true) {
 				$objects[] = $data;
 			}

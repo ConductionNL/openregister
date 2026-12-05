@@ -115,6 +115,22 @@ describe('DeletedSideBar', () => {
 		expect(consoleError).toHaveBeenCalledTimes(2)
 	})
 
+	it('reads the statistics and top deleters while the scope lists still load, and the route after them', async () => {
+		registerStore.registerList = []
+		schemaStore.schemaList = []
+		let answer
+		registerStore.refreshRegisterList.mockImplementationOnce(() => new Promise((resolve) => { answer = resolve }))
+		const vm = sidebar({ applyQueryParamsFromRoute: jest.fn() })
+		const mounting = DeletedSideBar.mounted.call(vm)
+		expect(deletedStore.fetchStatistics).toHaveBeenCalled()
+		expect(deletedStore.fetchTopDeleters).toHaveBeenCalled()
+		expect(schemaStore.refreshSchemaList).toHaveBeenCalled()
+		expect(vm.applyQueryParamsFromRoute).not.toHaveBeenCalled()
+		answer()
+		await mounting
+		expect(vm.applyQueryParamsFromRoute).toHaveBeenCalled()
+	})
+
 	it('writes the scope, deleter and dates to the route query', () => {
 		registerStore.registerItem = { id: 1 }
 		schemaStore.schemaItem = { id: 2 }

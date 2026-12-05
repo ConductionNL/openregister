@@ -792,6 +792,56 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesRequiresAdmin(): void {
+		$controller = $this->buildController(isAdmin: false);
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $controller->tables(1)->getStatus());
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesRejectsNonDatabaseSource(): void {
+		$source = new Source();
+		$source->setType('internal');
+		$this->sourceMapper->method('find')->willReturn($source);
+
+		$this->assertSame(422, $this->controller->tables(1)->getStatus());
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesAnswersTheNamesOnly(): void {
+		$source = $this->sqliteDatabaseSource();
+		$this->sourceMapper->method('find')->willReturn($source);
+		$this->introspectionService->expects($this->once())
+			->method('listTables')
+			->with($this->identicalTo($source))
+			->willReturn(['tables' => ['applicants', 'permits'], 'views' => ['active_permits'], 'chosen' => ['permits']]);
+
+		$result = $this->controller->tables(5);
+
+		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame(['permits'], $result->getData()['chosen']);
+		$this->assertStringNotContainsString('password', strtolower(json_encode($result->getData())));
+	}
+
+	/**
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testTablesUnreachableSourceReturns503(): void {
+		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());
+		$this->introspectionService->method('listTables')->willThrowException(
+			new \OCA\OpenRegister\Service\Dbal\DbalConnectionException('unreachable')
+		);
+
+		$this->assertSame(503, $this->controller->tables(5)->getStatus());
+	}
+
+	/**
 	 * Build the controller with the sync collaborators under test control.
 	 *
 	 * @param bool $isAdmin Whether the acting user is an admin.

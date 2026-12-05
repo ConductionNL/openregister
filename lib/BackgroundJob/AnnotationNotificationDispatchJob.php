@@ -167,7 +167,7 @@ class AnnotationNotificationDispatchJob extends ActorForwardedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	private function dispatchNoteAdded(array $entry, ObjectEntity $object): void {
 		$this->dispatcher->dispatch(

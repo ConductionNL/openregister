@@ -1163,3 +1163,230 @@ that file to the chosen object through the same pipeline as the Files action.
 - **WHEN** they run "Save chat to object" and pick a case
 - **THEN** a text file holding the three messages with their authors and times appears on the case's files leaf
 - @e2e exclude {Talk is not installed on the CI instance; covered by a unit test on the exporter and a manual check}
+
+### Requirement: A reader can browse an object's folder without a share that outlives the read rule
+
+A person who may read an object SHALL be able to browse the object's folder in the
+shared files browser, and a person who may update it SHALL be able to add files
+there. Access SHALL follow the object's access rules on every request.
+OpenRegister SHALL NOT create a Nextcloud share to give a reader the folder,
+because a share on an object folder is an object grant and would keep admitting
+the reader after the rule that admitted them stops doing so.
+
+#### Scenario: a reader browses the case folder
+
+- **GIVEN** a schema that grants `read` to group `vergunningen`, user `bea` in that group, and a case with two files in its folder
+- **WHEN** `bea` opens the case's files tab
+- **THEN** the files browser lists the case folder with the two files, read through the object's folder endpoint
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: access ends on the next request
+
+- **GIVEN** `bea` could browse the case folder
+- **WHEN** the rule that admitted her no longer does
+- **THEN** her next request for the folder answers 404 and lists nothing
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: no mirror share
+
+- **GIVEN** any reader listing any object's folder
+- **WHEN** the listing answers
+- **THEN** no new Nextcloud share exists on the object folder
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+### Requirement: Listing an object's folder and its subfolders follows the object's read rule
+
+`GET /api/objects/{register}/{schema}/{id}/folder` SHALL list the files and
+folders directly inside the object folder, or inside the subfolder named by
+`path` relative to it, only for a caller who may read the object. Each entry
+SHALL carry its id, name, type (`file` or `folder`), mime type, size, modified
+time and path relative to the object folder. The answer SHALL say whether the
+caller may change the folder (`canChange`), which is true exactly when the caller
+may update the object. A caller who may not read the object SHALL get 404, the
+answer an object read gives. A `path` with an empty, `.` or `..` segment, a
+backslash or a NUL SHALL be refused with 400 before any lookup, and a `path` that
+is not a folder of the object SHALL answer 404.
+
+#### Scenario: a reader lists a subfolder
+
+- **GIVEN** a case whose folder holds a file and a subfolder `Bijlagen` with one file, and `bea` may read but not update the case
+- **WHEN** `bea` lists the folder, then lists `path=Bijlagen`
+- **THEN** the first listing holds the file and the folder `Bijlagen`, the second holds the subfolder's file with path `Bijlagen/<name>`, and both say `canChange: false`
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: a person who may not read the case gets 404
+
+- **GIVEN** a user who may not read the case
+- **WHEN** they list its folder or any subfolder
+- **THEN** the answer is 404 and names no file
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: a path cannot leave the object folder
+
+- **GIVEN** a reader of the case
+- **WHEN** they list `path=../<another object>` or `path=Bijlagen/../..`
+- **THEN** the answer is 400 and nothing outside the case folder is read
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+### Requirement: Changing an object's folder and its subfolders follows the object's update rule
+
+Creating a subfolder, uploading files into the object folder or a subfolder,
+renaming a file or folder, and deleting a file or folder inside the object folder
+SHALL each require update on the object: 404 for a caller who may not read it,
+403 for a reader who may not update it. A new name SHALL be one path segment. A
+name already taken in the target folder SHALL answer 409 and change nothing. A
+node id that is not inside the object folder, or that is the object folder
+itself, SHALL answer 404. An upload SHALL go through the same pipeline as every
+other object file upload. Renaming or deleting a folder that holds a file locked
+by someone else SHALL answer 409.
+
+#### Scenario: a person who may update the case adds a subfolder and a file in it
+
+- **GIVEN** a user who may update the case
+- **WHEN** they create folder `Bijlagen` and upload `brief.txt` into `path=Bijlagen`
+- **THEN** listing `path=Bijlagen` shows `brief.txt`, and downloading it through the case's `files/{fileId}` endpoint returns its content
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: a reader may not change the folder
+
+- **GIVEN** `bea` may read but not update the case
+- **WHEN** she creates a folder, uploads a file, renames or deletes a node
+- **THEN** each answers 403 and the folder is unchanged
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: a taken name is refused
+
+- **GIVEN** the case folder holds `Bijlagen`
+- **WHEN** an updater creates another folder `Bijlagen` or renames a file to `Bijlagen`
+- **THEN** the answer is 409 and nothing changes
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: a node of another object is not reachable
+
+- **GIVEN** an updater of case A and the id of a file in case B's folder
+- **WHEN** they rename or delete that id through case A
+- **THEN** the answer is 404 and case B's file is unchanged
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+#### Scenario: an updater renames and deletes a subfolder
+
+- **GIVEN** an updater and a subfolder `Bijlagen` holding a file
+- **WHEN** they rename it to `Stukken`, then delete `Stukken`
+- **THEN** the listing shows `Stukken` after the rename and neither folder after the delete
+- @e2e tests/e2e/ci/object-folder-browser.spec.ts
+
+### Requirement: An anonymous write creates only allow-listed tags, as the file account (REQ-FAAT-001)
+
+When a write has no Nextcloud user (a token-authorised anonymous caller), openregister SHALL create a tag that does not exist yet only when its name starts with a prefix on the allow-list in code (`object:` and app-named prefixes such as `portaliq-form-field:`) and has something after the prefix. It SHALL create such a tag as its own file account and SHALL restore the caller's empty subject and incognito state afterwards, also when the create fails. Any other label SHALL be handed to Nextcloud as before, which refuses it for a caller without a user. A caller with a user SHALL be unchanged.
+
+#### Scenario: An anonymous upload gets its object link and field tag
+- **GIVEN** a caller without a Nextcloud user writing a file with tags `object:<uuid>` and `portaliq-form-field:photo`, neither existing yet
+- **WHEN** openregister attaches the tags
+- **THEN** both tags are created as openregister's file account and assigned to the file
+- **AND** afterwards the caller still has no user and incognito mode is as it was
+
+#### Scenario: An anonymous caller cannot mint another tag
+- **GIVEN** a caller without a Nextcloud user
+- **WHEN** a write asks for the new tag `confidential`, or for the bare prefix `portaliq-form-field:`
+- **THEN** openregister does not create it as the file account
+
+#### Scenario: A signed-in caller is unchanged
+- **GIVEN** a signed-in user
+- **WHEN** a write asks for a new `portaliq-form-field:photo` tag
+- **THEN** Nextcloud decides with that user's own rights
+
+### Requirement: Adding a file to an object dispatches an event (REQ-OFAE-001)
+
+When a file is added to an object through the files API (`files#create` with content or with a `source` URL, and `files#createMultipart`), OpenRegister MUST dispatch `OCA\OpenRegister\Event\FileAddedEvent` after the file is stored, once per stored file, carrying the object uuid, the file id and the data `fileName`, `register` and `schema`. A listener that throws MUST NOT fail the add or change its answer. A failed add MUST NOT dispatch.
+
+#### Scenario: Posting a file dispatches the event
+<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testCreatingAFileDispatchesFileAdded, which fails on main because no event is dispatched. -->
+
+- **GIVEN** an object `obj-1` in register 5, schema 9
+- **WHEN** `besluit.pdf` is posted to its files
+- **THEN** one `FileAddedEvent` is dispatched after the add, with object `obj-1`, the new file id and data `{fileName: besluit.pdf, register: 5, schema: 9}`
+
+#### Scenario: A multipart upload dispatches per file
+<!-- @e2e exclude Event contract; proven by FilesControllerFileAddedEventTest::testEveryUploadedFileDispatchesFileAdded. -->
+
+- **WHEN** two files are uploaded in one multipart request
+- **THEN** two `FileAddedEvent`s are dispatched, each after its own add
+
+#### Scenario: A failing listener does not fail the add
+<!-- @e2e exclude Listener isolation; proven by FilesControllerFileAddedEventTest::testAFailingListenerDoesNotFailTheAdd. -->
+
+- **GIVEN** a listener of `FileAddedEvent` that throws
+- **WHEN** a file is posted
+- **THEN** the answer is 200 with the file
+
+### Requirement: Text extraction has a stated ceiling and a file above it stays findable (REQ-LFH-001)
+
+The setting `textExtraction.maxBytes` (default 104857600, the 100 MB of today's unread `maxFileSizeMB`) SHALL be returned by `GET /api/settings/files` and shown on the file configuration page. `TextExtractionService::extractFile()` SHALL compare the file size to it before reading content. A file above it SHALL NOT be read; it SHALL get the metadata chunk only, an extraction status `skipped-too-large` with the ceiling that applied, and SHALL remain findable through file search by name and by its object's metadata. Every search hit and every `GET /api/files/{fileId}/extraction-status` response for such a file SHALL carry `textSearched: false`.
+
+#### Scenario: a large scan is findable by its name, and says it was not text-searched
+- **GIVEN** `textExtraction.maxBytes` of 50 MB and a 300 MB PDF `raadsdossier-2024.pdf` attached to an object
+- **WHEN** extraction runs and an officer searches files for `raadsdossier`
+- **THEN** the file is in the results with `textSearched: false`
+- **AND** its extraction status reads `skipped-too-large` with the 50 MB ceiling
+
+#### Scenario: the ceiling is stated
+<!-- @e2e exclude Settings read; covered by PHPUnit FileSettingsCeilingTest::testTheCeilingIsReturnedAndMigrated. -->
+
+- **GIVEN** an instance upgraded with `maxFileSizeMB` 100
+- **WHEN** a caller reads `GET /api/settings/files`
+- **THEN** the body holds `textExtraction.maxBytes` 104857600, and `maxFileSize` and `maxFileSizeMB` are gone
+
+#### Scenario: content of a file over the ceiling is never read
+<!-- @e2e exclude Covered by PHPUnit ExtractionCeilingTest::testAFileOverTheCeilingIsNotOpened with a File double whose getContent fails the test. -->
+
+- **GIVEN** a file one byte over the ceiling
+- **WHEN** `extractFile()` runs
+- **THEN** the file's content is not opened and no text chunk is written
+
+### Requirement: A large file uploads in parts with stated boundaries (REQ-LFH-002)
+
+`POST /api/objects/{register}/{schema}/{id}/uploads` with `{name, size, sha256}` SHALL open an upload session after the same object access check as a file upload, and SHALL answer `{uploadId, partSize, partCount, parts: [{n, start, end}], expiresAt}`, with `partSize` from `upload.partSizeBytes` (default 10485760). `PUT .../uploads/{uploadId}/parts/{n}` SHALL store part n and SHALL refuse with 400 a part whose byte length differs from its stated range. A session SHALL be usable only by the user who opened it. Parts SHALL be stored in the app's data store, not in the object's folder.
+
+#### Scenario: an integrator uploads a 95 MB mail export in parts
+- **GIVEN** an object the integrator may update and `upload.partSizeBytes` 10 MiB
+- **WHEN** it opens a session for a 95 MB file
+- **THEN** the answer states ten parts with their byte ranges, the last one shorter
+- **AND** ten `PUT` requests with those ranges are each accepted
+
+#### Scenario: a wrongly sized part is refused
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAPartOfTheWrongLengthIsRefused. -->
+
+- **GIVEN** an open session whose part 3 spans 10485760 bytes
+- **WHEN** a part 3 of 9000000 bytes is sent
+- **THEN** the response is 400 naming the expected length and nothing is stored
+
+#### Scenario: another user cannot write into the session
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadControllerTest::testAnotherUserGets404OnTheSession. -->
+
+- **GIVEN** a session opened by user A
+- **WHEN** user B sends a part for it
+- **THEN** the response is 404 and nothing is stored
+
+### Requirement: An interrupted upload resumes and states its completeness (REQ-LFH-003)
+
+`GET .../uploads/{uploadId}` SHALL return `received`, `missing` and `complete`. `POST .../uploads/{uploadId}/complete` SHALL refuse with 409, naming the missing parts or the mismatch, when any part is missing, the assembled size differs from the declared size or the SHA-256 differs; it SHALL then create no file. On success it SHALL run the shared upload checks on the assembled bytes, create the file through the same path as `files#create`, delete the parts and return the file. An unfinished session SHALL be removed after `upload.sessionTtl` (default `PT24H`) by a background job.
+
+#### Scenario: a broken connection resumes from the last received part
+- **GIVEN** a ten part upload whose connection broke after part 6
+- **WHEN** the client reads the session
+- **THEN** it reads parts 1 to 6 received, 7 to 10 missing and `complete: false`
+- **AND** after sending 7 to 10 and completing, the file is on the object with the declared SHA-256
+
+#### Scenario: a mismatched checksum creates nothing
+<!-- @e2e exclude Covered by PHPUnit ChunkedUploadServiceTest::testAChecksumMismatchCreatesNoFile. -->
+
+- **GIVEN** all parts received but one part's bytes altered in transit
+- **WHEN** the client completes
+- **THEN** the response is 409 naming the checksum mismatch, and the object has no new file
+
+#### Scenario: an abandoned session is cleaned up
+<!-- @e2e exclude Background job; covered by PHPUnit UploadSessionCleanupJobTest::testAnExpiredSessionIsRemoved. -->
+
+- **GIVEN** a session last touched 25 hours ago
+- **WHEN** the cleanup job runs
+- **THEN** its parts and the session are gone

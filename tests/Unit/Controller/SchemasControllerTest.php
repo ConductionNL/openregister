@@ -215,6 +215,105 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testIndexReturnsSchemas()
 
+	/**
+	 * The mapper's list answer store over an array.
+	 *
+	 * @param array<string, string> $stored The kept answers, by key.
+	 */
+	private function keepListAnswersIn(array &$stored): void {
+		$this->schemaMapper->method('cachedListAnswer')->willReturnCallback(function (string $key) use (&$stored) {
+			return $stored[$key] ?? null;
+		});
+		$this->schemaMapper->method('keepListAnswer')->willReturnCallback(function (string $key, string $encoded) use (&$stored): void {
+			$stored[$key] = $encoded;
+		});
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexServesTheParameterlessListOfASignedInReaderFromTheAnswerCache(): void {
+		$schema = $this->createMock(Schema::class);
+		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Zaak']);
+		$stored = [];
+		$this->request->method('getParams')->willReturn(['_route' => 'openregister.schemas.index']);
+		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip, deflate, br' : '');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->with('signed-in')->willReturn('list:k1');
+		$this->schemaMapper->expects($this->once())->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$first  = $this->controller->index();
+		$second = $this->controller->index();
+
+		$built = \OCA\OpenRegister\Controller\Support\RevalidatedJson::response(data: ['results' => [['id' => 1, 'title' => 'Zaak', '@self' => ['extendedBy' => []]]]]);
+		foreach ([$first, $second] as $response) {
+			$this->assertNotInstanceOf(JSONResponse::class, $response);
+			$this->assertSame(200, $response->getStatus());
+			$this->assertSame('gzip', $response->getHeaders()['Content-Encoding']);
+			$this->assertSame($built->render(), gzdecode($response->render()));
+			$this->assertSame($built->getETag(), $response->getETag());
+		}
+
+		$this->assertSame(['list:k1', 'list:k1:gzip'], array_keys($stored));
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexSendsTheCachedListUncompressedToAClientWithoutGzip(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getHeader')->willReturn('');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn('list:k2');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$response = $this->controller->index();
+
+		$this->assertSame('{"results":[]}', $response->render());
+		$this->assertArrayNotHasKey('Content-Encoding', $response->getHeaders());
+		$this->assertSame(['list:k2'], array_keys($stored));
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsAParameterisedListAsBefore(): void {
+		$this->request->method('getParams')->willReturn(['_limit' => '5']);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsAnAnonymousListAsBefore(): void {
+		$this->currentUser = null;
+		$this->request->method('getParams')->willReturn([]);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testIndexBuildsTheListWhenTheRowsCannotBeKeyed(): void {
+		$stored = [];
+		$this->request->method('getParams')->willReturn([]);
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->willReturn(null);
+		$this->schemaMapper->method('findAll')->willReturn([]);
+
+		$this->assertInstanceOf(JSONResponse::class, $this->controller->index());
+		$this->assertSame([], $stored);
+	}
+
 	public function testIndexWithPagination(): void {
 		$this->request->method('getParams')->willReturn(
 			[
@@ -431,7 +530,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who holds read and update cannot give another group delete; nothing is stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -452,9 +551,33 @@ class SchemasControllerTest extends TestCase {
 	}//end testASchemaBlockBeyondTheEditorsRightsIsRefused()
 
 	/**
+	 * Adding a group to a role in the schema's role matrix grants the actions the register defines for that role.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setConfiguration(['roles' => [['name' => 'editor', 'actions' => ['read', 'update', 'delete']]]]);
+		$this->registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused()
+
+	/**
 	 * A manager who is not an administrator cannot hand on manage.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAManagerCannotGrantManage(): void {
 		$this->currentUserIsAdmin = false;
@@ -472,7 +595,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A grant within the manager's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAGrantWithinTheEditorsRightsIsStored(): void {
 		$this->currentUserIsAdmin = false;
@@ -488,7 +611,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedGrantTheEditorLacksIsKept(): void {
 		$this->currentUserIsAdmin = false;
@@ -505,7 +628,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may grant an action they are not listed for.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRules(): void {
 		$this->heldActions = [];
@@ -552,7 +675,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot give a right the uploader does not hold.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUploadBeyondTheUploadersRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -756,7 +879,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: an owning app set to refuse blocks a schema change that breaks its published form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -781,7 +904,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: a save that breaks a published form goes ahead, and the response lists the unpublished form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateListsTheFormsItUnpublished(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -804,7 +927,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A dependent-form check that cannot be built is logged, not read as "no forms affected".
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testAFailingDependentFormCheckIsLogged(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

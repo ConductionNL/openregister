@@ -660,7 +660,7 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function testARestoreMovesUpdatedToTheRestoreMoment(): void {
 		$setColumns = [];

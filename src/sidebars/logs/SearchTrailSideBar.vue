@@ -245,7 +245,7 @@ import {
 								formatActivityPeriod(activity.period)
 							}}</span>
 							<span class="activityCount"
-								>{{ activity.searches }} searches</span
+								>{{ searchesLabel(activity.searches) }}</span
 							>
 						</div>
 					</div>
@@ -422,6 +422,8 @@ export default {
 		return {
 			successOptions: searchSuccessOptions(),
 			activityPeriodOptions: activityPeriodOptions(),
+			// The activity period the panels read loads (null before it starts).
+			panelsActivityPeriod: null,
 			...searchFilterState(),
 			...searchStatisticsOf({}),
 			popularTerms: [],
@@ -490,11 +492,7 @@ export default {
 
 		// Load initial search trail data
 		this.loadSearchTrailData()
-		this.loadStatistics()
-		this.loadPopularTerms()
-		this.loadRegisterSchemaStats()
-		this.loadUserAgentStats()
-		this.loadActivityData()
+		this.loadPanels()
 
 		// Listen for filtered count updates
 		this.listenFilteredCount('search-trail-filtered-count')
@@ -645,6 +643,52 @@ export default {
 		 */
 		updateFilteredCount() {
 			this.filteredCount = searchTrailStore.searchTrailList.length
+		},
+
+		/**
+		 * Load the five statistics panels (statistics, popular terms,
+		 * register/schema statistics, user agents, activity) with one read,
+		 * shown exactly as their own loaders show them. A panel that did not
+		 * answer is loaded by its own loader; when the read itself fails, every
+		 * panel is.
+		 *
+		 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+		 * @return {Promise<void>}
+		 */
+		async loadPanels() {
+			const period = this.selectedActivityPeriod.value
+			// Set at once, so the route scope applied during mount does not read it again.
+			this.panelsActivityPeriod = period
+			const loaders = {
+				statistics: () => this.loadStatistics(),
+				popularTerms: () => this.loadPopularTerms(),
+				registerSchemaStats: () => this.loadRegisterSchemaStats(),
+				userAgentStats: () => this.loadUserAgentStats(),
+				activity: () => this.loadActivityData(),
+			}
+			let failed
+			try {
+				failed = await searchTrailStore.fetchSidebarPanels(period)
+			} catch {
+				failed = Object.keys(loaders)
+			}
+			if (!failed.includes('statistics')) {
+				Object.assign(this, searchStatisticsOf(searchTrailStore.statistics))
+			}
+			if (!failed.includes('popularTerms')) {
+				this.popularTerms = searchTrailStore.popularTerms || []
+			}
+			if (!failed.includes('registerSchemaStats')) {
+				this.registerSchemaStats = searchTrailStore.registerSchemaStats || []
+			}
+			if (!failed.includes('userAgentStats')) {
+				this.userAgentStats = searchTrailStore.userAgentStats || []
+			}
+			if (!failed.includes('activity')) {
+				this.currentActivityData = searchTrailStore.activity[period] || []
+				this.updateRouteQueryFromState()
+			}
+			await Promise.all(failed.map((panel) => loaders[panel]()))
 		},
 
 		/**
@@ -844,7 +888,11 @@ export default {
 			// Apply store filters once selection ready
 			applyRouteScope(q, () => {
 				this.applyFilters()
-				this.loadActivityData()
+				// The activity follows its period, not the register/schema scope:
+				// read it here only when the panels read did not bring that period.
+				if (this.panelsActivityPeriod !== this.selectedActivityPeriod.value) {
+					this.loadActivityData()
+				}
 			})
 		},
 

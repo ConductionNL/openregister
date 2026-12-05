@@ -51,6 +51,7 @@ final class FlowRunFieldTypes {
 		'subjectSchema' => 'string',
 		'triggeredBy' => 'string',
 		'runAs' => 'string',
+		'credentialIdentity' => 'string',
 		'trigger' => 'string',
 		'organisation' => 'string',
 		'error' => 'string',

@@ -229,6 +229,41 @@ describe('DeletedIndex selection and reloads', () => {
 		expect(state.selectedItems).toEqual([])
 	})
 
+	it('does not read page 1 again when the sidebar announces the filters the first read used', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		const state = page({ listRequested: true })
+		await state.handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+		expect(deletedStore.setDeletedFilters).not.toHaveBeenCalled()
+
+		deletedStore.deletedFilters = {}
+		await state.handleFiltersChanged({})
+		expect(deletedStore.fetchDeleted).not.toHaveBeenCalled()
+	})
+
+	it('reads again when the filters differ, the list is on another page, or no read went out yet', async () => {
+		deletedStore.deletedFilters = { '@self.register': 4 }
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 5 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(1)
+
+		deletedStore.deletedPagination = { page: 2 }
+		await page({ listRequested: true }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(2)
+
+		deletedStore.deletedPagination = { page: 1 }
+		await page({ listRequested: false }).handleFiltersChanged({ register: 4 })
+		expect(deletedStore.fetchDeleted).toHaveBeenCalledTimes(3)
+		delete deletedStore.deletedFilters
+	})
+
+	it('marks the first list read as sent', async () => {
+		const state = page({ listRequested: false })
+		await state.loadItems()
+		expect(state.listRequested).toBe(true)
+	})
+
 	it('keeps the selection and logs when applying filters fails', async () => {
 		deletedStore.fetchDeleted.mockImplementation(() => Promise.reject(new Error('down')))
 		const logged = jest.spyOn(console, 'error').mockImplementation(() => {})

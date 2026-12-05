@@ -136,6 +136,22 @@
             "userSession": "OCP\\IUserSession"
         }
     },
+    "OCA\\OpenRegister\\Service\\ObjectSource\\CommentNoteObjectSourceProvider": {
+        "asked": [
+            "OCP\\App\\IAppManager",
+            "OCP\\IDBConnection",
+            "OCP\\IUserSession",
+            "OCA\\OpenRegister\\Db\\MagicMapper\\MagicCrossTableReaderInterface",
+            "Psr\\Log\\LoggerInterface"
+        ],
+        "params": {
+            "appManager": "OCP\\App\\IAppManager",
+            "db": "OCP\\IDBConnection",
+            "userSession": "OCP\\IUserSession",
+            "objects": "OCA\\OpenRegister\\Db\\MagicMapper\\MagicCrossTableReaderInterface",
+            "logger": "Psr\\Log\\LoggerInterface"
+        }
+    },
     "OCA\\OpenRegister\\Service\\Dbal\\DbalConnectionFactory": {
         "asked": [
             "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\CredentialSecretReaderInterface",

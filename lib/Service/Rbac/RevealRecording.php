@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where an explicit reveal is recorded: the PSR log and the per-request collector.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 final class RevealRecording {
 	/**

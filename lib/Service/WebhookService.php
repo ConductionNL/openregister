@@ -404,7 +404,7 @@ class WebhookService {
 	 *
 	 * @return bool True when at least one webhook is subscribed.
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
 	public function hasWebhooksFor(string $eventName): bool {
 		return $this->webhooksForEvent(eventName: $eventName) !== [];
@@ -649,9 +649,10 @@ class WebhookService {
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: (int) $e->getResponse()?->getStatusCode());
 			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (ConnectException $e) {
-			// Not a RequestException in Guzzle 7: recorded as before, counted as the receiver's failure.
+			// Not a RequestException in Guzzle 7, but a failed delivery all the same: counted as the
+			// receiver's failure and retried while the webhook has retries left.
 			$this->countReceiverOutcome(key: $breakerKey, statusCode: 0);
-			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
+			return $recorder->recordRequestFailure(delivery: $attempt, exception: $e);
 		} catch (\Exception $e) {
 			return $recorder->recordUnexpectedFailure(delivery: $attempt, exception: $e);
 		}
@@ -686,7 +687,6 @@ class WebhookService {
 	 * @param Webhook $webhook The webhook.
 	 *
 	 * @return string|null The `webhook:{host}` key.
-	 *
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */

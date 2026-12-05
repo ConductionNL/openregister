@@ -23,6 +23,7 @@ final class NotesControllerFactory {
 	 * @param ObjectService $objectService Constructor argument.
 	 * @param TimelineVisibilityService $visibility Constructor argument.
 	 * @param TimelineWriteService $timeline Constructor argument.
+	 * @param TimelineAudience|null $audience The reader's groups, for a note for named groups.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -32,6 +33,7 @@ final class NotesControllerFactory {
 		\OCA\OpenRegister\Service\ObjectService $objectService,
 		\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService $visibility,
 		\OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService $timeline,
+		?\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience $audience = null,
 	): array {
 		return [
 			$request,
@@ -40,6 +42,7 @@ final class NotesControllerFactory {
 				objectService: $objectService,
 				visibility: $visibility,
 				timeline: $timeline,
+				audience: $audience,
 			),
 		];
 	}

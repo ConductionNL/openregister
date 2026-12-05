@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\EventDispatcher\IEventListener;
  * A value the stored object does not carry yet may be filled in: an object
  * from before the identity was declared must be able to get its key.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  *
  * @template-implements IEventListener<ObjectUpdatingEvent>
  */
@@ -73,7 +73,7 @@ class IdentityGuardListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectUpdatingEvent === false || IdentityRewriteScope::isActive() === true) {

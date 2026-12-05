@@ -263,6 +263,8 @@
 
 				<SeedReportSection />
 
+				<IndexHealthSection />
+
 				<DependenciesSection />
 
 				<section class="consoleSection">
@@ -330,6 +332,7 @@ import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import DependenciesSection from './DependenciesSection.vue'
+import IndexHealthSection from './IndexHealthSection.vue'
 import QueryConsoleSection from './QueryConsoleSection.vue'
 import SeedReportSection from './SeedReportSection.vue'
 import { pageShellComponents } from '../pageShell.js'
@@ -363,6 +366,7 @@ export default {
 		CnDataTable,
 		CogOutline,
 		DependenciesSection,
+		IndexHealthSection,
 		QueryConsoleSection,
 		SeedReportSection,
 		...pageShellComponents,
@@ -601,6 +605,11 @@ export default {
 		/**
 		 * Load the panes and the job rows.
 		 *
+		 * The console reads and the runs, maintenance and facts panes need
+		 * nothing from each other, so they go out together instead of one
+		 * wave after the other; each fills its part as it answers, and any
+		 * failure shows the one error.
+		 *
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/operations-console/spec.md#requirement-every-background-run-is-listed-with-its-outcome-req-aoc-001
 		 */
@@ -609,8 +618,10 @@ export default {
 			this.error = ''
 
 			try {
-				this.showConsole(await fetchConsole())
-				await this.loadPanes()
+				await Promise.all([
+					fetchConsole().then((answers) => this.showConsole(answers)),
+					this.loadPanes(),
+				])
 			} catch {
 				this.error = t(
 					'openregister',

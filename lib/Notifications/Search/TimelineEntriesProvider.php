@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -59,7 +59,7 @@ use OCP\Search\SearchResultEntry;
  * @category Search
  * @package  OCA\OpenRegister\Search
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class TimelineEntriesProvider implements IFilteringProvider {
 
@@ -86,7 +86,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -102,7 +102,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @psalm-return 'openregister_timeline_entries'
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getId(): string {
 		return 'openregister_timeline_entries';
@@ -113,7 +113,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getName(): string {
 		return $this->l10n->t('Timeline entries');
@@ -133,7 +133,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @psalm-suppress   UnusedParam Parameters required by the interface but not used
 	 * @SuppressWarnings (PHPMD.UnusedFormalParameter)
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getOrder(string $route, array $routeParameters): ?int {
 		unset($route, $routeParameters);
@@ -146,7 +146,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return array<int,string> The filter names.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getSupportedFilters(): array {
 		return ['term', 'kind'];
@@ -157,7 +157,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 *
 	 * @return array<int,string> The ids.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getAlternateIds(): array {
 		return [];
@@ -171,7 +171,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @psalm-return   list{FilterDefinition}
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function getCustomFilters(): array {
 		return [new FilterDefinition(name: 'kind', type: FilterDefinition::TYPE_STRING)];
@@ -194,7 +194,7 @@ class TimelineEntriesProvider implements IFilteringProvider {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult::complete is the standard Nextcloud pattern
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		unset($user);

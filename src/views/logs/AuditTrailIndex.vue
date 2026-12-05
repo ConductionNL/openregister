@@ -76,6 +76,17 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 						@update:modelValue="setCategory">
 						{{ t('openregister', 'Administrative changes') }}
 					</NcCheckboxRadioSwitch>
+					<NcCheckboxRadioSwitch
+						:modelValue="auditTrailStore.auditTrailCategory"
+						:buttonVariant="true"
+						value="settings"
+						name="audit_category_radio"
+						type="radio"
+						buttonVariantGrouped="horizontal"
+						data-testid="audit-category-settings"
+						@update:modelValue="setCategory">
+						{{ t('openregister', 'Settings changes') }}
+					</NcCheckboxRadioSwitch>
 				</div>
 			</template>
 
@@ -128,6 +139,14 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 			<template #column-schema="{ row }">
 				{{ row.schema || '-' }}
+			</template>
+
+			<template #column-setting="{ row }">
+				{{ settingOf(row) }}
+			</template>
+
+			<template #column-diff="{ row }">
+				<span class="audit-settings-diff">{{ settingDiffOf(row) }}</span>
 			</template>
 
 			<template #column-size="{ row }">
@@ -243,9 +262,13 @@ function exportParamsOf(options) {
 
 	// Add current filters. The state field is auditTrailFilters — reading
 	// `filters` silently dropped every active filter, including the
-	// dateFrom/dateTo range the compliance export requires.
-	if (auditTrailStore.auditTrailFilters) {
-		appendSetFilters(params, auditTrailStore.auditTrailFilters)
+	// dateFrom/dateTo range the compliance export requires. The list's own
+	// filters carry the category too, so the file holds the rows on screen.
+	const filters = auditTrailStore.listFilters
+		? auditTrailStore.listFilters()
+		: auditTrailStore.auditTrailFilters
+	if (filters) {
+		appendSetFilters(params, filters)
 	}
 	return params
 }
@@ -306,6 +329,33 @@ function downloadExport(data) {
 	document.body.removeChild(a)
 }
 
+/**
+ * A settings value as the page shows it: text as it is, anything else as JSON,
+ * and an absent value (a key introduced or removed) as `not set`.
+ *
+ * @param {string|number|boolean|object|null} value The stored value; a secret arrives already masked
+ * @return {string} The value
+ */
+function settingValueText(value) {
+	if (value === null || value === undefined) {
+		return t('openregister', 'not set')
+	}
+	return typeof value === 'string' ? value : JSON.stringify(value)
+}
+
+/**
+ * The settings change a row records, or null for any other row.
+ *
+ * @param {object} row The audit trail row
+ * @return {object|null} Its `changed` block
+ */
+function settingsChangeOf(row) {
+	if (!row || typeof row.action !== 'string' || !row.action.startsWith('settings.')) {
+		return null
+	}
+	return row.changed && typeof row.changed === 'object' ? row.changed : null
+}
+
 export default {
 	name: 'AuditTrailIndex',
 	components: {
@@ -360,6 +410,15 @@ export default {
 		 * @return {Array<object>}
 		 */
 		tableColumns() {
+			if (auditTrailStore.auditTrailCategory === 'settings') {
+				return [
+					actionColumn(),
+					timestampColumn(),
+					constrainedColumn('setting', t('openregister', 'Setting')),
+					{ key: 'diff', label: t('openregister', 'Change') },
+					constrainedColumn('userName', t('openregister', 'User')),
+				]
+			}
 			return [
 				actionColumn(),
 				timestampColumn(),
@@ -505,13 +564,50 @@ export default {
 		},
 
 		/**
+		 * The setting a settings row names: the app and the key, or the app
+		 * alone for an import.
+		 *
+		 * @param {object} row The audit trail row
+		 * @return {string} The setting, or '-' for any other row
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 */
+		settingOf(row) {
+			const change = settingsChangeOf(row)
+			if (change === null) {
+				return '-'
+			}
+			return change.key ? `${change.app} ${change.key}` : String(change.app || '-')
+		},
+
+		/**
+		 * What a settings row changed: old and new value, or for an import how
+		 * many stored keys it overwrote.
+		 *
+		 * @param {object} row The audit trail row
+		 * @return {string} The change, or '-' for any other row
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 */
+		settingDiffOf(row) {
+			const change = settingsChangeOf(row)
+			if (change === null) {
+				return '-'
+			}
+			if (row.action === 'settings.imported') {
+				return t('openregister', 'Import, keys overwritten: {count}', { count: change.keysOverwritten ?? 0 })
+			}
+			return `${settingValueText(change.old)} → ${settingValueText(change.new)}`
+		},
+
+		/**
 		 * Switch between the record history and the administrative changes,
 		 * from the first page, with nothing selected.
 		 *
 		 * @param {string} category - `domain` or `administrative`
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)
@@ -875,6 +971,11 @@ export default {
 	display: flex;
 	gap: 0;
 	margin-block: 8px;
+}
+
+.audit-settings-diff {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
 }
 
 /* Row accent, keyed on the CnStatusBadge variant that getRowClass resolves from

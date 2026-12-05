@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
@@ -154,7 +155,8 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			['RuntimeException: stopped at the stored-object lookup', ['title' => 'x', 'normalised' => true]],
 			$this->stopOf(flags: $flags, source: null, guarded: false)
 		);
-		$this->assertSame([], $this->asked);
+		// A persisting save asks for the acting-human guard (REQ-SAT-006); nothing else.
+		$this->assertSame([ActingHumanGuardInterface::class], $this->asked);
 	}//end testAPlainPersistingSaveReachesTheLookup()
 
 	/**
@@ -172,6 +174,6 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			['RuntimeException: stopped at the stored-object lookup', ['title' => 'x', 'normalised' => true]],
 			$this->stopOf(flags: $flags, source: null, guarded: true)
 		);
-		$this->assertSame([SharedMasterDataService::class], $this->asked);
+		$this->assertSame([SharedMasterDataService::class, ActingHumanGuardInterface::class], $this->asked);
 	}//end testAPersistingMultitenantSaveAsksTheSharedMasterDataGuard()
 }//end class

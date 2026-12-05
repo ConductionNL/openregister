@@ -127,6 +127,13 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	private readonly SchemaSlugRename $slugRename;
 
 	/**
+	 * Keeps the schema's declared properties in step with a run's field renames.
+	 *
+	 * @var PropertyRenameDeclarations
+	 */
+	private readonly PropertyRenameDeclarations $renames;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaMigrationPlanner $planner Pure transform engine.
@@ -141,6 +148,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$this->schemaMapper   = $runs->schemaMapper;
 		$this->objectService  = $runs->objectService;
 		$this->slugRename     = new SchemaSlugRename(runs: $runs);
+		$this->renames        = new PropertyRenameDeclarations(schemaMapper: $runs->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -209,7 +217,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 				'options' => $request->options,
 				'total' => $this->countPopulation(schemaId: $request->schemaId, registerId: $request->registerId),
 				'startedBy' => $startedBy,
-				'report' => self::EMPTY_REPORT,
+				'report' => self::EMPTY_REPORT + $this->renames->declareTargets(schemaId: $request->schemaId, plan: $request->plan),
 			]
 		);
 
@@ -229,6 +237,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 		$schema = $this->schemaMapper->find($run->getSchemaId());
 		$objects = $this->nextBatch(run: $run, batchSize: $batchSize);
 		if ($objects === []) {
+			$this->renames->retireAfter(run: $run);
 			return false;
 		}
 
@@ -267,6 +276,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			return $this->rollBackSlugRename(run: $run);
 		}
 
+		$this->renames->restoreBefore(run: $run);
 		$batch = new SchemaRunBatch(run: $run, schema: $this->schemaMapper->find($run->getSchemaId()), emptyReport: []);
 		$entries = $this->runEntryMapper->findByRun(runId: $runId, filter: new OutcomeFilter(outcome: SchemaRunEntry::OUTCOME_MIGRATED));
 		$tally = new SchemaRollbackTally();
@@ -290,7 +300,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return SchemaRun The run.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	private function rollBackSlugRename(SchemaRun $run): SchemaRun {
 		$tally  = $this->slugRename->rollback(run: $run);

@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class MdtoMappingResolver {
 	 *
 	 * @return array<string, mixed>|null The mapping, or null.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function mappingFor(ObjectEntity $object): ?array {
 		$schemaId = $object->getSchema();
@@ -119,7 +119,7 @@ class MdtoMappingResolver {
 	 * @return string[] The unfilled mandatory element names; empty when all are filled,
 	 *                  and empty when the schema declares no mapping at all.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function unfilledMandatoryElements(ObjectEntity $object): array {
 		$mapping = $this->mappingFor(object: $object);

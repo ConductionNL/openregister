@@ -801,33 +801,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, answer 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -899,33 +879,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, no data 1`] = `
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -945,19 +905,7 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected 1`] = 
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "Network",
     ],
   ],
@@ -967,33 +915,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected 1`] = 
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -1013,19 +941,7 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected withou
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "",
     ],
   ],
@@ -1035,33 +951,13 @@ exports[`dashboard store golden fetchAllChartData([]): no scope, rejected withou
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "till": null,
         },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {},
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {},
       },
     ],
   ],
@@ -1086,43 +982,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, answ
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1195,43 +1062,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, no d
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1252,19 +1090,7 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "Network",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "Network",
     ],
   ],
@@ -1274,43 +1100,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],
@@ -1331,19 +1128,7 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
 {
   "logged": [
     [
-      "Error fetching audit trail action chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by register chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by schema chart:",
-      "",
-    ],
-    [
-      "Error fetching objects by size chart:",
+      "Error fetching dashboard panels:",
       "",
     ],
   ],
@@ -1353,43 +1138,14 @@ exports[`dashboard store golden fetchAllChartData([]): register and schema, reje
   "requests": [
     [
       "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/audit-trail-actions",
+      "url:/apps/openregister/api/v1/dashboard/panels",
       {
         "params": {
           "from": null,
+          "panels": "auditTrailActions,objectsByRegister,objectsBySchema,objectsBySize",
           "registerId": 7,
           "schemaId": 9,
           "till": null,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-register",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-schema",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
-        },
-      },
-    ],
-    [
-      "get",
-      "url:/apps/openregister/api/v1/dashboard/charts/objects-by-size",
-      {
-        "params": {
-          "registerId": 7,
-          "schemaId": 9,
         },
       },
     ],

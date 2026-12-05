@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
  *
  * Passed between the staging helpers of {@see ConfigurationDraftService}.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 final class ConfigurationDraftChange {
 
@@ -43,7 +43,7 @@ final class ConfigurationDraftChange {
 	 * @param mixed                $value   The pending value (null for a removal).
 	 * @param boolean              $removes Whether the draft removes the value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function __construct(
 		public readonly ConfigurationAddress $address,

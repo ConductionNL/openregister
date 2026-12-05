@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\IRequest;
  * Its caller has resolved the object, so a caller who cannot read it never
  * reaches here, and a replayed answer is never handed to such a caller.
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 final class TimeCaptureEndpoint {
 
@@ -55,7 +55,7 @@ final class TimeCaptureEndpoint {
 	 * @param TimeEntryCaptureService|null $capture     Books the time; null answers 503.
 	 * @param IntegrationCreateIdempotency $idempotency Runs the capture once per key.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -81,7 +81,7 @@ final class TimeCaptureEndpoint {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) CapturedTime::fromFields is the value object's named constructor.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function answer(ObjectEntity $object, LinkTarget $target, string $table): JSONResponse {
 		$capture = $this->capture ?? throw new Exception('Time capture is not available', 503);

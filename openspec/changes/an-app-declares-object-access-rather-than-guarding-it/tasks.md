@@ -10,6 +10,15 @@
       it tried and why it failed.
       Both in `docs/Features/access-control.md`, "An app declares object access;
       it does not guard it".
+- [x] 1.3 A verb an app declares can say the block decides it (`PermissionVerb`
+      `rulesDecide: true`): `PermissionHandler::customVerbVerdict()` then lets the
+      schema's rules answer instead of refusing an unvoted verb. Found while
+      building 6.1 in dossiq on a live Nextcloud 34 + PostgreSQL 16: the case
+      schema's `handle` verb (Ruben 5 Dec 2026, option b of dossiq
+      case-access-declared-not-guarded) could not be saved undeclared, and once
+      declared it was refused for everyone. Tests:
+      `PermissionHandlerChainContractTest::testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock`,
+      `PermissionVerbRulesDecideTest`. Doc: "A verb of your own that the block decides".
 
 ## 2. The undecidable posture
 
@@ -70,8 +79,9 @@ issuer and are outside this pass. Test: `tests/Unit/Service/Rbac/ObjectGrantIssu
 - [x] 5.1 Unit tests: the four contract scenarios, both postures, issuer
       derive and revoke, and the validator refusals on the issue path. Doubles
       use `onlyMethods`.
-- [ ] 5.2 `tests/e2e/api-direct/object-access-contract.spec.ts`, probing with
+- [x] 5.2 `tests/e2e/api-direct/object-access-contract.spec.ts`, probing with
       an ordinary authenticated user who should be refused.
+      > 5 Dec 2026: live on Nextcloud 34 + PostgreSQL 16 (OpenRegister main), 4 passed: the D-1 block on a schema; the assignee and a member of `assignees` read on the single read and in the list; an ordinary authenticated stranger is refused on both (the member is the control that this is the rule, not tenancy); only the assignee may write.
 - [x] 5.3 A test asserting `PermissionHandler` and `MagicRbacHandler` answer
       the same set for one declaration, which is the layer-agreement guard.
 
@@ -92,8 +102,18 @@ reachable through the validator's own tests (`TokenGrantValidatorRefusalTest`).
 
 ## 6. Consuming apps
 
-- [ ] 6.1 dossiq: write the case `authorization` block in the installer,
+- [x] 6.1 dossiq: write the case `authorization` block in the installer,
       delete `Service/Sharing/CaseAccessPolicy` and `Service/CaseAccessGuard`,
       and drop the call sites to an ordinary read.
+      > dossiq#8266 (5 Dec 2026, change case-access-declared-not-guarded): the case block declares
+      > `onUndecidable: closed` and a `handle` verb (assignee only; Ruben's option b, a team's `update` does not
+      > reach it), declared in the catalogue with `rulesDecide` (1.3 here, #11962). Every call site asks
+      > OpenRegister's PermissionHandler for `read` or `handle` through dossiq's `CaseAccessQuestion`; the guard,
+      > its contract and `CaseAccessPolicy` are deleted. Verified live on NC 34 + PostgreSQL 16.
+      BLOCKED on dossiq's own change `case-access-declared-not-guarded`
+      (dossiq#8221, leased by a dossiq lane): the authorization block is
+      already in the installer, the deletion (125 lib files) is that change.
 - [ ] 6.2 Name zaakafhandelapp, decidiq and keepiq as adopters in the
       connection registry follow-up, one PR each.
+      BLOCKED: zaakafhandelapp is off limits for lanes; decidiq and keepiq
+      adopt in their own follow-up PR (handed over 5 Dec 08:37Z).

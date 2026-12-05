@@ -308,6 +308,42 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertGolden($actual, 'schema-mapper-extended-by-golden.json');
 	}//end testExtendedByMatchesGolden()
 
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function testListAnswerKeyReadsEveryStampOnce(): void {
+		$this->assertNull($this->makeMapper()->listAnswerKey(caller: 'signed-in'), 'no key without a local cache');
+		$this->assertSame([], $this->queryLog, 'and no read');
+
+		$stored = [];
+		$local  = $this->createMock(\OCP\ICache::class);
+		$local->method('get')->willReturnCallback(function (string $key) use (&$stored) {
+			return $stored[$key] ?? null;
+		});
+		$local->method('set')->willReturnCallback(function (string $key, $value) use (&$stored) {
+			$stored[$key] = $value;
+			return true;
+		});
+		$factory = $this->createMock(\OCP\ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($local);
+
+		$keys = [];
+		foreach ([[['id' => '1', 'updated' => '2026-12-04 08:00:00']], [['id' => '1', 'updated' => '2026-12-04 08:00:01']]] as $rows) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = [$rows];
+			$keys[] = $this->makeMapper(cacheFactory: $factory)->listAnswerKey(caller: 'signed-in');
+		}
+
+		$this->assertNotNull($keys[0]);
+		$this->assertNotSame($keys[0], $keys[1], 'a new stamp is a new key');
+		$this->assertSame(['#1 select(*)', '#1 from(openregister_schemas, NULL)'], array_slice($this->queryLog, 0, 2));
+		$this->assertContains('#1 select(id, updated)', $this->queryLog);
+		$this->assertContains('#1 executeQuery()', $this->queryLog);
+	}//end testListAnswerKeyReadsEveryStampOnce()
+
 	public function testFlagReadsMatchGolden(): void {
 		$actual = [];
 		foreach (['findNonSearchableIds', 'findSearchableIds', 'findSmartPickerEnabledIds'] as $read) {
@@ -320,6 +356,24 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 
 		$this->assertGolden($actual, 'schema-mapper-flag-reads-golden.json');
 	}//end testFlagReadsMatchGolden()
+
+	public function testExistingIdsMatchesGolden(): void {
+		$cases = [
+			'ids, numeric strings, a slug and a repeat' => [[3, '4', 'zaak', 3, 999], [[['id' => '3'], ['id' => 4]]]],
+			'no ids reads nothing' => [[], []],
+			'only a slug reads nothing' => [['zaak'], []],
+		];
+		$actual = [];
+		foreach ($cases as $name => [$ids, $rows]) {
+			$this->queryLog = [];
+			$this->builderCount = 0;
+			$this->parameterCount = 0;
+			$this->queuedRows = $rows;
+			$actual[$name] = ['ids' => $this->makeMapper()->existingIds($ids), 'queries' => $this->queryLog];
+		}
+
+		$this->assertGolden($actual, 'schema-mapper-existing-ids-golden.json');
+	}//end testExistingIdsMatchesGolden()
 
 	public function testReferenceSearchMatchesGolden(): void {
 		$target = ['12', 'a0b1-uuid', 'zaak'];
@@ -385,7 +439,7 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 		$this->assertSame(json_decode((string) file_get_contents($fixture), true), $actual);
 	}//end assertGolden()
 
-	private function makeMapper(): SchemaMapper {
+	private function makeMapper(?\OCP\ICacheFactory $cacheFactory = null): SchemaMapper {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
@@ -400,7 +454,8 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 			services: new SchemaMapperServices(
 				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				validator: $this->createMock(PropertyValidatorHandler::class),
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class),
+				cacheFactory: $cacheFactory
 			)
 		);
 	}//end makeMapper()

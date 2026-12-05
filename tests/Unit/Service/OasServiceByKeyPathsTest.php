@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The generated OpenAPI document describes the by-key paths of a schema with an identity.
  *
- * @spec openspec/changes/modelling-composite-identity/specs/objects-crud/spec.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/specs/objects-crud/spec.md
  */
 class OasServiceByKeyPathsTest extends TestCase {
 

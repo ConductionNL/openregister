@@ -71,4 +71,15 @@ interface FlowAccessInterface {
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-creating-editing-and-running-a-flow-are-named-rights
 	 */
 	public function callerIsAdmin(): bool;
+
+	/**
+	 * The Nextcloud groups a user is a member of: the principals a flow share names.
+	 *
+	 * @param IUser $user The user.
+	 *
+	 * @return array<int, string> Group ids.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function groupIdsOf(IUser $user): array;
 }//end interface

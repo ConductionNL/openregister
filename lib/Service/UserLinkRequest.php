@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service;
  *
  * ADR-011 Rule 2 operation object for {@see UserLinkWriter::write()}.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
  */
 final class UserLinkRequest {
 	/**
@@ -39,7 +39,7 @@ final class UserLinkRequest {
 	 * @param int|null $schemaId   The schema id.
 	 * @param string   $userId     The account to link.
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function __construct(
 		public readonly string $objectUuid,

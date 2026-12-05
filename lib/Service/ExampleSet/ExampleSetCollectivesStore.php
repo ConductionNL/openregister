@@ -33,6 +33,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCP\App\IAppManager;
+use OCP\Files\Config\IMountProviderCollection;
+use OCP\Files\Config\IUserMountCache;
+use OCP\Files\Mount\IMountManager;
+use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -83,6 +87,13 @@ class ExampleSetCollectivesStore {
 	private readonly IAppManager $appManager;
 
 	/**
+	 * Resolves the account a collective's mounts are set up for.
+	 *
+	 * @var IUserManager
+	 */
+	private readonly IUserManager $users;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ExampleSetAppReach $reach Hands out the Collectives and Circles services, tells whether Collectives is installed.
@@ -90,6 +101,7 @@ class ExampleSetCollectivesStore {
 	public function __construct(ExampleSetAppReach $reach) {
 		$this->container  = $reach->container;
 		$this->appManager = $reach->apps;
+		$this->users      = $reach->users;
 	}//end __construct()
 
 	/**
@@ -124,9 +136,51 @@ class ExampleSetCollectivesStore {
 		}
 
 		$this->addGroups(team: $team, circleId: (string) $made->getCircleId());
+		$this->mountCollectivesOf(uid: $team->owner);
 
 		return ['id' => (int) $made->getId(), 'created' => true];
 	}//end collectiveOf()
+
+	/**
+	 * Mount the account's collectives in this process.
+	 *
+	 * Collectives mounts the account's `.Collectives` folder, and each of its
+	 * collectives under it, when the account's files are set up, and only for
+	 * the collectives that exist at that moment. An install that wrote any
+	 * file as the account earlier in the same run (an attached file, an
+	 * export) set its files up before this collective existed, so the new
+	 * collective has no mount, `setupFS()` is a no-op for an account already
+	 * set up, and Collectives' page service answers NotFound for
+	 * `/<uid>/files/.Collectives`: the first install on a fresh instance left
+	 * the page unwritten while a second run wrote it. So the account's mounts
+	 * are asked for again, the ones this process lacks are added, and the
+	 * mount cache learns them: Collectives finds a collective's folder by its
+	 * file id, which Nextcloud resolves through that cache. Only the entries
+	 * of the providers asked are replaced, so the home mount stays cached.
+	 *
+	 * @param string $uid The account that owns the new collective.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-write-collectives-pages
+	 */
+	private function mountCollectivesOf(string $uid): void {
+		$user = $this->users->get($uid);
+		if ($user === null) {
+			return;
+		}
+
+		$mounts  = $this->container->get(IMountProviderCollection::class)->getMountsForUser($user);
+		$manager = $this->container->get(IMountManager::class);
+		foreach ($mounts as $mount) {
+			if ($manager->find($mount->getMountPoint())?->getMountPoint() !== $mount->getMountPoint()) {
+				$manager->addMount($mount);
+			}
+		}
+
+		$providers = array_values(array_unique(array_map(static fn ($mount): string => (string) $mount->getMountProvider(), $mounts)));
+		$this->container->get(IUserMountCache::class)->registerMounts($user, $mounts, $providers);
+	}//end mountCollectivesOf()
 
 	/**
 	 * The top-level page of this title in the collective, or a new one with the content.

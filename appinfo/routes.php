@@ -301,6 +301,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Virtual registers over DBAL — connection test + introspection (dbal-virtual-registers spec).
         ['name' => 'sources#testConnection', 'url' => '/api/sources/{id}/test-connection', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'sources#introspect',     'url' => '/api/sources/{id}/introspect',      'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'sources#tables',         'url' => '/api/sources/{id}/tables',          'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'sources#queryPreview',   'url' => '/api/sources/{id}/query-preview',   'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
         ['name' => 'configurations#patch', 'url' => '/api/configurations/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
@@ -475,6 +476,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'Settings\CacheSettings#warmupNamesCache', 'url' => '/api/settings/cache/warmup-names', 'verb' => 'POST'],
         ['name' => 'Settings\CacheSettings#getWarmupInterval', 'url' => '/api/settings/cache/warmup-interval', 'verb' => 'GET'],
         ['name' => 'Settings\CacheSettings#setWarmupInterval', 'url' => '/api/settings/cache/warmup-interval', 'verb' => 'PUT'],
+        // The engine store plane for OpenRegister's own Marketplace page, the
+        // routes every leaf app gets from Routes::standard() (bound to
+        // GenericStoreController in Application::register()).
+        ['name' => 'store#search',  'url' => '/api/store/items', 'verb' => 'GET'],
+        ['name' => 'store#install', 'url' => '/api/store/items/{slug}/install', 'verb' => 'POST', 'requirements' => ['slug' => '[a-z0-9][a-z0-9-]*[a-z0-9]']],
+        ['name' => 'store#publish', 'url' => '/api/store/publish', 'verb' => 'POST'],
         ['name' => 'Settings\CacheSettings#clearAppStoreCache', 'url' => '/api/settings/cache/appstore', 'verb' => 'DELETE'],
 
         // Security management - Rate limiting and IP blocking.
@@ -494,6 +501,14 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // an open session (REQ-IHC-002), and `elevate` is throttled because a
         // correct guess buys the right to weaken every control above.
         ['name' => 'hardening#elevate', 'url' => '/api/hardening/elevation', 'verb' => 'POST'],
+        // Reversible bars on an account (REQ-IHC-005, D-6), administrator-only.
+        ['name' => 'hardeningBar#index', 'url' => '/api/hardening/bars', 'verb' => 'GET'],
+        ['name' => 'hardeningBar#bar', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'PUT'],
+        ['name' => 'hardeningBar#lift', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'DELETE'],
+        // Grants held for a second administrator (REQ-IHC-005, D-5), administrator-only.
+        ['name' => 'hardeningHeldGrant#index', 'url' => '/api/hardening/held-grants', 'verb' => 'GET'],
+        ['name' => 'hardeningHeldGrant#confirm', 'url' => '/api/hardening/held-grants/{id}/confirm', 'verb' => 'POST'],
+        ['name' => 'hardeningHeldGrant#reject', 'url' => '/api/hardening/held-grants/{id}/reject', 'verb' => 'POST'],
         // The statement (REQ-IHC-001). The two reads and the acceptance are the
         // only hardening routes an ordinary account may call, and each answers
         // about the SESSION's account: no user id is read from the request.
@@ -669,6 +684,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Stage the working defaults as a draft set. Administrator only, same as above.
         ['name' => 'configurationSeed#create', 'url' => '/api/configuration/seed',
             'verb' => 'POST'],
+        // Stage a leaf app's repair-time seed as a draft set (SeedActionProviderInterface). Administrator only.
+        ['name' => 'configurationSeed#createFor', 'url' => '/api/configuration/seed/{provider}',
+            'verb' => 'POST', 'requirements' => ['provider' => '[a-z0-9-]+']],
         // DSAR case-management engine (dsar-case-engine): stateful case workflow.
         // All @NoAdminRequired (never @PublicPage); @NoCSRFRequired only on the
         // one-time download (browser navigation). Case-level access control
@@ -792,6 +810,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
+        ['name' => 'contacts#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
         // Search + bySender are app-global (no register/schema in path) and
@@ -845,6 +864,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'calendarEvents#unlink',    'url' => '/api/objects/{register}/{schema}/{id}/events/{eventUid}/link', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'eventUid' => '[^/]+']],
         ['name' => 'calendarEvents#destroy',   'url' => '/api/objects/{register}/{schema}/{id}/events/{eventId}',       'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'eventId' => '[^/]+']],
         // Calendar integration — picker source endpoints (per-user CalDAV scope).
+        ['name' => 'taskLists#index',                   'url' => '/api/integrations/tasks/lists',                                    'verb' => 'GET'],
         ['name' => 'calendarEvents#listCalendars',      'url' => '/api/integrations/calendar/calendars',                              'verb' => 'GET'],
         ['name' => 'calendarEvents#listCalendarEvents', 'url' => '/api/integrations/calendar/calendars/{calendarUri}/events',         'verb' => 'GET',    'requirements' => ['calendarUri' => '[^/]+']],
 
@@ -949,6 +969,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // Incoming-webhook flow triggers (flow-calendar-and-webhook-triggers):
         // public, signed with the trigger's secret; #[PublicPage] in the controller.
         ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}']],
+        // The same address with a path after the token, bound as `request.path` / `request.segments` (flow-parity-mapping-and-webhooks).
+        ['name' => 'flowWebhook#receive', 'url' => '/api/flows/hooks/{token}/{path}', 'verb' => 'POST', 'requirements' => ['token' => '[0-9a-f]{32}', 'path' => '.+'], 'postfix' => 'path'],
         ['name' => 'flow#run',     'url' => '/api/flows/{id}/run', 'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         // Try a flow against an object without effect (flow-dry-run): the `flow.update` right.
         ['name' => 'flowDryRun#dryRun', 'url' => '/api/flows/{id}/dry-run', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
@@ -995,6 +1017,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // so `progress` is never read as a flow id.
         ['name' => 'flowProgress#index', 'url' => '/api/flows/progress',      'verb' => 'GET'],
         ['name' => 'flowProgress#show',  'url' => '/api/flows/{id}/progress', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        // Flow sharing (shared-credentials-and-flows, group 6). `shared-with-me`
+        // is a LITERAL and sits above `/api/flows/{id}` so it is not read as an id.
+        ['name' => 'flowShare#sharedWithMe', 'url' => '/api/flows/shared-with-me', 'verb' => 'GET'],
+        ['name' => 'flowShare#shares',       'url' => '/api/flows/{id}/shares',    'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'flowShare#updateShares', 'url' => '/api/flows/{id}/shares',    'verb' => 'PUT', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'flow#index',   'url' => '/api/flows',          'verb' => 'GET'],
         ['name' => 'flow#create',  'url' => '/api/flows',          'verb' => 'POST'],
         ['name' => 'flow#show',    'url' => '/api/flows/{id}',     'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
@@ -1113,7 +1140,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // TimeManager uuid (not numeric), so it matches `[^/]+`.
         ['name' => 'timeTrackerLinks#available',    'url' => '/api/integrations/time-tracker/available',                    'verb' => 'GET'],
         ['name' => 'timeTrackerLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        // @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+        // @spec openspec/specs/integration-time-tracker/spec.md
         ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
@@ -1245,6 +1272,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'activityLinks#types',  'url' => '/api/integrations/activity/types',                  'verb' => 'GET'],
         ['name' => 'activityLinks#actors', 'url' => '/api/integrations/activity/actors',                 'verb' => 'GET'],
         ['name' => 'activityLinks#index',  'url' => '/api/objects/{register}/{schema}/{id}/activity',    'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        // The merged feed of one object (audit trail + Activity rows, kind
+        // chips, reads toggle, range) that nextcloud-vue's CnActivityTab reads,
+        // and the CSV export of the rows it has on screen.
+        // @spec openspec/specs/integration-activity/spec.md#requirement-the-merged-feed-is-a-tab-and-a-widget-surface
+        ['name' => 'activityFeed#index',   'url' => '/api/objects/{register}/{schema}/{id}/activity-feed',        'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
+        ['name' => 'activityFeed#export',  'url' => '/api/objects/{register}/{schema}/{id}/activity-feed/export', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
         // Forms — Tier-2 link-table API. Specific routes (`/new`, `/submissions/{id}`)
         // MUST precede the wildcard `{formId}` route so they aren't grabbed as
@@ -1321,6 +1354,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'objects#create', 'url' => '/api/objects/{register}/{schema}', 'verb' => 'POST'],
         // BEFORE objects#postPatch (POST /{register}/{schema}/{id}), which would read `validate` as an id.
         ['name' => 'objects#validateSample', 'url' => '/api/objects/{register}/{schema}/validate', 'verb' => 'POST'],
+        // Re-derive the calculated fields of a selection (recompute-and-reindex-on-demand).
+        ['name' => 'recompute#recompute', 'url' => '/api/objects/{register}/{schema}/recompute', 'verb' => 'POST'],
         // Decision 179 (ADR-117): a form submits into its destination object.
         ['name' => 'forms#validate', 'url' => '/api/forms/validate', 'verb' => 'POST'],
         ['name' => 'forms#submit', 'url' => '/api/forms/{formId}/submit', 'verb' => 'POST'],
@@ -1345,6 +1380,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // rapportage-bi-export: one aggregation across registers (total and
         // per register, or a count series per register); RBAC per pair.
         ['name' => 'crossRegisterReport#aggregate', 'url' => '/api/reports/aggregate', 'verb' => 'GET'],
+        // rapportage-bi-export: OData v4 for BI tools (service document, $metadata, one entity set per pair).
+        ['name' => 'oData#service', 'url' => '/api/odata', 'verb' => 'GET'],
+        ['name' => 'oData#metadata', 'url' => '/api/odata/$metadata', 'verb' => 'GET'],
+        ['name' => 'oData#entitySet', 'url' => '/api/odata/{register}/{schema}', 'verb' => 'GET'],
         // BEFORE objects#show, because `{id}` matches `[^/]+` and a route with
         // a longer path must be declared first or the generic one swallows it.
         // Address an object by its schema's declared identity. BEFORE objects#show for the same reason.
@@ -1550,6 +1589,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'importPreview#create', 'url' => '/api/import-previews', 'verb' => 'POST'],
         // A whole base export: read it and propose the register it becomes; writes nothing (REQ-IPC-006).
         ['name' => 'importPreview#proposeBase', 'url' => '/api/import-previews/base', 'verb' => 'POST'],
+        ['name' => 'importPreview#confirmBase', 'url' => '/api/import-previews/base/confirm', 'verb' => 'POST'],
+        ['name' => 'importPreview#rollbackBase', 'url' => '/api/import-previews/base/{id}/rollback', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
+        ['name' => 'instanceSet#serialise', 'url' => '/api/instance-sets', 'verb' => 'POST'],
+        ['name' => 'instanceSet#load', 'url' => '/api/instance-sets/load', 'verb' => 'POST'],
+        ['name' => 'instanceSet#download', 'url' => '/api/instance-sets/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
         ['name' => 'importPreview#show', 'url' => '/api/import-previews/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
         ['name' => 'importPreview#rows', 'url' => '/api/import-previews/{id}/rows', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
         ['name' => 'importPreview#failed', 'url' => '/api/import-previews/{id}/failed', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
@@ -1651,6 +1695,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'searchTrail#activity', 'url' => '/api/search-trails/activity', 'verb' => 'GET'],
         ['name' => 'searchTrail#registerSchemaStats', 'url' => '/api/search-trails/register-schema-stats', 'verb' => 'GET'],
         ['name' => 'searchTrail#userAgentStats', 'url' => '/api/search-trails/user-agent-stats', 'verb' => 'GET'],
+        ['name' => 'searchTrail#panels', 'url' => '/api/search-trails/panels', 'verb' => 'GET'],
         ['name' => 'searchTrail#export', 'url' => '/api/search-trails/export', 'verb' => 'GET'],
         ['name' => 'searchTrail#cleanup', 'url' => '/api/search-trails/cleanup', 'verb' => 'POST'],
         ['name' => 'searchTrail#destroyMultiple', 'url' => '/api/search-trails', 'verb' => 'DELETE'],
@@ -2128,6 +2173,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// File Text Management - Extract and manage text from files.
 		['name' => 'fileText#getFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
+		['name' => 'fileText#provideFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'PUT', 'requirements' => ['fileId' => '\\d+']],
 		['name' => 'fileText#bulkExtract', 'url' => '/api/files/extract/bulk', 'verb' => 'POST'],
 		['name' => 'fileText#getStats', 'url' => '/api/files/extraction/stats', 'verb' => 'GET'],
 		['name' => 'fileText#deleteFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'DELETE', 'requirements' => ['fileId' => '\\d+']],
@@ -2135,6 +2181,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		// File Anonymization - Replace detected entities with placeholders.
 		['name' => 'fileText#anonymizeFile', 'url' => '/api/files/{fileId}/anonymize', 'verb' => 'POST', 'requirements' => ['fileId' => '\\d+']],
 		['name' => 'redactionReviewMark#create', 'url' => '/api/files/{fileId}/anonymisation/review-mark', 'verb' => 'POST', 'requirements' => ['fileId' => '\\d+']],
+		['name' => 'redactionPolicyLayers#index', 'url' => '/api/redaction-policy/layers', 'verb' => 'GET'],
 		['name' => 'redactionCustody#show', 'url' => '/api/files/{fileId}/anonymisation/custody', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
 
 		// Manual entity addition - operator-supplied value, chunk-aware string matching, persists catalogue + relations.
@@ -2203,6 +2250,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'reportTemplate#generate', 'url' => '/api/reports/generate', 'verb' => 'POST'],
 		// rapportage-bi-export: the audit report of a register, an actor and a period, administrators only.
 		['name' => 'auditReport#audit', 'url' => '/api/reports/audit', 'verb' => 'GET'],
+		// rapportage-bi-export: Woo publication timeliness, annual report and publication package. Literal, so before reports/{id}.
+		['name' => 'wooReport#compliance', 'url' => '/api/reports/woo-compliance', 'verb' => 'GET'],
 		['name' => 'reports#render',  'url' => '/api/reports/{id}/render',  'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'reports#preview', 'url' => '/api/reports/{id}/preview', 'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
 		['name' => 'ui#templates', 'url' => '/templates', 'verb' => 'GET'],
@@ -2215,6 +2264,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'user#me', 'url' => '/api/user/me', 'verb' => 'GET'],
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
+		// Machine credentials: service accounts an administrator provisions, lists and revokes (REQ-SAT-007).
+		['name' => 'machineCredentials#index', 'url' => '/api/admin/machine-credentials', 'verb' => 'GET'],
+		['name' => 'machineCredentials#create', 'url' => '/api/admin/machine-credentials', 'verb' => 'POST'],
+		['name' => 'machineCredentials#destroy', 'url' => '/api/admin/machine-credentials/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
 		// Scoped API tokens: the grant on the caller's own personal tokens (app passwords).
 		// The grant editor on the account page: the caller's granted tokens, naming an app password, and the preview on one object.
 		['name' => 'personalTokenGrants#index', 'url' => '/api/tokens/grants', 'verb' => 'GET'],

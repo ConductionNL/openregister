@@ -3,61 +3,41 @@
 		class="or-tab-objects"
 		:aria-label="t('openregister', 'Connected to')">
 		<h4 class="or-mail-panel__section-title">
-			{{ t('openregister', 'Connected to') }}
+			{{ t('openregister', 'Connected to') }}<span v-if="objects.length > 0" class="or-mail-panel__count"> · {{ objects.length }}</span>
 		</h4>
 		<div v-if="loading" class="or-tab-loading">
 			<NcLoadingIcon :size="20" />
-			<span>{{ t('openregister', 'Loading connections...') }}</span>
+			<span>{{ t('openregister', 'Loading connections…') }}</span>
 		</div>
 		<p v-else-if="objects.length === 0" class="or-mail-object-empty">
 			{{ t('openregister', 'Not connected to anything yet.') }}
 		</p>
 		<div v-else class="or-mail-object-list">
-			<div
+			<ConnectedCard
 				v-for="obj in objects"
 				:key="obj.uuid"
-				class="or-mail-object-card"
-				:class="{ 'or-mail-object-card--drop-target': dropTarget === obj.uuid }"
+				:kind="kindOf(obj)"
+				:identifier="String(objectIdentifier(detail(obj)) || '')"
+				:name="String(displayName(obj))"
+				:status="objectStatus(detail(obj))"
+				:handler="nameOf(objectHandler(detail(obj)))"
+				:href="objectUrl(obj)"
+				:dropTarget="dropTarget === obj.uuid"
+				:testId="obj.uuid"
+				@add="openAdd($event, obj)"
+				@unlink="promptUnlink(obj)"
 				@dragover.prevent="onAttachmentDragOver($event, obj)"
 				@dragleave="onAttachmentDragLeave(obj)"
-				@drop.prevent="onAttachmentDrop($event, obj)">
-				<div class="or-mail-object-card__header">
-					<span class="or-mail-object-card__kind">
-						<span class="or-mail-object-card__schema">{{ obj.schema }}</span>
-						<span v-if="objectIdentifier(detail(obj))" class="or-mail-object-card__id">#{{ objectIdentifier(detail(obj)) }}</span>
-					</span>
-					<NcButton
-						variant="tertiary"
-						:aria-label="
-							t('openregister', 'Remove connection to {name}', {
-								name: displayName(obj),
-							})
-						"
-						@click="promptUnlink(obj)">
-						<template #icon>
-							<Close :size="20" />
-						</template>
-					</NcButton>
-				</div>
-				<a
-					class="or-mail-object-card__title"
-					:href="objectUrl(obj)"
-					:title="t('openregister', 'Open connected item')">
-					{{ displayName(obj) }}
-				</a>
-				<p v-if="objectSubline(detail(obj))" class="or-mail-object-card__sub">
-					{{ objectSubline(detail(obj)) }}
-				</p>
-				<ObjectStatus
-					class="or-mail-object-card__status"
-					:status="objectStatus(detail(obj))"
-					:handler="nameOf(objectHandler(detail(obj)))" />
-				<p v-if="dropTarget === obj.uuid" class="or-mail-object-card__drop">
-					<Paperclip :size="16" />
-					{{ t('openregister', 'Drop an attachment here to add it') }}
-				</p>
-			</div>
+				@drop.prevent="onAttachmentDrop($event, obj)" />
 		</div>
+
+		<AddToConnectedItemDialog
+			:kind="addKind"
+			:item="addTarget"
+			:name="addTarget ? displayName(addTarget) : ''"
+			:mail="addMail"
+			@added="closeAdd"
+			@cancel="closeAdd" />
 
 		<RemoveConnectionDialog
 			:show="removeTarget !== null"
@@ -81,15 +61,15 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
  */
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
-import Close from 'vue-material-design-icons/Close.vue'
-import Paperclip from 'vue-material-design-icons/Paperclip.vue'
+import { NcLoadingIcon } from '@nextcloud/vue'
+import AddToConnectedItemDialog from '../../dialogs/mail/AddToConnectedItemDialog.vue'
 import RemoveConnectionDialog from '../../dialogs/mail/RemoveConnectionDialog.vue'
-import ObjectStatus from './ObjectStatus.vue'
+import ConnectedCard from './ConnectedCard.vue'
 import { mailMessageTab } from '../composables/mailMessageTab.js'
 import { ATTACHMENT_MIME } from '../composables/useAttachmentDrag.js'
+import { openMailUrl } from '../connectedItemActions.js'
 import { displayNameOf } from '../displayNames.js'
-import { objectHandler, objectIdentifier, objectStatus, objectSubline } from '../objectRow.js'
+import { objectHandler, objectIdentifier, objectStatus } from '../objectRow.js'
 
 /**
  * The toast for an attachment added to an object.
@@ -120,15 +100,21 @@ function uploadTargetOf(obj) {
 export default {
 	name: 'ObjectsTab',
 	components: {
-		NcButton,
+		AddToConnectedItemDialog,
+		ConnectedCard,
 		NcLoadingIcon,
-		Close,
-		ObjectStatus,
-		Paperclip,
 		RemoveConnectionDialog,
 	},
 
 	mixins: [mailMessageTab('loadObjects')],
+
+	props: {
+		/**
+		 * What the reader calls each kind of item, by schema id, as the
+		 * create sections name them ("Zaak" where the stored title is "Case").
+		 */
+		kindNames: { type: Object, default: () => ({}) },
+	},
 
 	data() {
 		return {
@@ -144,13 +130,47 @@ export default {
 			names: {},
 			// Each connected item as the object API renders it, by uuid.
 			details: {},
+			// What is being added to which connected item (null = dialog closed), with the mail it comes from.
+			addKind: null,
+			addTarget: null,
+			addMail: {},
 		}
 	},
 
+	watch: {
+		kindNames() {
+			this.$emit('objects', this.namedObjects())
+		},
+	},
+
 	methods: {
+		/**
+		 * The kind of a connected item in the reader's words: its section's
+		 * name, else the schema's stored title.
+		 *
+		 * @param {object} obj The linked object
+		 * @return {string}
+		 */
+		kindOf(obj) {
+			const name = this.kindNames?.[obj?.schemaId]
+			return typeof name === 'string' && name.trim() !== '' ? name.trim() : String(obj?.schema ?? '')
+		},
+
+		/**
+		 * The connected items with their kind in the reader's words (`kind`),
+		 * for the lines that name them outside the cards.
+		 *
+		 * @return {Array<object>}
+		 */
+		namedObjects() {
+			return this.objects.map((obj) => {
+				const kind = this.kindOf(obj)
+				return kind === '' ? obj : { ...obj, kind }
+			})
+		},
+
 		t,
 		objectIdentifier,
-		objectSubline,
 		objectStatus,
 		objectHandler,
 
@@ -177,6 +197,43 @@ export default {
 			const obj = this.objects.find((candidate) => !uuid || candidate.uuid === uuid)
 			if (!obj) return
 			await this.uploadDroppedAttachment(JSON.stringify(attachment), obj)
+		},
+
+		/**
+		 * Open the dialog that adds a note, a task or a Deck card to a connected
+		 * item, carrying the open mail's subject and address.
+		 *
+		 * @param {string} kind 'note', 'task' or 'card'.
+		 * @param {object} obj The connected item.
+		 * @spec openspec/specs/mail-sidebar/spec.md
+		 */
+		async openAdd(kind, obj) {
+			this.addMail = { subject: await this.mailSubject(), url: openMailUrl() }
+			this.addTarget = obj
+			this.addKind = kind
+		},
+
+		/**
+		 * Close the add dialog.
+		 */
+		closeAdd() {
+			this.addKind = null
+			this.addTarget = null
+		},
+
+		/**
+		 * The open mail's subject, as Mail's message API gives it; '' when it cannot be read.
+		 *
+		 * @return {Promise<string>}
+		 */
+		async mailSubject() {
+			try {
+				const response = await axios.get(generateUrl('/apps/mail/api/messages/{id}/body', { id: this.messageId }), { timeout: 10000 })
+				const envelope = response.data?.data || response.data
+				return envelope?.subject || ''
+			} catch {
+				return ''
+			}
 		},
 
 		/**
@@ -322,7 +379,7 @@ export default {
 			} finally {
 				this.loading = false
 				this.$emit('count', this.objects.length)
-				this.$emit('objects', this.objects)
+				this.$emit('objects', this.namedObjects())
 				this.resolveNames()
 				this.loadDetails()
 			}

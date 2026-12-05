@@ -96,6 +96,12 @@ final class AnnotationVocabulary {
 		// close, wearing the appearance of a saved setting. The comments around
 		// this list record that same loss six times over.
 		'x-openregister-purpose-required',
+		// Whether a machine write to this schema must name the human it acts
+		// for (`required`), read by ActingHumanGuard (REQ-SAT-006). Absent from
+		// this list setConfiguration() would drop it, and a schema whose author
+		// had just required an acting human would keep storing anonymous
+		// machine writes behind a saved-looking setting.
+		'x-openregister-acting-human',
 		// Read by ProcessingLogService::ANNOTATION_KEY (the AVG `logReads`
 		// dialect). Was absent from this list, so setConfiguration() silently
 		// DROPPED it and per-schema read-logging could never be enabled —
@@ -335,6 +341,14 @@ final class AnnotationVocabulary {
 		// setConfiguration() would drop it and every take would be refused as
 		// undeclared while its author read a 200.
 		Schema::BREAK_GLASS_ANNOTATION,
+		// The verbs a party relationship type grants on the records of the
+		// party at the other end, and where the relationship record keeps its
+		// ends, type and period (REQ-GSR-002). Read by
+		// RelationshipGrantDeclaration, refused at save by
+		// AccessDeclarationChecks::checkRelationshipGrants(). Absent from this
+		// list setConfiguration() would drop it and no relationship would ever
+		// grant anything while its author read a 200.
+		Schema::RELATIONSHIP_GRANTS_ANNOTATION,
 		// Whether reading this schema's objects requires a verified second
 		// factor (REQ-IHC-003). Read by SecondFactorReadGate on the find and
 		// list paths. Absent from this list setConfiguration() would drop it

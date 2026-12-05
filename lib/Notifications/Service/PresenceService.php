@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class PresenceService implements PresenceServiceInterface {
 
@@ -92,7 +92,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array{arrived: bool, presence: ObjectPresence|null} Whether this was an ARRIVAL.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function heartbeat(PresenceBeat $beat): array {
 		$beat = $beat->trimmed();
@@ -187,7 +187,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return ObjectPresence The stored row.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	private function store(ObjectPresence $row, bool $isNew): ObjectPresence {
 		if ($isNew === true) {
@@ -205,7 +205,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return boolean True when they were present and are now not.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function depart(string $userId, string $objectUuid): bool {
 		if (trim($userId) === '' || trim($objectUuid) === '') {
@@ -231,7 +231,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers, oldest arrival first.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function present(PresenceLookup $lookup): array {
 		$rows = $this->presentRows(objectUuid: $lookup->objectUuid, now: ($lookup->now ?? new DateTimeImmutable()));
@@ -295,7 +295,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The readers who expired, with their objects.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function expire(?DateTimeInterface $now = null): array {
 		$now = ($now ?? new DateTimeImmutable());
@@ -343,7 +343,7 @@ class PresenceService implements PresenceServiceInterface {
 	 *
 	 * @return DateTimeImmutable The cutoff.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function cutoff(DateTimeInterface $now): DateTimeImmutable {
 		return (new DateTimeImmutable('@' . $now->getTimestamp()))

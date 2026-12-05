@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -52,29 +52,70 @@ final class ObjectWritePayload {
 	 * @param ObjectWritePlan $plan The step's resolved plan: fields, missing-field policy and `payloadFrom`.
 	 * @param array           $json The item's record.
 	 *
+	 * Templated values are then cast to the target schema's declared scalar types
+	 * ({@see ObjectWriteTypes}): a placeholder that resolves to the text "8" lands
+	 * in an integer property as 8.
+	 *
 	 * @return array The payload to write.
 	 *
 	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteTypes::cast() is the stateless scalar caster of the node.
 	 */
 	public function build(ObjectWritePlan $plan, array $json): array {
+		$properties = $plan->schema->getProperties();
 		if (trim($plan->payloadFrom) !== '') {
-			return $this->wholePayload(path: trim($plan->payloadFrom), json: $json);
+			return ObjectWriteTypes::cast(payload: $this->wholePayload(path: trim($plan->payloadFrom), json: $json), properties: $properties);
 		}
 
+		return ObjectWriteTypes::cast(payload: $this->buildMap(plan: $plan, fields: $plan->fields, json: $json, prefix: ''), properties: $properties);
+	}//end build()
+
+	/**
+	 * Template one level of a field mapping; a nested map is templated too.
+	 *
+	 * A nested map (`address: {houseNumber: "{{answers.nr}}"}`) is resolved key
+	 * by key, with the same missing-field policy as the top level. A nested map
+	 * whose every key is missing is omitted, never written as `{}`. A list is a
+	 * literal and passes through unchanged.
+	 *
+	 * @param ObjectWritePlan     $plan   The step's resolved plan.
+	 * @param array<mixed, mixed> $fields The mapping at this level.
+	 * @param array               $json   The item's record.
+	 * @param string              $prefix The dotted path of this level, for messages.
+	 *
+	 * @return array The payload at this level.
+	 *
+	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
+	 *
+	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 */
+	private function buildMap(ObjectWritePlan $plan, array $fields, array $json, string $prefix): array {
 		$payload = [];
-		foreach ($plan->fields as $key => $value) {
+		foreach ($fields as $key => $value) {
+			$path = $prefix.(string)$key;
+			if (is_array($value) === true && $value !== [] && array_is_list($value) === false) {
+				$nested = $this->buildMap(plan: $plan, fields: $value, json: $json, prefix: $path.'.');
+				if ($nested !== []) {
+					$payload[(string)$key] = $nested;
+				}
+
+				continue;
+			}
+
 			$resolved = $this->template->resolve(value: $value, json: $json);
 			if ($resolved['resolved'] === true) {
 				$payload[(string)$key] = $resolved['value'];
 			}
 
-			$this->guardMissingField(plan: $plan, field: ['key' => (string)$key, 'resolved' => $resolved['resolved']]);
+			$this->guardMissingField(plan: $plan, field: ['key' => $path, 'resolved' => $resolved['resolved']]);
 		}
 
 		return $payload;
-	}//end build()
+	}//end buildMap()
 
 	/**
 	 * Fail an unresolved field when `onMissing` says so; otherwise it is omitted.

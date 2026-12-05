@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -55,7 +55,7 @@ final class ServiceHoursDeclaration {
 	 *
 	 * @throws FlowTimerValidationException On any refused weekday or window.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function windows(mixed $value): array {
 		if (is_array($value) === false) {

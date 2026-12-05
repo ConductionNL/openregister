@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use DateTimeImmutable;
  *
  * @psalm-immutable
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md
+ * @spec openspec/specs/integration-message-dispatch/spec.md
  */
 final class ClaimAttempt {
 	/**

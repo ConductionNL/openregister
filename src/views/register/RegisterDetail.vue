@@ -1,6 +1,7 @@
 <script setup>
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import formatBytes from '../../services/formatBytes.js'
+import { hasLoadedCharts } from '../../store/modules/dashboardLoaded.js'
 import {
 	configurationStore,
 	dashboardStore,
@@ -134,7 +135,7 @@ import {
 					:registerId="register.id" />
 				<div v-else-if="loadingSchemas" class="loadingContainer">
 					<NcLoadingIcon :size="32" />
-					<span>Loading schemas...</span>
+					<span>{{ t('openregister', 'Loading schemas…') }}</span>
 				</div>
 				<div v-else-if="!loadedSchemas?.length" class="emptyContainer">
 					<NcEmptyContent :name="t('openregister', 'No schemas found')">
@@ -164,7 +165,7 @@ import {
 									"
 									class="managedBadge">
 									<Database :size="16" />
-									Managed
+									{{ t('openregister', 'Managed') }}
 								</span>
 							</h3>
 							<NcActions :primary="true" menuName="Schema Actions">
@@ -208,18 +209,15 @@ import {
 								}}</span>
 							</div>
 						</div>
-						<div class="schemaChart">
+						<!-- The cards sit below the charts, mostly under the fold: each
+						     pie is drawn when its card comes near the viewport. -->
+						<WhenNearViewport class="schemaChart" height="200px">
 							<Apexchart
 								type="pie"
 								height="200"
-								:options="getSchemaChartOptions(schema)"
-								:series="[
-									schema.stats?.objects?.valid || 0,
-									schema.stats?.objects?.invalid || 0,
-									schema.stats?.objects?.deleted || 0,
-									schema.stats?.objects?.locked || 0,
-								]" />
-						</div>
+								:options="schemaPieOptions"
+								:series="schemaPieSeries(schema)" />
+						</WhenNearViewport>
 					</div>
 				</div>
 
@@ -258,10 +256,11 @@ import FolderOutline from 'vue-material-design-icons/FolderOutline.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import TableEye from 'vue-material-design-icons/TableEye.vue'
 import EntityChangesList from '../../components/audit/EntityChangesList.vue'
+import WhenNearViewport from '../../components/shared/WhenNearViewport.vue'
 import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog.vue'
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
-import { findActiveRegister } from './activeRegister.js'
+import { findActiveRegister, isNumericId } from './activeRegister.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,
@@ -282,6 +281,7 @@ export default {
 		NcButton,
 		CnDetailPage,
 		DetailChartGrid,
+		WhenNearViewport,
 		RegisterModelDiagram,
 		Apexchart: VueApexCharts,
 		FileCodeOutline,
@@ -294,9 +294,6 @@ export default {
 
 	data() {
 		return {
-			registerStats: null,
-			statsLoading: false,
-			statsError: null,
 			loadedSchemas: [],
 			loadingSchemas: false,
 			managingConfiguration: null,
@@ -311,9 +308,20 @@ export default {
 
 	computed: {
 		/**
+		 * The options every schema's validity pie chart shares: built once
+		 * (no reactive input), so the charts are never handed a new object.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object} The chart options
+		 */
+		schemaPieOptions() {
+			return this.getSchemaChartOptions()
+		},
+
+		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -328,6 +336,27 @@ export default {
 		 */
 		register() {
 			return findActiveRegister(this.$route)
+		},
+
+		/**
+		 * The register's statistics table: the counts and sizes its dashboard
+		 * entry carries (the same read that resolves the register), and its
+		 * number of schemas. Null until the register is known.
+		 *
+		 * GET /api/registers/{id}/stats answers no numbers (the register and a
+		 * "not yet implemented" message), so the table read from it showed zeros.
+		 *
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @return {object|null} `{objects, files, logs, schemas}`
+		 */
+		registerStats() {
+			if (!this.register?.stats) {
+				return null
+			}
+			return {
+				...this.register.stats,
+				schemas: (this.register.schemas || []).length,
+			}
 		},
 
 		/**
@@ -412,22 +441,32 @@ export default {
 			return
 		}
 
-		// If we have a register ID but no data, fetch dashboard data
+		// If we have a register ID but no data, fetch the register first: the
+		// charts, stats and schemas below need its real id.
+		let chartsWanted = !this.register || !hasLoadedCharts(dashboardStore)
+		// A numeric seed already IS the id the chart reads send, so they go
+		// out beside the register read instead of after it. A slug or uuid
+		// seed still waits for the register to resolve to its id.
+		let early = null
+		if (!this.register && isNumericId(registerStore.getRegisterItem?.id) && chartsWanted) {
+			early = dashboardStore.fetchAllChartData()
+			chartsWanted = false
+		}
 		if (!this.register) {
 			try {
 				await dashboardStore.fetchRegisters()
-				await dashboardStore.fetchAllChartData()
 			} catch (error) {
 				// Stay on the page: CnDetailPage surfaces dashboardStore.error with a
 				// "Back to Registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
+				chartsWanted = false
 			}
 		}
 		// PROMOTE THE SEED TO THE REAL REGISTER once one resolves. The seed above
 		// holds whatever the route said, and a cross-app link says the SLUG,
 		// because the numeric id differs per instance. Everything below this line
-		// reads `getRegisterItem.id` and hands it on: `getRegisterStats()` to the
-		// stats endpoint, `viewObjects()` into `/tables?register=`. Leaving the
+		// reads `getRegisterItem.id` and hands it on: the chart reads to the
+		// dashboard endpoints, `viewObjects()` into `/tables?register=`. Leaving the
 		// slug in the store makes each of those a separate question about whether
 		// that particular consumer resolves one, and `/tables` does not.
 		if (
@@ -439,45 +478,57 @@ export default {
 
 		this.hydrating = false
 
-		// Load register stats if register is available
-		if (registerStore.getRegisterItem?.id) {
-			await this.loadRegisterStats()
-		}
-
-		// Load schemas and check for managing configuration
-		await this.loadSchemas()
-		await this.checkManagingConfiguration()
+		// The charts (when not loaded yet; each chart read logs its own
+		// failure) and the schemas read only the resolved register, not each
+		// other: they go out together instead of one wave after another. The
+		// statistics table needs no read of its own: the register's dashboard
+		// entry carries its numbers.
+		await Promise.all([
+			early,
+			chartsWanted ? dashboardStore.fetchAllChartData() : null,
+			(async () => {
+				await this.loadSchemas()
+				await this.checkManagingConfiguration()
+			})(),
+		])
 	},
 
 	methods: {
 		/**
-		 * Load register statistics from the dedicated stats endpoint
+		 * The values of a schema's validity pie chart: valid, invalid, deleted
+		 * and locked objects. The same array while the values stay the same:
+		 * the chart redraws its whole SVG whenever it is handed a new array
+		 * (its watcher is deep), and the template asks for the series on every
+		 * render of this page, so a fresh array each time redrew every schema's
+		 * chart on every unrelated re-render.
 		 *
-		 * @spec exclude UI plumbing — store delegation hydrating local stats; dashboard contract owned by built-in-dashboards.
-		 * @return {Promise<void>}
+		 * @spec openspec/specs/built-in-dashboards/spec.md
+		 * @param {object} schema - schema row
+		 * @return {Array<number>} The series
 		 */
-		async loadRegisterStats() {
-			if (!registerStore.getRegisterItem?.id) {
-				return
+		schemaPieSeries(schema) {
+			const objects = schema.stats?.objects || {}
+			const series = [
+				objects.valid || 0,
+				objects.invalid || 0,
+				objects.deleted || 0,
+				objects.locked || 0,
+			]
+			this.pieSeriesCache = this.pieSeriesCache || new Map()
+			const key = schema.id ?? schema.uuid
+			const kept = this.pieSeriesCache.get(key)
+			if (kept && kept.every((value, index) => value === series[index])) {
+				return kept
 			}
-
-			this.statsLoading = true
-			this.statsError = null
-
-			try {
-				this.registerStats = await registerStore.getRegisterStats(
-					registerStore.getRegisterItem.id,
-				)
-			} catch (error) {
-				console.error('Error loading register stats:', error)
-				this.statsError = error.message
-			} finally {
-				this.statsLoading = false
-			}
+			this.pieSeriesCache.set(key, series)
+			return series
 		},
 
 		/**
-		 * ApexCharts options for a per-schema validity pie chart.
+		 * ApexCharts options for a per-schema validity pie chart. Built once
+		 * per page as the `schemaPieOptions` computed, so every chart keeps
+		 * one options object: a new one each render made the charts redraw.
+		 * Not animated: an animated chart redraws on every animation frame.
 		 *
 		 * @spec exclude UI plumbing — chart config builder; dashboard contract owned by built-in-dashboards.
 		 * @return {object}
@@ -486,6 +537,7 @@ export default {
 			return {
 				chart: {
 					type: 'pie',
+					animations: { enabled: false },
 				},
 
 				labels: ['Valid', 'Invalid', 'Deleted', 'Locked'],
@@ -575,6 +627,15 @@ export default {
 			const schemas = this.register?.schemas
 			if (!Array.isArray(schemas) || schemas.length === 0) {
 				this.loadedSchemas = []
+				return
+			}
+
+			// When the register already carries every schema as an object there is
+			// nothing to fetch: take them as they are, without the loading state.
+			// Showing it for that one tick swapped the card grid for the spinner
+			// and back, so every schema card (and its chart) was built anew.
+			if (schemas.every((schema) => schema !== null && typeof schema === 'object')) {
+				this.loadedSchemas = schemas.map((schema) => this.normalizeSchema(schema))
 				return
 			}
 

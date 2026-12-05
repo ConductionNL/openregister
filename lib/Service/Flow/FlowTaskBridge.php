@@ -176,11 +176,19 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
 	 */
 	private function stamped(FlowTaskRequest $request): array {
+		$run = $this->runOf(runUuid: $request->runUuid);
+
 		$data = $request->data;
 		$data['runUuid'] = $request->runUuid;
 		$data['nodeId'] = $request->nodeId;
 		$data['requester'] = ($data['requester'] ?? $request->actor);
-		$data['definitionVersion'] = $this->definitionVersionOf(runUuid: $request->runUuid);
+		$data['definitionVersion'] = $run?->getFlowVersion();
+
+		// The task belongs to the run's organisation. Without it the task
+		// falls outside every organisation-scoped count (the progress report).
+		if ((string)($data['organisation'] ?? '') === '' && (string)($run?->getOrganisation() ?? '') !== '') {
+			$data['organisation'] = $run->getOrganisation();
+		}
 
 		return $data;
 	}//end stamped()
@@ -220,7 +228,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function record(TaskAuditEntry $entry): void {
 		$this->tasks->record(entry: $entry);
@@ -540,20 +548,22 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	}//end budgetFor()
 
 	/**
-	 * The definition version a run is pinned to, or null.
+	 * The run a task is created for, or null when it cannot be read. Its
+	 * version pin (null for a test run of a draft) and its organisation are
+	 * stamped on the task.
 	 *
 	 * @param string $runUuid The run.
 	 *
-	 * @return integer|null The pinned version; null for a test run of a draft
-	 *                      or a run that cannot be read.
+	 * @return FlowRun|null The run.
 	 *
 	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-user-task-step-creates-exactly-one-task-and-suspends-the-run
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/tasks.md#task-4.2
 	 */
-	private function definitionVersionOf(string $runUuid): ?int {
+	private function runOf(string $runUuid): ?FlowRun {
 		try {
-			return $this->runs->findByUuid(uuid: $runUuid)->getFlowVersion();
+			return $this->runs->findByUuid(uuid: $runUuid);
 		} catch (Throwable) {
 			return null;
 		}
-	}//end definitionVersionOf()
+	}//end runOf()
 }//end class

@@ -25,6 +25,7 @@
  */
 
 import { defineAsyncComponent } from 'vue'
+import { loadDashboardView } from './views/dashboard/dashboardPreload.js'
 
 /**
  * Wrap a Vue component (or async-component loader) into the v2 registry shape
@@ -55,7 +56,8 @@ function page(component) {
 }
 
 export default {
-	Dashboard: page(() => import('./views/dashboard/DashboardIndex.vue')),
+	// The view and its library widget chunks (the tasks inbox) load together.
+	Dashboard: page(loadDashboardView),
 	RegistersIndex: page(() => import('./views/register/RegistersIndex.vue')),
 	RegisterDetail: page(() => import('./views/register/RegisterDetail.vue')),
 	RegisterApi: page(() => import('./views/register/RegisterApi.vue')),

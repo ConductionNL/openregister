@@ -83,7 +83,7 @@ class PermissionsDeclaringEvent extends Event {
 	/**
 	 * The declarations collected so far, keyed by verb.
 	 *
-	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>}>
+	 * @var array<string, array{verb: string, app: string, description: string, levels: array<int, string>, rulesDecide?: bool}>
 	 */
 	private array $declared = [];
 
@@ -142,6 +142,10 @@ class PermissionsDeclaringEvent extends Event {
 			'description' => $declaration->description,
 			'levels' => array_values(array_filter($declaration->levels, 'is_string')),
 		];
+		// Only written when set, so every declaration that votes looks as it always did.
+		if ($declaration->rulesDecide === true) {
+			$this->declared[$verb]['rulesDecide'] = true;
+		}
 
 		return true;
 	}//end addVerb()
@@ -169,7 +173,7 @@ class PermissionsDeclaringEvent extends Event {
 	/**
 	 * Every accepted declaration, keyed by verb.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>}> The declarations.
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, rulesDecide?: bool}> The declarations.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */

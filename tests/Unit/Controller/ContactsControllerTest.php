@@ -378,7 +378,7 @@ class ContactsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-on-an-object-is-a-user-or-a-contact-in-a-role-for-a-period
 	 */
 	public function testCreateLinksAUserThroughThePersonLinkService(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -407,7 +407,7 @@ class ContactsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testCreatePassesTheLinkServicesStatusThrough(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -430,7 +430,7 @@ class ContactsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-schema-declares-the-roles-its-objects-carry
 	 */
 	public function testIndexAnswersTheGroupedListing(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -460,7 +460,7 @@ class ContactsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testUpdateForwardsTheEditableFieldsOnly(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -490,7 +490,7 @@ class ContactsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-a-link-can-be-updated-and-removed-per-role
 	 */
 	public function testDestroyWithARoleRemovesThatRoleOnly(): void {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();

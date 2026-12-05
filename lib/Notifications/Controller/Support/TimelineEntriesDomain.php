@@ -30,7 +30,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 /**
  * The domain services of the timeline entries API.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class TimelineEntriesDomain {
 	/**
@@ -41,7 +41,7 @@ final class TimelineEntriesDomain {
 	 * @param TimelineWriteService       $writer  Writing an entry end to end.
 	 * @param TimelineEntrySearchService $search  Entries searched across objects.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,

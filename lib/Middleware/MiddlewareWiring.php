@@ -53,6 +53,11 @@ final class MiddlewareWiring {
 		// with a bare 403 before any controller runs. An empty list is unbound.
 		$context->registerMiddleware(\OCA\OpenRegister\Middleware\AddressAllowlistMiddleware::class);
 
+		// Register the PrincipalBarMiddleware (instance-hardening-controls
+		// REQ-IHC-005, D-6): a write by an account an administrator barred is
+		// refused with the bar's reason; reads and earlier writes stay.
+		$context->registerMiddleware(\OCA\OpenRegister\Middleware\PrincipalBarMiddleware::class);
+
 		// Register the LanguageMiddleware for Accept-Language header parsing.
 		$context->registerMiddleware(LanguageMiddleware::class);
 

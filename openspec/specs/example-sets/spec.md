@@ -53,7 +53,7 @@ Declared values SHALL support `{{cast:<key>.<field>}}` (a dot path into a cast p
 - **WHEN** the set is checked
 - **THEN** the placeholder SHALL be refused; `beta` must use a lookup on a business key
 
-An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing.
+An object MAY be marked `"optional": true`. When a lookup of an optional object finds no row, because the app that holds the row is not installed or the row is not there, the check and the install SHALL leave that object out and name it as skipped (`Skipped (optional)`), instead of refusing the set; the rest of the set SHALL be checked and written as without it, and the install SHALL still prove itself. Every other refusal of an optional object (a lookup that more than one row answers, an unresolvable placeholder, a value its schema refuses) SHALL still refuse the set. An object not marked optional SHALL keep refusing the set when a lookup finds nothing. The same holds for an optional object whose own register and schema the instance does not have, and for a change marked `"optional": true` that names no object of its own fragment and finds no object to change: both SHALL be named as skipped instead of refusing the set; a change that more than one object answers SHALL still refuse it.
 
 #### Scenario: An optional publication in a set whose catalogue app is absent
 - **GIVEN** a set whose fragment declares a publication marked `"optional": true` with a lookup on a theme in a register of an app that is not installed
@@ -64,6 +64,11 @@ An object MAY be marked `"optional": true`. When a lookup of an optional object 
 - **GIVEN** the same optional publication, and two themes with its slug on the instance
 - **WHEN** the set is checked
 - **THEN** the set SHALL be refused naming the count, as for any lookup that more than one row answers
+
+#### Scenario: An optional object or change whose app is absent
+- **GIVEN** a set whose fragment declares an object marked `"optional": true` in a register of an app that is not installed, and a change marked `"optional": true` on an object of another app that is not installed
+- **WHEN** the set is checked and installed
+- **THEN** both SHALL be named as skipped, the set SHALL not be refused, and every other object and change of the set SHALL be written
 
 ### Requirement: Accounts and groups come from the cast and are never taken over (REQ-EXS-003)
 
@@ -235,12 +240,22 @@ An object MAY name fields in `jsonFields`. Those fields SHALL be sent to the reg
 
 ### Requirement: An object of a set may carry files from its fragment (REQ-EXS-013)
 
-An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description` and `share`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
+An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description`, `share` and `tags`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, give it the system tags `tags` names (a list of non-empty names; anything else SHALL refuse the set), and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
 
 #### Scenario: A shared document arrives with its publication and leaves with it
 - **GIVEN** a publication with `files: [{"path": "zuiddrecht/pub-1/01-besluit.pdf", "share": true}]`
 - **WHEN** the set is installed and then removed
 - **THEN** the publication SHALL have the shared file `01-besluit.pdf`, and after remove neither the file nor the publication SHALL exist
+
+#### Scenario: A resident's own document arrives tagged as theirs
+- **GIVEN** a case with `files: [{"path": "frankendesk/Pasfoto.jpg", "tags": ["portal:from-applicant"]}]`
+- **WHEN** the set is installed
+- **THEN** the case SHALL have the file `Pasfoto.jpg` carrying the tag `portal:from-applicant`
+
+#### Scenario: Tags that are not a list of names are refused
+- **GIVEN** a file with `tags: "portal:from-applicant"`
+- **WHEN** the set is checked
+- **THEN** it SHALL be refused naming the file, and nothing SHALL be written
 
 #### Scenario: A path out of the folder is refused
 - **GIVEN** a file path `../openregister/secret.pdf`
@@ -597,7 +612,12 @@ The check SHALL refuse:
 - a row without an object, a party or a role;
 - a `validFrom` or `validUntil` that is not a date.
 
-Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. It SHALL find the object and the party without RBAC, as every other example-set read does, and without elevating to the system principal, so an install without a signed-in user (`occ`) links a party on an object whose schema refuses anonymous reads. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+
+#### Scenario: An occ install on a case anonymous users may not read
+- **GIVEN** a fragment declares a party on a case whose schema refuses "Anonymous"
+- **WHEN** the set is installed through `occ`
+- **THEN** the party SHALL be linked and not reported as "no object to put the party on"
 
 #### Scenario: A representative with a mandate until the end of the year
 - **GIVEN** a fragment declares the party J. van Wijk on the Woo case in the role `gemachtigde`, valid until 31 December
@@ -697,6 +717,25 @@ An `openregisterOrganisations` entry MAY declare a `quota` (`storage`, `requests
 - **GIVEN** the install created Gemeente Waterland but could not add its members to the default organisation
 - **WHEN** the install reports the refusal
 - **THEN** Waterland SHALL be recorded as made by the set, so removing the set deletes it
+
+### Requirement: A cast organisation may declare its TOOI identifier
+
+An `openregisterOrganisations` entry MAY declare `tooi`, a TOOI organisation identifier (`https://identifier.overheid.nl/tooi/id/<type>/<code>`). An organisation the install creates SHALL carry it. An organisation the set made that holds no TOOI identifier SHALL gain it on a later install; one it holds SHALL never change. The catalogue SHALL refuse a value that is not such an identifier. A Woo publication of the organisation names its publisher by this identifier, so a set whose publications carry a Woo category declares one. Example sets use codes no real organisation has (`gemeente/gm9999`, `ministerie/mnre9999`).
+
+#### Scenario: The example municipality publishes its Woo documents
+- **GIVEN** the cast declares Gemeente Zuiddrecht with `tooi` `https://identifier.overheid.nl/tooi/id/gemeente/gm9999` and its publications carry a Woo category
+- **WHEN** the set is installed
+- **THEN** Gemeente Zuiddrecht SHALL carry that TOOI identifier, and its publications SHALL be written with Gemeente Zuiddrecht as publisher
+
+#### Scenario: An earlier install gains the identifier
+- **GIVEN** the set made Gemeente Zuiddrecht before its cast declared a TOOI identifier
+- **WHEN** the set is installed again
+- **THEN** Gemeente Zuiddrecht SHALL carry the declared identifier
+
+#### Scenario: A malformed identifier refuses the set
+- **GIVEN** the cast declares an organisation with `tooi` `gm9999`
+- **WHEN** the catalogue reads the set
+- **THEN** it SHALL refuse the set, naming the organisation and that `tooi` must be a TOOI identifier
 
 ### Requirement: A fragment may give a task its engine key and organisation
 
@@ -799,6 +838,8 @@ written, and SHALL refuse the set when the key names no flow of the fragment.
 A cast person's `function` SHALL be written as the profile headline of the account the set created for them, and an
 optional `roles` as its profile role. An optional `absence` (`fromDay` and `untilDay` counted from the install day)
 SHALL be written as the account's out of office, and an optional `status` as its user status with its message. The
+status SHALL be stamped at the start of the day after tomorrow in the set's time zone, so Nextcloud does not take a
+declared `online` for stale presence before the next install or daily refresh stamps it again. The
 install SHALL write these at every run on accounts the set created only, and SHALL name a part it could not write
 without refusing the set.
 
@@ -813,6 +854,12 @@ without refusing the set.
 - **GIVEN** a cast person whose account the administrator adopted
 - **WHEN** the set is installed
 - **THEN** their profile, absence and status are not written
+
+#### Scenario: A colleague at work all day
+
+- **GIVEN** a cast person with `status` `{"status": "online", "message": "Aanwezig"}`, installed at 07:00 on 2 December
+- **WHEN** a colleague reads their status at 16:00 that day, without the person having signed in
+- **THEN** the status is `online` with the message "Aanwezig", not `offline`
 
 ### Requirement: A refresh rewrites every object the set declares
 
@@ -1083,6 +1130,12 @@ A change the record holds SHALL be proved and removed only on the fields its dec
 - **GIVEN** a change wrote a list of rules to an object, and the store gives it back with the keys of each rule in another order
 - **WHEN** the declaration now sets other rules and an install runs with `--refresh`
 - **THEN** the field is written with the declared rules, the record holds them as its new value, and the change is reported as refreshed
+
+#### Scenario: the changed object was removed and another took its place
+- **GIVEN** a held change on the portal with slug `mijn-zuidwaard`, and that portal was removed (soft-deleted) and a new one with the same slug installed
+- **WHEN** the set is installed again, with or without `--refresh`
+- **THEN** the change is made on the new portal, the record holds the new portal's id, and the removed portal is not written again, so exactly one live object matches the change's `where`
+- **AND** when nothing took the removed object's place, the held entry is kept as it was
 
 ### Requirement: A fragment may write Collectives pages
 
@@ -1447,3 +1500,133 @@ When a fragment declares an app config entry with `atLeast` and the install reco
 - **GIVEN** a record entry written as a plain 402, and the key now at 450
 - **WHEN** the set declares a floor of 423 and is installed
 - **THEN** the key SHALL still hold 450 and nothing SHALL be reported lost
+
+### Requirement: A cast value may hold a day relative to the install day
+
+A value that is exactly one `{{cast:key.path}}` placeholder MUST have the placeholders inside the quoted value filled,
+in lists and maps at any depth. A placeholder inside a quoted cast value that quotes the cast again MUST stay as
+written and MUST be reported as a gap.
+
+#### Scenario: an officer list copied from the cast carries real dates
+
+- GIVEN a cast organisation `firm` whose `officers` holds `{"name": "Sanne", "since": "{{date:-21}}"}`
+- AND the install day is 2026-10-13
+- WHEN a fragment declares `"officers": "{{cast:firm.officers}}"`
+- THEN the object's `officers` is `[{"name": "Sanne", "since": "2026-09-22"}]`
+- AND no gap is reported
+
+#### Scenario: a cast value that quotes the cast is a gap
+
+- GIVEN a cast entry whose `loop` holds `["{{cast:sanne.bsn}}"]`
+- WHEN a fragment declares `"{{cast:firm.loop}}"`
+- THEN the value is `["{{cast:sanne.bsn}}"]` as written
+- AND `{{cast:sanne.bsn}}` is reported as a gap
+
+### Requirement: An app hears that a set was installed (REQ-EXS-025)
+
+A set writes its rows inside a system operation, so no object lifecycle event is dispatched for
+them and an app that keeps derived state beside its objects (per-object grants, audit anchors,
+projections) never hears of them. Once an install has finished, OpenRegister SHALL dispatch one
+`ExampleSetInstalledEvent` carrying the set's name, the apps whose fragments it wrote and whether
+the install proved complete. A refused install wrote nothing and SHALL NOT be announced. A
+listener that fails SHALL NOT fail the install.
+
+#### Scenario: An app brings its derived state up to date after a set
+- **GIVEN** an app that shares a case's private records with the people on the case when its own writers create them
+- **WHEN** a set that wrote such records through OpenRegister finishes installing
+- **THEN** the app SHALL receive `ExampleSetInstalledEvent` naming the set and itself among the apps
+- **AND** it MAY reconcile its derived state once for the whole set
+
+#### Scenario: A refused install is not announced
+- **WHEN** an install is refused before it writes anything
+- **THEN** no `ExampleSetInstalledEvent` SHALL be dispatched
+
+### Requirement: The KvK cast places Groenwerk Van Dijk B.V. in Amersfoort
+
+The `groenwerkbv` organisation of the `kvk` cast MUST have Veenbloemweg 5, 3812ZX Amersfoort as its address and as the
+address of its main establishment, and Amersfoort as its statutory seat. The vof it continues MUST keep its own address.
+
+#### Scenario: the mock KVK branch of the bv
+
+- GIVEN the `kvk` example set is installed
+- WHEN the KVK register is searched for vestigingsnummer 990000733101
+- THEN its bezoekadres is Veenbloemweg 5, 3812ZX Amersfoort
+
+#### Scenario: the vof keeps its address
+
+- GIVEN the `kvk` example set is installed
+- WHEN dossiq's company record for KVK number 90587214 is read
+- THEN its address is Polderweg 5, 8021PD Zwolle
+
+### Requirement: The KVK set carries the BAG addresses of its registration story
+
+The `kvk` set SHALL require the `bag` register as a mock register. It SHALL hold a
+BAG nummeraanduiding, verblijfsobject and pand for Broodmarkt 12, 3811KX
+Amersfoort; Zuidersingel 41, 3812KR Amersfoort; Kerkpad 7, 3814BC Amersfoort and
+Korenmolenstraat 8, 3812PL Amersfoort. It SHALL hold at least two other
+businesses with a branch whose bezoekadres is Broodmarkt 12, 3811KX.
+
+#### Scenario: The bakery's address exists in the BAG
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the BAG is searched for postcode 3811KX and huisnummer 12
+- **THEN** exactly one nummeraanduiding SHALL be found, on Broodmarkt in Amersfoort
+
+#### Scenario: Other businesses are registered at the bakery's address
+- **GIVEN** the `kvk` set is installed
+- **WHEN** the KVK branches are searched for an address with postcode 3811KX and huisnummer 12
+- **THEN** at least two branches SHALL be found, none of them Bakkerij De Gouden Korst
+
+### Requirement: The KvK team lead is in the reporting audience
+
+The `ruud` person of the `kvk` cast MUST be a member of the group `controllers`, which the `kvk` cast declares, so that
+fleet-wide reports such as dossiq's lead time metrics answer him.
+
+#### Scenario: the team lead reads lead time per case type
+
+- GIVEN the `kvk` example set is installed
+- WHEN ruud.hofstede requests dossiq's `/api/doorlooptijd/metrics?period=1m`
+- THEN the answer is 200, not 403
+
+#### Scenario: an existing controllers group survives removal of the set
+
+- GIVEN an instance that already has a group `controllers`
+- WHEN the `kvk` example set is installed and then removed
+- THEN the group `controllers` still exists
+
+### Requirement: The kvk cast carries the team lines of board Team vandaag
+
+The `kvk` example set SHALL give each staff member of team registratie the short line board kvk/LpTeamLead prints under
+their name as `department`, and a display name without a title.
+
+#### Scenario: Team vandaag lines
+- **GIVEN** the gathered `kvk` set
+- **THEN** Sanne Verhoeven reads "frontoffice · balie 2", Yusuf Demir "backoffice", Iris Brouwer "UBO-register",
+  Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
+  Thomas Akkerman "juridische zaken"
+- **AND** no staff display name starts with "mr."
+
+### Requirement: A set's objects belong to the organisation named after the set
+
+When the instance has an OpenRegister organisation whose slug is the set's id, an install MUST write every object
+it creates for that organisation, so the object carries it. When the instance has no such organisation, the install
+MUST write the object as before. Objects the install keeps or changes MUST keep their organisation.
+
+#### Scenario: Sanne's case belongs to Gemeente Zuiddrecht
+- GIVEN the set `zuiddrecht`, whose cast declares the organisation with slug `zuiddrecht`
+- WHEN an administrator installs the set with occ
+- THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
+- AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+
+#### Scenario: No organisation named after the set
+- GIVEN an instance without an organisation whose slug is the set's id
+- WHEN the set is installed
+- THEN each object is written as before
+
+### Requirement: A value the store keeps in another form is kept
+
+The install's read-back, and the remove's check that a change is still in place, SHALL count a value as kept when the store holds the same number, the same moment in another offset, or null for an empty text.
+
+#### Scenario: A moment stored in UTC
+- **GIVEN** a change sets `agendaPublishedAt` to `2026-09-15T09:00:00+02:00` and the store keeps `2026-09-15T07:00:00+00:00`
+- **WHEN** the set is installed
+- **THEN** the report SHALL NOT list the field as written but not kept

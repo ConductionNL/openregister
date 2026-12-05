@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use OCP\IRequest;
 /**
  * Resolves the acting portal subject from a request, fail-closed.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 class PortalSubjectAssertion implements PortalSubjectAssertionInterface {
 
@@ -112,7 +112,7 @@ class PortalSubjectAssertion implements PortalSubjectAssertionInterface {
 	 * @throws PortalSubjectException When the header is missing, the verifier is
 	 *                                unconfigured, or the token is invalid or expired.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function resolve(IRequest $request): PortalSubject {
 		$token = trim($request->getHeader(self::HEADER));
@@ -135,7 +135,7 @@ class PortalSubjectAssertion implements PortalSubjectAssertionInterface {
 	 *
 	 * @throws PortalSubjectException On any defect; the code says which class.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function fromToken(string $token): PortalSubject {
 		$secret = $this->secret();
@@ -291,7 +291,7 @@ class PortalSubjectAssertion implements PortalSubjectAssertionInterface {
 	 *
 	 * @return string The secret, or '' when neither is set.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	private function secret(): string {
 		$own = trim($this->config->getValueString('openregister', self::ASSERTION_CONFIG_NAME, '', lazy: false));

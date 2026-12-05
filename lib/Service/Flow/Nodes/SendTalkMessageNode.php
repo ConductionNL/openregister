@@ -187,7 +187,7 @@ class SendTalkMessageNode extends MessagingNodeBase implements
 	 *
 	 * @return string|null The right, or null.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function requiredRight(array $config): ?string {
 		return self::RIGHT;
@@ -198,7 +198,7 @@ class SendTalkMessageNode extends MessagingNodeBase implements
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function declaredRights(): array {
 		return [self::RIGHT => 'Put a step that posts Talk messages in a flow.'];

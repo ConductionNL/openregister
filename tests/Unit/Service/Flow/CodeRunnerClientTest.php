@@ -32,7 +32,7 @@ use RuntimeException;
 class FakeCodeRunnerPublicFunctions {
 
 	/**
-	 * The calls, as [appId, route, method, params].
+	 * The calls, as [appId, route, method, params, options].
 	 *
 	 * @var array<int, array>
 	 */
@@ -41,9 +41,21 @@ class FakeCodeRunnerPublicFunctions {
 	/**
 	 * Constructor.
 	 *
-	 * @param mixed $answer What exAppRequest returns, or a Throwable it throws.
+	 * @param mixed      $answer What exAppRequest returns, or a Throwable it throws.
+	 * @param array|null $exApp  What getExApp returns: AppAPI's record, or null when not registered.
 	 */
-	public function __construct(public mixed $answer) {
+	public function __construct(public mixed $answer, public ?array $exApp=['appid' => 'flow-code-runner', 'enabled' => 1]) {
+	}
+
+	/**
+	 * AppAPI's own record of the ExApp, as `PublicFunctions::getExApp()` gives it.
+	 *
+	 * @param string $appId The ExApp.
+	 *
+	 * @return array|null The record, or null when it is not registered.
+	 */
+	public function getExApp(string $appId): ?array {
+		return $this->exApp;
 	}
 
 	/**
@@ -53,12 +65,13 @@ class FakeCodeRunnerPublicFunctions {
 	 * @param string      $route  The route.
 	 * @param string|null $userId The user.
 	 * @param string      $method The method.
-	 * @param array       $params The parameters.
+	 * @param array       $params  The parameters.
+	 * @param array       $options The request options.
 	 *
 	 * @return mixed The configured answer.
 	 */
-	public function exAppRequest(string $appId, string $route, ?string $userId, string $method, array $params): mixed {
-		$this->calls[] = [$appId, $route, $method, $params];
+	public function exAppRequest(string $appId, string $route, ?string $userId, string $method, array $params, array $options=[]): mixed {
+		$this->calls[] = [$appId, $route, $method, $params, $options];
 		if ($this->answer instanceof \Throwable) {
 			throw $this->answer;
 		}
@@ -80,7 +93,7 @@ final class CodeRunnerClientTest extends TestCase {
 	 *
 	 * @var array<string, bool>
 	 */
-	private array $enabled = ['app_api' => true, 'flow-code-runner' => true];
+	private array $enabled = ['app_api' => true];
 
 	/**
 	 * The cache's contents.
@@ -160,7 +173,7 @@ final class CodeRunnerClientTest extends TestCase {
 
 		self::assertTrue($client->isAvailable());
 		self::assertTrue($client->isAvailable());
-		self::assertSame([['flow-code-runner', '/health', 'GET', []]], $appApi->calls);
+		self::assertSame([['flow-code-runner', '/health', 'GET', [], []]], $appApi->calls);
 		self::assertSame('1', $this->cached['health']);
 	}
 
@@ -174,14 +187,28 @@ final class CodeRunnerClientTest extends TestCase {
 	}
 
 	public function testWithoutAppApiOrTheRunnerNothingIsAsked(): void {
-		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, []));
-		$this->enabled['flow-code-runner'] = false;
-		self::assertFalse($this->client($appApi)->isAvailable());
+		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, []), exApp: ['appid' => 'flow-code-runner', 'enabled' => 0]);
+		self::assertFalse($this->client($appApi)->isAvailable(), 'a disabled ExApp');
 
 		$this->cached = [];
-		$this->enabled = ['app_api' => false, 'flow-code-runner' => true];
-		self::assertFalse($this->client($appApi)->isAvailable());
+		$appApi->exApp = null;
+		self::assertFalse($this->client($appApi)->isAvailable(), 'an ExApp that is not registered');
+
+		$this->cached = [];
+		$appApi->exApp = ['appid' => 'flow-code-runner', 'enabled' => 1];
+		$this->enabled = ['app_api' => false];
+		self::assertFalse($this->client($appApi)->isAvailable(), 'AppAPI disabled');
 		self::assertSame([], $appApi->calls);
+	}
+
+	public function testTheRunnerIsJudgedByAppApiNotByTheCoreAppList(): void {
+		// Nextcloud's IAppManager never lists an ExApp as enabled (it lives in
+		// AppAPI's oc_ex_apps); AppAPI's own record is what counts.
+		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, ['status' => 'ok']));
+		$this->enabled = ['app_api' => true, 'flow-code-runner' => false];
+
+		self::assertTrue($this->client($appApi)->isAvailable());
+		self::assertSame([['flow-code-runner', '/health', 'GET', [], []]], $appApi->calls);
 	}
 
 	public function testARunPostsTheSourceItemsAndLimitsAndReadsTheItemsBack(): void {
@@ -199,9 +226,22 @@ final class CodeRunnerClientTest extends TestCase {
 				'mode'   => 'perItem',
 				'items'  => [['json' => ['naam' => 'a']]],
 				'limits' => ['timeoutMs' => 1000, 'memoryMb' => 32, 'egress' => ['api.example.org']],
-			]]],
+			], ['timeout' => 6]]],
 			$appApi->calls
 		);
+	}
+
+	/**
+	 * AppAPI cuts a request at 3 s by default; a run waits for the code's own limit plus a margin.
+	 *
+	 * @return void
+	 */
+	public function testARunWaitsForTheCodesTimeLimitNotAppApisDefault(): void {
+		$appApi = new FakeCodeRunnerPublicFunctions($this->response(200, ['items' => []]));
+
+		$this->client($appApi)->run(new CodeRun(source: 'return items;', mode: 'allItems', items: [], timeoutMs: 20500, memoryMb: 64));
+
+		self::assertSame(['timeout' => 26], $appApi->calls[0][4]);
 	}
 
 	public function testTheCodesOwnFailureIsThrownWithTheRunnersLogLines(): void {
@@ -240,11 +280,9 @@ final class CodeRunnerClientTest extends TestCase {
 	}
 
 	public function testARunWithoutTheRunnerNamesIt(): void {
-		$this->enabled['flow-code-runner'] = false;
-
 		$this->expectException(CodeRunFailedException::class);
 		$this->expectExceptionMessage('The code step needs the flow-code-runner ExApp, which is not installed, not enabled or not answering.');
 
-		$this->client(new FakeCodeRunnerPublicFunctions($this->response(200, ['items' => []])))->run(self::call());
+		$this->client(new FakeCodeRunnerPublicFunctions($this->response(200, ['items' => []]), exApp: null))->run(self::call());
 	}
 }

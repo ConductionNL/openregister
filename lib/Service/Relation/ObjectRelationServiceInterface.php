@@ -45,7 +45,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function relationsFor(string $objectUuid, string $language = 'nl'): array;
 
@@ -64,7 +64,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the address is not one.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function addExternalLink(RelationEndpoint $source, ExternalLink $link): ObjectRelation;
 
@@ -85,7 +85,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return array<int, ObjectRelation> The rows written, one per direction.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordProseReference(ProseMention $mention): array;
 
@@ -97,7 +97,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return int The number of rows withdrawn.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function withdrawProseReferences(string $sourceUuid, string $anchor): int;
 
@@ -108,7 +108,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return boolean True when a row was removed.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function remove(string $uuid): bool;
 
@@ -126,7 +126,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return array<string, mixed> The rendered row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function render(ObjectRelation $row, string $direction, string $language = 'nl'): array;
 
@@ -142,7 +142,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The descriptor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function declarationFor(?int $schemaId, string $property, string $language = 'nl'): ?array;
 
@@ -166,7 +166,7 @@ interface ObjectRelationServiceInterface {
 	 * @return array{data: array<string, mixed>, inherited: array<string, mixed>}
 	 *         The child's data with the inherited values applied, and the record.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function inherit(ParentInheritance $inheritance): array;
 
@@ -177,7 +177,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return ObjectRelation The row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordDerived(Derivation $derivation): ObjectRelation;
 
@@ -197,7 +197,7 @@ interface ObjectRelationServiceInterface {
 	 *
 	 * @return ObjectRelation The provenance row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function recordSplit(
 		ObjectEntity $source,

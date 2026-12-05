@@ -215,6 +215,12 @@ class WebhookRetryJob extends TimedJob {
 				return;
 			}
 
+			// The retry writes its own log row, with its own next_retry_at when it fails again.
+			// Without clearing this row's, findFailedForRetry() returns it on every later run
+			// and the same attempt is sent again every five minutes.
+			$log->setNextRetryAt(null);
+			$this->webhookLogMapper->update($log);
+
 			$this->deliverRetry(webhook: $webhook, log: $log);
 		} catch (\Exception $e) {
 			$this->logRetryError(log: $log, error: $e);

@@ -31,7 +31,7 @@ use DateTimeImmutable;
  * register and one schema, optionally only the ones a named actor wrote, in
  * the order they were written.
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
  */
 final class DestructionQuery {
 
@@ -55,7 +55,7 @@ final class DestructionQuery {
 	 * @param int|null          $limit      Maximum rows; no maximum when null.
 	 * @param int               $offset     Rows to skip.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function __construct(
 		public readonly DateTimeImmutable $since,
@@ -75,7 +75,7 @@ final class DestructionQuery {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function page(?int $limit, int $offset): self {
 		return new self(

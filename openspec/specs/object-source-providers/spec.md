@@ -117,3 +117,23 @@ storage.
 - **WHEN** `isEnabled()` is checked
 - **THEN** it returns false and reads of a bound schema degrade to empty + warning.
 - `@e2e exclude` Backend capability gating; unit-tested.
+
+### Requirement: A person's own notes on objects as a read-only source
+The system SHALL provide a `notes-source` `ObjectSourceProvider`, bound to the `nc-note` schema of
+the app-gated `notes` register (application `comments`), that lists the acting user's OWN notes on
+OpenRegister objects (Nextcloud comments with objectType `openregister`, actor the acting user,
+verb `comment`), newest first, capped at 200. Each note is a virtual object with `id` (comment id),
+`message`, `objectId`, `objectTitle`, `registerId`, `schemaId` and `created` (ISO-8601), so a
+dashboard can show a person's notes back. It SHALL never write, and SHALL read nobody else's notes.
+
+#### Scenario: A note put on a case from a mail shows in the writer's notes
+- **GIVEN** a user wrote a note on a case (for example from the Mail sidebar's connected item)
+- **WHEN** `findAll()` runs for `notes/nc-note` as that user
+- **THEN** the note appears first, with its text and the case's title as `objectTitle`.
+- `@e2e exclude` Backend projection; covered by `CommentNoteObjectSourceProviderTest`.
+
+#### Scenario: Another person's notes are absent
+- **GIVEN** a colleague wrote notes on the same case
+- **WHEN** `findAll()` runs for `notes/nc-note` as the first user
+- **THEN** only the first user's own notes are returned; nobody signed in reads an empty list.
+- `@e2e exclude` Backend scoping; unit-tested.

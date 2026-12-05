@@ -576,6 +576,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse The updated endpoint.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -596,6 +597,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse A 204.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -646,6 +648,8 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse The logs and their total.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(?int $endpointId): JSONResponse {
 		[$limit, $offset] = $this->page();
@@ -660,12 +664,12 @@ class EndpointsController extends Controller {
 
 		if ($endpointId === null) {
 			$logs = $this->endpointLogMapper->findAll(limit: $limit, offset: $offset);
-			$total = count($this->endpointLogMapper->findAll(limit: null, offset: null));
+			$total = $this->endpointLogMapper->countAll();
 			return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
 		}
 
 		$logs = $this->endpointLogMapper->findByEndpoint(endpointId: $endpointId, limit: $limit, offset: $offset);
-		$total = count($this->endpointLogMapper->findByEndpoint(endpointId: $endpointId, limit: null, offset: null));
+		$total = $this->endpointLogMapper->countByEndpoints(endpointIds: [$endpointId]);
 		return new JSONResponse(data: ['results' => $logs, 'total' => $total], statusCode: 200);
 	}//end logPage()
 }//end class

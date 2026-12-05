@@ -31,6 +31,7 @@ use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use DateTimeImmutable;
 use JsonSerializable;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecordInterface;
 use OCA\OpenRegister\Controller\Support\BatchOutcome;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DestroyedTombstones;
@@ -288,8 +289,8 @@ class DeletedController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function index(): JSONResponse {
 		// REQ-SYNC-004: taken before the query, so a write during the read is in the next run.
@@ -376,7 +377,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function includeDestroyed(): bool {
 		$raw = $this->request->getParam('_includeDestroyed');
@@ -394,7 +395,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
 		$actor = null;
@@ -431,7 +432,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return DeletedFilter|JSONResponse The filter, or the refusal.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	private function deletedFilter(bool $scoped): DeletedFilter|JSONResponse {
 		$since = $this->deletedSince();
@@ -530,31 +531,31 @@ class DeletedController extends Controller {
 	 * @return JSONResponse JSON response with deletion statistics
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function statistics(): JSONResponse {
 		try {
 			// Count soft-deleted rows across every magic table. countAll() with
 			// no register/schema context returns 0 (it cannot pick a table), so
 			// the dedicated cross-table count is required, read-scoped (#4078).
-			$scoped = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
-			$totalDeleted = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
+			$scoped  = ($this->services->access->authorizer->isCurrentUserAdmin() === false);
+			$objects = $this->services->store->objectEntityMapper;
+			$totalDeleted = $objects->countDeletedAcrossAllMagicTables(_rbac: $scoped, _multitenancy: $scoped);
 
-			// Get deleted today count.
-			$today = (new DateTime())->format('Y-m-d');
-			$deletedToday = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $today,
-				],
+			// Deleted today and in the last seven days: the same trash scan with a
+			// deletion window, so they count the rows totalDeleted counts.
+			// A filtered countAll() read one count per register/schema pair and,
+			// like every normal count, left the deleted rows out: always 0.
+			$today = new DateTimeImmutable('today');
+			$deletedToday = $objects->countDeletedAcrossAllMagicTables(
+				_rbac: $scoped,
+				_multitenancy: $scoped,
+				filter: new DeletedFilter(deletedSince: $today)
 			);
-
-			// Get deleted this week count.
-			$weekAgo = (new DateTime())->modify('-7 days')->format('Y-m-d');
-			$deletedThisWeek = $this->services->store->objectEntityMapper->countAll(
-				_filters: [
-					'@self.deleted' => 'IS NOT NULL',
-					'@self.deleted.deleted' => '>=' . $weekAgo,
-				],
+			$deletedThisWeek = $objects->countDeletedAcrossAllMagicTables(
+				_rbac: $scoped,
+				_multitenancy: $scoped,
+				filter: new DeletedFilter(deletedSince: $today->modify('-7 days'))
 			);
 
 			// Calculate oldest deletion (placeholder for now).
@@ -1235,7 +1236,7 @@ class DeletedController extends Controller {
 					'objectUuid' => $id,
 					'total' => count($records),
 					'results' => array_map(
-						static fn (JsonSerializable $record): array => $record->jsonSerialize(),
+						static fn (AuditRecordInterface $record): array => self::serialisedRecord(record: $record),
 						$records
 					),
 				]
@@ -1418,4 +1419,24 @@ class DeletedController extends Controller {
 			statusCode: 400
 		);
 	}//end noObjectIdsProvided()
+
+	/**
+	 * One destruction record as JSON; a record that cannot serialise itself answers empty.
+	 *
+	 * @param AuditRecordInterface $record The audit record.
+	 *
+	 * @return array<string, mixed> The record's JSON form.
+	 */
+	private static function serialisedRecord(AuditRecordInterface $record): array {
+		if ($record instanceof JsonSerializable === false) {
+			return [];
+		}
+
+		$json = $record->jsonSerialize();
+		if (is_array($json) === true) {
+			return $json;
+		}
+
+		return [];
+	}//end serialisedRecord()
 }//end class

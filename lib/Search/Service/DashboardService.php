@@ -313,10 +313,14 @@ class DashboardService {
 	 * Every register/schema combination that exists.
 	 *
 	 * @return array<int, array{register: int, schema: int}>
+	 *
+	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
 	 */
 	private function validCombinations(): array {
 		$combinations = [];
-		foreach ($this->mappers->catalog->registers()->findAll() as $register) {
+		$registers    = $this->mappers->catalog->registers()->findAll();
+		$this->preloadLinkedSchemas(registers: $registers);
+		foreach ($registers as $register) {
 			foreach ($this->mappers->catalog->registers()->getSchemasOfRegister(register: $register) as $schema) {
 				$combinations[] = ['register' => $register->getId(), 'schema' => $schema->getId()];
 			}
@@ -324,6 +328,34 @@ class DashboardService {
 
 		return $combinations;
 	}//end validCombinations()
+
+	/**
+	 * Load the schemas the registers link in one query, before the walk finds them one by one.
+	 *
+	 * A register- or schema-scoped answer's statistics walk reads only its own
+	 * pairs' schemas, so without this the orphaned walk read every other
+	 * register's schemas with a query each (~380 on a fleet install, ~67 ms).
+	 * A failed bulk read leaves each schema to its own read.
+	 *
+	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-orphan-walk-reads-schemas-once/tasks.md#task-1.1
+	 */
+	private function preloadLinkedSchemas(array $registers): void {
+		$linked = array_merge([], ...array_map(static fn ($register): array => ($register->getSchemas() ?? []), $registers));
+		$ids    = array_values(array_unique(array_map('intval', array_filter($linked, 'is_numeric'))));
+		if (count($ids) < 2) {
+			return;
+		}
+
+		try {
+			$this->mappers->catalog->schemas()->preloadUnfiltered(ids: $ids);
+		} catch (Exception $e) {
+			return;
+		}
+	}//end preloadLinkedSchemas()
 
 	/**
 	 * Get all registers with their schemas and statistics

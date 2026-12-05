@@ -22,10 +22,13 @@ behavioural change that is no longer being made.
       schemas in `openbuild/lib/Settings/openbuild_register.json`.
       Anonymous callers stay excluded — `authenticated` requires `$userId !== null`
       (`MagicRbacHandler.php:414`).
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)
       applying the change.
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)
       session lists the applications, and an anonymous request still does not.
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 
 ## 2. openbuild test follow-through
 
@@ -33,7 +36,9 @@ behavioural change that is no longer being made.
       scenarios; add the viewer-gating assertion omitted from `save-as-template`.
       Fixtures are already in `tests/e2e/support/appRoles.ts`; RBAC users and
       per-role sessions come from `globalSetup`.
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 
 ## 3. OpenRegister cleanup (no behavioural change)
 
@@ -46,6 +51,7 @@ behavioural change that is no longer being made.
       the dead function looked live.
 - [ ] 3.3 Post the correction to Conduction/openbuild#76, which currently carries
       the superseded diagnosis.
+      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 
 ## 4. Deferred — investigate before touching
 

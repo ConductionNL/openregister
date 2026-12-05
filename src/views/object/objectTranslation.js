@@ -106,3 +106,23 @@ export function draftedAndSkipped(result) {
 	}
 	return { drafted, skipped }
 }
+
+/**
+ * The store's register or schema when it is the one a record names (by id,
+ * slug or uuid, as the record address may carry any of them), else null.
+ * The record page has already loaded both into the stores, so the Translate
+ * facts can be read from them instead of asking the server again.
+ *
+ * @param {object|null} item The store's active register or schema.
+ * @param {string|number} reference The record address's register or schema.
+ * @return {object|null} The item, or null when it is another one or missing.
+ * @spec openspec/changes/ai-translation-with-a-glossary/tasks.md
+ */
+export function sameRecord(item, reference) {
+	if (!item || reference === undefined || reference === null || reference === '') {
+		return null
+	}
+	const wanted = String(reference)
+	const names = [item.id, item.slug, item.uuid].filter((value) => value !== undefined && value !== null && value !== '')
+	return names.some((value) => String(value) === wanted) ? item : null
+}

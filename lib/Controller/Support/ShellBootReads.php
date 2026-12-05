@@ -26,20 +26,25 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
+use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
- * Puts the answers of three reads every OpenRegister page made at boot into
+ * Puts the answers of four reads every OpenRegister page made at boot into
  * the page itself, so nextcloud-vue's app shell starts with them instead of
- * asking: `walkthrough_preferences` (the two walkthrough preferences) for
- * every signed-in user, and `setup_status` (the setup status document) for
- * administrators only. The setup endpoint is admin-only; it is read here
- * in-process, past its middleware, so for anyone else the key is left out
- * and the shell asks the endpoint as before.
+ * asking: `walkthrough_preferences` (the two walkthrough preferences) and
+ * `organisations` (what GET /api/organisations answers: the user's own
+ * organisations, their count and the active one) for every signed-in user,
+ * and `setup_status` (the setup status document) for administrators only.
+ * The setup endpoint is admin-only; it is read here in-process, past its
+ * middleware, so for anyone else the key is left out and the shell asks the
+ * endpoint as before. A read that fails here is left out the same way.
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
@@ -57,6 +62,8 @@ final class ShellBootReads implements ShellBootReadsInterface {
 	 * @param IGroupManager     $groupManager Admin check.
 	 * @param IConfig           $config       User preference storage.
 	 * @param SetupStatusReader $setupStatus  The setup status document.
+	 * @param OrganisationServiceInterface|null $organisations The user's organisations; null leaves them out.
+	 * @param LoggerInterface|null              $logger        Where a failed read is logged.
 	 */
 	public function __construct(
 		private readonly IInitialState $initialState,
@@ -64,6 +71,8 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		private readonly IGroupManager $groupManager,
 		private readonly IConfig $config,
 		private readonly SetupStatusReader $setupStatus,
+		private readonly ?OrganisationServiceInterface $organisations=null,
+		private readonly ?LoggerInterface $logger=null,
 	) {
 	}//end __construct()
 
@@ -81,11 +90,39 @@ final class ShellBootReads implements ShellBootReadsInterface {
 		}
 
 		$this->initialState->provideInitialState('walkthrough_preferences', $this->walkthroughPreferences(user: $user));
+		$this->provideOrganisations();
 
 		if ($this->groupManager->isAdmin($user->getUID()) === true) {
 			$this->initialState->provideInitialState('setup_status', $this->setupStatus->read());
 		}
 	}//end provide()
+
+	/**
+	 * Carry what `GET /api/organisations` answers the signed-in user: the
+	 * same OrganisationService::getUserOrganisationStats() call, which reads
+	 * only the session user's own organisations. The app's boot read was a
+	 * whole Nextcloud request on every page for a few kilobytes; it now takes
+	 * the page's copy once. A failure leaves the key out, so the app asks the
+	 * endpoint as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md
+	 */
+	private function provideOrganisations(): void {
+		if ($this->organisations === null) {
+			return;
+		}
+
+		try {
+			$this->initialState->provideInitialState('organisations', $this->organisations->getUserOrganisationStats());
+		} catch (Throwable $e) {
+			$this->logger?->warning(
+				message: '[ShellBootReads] organisations left out of the page; the app reads them itself',
+				context: ['error' => $e->getMessage()]
+			);
+		}
+	}//end provideOrganisations()
 
 	/**
 	 * The two values `GET /api/preferences/{key}` answers for the walkthrough:

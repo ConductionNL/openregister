@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class EntryReferenceMapper extends QBMapper {
 
@@ -66,7 +66,7 @@ class EntryReferenceMapper extends QBMapper {
 	 *
 	 * @return array<int, EntryReference> The rows.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findForEntry(string $entryUuid): array {
 		$qb = $this->db->getQueryBuilder();
@@ -89,7 +89,7 @@ class EntryReferenceMapper extends QBMapper {
 	 *
 	 * @return integer The number of rows removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function deleteForEntry(string $entryUuid): int {
 		$qb = $this->db->getQueryBuilder();

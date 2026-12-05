@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -72,6 +73,7 @@ class ImageRedactionService {
 	 * @param ImageBurner                 $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
+	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
 	 *
 	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
 	 */
@@ -84,6 +86,7 @@ class ImageRedactionService {
 		private readonly ImageBurner $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
+		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
 	) {
 	}//end __construct()
 
@@ -111,7 +114,12 @@ class ImageRedactionService {
 			$run = $this->runDetector(detector: $detector, file: $file, mimeType: $mimeType);
 			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
 			foreach ($run['regions'] as $region) {
-				$regions[] = $this->storeDetectorRegion(region: $region, fileId: $fileId, chunkId: $ocr['chunkId']);
+				$regions[] = $this->storeDetectorRegion(
+					region: $region,
+					fileId: $fileId,
+					chunkId: $ocr['chunkId'],
+					organisation: $this->entityOrganisation?->forSource(sourceOrganisation: $ocr['organisation']) ?? $ocr['organisation']
+				);
 			}
 		}
 
@@ -433,11 +441,12 @@ class ImageRedactionService {
 	 * @param ImageRegion $region  The region.
 	 * @param int         $fileId  The file.
 	 * @param int         $chunkId The file's metadata chunk, which holds its OCR words.
+	 * @param string|null $organisation The organisation of the file's chunks; the entity belongs to it.
 	 *
 	 * @return ImageRegion The region with its relation.
 	 */
-	private function storeDetectorRegion(ImageRegion $region, int $fileId, int $chunkId): ImageRegion {
-		$entity = $this->regionEntity(region: $region);
+	private function storeDetectorRegion(ImageRegion $region, int $fileId, int $chunkId, ?string $organisation=null): ImageRegion {
+		$entity = $this->regionEntity(region: $region, organisation: $organisation);
 		foreach ($this->relations->findByEntityId((int)$entity->getId()) as $existing) {
 			if ($existing->getFileId() === $fileId) {
 				return $region->withRelation(relationId: (int)$existing->getId());
@@ -463,11 +472,12 @@ class ImageRedactionService {
 	/**
 	 * The entity a detector region stands for: its type at its place.
 	 *
-	 * @param ImageRegion $region The region.
+	 * @param ImageRegion $region       The region.
+	 * @param string|null $organisation The organisation the file belongs to; looked up and stamped within it.
 	 *
 	 * @return GdprEntity The entity.
 	 */
-	private function regionEntity(ImageRegion $region): GdprEntity {
+	private function regionEntity(ImageRegion $region, ?string $organisation=null): GdprEntity {
 		$value = sprintf(
 			'%s region p%d %.4F,%.4F,%.4F,%.4F',
 			$region->entityType,
@@ -477,13 +487,14 @@ class ImageRedactionService {
 			$region->box['w'],
 			$region->box['h']
 		);
-		$existing = $this->entities->findOneByValueAndType($value, $region->entityType);
+		$existing = $this->entities->findOneInOrganisation($value, $region->entityType, $organisation);
 		if ($existing !== null) {
 			return $existing;
 		}
 
 		$entity = new GdprEntity();
 		$entity->setUuid((string)Uuid::v4());
+		$entity->setOrganisation($organisation);
 		$entity->setType($region->entityType);
 		$entity->setValue($value);
 		$entity->setCategory(EntityRecognitionHandler::getCategoryForType(type: $region->entityType));
@@ -513,7 +524,7 @@ class ImageRedactionService {
 	 *
 	 * @param int $fileId The file.
 	 *
-	 * @return array{chunkId: int|null, words: list<array{text: string, page: int|null,
+	 * @return array{chunkId: int|null, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
 	private function ocrWordsOf(int $fileId): array {
@@ -527,10 +538,14 @@ class ImageRedactionService {
 				$words = [];
 			}
 
-			return ['chunkId' => (int)$chunk->getId(), 'words' => OcrWords::normalise(words: $words)];
+			return [
+				'chunkId' => (int)$chunk->getId(),
+				'organisation' => $chunk->getOrganisation(),
+				'words' => OcrWords::normalise(words: $words),
+			];
 		}
 
-		return ['chunkId' => null, 'words' => []];
+		return ['chunkId' => null, 'organisation' => null, 'words' => []];
 	}//end ocrWordsOf()
 
 	/**

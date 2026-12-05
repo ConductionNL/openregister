@@ -369,6 +369,34 @@ The Mail app is a single-page application with client-side routing. The sidebar 
 
 ---
 
+### Requirement: A connected item takes a note, a task or a Deck card from the mail
+
+Each item the open mail is connected to SHALL offer three actions under its status: Add note, Add task and Add card. Each SHALL open a dialog that writes through the object's own endpoints (`notes`, `tasks`, `deck/new`) and SHALL carry the mail it came from: its subject and the absolute address that opens it in Mail. A note SHALL take the text with the subject and address under it; a task SHALL take a title (the mail's subject by default), an optional due date, and the subject and address as its description; a card SHALL take a title, a Deck board and list the person can use (the board and list last used for that kind of item picked), an optional due date, and the mail as a link in its description. A successful write SHALL say "Added to {title}"; a failed one SHALL say "Could not add to {title}" and keep the dialog open.
+
+#### Scenario: a task with a due date from a mail
+- **GIVEN** a mail from Koepel Digitale Gemeenten connected to the policy note case MVZ-2026-4021
+- **WHEN** the person picks Add task, enters "Hanna Veldkamp antwoorden over de startbijdrage" and 4 December, and confirms
+- **THEN** the case has a task with that title and due date whose description names the mail and the address that opens it
+
+#### Scenario: a Deck card from a mail
+- **GIVEN** the same mail and a Deck board "Wet digitale toegang overheid" with a list Binnengekomen
+- **WHEN** the person picks Add card and confirms with that board and list
+- **THEN** the card is on Binnengekomen, linked to the case, with the mail as a link in its description
+
+### Requirement: The Mail panel reads only the schemas linked to mail
+
+The panel SHALL learn which schemas it offers by asking the schema list for `linkedType=mail` (`GET /api/v1/schemas?linkedType=mail`), which the server SHALL answer with only the schemas whose `configuration.linkedTypes` holds `mail`, the page parameters applying to those. It SHALL then ask the register list for just the registers holding those schemas (`GET /api/v1/registers?schema[]=<id>`), which the server SHALL answer with only the registers whose schema list holds one of the given ids. With no mail-linked schema the panel SHALL read no register. A Mail page SHALL therefore not download every schema and register of the instance.
+
+#### Scenario: an instance with many schemas, two linked to mail
+- **GIVEN** 297 schemas, of which Leads (register Sales) and Notes (register Office) list `mail` among their linked types
+- **WHEN** a person opens a mail and the panel loads
+- **THEN** the schema read answers Leads and Notes only, and the register read asks for those two schemas and answers Sales and Office only
+
+#### Scenario: no schema linked to mail
+- **GIVEN** no schema lists `mail` among its linked types
+- **WHEN** the panel loads
+- **THEN** it reads the (empty) mail-linked schema list and no register, and says there is nothing set up to connect the mail to
+
 ### Requirement: Webpack entry point for mail sidebar bundle
 
 The system SHALL build the mail sidebar as a separate webpack entry point (`mail-sidebar`) that produces an independent JavaScript bundle. This bundle MUST NOT import or depend on the main OpenRegister application bundle. It MUST only include the Vue components, composables, and API utilities needed for the sidebar panel.
@@ -562,7 +590,7 @@ The panel SHALL follow the mail boards WpPanel, MlThreadPanel and MlLinkWorkPack
 
 ### REQ-001b: An app's own create dialog for its schema
 
-An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
+An app that owns a schema MAY replace the panel's generic "New … from this mail" form with its own create dialog. It offers the dialog by pushing `{ register, schema, open }` (optionally with `title`, the schema's name in the reader's language, see REQ-001c) onto `window.OCA.OpenRegister.mailCreateDialogs` from a script it loads on Mail's page; `register` and `schema` are slugs or ids, and the order in which the app's script and the panel load does not matter. `open(context)` SHALL show the app's dialog and resolve with the created object, or with null when the person cancels. The context carries `initialData` (the schema's `mailObjectTemplate` filled from the open mail), the `register` and `schema` objects, and `mail` (`{ accountId, messageId }`). The panel then connects the mail to the created object exactly as after its own form. Without an offered dialog for the schema, the panel keeps its generic form.
 
 #### Scenario: An app offers its own dialog
 - **GIVEN** an app has pushed a create dialog for register `dossiq` and schema `case`
@@ -579,6 +607,23 @@ An app that owns a schema MAY replace the panel's generic "New … from this mai
 - **GIVEN** no entry for the schema
 - **WHEN** the person presses "+ New … from this mail"
 - **THEN** the panel's generic create dialog MUST open as before
+
+---
+
+### REQ-001c: The Link tab names its sections in the reader's language, the offered schemas first
+
+Each section of the Link tab SHALL be titled with the schema's name in the reader's language, first match wins: the `title` an app gave its offered create dialog (REQ-001b; the app translates it), then the schema's `configuration.titles` map (`{ "<language>": "<name>" }`, as a property's `titles` modifier) in the page language and then that language's base (`nl` for `nl_NL`), then the stored `title`. The same name, in sentence case, is used inside the tab's sentences ("New zaak from this mail") unless the schema sets `mailObjectName`. The schemas an app offers a create dialog for SHALL come first, the others after them in their own order.
+
+#### Scenario: A Dutch reader sees the case section first, as "Zaak"
+- **GIVEN** a Dutch UI, mail-linked schemas `ActionItem`, `Lead`, `Case` in that order, and dossiq offers a create dialog for `case` with title `Zaak`
+- **WHEN** the person opens the Link tab
+- **THEN** the first section MUST be titled `Zaak`, followed by the other schemas in their order
+- **AND** its create button MUST read "+ New zaak from this mail" in the reader's language ("+ Nieuwe zaak vanuit deze e-mail"), not the stored title
+
+#### Scenario: A schema translates its own title
+- **GIVEN** a schema `Lead` with `configuration.titles` `{ "nl": "Verkoopkans" }` and no offered dialog
+- **WHEN** a reader with language `nl_NL` opens the Link tab
+- **THEN** its section MUST be titled `Verkoopkans`; a reader in a language the map lacks MUST see `Lead`
 
 ---
 

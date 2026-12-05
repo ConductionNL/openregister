@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @return string|null The right, or null when it needs none.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function rightFor(string $type, array $config): ?string {
 		$map = $this->adminMap();
@@ -105,7 +105,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @throws FlowNodeRightRefused For the first step whose right the user lacks.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void {
 		$held = [];
@@ -136,7 +136,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The palette.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function annotatePalette(IUser $user, array $palette): array {
 		$map = $this->adminMap();
@@ -163,7 +163,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @return array<string, array{description: string, nodeTypes: array<int, string>}> Keyed by right.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function nodeRights(): array {
 		$map    = $this->adminMap();
@@ -199,7 +199,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @return array<string, string|null>
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function adminMap(): array {
 		$decoded = json_decode($this->appConfig->getValueString(self::APP_ID, self::CONFIG_KEY, '{}'), true);
@@ -224,7 +224,7 @@ class FlowNodeRightsGuard implements FlowNodeRightsGuardInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function setAdminMap(array $map): void {
 		$this->appConfig->setValueString(self::APP_ID, self::CONFIG_KEY, (string) json_encode((object) $map, JSON_UNESCAPED_SLASHES));

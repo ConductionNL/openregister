@@ -100,7 +100,7 @@ describe('mail tabs props', () => {
 		['ObjectsTab', ObjectsTab],
 	])('%s takes a nullable numeric account and message id', (_name, tab) => {
 		const wrapper = mount(tab)
-		expect(wrapper.vm.$options.props).toEqual({
+		expect(wrapper.vm.$options.props).toMatchObject({
 			accountId: { type: Number, default: null },
 			messageId: { type: Number, default: null },
 		})

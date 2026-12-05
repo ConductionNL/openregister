@@ -33,9 +33,9 @@ trait AdminFollowsGroups {
 	 */
 	private function adminFollowsGroups(Stub $groupManager): void {
 		$groupManager->method('isAdmin')->willReturnCallback(
-			function (string $uid) use ($groupManager): bool {
+			function (?string $uid) use ($groupManager): bool {
 				$user = $this->createStub(IUser::class);
-				$user->method('getUID')->willReturn($uid);
+				$user->method('getUID')->willReturn((string) $uid);
 
 				return in_array('admin', (array) $groupManager->getUserGroupIds($user), true);
 			}

@@ -45,7 +45,7 @@ interface PortalTaskReminderInterface {
 	 *
 	 * @return array<int, PortalTaskDelivery> The rows written (possibly none).
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function request(TaskInterface $task, string $kind, array $message): array;
 
@@ -60,7 +60,7 @@ interface PortalTaskReminderInterface {
 	 *
 	 * @return array<string, mixed> The message.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function messageFor(TaskInterface $task, ?string $reason = null): array;
 }//end interface

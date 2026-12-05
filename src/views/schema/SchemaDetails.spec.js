@@ -36,6 +36,7 @@ jest.mock('./SchemaRightsTab.vue', () => ({ name: 'SchemaRightsTab', props: ['sc
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => ({ uid: 'admin', isAdmin: true })) }))
 jest.mock('./SchemaIndexesTab.vue', () => ({ name: 'SchemaIndexesTab', props: ['schema'], render: () => null }))
+jest.mock('./SchemaMigrationsTab.vue', () => ({ name: 'SchemaMigrationsTab', props: ['schema'], render: () => null }))
 jest.mock('../../store/store.js', () => ({
 	dashboardStore: { loading: false, error: null, chartData: {}, fetchAllChartData: jest.fn() },
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
@@ -180,10 +181,29 @@ describe('SchemaDetails loading', () => {
 		expect(wrapper.vm.statsError).toBe(null)
 	})
 
+	it('reads the stats while the charts are still loading, not after them', async () => {
+		dashboardStore.chartData = {}
+		let chartsDone
+		dashboardStore.fetchAllChartData.mockReturnValueOnce(new Promise((resolve) => { chartsDone = resolve }))
+		schemaStore.getSchemaStats.mockResolvedValue({ registers: 2 })
+		const wrapper = await mountPage()
+
+		expect(schemaStore.getSchemaStats).toHaveBeenCalledWith(12)
+		expect(wrapper.vm.schemaStats).toEqual({ registers: 2 })
+		chartsDone()
+	})
+
 	it('keeps chart data that is already loaded', async () => {
 		await mountPage()
 
 		expect(dashboardStore.fetchAllChartData).not.toHaveBeenCalled()
+	})
+
+	it('loads the chart data when every chart key is still empty (the store\'s initial state)', async () => {
+		dashboardStore.chartData = { auditTrailActions: null, objectsByRegister: null, objectsBySize: null }
+		await mountPage()
+
+		expect(dashboardStore.fetchAllChartData).toHaveBeenCalledTimes(1)
 	})
 
 	it('fetches chart data when the store holds none at all', async () => {

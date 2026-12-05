@@ -38,7 +38,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ namespace OCA\OpenRegister\Notifications\Service\Notification;
 /**
  * Resolves a reply onto the object its headers point at.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class ReplyThreadResolver {
 
@@ -106,7 +106,7 @@ class ReplyThreadResolver {
 	 * @return array{state:string,objectUuid:string,matchedOn:string,messageId:string,candidates:array<int,string>}
 	 *         What it threads onto, which header decided it, and which objects were in play when nothing could.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function resolve(array $headers, callable $lookup): array {
 		$found = $this->collectHits(headers: $headers, lookup: $lookup);
@@ -191,7 +191,7 @@ class ReplyThreadResolver {
 	 *
 	 * @return \Generator<string,array<int,array{objectUuid:string,matchedOn:string,messageId:string}>> The hits per header, in header order.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function hitsByHeader(array $headers, callable $lookup): \Generator {
 		foreach (self::HEADER_ORDER as $header) {
@@ -231,7 +231,7 @@ class ReplyThreadResolver {
 	 *
 	 * @return array{state:string,objectUuid:string,matchedOn:string,messageId:string,candidates:array<int,string>} The answer.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function threaded(array $hit): array {
 		return [
@@ -251,7 +251,7 @@ class ReplyThreadResolver {
 	 *
 	 * @return array<int,string> The ids, normalised.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function referencesIn(array $headers, string $header): array {
 		$raw = '';
@@ -297,7 +297,7 @@ class ReplyThreadResolver {
 	 *
 	 * @return bool True when the reply may be attached without a human.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function mayFileAutomatically(string $state): bool {
 		return ($state === self::THREADED);

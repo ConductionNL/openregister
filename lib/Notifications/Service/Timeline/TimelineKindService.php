@@ -41,7 +41,7 @@ use Symfony\Component\Uid\Uuid;
  * @category Service
  * @package  OCA\OpenRegister\Service\Timeline
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineKindService {
 
@@ -65,7 +65,7 @@ class TimelineKindService {
 	 *
 	 * @return array<int, TimelineKind> The declarations.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function listKinds(?string $register = null, ?string $schema = null): array {
 		return $this->kindMapper->findAll(register: $register, schema: $schema);
@@ -78,7 +78,7 @@ class TimelineKindService {
 	 *
 	 * @return TimelineKind|null The declaration, or null when nobody declared it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function get(string $slug): ?TimelineKind {
 		return $this->kindMapper->findBySlug(slug: $slug);
@@ -93,7 +93,7 @@ class TimelineKindService {
 	 *
 	 * @throws TimelineValidationException When the declaration names no slug or an unusable properties map.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function declareKind(array $data): TimelineKind {
 		$declaration = new TimelineKindDeclaration(data: $data);
@@ -135,7 +135,7 @@ class TimelineKindService {
 	 *
 	 * @return boolean True when a declaration was removed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withdraw(string $slug): bool {
 		$kind = $this->kindMapper->findBySlug(slug: $slug);
@@ -164,7 +164,7 @@ class TimelineKindService {
 	 *
 	 * @throws TimelineValidationException When the kind is undeclared or a value does not fit.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function validateFields(?string $kindSlug, array $fields): array {
 		if ($this->namesAKind(kindSlug: $kindSlug) === false) {
@@ -186,7 +186,7 @@ class TimelineKindService {
 	 *
 	 * @return boolean True when the kind declares a follow-up.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function carriesFollowUp(?string $kindSlug): bool {
 		if ($this->namesAKind(kindSlug: $kindSlug) === false) {

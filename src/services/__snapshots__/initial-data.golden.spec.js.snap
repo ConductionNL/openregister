@@ -93,6 +93,7 @@ exports[`initial component data golden EditSource starts from the recorded state
     "host": "",
     "path": "",
     "port": "",
+    "tables": [],
     "user": "",
     "writable": false,
   },

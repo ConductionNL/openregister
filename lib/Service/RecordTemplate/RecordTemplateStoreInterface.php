@@ -41,7 +41,7 @@ interface RecordTemplateStoreInterface {
 	 *
 	 * @return RecordTemplate[] The usable templates.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function listFor(ViewerReach $reach, TemplateListOptions $options=new TemplateListOptions()): array;
 
@@ -55,7 +55,7 @@ interface RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 when it is absent or the caller may not use it.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function get(string $uuid, ViewerReach $reach): RecordTemplate;
 
@@ -69,7 +69,7 @@ interface RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 400 when the input is unusable, 403 when the caller may not create in the schema.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function create(array $data, ViewerReach $reach): RecordTemplate;
 
@@ -83,7 +83,7 @@ interface RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404, 403 or 400.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function change(TemplateChange $change, ViewerReach $reach): RecordTemplate;
 
@@ -97,7 +97,7 @@ interface RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 or 403.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function delete(string $uuid, ViewerReach $reach): void;
 }//end interface

@@ -81,6 +81,9 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 */
 	private array $deleted = [];
 
+	/** @var list<bool> Whether each delete asked to destroy the row. */
+	private array $permanent = [];
+
 	/**
 	 * Uuids whose delete throws.
 	 *
@@ -252,6 +255,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 				}
 
 				$this->deleted[] = [$register, $schema, $uuid, $original, $rbac, $multitenancy];
+				$this->permanent[] = $request->options->permanent;
 				return true;
 			}
 		);
@@ -418,6 +422,8 @@ class DestructionListRunBehaviourTest extends TestCase {
 		);
 		$this->assertSame(['archiefnominatie' => 'vernietigen', 'archiefstatus' => RecordStateInterface::DESTROYED], $this->objects['a']->getRetention());
 		$this->assertSame([['7', '8', 'a', null, false, false]], $this->deleted);
+		// Destroyed, not tombstoned: a soft delete keeps the row and its files until the purge date.
+		$this->assertSame([true], $this->permanent);
 		$this->assertSame(1, $this->frames);
 		$this->assertSame(1, $this->updates[1]['destroyedCount']);
 	}
@@ -634,7 +640,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With `required` and no usable export key nothing is destroyed, and the
 	 * list's report names the organisation whose key is missing (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testRequiredEncryptionWithoutAKeyDestroysNothingAndTheReportNamesTheKey(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));
@@ -664,7 +670,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With a usable export key the copy is encrypted and the recorded
 	 * destruction names the copy and the key's fingerprint (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testAnEncryptedCopyIsNamedWithItsKeyFingerprint(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));

@@ -57,7 +57,13 @@ use UnexpectedValueException;
 /**
  * Puts an object's audit trail, or one entry of it, on each item.
  */
-class AuditTrailNode extends ObjectNodeBase implements IFlowNode, AuditTrailNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class AuditTrailNode extends ObjectNodeBase implements
+	IFlowNode,
+	AuditTrailNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy
+{
 
 	/**
 	 * The step type.
@@ -244,7 +250,7 @@ class AuditTrailNode extends ObjectNodeBase implements IFlowNode, AuditTrailNode
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;

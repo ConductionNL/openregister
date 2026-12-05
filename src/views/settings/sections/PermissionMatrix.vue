@@ -13,6 +13,15 @@ import { translate as t } from '@nextcloud/l10n'
 		"
 		:loading="loading"
 		:loadingMessage="t('openregister', 'Loading permission matrix...')">
+		<template v-if="isAdminUser" #actions>
+			<NcButton
+				class="permission-matrix-download"
+				variant="secondary"
+				:href="matrixExportUrl"
+				:download="true">
+				{{ t('openregister', 'Download permission matrix (CSV)') }}
+			</NcButton>
+		</template>
 		<div v-if="!isAdminUser" class="access-denied">
 			<p>
 				{{
@@ -267,6 +276,7 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
+import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { mapStores } from 'pinia'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
@@ -326,6 +336,15 @@ export default {
 
 	computed: {
 		...mapStores(useRegisterStore, useSchemaStore),
+
+		/**
+		 * Address of the server's matrix export: every group, register, schema and action as one CSV row.
+		 *
+		 * @return {string} The download address
+		 */
+		matrixExportUrl() {
+			return generateUrl('/apps/openregister/api/permissions/matrix') + '?format=csv&level=group'
+		},
 
 		/**
 		 * Returns only the registers that are expanded and have role configuration.

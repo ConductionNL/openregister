@@ -193,4 +193,70 @@ class ManifestControllerTest extends TestCase {
 		rmdir($tmpDir . '/src');
 		rmdir($tmpDir);
 	}//end testServiceExceptionReturnsInternalServerError()
+
+	/**
+	 * An app declaring features gets `runtime.features`: each toggle, merged for that app.
+	 *
+	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 *
+	 * @return void
+	 */
+	public function testDeclaredFeaturesReachTheClientAsRuntimeFeatures(): void {
+		$tmpDir = sys_get_temp_dir() . '/manifest_ctrl_test_' . uniqid('', true);
+		mkdir($tmpDir . '/src', 0755, true);
+		$declarations = [['key' => 'ai-summary', 'default' => true], ['key' => 'export', 'default' => false]];
+		file_put_contents($tmpDir . '/src/manifest.json', json_encode(['version' => '1.0.0', 'features' => $declarations]));
+		$this->appManager->method('getAppPath')->willReturn($tmpDir);
+		$this->manifestService->method('getEnrichedManifest')->willReturnArgument(0);
+
+		$toggles = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface::class);
+		$toggles->expects($this->once())->method('merged')->with('myapp', $declarations)->willReturn(['ai-summary' => false, 'export' => false]);
+		$controller = new \OCA\OpenRegister\Controller\ManifestController(
+			$this->request,
+			new \OCA\OpenRegister\Controller\Support\ManifestControllerServices(
+				manifestService: $this->manifestService,
+				appManager: $this->appManager,
+				logger: $this->logger,
+				features: $toggles,
+			)
+		);
+
+		$data = $controller->index('myapp')->getData();
+
+		$this->assertSame(expected: ['ai-summary' => false, 'export' => false], actual: (array) $data['runtime']['features']);
+
+		unlink($tmpDir . '/src/manifest.json');
+		rmdir($tmpDir . '/src');
+		rmdir($tmpDir);
+	}//end testDeclaredFeaturesReachTheClientAsRuntimeFeatures()
+
+	/**
+	 * An app declaring no features gets no `runtime.features`, and the toggles are not asked.
+	 *
+	 * @return void
+	 */
+	public function testAnAppWithoutFeaturesGetsNoRuntimeFeatures(): void {
+		$tmpDir = sys_get_temp_dir() . '/manifest_ctrl_test_' . uniqid('', true);
+		mkdir($tmpDir . '/src', 0755, true);
+		file_put_contents($tmpDir . '/src/manifest.json', json_encode(['version' => '1.0.0']));
+		$this->appManager->method('getAppPath')->willReturn($tmpDir);
+		$this->manifestService->method('getEnrichedManifest')->willReturnArgument(0);
+		$toggles = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface::class);
+		$toggles->expects($this->never())->method('merged');
+		$controller = new \OCA\OpenRegister\Controller\ManifestController(
+			$this->request,
+			new \OCA\OpenRegister\Controller\Support\ManifestControllerServices(
+				manifestService: $this->manifestService,
+				appManager: $this->appManager,
+				logger: $this->logger,
+				features: $toggles,
+			)
+		);
+
+		$this->assertArrayNotHasKey(key: 'runtime', array: $controller->index('myapp')->getData());
+
+		unlink($tmpDir . '/src/manifest.json');
+		rmdir($tmpDir . '/src');
+		rmdir($tmpDir);
+	}//end testAnAppWithoutFeaturesGetsNoRuntimeFeatures()
 }//end class

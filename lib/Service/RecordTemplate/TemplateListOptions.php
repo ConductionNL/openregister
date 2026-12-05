@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\RecordTemplate;
 /**
  * Which register and schema a template listing is narrowed to.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 final class TemplateListOptions {
 	/**

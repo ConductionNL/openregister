@@ -3,7 +3,7 @@
  * and methods run against a synthetic `this`, as RecordTemplatePicker.spec.js
  * does.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

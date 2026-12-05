@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
  */
 
 declare(strict_types=1);

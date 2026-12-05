@@ -271,7 +271,7 @@ class AppHostSettingsService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function auditImport(array $before, bool $forced): void {
 		try {
@@ -318,7 +318,7 @@ class AppHostSettingsService {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/audit-trail-immutable/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/audit-trail-immutable/spec.md
 	 */
 	protected function overwrittenKeyCount(array $before, array $after): int {
 		$count = 0;
@@ -422,6 +422,19 @@ class AppHostSettingsService {
 	}//end getFeatures()
 
 	/**
+	 * The toggles and how to show them: the merged map and the declarations
+	 * (`key`, `label`, `description`, `default`) the admin page draws its
+	 * Features section from. Empty for an app that declares none.
+	 *
+	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
+	 *
+	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 */
+	public function featureSettings(): array {
+		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
+	}//end featureSettings()
+
+	/**
 	 * Set instance overrides for declared toggles.
 	 *
 	 * @param array<string, mixed> $overrides The submitted overrides.
@@ -504,7 +517,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, string> The secret keys.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function secretKeysFor(object $auditor, array $changedKeys): array {
 		$keys = $this->secretConfigKeys();
@@ -525,7 +538,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, mixed>|null The configuration.
 	 *
-	 * @spec openspec/changes/settings-change-audit/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md
 	 */
 	private function readableRegisterConfiguration(): ?array {
 		try {

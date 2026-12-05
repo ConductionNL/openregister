@@ -1,6 +1,7 @@
 # Tasks: Production Observability
 
-- [ ] Implement: Prometheus Metrics Endpoint
+- [x] Implement: Prometheus Metrics Endpoint
+  - Verified live (5 Dec, or-11; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main 2.2.0-dev.67): `GET /index.php/apps/openregister/api/metrics` as admin answers 200 with `Content-Type: text/plain; version=0.0.4; charset=utf-8` and 31 `# HELP` / 31 `# TYPE` families; a non-admin session 403, anonymous 401; with `metrics_api_token` set, the right Bearer token 200 and a wrong one 403; with `metrics_allowed_ips` holding the caller's range an anonymous request 200, outside it 401. The richer counters and histograms the requirement text names are the other items, all ticked.
 - [x] Implement: Standard Application Metrics
 - [x] Implement: Register, Schema, and Object Count Metrics
 - [x] Implement: CRUD Operation Counters
@@ -8,13 +9,20 @@
 - [x] Implement: Webhook Delivery Monitoring
 - [x] Implement: Health Check Endpoint
 - [x] Implement: Readiness Endpoint
-- [ ] Implement: Structured Logging
-- [ ] Implement: BIO2 Audit Logging Compliance
-- [ ] Implement: Database Connection Monitoring
+- [x] Implement: Structured Logging
+  - Three of four scenarios were built (eighth pass).
+  - Sensitive data exclusion (5 Dec, or-11): every logger call in `lib/` audited. A scan of all 3403 calls flagged 116 whose arguments name object-shaped data (`$object`, `$data`, `$row`, `$value`, `$payload`, `json_encode`, `jsonSerialize`, ...) and 107 that pass a context variable built elsewhere; all were read. They log uuids, ids, keys (`array_keys`), lengths and error messages, with one exception: `DateTimeNormalizer::logUnparseable()` logged the raw unparseable property value (and the parser's message, which quotes it). It now logs `valueLength` and `errorType` only (`DateTimeNormalizerTest::testAnUnparseableValueIsNotLogged`, red on main, green here). `tests/Unit/Architecture/LogContextPiiTest.php` now fails on any logger call that hands an object's data to the log (`getObject()`, `getObjectArray()`, `$object->jsonSerialize()`, `json_encode($object|$data)`, `=> $object`); a probe file with such a call made it fail, without it it passes over all 3400 calls. Left outside this scenario: an exception message is logged as written, and a validation message may quote a value.
+  - Done (5 Dec, lane shillinq, overflow): the audit ran over all 3433 PSR logger calls in `lib/`, each read with its full argument list (token scan), then every context value and concatenated variable that could hold object content reviewed by hand. Three calls carried object data and now log references only: the DSAR erasure warnings logged the whole match including `gdprEntities` (the BSN, names and addresses found), now `objectId` + `objectUuid` (`DsarService::logReference()`); `MigrationHandler` logged the mapped object properties, now `objectUuid` + the property names; the MCP tool call logged its arguments (an object's data on create/update tools), now `argumentNames`. The other candidates hold ids, uuids, slugs, filters or counts. `tests/Unit/Architecture/LogContextCarriesNoObjectDataTest.php` keeps it that way: it scans every logger call and refuses an object or payload variable as a context value, an object entity's `getObject()`/`jsonSerialize()`, and `gdprEntities` (mutation-checked: each of the three old calls fails it). Goldens re-recorded for the changed log context; 651 tests in the touched areas green.
+- [x] Implement: BIO2 Audit Logging Compliance
+  - Verified on main (5 Dec, or-11), scenario by scenario. Mutation: `AuditTrailMapper` sets `user`, `userName`, `action`, `object`, `register`, `schema`, `changed`, `session` (`session_id()`), `ipAddress` (`IRequest::getRemoteAddress()`) and `created` on every create/update/delete entry. Immutable: `AuditTrailController::update()`, `destroy()` and `destroyMultiple()` answer 405 (`AuditTrailControllerTest::testUpdateReturns405`, `testDestroyReturns405`); only the admin-only `clearAll()` removes rows. The delta scenario said 403 and `LogService.deleteLog()`, which neither exists nor matches the canonical `audit-trail-immutable` spec (405); the delta is amended to it. Export: `GET /api/audit-trails/export` through `LogService::exportLogs()` with the list filters, in csv, json, xml or txt. Retention: `MetricsService::cleanOldMetrics()` deletes from `openregister_metrics` only.
+- [x] Implement: Database Connection Monitoring
+  - Built (5 Dec, or-11): connection health was built. The query timing is taken in the application layer, as the requirement says, because `OCP\IDBConnection` gives apps no hook around every query: `DatabaseQueryTimer` times the object mapper's `find`, `searchObjects`, `insert`, `update` and `delete` (`MagicMapper::timedQuery`). Durations go through the request-metrics APCu counters into `openregister_metrics` (`db_query`, `db_query_bucket`, `db_slow_query`); `RequestMetricsProvider` renders `openregister_db_query_duration_seconds{operation}` (select, insert, update, delete) and `openregister_db_slow_queries_total{operation}`. A query at or over `db_slow_query_threshold_ms` (app config, default 1000) counts as slow and is logged at warning level with `duration_ms`, `query_type` and `table`. Unit: `DatabaseQueryTimerTest`, `RequestMetricsRecorderTest`, `RequestMetricsProviderTest` (88 tests green); MagicMapper filter 2537 green.
+  - Verified live (5 Dec, or-11; sandbox Nextcloud 34 on PostgreSQL 16, this branch): `/api/metrics` renders both families for select, insert, update and delete; after creating, updating, reading, listing and deleting one object with the threshold at 1 ms and one 60-second flush: `db_query_duration_seconds_count` select 11, insert 1, update 2 (the API delete is a soft delete, an update), `db_slow_queries_total` the same, and the log holds `[Observability] slow database query` at warning level with `duration_ms`, `query_type` and `table` `openregister_table_28_43`.
 - [x] Implement: Alerting Threshold Configuration
 - [x] Implement: Metrics Storage Strategy
 - [x] Implement: Performance Baseline Metrics
 - [ ] Implement: Nextcloud Dashboard Integration
+  - Blocked (5 Dec, or-11): the widget is built. The serverinfo scenario cannot be met from OpenRegister: serverinfo's `ApiController::info()` (Nextcloud 34) returns a fixed array and dispatches no event an app can add a section to. The monitoring tab has no board on design-system main; until one is drawn the error item keeps linking to the OpenRegister admin page.
 
 ## Status, 2026-11-13
 

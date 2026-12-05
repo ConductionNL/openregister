@@ -110,4 +110,17 @@ class FlowAccess implements FlowAccessInterface {
 
 		return $this->caller->groupManager->isAdmin($user->getUID());
 	}//end callerIsAdmin()
+
+	/**
+	 * The Nextcloud groups a user is a member of: the principals a flow share names.
+	 *
+	 * @param IUser $user The user.
+	 *
+	 * @return array<int, string> Group ids.
+	 *
+	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 */
+	public function groupIdsOf(IUser $user): array {
+		return array_values(array_map('strval', $this->caller->groupManager->getUserGroupIds($user)));
+	}//end groupIdsOf()
 }//end class

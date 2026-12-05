@@ -26,6 +26,9 @@ set -euo pipefail
 
 PASSWORD='E2e-Share-Pass-123'
 
+# A malware scanner first: without one every upload is refused (upload-malware-scan).
+bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../integration/ci/files-antivirus.sh"
+
 # Two accounts, and both non-admin. Sharing an object to yourself proves nothing,
 # and task 4.0 of object-level-sharing-and-private-scope is specifically that an
 # OWNER who is not an administrator can set their own object's scope.
@@ -82,6 +85,16 @@ if php occ app:disable firstrunwizard; then
 	echo 'disabled firstrunwizard'
 else
 	echo 'firstrunwizard already disabled (or not installed)'
+fi
+
+# Measured figures for the regex backend over the shipped corpus, so the file
+# configuration page has an evaluation of the current detector version to show
+# (anonymisation-discloses-itself, anonymisation-disclosure.spec.ts). Tolerant:
+# the spec checks backend-state itself and names this command when it is missing.
+if php occ openregister:anonymisation:evaluate --method regex; then
+	echo 'measured the regex backend'
+else
+	echo 'the regex backend could not be measured; anonymisation-disclosure.spec.ts will say so'
 fi
 
 echo 'e2e seed complete'

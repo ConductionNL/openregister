@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class ReferencePatternMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -64,7 +64,7 @@ class ReferencePatternMapper extends QBMapper {
 	 *
 	 * @return ReferencePattern|null The declaration, or null when none is declared.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findBySlug(string $slug): ?ReferencePattern {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['slug' => $slug]));
@@ -87,7 +87,7 @@ class ReferencePatternMapper extends QBMapper {
 	 * pattern including the switched-off ones, and the resolver lists only the
 	 * ones that are applied, and those are the same read.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findAll(bool $enabledOnly = false): array {
 		$qb = $this->db->getQueryBuilder();

@@ -3021,7 +3021,13 @@ exports[`admin store requests golden register.deleteRegister([{"id":"x1","uuid":
       },
     ],
     [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -3655,7 +3661,13 @@ exports[`admin store requests golden register.importRegister([{}]): ok object 1`
       },
     ],
     [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -3894,7 +3906,13 @@ exports[`admin store requests golden register.saveRegister([{"id":"x1","uuid":"u
       },
     ],
     [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -4152,7 +4170,13 @@ exports[`admin store requests golden register.saveRegister([{"title":"New"}]): o
       },
     ],
     [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },
@@ -4390,7 +4414,13 @@ exports[`admin store requests golden register.uploadRegister([{"title":"Up"}]): 
       },
     ],
     [
-      "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+      "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+      {
+        "method": "GET",
+      },
+    ],
+    [
+      "/index.php/apps/openregister/api/v1/schemas",
       {
         "method": "GET",
       },

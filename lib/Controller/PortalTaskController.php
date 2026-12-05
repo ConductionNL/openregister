@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\PortalTaskControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Db\PortalTaskDelivery;
 use OCA\OpenRegister\Exception\PortalSubjectException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
@@ -78,7 +79,7 @@ use Throwable;
  * between HTTP and the seam's three services plus their exception shapes;
  * that is the whole of its job.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 class PortalTaskController extends Controller {
 
@@ -152,7 +153,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The page: results, total, limit, offset.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -172,7 +173,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The row; 404 when absent or not this subject's.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -197,7 +198,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The completed task row, or a named refusal.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-an-upload-completion-lands-as-a-file-attachment-on-the-case-object
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]
@@ -218,7 +219,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The pending rows.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	#[NoCSRFRequired]
 	public function deliveries(int $limit = 100): JSONResponse {
@@ -232,7 +233,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The settled row; 404 when no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function deliveryDelivered(string $uuid): JSONResponse {
 		return ($this->refuseUnlessAdmin() ?? $this->settled(mark: fn (): PortalTaskDelivery => $this->delivery->markDelivered(uuid: $uuid)));
@@ -246,7 +247,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The settled row; 404 when no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function deliveryFailed(string $uuid, string $error = ''): JSONResponse {
 		return ($this->refuseUnlessAdmin() ?? $this->settledAsFailed(uuid: $uuid, error: $error));
@@ -260,7 +261,7 @@ class PortalTaskController extends Controller {
 	 *
 	 * @return JSONResponse The action's response, or the refusal.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	private function asSubject(callable $action): JSONResponse {
 		try {
@@ -476,6 +477,10 @@ class PortalTaskController extends Controller {
 			DoesNotExistException::class => $this->absentTask(...),
 			TaskCompleteViaAppException::class => $this->completeElsewhere(...),
 			TaskConflictException::class => $this->taskClosed(...),
+			UploadRefusalInterface::class => static fn (UploadRefusalInterface $refusal): JSONResponse => new JSONResponse(
+				$refusal->body(),
+				$refusal->status()
+			),
 		];
 	}//end refusalShapes()
 

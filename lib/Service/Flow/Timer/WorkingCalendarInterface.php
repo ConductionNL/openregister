@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
+use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Kernel\Contracts\BusinessCalendarInterface;
 
@@ -70,7 +71,7 @@ interface WorkingCalendarInterface extends BusinessCalendarInterface {
 	 *
 	 * @return array<int, int> ISO weekdays, 1 = Monday.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-working-calendars-are-administered-under-nextcloud-admin-settings
 	 */
 	public function getWorkingWeekdays(): array;
 
@@ -139,7 +140,18 @@ interface WorkingCalendarInterface extends BusinessCalendarInterface {
 	 *
 	 * @return ServiceHours The declared windows.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function getServiceHours(): ServiceHours;
+
+	/**
+	 * An instant on this calendar's wall clock: its own zone when it names one, else the moment's own clock.
+	 *
+	 * @param DateTimeInterface $moment Any instant.
+	 *
+	 * @return DateTimeImmutable The instant, on the calendar's wall clock.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md
+	 */
+	public function local(DateTimeInterface $moment): DateTimeImmutable;
 }//end interface

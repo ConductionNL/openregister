@@ -15,7 +15,7 @@
  * through `occ config:app:set openregister portal_assertion_secret`. Where
  * occ is not reachable the portal-side scenarios SKIP, loudly.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md
+ * @spec openspec/specs/flow-portal-task/spec.md
  */
 import type { APIRequestContext } from '@playwright/test'
 

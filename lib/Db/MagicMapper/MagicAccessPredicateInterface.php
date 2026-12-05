@@ -127,10 +127,12 @@ interface MagicAccessPredicateInterface {
 	/**
 	 * Whether a stored row lies inside the caller's organisations.
 	 *
-	 * Decided on the row's own organisation through the same scope the read
-	 * filter renders, but without the read rules: a `public` read rule that
-	 * lifts the organisation filter for reading does not widen this answer.
-	 * The row's register and schema name the table, for shared master data.
+	 * Decided on the row's own organisation through the caller's own
+	 * organisation scope, without the read rules: a `public` read rule that
+	 * lifts the organisation filter for reading does not widen this answer,
+	 * and neither does the Default Organisation's shipped configuration that
+	 * the read filter admits. The row's register and schema name the table,
+	 * for shared master data.
 	 *
 	 * @param ObjectEntity $row The stored row.
 	 *
@@ -139,6 +141,17 @@ interface MagicAccessPredicateInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function callerOrganisationsHold(ObjectEntity $row): bool;
+
+	/**
+	 * Whether the caller reads a stored row only because it is the Default Organisation's shipped configuration.
+	 *
+	 * @param ObjectEntity $row The stored row.
+	 *
+	 * @return bool True for a Default Organisation row outside the caller's own organisations.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool;
 
 	/**
 	 * Which of these UUIDs, all living in one register+schema table, may the caller read?

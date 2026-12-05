@@ -12,8 +12,7 @@ import {
 <template>
 	<NcDialog
 		v-if="navigationStore.modal === 'importRegister'"
-		name="import"
-		:title="t('openregister', 'Import Data into Register')"
+		:name="t('openregister', 'Import Data into Register')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard
@@ -352,7 +351,33 @@ import {
 			</div>
 		</NcNoteCard>
 
-		<div v-if="!success && !importResults" class="formContainer">
+		<div v-if="!success && !importResults" class="importModes">
+			<NcCheckboxRadioSwitch
+				:modelValue="importMode"
+				value="file"
+				name="importMode"
+				type="radio"
+				data-test="import-mode-file"
+				@update:modelValue="importMode = $event">
+				{{ t('openregister', 'Import a file') }}
+			</NcCheckboxRadioSwitch>
+			<NcCheckboxRadioSwitch
+				:modelValue="importMode"
+				value="base"
+				name="importMode"
+				type="radio"
+				data-test="import-mode-base"
+				@update:modelValue="importMode = $event">
+				{{ t('openregister', 'Import a whole base') }}
+			</NcCheckboxRadioSwitch>
+		</div>
+
+		<WholeBaseImport
+			v-if="isWholeBase && !success && !importResults"
+			@close="closeModal"
+			@chooseFile="importMode = 'file'" />
+
+		<div v-if="!isWholeBase && !success && !importResults" class="formContainer">
 			<input
 				ref="fileInput"
 				type="file"
@@ -495,7 +520,7 @@ import {
 			</div>
 		</div>
 
-		<template v-if="!success && !importResults" #actions>
+		<template v-if="!isWholeBase && !success && !importResults" #actions>
 			<CloseCancelButton label="Cancel" @click="closeModal" />
 			<BusyButton
 				:busy="loading"
@@ -532,6 +557,7 @@ import Import from 'vue-material-design-icons/Import.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
+import WholeBaseImport from './WholeBaseImport.vue'
 import { freshState } from '../../services/initialState.js'
 import {
 	registerSelect,
@@ -588,6 +614,7 @@ const CLOSED_STATE = {
 	expandedErrors: {}, // To track expanded error details for each sheet
 	isHeartbeatActive: false, // Whether heartbeat is currently running for timeout prevention
 	heartbeatStatus: null, // Current heartbeat status (healthy, failure count, etc.)
+	importMode: 'file', // 'file' for one file, 'base' for a whole base from another product
 }
 
 /**
@@ -617,6 +644,7 @@ export default {
 		Import,
 		Upload,
 		ChevronDown,
+		WholeBaseImport,
 	},
 
 	/**
@@ -635,6 +663,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Whether the "Whole base" option is chosen.
+		 *
+		 * @return {boolean}
+		 *
+		 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+		 */
+		isWholeBase() {
+			return this.importMode === 'base'
+		},
+
 		/**
 		 * The supported file types the form lists.
 		 *

@@ -196,6 +196,7 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 		$this->assertSame([], $removed['failed']);
 		$this->assertSame(2, $removed['removed']['tasks']);
 		$this->assertSame([], $this->engineTasks);
+		$this->assertEqualsCanonicalizing(['task-1', 'task-2'], $this->unprojectedTasks, 'each task leaves its assignee\'s calendar too');
 		$this->assertSame([], $this->store->ids(register: 'cases', schema: 'case'));
 	}
 

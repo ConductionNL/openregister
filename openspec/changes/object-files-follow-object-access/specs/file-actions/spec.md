@@ -107,7 +107,7 @@ Every change to an object's files SHALL require update on that object, decided b
 
 ### Requirement: Existing files move into OpenRegister's own account (REQ-OFOA-004)
 
-On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one.
+On upgrade the system SHALL move every managed register and object folder that sits in a person's home into the `openregister` account's home. The move SHALL keep every file id and folder id. Tags, OpenRegister file records, extracted text and published links SHALL keep working on the moved files. A folder the step cannot move SHALL stay where it is, SHALL be logged and SHALL be counted. The step SHALL NOT delete any file. Running the step again SHALL move only what is left. The step SHALL move files on local storage only. On any other storage backend, or with server-side encryption on, it SHALL move nothing there, SHALL leave the files where they are and SHALL tell the admin why. The step SHALL set the `openregister` account's quota to unlimited unless an admin already set one. Until a run of the step leaves no folder behind, the system SHALL treat an `Open Registers` tree in any home as managed; once a run leaves nothing behind and is not refused, the system SHALL treat only the `openregister` account's home as managed, until a later run leaves a folder behind again.
 
 #### Scenario: An intake's attachments migrate
 
@@ -142,6 +142,15 @@ On upgrade the system SHALL move every managed register and object folder that s
 - **AND** the step reports it in its count of folders left
 - **AND** a later run moves it once it can
 - @e2e exclude {failure and retry path; covered by PHPUnit on the repair step}
+
+#### Scenario: A clear run narrows the managed tree to the openregister home
+
+- **GIVEN** a run of the migration step that left no folder behind and was not refused
+- **WHEN** a node under `/alice/files/Open Registers/` is checked
+- **THEN** it is not treated as a managed folder
+- **AND** a node under `/openregister/files/Open Registers/` still is
+- **AND** while any run leaves a folder behind, or is refused, both forms stay managed
+- @e2e exclude {internal path rule; covered by PHPUnit on FolderManagementHandler and the repair step}
 
 #### Scenario: Migration on object storage refuses and explains
 
@@ -201,3 +210,95 @@ When Nextcloud Office (richdocuments) is enabled, the system SHALL let a person 
 - **WHEN** a person who may read the case asks to open `report.odt` in Office
 - **THEN** the response is HTTP 409 with a message that Nextcloud Office is not available
 - @e2e exclude {integration absence; covered by PHPUnit on the Office service}
+
+## MODIFIED Requirements
+
+### Requirement: Publishing, ZIP export, sharing and batch operations follow the system-user share model
+
+The system MUST expose file publishing, object-files ZIP export, user/folder
+sharing, and a bounded multi-file batch dispatcher, all anchored on the
+OpenRegister system user.
+
+- `FilePublishingHandler::publishFile(object, file)` MUST resolve the file by ID
+  (via `FileService::getFile()`) or by name/path within the object folder, verify
+  it is a `File`, call `checkOwnership()`, and create the public share by writing
+  directly through `FileMapper::publishFile()` (NOT `IManager`), returning the
+  `File`.
+- `FilePublishingHandler::unpublishFile(object, filePath)` MUST resolve the file
+  the same way and remove all public shares via `FileMapper::depublishFile()`,
+  treating zero deleted shares as a non-error.
+- `FilePublishingHandler::createObjectFilesZip(object, zipName)` MUST collect the
+  object's files via `FileService::getFiles()`, require the `ZipArchive`
+  extension, skip non-`File` nodes and per-file errors (incrementing a skipped
+  count), and return `{path, filename, size, mimeType: "application/zip"}`.
+- `FileSharingHandler::findShares(node, shareType)` MUST query shares as the
+  system user (`FileOwnershipHandler::getUser()`), defaulting `shareType` to
+  public-link (3).
+- `FileSharingHandler::createShare(shareData)` MUST build an `IShare` from the
+  supplied node/nodeId, share type, permissions and `sharedWith`, attribute it to
+  the file owner when available (else the system user), and rethrow a wrapped
+  `Exception` on failure.
+- `FileSharingHandler::shareFileWithUser(file, userId, permissions)` MUST be
+  idempotent (skip when a user share already exists) and MUST rethrow on failure.
+- `FileSharingHandler::shareFolderWithUser(folder, userId, permissions)` MUST
+  return `null` when the target user does not exist AND MUST return `null` (after
+  logging) rather than throwing on a share failure — a deliberately softer
+  contract than `shareFileWithUser`.
+- `FileBatchHandler::executeBatch(object, action, fileIds, params)` MUST accept
+  only `publish`/`depublish`/`delete`/`label`, reject more than 100 file IDs and
+  an empty list, and return per-file `{fileId, success[, error]}` results plus a
+  `{total, succeeded, failed}` summary, continuing past individual failures.
+- `FileOwnershipHandler::getUser()` MUST get-or-create the `openregister` system
+  user and group. Managed register and object folders live in that account's
+  home and are read and written as that account after the object rule decided
+  (REQ-OFOA-001, REQ-OFOA-002, REQ-OFOA-003): no folder is re-owned on a save
+  and no managed folder is shared back with the person who saved. The folder
+  paths MUST NOT call `transferFolderOwnershipIfNeeded()` or share a folder with
+  the current user. `transferFileOwnershipIfNeeded()` MUST NOT re-own a node when
+  the current user already has write rights on it (`Node::isUpdateable()`), which
+  always holds for a file written as the `openregister` account; it remains only
+  for a node in a folder bound from outside the managed tree, where, when the
+  current user owns the node but cannot write it, it transfers ownership to the
+  system user and re-shares with the current user, swallowing failures so the
+  underlying file operation still succeeds.
+
+#### Scenario: Publish writes the share via FileMapper
+- **GIVEN** a resolvable file under an object
+- **WHEN** `publishFile(object, fileId)` runs
+- **THEN** the share MUST be created through `FileMapper::publishFile()` and the `File` returned
+
+#### Scenario: Unpublish with no existing shares is not an error
+- **GIVEN** a file with no public shares
+- **WHEN** `unpublishFile(object, fileId)` runs
+- **THEN** `FileMapper::depublishFile()` MUST be called and a zero deleted-shares result MUST NOT raise
+
+#### Scenario: ZIP export skips non-file nodes
+- **GIVEN** an object folder containing a sub-folder and two files
+- **WHEN** `createObjectFilesZip(object)` runs
+- **THEN** the two files MUST be added and the folder skipped, returning a `application/zip` descriptor
+
+#### Scenario: Folder share to a missing user returns null
+- **GIVEN** `shareFolderWithUser(folder, "ghost")` where `ghost` does not exist
+- **WHEN** the method runs
+- **THEN** it MUST return `null` without throwing
+
+#### Scenario: Batch rejects oversized requests
+- **GIVEN** `executeBatch(object, "delete", fileIds)` with 101 IDs
+- **WHEN** the method runs
+- **THEN** it MUST throw before performing any deletion
+
+#### Scenario: Batch continues past per-file failures
+- **GIVEN** a 3-file `delete` batch where the middle file fails
+- **WHEN** `executeBatch()` runs
+- **THEN** the result MUST report `succeeded: 2, failed: 1` with a per-file error entry for the failure
+
+#### Scenario: Owned file the user can write is not re-owned
+- **GIVEN** a node the current session user owns and can write (`isUpdateable()` is true)
+- **WHEN** `transferFileOwnershipIfNeeded(file)` runs
+- **THEN** it MUST return without changing ownership and MUST NOT create a share-back
+
+#### Scenario: A save into a managed folder shares nothing back
+- **GIVEN** a signed-in person with `update` on an object
+- **WHEN** they add a file to the object's folder
+- **THEN** the folder and the file MUST stay owned by the `openregister` account
+- **AND** no share of the folder or the file with that person MUST be created

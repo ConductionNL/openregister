@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -61,7 +61,7 @@ class ServiceHoursClock {
 	 *
 	 * @return ServiceHoursFrame The frame.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function frame(WorkingCalendarInterface $calendar, ServiceHours $windows): ServiceHoursFrame {
 		return new ServiceHoursFrame(calendar: $calendar, windows: $windows);
@@ -80,7 +80,7 @@ class ServiceHoursClock {
 	 *
 	 * @return array<string, mixed> The diagnostic.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function diagnostic(WorkingCalendarInterface $calendar, ServiceHours $windows): array {
 		return [

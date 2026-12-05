@@ -1068,7 +1068,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool False when no label is admitted and the query was clamped to no rows.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	private function applyClassification(RbacFilterCall $call): bool {
 		$term = $this->classificationTermSql(call: $call);
@@ -1166,7 +1166,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|false|null The term; false when no label is admitted; null when classification narrows nothing.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	private function classificationTermSql(RbacAccessCall $call): string|false|null {
 		$block = (new ClassificationListTerm(clearances: new ClearanceResolver(logger: $this->logger)))->matchBlock(
@@ -1303,7 +1303,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when authenticated users inherit `public` rights.
 	 *
-	 * @spec openspec/changes/rbac-disable-public-inheritance/tasks.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function authenticatedInheritsPublic(Schema $schema): bool {
 		try {
@@ -1917,7 +1917,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return false;
 		}
 
-		return $this->objectGrants()?->isGranted(lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid), action: $check->action) !== true;
+		return $this->objectGrants()?->isGranted(
+			lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid),
+			action: $check->action
+		) !== true;
 	}//end privateObjectRefuses()
 
 	/**
@@ -2356,7 +2359,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return string|null The predicate, or null when no grant is bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	private function tokenCeilingSqlFor(RbacAccessCall $call): ?string {
 		if ($this->boundTokenGrant() === false) {
@@ -2390,7 +2393,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	private function tokenCeilingRefuses(RbacPermissionCheck $check): bool {
 		if ($this->boundTokenGrant() === false) {
@@ -2413,7 +2416,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True when a grant is bound.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	private function boundTokenGrant(): bool {
 		return $this->resolvers?->tokenGrantSource?->current() !== null;
@@ -2496,7 +2499,8 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * scale that binds administrators.
 	 *
 	 * An administrator's HTTP read carries `_rbac: false`, so {@see applyRbacFilters()} never runs for it; this
-	 * is the classification term alone, nothing past it. Any other caller, a scale that does not bind
+	 * is the classification term alone, nothing past it, plus the ceiling of a token grant bound to the request
+	 * (a scoped token narrows the administrator who issued it). Otherwise a scale that does not bind
 	 * administrators and the userless system context are left exactly as they were.
 	 *
 	 * @param RbacFilterCall $call The query, schema, action and table being read.
@@ -2507,6 +2511,13 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 */
 	public function applyAdministratorClassification(RbacFilterCall $call): void {
 		$user = $this->identifyCaller(call: $call);
+
+		// A token's ceiling binds the administrator who issued it, on a read that skips the rules too.
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
+		if ($ceiling !== null) {
+			$call->qb->andWhere($call->qb->createFunction($ceiling));
+		}
+
 		if ($this->classificationBindsAdministrator(call: $call, user: $user) === true) {
 			$this->applyClassification(call: $call);
 		}
@@ -2517,14 +2528,15 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @param RbacAccessCall $call The call: schema, action and table being read.
 	 *
-	 * @return string|null The classification term, `1=0` when no level is admitted, null when nothing narrows.
+	 * @return string|null The classification term and the token ceiling, `1=0` when no level is admitted, null when nothing narrows.
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function administratorClassificationSql(RbacAccessCall $call): ?string {
-		$user = $this->identifyCaller(call: $call);
+		$user    = $this->identifyCaller(call: $call);
+		$ceiling = $this->tokenCeilingSqlFor(call: $call);
 		if ($this->classificationBindsAdministrator(call: $call, user: $user) === false) {
-			return null;
+			return $ceiling;
 		}
 
 		$term = $this->classificationTermSql(call: $call);
@@ -2532,7 +2544,11 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return '1=0';
 		}
 
-		return $term;
+		if ($ceiling === null) {
+			return $term;
+		}
+
+		return '('.$term.') AND ('.$ceiling.')';
 	}//end administratorClassificationSql()
 
 	/**

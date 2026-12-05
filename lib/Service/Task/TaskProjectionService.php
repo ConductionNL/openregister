@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Failure-isolated fan-out to the projection surfaces.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
  */
 class TaskProjectionService implements TaskProjectionServiceInterface {
 
@@ -65,7 +65,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	public function afterTransition(TaskTransitionedEvent $event): void {
 		$task = $event->getTask();
@@ -83,7 +83,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return bool True when reconciled; false when the task is unknown or the surface failed.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	public function reconcile(string $taskUuid): bool {
 		try {
@@ -107,7 +107,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return bool True when reconciled; false when the surface failed.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	public function reconcileTask(Task $task): bool {
 		try {
@@ -129,7 +129,7 @@ class TaskProjectionService implements TaskProjectionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	private function logFailure(Task $task, Throwable $failure): void {
 		$this->logger->warning(

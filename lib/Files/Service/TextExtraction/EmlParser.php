@@ -242,7 +242,7 @@ class EmlParser {
 	 *
 	 * @return array<int, string> The ids, without their brackets.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	private static function messageIds(IMessage $message, string $name): array {
 		$header = $message->getHeader($name);

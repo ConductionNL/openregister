@@ -201,7 +201,11 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$response = $this->controller->statistics();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame([true, true, null], $countArgs->args, 'The deleted count must be the caller\'s own reach, unfiltered.');
+		$this->assertCount(3, $countArgs->calls, 'Total, today and this week.');
+		$this->assertSame([true, true, null], $countArgs->calls[0], 'The deleted count must be the caller\'s own reach, unfiltered.');
+		foreach ($countArgs->calls as $args) {
+			$this->assertSame([true, true], array_slice($args, 0, 2), 'Every deleted count must be the caller\'s own reach.');
+		}
 	}//end testNonAdminStatisticsCountOnlyTheCallersReadScope()
 
 	/**
@@ -272,6 +276,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$listArgs->args = null;
 		$countArgs = new \stdClass();
 		$countArgs->args = null;
+		$countArgs->calls = [];
 
 		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			static function (...$args) use ($listArgs): array {
@@ -281,7 +286,8 @@ class DeletedControllerReadScopeTest extends TestCase {
 		);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
 			static function (...$args) use ($countArgs): int {
-				$countArgs->args = $args;
+				$countArgs->args    = $args;
+				$countArgs->calls[] = $args;
 				return 0;
 			}
 		);

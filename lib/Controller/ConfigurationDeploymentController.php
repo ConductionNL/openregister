@@ -115,7 +115,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function index(): JSONResponse {
 		$state = $this->optional(key: 'state');
@@ -142,7 +142,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The opened set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function create(): JSONResponse {
 		try {
@@ -167,7 +167,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function show(string $id): JSONResponse {
 		try {
@@ -201,7 +201,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The pending value, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function draftValue(string $id): JSONResponse {
 		$layer = (string)($this->request->getParam(key: 'layer') ?? ConfigurationLayerInterface::INSTANCE);
@@ -235,7 +235,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function preview(string $id): JSONResponse {
 		try {
@@ -255,7 +255,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The approved set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function approve(string $id): JSONResponse {
 		try {
@@ -275,7 +275,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The recorded deployment, or the refusal naming the value.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deploy(string $id): JSONResponse {
 		try {
@@ -295,7 +295,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The discarded set, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function discard(string $id): JSONResponse {
 		try {
@@ -313,7 +313,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deployments(): JSONResponse {
 		$history = $this->deployments->history();
@@ -336,7 +336,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function deployment(string $id): JSONResponse {
 		try {
@@ -357,7 +357,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return JSONResponse The recorded rollback, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function rollback(string $id): JSONResponse {
 		try {
@@ -383,7 +383,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function effective(): JSONResponse {
 		$configKey = trim((string)($this->request->getParam(key: 'key') ?? ''));
@@ -414,7 +414,7 @@ class ConfigurationDeploymentController extends Controller {
 	 *
 	 * @return string|null The value, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function optional(string $key): ?string {
 		$value = trim((string)($this->request->getParam(key: $key) ?? ''));

@@ -1,8 +1,10 @@
 import {
 	copiedResults,
+	forgetReadsInFlight,
 	getListPage,
 	listPageQuery,
 	listPagination,
+	storeRequest,
 } from './listPage.js'
 
 describe('listPage', () => {
@@ -104,5 +106,80 @@ describe('copiedResults', () => {
 	it('gives an empty list when the answer has no results', () => {
 		expect(copiedResults({})).toEqual([])
 		expect(copiedResults({ results: null })).toEqual([])
+	})
+})
+
+describe('storeRequest shares a GET in flight', () => {
+	let answers
+	beforeEach(() => {
+		answers = []
+		fetch.mockReset()
+		fetch.mockImplementation(() => new Promise((resolve) => {
+			answers.push(() => resolve({ ok: true, json: async () => ({ results: [1] }) }))
+		}))
+		forgetReadsInFlight()
+	})
+	afterEach(() => fetch.mockReset())
+
+	const job = (keep) => ({ url: '/list?page=1', request: { method: 'GET', failure: 'f' }, log: jest.fn(), flag: 'loading', keep })
+
+	it('sends one GET for two reads of the same URL and hands the answer to both', async () => {
+		const store = {}
+		const keepA = jest.fn()
+		const keepB = jest.fn()
+		const a = storeRequest(store, job(keepA))
+		const b = storeRequest(store, job(keepB))
+		expect(fetch).toHaveBeenCalledTimes(1)
+		expect(store.loading).toBe(true)
+		answers[0]()
+		await expect(a).resolves.toEqual({ results: [1] })
+		await expect(b).resolves.toEqual({ results: [1] })
+		expect(keepA).toHaveBeenCalledWith({ results: [1] })
+		expect(keepB).toHaveBeenCalledWith({ results: [1] })
+		expect(store.loading).toBe(false)
+	})
+
+	it('reads again once the first read has answered', async () => {
+		const first = storeRequest({}, job())
+		answers[0]()
+		await first
+		const second = storeRequest({}, job())
+		expect(fetch).toHaveBeenCalledTimes(2)
+		answers[1]()
+		await second
+	})
+
+	it('sends a GET of another URL on its own', async () => {
+		storeRequest({}, job())
+		storeRequest({}, { ...job(), url: '/list?page=2' })
+		expect(fetch).toHaveBeenCalledTimes(2)
+		answers.forEach((answer) => answer())
+	})
+
+	it('does not share a read sent before a write with a read asked for after it', async () => {
+		const before = storeRequest({}, job())
+		const write = storeRequest({}, { url: '/list/1', request: { method: 'DELETE', failure: 'f' }, log: jest.fn() })
+		const after = storeRequest({}, job())
+		expect(fetch).toHaveBeenCalledTimes(3)
+		answers.forEach((answer) => answer())
+		await Promise.all([before, write, after])
+	})
+
+	it('reads again after forgetReadsInFlight', async () => {
+		const reads = [storeRequest({}, job())]
+		forgetReadsInFlight()
+		reads.push(storeRequest({}, job()))
+		expect(fetch).toHaveBeenCalledTimes(2)
+		answers.forEach((answer) => answer())
+		await Promise.all(reads)
+	})
+
+	it('reads again after a failed read', async () => {
+		fetch.mockReset()
+		fetch.mockRejectedValueOnce(new Error('down'))
+		await expect(storeRequest({}, job())).rejects.toThrow('down')
+		fetch.mockResolvedValueOnce({ ok: true, json: async () => ({}) })
+		await storeRequest({}, job())
+		expect(fetch).toHaveBeenCalledTimes(2)
 	})
 })

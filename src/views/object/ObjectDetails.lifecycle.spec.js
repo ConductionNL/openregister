@@ -128,12 +128,14 @@ describe('ObjectDetails — files', () => {
 	it('fetches the current files page of the selected object, with the loader on until it settles', async () => {
 		let settle
 		objectStore.objectItem = { id: 'o-1' }
-		objectStore.getFiles = jest.fn(() => new Promise((resolve) => { settle = resolve }))
+		objectStore.currentType = '7-9'
+		objectStore.fetchFiles = jest.fn(() => new Promise((resolve) => { settle = resolve }))
 		const ctx = view()
 
 		ObjectDetails.methods.getFiles.call(ctx)
 
-		expect(objectStore.getFiles).toHaveBeenCalledWith('o-1', { limit: 20, page: 3 })
+		// fetchFiles is the filesPlugin action; getFiles is its getter and never fetched.
+		expect(objectStore.fetchFiles).toHaveBeenCalledWith('7-9', 'o-1', { _limit: 20, _page: 3 })
 		expect(ctx.fileLoading).toBe(true)
 		settle()
 		await Promise.resolve()
@@ -143,11 +145,11 @@ describe('ObjectDetails — files', () => {
 
 	it('fetches nothing without a selected object or a files action', () => {
 		const ctx = view()
-		objectStore.getFiles = jest.fn()
+		objectStore.fetchFiles = jest.fn()
 
 		ObjectDetails.methods.getFiles.call(ctx)
 		objectStore.objectItem = { id: 'o-1' }
-		delete objectStore.getFiles
+		delete objectStore.fetchFiles
 		ObjectDetails.methods.getFiles.call(ctx)
 
 		expect(ctx.fileLoading).toBe(false)

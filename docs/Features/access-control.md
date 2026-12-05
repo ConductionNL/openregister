@@ -773,6 +773,27 @@ How it behaves:
 - Like every conditional rule on a field other than `_organisation`, a caller it admits is no longer held to the organisation filter on that schema. To keep both, add `"_organisation": "$organisation"` to the same `match`.
 - Admins bypass RBAC and see every row, as with every other rule.
 
+#### Access that follows a party relationship (`x-openregister-relationship-grants`)
+
+A gemachtigde, a guardian or a parent company may see a record because of the relationship, not because somebody granted it per record. The schema whose records are party relationships declares which relationship types grant which verbs on the other party's records:
+
+```json
+"x-openregister-relationship-grants": {
+  "types": {"gemachtigde": ["read"], "guardian": ["read", "update"]},
+  "actsAs": ["self"],
+  "recordRoles": ["aanvrager"],
+  "fields": {"from": "fromContact", "to": "toContact", "type": "type", "start": "startDate", "end": "endDate"}
+}
+```
+
+- The relationship record's `from` party receives the access; its `to` party owns the records. `fields` defaults to the property names of pipelinq's `relationship` schema.
+- A record is the `to` party's when that party holds a current party link on it in one of `recordRoles`. Without `recordRoles`, only the party the record is filed against (the primary party) counts.
+- A Nextcloud user acts for the `from` party when they hold a current user link on that party's own record in one of the `actsAs` roles. `actsAs` is required.
+- The grant holds only inside the relationship's period, both days included. An ended or future-dated relationship grants nothing, and so does an unreadable date.
+- It is resolved at every check and never written onto the records. It is asked after the rules and the role slot, so a deny still wins and a `private` object stays closed. `manage` cannot be granted.
+- The scopes read names it: `source: relationship`, with the relationship record, its type, its ends and its period.
+- Scope: a single record. List visibility does not follow a relationship yet.
+
 ### Own records and condition scopes (`@creator`, `conditions`)
 
 A schema designer such as buildiq's access editor writes two shapes that are not native rules. OpenRegister reads both into native rules when it resolves a block (`AuthorizationBlock::normalise()`, called from `PermissionHandler::resolveAuthorization()`), so list queries, single reads and writes treat them alike. The stored block is never rewritten: the designer reads back what it saved.
@@ -848,6 +869,22 @@ The key is a setting, not a rule. A block that holds nothing but `onUndecidable`
 #### When an app still needs a guard of its own
 
 Sometimes a rule genuinely can't be expressed in this grammar. In that case the app-side guard **must** carry a comment that names the declaration it tried and says why it could not work, for example which operator or variable was missing. Without that comment, the next reader can't tell a necessary guard from a duplicate of a rule the schema could have held, and a duplicate drifts out of step with the schema the moment either one changes. A guard with such a comment is a request for a platform feature. Raise it against OpenRegister so the guard can be removed once the feature lands.
+
+#### A verb of your own that the block decides
+
+An app may need a verb beside the canonical ones, for example dossiq's `handle` ("act on this case as its handler"), narrower than `update`. A schema can only name a verb some app declares in the permission catalogue (`PermissionsDeclaringEvent`). A declared verb is normally the app's to decide: it votes on it through `CustomScopeEvaluatingEvent`, and a declared verb nobody votes on is refused.
+
+When the rule is expressible in the block, declare the verb with `rulesDecide` and write the rule in the block instead of a listener:
+
+```php
+$event->addVerb(declaration: new PermissionVerb(verb: 'handle', app: 'dossiq', description: 'Act on a case as its handler.', rulesDecide: true));
+```
+
+```json
+"authorization": { "handle": [ { "group": "authenticated", "match": { "assignee": "$userId" } } ] }
+```
+
+OpenRegister then answers `handle` from the block exactly as it answers `update`: administrators pass, the `match` decides, and `onUndecidable` applies. A listener vote, if one comes, still wins.
 
 ### Disabling public-group inheritance for authenticated users (`inheritFromPublic`)
 

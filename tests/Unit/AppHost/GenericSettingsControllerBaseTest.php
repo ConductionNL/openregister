@@ -154,4 +154,29 @@ class GenericSettingsControllerBaseTest extends TestCase {
 			);
 		}
 	}//end testMutatingMethodsCarryAuthorizedAdminSettingOnly()
-}//end class
+	public function testAnUndeclaredToggleIs422AndNothingIsWritten(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['features' => ['unknown' => true], 'register' => 'r-1']);
+		$svc = $this->createMock(GenericSettingsService::class);
+		$svc->method('updateFeatures')->willThrowException(new \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException(appId: 'myapp', key: 'unknown'));
+		$svc->expects($this->never())->method('updateSettings');
+
+		$response = $this->controller($svc, $request)->update();
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame('feature-toggle-refused', $response->getData()['error']);
+	}
+
+	public function testIndexAndUpdateCarryTheToggles(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['features' => ['ai-summary' => false]]);
+		$svc = $this->createMock(GenericSettingsService::class);
+		$svc->method('getSettings')->willReturn(['isAdmin' => true]);
+		$svc->method('updateSettings')->willReturn(['isAdmin' => true]);
+		$svc->expects($this->once())->method('updateFeatures')->with(['ai-summary' => false]);
+		$svc->method('featureSettings')->willReturn(['features' => ['ai-summary' => false], 'featureDeclarations' => []]);
+
+		$this->assertSame(['ai-summary' => false], $this->controller($svc)->index()->getData()['features']);
+		$this->assertSame(['ai-summary' => false], $this->controller($svc, $request)->update()->getData()['features']);
+	}
+}

@@ -94,13 +94,20 @@ class PublicFormDefinition {
 			return null;
 		}
 
-		return [
+		$form = [
 			'id'          => $formId,
 			'title'       => (string)($body['title'] ?? $body['name'] ?? ''),
 			'description' => (string)($body['description'] ?? ''),
 			'fields'      => $this->fieldsOf(body: $body, writes: $writes),
 			'steps'       => self::listOf(value: ($body['steps'] ?? [])),
 		];
+
+		// Only a declared answer is passed on, so a form that declares nothing reads as before.
+		if (is_bool($body['indexable'] ?? null) === true) {
+			$form['indexable'] = $body['indexable'];
+		}
+
+		return $form;
 	}//end forVisitor()
 
 	/**

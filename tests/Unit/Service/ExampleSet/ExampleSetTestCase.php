@@ -136,6 +136,7 @@ use OCA\OpenRegister\Search\Service\ViewEdit;
 use OCA\OpenRegister\Search\Service\ViewService;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
+use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
@@ -192,6 +193,13 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** Locks held by the runs under test and by the "other process" a test plays. */
 	protected FakeLockingProvider $locks;
 
+	/**
+	 * The events the installer dispatched, in order.
+	 *
+	 * @var array<int, object>
+	 */
+	protected array $dispatched = [];
+
 	protected FakeExampleSetRegisters $registers;
 
 	/** @var array<string, array<string, string>> App config of the apps a fragment configures: app, key, value. */
@@ -218,8 +226,14 @@ abstract class ExampleSetTestCase extends TestCase {
 	/** @var array<int, int> File ids whose delete throws. */
 	protected array $undeletableFiles = [];
 
+	/** @var array<int, string> File names a storage wrapper takes away right after the write, as files_antivirus does without a scanner. */
+	protected array $scannerRefusesFiles = [];
+
 	/** @var array<string, Task> The task engine's tasks, by uuid. */
 	protected array $engineTasks = [];
+
+	/** @var array<int, string> Uuids of the tasks whose calendar copy was removed, in order. */
+	protected array $unprojectedTasks = [];
 
 	/** @var array<int, array{data: array<string, mixed>, actor: string|null}> Every task import, in order. */
 	protected array $taskImports = [];
@@ -338,6 +352,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
+			TaskCalendarProjector::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
 			WatcherMapperInterface::class      => $this->watcherMapper(),
@@ -460,7 +475,8 @@ abstract class ExampleSetTestCase extends TestCase {
 					)
 				),
 			),
-			lock: new ExampleSetLock(locks: $this->locks)
+			lock: new ExampleSetLock(locks: $this->locks),
+			events: $this->eventsOfTheInstall()
 		);
 		$this->remover   = new ExampleSetRemover(
 			objects: new ExampleSetRemoverObjects(store: $this->store, record: $this->record, files: $files, changes: $changes),
@@ -587,6 +603,20 @@ abstract class ExampleSetTestCase extends TestCase {
 		});
 
 		return $service;
+	}
+
+	/**
+	 * A task calendar projector whose remove() notes the task in $unprojectedTasks.
+	 *
+	 * @return TaskCalendarProjector
+	 */
+	private function taskProjector(): TaskCalendarProjector {
+		$projector = $this->createMock(TaskCalendarProjector::class);
+		$projector->method('remove')->willReturnCallback(function (string $taskUuid): void {
+			$this->unprojectedTasks[] = $taskUuid;
+		});
+
+		return $projector;
 	}
 
 	/**
@@ -1488,7 +1518,10 @@ abstract class ExampleSetTestCase extends TestCase {
 			function (FileTarget $target, FileUpload $upload): File {
 				[$objectEntity, $fileName, $content, $share] = [(string) $target->object, $upload->fileName, $upload->content, $upload->share];
 				$id = (string) (count($this->files, COUNT_RECURSIVE) + 100);
-				$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				if (in_array($fileName, $this->scannerRefusesFiles, true) === false) {
+					$this->files[$objectEntity][$id] = ['name' => $fileName, 'shared' => $share, 'content' => (string) $content];
+				}
+
 				$file = $this->createMock(File::class);
 				$file->method('getId')->willReturn((int) $id);
 				return $file;
@@ -1511,6 +1544,7 @@ abstract class ExampleSetTestCase extends TestCase {
 				if (isset($files[(string) $fileId]) === true) {
 					$node = $this->createMock(File::class);
 					$node->method('getId')->willReturn($fileId);
+					$node->method('getSize')->willReturn(strlen($files[(string) $fileId]['content']));
 					return $node;
 				}
 			}
@@ -1589,5 +1623,19 @@ abstract class ExampleSetTestCase extends TestCase {
 		}
 
 		rmdir($path);
+	}
+
+	/**
+	 * A dispatcher that keeps what the installer announces.
+	 *
+	 * @return \OCP\EventDispatcher\IEventDispatcher
+	 */
+	protected function eventsOfTheInstall(): \OCP\EventDispatcher\IEventDispatcher {
+		$events = $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class);
+		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
+			$this->dispatched[] = $event;
+		});
+
+		return $events;
 	}
 }

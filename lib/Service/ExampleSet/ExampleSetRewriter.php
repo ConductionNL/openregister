@@ -142,10 +142,36 @@ class ExampleSetRewriter {
 			return ['id' => $id, 'unchanged' => true, 'error' => ''];
 		}
 
-		$error = $run['store']->update(ref: new ObjectRef(register: $run['object']['register'], schema: $run['object']['schema'], id: $id), data: $data);
+		$ref   = new ObjectRef(register: $run['object']['register'], schema: $run['object']['schema'], id: $id);
+		$error = $run['store']->update(ref: $ref, data: $this->asText(rewrite: $rewrite, data: $data));
 
 		return ['id' => $id, 'unchanged' => false, 'error' => $error];
 	}//end send()
+
+	/**
+	 * The update with every text property that holds a structure written as JSON text again.
+	 *
+	 * The register decodes JSON text on read, so a text property the set did not declare but a change wrote (a
+	 * journal, a list of relations) comes back from the stored row as a list; sent as it was read, the schema
+	 * refuses the whole rewrite. A change sends such a field as text already (ExampleSetChangeFields).
+	 *
+	 * @param RewriteRun           $rewrite The run of rewriteWritable().
+	 * @param array<string, mixed> $data    The update.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-change-sends-a-text-property-as-text
+	 */
+	private function asText(RewriteRun $rewrite, array $data): array {
+		$object = $rewrite->run['object'];
+		foreach ($rewrite->run['store']->textProperties(register: (string) $object['register'], schema: (string) $object['schema']) as $field) {
+			if (is_array($data[$field] ?? null) === true) {
+				$data[$field] = (string) json_encode($data[$field]);
+			}
+		}
+
+		return $data;
+	}//end asText()
 
 	/**
 	 * Count a rewritten object as unchanged or refreshed; the object as stored afterwards.

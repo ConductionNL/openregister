@@ -113,6 +113,9 @@ class IntegrationRegistrarTest extends TestCase {
 				['event' => 'OCP\Calendar\Events\CalendarObjectRestoredEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectChangedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectDeletedListener'],
 				['event' => 'OCP\Calendar\Events\CalendarObjectMovedToTrashEvent', 'listener' => 'OCA\OpenRegister\Listener\CalendarObjectDeletedListener'],
+				['event' => 'OCA\Mail\Events\BeforeMessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
+				['event' => 'OCA\Mail\Events\MessageDeletedEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
+				['event' => 'OCA\Mail\Events\SynchronizationEvent', 'listener' => 'OCA\OpenRegister\Listener\MailMessageLinksListener'],
 			],
 			actual: $context->listeners
 		);

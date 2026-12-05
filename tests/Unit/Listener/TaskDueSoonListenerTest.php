@@ -7,7 +7,7 @@
  * The listener hands a fired timer to the deadline warning, ignores any
  * other event, and never lets a failed warning escape into the timer sweep.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
  */
 
 declare(strict_types=1);

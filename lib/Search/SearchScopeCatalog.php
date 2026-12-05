@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * scopes a reader may pick. Describing them twice would let a chip be offered
  * that the provider then reads differently.
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
 class SearchScopeCatalog {
 	/**
@@ -51,7 +51,7 @@ class SearchScopeCatalog {
 	 * @param DeepLinkRegistryServiceInterface|null $deepLink The (register, schema) pairs each app claims; null claims none.
 	 * @param IL10N|null                            $l10n     Names the OpenRegister provider identity; null offers no identities.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
@@ -70,7 +70,7 @@ class SearchScopeCatalog {
 	 *
 	 * @return array<int, object> The registrations; empty without a registry.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function registrations(): array {
 		if ($this->deepLink === null) {
@@ -92,7 +92,7 @@ class SearchScopeCatalog {
 	 *
 	 * @return array<int, array{id: string, name: string, order: int}> The identities; empty without a translator.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	public function providers(array $rows): array {
 		if ($this->l10n === null || empty($rows) === true) {
@@ -136,7 +136,7 @@ class SearchScopeCatalog {
 	 *     apps: array<int, string>, schema: Schema
 	 * }> The schemas.
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function describe(): array {
 		try {

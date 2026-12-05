@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * The card a schema declares, read from `x-openregister-card`.
  *
- * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
  */
 final class ReferenceCardDeclaration {
 
@@ -54,7 +54,7 @@ final class ReferenceCardDeclaration {
 	 * @param string|null        $icon          The card's icon name, or null for the schema's own.
 	 * @param string|null        $imageProperty The property holding the card's image, or null.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function __construct(
 		public readonly ?string $titleProperty,
@@ -75,7 +75,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return self|null The declaration, or null.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public static function of(Schema $schema): ?self {
 		$block = (($schema->getConfiguration() ?? [])[self::ANNOTATION] ?? null);
@@ -104,7 +104,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return array<int, string> The faults, empty when the card is valid or absent.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public static function faults(mixed $block, array $properties): array {
 		if ($block === null) {
@@ -148,7 +148,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return string|null The title.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function title(array $objectData): ?string {
 		if ($this->titleProperty === null) {
@@ -165,7 +165,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return array<int, array{label: string, value: string}> The rows, at most three.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function summaryRows(array $objectData): array {
 		$rows = [];
@@ -186,7 +186,7 @@ final class ReferenceCardDeclaration {
 	 *
 	 * @return string|null The image, as the object holds it.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	public function image(array $objectData): ?string {
 		if ($this->imageProperty === null) {

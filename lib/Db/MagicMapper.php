@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
+use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\RbacAccessCall;
@@ -51,6 +53,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
@@ -356,6 +359,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @var \OCP\ICache|null|false
 	 */
 	private \OCP\ICache|null|false $locationCache = false;
+
+	/**
+	 * The object index, resolved on first use; false until then, null when it cannot be had.
+	 *
+	 * @var ObjectIndexMapper|null|false
+	 */
+	private ObjectIndexMapper|null|false $objectIndex = false;
 
 	/**
 	 * Rows the identifier lookup reads at most (key matches first, then id order).
@@ -857,7 +867,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return TokenGrantSource|null The source.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	private function tokenGrantSource(): ?TokenGrantSource {
 		try {
@@ -963,7 +973,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$this->bulkHandler = new MagicBulkHandler(
 			sql: $this->tableSql(),
 			eventDispatcher: $this->eventDispatcher,
-			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class)
+			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
+			objectIndex: $this->objectIndex()
 		);
 
 		$this->initializeFacetHandler();
@@ -1542,7 +1553,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws Exception When the sync fails.
 	 *
-	 * @spec openspec/changes/a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
+	 * @spec openspec/changes/archive/2026-12-05-a-read-repairs-a-missing-column/specs/magic-table-reads/spec.md#requirement-a-read-on-a-table-missing-a-schema-column-repairs-the-table-once
 	 */
 	private function repairColumnDrift(RegisterSchema $table, string $tableName): void {
 		$this->logger->warning(
@@ -1665,7 +1676,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @throws RuntimeException When the count query does not answer with a number.
 	 * @throws Exception        When the count query fails.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function countObjectsOrFail(array $query, Register $register, Schema $schema): int {
 		return $this->countOrFailIn(table: new RegisterSchema(register: $register, schema: $schema), query: $query);
@@ -1679,7 +1690,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return int Count of matching objects.
 	 * @throws RuntimeException When the count query did not answer with a number.
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	public function countOrFailIn(RegisterSchema $table, array $query): int {
 		$register = $table->register;
@@ -1706,7 +1717,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return MagicTableTarget|null The register, schema and table name, or null when there is no table and magic mapping is off (count 0).
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	private function resolveCountTable(Register $register, Schema $schema): ?MagicTableTarget {
 		if ($this->ensureTableWhenMagicEnabled(register: $register, schema: $schema) === false) {
@@ -1731,7 +1742,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @return mixed The handler's answer: an integer when the count was made.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+	 * @spec openspec/specs/tenant-quotas/spec.md
 	 */
 	private function runCountQuery(array $query, MagicTableTarget $target): mixed {
 		// Add _count flag to use MagicSearchHandler with RBAC and multi-tenancy filters.
@@ -2277,7 +2288,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$stmt->execute();
 		$rows = $stmt->fetchAll();
 		if ($withTotal === true) {
-			$rows = $this->takeUnionRowTotal(rows: $rows);
+			$rows = $this->takeUnionRowTotal(rows: $rows, page: $this->unionPage(query: $query));
 		}
 
 		$this->logger->debug(
@@ -2296,14 +2307,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Record the window total a single-statement UNION carried and drop it from its rows.
 	 *
-	 * @param array $rows The rows, each with the total column.
+	 * An empty page carries no window. When it is the first page of a
+	 * non-zero size, nothing matched, so the total is 0 and the caller does
+	 * not run a second statement to count every table again; an empty later
+	 * page leaves the total unknown and the caller counts.
+	 *
+	 * @param array          $rows The rows, each with the total column.
+	 * @param MagicUnionPage $page The page the statement read.
 	 *
 	 * @return array The rows without it.
 	 *
 	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-global-text-search-counts-its-total-in-one-statement
+	 * @spec openspec/changes/a-search-without-hits-counts-nothing/tasks.md#task-1.2
 	 */
-	private function takeUnionRowTotal(array $rows): array {
+	private function takeUnionRowTotal(array $rows, MagicUnionPage $page): array {
 		if ($rows === []) {
+			$this->unionRowTotal = $page->totalOfShortFirstPage(rowCount: 0);
 			return $rows;
 		}
 
@@ -3448,14 +3467,29 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	private function insertClaimedRow(MagicRowWrite $write): string {
+		// Inside the save's transaction the insert runs in a savepoint: on PostgreSQL a
+		// failed statement aborts the whole transaction, and the lost race must still update.
+		$savepoint = ($this->db->inTransaction() === true);
+		if ($savepoint === true) {
+			$this->db->beginTransaction();
+		}
+
 		try {
 			$write->insertedId = $this->insertObjectInRegisterSchemaTable(data: $write->row, tableName: $write->tableName);
-		} catch (DbException $e) {
-			if ($e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+		} catch (\Throwable $e) {
+			if ($savepoint === true) {
+				$this->db->rollBack();
+			}
+
+			if ($e instanceof DbException === false || $e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
 				throw $e;
 			}
 
 			return $this->applyLostInsertRace(write: $write);
+		}
+
+		if ($savepoint === true) {
+			$this->db->commit();
 		}
 
 		$this->logger->debug(
@@ -3869,6 +3903,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$qb->executeStatement();
+		$this->objectIndex()?->record(tableName: $tableName, row: $data);
 
 		// Read the generated key from the INSERT itself rather than by selecting
 		// the row back. This used to return void, which is the only reason a
@@ -3958,6 +3993,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		if ((int)$qb->executeStatement() === 0) {
 			throw new PropertyAlreadySetException(message: 'This object is already assigned.');
 		}
+
+		$this->objectIndex()?->record(tableName: $write['table'], row: array_merge($write['data'], [self::METADATA_PREFIX . 'uuid' => $uuid]));
 	}//end updateClaimedObject()
 
 	/**
@@ -4002,6 +4039,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$changed = (int)$qb->executeStatement();
 		if ($liveOnly !== null && $changed === 0) {
 			throw $liveOnly;
+		}
+
+		if ($changed > 0) {
+			$this->objectIndex()?->record(tableName: $write->tableName, row: array_merge($write->row, [self::METADATA_PREFIX . 'uuid' => $uuid]));
 		}
 
 		return $changed;
@@ -5112,7 +5153,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	public function updateSlugColumn(RegisterSchema $table, string $uuid, string $slug): int {
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 
-		return (new MagicSlugTable(db: $this->db, tableName: $tableName))->fillEmpty(uuid: $uuid, slug: $slug);
+		$filled = (new MagicSlugTable(db: $this->db, tableName: $tableName))->fillEmpty(uuid: $uuid, slug: $slug);
+		if ($filled > 0) {
+			$this->objectIndex()?->setSlug(tableName: $tableName, uuid: $uuid, slug: $slug);
+		}
+
+		return $filled;
 	}//end updateSlugColumn()
 
 	/**
@@ -5129,11 +5175,20 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @param string         $uuid        The object pointed at.
 	 * @param string         $relatedUuid The object that points at it.
 	 *
-	 * @return int Rows updated: 0 when the object is missing, deleted or already holds the UUID.
+	 * A register and schema without a table hold no object to append to, so
+	 * nothing is sent: on PostgreSQL a failed statement aborts the transaction
+	 * the save runs in, and the caller's catch would hide that the save itself
+	 * is then rolled back.
+	 *
+	 * @return int Rows updated: 0 when the object is missing, deleted, already holds the UUID or has no table.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function appendRelation(RegisterSchema $table, string $uuid, string $relatedUuid): int {
+		if ($this->existsTableForRegisterSchema(register: $table->register, schema: $table->schema) === false) {
+			return 0;
+		}
+
 		$tableName = $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
 		$updated   = $this->appendToRelationsColumn(tableName: $tableName, uuid: $uuid, relatedUuid: $relatedUuid);
 		if ($updated > 0 && $this->suppressLifecycleEvents() === false) {
@@ -5393,6 +5448,22 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			}
 		}
 
+		// The object index answers in one probe once it is complete; the scan
+		// below only runs while it is still being filled (or is switched off).
+		$indexed = $this->findThroughObjectIndex(candidates: $candidates, template: $template, registerIdScope: $registerIdScope);
+		if ($indexed['answered'] === true) {
+			$found = ($indexed['found'] ?? null);
+			if ($found === null) {
+				throw new DoesNotExistException("Object with identifier '$identifier' not found in the object index");
+			}
+
+			if ($isUuid === true) {
+				$this->rememberTableOf(identifier: (string)$identifier, found: $found);
+			}
+
+			return $found;
+		}
+
 		$passes = [false];
 		if ($isUuid === true) {
 			$passes = [true, false];
@@ -5489,6 +5560,85 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $this->locationCache;
 	}//end locationCache()
+
+	/**
+	 * The object index, or null when it cannot be resolved (a unit test without it).
+	 *
+	 * @return ObjectIndexMapper|null The index.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function objectIndex(): ?ObjectIndexMapper {
+		if ($this->objectIndex === false) {
+			$this->objectIndex = null;
+			try {
+				$index = $this->container->get(ObjectIndexMapper::class);
+				if ($index instanceof ObjectIndexMapper === true) {
+					$this->objectIndex = $index;
+				}
+			} catch (\Throwable $e) {
+				$this->objectIndex = null;
+			}
+		}
+
+		return $this->objectIndex;
+	}//end objectIndex()
+
+	/**
+	 * Find a bare identifier through the object index, when the index is complete.
+	 *
+	 * Returns ['answered' => false] when the index may not be trusted (not yet
+	 * filled, switched off, or a numeric identifier, which the scan also
+	 * matches against each table's own `_id` and the index does not hold).
+	 * Otherwise the index's answer is final: each table it names is probed for
+	 * the identifier, and a miss everywhere means the object does not exist.
+	 *
+	 * @param array<string, array{registerId: int|string, schemaId: int|string}> $candidates      The live tables in scope.
+	 * @param MagicCrossTableHit                                                 $template        The identifier and flags of the lookup.
+	 * @param int|null                                                           $registerIdScope The register to stay inside.
+	 *
+	 * @return array{answered: bool, found?: array{object: ObjectEntity, register: Register|null, schema: Schema|null}|null}
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function findThroughObjectIndex(array $candidates, MagicCrossTableHit $template, ?int $registerIdScope): array {
+		$identifier = (string)$template->identifier;
+		$index      = $this->objectIndex();
+		if ($index === null || is_numeric($identifier) === true || $index->isReadable() === false) {
+			return ['answered' => false];
+		}
+
+		$passes = [false];
+		if (Uuid::isValid($identifier) === true) {
+			$passes = [true, false];
+		}
+
+		try {
+			foreach ($passes as $uuidOnly) {
+				$tables = $index->locate(
+					identifier: $identifier,
+					includeDeleted: $template->includeDeleted,
+					registerIdScope: $registerIdScope,
+					uuidOnly: $uuidOnly
+				);
+				foreach ($tables as $table) {
+					if (isset($candidates[$table]) === false) {
+						continue;
+					}
+
+					$found = $this->findInMagicTableChunk(chunk: [$table => $candidates[$table]], template: $template, uuidOnly: $uuidOnly);
+					if ($found !== null) {
+						return ['answered' => true, 'found' => $found];
+					}
+				}
+			}
+		} catch (\Throwable $e) {
+			$this->logger->warning('[MagicMapper] Object index probe failed, scanning instead: ' . $e->getMessage());
+			return ['answered' => false];
+		}//end try
+
+		return ['answered' => true, 'found' => null];
+	}//end findThroughObjectIndex()
 
 	/**
 	 * The live (non-orphaned) magic tables, keyed by unprefixed table name, narrowed to one register when named.
@@ -6200,6 +6350,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$scan->schemaIdScope = $schemaIdScope;
 		$scan->predicate = '_uuid IN (' . implode(',', array_fill(0, count($uuids), '?')) . ')';
 		$scan->parameters = $uuids;
+		$scan->uuids = array_values($uuids);
 
 		$uuidsByTable = $this->locateCrossTableMatches(scan: $scan);
 		if ($uuidsByTable === null) {
@@ -6318,7 +6469,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return ObjectEntity[] Soft-deleted objects across all magic tables.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function findDeletedAcrossAllMagicTables(
 		?int $limit = null,
@@ -6342,7 +6493,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return ObjectEntity[] The deleted objects.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
 		$filter ??= new DeletedFilter();
@@ -6636,7 +6787,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @return int Total soft-deleted object count.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int {
 		$filter ??= new DeletedFilter();
@@ -6855,6 +7006,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return null;
 		}
 
+		$indexed = $this->locateUuidsThroughObjectIndex(scan: $scan);
+		if ($indexed !== null) {
+			return $indexed;
+		}
+
 		[$unionSql, $unionParams] = $scan->unionStatement();
 		try {
 			$matches = $this->db->prepare($unionSql)->execute($unionParams)->fetchAll();
@@ -6877,6 +7033,49 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $uuidsByTable;
 	}//end locateCrossTableMatches()
+
+	/**
+	 * Locate a batch uuid lookup through the object index, when the index is complete.
+	 *
+	 * Returns null when the scan must run instead: the lookup is not a plain uuid
+	 * batch, the index is not filled yet or switched off, or the probe failed.
+	 * Otherwise the index's answer is final and only the tables it names, and
+	 * that the scan would have read, are returned.
+	 *
+	 * @param MagicCrossTableScan $scan The scan, with its tables listed.
+	 *
+	 * @return array<string, array<int, string>>|null The matching uuids by full table name, or null to scan.
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/tasks.md
+	 */
+	private function locateUuidsThroughObjectIndex(MagicCrossTableScan $scan): ?array {
+		$index = $this->objectIndex();
+		if ($scan->uuids === null || $index === null || $index->isReadable() === false) {
+			return null;
+		}
+
+		try {
+			$located = $index->locateUuids(
+				uuids: $scan->uuids,
+				includeDeleted: $scan->includeDeleted,
+				registerIdScope: $scan->registerIdScope,
+				schemaIdScope: $scan->schemaIdScope
+			);
+		} catch (\Throwable $e) {
+			$this->logger->warning("[MagicMapper] {$scan->label}: object index probe failed, scanning instead: " . $e->getMessage());
+			return null;
+		}
+
+		$prefix       = $this->getTablePrefix();
+		$uuidsByTable = [];
+		foreach ($located as $tableName => $uuids) {
+			if (isset($scan->tables[$prefix . $tableName]) === true) {
+				$uuidsByTable[$prefix . $tableName] = $uuids;
+			}
+		}
+
+		return $uuidsByTable;
+	}//end locateUuidsThroughObjectIndex()
 
 	/**
 	 * Fetch the full rows of the matched uuids, one query per table, as objects.
@@ -7099,9 +7298,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Whether a stored row lies inside the caller's organisations.
 	 *
-	 * Decided on the row's own organisation through the same scope the read
-	 * filter renders, but without the read rules: a `public` read rule that
-	 * lifts the organisation filter for reading does not widen this answer.
+	 * Decided on the row's own organisation through the caller's own
+	 * organisation scope (resolveWriteScope()), without the read rules: a
+	 * `public` read rule that lifts the organisation filter for reading does
+	 * not widen this answer, and neither does the Default Organisation's
+	 * shipped configuration that the read filter admits.
 	 * The row's register and schema name the table, for shared master data.
 	 *
 	 * @param ObjectEntity $row The stored row.
@@ -7115,7 +7316,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			return false;
 		}
 
-		$scope = $this->organizationHandler->resolveOrganizationScope(
+		$scope = $this->organizationHandler->resolveWriteScope(
 			adminBypassEnabled: $this->organizationHandler->isAdminOverrideEnabled(),
 			registerId: $this->numericIdOrNull(value: $row->getRegister()),
 			schemaId: $this->numericIdOrNull(value: $row->getSchema())
@@ -7123,6 +7324,33 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return OrganisationScopeMembership::holds(scope: $scope, organisation: $row->getOrganisation());
 	}//end callerOrganisationsHold()
+
+	/**
+	 * Whether the caller reads a stored row only because it is the Default Organisation's shipped configuration.
+	 *
+	 * The read filter admits the Default Organisation's rows from any
+	 * organisation; a write must not follow it there. True when the row
+	 * belongs to the Default Organisation and the caller's own organisation
+	 * scope does not hold it.
+	 *
+	 * @param ObjectEntity $row The stored row.
+	 *
+	 * @return bool True for shipped configuration outside the caller's organisations.
+	 *
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
+	 */
+	public function readsOnlyAsShippedConfiguration(ObjectEntity $row): bool {
+		if ($this->organizationHandler === null) {
+			return false;
+		}
+
+		$default = $this->organizationHandler->defaultOrganisation();
+		if ($default === null || $row->getOrganisation() !== $default) {
+			return false;
+		}
+
+		return $this->callerOrganisationsHold(row: $row) === false;
+	}//end readsOnlyAsShippedConfiguration()
 
 	/**
 	 * A stored numeric id as an integer, or null when it is not one.
@@ -7730,6 +7958,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$qb->delete($target->tableName)
 			->where($qb->expr()->eq(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuid)));
 		$qb->executeStatement();
+		$this->objectIndex()?->forget(tableName: $target->tableName, uuids: [$uuid]);
 
 		$this->logger->debug(
 			message: '[MagicMapper] Hard deleted object from register+schema table',
@@ -8034,6 +8263,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 				)
 			);
 		$qb->executeStatement();
+		$this->objectIndex()?->markDeleted(tableName: $tableName, uuids: $uuids);
 	}//end executeBatchSoftDeleteUpdate()
 
 	/**
@@ -8110,6 +8340,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$deletedCount = $qb->executeStatement();
+		$this->objectIndex()?->resync(tableName: $tableName);
 
 		$this->logger->debug(
 			message: $message,
@@ -8253,7 +8484,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		$qb->delete($tableName)
 			->where($qb->expr()->in(self::METADATA_PREFIX . 'uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)));
 
-		return $qb->executeStatement();
+		$deleted = $qb->executeStatement();
+		$this->objectIndex()?->forget(tableName: $tableName, uuids: $uuids);
+
+		return $deleted;
 	}//end hardDeleteByUuidsIn()
 
 	/**
@@ -8290,7 +8524,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			->where($qb->expr()->in($uuidCol, $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY)))
 			->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
 
-		return $qb->executeStatement();
+		$deleted = $qb->executeStatement();
+		$this->objectIndex()?->markDeleted(tableName: $tableName, uuids: $uuids);
+
+		return $deleted;
 	}//end softDeleteByUuidsIn()
 
 	/**
@@ -9736,7 +9973,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	): ObjectEntity {
 		$find  = new MagicIdentifierFind(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $register?->getId());
 		$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
-		return $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy);
+		return $this->timedQuery(
+			operation: 'select',
+			run: fn () => $this->findObject(find: $find, table: $table, _rbac: $_rbac, _multitenancy: $_multitenancy),
+			table: fn (): string => $this->timedTableName(table: $table)
+		);
 	}//end find()
 
 	/**
@@ -9864,6 +10105,55 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		return $entities;
 	}//end findAllListed()
+
+	/**
+	 * Run an object query through the database query timer (production-observability).
+	 *
+	 * The timer is resolved lazily from the container, so tests and early boot
+	 * without it still run the query, just untimed.
+	 *
+	 * @param string        $operation The operation (`select`, `insert`, `update`, `delete`).
+	 * @param callable      $run       The query.
+	 * @param callable|null $table     Gives the table name for the slow-query log.
+	 *
+	 * @return mixed What the query returned.
+	 *
+	 * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
+	 */
+	private function timedQuery(string $operation, callable $run, ?callable $table=null): mixed {
+		try {
+			$timer = $this->container->get(QueryTimerInterface::class);
+		} catch (\Throwable) {
+			return $run();
+		}
+
+		if ($timer instanceof QueryTimerInterface === false) {
+			return $run();
+		}
+
+		return $timer->measure(operation: $operation, run: $run, table: $table);
+	}//end timedQuery()
+
+	/**
+	 * The magic table name of a timed query for the slow-query log, empty when it cannot be told.
+	 *
+	 * @param RegisterSchema|null $table  The register and schema, when known.
+	 * @param ObjectEntity|null   $entity The object, to resolve them from when not.
+	 *
+	 * @return string
+	 */
+	private function timedTableName(?RegisterSchema $table, ?ObjectEntity $entity=null): string {
+		if ($table === null && $entity !== null) {
+			[$register, $schema] = $this->getResolvedRegisterAndSchema(entity: $entity);
+			$table = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		}
+
+		if ($table === null) {
+			return '';
+		}
+
+		return $this->getTableNameForRegisterSchema(register: $table->register, schema: $table->schema);
+	}//end timedTableName()
 
 	/**
 	 * The register and schema as one table, or null when either is missing.
@@ -10104,7 +10394,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$insert = new MagicObjectInsert(entity: $entity, failIfExists: $failIfExists);
-		return $this->insertWith(insert: $insert, table: $this->registerSchemaOrNull(register: $register, schema: $schema));
+		$table  = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		return $this->timedQuery(
+			operation: 'insert',
+			run: fn () => $this->insertWith(insert: $insert, table: $table),
+			table: fn (): string => $this->timedTableName(table: $table, entity: $entity)
+		);
 	}//end insert()
 
 	/**
@@ -10193,6 +10488,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * `X-OpenRegister-Effects: sync` (ObjectEventDeferral), and that request's
 	 * event is dispatched inline as without deferral.
 	 *
+	 * The job is added through AfterCommitQueue: inside the save's write
+	 * transaction it is queued only after the commit, and never for a write
+	 * that rolled back. If adding it fails then, the event is dispatched
+	 * inline at that moment instead.
+	 *
 	 * Returns false — meaning "dispatch it inline yourself" — whenever the
 	 * deferral cannot be set up, so a misconfiguration degrades to the current
 	 * behaviour rather than to silently losing every event.
@@ -10218,36 +10518,54 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 
 		try {
 			$jobList = $this->container->get(\OCP\BackgroundJob\IJobList::class);
-			$jobList->add(
-				\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT,
-				[
-					'uuid' => $uuid,
-					'registerId' => (int)($table->register->getId() ?? 0),
-					'schemaId' => (int)($table->schema->getId() ?? 0),
-					'action' => 'created',
-					// The acting user travels WITH the job. A background job has
-					// no session, and OpenRegister reads are organisation-filtered
-					// against the session user, so a listener that asks "are there
-					// active subscriptions?" from an unauthenticated context is
-					// told "no" and silently does nothing. Verified 2026-07-29:
-					// without this the deferred dispatch ran clean, logged nothing,
-					// and produced ZERO CloudEvents where the inline path produced
-					// one — a perfectly green no-op.
-					'user' => ($this->userSession->getUser()?->getUID() ?? ''),
-				]
-			);
-
-			return true;
 		} catch (\Throwable $e) {
-			$this->logger->warning(
-				message: '[MagicMapper] Could not queue a deferred object event; dispatching inline instead: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
-			);
-
+			$this->logDeferralFailure(error: $e, uuid: $uuid);
 			return false;
-		}//end try
+		}
 
+		$argument = [
+			'uuid' => $uuid,
+			'registerId' => (int)($table->register->getId() ?? 0),
+			'schemaId' => (int)($table->schema->getId() ?? 0),
+			'action' => 'created',
+			// The acting user travels WITH the job. A background job has
+			// no session, and OpenRegister reads are organisation-filtered
+			// against the session user, so a listener that asks "are there
+			// active subscriptions?" from an unauthenticated context is
+			// told "no" and silently does nothing. Verified 2026-07-29:
+			// without this the deferred dispatch ran clean, logged nothing,
+			// and produced ZERO CloudEvents where the inline path produced
+			// one — a perfectly green no-op.
+			'user' => ($this->userSession->getUser()?->getUID() ?? ''),
+		];
+
+		// Queued only once the write transaction commits; a rolled-back write queues nothing.
+		AfterCommitQueue::defer(function () use ($jobList, $argument, $entity, $uuid): void {
+			try {
+				$jobList->add(\OCA\OpenRegister\BackgroundJob\JobHandles::DEFERRED_OBJECT_EVENT, $argument);
+			} catch (\Throwable $e) {
+				$this->logDeferralFailure(error: $e, uuid: $uuid);
+				(new ObjectEventGate(events: $this->eventDispatcher))->created(object: $entity);
+			}
+		});
+
+		return true;
 	}//end dispatchCreatedDeferred()
+
+	/**
+	 * Log that a deferred object event could not be queued and is dispatched inline instead.
+	 *
+	 * @param \Throwable $error The failure.
+	 * @param string     $uuid  The object's uuid.
+	 *
+	 * @return void
+	 */
+	private function logDeferralFailure(\Throwable $error, string $uuid): void {
+		$this->logger->warning(
+			message: '[MagicMapper] Could not queue a deferred object event; dispatching inline instead: ' . $error->getMessage(),
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+	}//end logDeferralFailure()
 
 	/**
 	 * The current request, or null when this write runs outside one (a job, occ).
@@ -10293,7 +10611,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$change = new MagicObjectChange(entity: $entity, oldEntity: $oldEntity);
-		return $this->updateChange(change: $change, table: $this->registerSchemaOrNull(register: $register, schema: $schema));
+		$table  = $this->registerSchemaOrNull(register: $register, schema: $schema);
+		return $this->timedQuery(
+			operation: 'update',
+			run: fn () => $this->updateChange(change: $change, table: $table),
+			table: fn (): string => $this->timedTableName(table: $table, entity: $entity)
+		);
 	}//end update()
 
 	/**
@@ -10362,11 +10685,48 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			]
 		);
 		if ($this->suppressLifecycleEvents() === false) {
-			(new ObjectEventGate(events: $this->eventDispatcher))->updated(new: $updatedEntity, old: $oldEntity);
+			$gate   = new ObjectEventGate(events: $this->eventDispatcher);
+			$inline = static fn () => $gate->updated(new: $updatedEntity, old: $oldEntity);
+			if ($this->deferredChangeEvents()->updated(
+				new: $updatedEntity,
+				old: $oldEntity,
+				table: new RegisterSchema(register: $register, schema: $schema),
+				inline: $inline
+			) === false
+			) {
+				$inline();
+			}
 		}
 
 		return $updatedEntity;
 	}//end updateChange()
+
+	/**
+	 * The deferral of updated and deleted events (see DeferredChangeEvents).
+	 *
+	 * @return DeferredChangeEvents
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function deferredChangeEvents(): DeferredChangeEvents {
+		$jobList = null;
+		try {
+			$found = $this->container->get(\OCP\BackgroundJob\IJobList::class);
+			if ($found instanceof \OCP\BackgroundJob\IJobList === true) {
+				$jobList = $found;
+			}
+		} catch (\Throwable $e) {
+			$jobList = null;
+		}
+
+		return new DeferredChangeEvents(
+			deferral: new ObjectEventDeferral(appConfig: $this->appConfig, request: $this->currentRequest()),
+			snapshots: new DeferredEventSnapshots(db: $this->db),
+			jobList: $jobList,
+			userSession: $this->userSession,
+			logger: $this->logger
+		);
+	}//end deferredChangeEvents()
 
 	/**
 	 * Whether object lifecycle events should be withheld for this write.
@@ -10433,14 +10793,23 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			throw new Exception('Cannot delete object without register and schema context');
 		}
 
-		$deletedEntity = $this->deleteObjectEntity(
-			entity: $entity,
-			register: $register,
-			schema: $schema,
-			hardDelete: true
+		$table         = new RegisterSchema(register: $register, schema: $schema);
+		$deletedEntity = $this->timedQuery(
+			operation: 'delete',
+			run: fn () => $this->deleteObjectEntity(
+				entity: $entity,
+				register: $register,
+				schema: $schema,
+				hardDelete: true
+			),
+			table: fn (): string => $this->timedTableName(table: $table)
 		);
 
-		(new ObjectEventGate(events: $this->eventDispatcher))->deleted(object: $deletedEntity);
+		$gate   = new ObjectEventGate(events: $this->eventDispatcher);
+		$inline = static fn () => $gate->deleted(object: $deletedEntity);
+		if ($this->deferredChangeEvents()->deleted(object: $deletedEntity, table: $table, inline: $inline) === false) {
+			$inline();
+		}
 
 		return $deletedEntity;
 	}//end delete()
@@ -10513,7 +10882,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the object is not found.
 	 * @throws Exception If register/schema context cannot be resolved.
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function restoreObject(string $uuid): ObjectEntity {
 		$result = $this->findAcrossAllSources(
@@ -10566,6 +10935,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		}
 
 		$qb->executeStatement();
+		$this->objectIndex()?->markDeleted(tableName: $tableName, uuids: [$entity->getUuid()], deleted: false);
+		$this->objectIndex()?->setSlug(tableName: $tableName, uuid: (string)$entity->getUuid(), slug: $entity->getSlug());
 
 		$entity->setDeleted(null);
 		$entity->setUpdated($restoredAt);
@@ -11324,7 +11695,10 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		?array $ids = null,
 		?string $uses = null,
 	): array|int {
-		return $this->searchBy(search: new MagicSearchRequest(query: $query, ids: $ids, uses: $uses), _rbac: $_rbac, _multitenancy: $_multitenancy);
+		return $this->timedQuery(
+			operation: 'select',
+			run: fn () => $this->searchBy(search: new MagicSearchRequest(query: $query, ids: $ids, uses: $uses), _rbac: $_rbac, _multitenancy: $_multitenancy)
+		);
 	}//end searchObjects()
 
 	/**

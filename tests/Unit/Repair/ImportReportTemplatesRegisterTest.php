@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -56,7 +56,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 						return true;
 					}
 				),
-				$this->equalTo('1.0.0'),
+				$this->equalTo('1.1.0'),
 				$this->equalTo(false)
 			);
 		$output->expects($this->once())->method('info')->with($this->stringContains('Report-templates register imported'));
@@ -72,7 +72,7 @@ class ImportReportTemplatesRegisterTest extends TestCase {
 
 		$schema = $seen['components']['schemas']['report-templates'];
 		$this->assertSame(['name', 'sections'], $schema['required']);
-		$this->assertSame(['total', 'grouped', 'series'], $schema['properties']['sections']['items']['properties']['type']['enum']);
+		$this->assertSame(['total', 'grouped', 'series', 'metric'], $schema['properties']['sections']['items']['properties']['type']['enum']);
 		$this->assertSame(['report-templates'], $seen['components']['registers']['report-templates']['schemas']);
 		$this->assertStringContainsString('report-templates', $step->getName());
 	}//end testTheShippedDescriptorDeclaresTheReportTemplatesSchema()

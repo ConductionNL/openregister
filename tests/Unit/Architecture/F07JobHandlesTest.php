@@ -32,6 +32,7 @@ use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
 use OCA\OpenRegister\BackgroundJob\FileTextExtractionJob;
 use OCA\OpenRegister\BackgroundJob\ImportPreviewRunner;
+use OCA\OpenRegister\BackgroundJob\InstanceSetRunner;
 use OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface;
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\BackgroundJob\ObjectCleanupJob;
@@ -78,6 +79,7 @@ final class F07JobHandlesTest extends TestCase {
 		JobHandles::DEFERRED_OBJECT_EVENT => DeferredObjectEventJob::class,
 		ProcessesJobHandlesInterface::FILE_TEXT_EXTRACTION => FileTextExtractionJob::class,
 		ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER => ImportPreviewRunner::class,
+		ConfigurationJobHandlesInterface::INSTANCE_SET_RUNNER => InstanceSetRunner::class,
 		JobHandles::OBJECT_CLEANUP => ObjectCleanupJob::class,
 		ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION => ObjectTextExtractionJob::class,
 		JobHandles::REINDEX_SELECTION => ReindexSelectionJob::class,

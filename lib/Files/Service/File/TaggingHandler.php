@@ -263,7 +263,7 @@ class TaggingHandler implements TaggingHandlerInterface {
 	 *
 	 * @return ISystemTag The new tag.
 	 *
-	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function createNamedTag(string $tagName): ISystemTag {
 		$userFacing = str_starts_with($tagName, self::OBJECT_TAG_PREFIX) === false;

@@ -891,14 +891,17 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 	}//end testALanguageMetaFailureIsOnlyLogged()
 
 	/**
-	 * An unknown schema is looked up the same number of times on every render.
+	 * An unknown schema is looked up once per render.
 	 *
-	 * getSchema() caches only hits, so each lookup of a missing schema is a query.
+	 * getSchema() remembers a miss as well as a hit, so the eight places a render
+	 * asks for the entity's schema cost one lookup (was eight queries).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
 	 */
 	public function testAMissingSchemaIsLookedUpAFixedNumberOfTimes(): void {
-		$this->schemaMapper->expects($this->exactly(8))
+		$this->schemaMapper->expects($this->once())
 			->method('find')
 			->willThrowException(new \Exception('not found'));
 

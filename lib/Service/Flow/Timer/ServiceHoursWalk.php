@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ final class ServiceHoursWalk {
 	 *
 	 * @return DateTimeImmutable|null The moment, or null when the walk's bound is reached first.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function dueAfter(DateTimeImmutable $moment, int $minutes): ?DateTimeImmutable {
 		$day = $moment;
@@ -87,7 +87,7 @@ final class ServiceHoursWalk {
 	 *
 	 * @return int|null The minutes, or null when the span exceeds the walk's bound.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function minutesBetween(DateTimeImmutable $start, DateTimeImmutable $end): ?int {
 		$span = [$start->getTimestamp(), $end->getTimestamp()];

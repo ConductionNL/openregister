@@ -168,7 +168,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-trigger-flow-and-rule-resolution-must-filter-at-query-time
 	 */
 	public function handle(Event $event): void {
 		$eventClass = get_class($event);
@@ -241,7 +241,7 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 * @return array<string, mixed>|null The event payload or null if not extractable
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-event-payload-input-must-include-full-context-for-mapping-templates
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-a-declared-event-is-delivered-with-its-own-payload
 	 */
 	private function extractPayload(Event $event): ?array {
 		foreach (self::SNAPSHOT_EVENTS as $class => [$objectType, $action, $getter]) {

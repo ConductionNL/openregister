@@ -188,6 +188,22 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertStringNotContainsString('generated-', $this->config['example_set_demo'], 'a password is never in the record');
 	}
 
+	/**
+	 * A finished install is announced once, naming the set and the apps that brought fragments.
+	 *
+	 * @return void
+	 */
+	public function testAFinishedInstallIsAnnouncedOnceWithItsApps(): void {
+		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$installed = array_values(array: $this->installAnnouncements());
+		$this->assertCount(expectedCount: 1, haystack: $installed);
+		$this->assertSame(expected: 'demo', actual: $installed[0]->getSet());
+		$this->assertTrue(condition: $installed[0]->isComplete());
+		$this->assertNotSame(expected: [], actual: $installed[0]->getApps());
+		$this->assertTrue(condition: $installed[0]->brought(app: $installed[0]->getApps()[0]));
+	}
+
 	public function testAReadErrorOnAKeptObjectWritesNothingAndKeepsTheRecordedId(): void {
 		$plan = $this->catalogue->gather(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
@@ -241,6 +257,7 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 		$this->assertCount(1, $report['refusals']);
 		$this->assertSame(0, $this->store->creates, 'a refused set writes nothing');
+		$this->assertSame(expected: [], actual: $this->installAnnouncements(), message: 'a refused set is not announced');
 	}
 
 	public function testASecondInstallWritesNothingAndSaysAlreadyThere(): void {
@@ -375,6 +392,16 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$result = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$this->assertStringContainsString('BSN 123456789 fails the eleven test', implode("\n", $result['refusals']));
+	}
+
+	public function testAnObjectThatCannotBeReadBackIsNamedWithTheReadsError(): void {
+		// Written, but every read of the type fails: the report says why, not just "not there".
+		$this->store->unreadableTypes = ['brp person'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok']);
+		$this->assertSame(['brp person openregister/brp-sanne (the read failed: the row cannot be rendered)'], $report['missing']);
 	}
 
 	public function testAKeyTheSchemaDoesNotKeepIsNamedAsLost(): void {
@@ -546,5 +573,77 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertSame([], $check['skipped']);
 		$this->assertCount(1, $check['refusals']);
 		$this->assertStringContainsString('a lookup needs exactly one', $check['refusals'][0]);
+	}
+
+	public function testAnOptionalObjectWhoseRegisterIsAbsentIsSkippedAndTheSetInstalls(): void {
+		$this->app(app: 'forms', fragment: ['objects' => [
+			['key' => 'form-1', 'register' => 'formbuilder', 'schema' => 'form', 'optional' => true, 'data' => ['name' => 'Buurtfeest']],
+		]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+		$this->assertStringContainsString('this instance has no schema "form" in a register "formbuilder"', $check['skipped'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], json_encode($report));
+		$this->assertCount(1, $report['skipped']);
+		$this->assertStringContainsString('object "form-1"', $report['skipped'][0]);
+	}
+
+	public function testAnObjectNotMarkedOptionalWhoseRegisterIsAbsentStillRefuses(): void {
+		$this->app(app: 'forms', fragment: ['objects' => [
+			['key' => 'form-1', 'register' => 'formbuilder', 'schema' => 'form', 'data' => ['name' => 'Buurtfeest']],
+		]]);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $check['skipped']);
+		$this->assertCount(1, $check['refusals']);
+		$this->assertStringContainsString('this instance has no schema "form" in a register "formbuilder"', $check['refusals'][0]);
+	}
+
+	public function testAnOptionalChangeWhoseObjectIsAbsentIsSkippedAndTheSetInstalls(): void {
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'optional' => true, 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+		$plan = $this->catalogue->gather(set: 'demo');
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertSame([], $check['refusals']);
+		$this->assertCount(1, $check['skipped']);
+		$this->assertStringContainsString('no cases case with {"title":"Warmtenet Oost"} to change', $check['skipped'][0]);
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
+		$this->assertTrue($report['ok'], json_encode($report));
+		$this->assertCount(1, $report['skipped']);
+		$this->assertStringContainsString('change "bind-form"', $report['skipped'][0]);
+		$this->assertArrayNotHasKey('portal/bind-form', $report['changes']);
+	}
+
+	public function testAnOptionalChangeWithTwoMatchesIsStillRefused(): void {
+		$this->store->seed(register: 'cases', schema: 'case', data: ['title' => 'Warmtenet Oost']);
+		$this->store->seed(register: 'cases', schema: 'case', data: ['title' => 'Warmtenet Oost']);
+		$this->app(app: 'portal', fragment: ['changes' => [
+			['key' => 'bind-form', 'register' => 'cases', 'schema' => 'case', 'optional' => true, 'where' => ['title' => 'Warmtenet Oost'], 'set' => ['formBinding' => 'form-7']],
+		]]);
+
+		$check = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertSame([], $check['skipped']);
+		$this->assertCount(1, $check['refusals']);
+	}
+
+	/**
+	 * The install announcements among the dispatched events.
+	 *
+	 * @return array<int, \OCA\OpenRegister\Event\ExampleSetInstalledEvent>
+	 */
+	private function installAnnouncements(): array {
+		return array_filter(
+			array: $this->dispatched,
+			callback: static fn (object $event): bool => $event instanceof \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+		);
 	}
 }

@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
+use OCA\OpenRegister\Service\Rbac\GrantHolderCeiling;
 use OCA\OpenRegister\Service\Rbac\GrantManageGuard;
 use OCA\OpenRegister\Service\Rbac\InheritedGrantLister;
 use OCA\OpenRegister\Service\Rbac\ObjectAuthorizationWriter;
@@ -71,6 +72,9 @@ use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingService;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\SettingsChangeAuditor;
+use OCA\OpenRegister\Service\Rbac\SharerFolderAccess;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\Files\Folder;
 use OCP\IGroupManager;
 use OCP\IRequest;
@@ -85,7 +89,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 class GrantManageSpecialRightTest extends TestCase {
 
@@ -110,6 +114,17 @@ class GrantManageSpecialRightTest extends TestCase {
 	private ObjectSharingController $controller;
 
 	private ObjectEntity $record;
+
+	private PermissionHandlerInterface&MockObject $rules;
+
+	private SharerFolderAccess&MockObject $sharerAccess;
+
+	/**
+	 * The actions the schema's rules give the caller, asked without the record.
+	 *
+	 * @var list<string>
+	 */
+	private array $rulesGive = ['read', 'update'];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -152,6 +167,16 @@ class GrantManageSpecialRightTest extends TestCase {
 
 		$folder = $this->createMock(Folder::class);
 		$folder->method('getId')->willReturn(55);
+		$folderOwner = $this->createMock(IUser::class);
+		$folderOwner->method('getUID')->willReturn('openregister');
+		$folder->method('getOwner')->willReturn($folderOwner);
+
+		// The schema's rules give the service group read and update, not delete.
+		$this->rules = $this->createMock(PermissionHandlerInterface::class);
+		$this->rules->method('hasPermission')->willReturnCallback(
+			fn (PermissionAsk $ask): bool => in_array($ask->action, $this->rulesGive, true)
+		);
+		$this->sharerAccess = $this->createMock(SharerFolderAccess::class);
 		$folders = $this->createMock(FolderManagementHandler::class);
 		$folders->method('getObjectFolder')->willReturn($folder);
 
@@ -159,7 +184,12 @@ class GrantManageSpecialRightTest extends TestCase {
 		$auditor = new GrantChangeAuditor(new \OCA\OpenRegister\Service\Object\AuditRecording($this->trail, new NullLogger()), $this->createMock(SettingsChangeAuditor::class));
 
 		$this->sharing = new ObjectSharingService(
-			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(folders: $folders, shareManager: $this->shareManager, sharerAccess: $this->createMock(\OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class)),
+			shares: new \OCA\OpenRegister\Service\Rbac\ObjectShareSurface(
+				folders: $folders,
+				shareManager: $this->shareManager,
+				sharerAccess: $this->sharerAccess,
+				holderCeiling: new GrantHolderCeiling(schemas: $schemas, permissions: $this->rules)
+			),
 			records: new \OCA\OpenRegister\Service\Rbac\ObjectGrantRecords(authorizationWriter: $this->authorizationWriter, scopeResolver: new ObjectScopeResolver(), grantResolver: $this->createMock(ObjectGrantResolver::class), inheritedGrants: $this->createMock(InheritedGrantLister::class)),
 			context: new \OCA\OpenRegister\Service\Rbac\ObjectSharingContext(userSession: $this->userSession, groupManager: $this->groupManager, logger: new NullLogger(), auditor: $auditor),
 			grantManage: new GrantManageGuard(new ObjectScopeResolver(), $specialRights)
@@ -257,7 +287,9 @@ class GrantManageSpecialRightTest extends TestCase {
 	public function testAHolderWritesListsAndRevokesAGrantOnARecordItDoesNotOwn(): void {
 		$this->signIn('service-account', [self::SERVICE_GROUP]);
 		$share = $this->shareManagerStoresAShare();
-		$share->expects($this->once())->method('setSharedBy')->with('service-account');
+		// Made in the folder account's name: the holder is not admitted to the record, so it gets no view of it.
+		$share->expects($this->once())->method('setSharedBy')->with('openregister');
+		$this->sharerAccess->expects($this->never())->method('ensureFor');
 		$this->shareManager->expects($this->once())->method('createShare');
 		$this->shareManager->expects($this->once())->method('deleteShare')->with($share);
 		$this->shareManager->method('getSharesBy')->willReturn([]);
@@ -267,6 +299,59 @@ class GrantManageSpecialRightTest extends TestCase {
 		$this->assertSame([], $this->sharing->listGrants($this->record));
 		$this->sharing->revoke($this->record, 'ocinternal:9');
 	}//end testAHolderWritesListsAndRevokesAGrantOnARecordItDoesNotOwn()
+
+	public function testAHolderMayGrantWhatTheSchemasRulesGiveItOnAPrivateRecordItCannotRead(): void {
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->once())->method('setPermissions')->with(3);
+		$this->shareManager->expects($this->once())->method('createShare');
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 3)));
+	}//end testAHolderMayGrantWhatTheSchemasRulesGiveItOnAPrivateRecordItCannotRead()
+
+	public function testAHoldersGrantCannotCarryAVerbTheSchemasRulesDoNotGiveIt(): void {
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$this->shareManagerStoresAShare();
+		$this->shareManager->expects($this->never())->method('createShare');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 9)));
+	}//end testAHoldersGrantCannotCarryAVerbTheSchemasRulesDoNotGiveIt()
+
+	public function testAHolderTheSchemasRulesDoNotLetReadGrantsNothing(): void {
+		$this->rulesGive = [];
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$this->shareManagerStoresAShare();
+		$this->shareManager->expects($this->never())->method('createShare');
+
+		$this->expectException(NotAuthorizedException::class);
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1)));
+	}//end testAHolderTheSchemasRulesDoNotLetReadGrantsNothing()
+
+	public function testAHoldersGrantSendsNoShareMail(): void {
+		$this->signIn('service-account', [self::SERVICE_GROUP]);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->once())->method('setMailSend')->with(false);
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 3)));
+	}//end testAHoldersGrantSendsNoShareMail()
+
+	public function testAnOwnersGrantLeavesTheShareMailToCore(): void {
+		$this->signIn('handler', ['staff']);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->never())->method('setMailSend');
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1)));
+	}//end testAnOwnersGrantLeavesTheShareMailToCore()
+
+	public function testAnOwnersGrantStillGoesThroughTheSharerView(): void {
+		$this->signIn('handler', ['staff']);
+		$share = $this->shareManagerStoresAShare();
+		$share->expects($this->once())->method('setSharedBy')->with('handler');
+		$this->sharerAccess->expects($this->once())->method('ensureFor');
+
+		$this->sharing->grantWithTerms(object: $this->record, request: new GrantRequest(type: 'user', shareWith: 'reviewer', terms: new GrantTerms(permissions: 1)));
+	}//end testAnOwnersGrantStillGoesThroughTheSharerView()
 
 	public function testEveryGrantAndRevokeLeavesAnAuditRowNamingHowTheCallerWasAdmitted(): void {
 		$this->signIn('service-account', [self::SERVICE_GROUP]);

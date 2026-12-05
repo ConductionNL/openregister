@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
@@ -452,7 +453,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return array The detections with the policy applied.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
 		if ($this->policy === null) {
@@ -469,7 +470,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
@@ -606,7 +607,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$chunk = $scan->chunk;
 
 		// Find or create entity.
-		$entity = $this->findOrCreateEntity(detected: $detected);
+		$entity = $this->findOrCreateEntity(detected: $detected, organisation: $this->entityOrganisation(chunk: $chunk));
 
 		// Create entity relation.
 		$relation = new EntityRelation();
@@ -615,7 +616,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$relation->setPositionStart($detected['position_start']);
 		$relation->setPositionEnd($detected['position_end']);
 		$relation->setConfidence($detected['confidence']);
-		$relation->setDetectionMethod($scan->method);
+		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->sanitizeUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
@@ -626,6 +627,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		$this->presetFromPolicy(relation: $relation, detected: $detected);
+		self::fillPatternBases(relation: $relation, detected: $detected);
 
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
 		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
@@ -659,7 +661,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
 		$match = ($detected['policyMatch'] ?? null);
@@ -690,6 +692,44 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			]
 		);
 	}//end presetFromPolicy()
+
+	/**
+	 * The method a relation records: a pattern's own `pattern:<slug>`, else the run's method.
+	 *
+	 * @param array<string, mixed> $detected The detection.
+	 * @param string               $method   The run's detection method.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 */
+	private static function detectionMethodOf(array $detected, string $method): string {
+		$own = ($detected['detectionMethod'] ?? null);
+		if (is_string($own) === true && $own !== '') {
+			return $own;
+		}
+
+		return $method;
+	}//end detectionMethodOf()
+
+	/**
+	 * Fill a relation's grounds from the pattern that found it, only when no rule filled them.
+	 *
+	 * The matched rule's grounds come first (presetFromPolicy), then the pattern's (REQ-RPD-005).
+	 *
+	 * @param EntityRelation       $relation The relation being built.
+	 * @param array<string, mixed> $detected The detection, with `bases` when a pattern found it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
+	 */
+	private static function fillPatternBases(EntityRelation $relation, array $detected): void {
+		$bases = array_values(array_filter((array) ($detected['bases'] ?? []), 'is_string'));
+		if ($bases !== [] && empty($relation->getBases()) === true) {
+			$relation->setBases($bases);
+		}
+	}//end fillPatternBases()
 
 	/**
 	 * Whether this finding is already stored on the file at this chunk and position.
@@ -886,7 +926,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) JurisdictionPatternSets::codes() reads the registry constant.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	private function enabledPatternSetCodes(): array {
 		if ($this->patternSetCodes !== null) {
@@ -1527,7 +1567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @throws TextDisclosureNotRecordedException When no recorder is wired or the record cannot be written.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */
 	private function recordDisclosure(AnalyzeCall $call, int $bytes): void {
 		$recorder = $this->backends->disclosureRecorder;
@@ -1799,7 +1839,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	/**
 	 * Find or create an entity.
 	 *
-	 * @param array $detected One detected entity: its type, value and (optional) category.
+	 * @param array       $detected     One detected entity: its type, value and (optional) category.
+	 * @param string|null $organisation The organisation of the chunk it was found in; looked up and stamped within it.
 	 *
 	 * @return GdprEntity Entity instance.
 	 *
@@ -1807,7 +1848,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is standard Symfony UID pattern
 	 */
-	private function findOrCreateEntity(array $detected): GdprEntity {
+	private function findOrCreateEntity(array $detected, ?string $organisation=null): GdprEntity {
 		$type = $detected['type'];
 		// Scrub the value to valid UTF-8: text extracted from some PDFs
 		// contains ill-formed byte sequences (e.g. a stray 0xC3 lead byte)
@@ -1824,6 +1865,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->where($qb->expr()->eq('type', $qb->createNamedParameter($type)))
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
 				->setMaxResults(1);
+			// One organisation's entity row is never reused by another.
+			if ($organisation === null) {
+				$qb->andWhere($qb->expr()->isNull('organisation'));
+			} else {
+				$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
+			}
 
 			/*
 			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.
@@ -1844,6 +1891,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			$entity = new GdprEntity();
 
 			$entity->setUuid((string)Uuid::v4());
+			$entity->setOrganisation($organisation);
 			$entity->setType($type);
 			$entity->setValue($value);
 			$entity->setCategory($category);
@@ -1853,6 +1901,28 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			return $this->stores->entityMapper->insert($entity);
 		}//end try
 	}//end findOrCreateEntity()
+
+	/**
+	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.
+	 *
+	 * @param Chunk $chunk The chunk.
+	 *
+	 * @return string|null The organisation UUID, or null.
+	 */
+	private function entityOrganisation(Chunk $chunk): ?string {
+		$organisation = $chunk->getOrganisation();
+		if (($organisation !== null && $organisation !== '') || $this->backends->container === null) {
+			return $organisation;
+		}
+
+		try {
+			$resolver = $this->backends->container->get(EntityOrganisationResolver::class);
+		} catch (\Throwable $e) {
+			return $organisation;
+		}
+
+		return $resolver->forSource(sourceOrganisation: $organisation);
+	}//end entityOrganisation()
 
 	/**
 	 * Get category for entity type.

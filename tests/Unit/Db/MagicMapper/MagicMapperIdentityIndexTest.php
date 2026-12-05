@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
  */
 
 declare(strict_types=1);

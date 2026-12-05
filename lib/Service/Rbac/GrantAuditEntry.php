@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * One audit-trail entry about a change of who may reach a record: the typed
  * action and the change set written with it.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class GrantAuditEntry {
 	/**
@@ -35,7 +35,7 @@ final class GrantAuditEntry {
 	 * @param string               $action  The typed action (one of GrantChangeAuditor::ACTION_*).
 	 * @param array<string, mixed> $changed The change set.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function __construct(
 		public readonly string $action,

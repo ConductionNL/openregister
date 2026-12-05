@@ -101,7 +101,7 @@ final class FlowRunStart {
 	 *
 	 * @return self This start.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md
+	 * @spec openspec/specs/flow-parallel-streams/spec.md
 	 */
 	public function withStreams(?FlowStreamWalk $streams): self {
 		$this->streams = $streams;
@@ -179,7 +179,7 @@ final class FlowRunStart {
 	 *
 	 * @return FlowStreamPass The pass.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function streamPass(Workflow $workflow, FlowStreamWalk $streams): FlowStreamPass {
 		$pass = new FlowStreamPass(start: $this->withStreams(streams: $streams), workflow: $workflow);

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -57,7 +57,7 @@ use OCP\AppFramework\Db\Entity;
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplate extends Entity implements JsonSerializable {
 
@@ -152,7 +152,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	/**
 	 * Declare the column types.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct() {
 		$this->addType(fieldName: 'uuid', type: 'string');
@@ -173,7 +173,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The values, empty when none are kept.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function getValues(): array {
 		return ($this->templateValues ?? []);
@@ -186,7 +186,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function setValues(array $values): void {
 		$this->templateValues = $values;
@@ -198,7 +198,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return array<int, array{group: string, mode: string}> The shares, empty when shared with nobody.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function getSharedWith(): array {
 		return ($this->sharedWith ?? []);
@@ -211,7 +211,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function setSharedWith(array $sharedWith): void {
 		$this->sharedWith = $sharedWith;
@@ -223,7 +223,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return string|null One of owner, write, read, or null when unresolved.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function getAccess(): ?string {
 		return $this->access;
@@ -236,7 +236,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function setAccess(?string $access): void {
 		$this->access = $access;
@@ -247,7 +247,7 @@ class RecordTemplate extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The template, with `@self.access` for the caller.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function jsonSerialize(): array {
 		$typed = new TypedFieldsJson();

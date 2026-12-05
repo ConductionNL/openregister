@@ -122,15 +122,17 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		},
 
 		/**
-		 * Choose the trail the list reads: `domain` or `administrative`; any
-		 * other value reads as `domain`.
+		 * Choose the trail the list reads: `domain`, `administrative`, or
+		 * `settings` (the administrative rows of settings changes); any other
+		 * value reads as `domain`.
 		 *
 		 * @param {string} category - The category
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
 		 */
 		setAuditTrailCategory(category) {
-			this.auditTrailCategory = category === 'administrative' ? 'administrative' : 'domain'
+			this.auditTrailCategory = ['administrative', 'settings'].includes(category) ? category : 'domain'
 		},
 
 		/**
@@ -139,9 +141,13 @@ export const useAuditTrailStore = defineStore('auditTrail', {
 		 *
 		 * @return {object} The filters
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 		 */
 		listFilters() {
+			if (this.auditTrailCategory === 'settings') {
+				// Settings changes are administrative rows whose action is settings.*.
+				return { ...this.auditTrailFilters, category: 'administrative', action: 'settings.*' }
+			}
 			if (this.auditTrailCategory !== 'administrative') {
 				return this.auditTrailFilters
 			}

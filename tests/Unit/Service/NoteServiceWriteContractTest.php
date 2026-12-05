@@ -271,7 +271,7 @@ class NoteServiceWriteContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testAnEntryNoteFilesUnderTheSessionUser(): void {
 		$this->login(uid: 'alice');
@@ -288,7 +288,7 @@ class NoteServiceWriteContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testAnEntryNoteWithoutUserFilesUnderTheSystemActor(): void {
 		$this->comments->expects($this->once())->method('create')

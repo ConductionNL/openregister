@@ -22,9 +22,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
+use OCA\OpenRegister\Service\File\UploadMalwareCheck;
+use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
+use OCA\OpenRegister\Files\Service\File\ObjectFileWriter;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
@@ -110,6 +118,7 @@ final class FilesRegistrar
         ChunkSourceReaderInterface::class         => ChunkMapper::class,
         ChunkStoreInterface::class                => ChunkMapper::class,
         DetectionPatternsVersionInterface::class  => PatternSetVersion::class,
+        BasePatternSetInterface::class            => PatternSetVersion::class,
         DocumentProcessingHandlerInterface::class => DocumentProcessingHandler::class,
         TextEntityDetectorInterface::class        => EntityRecognitionHandler::class,
         FileAccountInterface::class               => FileOwnershipHandler::class,
@@ -120,6 +129,9 @@ final class FilesRegistrar
         FileTextReaderInterface::class            => FileTextReader::class,
         FileOwnershipHandlerInterface::class      => FileOwnershipHandler::class,
         AntivirusScannerInterface::class          => AntivirusScannerAdapter::class,
+        UploadMalwareCheckInterface::class        => UploadMalwareCheck::class,
+        RedactionVerdictReaderInterface::class    => RedactionVerdictStore::class,
+        ObjectFileWriterInterface::class          => ObjectFileWriter::class,
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
         FileScopeInterface::class                 => FileScopeReader::class,
@@ -179,7 +191,8 @@ final class FilesRegistrar
             visibility: $container->get(TimelineVisibilityServiceInterface::class),
             versions: $container->get(NoteVersionService::class),
             events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
-            closures: $container->get(EntryClosureCheckInterface::class)
+            closures: $container->get(EntryClosureCheckInterface::class),
+            audience: $container->get(TimelineAudience::class)
         );
     }//end buildNoteService()
 }//end class

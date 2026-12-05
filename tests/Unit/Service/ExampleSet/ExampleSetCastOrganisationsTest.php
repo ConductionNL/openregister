@@ -41,7 +41,7 @@ class ExampleSetCastOrganisationsTest extends TestCase {
 	 */
 	public function testAnOrganisationIsReadWithItsQuotaAndMembers(): void {
 		$entities = (new ExampleSetCastOrganisations())->entities(
-			declared: [['key' => 'g', 'name' => 'Gemeente', 'slug' => 'gemeente', 'quota' => ['users' => 0, 'objectsSchema' => 'case'], 'members' => ['sanne']]],
+			declared: [['key' => 'g', 'name' => 'Gemeente', 'slug' => 'gemeente', 'tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999', 'quota' => ['users' => 0, 'objectsSchema' => 'case'], 'members' => ['sanne']]],
 			file: 'cast.json',
 			people: [['key' => 'sanne', 'uid' => 'sanne.devries'], ['key' => 'nouid']]
 		);
@@ -54,6 +54,7 @@ class ExampleSetCastOrganisationsTest extends TestCase {
 					'description'  => '',
 					'type'         => '',
 					'contactEmail' => '',
+					'tooi'         => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999',
 					'quota'        => ['users' => 0, 'objectsSchema' => 'case'],
 					'members'      => ['sanne.devries'],
 				],
@@ -77,6 +78,8 @@ class ExampleSetCastOrganisationsTest extends TestCase {
 			'unknown'         => [$ok + ['quota' => ['seats' => 3]], sprintf($quota, 'seats')],
 			'empty schema'    => [$ok + ['quota' => ['objectsSchema' => '']], sprintf($quota, 'objectsSchema')],
 			'number schema'   => [$ok + ['quota' => ['objectsSchema' => 3]], sprintf($quota, 'objectsSchema')],
+			'not a tooi id'   => [$ok + ['tooi' => 'gm9999'], 'cast.json: OpenRegister organisation "s": tooi must be a TOOI identifier, such as https://identifier.overheid.nl/tooi/id/gemeente/gm9999.'],
+			'tooi not text'   => [$ok + ['tooi' => ['x']], 'cast.json: OpenRegister organisation "s": tooi must be a TOOI identifier, such as https://identifier.overheid.nl/tooi/id/gemeente/gm9999.'],
 			'stranger member' => [$ok + ['members' => ['nouid']], 'cast.json: OpenRegister organisation "s": member "nouid" is not a cast person with an account.'],
 		];
 	}//end refused()

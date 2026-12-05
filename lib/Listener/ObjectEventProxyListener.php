@@ -232,7 +232,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return float Nanoseconds spent inside the listener.
 	 */
 	private function timedHandle(IEventListener $listener, Event $event): float {
-		$this->trace['invoked']++;
+		$this->trace['invoked'] += 1.0;
 		$handlerStart = (float)hrtime(true);
 		$listener->handle($event);
 		return ((float)hrtime(true) - $handlerStart);
@@ -248,7 +248,7 @@ final class ObjectEventProxyListener implements IEventListener {
 			return 0.0;
 		}
 
-		$this->trace['dispatch']++;
+		$this->trace['dispatch'] += 1.0;
 		return (float)hrtime(true);
 	}//end traceDispatch()
 
@@ -261,7 +261,7 @@ final class ObjectEventProxyListener implements IEventListener {
 	 */
 	private function traceCount(string $counter): void {
 		if ($this->traceOn === true) {
-			$this->trace[$counter]++;
+			$this->trace[$counter] += 1.0;
 		}
 	}//end traceCount()
 
@@ -279,8 +279,8 @@ final class ObjectEventProxyListener implements IEventListener {
 		}
 
 		$total = ((float)hrtime(true) - $start);
-		$this->trace['proxyUs'] += (($total - $listenerNs) / 1000);
-		$this->trace['listenerUs'] += ($listenerNs / 1000);
+		$this->trace['proxyUs'] += (($total - $listenerNs) / 1000.0);
+		$this->trace['listenerUs'] += ($listenerNs / 1000.0);
 	}//end traceTotals()
 
 	/**
@@ -624,7 +624,7 @@ final class ObjectEventProxyListener implements IEventListener {
 			$this->registerIds = $map;
 		}
 
-		$this->trace['mapUs'] += (((float)hrtime(true) - $run->mapStart) / 1000);
+		$this->trace['mapUs'] += (((float)hrtime(true) - $run->mapStart) / 1000.0);
 
 		return $map;
 	}//end rememberMap()

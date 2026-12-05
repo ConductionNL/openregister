@@ -675,3 +675,317 @@ SHALL format every reported date in that zone beside the UTC instant.
 - **WHEN** it is described
 - **THEN** the description shows `2027-06-30 23:59 Europe/Amsterdam` beside the instant
 - @e2e exclude {describe output, covered by FlowTimerService unit tests}
+
+### Requirement: The engine explains a deadline for a chosen date without arming anything
+
+The system SHALL provide an administrator-only endpoint that takes a
+calendar, an anchor moment and an SLA shape, and returns the fire moment the
+arm path would compute together with every day the walk examined, the rule
+that made a day non-working, the roll applied and the calendar's zone. The
+endpoint SHALL create no timer, no ledger event and no audit entry.
+
+#### Scenario: the working of a term across Easter is printed
+
+- **GIVEN** `nl-national`, an anchor on the Thursday before Easter and `2 businessDays`
+- **WHEN** the diagnostic is called
+- **THEN** the walk lists Goede Vrijdag, Saturday, Sunday and Tweede Paasdag as skipped with their names and the fire moment is the following Wednesday
+- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/term-diagnostic.spec.ts when the panel ships}
+
+#### Scenario: the diagnostic leaves no trace
+
+- **GIVEN** the timer table and the ledger before a diagnostic call
+- **WHEN** the diagnostic is called ten times
+- **THEN** both are unchanged
+- @e2e exclude {write guard, covered by controller unit tests}
+
+### Requirement: The diagnostic is reachable from the calendar admin page and by deep link
+
+The working calendar admin page SHALL offer a panel that calls the diagnostic
+and renders the walk, and SHALL accept `calendar` and `sla` query parameters
+that preselect the form.
+
+#### Scenario: a consuming app opens the panel preselected
+
+- **GIVEN** a link `/settings/admin/openregister?section=calendars&calendar=nl-national&sla=42:calendarDays:next`
+- **WHEN** an administrator opens it
+- **THEN** the panel shows `nl-national` and the SLA filled in, waiting for an anchor date
+- @e2e exclude {deep link, covered by the e2e spec of task 3.2}
+
+### Requirement: A working calendar declares the hours of the day its clock runs (REQ-SHR-001)
+
+Which hours the clock runs is configuration, not code. A working calendar MAY
+declare `serviceHours`: for each working weekday, one or more windows with a
+start and an end, stated in the calendar's own time zone. An administrator
+owns them, beside the working weekdays and the holiday rules on the same
+calendar, and the fire moment of a term whose unit is hours SHALL follow the
+windows that calendar declares rather than any hour written into the engine.
+A calendar that declares no windows SHALL behave exactly as it does today. A
+window whose end is not after its start, windows that overlap on one weekday,
+and a window on a weekday the calendar does not work SHALL be refused when the
+calendar is written, naming the weekday.
+
+The elapsed reading of an hours term SHALL be measured in the same windows the
+fire moment was computed in. A deadline counted inside the windows beside a
+report counted across one unbroken block disagree by the length of the break,
+and whoever reads the two cannot tell which is wrong.
+
+> **The worked example is the configured window's, not a fixed hour.** This
+> requirement said the Friday example landed at 11:00 and the implementation
+> answered 12:00, and that disagreement stood as an open question for a day.
+> Neither side was declared right: 11:00 and 12:00 are both correct answers to
+> the same term against different opening times, which is the point of the
+> requirement being about configuration. The example below names its window and
+> follows from it, and `ServiceHoursAreAdministeredTest` asserts exactly this
+> arithmetic, so the two cannot drift apart again without one turning red.
+> Eleven o'clock is the answer against a counter that opens at 08:00, or to a
+> three-hour term against this one.
+
+#### Scenario: four service hours from Friday afternoon land on Monday
+
+- **GIVEN** a calendar configured to work Monday to Friday, open 09:00 to 17:00 on each of them
+- **AND** a 4-hour term armed on Friday at 16:00
+- **WHEN** the fire moment is computed
+- **THEN** it falls on the following Monday at 12:00, because the Friday gives one open hour and three remain from Monday's opening
+- @e2e tests/e2e/ci/service-hours-admin.spec.ts (`@e2e flow-business-timers::four-service-hours-from-friday-afternoon-land-on-monday`), which stores the windows through the admin form and reads them back; the arithmetic itself is `ServiceHoursAreAdministeredTest::testFourServiceHoursFromFridayAfternoonAreDueMondayAtNoon`
+
+#### Scenario: a closed midday is closed
+
+- **GIVEN** a calendar open 09:00 to 12:30 and 13:30 to 17:00, and a 4-hour term armed on Monday at 11:00
+- **WHEN** the fire moment is computed
+- **THEN** it falls on the Monday at 16:00, the hour of the break having been skipped
+- **AND** the calendar's hours in a working day read 7, derived from the windows rather than declared beside them
+- @e2e tests/e2e/ci/service-hours-admin.spec.ts (`@e2e flow-business-timers::a-closed-midday-is-closed`), which types the split day into the form; the arithmetic is `ServiceHoursAreAdministeredTest::testTheLunchBreakIsNotCounted`
+
+#### Scenario: a non-working day is skipped entirely
+
+- **GIVEN** the same calendar and a 2-hour term armed on the Friday before a public holiday at 16:30
+- **WHEN** the fire moment is computed
+- **THEN** it falls on the next working day, not on the holiday
+- @e2e exclude {the holiday is the calendar's, already covered in a browser by `tests/e2e/ci/working-calendar-admin.spec.ts`; the skip is `ServiceHoursAreAdministeredTest::testAClosedDayIsSkippedEntirely`}
+
+#### Scenario: a calendar without windows is unchanged
+
+- **GIVEN** a calendar declaring no `serviceHours`
+- **WHEN** terms are computed against it
+- **THEN** the results are identical to those before this change
+- **AND** the shipped calendars declare none, so no upgrade moves a deadline that is already running
+- @e2e exclude {the assertion is that nothing changed, which has no screen; `ServiceHoursAreAdministeredTest::testACalendarWithoutWindowsCountsHoursAsItAlwaysDid` and the untouched `ElapsedBusinessHoursTest` are the coverage}
+
+#### Scenario: an unconfigured holiday list means no holidays
+
+- **GIVEN** an organisation that closes on no fixed day of the year
+- **WHEN** it saves a calendar with an empty holiday list
+- **THEN** the calendar is accepted and keeps no non-working dates
+- **AND** no error asks it to name a holiday it does not keep
+- @e2e tests/e2e/ci/service-hours-admin.spec.ts (`@e2e flow-business-timers::an-unconfigured-holiday-list-means-no-holidays`)
+
+#### Scenario: an overlapping window is refused
+
+- **GIVEN** a calendar declaring 09:00 to 13:00 and 12:00 to 17:00 on one weekday
+- **WHEN** it is written
+- **THEN** the write fails naming the weekday
+- @e2e tests/e2e/ci/service-hours-admin.spec.ts (`@e2e flow-business-timers::an-overlapping-window-is-refused`), which also writes as an ordinary user and requires the refusal
+
+### Requirement: More than one set of service hours is resolved and named (REQ-SHR-002)
+
+Service hours SHALL be resolved through the existing calendar resolution
+order of record type, unit and instance, so that two parts of one
+organisation may keep different hours by naming different calendars. The
+diagnostic of a computed term SHALL name the calendar that decided it and
+the windows that were applied.
+
+#### Scenario: the counter and the back office count differently
+
+- **GIVEN** a schema naming a calendar open 09:00 to 12:30 and another schema naming a calendar open 09:00 to 17:00
+- **WHEN** an identical 6-hour term is computed on each
+- **THEN** the two fire moments differ
+- **AND** each diagnostic names its own calendar
+
+#### Scenario: the answer explains itself
+
+- **GIVEN** any computed hours term
+- **WHEN** its diagnostic is read
+- **THEN** it names the resolved calendar and the windows applied
+- @e2e exclude {diagnostic read, covered by unit tests}
+
+### Requirement: Working calendars are administered under Nextcloud admin settings
+
+The system SHALL offer an administrator a page under the OpenRegister admin
+settings section that lists every working calendar, edits its
+`workingWeekdays`, `hoursPerWorkingDay`, `rules`, `exceptions`, `title` and
+`organisation`, and previews the non-working dates of a chosen year from the
+unsaved definition. The page SHALL write through the objects API and SHALL
+NOT keep a store of its own.
+
+#### Scenario: an administrator adds a local closure day
+
+- **GIVEN** the seeded `nl-national` calendar and an administrator
+- **WHEN** the administrator adds an `exceptions` entry for 2027-05-05 and saves
+- **THEN** `GET /api/objects/flow-timers/working-calendar/nl-national` returns the exception and a timer armed afterwards skips 2027-05-05
+- Covered by `tests/e2e/ci/working-calendar-admin.spec.ts` (`@e2e flow-business-timers::an-administrator-adds-a-local-closure-day`), which seeds its own calendar rather than editing the seeded `nl-national` other suites depend on.
+
+#### Scenario: the preview shows Koningsdag observed on the 26th
+
+- **GIVEN** the `nl-national` rules and the year 2031, in which 27 April is a Sunday
+- **WHEN** the administrator previews 2031
+- **THEN** the list holds 2031-04-26 named Koningsdag and not 2031-04-27
+- @e2e exclude {the preview reads WorkingCalendar::nonWorkingDates, covered by `WorkingCalendarYearBoundaryTest` and by Newman request 6, which asserts Koningsdag 2031 lands on the 26th}
+
+### Requirement: Every write of a working calendar is validated the same way
+
+The system SHALL run `WorkingCalendar::fromArray()` on every create and
+update of a `working-calendar` object, whichever door the write came through,
+and SHALL refuse with HTTP 422 and the validator's message when it throws. A
+calendar consisting only of enumerated dates SHALL be refused at write time.
+
+#### Scenario: an enumerated-only calendar is refused over the API
+
+- **GIVEN** a request body with `workingWeekdays`, `hoursPerWorkingDay`, an empty `rules` list and twenty `exceptions`
+- **WHEN** it is posted to `/api/objects/flow-timers/working-calendar`
+- **THEN** the response is 422 and names the missing rules
+- @e2e exclude {API contract, covered by Newman (`tests/integration/openregister-working-calendars.postman_collection.json`, request 2) and by `WorkingCalendarGuardListenersTest::testAnEnumeratedOnlyCalendarIsRefusedOnCreate`; the admin form's half is additionally asserted in `tests/e2e/ci/working-calendar-admin.spec.ts`}
+
+### Requirement: Only an administrator writes a calendar, and a referenced one cannot be deleted
+
+The `flow-timers` register SHALL grant read to authenticated users and
+create, update and delete to administrators. Deleting a calendar named by an
+armed or suspended timer SHALL be refused with the number of timers and up to
+ten of their uuids.
+
+#### Scenario: a calendar with an armed timer survives a delete
+
+- **GIVEN** a calendar `gemeente-x` and one armed timer with `calendar_slug` `gemeente-x`
+- **WHEN** an administrator deletes the calendar
+- **THEN** the response is 409, names one timer, and the calendar still resolves
+- @e2e exclude {delete guard, covered by `WorkingCalendarGuardListenersTest::testACalendarWithAnArmedTimerSurvivesTheDelete`, which asserts the 409, the count and the uuid sample}
+
+### Requirement: The objects API is the public API of the calendar
+
+The system SHALL serve working calendars, their hours and their holidays
+through the objects API and SHALL NOT add a second calendar endpoint. The
+API documentation SHALL name the register and schema.
+
+#### Scenario: a script pushes a municipal holiday list
+
+- **GIVEN** an administrator's API credentials and a calendar `gemeente-x`
+- **WHEN** the script PUTs the calendar with three added `exceptions`
+- **THEN** the next timer armed for that organisation skips the three dates
+- @e2e exclude {API contract, covered by Newman requests 4 and 5, which PUT three closure days and read every one of them back}
+
+### Requirement: A working calendar resolves per record type, unit and instance (REQ-WCA-005)
+
+A schema and an organisational unit MAY each name a working calendar. The
+engine SHALL resolve the calendar for a term in the order record type,
+unit, instance, and SHALL fall through to the instance calendar when
+nothing nearer names one. The resolved calendar SHALL be named in the
+term's diagnostic.
+
+#### Scenario: burgerzaken counts differently from vergunningen
+
+- **GIVEN** one schema naming a counter-hours calendar and another naming none
+- **WHEN** a term is computed on each
+- **THEN** the first uses the counter-hours calendar and the second uses the instance calendar
+
+#### Scenario: nothing declared behaves as today
+
+- **GIVEN** an instance where no schema and no unit names a calendar
+- **WHEN** terms are computed
+- **THEN** the instance calendar is used throughout, unchanged from before this change
+
+### Requirement: A person's working pattern is read from the app that owns it (REQ-WCA-006)
+
+When a term is computed for a named person, the engine MAY consult that
+person's working pattern from the app that owns working hours and
+absences. OpenRegister SHALL NOT store a person's working hours or
+absences. When no app answers, the resolved scope calendar SHALL decide,
+and the diagnostic SHALL say which of the two applied.
+
+#### Scenario: a part-time handler's term respects their pattern
+
+- **GIVEN** an app answering with a person's working pattern
+- **WHEN** a term is computed for that person
+- **THEN** the pattern is applied and the diagnostic names it
+
+#### Scenario: nothing answers, and the calendar decides
+
+- **GIVEN** no app answering for that person
+- **WHEN** the same term is computed
+- **THEN** the scope calendar is applied and the diagnostic says so
+- @e2e exclude {cross-app resolution, covered by unit tests with a fake provider}
+
+### Requirement: A calendar declares blackout periods and its first week of the year (REQ-WCA-007)
+
+A working calendar MAY declare blackout periods, each naming the kind of
+work it refuses, and its first week of the year. A blackout SHALL refuse a
+booking in that period without stopping a term from running, which is what
+a closure day does. Week numbers the system reports SHALL follow the
+declared first week.
+
+#### Scenario: no hoorzitting in the stembusperiode
+
+- **GIVEN** a blackout period refusing hearings
+- **WHEN** a hearing is scheduled inside it
+- **THEN** the booking is refused, naming the period
+
+#### Scenario: a blackout does not stop the clock
+
+- **GIVEN** the same blackout and a term running through it
+- **WHEN** the term is computed
+- **THEN** the days in the period count as they otherwise would
+
+#### Scenario: week one is the organisation's week one
+
+- **GIVEN** a declared first week of the year
+- **WHEN** a week number is reported
+- **THEN** it follows that declaration
+- @e2e exclude {calendar arithmetic, covered by unit tests}
+
+### Requirement: A calendar change re-projects the timers that depend on it
+
+When a `working-calendar` object is updated, the system SHALL queue one
+recompute job for that calendar version and SHALL NOT recompute inline. The
+job SHALL examine every armed and suspended timer whose resolved calendar is
+the changed one, recompute the fire moment from the stored anchor, budget,
+consumed value and roll, and supersede each timer whose moment changed with
+reason `calendar-changed` carrying the calendar's object version. Timers
+whose moment did not change SHALL be left untouched.
+
+#### Scenario: a new closure day moves the deadlines that cross it
+
+- **GIVEN** three armed `businessDays` timers on `nl-national`, two of which span 2027-05-05 and one which ends before it
+- **WHEN** an administrator adds 2027-05-05 as an exception
+- **THEN** the two spanning timers are superseded by successors one working day later with reason `calendar-changed`, and the third is unchanged
+- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/calendar-recompute.spec.ts when the job ships}
+
+#### Scenario: a timer that inherits the default calendar is included
+
+- **GIVEN** an armed timer naming no calendar, whose organisation has no calendar of its own
+- **WHEN** `nl-national` changes
+- **THEN** the timer is examined and, when its moment changed, superseded
+- @e2e exclude {dependency resolution, covered by job unit tests}
+
+### Requirement: The recompute is bounded and idempotent
+
+The recompute job SHALL process timers in bounded batches with a resumable
+cursor, SHALL log examined, moved and unchanged counts, and SHALL do nothing
+when a job for the same calendar slug and object version already ran.
+
+#### Scenario: the same version is not recomputed twice
+
+- **GIVEN** a completed recompute for calendar `nl-national` at object version 7
+- **WHEN** a second event for version 7 is processed
+- **THEN** no timer is examined and the job logs the skip
+- @e2e exclude {idempotency key, covered by job unit tests}
+
+### Requirement: Fired rungs survive a calendar recompute
+
+Escalation rungs already fired on a timer superseded by a calendar change
+SHALL NOT be fired again by the successor unless the successor's moment puts
+the rung back in the future.
+
+#### Scenario: a 7-day warning already sent is not repeated
+
+- **GIVEN** a timer whose `preBreach:7:calendarDays` rung fired, superseded by a calendar change that moves the deadline two days later
+- **WHEN** the next sweep runs
+- **THEN** the 7-day rung does not fire again and the 2-day rung fires on its new date
+- @e2e exclude {rung ledger, covered by the existing supersession tests extended with the new reason}

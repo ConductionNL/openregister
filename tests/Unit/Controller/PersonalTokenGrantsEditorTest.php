@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -142,8 +142,23 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			$this->preview
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling($this->ceilingAllowingEverything(), $this->schemas));
 	}//end controller()
+
+	/**
+	 * A grant ceiling that lets every grant through (the issuer is treated as an administrator).
+	 *
+	 * @return \OCA\OpenRegister\Service\Authorization\GrantCeiling
+	 */
+	private function ceilingAllowingEverything(): \OCA\OpenRegister\Service\Authorization\GrantCeiling {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		return new \OCA\OpenRegister\Service\Authorization\GrantCeiling(
+			groups: $groups,
+			permissions: $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class)
+		);
+	}//end ceilingAllowingEverything()
 
 	private static function validGrant(): array {
 		return ['verbs' => ['read'], 'schemas' => ['case'], 'expiresAt' => (new \DateTimeImmutable('+30 days'))->format(DATE_ATOM)];

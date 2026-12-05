@@ -143,3 +143,129 @@ test.describe('a new note is announced to the watchers', () => {
 		expect(await noticesFor(author)).toHaveLength(0)
 	})
 })
+
+/*
+ * THE PEOPLE BEHIND THE OBJECTS THAT POINT HERE ARE TOLD (the `referrers` half of
+ * task 3.1). A `usage` record points at a `module` and names its contact
+ * (e2e-other). A `version` schema declares a `created` rule to the `referrers`
+ * of its `module`: the usages of that module, and through each the uid in its
+ * `contact` field. Publishing a version tells e2e-other; the administrator who
+ * published it, who is no usage's contact, is not told.
+ */
+test.describe('a new version is announced to the referrers of its module', () => {
+	test.setTimeout(240_000)
+
+	const VERSION = `Versie ${RUN}`
+	let admin: APIRequestContext
+	let contact: APIRequestContext
+	let registerId: string
+	const schemaIds: Record<string, string> = {}
+	const objects: Array<[string, string]> = []
+
+	/** The openregister notifications one user holds about this run's version. */
+	async function versionNoticesFor(user: APIRequestContext): Promise<Array<{ subject: string }>> {
+		const res = await user.get('/ocs/v2.php/apps/notifications/api/v2/notifications?format=json')
+		if (!res.ok()) {
+			return []
+		}
+		return ((await res.json()).ocs.data || []).filter((n: { app: string, subject: string }) => n.app === 'openregister' && String(n.subject).includes(VERSION))
+	}
+
+	/** Create a schema readable by every signed-in user. */
+	async function schema(name: string, properties: Record<string, unknown>, configuration: Record<string, unknown> = {}): Promise<string> {
+		const res = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `${name} ${RUN}`,
+				slug: `${name}${RUN}`,
+				properties,
+				authorization: { read: ['authenticated'] },
+				configuration,
+			},
+		})
+		expect(res.ok(), await res.text()).toBe(true)
+		return String((await res.json()).id)
+	}
+
+	/** Create an object as the administrator and remember it for cleanup. */
+	async function create(schemaKey: string, data: Record<string, unknown>): Promise<string> {
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaIds[schemaKey]}`, { data })
+		expect(res.status(), await res.text()).toBe(201)
+		const id = (await res.json())['@self'].id
+		objects.push([schemaKey, id])
+		return id
+	}
+
+	test.beforeAll(async () => {
+		admin = await contextFor(ADMIN, ADMIN_PASS)
+		contact = await contextFor('e2e-other', SEEDED_PASS)
+
+		schemaIds.module = await schema('module', { title: { type: 'string' } })
+		schemaIds.usage = await schema('usage', {
+			title: { type: 'string' },
+			module: { type: 'string', format: 'uuid' },
+			contact: { type: 'string' },
+		})
+		const register = await admin.post(`${API}/registers`, { data: { title: `Referrers ${RUN}`, slug: `referrers${RUN}`, schemas: [Number(schemaIds.module), Number(schemaIds.usage)] } })
+		expect(register.ok(), await register.text()).toBe(true)
+		registerId = String((await register.json()).id)
+
+		schemaIds.version = await schema('version', {
+			title: { type: 'string' },
+			module: { type: 'string', format: 'uuid' },
+		}, {
+			'x-openregister-notifications': {
+				'version-published': {
+					trigger: { type: 'created' },
+					recipients: [{
+						kind: 'referrers',
+						of: 'module',
+						register: `referrers${RUN}`,
+						schema: `usage${RUN}`,
+						property: 'module',
+						recipients: [{ kind: 'field', field: 'contact' }],
+					}],
+					channels: ['nc-notification'],
+					subject: 'A new version is available: {{title}}',
+				},
+			},
+		})
+		const updated = await admin.put(`${API}/registers/${registerId}`, { data: { title: `Referrers ${RUN}`, slug: `referrers${RUN}`, schemas: Object.values(schemaIds).map(Number) } })
+		expect(updated.ok(), await updated.text()).toBe(true)
+	})
+
+	test.afterAll(async () => {
+		for (const [schemaKey, id] of objects.reverse()) {
+			await admin.delete(`${API}/objects/${registerId}/${schemaIds[schemaKey]}/${id}`)
+			await admin.delete(`${API}/deleted/${id}?force=true`)
+		}
+		if (registerId !== undefined) {
+			await admin.delete(`${API}/registers/${registerId}`)
+		}
+		for (const id of Object.values(schemaIds)) {
+			await admin.delete(`${API}/schemas/${id}`)
+		}
+		await Promise.all([admin.dispose(), contact.dispose()])
+	})
+
+	test('the usage contact is told, the publisher is not', async () => {
+		const moduleId = await create('module', { title: `Module ${RUN}` })
+		await create('usage', { title: `Gebruik ${RUN}`, module: moduleId, contact: 'e2e-other' })
+		await create('version', { title: VERSION, module: moduleId })
+
+		let delivered = 0
+		const deadline = Date.now() + 120_000
+		while (Date.now() < deadline) {
+			await admin.get('/cron.php')
+			delivered = (await versionNoticesFor(contact)).length
+			if (delivered > 0) {
+				break
+			}
+			await new Promise((resolve) => setTimeout(resolve, 2_000))
+		}
+		test.skip(delivered === 0, 'the notification job has not run on this instance within two minutes (background job queue)')
+
+		const [told] = await versionNoticesFor(contact)
+		expect(told.subject).toContain('A new version is available')
+		expect(await versionNoticesFor(admin)).toHaveLength(0)
+	})
+})

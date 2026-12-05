@@ -67,7 +67,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function index(): JSONResponse {
 		$bundles = $this->bundles->listBundles();
@@ -89,7 +89,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function show(string $id): JSONResponse {
 		return new JSONResponse(
@@ -111,7 +111,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @return JSONResponse The binding, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function bind(string $id): JSONResponse {
 		try {
@@ -142,7 +142,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @return JSONResponse Whether a binding was removed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function unbind(string $id, string $subject): JSONResponse {
 		$removed = $this->bundles->unbind(subject: $subject);
@@ -171,7 +171,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @return JSONResponse What was drafted, or the refusal.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function copy(string $id): JSONResponse {
 		try {
@@ -208,7 +208,7 @@ class ConfigurationBundleController extends Controller {
 	 *
 	 * @return string|null The value, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function optional(string $key): ?string {
 		$value = trim((string)($this->request->getParam(key: $key) ?? ''));

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<RecordTemplate>
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInterface {
 
@@ -60,7 +60,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @param IDBConnection $db Database connection.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: self::TABLE, entityClass: RecordTemplate::class);
@@ -75,7 +75,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @throws DoesNotExistException When no template has that uuid.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function findByUuid(string $uuid): RecordTemplate {
 		$qb = $this->db->getQueryBuilder();
@@ -101,7 +101,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @return RecordTemplate[] The candidates, newest first.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function findCandidates(string $userId, ?ListQuery $query=null): array {
 		$qb = $this->selectReachableBy(userId: $userId);
@@ -148,7 +148,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function insert(Entity $entity): RecordTemplate {
 		$entity = $this->template(entity: $entity);
@@ -169,7 +169,7 @@ class RecordTemplateMapper extends QBMapper implements RecordTemplateMapperInter
 	 *
 	 * @return RecordTemplate The stored template.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function update(Entity $entity): RecordTemplate {
 		$entity = $this->template(entity: $entity);

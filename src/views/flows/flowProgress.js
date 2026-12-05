@@ -2,7 +2,7 @@
  * Helpers for the workflow progress page: durations in hours and days, the
  * run summary, and the task inbox route behind a step's counts.
  *
- * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+ * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

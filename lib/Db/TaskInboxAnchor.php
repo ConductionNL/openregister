@@ -57,7 +57,7 @@ final class TaskInboxAnchor {
 	 *                                    and the blocked and external rules still apply.
 	 * @param string|null $nodeId         Restrict to tasks of this flow node.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function __construct(
 		public readonly ?string $objectUuid = null,

@@ -308,7 +308,7 @@ class AggregationController extends Controller {
 	 *
 	 * @return array<int, array{metric: string, field: mixed}>|null The list, or null for one metric.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	private function parseMetricCommaList(): ?array {
 		$raw = $this->request->getParam('metric');
@@ -657,7 +657,7 @@ class AggregationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	#[Sheddable]
 	public function batch(): JSONResponse {
@@ -717,7 +717,7 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public function report(string $register, string $schema): JSONResponse {
 		$groupFields = $this->parseGroupByParam();
@@ -945,7 +945,7 @@ class AggregationController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When a bound does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	private function withCreatedRange(array $filter, string $from, string $to): array {
 		$range = AggregateReportPeriods::createdRange(from: $from, to: $to);
@@ -997,7 +997,7 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
 	 */
 	public function chart(string $register, string $schema): JSONResponse {
 		try {
@@ -1044,7 +1044,7 @@ class AggregationController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-date-range-filtering-and-period-over-period-comparison
 	 */
 	public function compare(): JSONResponse {
 		$register = trim((string)$this->request->getParam('register', ''));

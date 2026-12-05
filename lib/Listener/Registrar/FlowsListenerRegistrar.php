@@ -98,7 +98,7 @@ final class FlowsListenerRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md
 	 */
 	private static function bindAppEventWebhookListener(IRegistrationContext $context): void {
 		$context->registerServiceAlias(AppEventWebhookListenerInterface::class, WebhookEventListener::class);

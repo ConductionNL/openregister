@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
  */
 
 declare(strict_types=1);
@@ -147,7 +147,7 @@ class PromotionService implements PromotionServiceInterface {
 	 *
 	 * @throws PromotionRefusedException When an organisation is unknown, the OTAP order is not followed or there is nothing to promote.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $sourceUuid, string $targetUuid): array {
 		$source = $this->organisation(uuid: $sourceUuid);
@@ -235,7 +235,7 @@ class PromotionService implements PromotionServiceInterface {
 	 *
 	 * @throws PromotionRefusedException When the order is not followed.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public static function requireOtapOrder(Organisation $source, Organisation $target): void {
 		$order      = TenantLifecycleServiceInterface::OTAP_ORDER;

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
+use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCP\Files\File as NcFile;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -174,9 +175,10 @@ class ManualEntityServiceTest extends TestCase {
 	 *
 	 * @return Chunk
 	 */
-	private function makeChunk(int $id, string $text, int $start = 0, int $index = 0): Chunk {
+	private function makeChunk(int $id, string $text, int $start = 0, int $index = 0, ?string $organisation = null): Chunk {
 		$c = new Chunk();
 		$c->setId($id);
+		$c->setOrganisation($organisation);
 		$c->setTextContent($text);
 		$c->setStartOffset($start);
 		$c->setChunkIndex($index);
@@ -205,8 +207,8 @@ class ManualEntityServiceTest extends TestCase {
 
 		// No existing catalogue row → insert.
 		$this->gdprMapper->expects($this->once())
-			->method('findOneByValueAndType')
-			->with('Jan Jansen', 'PERSON')
+			->method('findOneInOrganisation')
+			->with('Jan Jansen', 'PERSON', null)
 			->willReturn(value: null);
 
 		$insertedEntity = new GdprEntity();
@@ -257,6 +259,101 @@ class ManualEntityServiceTest extends TestCase {
 	}//end testHappyPathNewEntity()
 
 	/**
+	 * A person a reviewer marks by hand gets the capacity suggestion detection gives (REQ-DKP-001):
+	 * "wethouder" in the same sentence suggests public office from the role words; another type gets none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 */
+	public function testAMarkedPersonGetsACapacitySuggestion(): void {
+		$rows = $this->markWithCapacity(type: 'PERSON', value: 'Pieter de Vries', text: 'Getekend, Pieter de Vries, wethouder van Zuiddrecht.');
+		$this->assertSame(expected: 'public-office', actual: $rows[0]['capacity']);
+		$this->assertSame(expected: 'role-words', actual: $rows[0]['capacitySource']);
+
+		$this->setUp();
+		$rows = $this->markWithCapacity(type: 'EMAIL', value: 'p@example.nl', text: 'Mail de wethouder op p@example.nl.');
+		$this->assertArrayNotHasKey(key: 'capacity', array: $rows[0]);
+	}//end testAMarkedPersonGetsACapacitySuggestion()
+
+	/**
+	 * Mark one value with a service that suggests capacities, and return the relation rows it inserted.
+	 *
+	 * @param string $type  The entity type.
+	 * @param string $value The marked value.
+	 * @param string $text  The file text.
+	 *
+	 * @return array<int, array<string, mixed>> The inserted rows.
+	 */
+	private function markWithCapacity(string $type, string $value, string $text): array {
+		$actor = $this->setupWritableFile(fileId: 42);
+		$this->chunkMapper->method('findBySource')->willReturn(value: [$this->makeChunk(id: 100, text: $text)]);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
+		$this->gdprMapper->method('insert')->willReturnArgument(argumentIndex: 0);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
+		$this->auditMapper->method('insert')->willReturnArgument(argumentIndex: 0);
+
+		$seen = [];
+		$this->relationMapper->method('insertBatch')->willReturnCallback(
+			callback: function (array $rows) use (&$seen): array {
+				$seen = $rows;
+				return [new EntityRelation()];
+			}
+		);
+
+		$service = new ManualEntityService(
+			catalogue: new ManualEntityCatalogue(
+				gdprEntityMapper: $this->gdprMapper,
+				entityRelationMapper: $this->relationMapper,
+				chunkMapper: $this->chunkMapper,
+				matcher: new ChunkTextMatcher()
+			),
+			recording: new ManualEntityRecording(auditTrailMapper: $this->auditMapper, rootFolder: $this->rootFolder, db: $this->db),
+			logger: $this->logger,
+			personCapacity: new PersonCapacity()
+		);
+		$service->addManualEntity(request: new ManualEntityRequest(fileId: 42, value: $value, type: $type, actor: $actor));
+
+		$this->assertCount(expectedCount: 1, haystack: $seen);
+		return $seen;
+	}//end markWithCapacity()
+
+	/**
+	 * A manual entity belongs to the organisation of the file's chunks: it is looked
+	 * up there and stamped with it, so another organisation's row is never reused.
+	 *
+	 * @return void
+	 */
+	public function testNewEntityCarriesTheOrganisationOfTheFilesChunks(): void {
+		$fileId = 42;
+		$actor = $this->setupWritableFile(fileId: $fileId);
+
+		$this->chunkMapper->method('findBySource')->willReturn(
+			value: [$this->makeChunk(id: 100, text: 'Aanvraag van Jan Jansen.', organisation: 'org-zuiddrecht')]
+		);
+		$this->gdprMapper->expects($this->once())
+			->method('findOneInOrganisation')
+			->with('Jan Jansen', 'PERSON', 'org-zuiddrecht')
+			->willReturn(value: null);
+		$inserted = null;
+		$this->gdprMapper->expects($this->once())->method('insert')->willReturnCallback(
+			callback: static function (GdprEntity $entity) use (&$inserted): GdprEntity {
+				$entity->setId(7);
+				$inserted = $entity;
+				return $entity;
+			}
+		);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
+		$this->relationMapper->method('insertBatch')->willReturn(value: [new EntityRelation()]);
+
+		$this->service->addManualEntity(
+			request: new ManualEntityRequest(fileId: $fileId, value: 'Jan Jansen', type: 'PERSON', actor: $actor)
+		);
+
+		$this->assertSame(expected: 'org-zuiddrecht', actual: $inserted?->getOrganisation());
+	}//end testNewEntityCarriesTheOrganisationOfTheFilesChunks()
+
+	/**
 	 * Reuse path: catalogue entry already exists for (value, type).
 	 *
 	 * Asserts:
@@ -277,7 +374,7 @@ class ManualEntityServiceTest extends TestCase {
 		$existing = new GdprEntity();
 		$existing->setId(7);
 		$this->gdprMapper->expects($this->once())
-			->method('findOneByValueAndType')
+			->method('findOneInOrganisation')
 			->willReturn(value: $existing);
 
 		// Insert must NOT be called when reusing.
@@ -321,7 +418,7 @@ class ManualEntityServiceTest extends TestCase {
 
 		$existing = new GdprEntity();
 		$existing->setId(7);
-		$this->gdprMapper->method('findOneByValueAndType')->willReturn(value: $existing);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: $existing);
 
 		// All probes return true → every match is a skip.
 		$this->relationMapper->expects($this->exactly(count: 3))
@@ -366,7 +463,7 @@ class ManualEntityServiceTest extends TestCase {
 			value: [$this->makeChunk(id: 100, text: 'nothing relevant here')]
 		);
 
-		$this->gdprMapper->method('findOneByValueAndType')->willReturn(value: null);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
 		$inserted = new GdprEntity();
 		$inserted->setId(9);
 		$this->gdprMapper->expects($this->once())
@@ -408,7 +505,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->chunkMapper->method('findBySource')->willReturn(value: []);
 
 		$this->db->expects($this->never())->method('beginTransaction');
-		$this->gdprMapper->expects($this->never())->method('findOneByValueAndType');
+		$this->gdprMapper->expects($this->never())->method('findOneInOrganisation');
 
 		try {
 			$this->service->addManualEntity(
@@ -500,7 +597,7 @@ class ManualEntityServiceTest extends TestCase {
 
 		$existing = new GdprEntity();
 		$existing->setId(7);
-		$this->gdprMapper->method('findOneByValueAndType')->willReturn(value: $existing);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: $existing);
 
 		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
 		$this->relationMapper->method('insertBatch')->willReturn(value: [new EntityRelation()]);
@@ -539,7 +636,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->chunkMapper->method('findBySource')->willReturn(
 			value: [$this->makeChunk(id: 100, text: 'Jan Jansen en Jan Jansen.')]
 		);
-		$this->gdprMapper->method('findOneByValueAndType')->willReturn(value: null);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
 		$inserted = new GdprEntity();
 		$inserted->setId(7);
 		$inserted->setCategory('personal_data');

@@ -133,6 +133,9 @@
 				</span>
 			</div>
 
+			<!-- Every external service the file's text was sent to (REQ-ADI-005) -->
+			<TextDisclosureList :fileId="fileId" />
+
 			<!-- Re-extract button for failed extractions -->
 			<div
 				v-if="status.extractionStatus === 'failed'"
@@ -153,6 +156,7 @@ import { NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import FileSearchOutline from 'vue-material-design-icons/FileSearchOutline.vue'
 import TabErrorState from '../shared/TabErrorState.vue'
 import ExtractNowButton from './ExtractNowButton.vue'
+import TextDisclosureList from './TextDisclosureList.vue'
 import { fetchFileTab, fileTab } from './fileTabFetch.js'
 
 /**
@@ -182,6 +186,7 @@ export default {
 	components: {
 		TabErrorState,
 		ExtractNowButton,
+		TextDisclosureList,
 		NcEmptyContent,
 		NcLoadingIcon,
 		FileSearchOutline,

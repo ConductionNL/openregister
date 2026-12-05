@@ -6,7 +6,7 @@ import path from 'path'
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { ADMIN_TAB_IDS, moveSectionAnchorToTab, scrollToWhenDrawn, SECTION_TABS } from './adminTabFragment.js'
+import { ADMIN_TAB_IDS, linkedSectionAnchor, moveSectionAnchorToTab, scrollToWhenDrawn, SECTION_TABS } from './adminTabFragment.js'
 
 /**
  * A window stand-in whose address can be read and replaced.
@@ -54,6 +54,22 @@ describe('moveSectionAnchorToTab', () => {
 		}
 	})
 
+	it('opens the tab of the section a deep link names, keeping the query', () => {
+		const link = `${PAGE}?section=calendars&calendar=nl-national&sla=2%3AbusinessDays`
+		const win = windowAt(link)
+		expect(moveSectionAnchorToTab(win)).toBe('working-calendars')
+		expect(win.location.href).toBe(`${link}#flows`)
+	})
+
+	it('lets a fragment win over the section a deep link names, and ignores an unknown section', () => {
+		const tabbed = windowAt(`${PAGE}?section=calendars#access`)
+		expect(moveSectionAnchorToTab(tabbed)).toBe('')
+		expect(tabbed.history.replaceState).not.toHaveBeenCalled()
+		const unknown = windowAt(`${PAGE}?section=nothing`)
+		expect(moveSectionAnchorToTab(unknown)).toBe('')
+		expect(linkedSectionAnchor('not a url')).toBe('')
+	})
+
 	it('does nothing without a window', () => {
 		expect(moveSectionAnchorToTab(undefined)).toBe('')
 		expect(moveSectionAnchorToTab({ location: { hash: '#api-tokens' } })).toBe('')
@@ -76,7 +92,7 @@ describe('scrollToWhenDrawn', () => {
 		const frames = []
 		let drawn = false
 		const doc = { getElementById: jest.fn(() => (drawn ? element : null)) }
-		scrollToWhenDrawn('api-tokens', { doc, nextFrame: (cb) => frames.push(cb), frames: 5 })
+		scrollToWhenDrawn('api-tokens', { doc, nextFrame: (cb) => frames.push(cb), frames: 5, settle: 0 })
 		expect(element.scrollIntoView).not.toHaveBeenCalled()
 		frames.shift()()
 		drawn = true
@@ -93,5 +109,30 @@ describe('scrollToWhenDrawn', () => {
 		expect(doc.getElementById).toHaveBeenCalledTimes(3)
 		scrollToWhenDrawn('', { doc, nextFrame: (cb) => frames.push(cb) })
 		expect(doc.getElementById).toHaveBeenCalledTimes(3)
+	})
+
+	it('keeps the element in place while the cards above it grow, until the reader moves', () => {
+		let top = 0
+		const element = { scrollIntoView: jest.fn(() => { top = 0 }), getBoundingClientRect: () => ({ top }) }
+		const listeners = {}
+		const doc = {
+			getElementById: () => element,
+			addEventListener: (name, cb) => { listeners[name] = cb },
+			removeEventListener: (name) => { delete listeners[name] },
+		}
+		const frames = []
+		scrollToWhenDrawn('section-llm', { doc, nextFrame: (cb) => frames.push(cb), settle: 10 })
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(1)
+
+		top = 640 // a card above finished loading and pushed the section down
+		frames.shift()()
+		frames.shift()()
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
+
+		listeners.wheel()
+		top = 300
+		while (frames.length > 0) frames.shift()()
+		expect(element.scrollIntoView).toHaveBeenCalledTimes(2)
+		expect(listeners).toEqual({})
 	})
 })

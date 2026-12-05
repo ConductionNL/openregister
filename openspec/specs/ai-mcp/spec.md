@@ -455,6 +455,12 @@ for an agent to page deliberately.
 - **THEN** the payload MUST be limited to the page size
 - **AND** the response MUST indicate more results exist (has-more / total count)
 
+#### Scenario: Derived reads carry the schema's virtual calculations
+- **GIVEN** a schema declaring `x-openregister-calculations` with `materialise: false` (for example a lead's `daysSinceActivity`)
+- **WHEN** an agent calls the derived `search` or `get` tool
+- **THEN** each returned object MUST carry those calculated values, as the REST read gives them with `_extend=calculations`
+- **AND** an agent MUST NOT need a separate aggregation tool to read a value the schema already declares
+
 ### Requirement: REQ-DERIVED-005 — Writes go through ObjectService with RBAC intact
 
 The derived `create` / `update` / `delete` tools MUST perform their writes
@@ -840,3 +846,17 @@ contract `IMcpToolProvider::invokeTool()` already documents.
 - The facade does not set `setAgent()` on the underlying tool instances; see
   design.md's Non-Goals for the accepted trade-off this implies for
   `AbstractTool`-derived built-in tools' view-scoped filtering.
+
+### Requirement: A derived tool entry may declare its reach
+
+A verb entry of the `x-openregister-mcp` dialect MAY carry a `reach` key whose value MUST be one of `self`, `user`, `instance` or `external` (`ToolReachLevels::ORDER`). The schema save MUST refuse any other value with the error code `mcp-bad-reach`. The tool derived from that verb MUST carry the declared value on its descriptor under `reach`, the key `ToolReachResolver` reads, and a verb that declares no `reach` MUST NOT get one invented. `reach` is advisory and MUST NOT gate invocation.
+
+#### Scenario: a declared reach reaches the descriptor
+- **GIVEN** a schema whose `x-openregister-mcp` tools declare `get` with `reach: user` and `update` with `reach: instance`
+- **WHEN** the derived tools are listed
+- **THEN** the `get` descriptor carries `reach: user` and the `update` descriptor `reach: instance`
+- **AND** a `delete` verb that declares no reach carries no `reach` key
+
+#### Scenario: an unknown reach is refused
+- **WHEN** a schema is saved with a verb entry declaring `reach: everyone`
+- **THEN** the save is refused with `mcp-bad-reach`

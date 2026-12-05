@@ -207,7 +207,7 @@ import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import ActionMenu from '../../components/shared/ActionMenu.vue'
 import SwitchOrganisationModal from '../../modals/organisation/SwitchOrganisationModal.vue'
 import IndexRowDescription from '../IndexRowDescription.vue'
-import { reloadAppData } from '../../services/AppInitializationService.js'
+import { loadActiveOrganisation, reloadAppData } from '../../services/AppInitializationService.js'
 import { deleteAction, editAction, viewAction } from '../../services/menuActions.js'
 import {
 	BUILTIN_ACTIONS_OFF,
@@ -343,11 +343,14 @@ export default {
 	 */
 	async mounted() {
 		try {
-			// Load Nextcloud groups into store first (needed for edit modal)
-			await organisationStore.loadNextcloudGroups()
-			// Then load organisations
-			await organisationStore.refreshOrganisationList()
-			await organisationStore.getActiveOrganisation()
+			// The Nextcloud groups (for the edit modal) and the organisations
+			// together; the list shares the app's boot read when that still
+			// runs, and its answer names the active organisation.
+			const [, listed] = await Promise.all([
+				organisationStore.loadNextcloudGroups(),
+				organisationStore.refreshOrganisationList({ shareInFlight: true }),
+			])
+			await loadActiveOrganisation(listed?.data)
 		} catch (error) {
 			console.error('Error loading organisation data:', error)
 		}

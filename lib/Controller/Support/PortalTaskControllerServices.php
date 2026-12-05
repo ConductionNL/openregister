@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the portal task API.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 final class PortalTaskControllerServices {
 	/**
@@ -34,7 +34,7 @@ final class PortalTaskControllerServices {
 	 * @param PortalTaskDomain   $domain   The domain bundle.
 	 * @param PortalTaskPlatform $platform The platform bundle.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function __construct(
 		public readonly PortalTaskDomain $domain,

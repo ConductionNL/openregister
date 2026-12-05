@@ -267,7 +267,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 			// The catalogue verb a delegate or stand-in must hold on the subject.
 			'requiredMandate',
 			'priority', 'dueAt', 'expiresAt', 'onTimeout', 'onReject',
-			'outcomes', 'outcomeKey', 'failOnReject', 'heartbeatMinutes', 'advance',
+			'outcomes', 'outcomeKey', 'failOnReject', 'failOnWithdraw', 'heartbeatMinutes', 'advance',
 			// The business-timer half. Absent from a node, nothing is armed and
 			// the node behaves exactly as it did before these existed.
 			'sla', 'calendar', 'ladder', 'escalationRules',
@@ -446,6 +446,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 		$bag = FlowTaskBridge::outcomeBagFor(task: $task);
 
 		$this->refuseIfRejected(step: $step, bag: $bag);
+		$this->refuseIfWithdrawn(step: $step, bag: $bag);
 
 		return $this->placeOutcome(step: $step, bag: $bag);
 	}//end answerFromTask()
@@ -474,6 +475,35 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 		}
 
 	}//end refuseIfRejected()
+
+	/**
+	 * Stop the run on a withdrawn task, when the flow opted in with `failOnWithdraw`.
+	 *
+	 * A task that ended without being completed (terminated, disabled) was
+	 * withdrawn: nobody answered. By default the outcome bag says so
+	 * (`decided: false`) and the flow routes on it. A step that opts in fails
+	 * instead, so a case does not move past a question nobody answered.
+	 *
+	 * @param UserTaskStep         $step The items and configuration.
+	 * @param array<string, mixed> $bag  The outcome bag.
+	 *
+	 * @return void
+	 *
+	 * @throws FlowStop On an opted-in withdrawal.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-a-withdrawn-task-fails-the-step-when-the-step-opts-in
+	 */
+	private function refuseIfWithdrawn(UserTaskStep $step, array $bag): void {
+		if ($bag['decided'] === true || ($step->config['failOnWithdraw'] ?? false) !== true) {
+			return;
+		}
+
+		throw new FlowStop(
+			reason: sprintf('Withdrawn: task %s ended as %s without an answer', (string)$bag['taskUuid'], (string)$bag['state']),
+			isError: true
+		);
+
+	}//end refuseIfWithdrawn()
 
 	/**
 	 * Create the one task and remember it in this node's slot.
@@ -877,6 +907,10 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 				'Off by default: being told "no" is usually the flow working, not breaking. Route on the outcome instead.'
 			))),
 			$this->field(field: new NodeFormField(
+				key: 'failOnWithdraw', label: $this->l10n->t('Treat a withdrawn task as a failure'), type: 'boolean', help: $this->l10n->t(
+				'Off by default: a task that is cancelled without an answer continues the flow with "decided" false. On, the step fails instead.'
+			))),
+			$this->field(field: new NodeFormField(
 				key: 'advance', label: $this->l10n->t('Continue after the answer'), type: 'text', help: $this->l10n->t(
 				'How far the run continues inside the request that completes the task: 0 leaves it to the background worker (default), '
 				. 'a number runs that many steps, "all" runs to the next pause or the end.'
@@ -975,7 +1009,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_USER_TASK;
@@ -987,7 +1021,7 @@ class UserTaskNode implements IFlowNode, UserTaskNodeInterface, IFlowNodeConfigK
 	 *
 	 * @return string The palette category.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_HUMAN;

@@ -133,7 +133,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			}
 		);
 
-		$this->objects->method('searchObjects')->willReturnCallback(
+		$this->objects->method('searchObjectsPaginated')->willReturnCallback(
 			function (array $query = [], bool $_rbac = true, bool $_multitenancy = true, SearchOptions $options = new SearchOptions()): array {
 				$views = $options->views;
 				$this->searches[] = [
@@ -144,7 +144,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 					'views' => $views,
 				];
 
-				return ($this->listable[(string)$this->currentUser] ?? []);
+				return ['results' => ($this->listable[(string)$this->currentUser] ?? [])];
 			}
 		);
 
@@ -240,7 +240,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->termEngineMovesDeadlinesTwoDays();
 		$this->listable['alice'] = [$this->object('zaak-1', 'Bezwaar 2026-114', '2026-10-17')];
 
-		$results = $this->schemaCalendar('principals/users/alice')->search();
+		$results = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
 
 		$this->assertCount(1, $results);
 		$this->assertSame('openregister-9-zaak-1-beslistermijn@openregister.app', $results[0]['id']);
@@ -274,7 +274,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		preg_match_all('/^DTSTART;VALUE=DATE:(\d{8})\r$/m', $body, $feedStarts);
 		preg_match_all('/^TRIGGER;RELATED=START:(.*)\r$/m', $body, $feedTriggers);
 
-		$results = $this->schemaCalendar('principals/users/alice')->search();
+		$results = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
 
 		$this->assertSame(
 			['openregister-9-zaak-1-beslistermijn@openregister.app', 'openregister-9-zaak-2-beslistermijn@openregister.app'],
@@ -297,8 +297,8 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->listable['alice'] = [$this->object('zaak-a', 'Van Alice', '2026-10-17')];
 		$this->listable['bob']   = [$this->object('zaak-b', 'Van Bob', '2026-10-17')];
 
-		$alice = $this->schemaCalendar('principals/users/alice')->search();
-		$bob   = $this->schemaCalendar('principals/users/bob')->search();
+		$alice = $this->schemaCalendar('principals/users/alice')->search('', [], ['types' => []]);
+		$bob   = $this->schemaCalendar('principals/users/bob')->search('', [], ['types' => []]);
 
 		$this->assertSame(['openregister-9-zaak-a-beslistermijn@openregister.app'], array_column($alice, 'id'));
 		$this->assertSame(['openregister-9-zaak-b-beslistermijn@openregister.app'], array_column($bob, 'id'));
@@ -307,7 +307,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		foreach ($this->searches as $search) {
 			$this->assertTrue($search['rbac']);
 			$this->assertTrue($search['multitenancy']);
-			$this->assertSame(['schema' => '9'], $search['query']['@self']);
+			$this->assertSame(['schema' => ['9']], $search['query']['@self']);
 			$this->assertNull($search['views']);
 		}
 	}
@@ -315,7 +315,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 	public function testADeniedReadAnswersNoEvents(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
-		$objects->expects($this->once())->method('searchObjects')
+		$objects->expects($this->once())->method('searchObjectsPaginated')
 			->willThrowException(new RuntimeException('Access denied'));
 
 		$sources = new ObjectCalendarFeedSources($objects, $this->schemas, $this->views, $this->userManager);
@@ -335,14 +335,14 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$schema = $this->deadlineSchema();
 		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
 
-		$this->assertSame([], $calendar->search());
+		$this->assertSame([], $calendar->search('', [], ['types' => []]));
 	}
 
 	public function testAnUnknownOrNonUserPrincipalNeverReachesTheObjects(): void {
 		$this->listable['alice'] = [$this->object('zaak-a', 'Van Alice', '2026-10-17')];
 
-		$this->assertSame([], $this->schemaCalendar('principals/users/mallory')->search());
-		$this->assertSame([], $this->schemaCalendar('principals/groups/admin')->search());
+		$this->assertSame([], $this->schemaCalendar('principals/users/mallory')->search('', [], ['types' => []]));
+		$this->assertSame([], $this->schemaCalendar('principals/groups/admin')->search('', [], ['types' => []]));
 		$this->assertSame([], $this->searches);
 	}
 
@@ -377,7 +377,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->assertSame('Mijn termijnen', $calendars[0]->getDisplayName());
 		$this->assertSame('#AA0000', $calendars[0]->getDisplayColor());
 
-		$results = $calendars[0]->search();
+		$results = $calendars[0]->search('', [], ['types' => []]);
 
 		$this->assertSame(['openregister-9-zaak-v-beslistermijn@openregister.app'], array_column($results, 'id'));
 		$this->assertSame('openregister-view-5', $results[0]['calendar-key']);
@@ -436,7 +436,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertSame(
 			['openregister-9-z2-beslistermijn@openregister.app'],
-			array_column($calendar->search('', [], [], 1, 1), 'id')
+			array_column($calendar->search('', [], ['types' => []], 1, 1), 'id')
 		);
 	}
 

@@ -395,7 +395,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When denied, or undeterminable.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function assertExternal(TaskVerbAttempt $attempt): void {
 		if ($attempt->verb === 'create') {
@@ -421,7 +421,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When the verb is one of REFUSED_FOR_EXTERNAL.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function refuseExternalPooling(TaskVerbAttempt $attempt): void {
 		if (in_array($attempt->verb, self::REFUSED_FOR_EXTERNAL, true) === true) {
@@ -445,7 +445,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When denied.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	private function assertExternalCancel(TaskVerbAttempt $attempt): void {
 		if ($attempt->verb !== 'cancel') {
@@ -479,7 +479,7 @@ class TaskAuthorizationService {
 	 *
 	 * @throws TaskAccessDeniedException When the caller is not the matched party.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	private function assertMatchedParty(TaskVerbAttempt $attempt): void {
 		$party = trim((string)$attempt->task->getAssignee());

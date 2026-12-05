@@ -106,4 +106,27 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 
 		$this->assertSame($entries, (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: $entries));
 	}//end testUnreadableEntriesAndUnaffectedSchemasPassUnchanged()
+
+	/**
+	 * A settings change names an app and a setting, not a schema, and masked its
+	 * secrets when it was written; it passes unmasked, while a schema-less object
+	 * row is still masked.
+	 *
+	 * @return void
+	 */
+	public function testASettingsChangeIsNotMaskedAsAnObjectRow(): void {
+		$mapper = $this->createMock(SchemaMapperInterface::class);
+		$mapper->expects($this->never())->method('find');
+		$settings = [
+			'schema' => null,
+			'action' => 'settings.updated',
+			'changed' => ['app' => 'openregister', 'key' => 'multitenancy.enabled', 'old' => 'true', 'new' => 'false', 'secret' => ''],
+		];
+		$objectRow = ['schema' => null, 'action' => 'update', 'changed' => ['bsn' => '123456782']];
+
+		$result = (new ExplicitRevealTrailMasker(schemaMapper: $mapper))->mask(entries: [$settings, $objectRow]);
+
+		$this->assertSame($settings, $result[0]);
+		$this->assertSame(['bsn' => '*****6782'], $result[1]['changed']);
+	}//end testASettingsChangeIsNotMaskedAsAnObjectRow()
 }//end class

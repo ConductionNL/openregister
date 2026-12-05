@@ -202,7 +202,7 @@ class McpAnnotationValidatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-reach-annotation/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
+	 * @spec openspec/specs/ai-mcp/spec.md#requirement-a-derived-tool-entry-may-declare-its-reach
 	 */
 	public function testReachMustBeAReachLevel(): void {
 		foreach (['self', 'user', 'instance', 'external'] as $level) {

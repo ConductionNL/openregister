@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+ * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Exception\TaskConflictException;
 /**
  * State to VTODO status, VTODO status to requested verb, priority both ways.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+ * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
  */
 final class TaskVtodoStatusMapping {
 
@@ -96,7 +96,7 @@ final class TaskVtodoStatusMapping {
 	 *
 	 * @return string One of the four VTODO status values.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
 	 */
 	public static function render(string $state): string {
 		return self::RENDER[$state] ?? self::NEEDS_ACTION;
@@ -118,7 +118,7 @@ final class TaskVtodoStatusMapping {
 	 *
 	 * @throws TaskConflictException When the status names no legal transition.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
 	 */
 	public static function requestedVerb(string $vtodoStatus, Task $task): ?string {
 		$incoming = strtoupper(trim($vtodoStatus));
@@ -165,7 +165,7 @@ final class TaskVtodoStatusMapping {
 	 *
 	 * @return int The iCal 0-9 value.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	public static function priority(?string $priority): int {
 		return self::PRIORITY[strtolower(trim((string)$priority))] ?? self::PRIORITY['normal'];
@@ -176,7 +176,7 @@ final class TaskVtodoStatusMapping {
 	 *
 	 * @return array<string, string> state => VTODO status.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
 	 */
 	public static function mapping(): array {
 		return self::RENDER;

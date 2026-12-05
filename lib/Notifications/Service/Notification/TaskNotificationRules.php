@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Task rule registry: the seed data of this change (ADR-001).
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 class TaskNotificationRules implements TaskNotificationRulesInterface {
 
@@ -274,7 +274,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return array<string, array<string, mixed>> Rules keyed by name.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function getRules(): array {
 		return self::RULES;
@@ -285,7 +285,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return array<string, array<string, string>> Property name => JSON-schema fragment.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function payloadProperties(): array {
 		return self::PAYLOAD_PROPERTIES;
@@ -296,7 +296,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return array<string, mixed> `properties` plus `x-openregister-notifications`.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function asSchemaArray(): array {
 		return [
@@ -310,7 +310,7 @@ class TaskNotificationRules implements TaskNotificationRulesInterface {
 	 *
 	 * @return Schema The synthetic schema.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function buildSchema(): Schema {
 		$schema = new Schema();

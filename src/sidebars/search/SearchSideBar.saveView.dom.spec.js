@@ -137,7 +137,7 @@ const ACTIVE = { id: 7, name: 'My pets', description: 'Mine', isPublic: true, is
 async function sidebar({ store = {}, state = {} } = {}) {
 	stores.navigationStore = lenient({ sidebarState: { search: true }, setSidebarState: jest.fn() })
 	stores.objectStore = lenient({
-		searchParams: { search: 'cats', filters: { colour: ['black'] } },
+		searchParams: { _search: 'cats', filters: { colour: ['black'] } },
 		updateSearchParams: jest.fn(),
 		refetchSearchCollection: jest.fn(),
 		setSearchVisibleColumns: jest.fn(),
@@ -372,7 +372,7 @@ describe('search sidebar events', () => {
 		await flushPromises()
 
 		expect(stores.navigationStore.setSidebarState).toHaveBeenCalledWith('search', false)
-		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, { search: '  black   cat ' })
+		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(1, { _search: '  black   cat ' })
 		expect(wrapper.vm.searchTerms).toEqual(['black', 'cat'])
 		expect(stores.objectStore.updateSearchParams).toHaveBeenNthCalledWith(2, {
 			filters: { colour: ['black'], size: ['small'] },

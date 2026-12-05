@@ -92,7 +92,7 @@ class ReadEventVisibilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testAPropertyRevealIsAReadAction(): void {
 		$rule = $this->rule('daan', '[]');
@@ -109,7 +109,7 @@ class ReadEventVisibilityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function testFilterGatesRevealsLikeReads(): void {
 		$entries = [['action' => 'property.revealed'], ['action' => 'update'], ['action' => 'read']];

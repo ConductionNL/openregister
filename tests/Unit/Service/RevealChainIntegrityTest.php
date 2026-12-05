@@ -36,7 +36,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/audit-hash-chain/spec.md
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);

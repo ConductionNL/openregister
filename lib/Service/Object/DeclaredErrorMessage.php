@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Opis\JsonSchema\Errors\ValidationError;
  * Null means "nothing declared": the caller then builds today's message, so a
  * schema without `x-error-messages` answers exactly as before.
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
  */
 final class DeclaredErrorMessage {
 
@@ -83,7 +83,7 @@ final class DeclaredErrorMessage {
 	 *
 	 * @return string|null The message, or null when the failing property declares none.
 	 *
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
 	public function forError(ValidationError $error): ?string {
 		if (in_array($error->keyword(), self::WRAPPERS, true) === true) {

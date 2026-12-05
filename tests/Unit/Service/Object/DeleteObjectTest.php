@@ -754,7 +754,7 @@ class DeleteObjectTest extends TestCase {
 	/**
 	 * A soft delete moves `updated` to the deletion moment, the same one `deleted.deletedAt` records.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	public function testASoftDeleteMovesUpdatedToTheDeletionMoment(): void {
 		$object = $this->createObjectEntity('uuid-sync-1');

@@ -1,0 +1,38 @@
+{
+  "id": "appProjectbeheer",
+  "name": "Projectbeheer",
+  "tables": [
+    {
+      "id": "tblProjecten",
+      "name": "Projecten",
+      "primaryFieldId": "fldNaam",
+      "fields": [
+        {"id": "fldNaam", "name": "Naam", "type": "singleLineText"},
+        {"id": "fldBudget", "name": "Budget", "type": "number", "options": {"precision": 0}},
+        {"id": "fldTelling", "name": "Telling", "type": "count", "options": {"recordLinkFieldId": "fldTaken"}}
+      ],
+      "records": [
+        {"id": "recP1", "createdTime": "2026-11-01T09:00:00.000Z", "fields": {"Naam": "Riolering", "Budget": 12000, "Telling": 1}},
+        {"id": "recP2", "createdTime": "2026-11-01T09:01:00.000Z", "fields": {"Naam": "Speeltuin", "Budget": 800, "Telling": 1}}
+      ]
+    },
+    {
+      "id": "tblTaken",
+      "name": "Taken",
+      "views": [{"id": "viwA", "name": "Alle taken", "type": "grid"}, {"id": "viwB", "name": "Per status", "type": "kanban"}, {"id": "viwC", "name": "Nieuwe taak", "type": "form"}],
+      "primaryFieldId": "fldTitel",
+      "fields": [
+        {"id": "fldTitel", "name": "Titel", "type": "singleLineText"},
+        {"id": "fldProject", "name": "Project", "type": "multipleRecordLinks", "options": {"linkedTableId": "tblProjecten", "prefersSingleRecordLink": true}},
+        {"id": "fldStatus", "name": "Status", "type": "singleSelect", "options": {"choices": [{"id": "selNieuw", "name": "nieuw"}, {"id": "selKlaar", "name": "klaar"}]}},
+        {"id": "fldDeadline", "name": "Deadline", "type": "date", "options": {"dateFormat": {"name": "iso"}}},
+        {"id": "fldAfgerond", "name": "Afgerond", "type": "checkbox"}
+      ],
+      "records": [
+        {"id": "recT1", "createdTime": "2026-11-02T09:00:00.000Z", "fields": {"Titel": "Graven", "Project": ["recP1"], "Status": "nieuw", "Deadline": "2026-12-01"}},
+        {"id": "recT2", "createdTime": "2026-11-02T09:01:00.000Z", "fields": {"Titel": "Schommel plaatsen", "Project": ["recP2"], "Status": "klaar", "Afgerond": true}},
+        {"id": "recT3", "createdTime": "2026-11-02T09:02:00.000Z", "fields": {"Titel": "Opruimen", "Project": ["recP99"]}}
+      ]
+    }
+  ]
+}

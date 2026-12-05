@@ -151,7 +151,7 @@ interface PermissionCatalogueInterface {
 	/**
 	 * Every grantable permission, keyed by verb.
 	 *
-	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}>
+	 * @return array<string, array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}>
 	 *         The catalogue.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
@@ -192,7 +192,7 @@ interface PermissionCatalogueInterface {
 	 *
 	 * @param string $verb The verb.
 	 *
-	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool}|null
+	 * @return array{verb: string, app: string, description: string, levels: array<int, string>, canonical: bool, rulesDecide?: bool}|null
 	 *         The entry, or null.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md

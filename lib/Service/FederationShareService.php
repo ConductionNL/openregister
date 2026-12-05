@@ -161,7 +161,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-serves-exactly-what-its-scope-grants-req-fse-001
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function createOutgoingShare(array $params): FederatedShare {
 		$data  = $this->outgoingShareData(params: $params);
@@ -190,7 +190,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 *
 	 * @throws FederatedShareNotDeliveredException When the other instance could not take the share.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	private function sendToRemote(FederatedShare $share): FederatedShare {
 		if ($this->sender === null) {
@@ -415,7 +415,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	 * @throws NotAuthorizedException When the caller may not change the share.
 	 * @throws InvalidArgumentException When the share is not a pending incoming share.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function answerIncomingShare(int $id, bool $accept): FederatedShare {
 		$share = $this->shareMapper->find(id: $id);

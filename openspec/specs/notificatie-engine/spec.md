@@ -1703,6 +1703,263 @@ a persistent webhook.
 - **THEN** nothing SHALL be sent
 - **AND** the reason SHALL be logged
 
+### Requirement: A rule can fire when a note is added
+
+`x-openregister-notifications` SHALL accept the trigger `noteAdded`, which
+fires when a note is added to an object of the schema, optionally restricted
+to `public` or `internal` notes. A delivery for this trigger SHALL NOT reach the
+note's author and SHALL NOT reach anyone who cannot read the object. Templates
+SHALL be able to use the note's author and a plain-text excerpt of at most 140
+characters.
+
+#### Scenario: a watcher hears about a new comment
+
+- **GIVEN** a task schema with a `noteAdded` rule addressing `watchers` on the nc-notification channel
+- **AND** a colleague who watches task "Replace boiler" and can read it
+- **WHEN** a planner posts `POST /api/objects/{register}/{schema}/{id}/notes` with a message on that task
+- **THEN** the colleague receives a notification naming the planner and the task, linking to the task
+- **AND** the planner receives no notification for their own note
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+#### Scenario: a watcher who lost access is not told
+
+- **GIVEN** the same rule and a watcher whose read access to the task was removed
+- **WHEN** a note is added to the task
+- **THEN** that watcher receives nothing
+- @e2e exclude {specified only; task 1.3 adds the dispatcher test, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+### Requirement: A rule can address the people behind referring objects
+
+`x-openregister-notifications` SHALL accept a recipient kind `referrers` that
+names a register, a schema and a property. It SHALL find the objects of that
+schema whose property refers to the triggering object, or to the objects the
+triggering object points at through an optional `of` property, and SHALL
+resolve a nested recipient block of any other kind against each of them. It
+SHALL read at most 200 referring objects and SHALL record when it stopped at
+that cap. A person it reaches SHALL be told only when they can read the
+triggering object.
+
+#### Scenario: organisations using an application hear about a new version
+
+- **GIVEN** a `moduleVersion` rule `module-version-published` with a `referrers` recipient of `of: module`, schema `usage`, property `module`, and nested `object-acl` with `read`
+- **AND** two `usage` objects pointing at module "Zaaksysteem X", readable by the members of two municipalities
+- **WHEN** a supplier creates a new `moduleVersion` for "Zaaksysteem X"
+- **THEN** the members of both municipalities receive the new version notification
+- @e2e exclude {specified only; task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+#### Scenario: a nested referrers block is refused
+
+- **GIVEN** a functional administrator importing a schema
+- **WHEN** a rule's `referrers` recipient nests another `referrers` block
+- **THEN** the import reports the rule invalid, naming `recipients`
+- @e2e exclude {specified only; task 2.1 adds the validator tests, task 3.1 adds tests/e2e/ci/notify-new-note.spec.ts}
+
+### Requirement: Every dispatch of a declared notification leaves a readable record
+
+A notification declaration MAY carry a `key`. Each evaluation of a declared notification for one object event SHALL write one automation record with kind `notification`, the key, the notification slug, the schema, the object uuid, the event id, the time, counts per channel and an outcome `sent`, `partial`, `failed` or `skipped`, with the reason when skipped. The record SHALL NOT name recipients.
+
+#### Scenario: an app's automation shows its sends
+
+- **GIVEN** a schema with a notification declared with `key` `aut-7f3a`
+- **WHEN** an object event triggers it and two of three recipients are reached by mail
+- **THEN** `GET /api/automation-records?kind=notification&key=aut-` returns one record for that object with outcome `partial` and mail counts 2 sent, 1 failed
+- @e2e exclude {backend; task 3.1 adds a Newman case}
+
+#### Scenario: a duplicate is recorded as skipped
+
+- **GIVEN** the same notification with an idempotency key
+- **WHEN** the same event fires twice within the dedup window
+- **THEN** the second record has outcome `skipped` with reason `duplicate`
+- @e2e exclude {backend; covered by a unit test on the dispatcher}
+
+### Requirement: Automation records are read by key prefix under the object's read access
+
+`GET /api/automation-records` SHALL return automation records filtered by kind, key prefix, schema, object and time range, and SHALL return only records of objects the caller may read.
+
+#### Scenario: a reader sees only what they may read
+
+- **GIVEN** records for objects of a schema the caller may not read
+- **WHEN** the caller reads `GET /api/automation-records?key=aut-`
+- **THEN** those records are not returned
+- @e2e exclude {authorisation; covered by a controller test with a real RBAC fixture}
+
+### Requirement: A reminder is anchored to a named date property, with an offset (REQ-SHR-003)
+
+A reminder rule SHALL declare the date property it counts from and an offset
+before or after it, expressed in the same `{value, unit}` shape the timers
+use, including business units resolved against the working calendar. Any
+date property the schema declares SHALL be usable as the anchor. A rule
+naming a property the schema does not declare, or a property that is not a
+date, SHALL be refused at schema save with HTTP 422 naming the property. A
+change to the anchor property SHALL re-arm the reminder from the new date.
+
+#### Scenario: a reminder counts from the hearing date
+
+- **GIVEN** a reminder anchored to `hearingDate` with an offset of 3 business days before
+- **WHEN** an object is saved with a hearing date
+- **THEN** the reminder is due three business days before it
+
+#### Scenario: moving the date moves the reminder
+
+- **GIVEN** the same object with the reminder armed
+- **WHEN** the hearing date is moved two weeks later
+- **THEN** the reminder is re-armed from the new date
+
+#### Scenario: an anchor that is not a date is refused at save
+
+- **GIVEN** a reminder anchored to a string property
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422 naming the property
+- @e2e exclude {annotation validator, covered by unit tests}
+
+### Requirement: A reminder repeats a bounded number of times (REQ-SHR-004)
+
+A reminder MAY declare a repeat interval and a maximum number of repeats.
+After each dispatch the reminder SHALL re-arm at the interval until the
+maximum is reached, and SHALL then stop. A repeat interval without a maximum
+SHALL be refused at schema save, because a reminder that cannot end is a
+mailing list nobody can leave. Each repeat SHALL be recorded in the
+notification history with its sequence number.
+
+#### Scenario: a chase runs three times and stops
+
+- **GIVEN** a reminder with a repeat interval of 7 days and a maximum of 3
+- **WHEN** the condition stays unmet for a month
+- **THEN** three reminders are dispatched, seven days apart
+- **AND** no fourth is dispatched
+
+#### Scenario: an unbounded repeat is refused at save
+
+- **GIVEN** a reminder declaring a repeat interval and no maximum
+- **WHEN** the schema is saved
+- **THEN** the save fails with HTTP 422
+- @e2e exclude {annotation validator, covered by unit tests}
+
+### Requirement: A reminder stops itself when the thing it chases is done (REQ-SHR-005)
+
+A reminder MAY declare a stop condition over the object's own data, in the
+same filter grammar the scheduled trigger uses. The condition SHALL be
+evaluated immediately before each dispatch. When it holds, the reminder
+SHALL NOT dispatch, SHALL stop re-arming, and SHALL record that it stopped
+with the condition that ended it.
+
+#### Scenario: the document arrives and the chasing stops
+
+- **GIVEN** a reminder chasing a missing attachment, with a stop condition on that property being present
+- **WHEN** the attachment is uploaded before the next dispatch
+- **THEN** no further reminder is dispatched
+- **AND** the reminder records that it stopped, naming the condition
+
+#### Scenario: an unmet condition leaves the reminder running
+
+- **GIVEN** the same reminder with the attachment still missing
+- **WHEN** the next dispatch is due
+- **THEN** the reminder is dispatched
+- @e2e exclude {scheduled sweep, covered by unit tests with a clock fixture}
+
+#### Scenario: a closed object stops its reminders
+
+- **GIVEN** a reminder whose stop condition names the closed state
+- **WHEN** the object reaches that state
+- **THEN** the reminder stops and records the state that ended it
+
+### Requirement: A consuming app reads what a notification and a lifecycle action did
+
+OpenRegister SHALL keep, for 90 days, one record per notification it sends
+(`kind: notification`) and one per typed lifecycle action it runs
+(`kind: lifecycle`), each with the declared key, the time, the subject object
+(register, schema, id), and `outcome` `sent`/`done` or `failed` with a short
+reason; a notification record SHALL also carry the number of recipients. It
+SHALL answer them through `GET /api/automation-outcomes` filtered by
+`keyPrefix` and `since`, newest first, paginated, only for subject objects the
+caller may read. A record SHALL hold no message body and no recipient address.
+
+#### Scenario: a maker sees that the reminder went out
+
+- GIVEN an automation compiled to the notification key `aut-7f3c-reminder`
+- AND OpenRegister sent it on Tuesday for case `Z-2026-0042` to two people
+- WHEN buildiq asks `GET /api/automation-outcomes?keyPrefix=aut-7f3c`
+- THEN the answer holds one `notification` record for `Z-2026-0042` with `outcome: sent` and `recipients: 2`
+
+#### Scenario: a failed lifecycle action says why
+
+- GIVEN an automation whose typed lifecycle action `aut-9a1d-close` could not run because the case was locked
+- WHEN buildiq asks for its outcomes
+- THEN the answer holds one `lifecycle` record with `outcome: failed` and the reason
+
+#### Scenario: another department's case stays out
+
+- GIVEN outcome records for a case the caller may not read
+- WHEN the caller asks for those keys
+- THEN those records are not in the answer
+
+### Requirement: A recipient that can never resolve is refused on import (REQ-RRN-01)
+
+A recipient written as an empty `groups` or `users` list MUST be refused
+at declaration time as `notification-recipient-names-nobody`.
+
+A recipient naming a group that exists but is empty MUST NOT be refused.
+Every declared group ships empty on a fresh install, so refusing it would
+fail the import of every correct annotation on every new instance.
+
+#### Scenario: An empty recipient list is refused
+
+- GIVEN a rule whose recipient declares `groups: []`
+- WHEN the annotation is validated
+- THEN it is refused as `notification-recipient-names-nobody`
+
+#### Scenario: A declared but unstaffed group is accepted
+
+- GIVEN a rule naming a group that exists and has no members
+- WHEN the annotation is validated
+- THEN it is accepted, because who is in a group is an instance question and not a declaration error
+
+### Requirement: A dispatch that reached nobody is recorded (REQ-RRN-02)
+
+Dispatch MUST report how many recipients it reached, and a dispatch
+reaching zero MUST be recorded against the rule. The record MUST be made
+once per rule per run, with the count continuing underneath, so a storm
+produces one line and not hundreds.
+
+#### Scenario: A rule resolving to nobody is recorded
+
+- GIVEN a rule whose recipients resolve to no one
+- WHEN it is dispatched for an object
+- THEN the rule is recorded as having reached nobody
+
+#### Scenario: Four hundred objects produce one line
+
+- GIVEN the same rule reaching nobody for four hundred objects in one run
+- WHEN the run completes
+- THEN one line was written for that rule
+- AND the occurrence count reflects all four hundred
+
+### Requirement: The record reaches a person, not only a log (REQ-RRN-03)
+
+The aggregate of which rules reached nobody MUST be readable by an
+administrator on a surface they already visit, and MUST NOT depend on
+knowing which string to search the log for.
+
+The recorder MUST be a shared service, not built privately inside the
+dispatcher, or the aggregate is discarded with the dispatcher instance.
+
+> Met by tasks 3.1 and 3.2: the recorder is one shared service, its
+> counts persist in `RuleReachLedger`, and the admin settings read them
+> through `GET /api/notification-rule-reach`. Task 3.3, a notification to
+> somebody who is not looking, stays open as a decision.
+
+#### Scenario: An administrator sees that a rule is unstaffed
+
+- GIVEN a rule that reached nobody during the last run
+- WHEN an administrator opens the notification settings
+- THEN they are told which rules reached nobody, and how often
+
+#### Scenario: Nothing depends on searching the log
+
+- GIVEN an administrator who has never heard of the log marker
+- WHEN they want to know whether their rules reach anybody
+- THEN the answer is on a page and not only in a log line
+
 ## Current Implementation Status
 - **Partially implemented -- in-app notifications**: `NotificationService` (`lib/Service/NotificationService.php`) exists and integrates with Nextcloud's `IManager` (INotificationManager). Currently limited to `configuration_update_available` notifications. `Notifier` (`lib/Notification/Notifier.php`) implements `INotifier` for formatting notifications with translations. Registered as a notifier service in `appinfo/info.xml`.
 - **Partially implemented -- webhook notifications**: `WebhookService` (`lib/Service/WebhookService.php`) handles outbound webhook delivery with HMAC signing, event filtering, and payload mapping. `WebhookEventListener` (`lib/Listener/WebhookEventListener.php`) listens for 55+ object/register/schema/configuration lifecycle events and triggers webhooks. Webhook entities stored via `WebhookMapper` with `organisation` field for multi-tenant scoping. Delivery logged in `WebhookLog`/`WebhookLogMapper`.

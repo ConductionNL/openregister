@@ -307,6 +307,35 @@ class PermissionHandlerChainContractTest extends TestCase {
 	}//end testTheCustomVerbEventNamesTheSessionCaller()
 
 	/**
+	 * A declared verb whose declaration says the rules decide is answered by the schema's block, not refused.
+	 *
+	 * The matcher answers the block's `match`: yes admits, no refuses, and the
+	 * "no evaluator" refusal is not reached either way.
+	 *
+	 * @return void
+	 */
+	public function testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock(): void {
+		$allowed = [
+			'auth'        => ['sign' => [['group' => 'authenticated', 'match' => ['assignee' => '$userId']]]],
+			'user'        => ['id' => 'ana', 'groups' => ['behandelaars']],
+			'action'      => 'sign',
+			'declared'    => ['sign'],
+			'rulesDecide' => true,
+			'object'      => ['owner' => 'bea', 'data' => ['title' => 't']],
+		];
+		$refused = $allowed;
+		$refused['condFalse'] = true;
+
+		$this->assertTrue(condition: $this->evaluate(case: $allowed));
+		$this->assertFalse(condition: $this->evaluate(case: $refused));
+		$this->assertNotContains(
+			needle: 'warning: [PermissionHandler] A declared custom verb has no evaluator; refusing '
+				.'{"action":"sign","declaredBy":"zaken-app","schemaId":41,"userId":"ana"}',
+			haystack: $this->lines
+		);
+	}//end testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock()
+
+	/**
 	 * An enforced deny is decided before the caller is resolved, so it sees no user id
 	 * and resolves the session itself.
 	 *
@@ -566,7 +595,7 @@ class PermissionHandlerChainContractTest extends TestCase {
 			objectScopeResolver: new ObjectScopeResolver(),
 			denyResolver: new DenyResolver(matcher: new DenyEntryMatcher()),
 			denyEnforcementMode: new DenyEnforcementMode(appConfig: $appConfig, logger: $logger),
-			permissionCatalogue: $this->catalogue(declared: ($case['declared'] ?? [])),
+			permissionCatalogue: $this->catalogue(declared: ($case['declared'] ?? []), rulesDecide: ($case['rulesDecide'] ?? false)),
 			derivedGrantStore: $this->derivedStore(derived: $derived),
 			derivedGrantResolver: $this->derivedResolver(derived: $derived)
 		);
@@ -744,15 +773,15 @@ class PermissionHandlerChainContractTest extends TestCase {
 	 *
 	 * @return PermissionCatalogue
 	 */
-	private function catalogue(array $declared): PermissionCatalogue {
+	private function catalogue(array $declared, bool $rulesDecide = false): PermissionCatalogue {
 		$catalogue = $this->createMock(originalClassName: PermissionCatalogue::class);
 		$catalogue->method('declarationFor')->willReturnCallback(
-			static function (string $verb) use ($declared): ?array {
+			static function (string $verb) use ($declared, $rulesDecide): ?array {
 				if (in_array($verb, $declared, true) === false) {
 					return null;
 				}
 
-				return ['canonical' => false, 'app' => 'zaken-app'];
+				return ['canonical' => false, 'app' => 'zaken-app', 'rulesDecide' => $rulesDecide];
 			}
 		);
 

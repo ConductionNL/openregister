@@ -125,7 +125,7 @@ final class NotificationTriggerMatcher {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	private function noteVisibilityMatches(array $triggerSpec): bool {
 		if (array_key_exists('visibility', $triggerSpec) === false) {

@@ -253,7 +253,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/company-lookup-mock-register/specs/integration-company-lookup/spec.md
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
 	 */
 	private function answersFromMockRegister(): bool {
 		if ($this->mockRegister === null) {

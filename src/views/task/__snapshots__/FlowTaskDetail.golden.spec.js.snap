@@ -30,6 +30,7 @@ exports[`FlowTaskDetail.load reads a failing read 1`] = `
         "uuid": "t-1",
       },
     },
+    "audit": [],
     "loading": false,
     "notFound": true,
     "task": null,
@@ -63,6 +64,7 @@ exports[`FlowTaskDetail.load reads a found task 1`] = `
         "uuid": "t-1",
       },
     },
+    "audit": [],
     "loading": false,
     "notFound": false,
     "task": {
@@ -80,6 +82,17 @@ exports[`FlowTaskDetail.load reads a found task 1`] = `
       false,
       null,
     ],
+    [
+      [
+        "/gen/apps/openregister/api/v1/flow-tasks/t-1/audit",
+      ],
+      false,
+      false,
+      {
+        "title": "Check",
+        "uuid": "t-1",
+      },
+    ],
   ],
   "shown": [],
 }
@@ -93,6 +106,7 @@ exports[`FlowTaskDetail.load reads a missing task 1`] = `
         "uuid": "t-1",
       },
     },
+    "audit": [],
     "loading": false,
     "notFound": true,
     "task": null,
@@ -120,6 +134,7 @@ exports[`FlowTaskDetail.load reads a network failure 1`] = `
         "uuid": "t-1",
       },
     },
+    "audit": [],
     "loading": false,
     "notFound": true,
     "task": null,

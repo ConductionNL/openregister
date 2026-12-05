@@ -19,6 +19,7 @@ export function connectionOf(authConfig) {
 	return {
 		...Object.fromEntries(fields),
 		writable: authConfig.writable === true,
+		tables: Array.isArray(authConfig.tables) ? [...authConfig.tables] : [],
 	}
 }
 
@@ -36,6 +37,7 @@ export function authConfigOf(connection, driver) {
 		driver,
 		...Object.fromEntries(fields),
 		writable: connection.writable === true,
+		tables: Array.isArray(connection.tables) ? [...connection.tables] : [],
 	}
 }
 

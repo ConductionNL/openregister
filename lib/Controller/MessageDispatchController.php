@@ -160,7 +160,7 @@ class MessageDispatchController extends Controller {
 	 * @no-admin-idor-exempt No per-object resource on the send itself: it goes through the admin-owned source;
 	 *   a bound `object` is resolved with the caller's own read access, as on the other channels.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	#[NoAdminRequired]
 	public function emailSend(): JSONResponse {
@@ -196,7 +196,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return array<string,mixed>|JSONResponse `{to: [...], subject, text, html?, replyTo?}`, or the refusal.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-e-mail-is-a-channel-of-the-dispatch-leaf
 	 */
 	private function composedEmail(): array|JSONResponse {
 		$to = $this->addresses(value: $this->request->getParam('to', null));
@@ -309,7 +309,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return JSONResponse The scheduled message, or the refusal.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	private function scheduleSend(string $channel, string $source, string $path, ?OutboundMessage $message = null): JSONResponse {
 		if ($this->scheduler === null) {
@@ -347,7 +347,7 @@ class MessageDispatchController extends Controller {
 	 *
 	 * @return ObjectEntity|JSONResponse|null
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	private function boundObject(): ObjectEntity|JSONResponse|null {
 		$named = $this->request->getParam('object', null);

@@ -866,6 +866,7 @@
   "lib/Search/Service/Geo/GeoResponseCrsInterface.php",
   "lib/Search/Service/Geo/GetFeatureRequest.php",
   "lib/Search/Service/Quality/DedupCreatePolicyInterface.php",
+  "lib/Search/Service/Reporting/ScheduledTemplateReport.php",
   "lib/Search/Service/Search/PlaceholderResolverInterface.php",
   "lib/Search/Service/Search/PlaceholderResolvers.php",
   "lib/Search/Service/Vectorization/EmbeddingProbe.php",

@@ -165,7 +165,7 @@ class MagicSearchHandler {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private const ROW_METADATA_KINDS = [
 		'uuid'               => 'scalar',
@@ -1544,7 +1544,7 @@ class MagicSearchHandler {
 			$scope->connection = $connection;
 			$scope->existingColumns = $request->existingColumns;
 			$scope->folding = $this->searchFolding(query: $query);
-			$scope->stemming = $this->stemmingConfiguration(isPostgres: $isPostgres);
+			$scope->stemming = $this->stemmingConfiguration(isPostgres: $isPostgres, query: $query);
 			$conditions[] = $this->buildSearchConditionSql(search: trim($search), scope: $scope);
 		}
 
@@ -1638,7 +1638,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The quoted user id.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function quotedDraftOwner(): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();
@@ -1661,7 +1661,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The predicate, without a leading AND.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function preservedConditionSql(array $query, ?Schema $schema, LifecycleColumns $columns): ?string {
 		$lens = new PreservedListLens();
@@ -1757,7 +1757,7 @@ class MagicSearchHandler {
 	 * @return string|null The predicate, without a leading AND.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
 	 */
 	private function draftConditionSql(LifecycleColumns $columns, DraftListRequest $request): ?string {
 		$lens = new DraftListLens();
@@ -2310,14 +2310,24 @@ class MagicSearchHandler {
 	/**
 	 * The configuration this search stems with: the saved one on PostgreSQL, unless it is `simple`.
 	 *
-	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 * None for `_accents=exact`: a language's stemmer strips accents itself
+	 * (Dutch folds é to e before stemming), so the stemmed match would still
+	 * find "Café" for `cafe` where the request asked to compare accents.
+	 *
+	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
+	 * @param array<string, mixed> $query      The search query.
 	 *
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
 	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
-	private function stemmingConfiguration(bool $isPostgres): ?string {
+	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
 		if ($isPostgres === false || $this->textSearch === null) {
+			return null;
+		}
+
+		if (SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true) {
 			return null;
 		}
 
@@ -2368,12 +2378,13 @@ class MagicSearchHandler {
 		foreach ($this->searchableProperties(scope: $leaf->scope) as $propName => $propDef) {
 			$quotedCol = $this->searchColumn(scope: $leaf->scope, propName: $propName);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propDef);
-			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true) {
+			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
 				$conditions[] = $leaf->similarity(plain: $quotedCol, text: "{$quotedCol}::text");
 				continue;
 			}
 
-			$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf);
+			$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $leaf, property: $propDef);
 			$conditions[] = $leaf->columnMatch(column: $quotedCol, likePattern: $leaf->quote(value: $pattern));
 		}
 
@@ -2441,16 +2452,21 @@ class MagicSearchHandler {
 	 *
 	 * @param string     $matchType The resolved match type.
 	 * @param SearchLeaf $leaf      The term.
+	 * @param array      $property  The property definition; a list matches per element.
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar::likeEscape() is a pure function over a
 	 *                                      string, shared so a declared match type escapes a
 	 *                                      user's `%` exactly as a parsed term does.
 	 */
-	private function patternForMatchType(string $matchType, SearchLeaf $leaf): string {
+	private function patternForMatchType(string $matchType, SearchLeaf $leaf, array $property = []): string {
+		if (self::isListProperty(property: $property) === true) {
+			return (self::listElementPattern(matchType: $matchType, literal: $leaf->literal) ?? $leaf->pattern);
+		}
+
 		if ($matchType === PropertySearchProfileInterface::MATCH_EXACT) {
 			return SearchGrammar::likeEscape(value: $leaf->literal);
 		}
@@ -2461,6 +2477,61 @@ class MagicSearchHandler {
 
 		return $leaf->pattern;
 	}//end patternForMatchType()
+
+	/**
+	 * Whether a property holds a list, stored as JSON text.
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return bool True for `type: array`.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function isListProperty(array $property): bool {
+		return strtolower((string)($property['type'] ?? '')) === 'array';
+	}//end isListProperty()
+
+	/**
+	 * Whether a property is stored in a json column: a list or an object.
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return bool True for `type: array` and `type: object`.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function isJsonProperty(array $property): bool {
+		return in_array(strtolower((string)($property['type'] ?? '')), ['array', 'object'], true);
+	}//end isJsonProperty()
+
+	/**
+	 * The LIKE pattern that matches one element of a list column's JSON text.
+	 *
+	 * `exact` asks for an element (or a value inside an element object) equal to the
+	 * term, `prefix` for one that starts with it: the JSON text quotes each string,
+	 * so the quotes bound the match. Other match types keep the term's own pattern.
+	 *
+	 * @param string $matchType The property's match type.
+	 * @param string $literal   The term.
+	 *
+	 * @return string|null The pattern, or null to keep the term's own.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar's escape is a pure function.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private static function listElementPattern(string $matchType, string $literal): ?string {
+		$escaped = SearchGrammar::likeEscape(value: $literal);
+		if ($matchType === PropertySearchProfileInterface::MATCH_EXACT) {
+			return '%"' . $escaped . '"%';
+		}
+
+		if ($matchType === PropertySearchProfileInterface::MATCH_PREFIX) {
+			return '%"' . $escaped . '%';
+		}
+
+		return null;
+	}//end listElementPattern()
 
 	/**
 	 * Build a `like` condition with bound parameters.
@@ -3626,7 +3697,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
 	 */
 	private function applyBasicFilters(TableFilterRun $run): void {
@@ -3705,7 +3776,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function applyDraftFilter(TableFilterRun $run, LifecycleColumns $columns): void {
 		$qb     = $run->qb;
@@ -3728,7 +3799,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function applyPreservedFilter(TableFilterRun $run, LifecycleColumns $columns): void {
 		$qb        = $run->qb;
@@ -3745,7 +3816,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The parameter placeholder.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function boundDraftOwner(IQueryBuilder $qb): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();
@@ -5479,7 +5550,7 @@ class MagicSearchHandler {
 		$scope  = new SearchLeafScope(schema: $run->schema(), isPostgres: $this->isPostgresPlatform());
 		$scope->fuzzyEnabled = $fuzzyEnabled;
 		$scope->folding      = $this->searchFolding(query: $run->query);
-		$scope->stemming     = $this->stemmingConfiguration(isPostgres: $scope->isPostgres);
+		$scope->stemming     = $this->stemmingConfiguration(isPostgres: $scope->isPostgres, query: $run->query);
 		$searchRun           = new SearchTermRun(filter: $run, scope: $scope);
 
 		// A term carrying AND/OR/NOT, brackets, a quoted phrase or a wildcard is
@@ -5563,12 +5634,17 @@ class MagicSearchHandler {
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
 		$predicates = [];
 		foreach ($run->scope->schema->getProperties() ?? [] as $field => $propertyConfig) {
+			if (is_array($propertyConfig) === true && $this->isListSearchable(property: $propertyConfig) === true) {
+				$predicates[] = $qb->createFunction($this->listSearchPredicate(run: $run, field: (string)$field, property: $propertyConfig, pattern: $pattern));
+				continue;
+			}
+
 			if ($this->isSubstringSearchable(propertyConfig: $propertyConfig) === false) {
 				continue;
 			}
@@ -5591,6 +5667,66 @@ class MagicSearchHandler {
 	}//end propertySearchPredicates()
 
 	/**
+	 * Whether the plain free-text scan reads a list property: only when it declares an
+	 * exact, prefix or fulltext match type. A list that declares nothing stays out, as
+	 * it always has, and a fuzzy one keeps its similarity arm.
+	 *
+	 * @param array $property The property definition.
+	 *
+	 * @return bool True when the list's JSON text is scanned.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function isListSearchable(array $property): bool {
+		$declared = ($property['matchType'] ?? null);
+		if (self::isListProperty(property: $property) === false
+			|| $this->searchProfile === null
+			|| is_string($declared) === false
+			|| trim($declared) === ''
+			|| $this->searchProfile->participatesInFreeText(property: $property) === false
+		) {
+			return false;
+		}
+
+		return in_array(
+			$this->searchProfile->matchTypeFor(property: $property),
+			[PropertySearchProfileInterface::MATCH_EXACT, PropertySearchProfileInterface::MATCH_PREFIX, PropertySearchProfileInterface::MATCH_FULLTEXT],
+			true
+		);
+	}//end isListSearchable()
+
+	/**
+	 * One list property's predicate on the plain substring path, over its JSON text.
+	 *
+	 * @param SearchTermRun     $run      The term run.
+	 * @param string            $field    The property name.
+	 * @param array             $property The property definition.
+	 * @param IParameter|string $pattern  The bound `%term%` parameter, kept for fulltext.
+	 *
+	 * @return string The predicate.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function listSearchPredicate(SearchTermRun $run, string $field, array $property, IParameter|string $pattern): string {
+		$matchType   = $this->searchProfile?->matchTypeFor(property: $property) ?? PropertySearchProfileInterface::MATCH_FULLTEXT;
+		$listPattern = self::listElementPattern(matchType: $matchType, literal: strtolower($run->term()));
+		if ($listPattern !== null) {
+			$pattern = $run->qb()->createNamedParameter($listPattern);
+		}
+
+		$quotedCol = $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $field), isPostgres: $run->scope->isPostgres);
+		if ($run->scope->folding !== null) {
+			return $run->scope->folding->match(quotedColumn: "t.{$quotedCol}", quotedPattern: (string)$pattern, nullSafe: false);
+		}
+
+		if ($run->scope->isPostgres === true) {
+			return "LOWER(t.{$quotedCol}::text) LIKE {$pattern}";
+		}
+
+		return "LOWER(CAST(t.{$quotedCol} AS CHAR)) LIKE {$pattern}";
+	}//end listSearchPredicate()
+
+	/**
 	 * The bound pattern one property compares with on the substring path: the
 	 * shared `%term%` for a full-text or fuzzy property, else a pattern shaped
 	 * by its `exact` or `prefix` match type, escaped as a parsed term is.
@@ -5604,7 +5740,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IParameter|string The bound pattern for this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
 		if ($this->searchProfile === null) {
@@ -5778,13 +5914,20 @@ class MagicSearchHandler {
 		foreach ($this->searchableProperties(scope: $run->leaf->scope) as $field => $propertyConfig) {
 			$quotedCol = $this->searchColumn(scope: $run->leaf->scope, propName: $field);
 			$matchType = $this->searchProfile()->matchTypeFor(property: $propertyConfig);
-			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $run->leaf->scope->isPostgres === true) {
+			// The similarity() function is pg_trgm's: without the extension a fuzzy property keeps the substring match.
+			if ($matchType === PropertySearchProfileInterface::MATCH_FUZZY && $run->leaf->scope->isPostgres === true && $this->hasPgTrgmExtension() === true) {
 				$conditions[] = $this->leafFuzzyConditionQbSql(run: $run, quotedCol: $quotedCol);
 				continue;
 			}
 
-			$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType);
-			$conditions[]  = $this->leafMatchQbSql(run: $run, column: "t.{$quotedCol}", pattern: $columnPattern);
+			$columnPattern = $this->leafColumnPatternQbSql(run: $run, matchType: $matchType, property: $propertyConfig);
+			$column = "t.{$quotedCol}";
+			// A json column has no '' value for COALESCE, so PostgreSQL compares its text.
+			if ($run->leaf->scope->isPostgres === true && self::isJsonProperty(property: $propertyConfig) === true) {
+				$column .= '::text';
+			}
+
+			$conditions[] = $this->leafMatchQbSql(run: $run, column: $column, pattern: $columnPattern);
 		}
 
 		return $conditions;
@@ -5835,17 +5978,23 @@ class MagicSearchHandler {
 	 *
 	 * @param SearchLeafRun $run       The leaf: query builder, term and its bound pattern.
 	 * @param string        $matchType The property's match type.
+	 * @param array         $property  The property definition; a list matches per element.
 	 *
 	 * @return string The bound parameter
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType): string {
+	private function leafColumnPatternQbSql(SearchLeafRun $run, string $matchType, array $property = []): string {
 		if ($matchType === PropertySearchProfileInterface::MATCH_FULLTEXT) {
 			return $run->patternParam;
 		}
 
-		return (string)$run->qb->createNamedParameter($this->patternForMatchType(matchType: $matchType, leaf: $run->leaf));
+		$pattern = $this->patternForMatchType(matchType: $matchType, leaf: $run->leaf, property: $property);
+		if (self::isListProperty(property: $property) === true) {
+			$pattern = strtolower($pattern);
+		}
+
+		return (string)$run->qb->createNamedParameter($pattern);
 	}//end leafColumnPatternQbSql()
 
 	/**

@@ -1,7 +1,7 @@
 /**
  * The record page's Follow props and read-state requests.
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -148,6 +148,15 @@ describe('read state', () => {
 
 		await expect(sendReadState(address, 'DELETE', fetchFn)).resolves.toBe(true)
 		expect(fetchFn).toHaveBeenCalledWith(readStateUrl(address), expect.objectContaining({ method: 'DELETE' }))
+	})
+
+	it('reads the answer\'s body, so the browser can close the request; a body that fails to read keeps the answer', async () => {
+		const text = jest.fn().mockResolvedValue('{}')
+		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text }))).resolves.toBe(true)
+		expect(text).toHaveBeenCalledTimes(1)
+
+		const broken = jest.fn().mockRejectedValue(new Error('aborted'))
+		await expect(sendReadState(address, 'PUT', jest.fn().mockResolvedValue({ ok: true, text: broken }))).resolves.toBe(true)
 	})
 
 	it('reports a refusal and a network failure as false', async () => {

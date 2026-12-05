@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * Counts the existing objects that break a newly declared identity.
  *
- * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
  */
 class IdentityBreachCounter {
 
@@ -70,7 +70,7 @@ class IdentityBreachCounter {
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string}|null The warning, or null.
 	 *
-	 * @spec openspec/changes/modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
 	public function warningFor(Schema $schema, ?array $previousConfiguration): ?array {
 		$evaluator = new UniqueConstraintEvaluator();

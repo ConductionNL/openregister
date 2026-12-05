@@ -170,7 +170,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
 	 * @spec openspec/specs/tenant-quotas/spec.md
-	 * @spec openspec/changes/quota-measures-the-rendered-body/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-quota-measures-the-rendered-body/tasks.md#task-1
 	 */
 	public function beforeOutput(string|Controller $controller, string $methodName, string $output): string {
 		$orgUuid = $this->bandwidthOrg;

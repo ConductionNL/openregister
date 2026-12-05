@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Exception\FlowTimerValidationException;
  *
  * Built by {@see ServiceHoursClock::frame()} for one computation.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class ServiceHoursFrame {
 	/**
@@ -57,7 +57,7 @@ final class ServiceHoursFrame {
 	 *
 	 * @throws FlowTimerValidationException When the calendar never opens.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function due(DateTimeInterface $from, float $hours): DateTimeImmutable {
 		$moment = $this->inZone(moment: $from);
@@ -89,7 +89,7 @@ final class ServiceHoursFrame {
 	 *
 	 * @throws FlowTimerValidationException When the span exceeds the bounded walk.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function elapsed(DateTimeInterface $from, DateTimeInterface $to): float {
 		$start = $this->inZone(moment: $from);

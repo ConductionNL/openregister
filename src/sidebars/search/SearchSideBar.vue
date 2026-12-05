@@ -799,7 +799,7 @@ export default {
 		 * @return {string} Current search string
 		 */
 		searchValueForSidebar() {
-			return objectStore.searchParams.search || ''
+			return objectStore.searchParams._search || ''
 		},
 
 		/**
@@ -1098,7 +1098,7 @@ export default {
 		 */
 		onSearchInput(value) {
 			const search = value || ''
-			objectStore.updateSearchParams({ search })
+			objectStore.updateSearchParams({ _search: search })
 			this.searchTerms = search
 				? search.trim().split(/\s+/).filter(Boolean)
 				: []
@@ -1127,7 +1127,7 @@ export default {
 		 * CnIndexSidebar @columns-change: persist visible columns.
 		 *
 		 * @spec openspec/changes/retrofit-2026-05-25-fe-sidebars/tasks.md#task-8
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @param {Array<string>} columns
 		 */
 		onColumnsChange(columns) {
@@ -1364,7 +1364,8 @@ export default {
 			objectStore.setSearchParams({
 				register: registerId,
 				schema: schemaId,
-				search,
+				// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
+				_search: search,
 				filters,
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
@@ -1903,7 +1904,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		onViewPresentationInput(presentation) {
 			this.viewPresentation = presentation
@@ -1914,7 +1915,7 @@ export default {
 		 * Put the save form's presentation back to a table, with no refusal.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		resetViewPresentation() {
 			this.viewPresentation = { viewType: 'table' }
@@ -2213,7 +2214,7 @@ export default {
 				}
 			})
 			objectStore.updateSearchParams({
-				search:
+				_search:
 					this.searchTerms.length > 0 ? this.searchTerms.join(' ') : '',
 				filters: activeFilters,
 			})

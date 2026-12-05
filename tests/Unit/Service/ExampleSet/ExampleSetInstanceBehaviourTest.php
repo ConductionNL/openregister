@@ -330,6 +330,31 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->assertSame(5, $found->getUserQuota());
 	}
 
+	/**
+	 * A municipality the set made before it declared a TOOI id gains it on a rerun; one it holds is kept.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-tooi-identifier
+	 */
+	public function testEnsureFillsAMissingTooiOfAnOrganisationTheSetMade(): void {
+		$tooi  = 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999';
+		$found = self::organisation('u1');
+		$this->mapper->method('findBySlug')->willReturn($found);
+		$this->mapper->expects($this->once())->method('update')->with($found);
+
+		$this->assertSame('', $this->instance()->ensure(self::declared(['tooi' => $tooi]), ['u1'])['error']);
+		$this->assertSame($tooi, $found->getTooi());
+	}
+
+	public function testEnsureKeepsTheTooiAnOrganisationHolds(): void {
+		$found = self::organisation('u1');
+		$found->setTooi('https://identifier.overheid.nl/tooi/id/gemeente/gm0001');
+		$this->mapper->method('findBySlug')->willReturn($found);
+		$this->mapper->expects($this->never())->method('update');
+
+		$this->instance()->ensure(self::declared(['tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999']), ['u1']);
+		$this->assertSame('https://identifier.overheid.nl/tooi/id/gemeente/gm0001', $found->getTooi());
+	}
+
 	public function testEnsureWritesNothingWhenNoQuotaIsMissing(): void {
 		$found = self::organisation('u1');
 		$found->setStorageQuota(1);
@@ -369,7 +394,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		);
 
 		$result = $this->instance()->ensure(
-			self::declared(['type' => 'gemeente', 'contactEmail' => 'info@gemeente.example', 'quota' => ['requests' => 100], 'members' => ['sanne', 'esra']])
+			self::declared(['type' => 'gemeente', 'contactEmail' => 'info@gemeente.example', 'tooi' => 'https://identifier.overheid.nl/tooi/id/gemeente/gm9999', 'quota' => ['requests' => 100], 'members' => ['sanne', 'esra']])
 		);
 
 		$this->assertSame(['uuid' => 'new-uuid', 'created' => true, 'error' => ''], $result);
@@ -377,6 +402,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->assertSame('gemeente', $inserted->getSlug());
 		$this->assertSame('gemeente', $inserted->getType());
 		$this->assertSame('info@gemeente.example', $inserted->getContactEmail());
+		$this->assertSame('https://identifier.overheid.nl/tooi/id/gemeente/gm9999', $inserted->getTooi());
 		$this->assertSame(100, $inserted->getRequestQuota());
 		$this->assertNull($inserted->getStorageQuota());
 		$this->assertSame(['sanne', 'esra'], array_values($inserted->getUsers()));
@@ -395,6 +421,7 @@ class ExampleSetInstanceBehaviourTest extends TestCase {
 		$this->instance()->ensure(self::declared(['type' => '', 'contactEmail' => '']));
 
 		$this->assertNull($inserted->getContactEmail());
+		$this->assertNull($inserted->getTooi());
 	}
 
 	public function testEnsureReportsAFailedInsert(): void {

@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/credential-broker-organisation-scope/specs/credential-broker/spec.md#organisation-credential-administration
+ * @spec openspec/specs/credential-broker/spec.md#organisation-credential-administration
  */
 
 declare(strict_types=1);

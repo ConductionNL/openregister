@@ -31,7 +31,7 @@ use Exception;
  * @category Service
  * @package  OCA\OpenRegister\Service\Timeline
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineValidationException extends Exception {
 
@@ -60,7 +60,7 @@ class TimelineValidationException extends Exception {
 	 *
 	 * @return array<string,string> The errors.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function getErrors(): array {
 		return $this->errors;

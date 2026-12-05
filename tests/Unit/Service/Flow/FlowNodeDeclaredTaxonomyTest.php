@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md
+ * @spec openspec/specs/flow-node-taxonomy/spec.md
  */
 
 declare(strict_types=1);
@@ -133,6 +133,7 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 			'LockObjectNode' => ['serviceTask', 'objects'],
 			'UnlockObjectNode' => ['serviceTask', 'objects'],
 			'TagObjectNode' => ['serviceTask', 'objects'],
+			'WriteFileNode' => ['serviceTask', 'objects'],
 			'LoopNode' => ['serviceTask', 'objects'],
 
 			// Integrations. Reading a source is a serviceTask.

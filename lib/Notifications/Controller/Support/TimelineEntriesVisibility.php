@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Services of the timeline entries API.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class TimelineEntriesVisibility {
 	/**
@@ -39,7 +39,7 @@ final class TimelineEntriesVisibility {
 	 * @param TimelineVisibilityService $visibility The internal or public flag and who may set it.
 	 * @param LoggerInterface           $logger     Logger.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		public readonly ReferenceService $references,

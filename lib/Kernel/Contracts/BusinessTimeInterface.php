@@ -27,7 +27,7 @@ use DateTimeImmutable;
  * Units are the timer units of {@see \OCA\OpenRegister\Kernel\Contracts\Notifications\TimerUnits}.
  * Bound to \OCA\OpenRegister\Service\Flow\Timer\BusinessTime.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 interface BusinessTimeInterface {
 

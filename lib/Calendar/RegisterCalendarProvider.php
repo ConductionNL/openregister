@@ -186,10 +186,13 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			// is fetched) should see the calendar even if the schema's
 			// organisation differs from the user's active organisation.
 			// Per-object ACLs gate the actual event content.
-			$allSchemas = $this->sources->catalog->schemas()->findAll(
+			// Only schemas whose configuration has a calendarProvider section are
+			// read and built (the instance's other schemas are not hydrated).
+			$candidates = $this->sources->catalog->schemas()->findAllWithConfigurationKey(
+				key: 'calendarProvider',
 				_multitenancy: false
 			);
-			$this->enabledSchemasCache = $this->calendarEnabled(schemas: $allSchemas);
+			$this->enabledSchemasCache = $this->calendarEnabled(schemas: $candidates);
 		} catch (\Exception $e) {
 			$this->logLoadFailure(what: 'schemas', exception: $e);
 			$this->enabledSchemasCache = [];

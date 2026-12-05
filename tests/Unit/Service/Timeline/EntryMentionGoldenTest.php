@@ -90,6 +90,11 @@ class EntryMentionGoldenTest extends TestCase {
 
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $param) {
+			// An optional collaborator keeps its default: the golden pins the required wiring.
+			if ($param->isOptional() === true) {
+				break;
+			}
+
 			$type = $param->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type);
 			$args[] = $this->build($type->getName());

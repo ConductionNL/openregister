@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IDBConnection;
  *
  * @psalm-suppress PossiblyUnusedMethod
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TextBlockMapper extends QBMapper {
 	use NotificationQueryTrait;
@@ -65,7 +65,7 @@ class TextBlockMapper extends QBMapper {
 	 *
 	 * @return TextBlock|null The block, or null when none is administered.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findBySlug(string $slug): ?TextBlock {
 		$found = $this->findFirstOrNull(qb: $this->selectWhereEquals(columns: ['slug' => $slug]));
@@ -87,7 +87,7 @@ class TextBlockMapper extends QBMapper {
 	 *
 	 * @return array<int, TextBlock> The blocks a handler may insert.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function findInScope(TextBlockScope $scope): array {
 		$qb = $this->db->getQueryBuilder();

@@ -104,7 +104,7 @@ class BrpMockRegister {
 				],
 				static fn ($value): bool => is_string($value) === true && $value !== ''
 			),
-			'verblijfplaats' => ($person['verblijfplaats'] ?? []),
+			'verblijfplaats' => self::placeShape(place: ($person['verblijfplaats'] ?? [])),
 			'partners' => array_values(array_filter((array)($person['partners'] ?? []), 'is_array')),
 			'kinderen' => array_values(array_filter((array)($person['kinderen'] ?? []), 'is_array')),
 		];
@@ -120,6 +120,43 @@ class BrpMockRegister {
 
 		return $shaped;
 	}//end haalCentraalShape()
+
+	/**
+	 * A flat mock address with the HaalCentraal `verblijfadres` beside it.
+	 *
+	 * The mock rows hold `straat`, `huisnummer`, `postcode` and `woonplaats`
+	 * at the top of `verblijfplaats`; HaalCentraal answers them under
+	 * `verblijfadres` (`officieleStraatnaam`, `korteStraatnaam`, ...). The
+	 * flat keys stay, so the address object id is read where it always was.
+	 *
+	 * @param mixed $place The mock `verblijfplaats`.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function placeShape(mixed $place): array {
+		if (is_array($place) === false) {
+			return [];
+		}
+
+		if (isset($place['verblijfadres']) === true || isset($place['straat']) === false) {
+			return $place;
+		}
+
+		$place['verblijfadres'] = array_filter(
+			[
+				'officieleStraatnaam' => $place['straat'],
+				'korteStraatnaam' => $place['straat'],
+				'huisnummer' => ($place['huisnummer'] ?? null),
+				'huisletter' => ($place['huisletter'] ?? null),
+				'huisnummertoevoeging' => ($place['huisnummertoevoeging'] ?? null),
+				'postcode' => ($place['postcode'] ?? null),
+				'woonplaats' => ($place['woonplaats'] ?? null),
+			],
+			static fn ($value): bool => $value !== null && $value !== ''
+		);
+
+		return $place;
+	}//end placeShape()
 
 	/**
 	 * The mock object of one BSN, or null.

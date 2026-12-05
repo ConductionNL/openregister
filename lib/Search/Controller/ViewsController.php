@@ -133,6 +133,35 @@ class ViewsController extends Controller {
 	}//end requireReachableView()
 
 	/**
+	 * The view with the `_presentation` of this request, when one is sent.
+	 *
+	 * A reader who switched the open view for this page only (REQ-VIEW-PRES-07)
+	 * sends the presentation as `_presentation` (JSON). Nothing is stored.
+	 *
+	 * @param View $view The view the caller may read
+	 *
+	 * @return View The view, or a copy carrying the session presentation
+	 *
+	 * @throws InvalidArgumentException If `_presentation` is not an object or cannot render
+	 */
+	private function sessionPresented(View $view): View {
+		$raw = $this->request->getParam('_presentation');
+		if ($raw === null || $raw === '') {
+			return $view;
+		}
+
+		if (is_string($raw) === true) {
+			$raw = json_decode($raw, true);
+		}
+
+		if (is_array($raw) === false) {
+			throw new InvalidArgumentException('_presentation must be a presentation object');
+		}
+
+		return $this->viewService->withSessionPresentation(view: $view, presentation: $raw);
+	}//end sessionPresented()
+
+	/**
 	 * Refuse a share list that names a group that does not exist, or is malformed.
 	 *
 	 * Absent `sharedWith` is not refused: it leaves the shares as they are.
@@ -770,7 +799,9 @@ class ViewsController extends Controller {
 				return $this->unauthenticated();
 			}
 
-			$view = $this->requireReachableView(id: $id, userId: $userId);
+			$view = $this->sessionPresented(
+				view: $this->requireReachableView(id: $id, userId: $userId)
+			);
 			$board = $this->viewPresentationService->getKanbanBoard(
 				view: $view,
 				requestParams: $this->request->getParams()
@@ -846,7 +877,7 @@ class ViewsController extends Controller {
 		}
 
 		return $this->calendarObjectsOf(
-			view: $this->requireReachableView(id: $id, userId: $userId),
+			view: $this->sessionPresented(view: $this->requireReachableView(id: $id, userId: $userId)),
 			range: new CalendarRange(start: $rangeStart, end: $rangeEnd)
 		);
 	}//end calendarRangeFor()

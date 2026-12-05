@@ -88,7 +88,7 @@ interface AccessLinkMapperInterface {
 	 *
 	 * @return AccessLink|null The link row, or null when unknown.
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function findByUuid(string $uuid): ?AccessLink;
 

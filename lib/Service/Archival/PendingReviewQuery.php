@@ -25,7 +25,7 @@ use DateTimeInterface;
 /**
  * The list asked about, the reviewer whose entries count, and how long an entry must have waited.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class PendingReviewQuery {
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * The cancel is a compare-and-set on state and attempts, so it cannot cross a
  * sweep that claims the same row.
  *
- * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+ * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
  */
 class ScheduledMessageScheduler {
 
@@ -87,7 +87,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @throws InvalidArgumentException When sendAt is not a date or not in the future.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function schedule(array $message, ?ObjectEntity $object, DateTimeImmutable $now): array {
 		$sendAt = self::futureMoment(value: (string)($message['sendAt'] ?? ''), now: $now);
@@ -115,7 +115,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @return array<int, array<string, mixed>> The messages, newest first, without their bodies.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function forObject(ObjectEntity $object, int $limit = 50): array {
 		$listed = [];
@@ -145,7 +145,7 @@ class ScheduledMessageScheduler {
 	 *
 	 * @throws ScheduledMessageRefusal When it is not on this object, the caller may not cancel it, or it can no longer be cancelled.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function cancel(ObjectEntity $object, string $id): array {
 		$row = $this->store->find(id: $id);

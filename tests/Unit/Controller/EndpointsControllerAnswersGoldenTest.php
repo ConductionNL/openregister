@@ -100,7 +100,7 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 		}
 
 		$logs = $this->createMock(EndpointLogMapper::class);
-		foreach (['findByEndpoint', 'findPageWithin', 'findAll', 'getStatistics', 'getStatisticsForEndpoint', 'countByEndpoint', 'count', 'countAll'] as $method) {
+		foreach (['findByEndpoint', 'findPageWithin', 'findAll', 'getStatistics', 'getStatisticsForEndpoint', 'countByEndpoint', 'countByEndpoints', 'count', 'countAll'] as $method) {
 			if (method_exists(EndpointLogMapper::class, $method) === false) {
 				continue;
 			}
@@ -115,6 +115,11 @@ class EndpointsControllerAnswersGoldenTest extends TestCase {
 				$this->failOn(fail: $fail);
 				if ($method === 'findPageWithin') {
 					return [[], 0];
+				}
+
+				// The log lists answer no rows, so their counts are 0 as count() of them was.
+				if (in_array($method, ['countAll', 'countByEndpoints'], true) === true) {
+					return 0;
 				}
 
 				return str_starts_with($method, 'count') === true ? 1 : (str_starts_with($method, 'get') === true ? ['total' => 1] : []);

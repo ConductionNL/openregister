@@ -99,6 +99,21 @@ final class CaseObjectAccessorTest extends TestCase {
 	}//end testListedCasesAreReloadedAndUnloadableRowsDropped()
 
 	/**
+	 * findAll() returns ObjectEntity rows, as it does live: they are the cases,
+	 * with no second read.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityRowsAreTheCases(): void {
+		$case = new ObjectEntity();
+		$case->setUuid('case-1');
+		$this->objects->method('findAll')->willReturn([$case]);
+		$this->objects->expects($this->never())->method('find');
+
+		$this->assertSame([$case], $this->accessor->findAllCaseEntities());
+	}//end testObjectEntityRowsAreTheCases()
+
+	/**
 	 * The retention sweep deletes through the scoped object layer with the sweep flag.
 	 *
 	 * @return void

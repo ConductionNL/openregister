@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
 use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser;
 use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
@@ -217,6 +218,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private readonly SchemaRowCache $rowCache;
 
 	/**
+	 * The encoded parameterless list a signed-in reader gets, across requests.
+	 *
+	 * @var SchemaListAnswerCache
+	 */
+	private readonly SchemaListAnswerCache $listAnswers;
+
+	/**
 	 * Event dispatcher for schema events.
 	 *
 	 * @var IEventDispatcher
@@ -287,6 +295,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->validator          = $services->validator;
 		$this->logger             = $services->logger;
 		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->cacheFactory);
+		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->cacheFactory);
 
 		// Assign appConfig to trait's protected property.
 		$this->appConfig = $appConfig;
@@ -821,7 +830,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return Schema|null The renamed schema within the id set, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema {
 		$ids = self::positiveIds(candidates: $schemaIds);
@@ -962,6 +971,12 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $this->scopedCache[$key];
 		}
 
+		$held = $this->heldByPrimaryKey(id: $id, ids: $ids);
+		if ($held !== null) {
+			$this->scopedCache[$key] = $held;
+			return $held;
+		}
+
 		$this->readTrace()->record(method: 'findInIds');
 
 		// Same identifier arms and tie-breaks as find(), narrowed to the id set.
@@ -973,12 +988,77 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$schema = $this->firstStoredResolved(qb: $qb);
 			if ($schema !== null) {
 				$this->scopedCache[$key] = $schema;
+				$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
 				return $schema;
 			}
 		}
 
 		return null;
 	}//end findInIds()
+
+	/**
+	 * The schema the unfiltered map holds for a primary-key identifier, when it is in the id set.
+	 *
+	 * A numeric identifier is asked on the id arm first, in find() and in
+	 * findInIds() alike, and a primary key names one row. So when that row is
+	 * in the id set, both return it, composed the same way. Only a primary-key
+	 * hit is shared: a uuid or slug hit across the whole table says nothing
+	 * about which row of a subset wins, and an organisation-filtered entry is
+	 * never used for this unfiltered read.
+	 *
+	 * @param string|int $id  The identifier.
+	 * @param array<int>  $ids The id set.
+	 *
+	 * @return Schema|null The held schema, or null to read.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function heldByPrimaryKey(string|int $id, array $ids): ?Schema {
+		$primaryKey = self::primaryKeyOf(id: $id);
+		if ($primaryKey === null || in_array($primaryKey, $ids, true) === false) {
+			return null;
+		}
+
+		$held = $this->findCache->get(identifier: $primaryKey, multitenancy: false);
+		if ($held instanceof Schema === false || $held->getId() !== $primaryKey) {
+			return null;
+		}
+
+		return $held;
+	}//end heldByPrimaryKey()
+
+	/**
+	 * Remember a findInIds() hit on the id arm for the unfiltered find() of that id.
+	 *
+	 * @param string|int $id     The identifier asked.
+	 * @param Schema     $schema The schema found.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function rememberPrimaryKeyHit(string|int $id, Schema $schema): void {
+		$primaryKey = self::primaryKeyOf(id: $id);
+		if ($primaryKey !== null && $primaryKey === $schema->getId()) {
+			$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$primaryKey]);
+		}
+	}//end rememberPrimaryKeyHit()
+
+	/**
+	 * The primary key an identifier spells exactly, or null.
+	 *
+	 * @param string|int $id The identifier.
+	 *
+	 * @return int|null The key; null for anything but a plain positive integer.
+	 */
+	private static function primaryKeyOf(string|int $id): ?int {
+		$key = (int)$id;
+		if ($key <= 0 || (string)$key !== (string)$id) {
+			return null;
+		}
+
+		return $key;
+	}//end primaryKeyOf()
 
 	/**
 	 * Count how many schemas on the instance carry a slug.
@@ -1035,6 +1115,68 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end clearFindCache()
 
 	/**
+	 * The cache key of the parameterless list for one kind of caller, or null when it must not be cached.
+	 *
+	 * Taken over every listed row's id and `updated` stamp (the rows findAll() lists without a
+	 * filter, page or tenancy, read narrowly), the mapper's write generation and the installed
+	 * version, so a write, a migration or an upgrade is a new key.
+	 *
+	 * @param string $caller The kind of caller the answer is built for.
+	 *
+	 * @return string|null The key, or null without a cache or when a row carries no stamp.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function listAnswerKey(string $caller): ?string {
+		if ($this->listAnswers->isAvailable() === false) {
+			return null;
+		}
+
+		$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED, offset: null, filters: []));
+		$qb->select('id', 'updated')->orderBy('id', 'ASC');
+		$this->filterByOrganisation(qb: $qb, multitenancy: false);
+
+		$rows   = [];
+		$result = $qb->executeQuery();
+		while (($row = $result->fetch()) !== false) {
+			$rows[] = ['id' => ($row['id'] ?? null), 'updated' => ($row['updated'] ?? null)];
+		}
+
+		$result->closeCursor();
+
+		$version = $this->appConfig->getValueString('openregister', 'installed_version');
+
+		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
+	}//end listAnswerKey()
+
+	/**
+	 * The encoded answer kept under a key from listAnswerKey(), or null.
+	 *
+	 * @param string $key The key (a variant suffix such as `:gzip` may follow it).
+	 *
+	 * @return string|null The kept answer.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function cachedListAnswer(string $key): ?string {
+		return $this->listAnswers->get(key: $key);
+	}//end cachedListAnswer()
+
+	/**
+	 * Keep an encoded answer under a key from listAnswerKey().
+	 *
+	 * @param string $key     The key (a variant suffix such as `:gzip` may follow it).
+	 * @param string $encoded The encoded answer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 */
+	public function keepListAnswer(string $key, string $encoded): void {
+		$this->listAnswers->put(key: $key, encoded: $encoded);
+	}//end keepListAnswer()
+
+	/**
 	 * Drop the raw `$ref` loads, the register-scoped lookups and the full list of this request.
 	 *
 	 * @return void
@@ -1045,6 +1187,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->refCache    = [];
 		$this->scopedCache = [];
 		$this->findCache->forgetAll();
+		$this->listAnswers->forget();
 	}//end forgetRequestLoads()
 
 	/**
@@ -1144,6 +1287,38 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		return $schemas;
 	}//end findMultipleOptimized()
+
+	/**
+	 * Which of the given schema ids exist, without reading the schemas.
+	 *
+	 * The register list's per-schema totals need only the ids of the schemas a register
+	 * still names; hydrating every schema for that was ~19 ms of a fleet-scale boot read
+	 * (397 schemas). Same scope as findMultipleOptimized(): no organisation or RBAC filter.
+	 *
+	 * @param array<int, mixed> $ids The schema ids.
+	 *
+	 * @return array<int, int> The existing ids, keyed by themselves.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#requirement-the-registers-boot-read-carries-schema-ids-with-their-object-totals
+	 */
+	public function existingIds(array $ids): array {
+		$wanted = array_values(array_unique(array_map('intval', array_filter($ids, 'is_numeric'))));
+		$found  = [];
+		foreach (array_chunk($wanted, self::MAX_IN_LIST_SIZE) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('id')
+				->from('openregister_schemas')
+				->where($qb->expr()->in('id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)));
+			$result = $qb->executeQuery();
+			while (($row = $result->fetch()) !== false) {
+				$found[(int) $row['id']] = (int) $row['id'];
+			}
+
+			$result->closeCursor();
+		}
+
+		return $found;
+	}//end existingIds()
 
 	/**
 	 * The schemas with the given ids, keyed by id, unresolved.
@@ -1289,7 +1464,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findBySlug(
 		string $slug,
@@ -1340,7 +1515,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return array<int, Schema> The renamed schemas.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	private function findByFormerSlug(string $slug, ListQuery $query, bool $multitenancy): array {
 		if ($slug === '') {
@@ -1462,6 +1637,47 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end findAll()
 
 	/**
+	 * Every schema whose configuration carries a top-level key, without hydrating the rest.
+	 *
+	 * Reads the same rows as findAll() (same tenancy filter, same mapping), narrowed in
+	 * the database to configurations that mention the key's quoted name; the decoded
+	 * configuration then decides. A full list this request already read is reused.
+	 *
+	 * @param string $key           The configuration key, e.g. 'calendarProvider'.
+	 * @param bool   $_multitenancy Whether to apply multi-tenancy filtering (default: true).
+	 *
+	 * @return list<Schema> The schemas whose configuration has the key, by id.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Same tenancy flag as findAll()
+	 *
+	 * @spec openspec/specs/calendar-integration/spec.md
+	 */
+	public function findAllWithConfigurationKey(string $key, bool $_multitenancy = true): array {
+		$remembered = $this->findCache->all(multitenancy: $_multitenancy);
+		if ($remembered === null) {
+			$this->readTrace()->record(method: 'findAllWithConfigurationKey');
+			$qb = $this->listedQuery(query: new ListQuery(limit: ListQuery::UNBOUNDED));
+			$qb->andWhere(
+				$qb->expr()->like(
+					$qb->expr()->castColumn(column: 'configuration', type: IQueryBuilder::PARAM_STR),
+					$qb->createNamedParameter('%' . $this->db->escapeLikeParameter((string)json_encode($key)) . '%', IQueryBuilder::PARAM_STR)
+				)
+			);
+			$this->filterByOrganisation(qb: $qb, multitenancy: $_multitenancy);
+			$remembered = $this->findEntities(query: $qb);
+		}
+
+		$withKey = [];
+		foreach ($remembered as $schema) {
+			if ($schema instanceof Schema && array_key_exists($key, ($schema->getConfiguration() ?? [])) === true) {
+				$withKey[] = $schema;
+			}
+		}
+
+		return $withKey;
+	}//end findAllWithConfigurationKey()
+
+	/**
 	 * Whether a list read asks for every row: no limit, offset, filter or search condition.
 	 *
 	 * @param int|null   $limit            The limit.
@@ -1536,6 +1752,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->setOwnerOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
+		$this->listAnswers->forget();
 
 		// Dispatch creation event.
 		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
@@ -1815,6 +2032,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::REVEAL_AUDIT => static fn () => $access->checkRevealAudit(schema: $schema),
 			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
 			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
+			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $access->checkRelationshipGrants(schema: $schema),
 			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
 			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
 		];
@@ -1935,6 +2153,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$entity = parent::update(entity: $this->preparedOver(old: $oldSchema, schema: $entity));
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
+		$this->listAnswers->forget();
 		$this->announceUpdate(old: $oldSchema, new: $entity);
 
 		return $entity;
@@ -2190,6 +2409,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// Proceed with deletion.
 		$result = parent::delete(entity: $entity);
 		$this->rowCache->forget(schemaId: (int)$entity->getId());
+		$this->listAnswers->forget();
 
 		// Dispatch deletion event.
 		$this->eventDispatcher->dispatchTyped(

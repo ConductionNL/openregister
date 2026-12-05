@@ -161,6 +161,50 @@ class FlowTaskBridgeTest extends TestCase {
 	}//end testCreationStampsProvenanceAndTheVersionPin()
 
 	/**
+	 * The task belongs to the run's organisation, so the organisation-scoped
+	 * counts (the progress report) see it; an organisation the node set is kept.
+	 */
+	public function testCreationStampsTheRunsOrganisation(): void {
+		$run = $this->suspendedRun(advance: null);
+		$run->setOrganisation('org-zuiddrecht');
+		$this->runs->method('findByUuid')->with('run-1')->willReturn($run);
+
+		$seen = [];
+		$this->tasks->method('import')->willReturnCallback(function (array $data) use (&$seen): Task {
+			$seen[] = ($data['organisation'] ?? null);
+
+			return $this->terminalTask();
+		});
+
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice', 'organisation' => 'org-other'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+
+		$this->assertSame(['org-zuiddrecht', 'org-other'], $seen);
+	}//end testCreationStampsTheRunsOrganisation()
+
+	/**
+	 * A run that cannot be read leaves the task without an organisation and
+	 * without a version pin, as before.
+	 */
+	public function testAnUnreadableRunStampsNoOrganisation(): void {
+		$this->runs->method('findByUuid')->willThrowException(new \RuntimeException('gone'));
+		$this->tasks->expects($this->once())
+			->method('import')
+			->with(
+				$this->callback(function (array $data): bool {
+					$this->assertArrayNotHasKey('organisation', $data);
+					$this->assertNull($data['definitionVersion']);
+
+					return true;
+				}),
+				'owner'
+			)
+			->willReturn($this->terminalTask());
+
+		$this->bridge->createTask(data: ['title' => 'x', 'assignee' => 'alice'], runUuid: 'run-1', nodeId: 'ask', actor: 'owner');
+	}//end testAnUnreadableRunStampsNoOrganisation()
+
+	/**
 	 * A routing strategy with no direct assignee is resolved by OFFERING the
 	 * task after creation, so the strategy runs now rather than at first claim.
 	 */

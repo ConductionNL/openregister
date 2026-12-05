@@ -62,13 +62,20 @@ class NoteProjection {
 	 * @return array<string,mixed> The payload.
 	 */
 	public function recordData(): array {
-		return [
+		$data = [
 			'message' => $this->message(),
 			'commentId' => ($this->note['id'] ?? null),
 			'visibility' => ($this->note['visibility'] ?? null),
 			'register' => $this->register,
 			'schema' => $this->schema,
 		];
+
+		// Only a note for named groups carries them, so the record of every other note is written as before.
+		if (($this->note['audienceGroups'] ?? []) !== []) {
+			$data['audienceGroups'] = $this->note['audienceGroups'];
+		}
+
+		return $data;
 	}//end recordData()
 
 	/**

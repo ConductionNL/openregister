@@ -3,7 +3,7 @@
   "info": {
     "title": "BAG Mock Register",
     "description": "Mock BAG (Basisregistratie Adressen en Gebouwen) register with realistic Dutch address and building data from PDOK",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "x-wire-standard": {
     "standard": "BAG — Basisregistratie Adressen en Gebouwen (PDOK)",
@@ -35,7 +35,10 @@
       "nummeraanduiding": {
         "slug": "nummeraanduiding",
         "title": "Nummeraanduiding",
-        "version": "0.2.0",
+        "version": "0.3.0",
+        "configuration": {
+          "objectNameField": "{{ openbareRuimteNaam }} {{ huisnummer }}{{ huisletter }}, {{ postcode }} {{ woonplaatsNaam }}"
+        },
         "published": "2025-01-01T00:00:00+00:00",
         "summary": "A BAG address designation (house number + postal code combination)",
         "description": "A nummeraanduiding is the official BAG object that assigns a house number (with optional letter and addition) and postal code to an addressable object. It links a human-readable address to a verblijfsobject, standplaats, or ligplaats via the BAG identification system.",
@@ -151,7 +154,10 @@
       "verblijfsobject": {
         "slug": "verblijfsobject",
         "title": "Verblijfsobject",
-        "version": "0.1.0",
+        "version": "0.2.0",
+        "configuration": {
+          "objectNameField": "identificatie"
+        },
         "published": "2025-01-01T00:00:00+00:00",
         "summary": "A BAG dwelling unit or usable space within a building",
         "description": "A verblijfsobject is the smallest usable unit within one or more panden (buildings) that is suitable for residential, office, retail, or other use. It has one or more gebruiksdoelen (usage purposes) and a floor area in square meters.",
@@ -242,7 +248,10 @@
       "pand": {
         "slug": "pand",
         "title": "Pand",
-        "version": "0.1.0",
+        "version": "0.2.0",
+        "configuration": {
+          "objectNameField": "identificatie"
+        },
         "published": "2025-01-01T00:00:00+00:00",
         "summary": "A BAG building (pand)",
         "description": "A pand is the smallest building unit that is architecturally self-contained, accessible from the outside, and functionally independent. Each pand has a construction year and a status indicating its lifecycle state.",

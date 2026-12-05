@@ -29,7 +29,7 @@ export function subjectLineText(messages, mailbox, connected) {
 	if (mailbox) parts.push(mailbox)
 	const first = (connected || [])[0]
 	if (first) {
-		const name = sentenceName(first.schema || '')
+		const name = sentenceName(first.kind || first.schema || '')
 		const number = objectIdentifier(first)
 		parts.push(number
 			? t('openregister', 'connected to {name} #{number}', { name, number })

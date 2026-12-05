@@ -6,7 +6,7 @@
  *
  * The referring objects are read through the relations index of the named schema.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-organisations-using-an-application-hear-about-a-new-version
  */
 
 declare(strict_types=1);

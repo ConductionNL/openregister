@@ -85,7 +85,7 @@ class PlatformCapability implements IPublicCapability {
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-instance-publishes-a-capability-block-with-one-block-per-claiming-app-req-pca-001
 	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-the-capability-block-names-no-register-and-no-secret-and-agrees-with-the-api-answer-req-pca-002
 	 * @spec openspec/specs/openapi-generation/spec.md
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 */
 	public function getCapabilities(): array {
@@ -124,7 +124,7 @@ class PlatformCapability implements IPublicCapability {
 	 * A capability that throws takes the whole OCS capabilities answer down
 	 * with it, for every app, so a broken registry costs only the app blocks.
 	 *
-	 * @return array<string, DeepLinkRegistration>
+	 * @return array<int, DeepLinkRegistration>
 	 */
 	private function registrations(): array {
 		try {
@@ -140,7 +140,7 @@ class PlatformCapability implements IPublicCapability {
 	/**
 	 * One block per claiming app, keyed and ordered by app id.
 	 *
-	 * @param array<string, DeepLinkRegistration> $registrations The registrations.
+	 * @param array<int, DeepLinkRegistration> $registrations The registrations.
 	 *
 	 * @return array<string, array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}>
 	 *

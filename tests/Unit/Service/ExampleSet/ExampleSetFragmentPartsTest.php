@@ -186,6 +186,37 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 	}
 
 	/**
+	 * A file the instance takes away right after the write (files_antivirus without a scanner) is named
+	 * with its reason, and the install is not ok, although the object itself was written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	public function testAFileTheInstanceRefusesIsNamedAndTheInstallIsNotOk(): void {
+		$this->alpha(['objects' => [[
+			'key'      => 'pub-1',
+			'register' => 'pub',
+			'schema'   => 'publication',
+			'data'     => ['title' => 'Besluit'],
+			'files'    => [['path' => 'demo/pub-1/01-besluit.pdf', 'title' => 'Besluit']],
+		]]]);
+		$this->scannerRefusesFiles = ['01-besluit.pdf'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok'], json_encode($report));
+		$this->assertSame(0, $report['files']);
+		$this->assertSame([], $report['dropped']);
+		$this->assertCount(1, $report['refusedFiles']);
+		$this->assertStringContainsString(
+			'object "pub-1": file "demo/pub-1/01-besluit.pdf": refused by the instance: it was gone right after it was written',
+			$report['refusedFiles'][0]
+		);
+		$this->assertCount(1, $this->store->ids(register: 'pub', schema: 'publication'), 'the object itself is written');
+	}
+
+	/**
 	 * A file an app moved out of its object's folder still counts as arrived: it keeps its id.
 	 *
 	 * @return void

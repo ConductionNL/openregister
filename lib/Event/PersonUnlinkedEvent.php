@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Event;
  * stored. An app that projects people on its objects (dossiq's ZGW rol)
  * listens here; nothing is dispatched on the list path.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
  */
 class PersonUnlinkedEvent extends AbstractPersonLinkEvent {
 }//end class

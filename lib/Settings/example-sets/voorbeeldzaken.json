@@ -1,0 +1,538 @@
+{
+	"set": "voorbeeldzaken",
+	"title": "Ministerie van Voorbeeldzaken (demo)",
+	"$comment": "The cast of the Voorbeeldzaken example set: the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for the ministry setup of workspace-demo (it replaces La Frankendesk's data; the frankendesk set stays). Femke de Wit coordinates Woo requests with legal adviser Daan Mulder; Yasmin Bouzid answers Kamervragen; Wouter Dijkstra writes the policy note on proactive disclosure for director Annemiek Vos; Lieke Brouwer handles subsidy decisions; Hans Koster leads Information and Parliament and Sophie van Leeuwen edits the intranet. Contacts without an account: journalist Rik Hofman (Dagblad De Voorbode) and resident Esther van Dam file Woo requests, Kamerlid Mirjam Overdam and committee clerk Jelle Terpstra of the fictitious Tweede Kamer der Voorbeeldstaten ask questions, Stichting Groene Wijken Voorbeeldstad and Coöperatie Energiek Westerbroek apply for subsidies, and Gemeente Zuiddrecht is consulted. Koepel Digitale Gemeenten (voorbeeld), an association of municipalities, responds to the consultation on the Wdto bill through Hanna Veldkamp; director Ruud Bakker, adviser Sanne Mulder and press officer Pieter Jansen are its other contacts. Esther van Dam has an account (uid esther.vandam) only so the citizen portal MijnOverheid (voorbeeld) can sign her in, as Sanne de Vries has in the zuiddrecht set. Everything is fictional: e-mail addresses end in .example, the one BSN is a test number, nobody has a KVK number. The eight staff accounts come from Launchpad's voorbeeldzaken-boards seed (launchpad#3099), which runs first and gives them their dashboards, so the demo installs with `occ openregister:example-set:install voorbeeldzaken --adopt femke.dewit --adopt daan.mulder --adopt yasmin.bouzid --adopt wouter.dijkstra --adopt lieke.brouwer --adopt hans.koster --adopt annemiek.vos --adopt sophie.vanleeuwen`; installed before the seed it creates them itself and needs no --adopt. OpenRegister's fragment carries the cast and Esther's row in the mock brp register; dossiq, pipelinq and portaliq add cases, contacts and the portal in their own lib/Settings/example-sets/voorbeeldzaken.json.",
+	"timezone": "Europe/Amsterdam",
+	"requires": [
+		{
+			"register": "brp",
+			"mock": true
+		}
+	],
+	"apps": [
+		"openregister",
+		"dossiq",
+		"pipelinq"
+	],
+	"cast": {
+		"groups": [
+			{
+				"key": "medewerkers",
+				"gid": "mvz-medewerkers",
+				"displayName": "Medewerkers Voorbeeldzaken",
+				"subAdmins": [
+					"hans"
+				]
+			},
+			{
+				"key": "woo",
+				"gid": "mvz-woo",
+				"displayName": "Team Woo",
+				"subAdmins": [
+					"hans"
+				]
+			},
+			{
+				"key": "parlement",
+				"gid": "mvz-parlementaire-zaken",
+				"displayName": "Parlementaire zaken",
+				"subAdmins": [
+					"hans"
+				]
+			},
+			{
+				"key": "beleid",
+				"gid": "mvz-beleid",
+				"displayName": "Directie Beleid",
+				"subAdmins": [
+					"annemiek"
+				]
+			},
+			{
+				"key": "subsidies",
+				"gid": "mvz-subsidies",
+				"displayName": "Uitvoering Subsidies",
+				"subAdmins": [
+					"annemiek"
+				]
+			},
+			{
+				"key": "juridisch",
+				"gid": "mvz-juridische-zaken",
+				"displayName": "Juridische Zaken",
+				"subAdmins": [
+					"hans"
+				]
+			},
+			{
+				"key": "communicatie",
+				"gid": "mvz-communicatie",
+				"displayName": "Communicatie",
+				"subAdmins": [
+					"hans"
+				]
+			},
+			{
+				"key": "directie",
+				"gid": "mvz-directie",
+				"displayName": "Directie en bestuursondersteuning",
+				"subAdmins": [
+					"annemiek"
+				]
+			},
+			{
+				"key": "behandelaars",
+				"gid": "mvz-behandelaars",
+				"displayName": "Zaakbehandelaars"
+			}
+		],
+		"people": [
+			{
+				"key": "femke",
+				"uid": "femke.dewit",
+				"displayName": "Femke de Wit",
+				"givenName": "Femke",
+				"prefix": "de",
+				"familyName": "Wit",
+				"email": "femke.dewit@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Informatie en Parlement",
+				"function": "Woo-coördinator",
+				"groups": [
+					"medewerkers",
+					"woo",
+					"behandelaars"
+				],
+				"roles": [
+					"Woo-coördinator"
+				],
+				"$comment": "The lead user of the ministry demo: Launchpad's voorbeeldzaken-boards seed makes this account first and she lands on Vandaag; the demo adopts it with the other staff accounts."
+			},
+			{
+				"key": "daan",
+				"uid": "daan.mulder",
+				"displayName": "Daan Mulder",
+				"givenName": "Daan",
+				"prefix": "",
+				"familyName": "Mulder",
+				"email": "daan.mulder@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Juridische Zaken",
+				"function": "Juridisch adviseur Woo",
+				"groups": [
+					"medewerkers",
+					"woo",
+					"juridisch",
+					"behandelaars"
+				],
+				"roles": [
+					"Juridisch adviseur Woo"
+				]
+			},
+			{
+				"key": "yasmin",
+				"uid": "yasmin.bouzid",
+				"displayName": "Yasmin Bouzid",
+				"givenName": "Yasmin",
+				"prefix": "",
+				"familyName": "Bouzid",
+				"email": "yasmin.bouzid@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Informatie en Parlement",
+				"function": "Parlementair adviseur",
+				"groups": [
+					"medewerkers",
+					"parlement",
+					"behandelaars"
+				],
+				"roles": [
+					"Parlementair adviseur"
+				]
+			},
+			{
+				"key": "wouter",
+				"uid": "wouter.dijkstra",
+				"displayName": "Wouter Dijkstra",
+				"givenName": "Wouter",
+				"prefix": "",
+				"familyName": "Dijkstra",
+				"email": "wouter.dijkstra@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Beleid",
+				"function": "Senior beleidsmedewerker",
+				"groups": [
+					"medewerkers",
+					"beleid",
+					"behandelaars"
+				],
+				"roles": [
+					"Senior beleidsmedewerker"
+				]
+			},
+			{
+				"key": "lieke",
+				"uid": "lieke.brouwer",
+				"displayName": "Lieke Brouwer",
+				"givenName": "Lieke",
+				"prefix": "",
+				"familyName": "Brouwer",
+				"email": "lieke.brouwer@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Uitvoering Subsidies",
+				"function": "Subsidieadviseur",
+				"groups": [
+					"medewerkers",
+					"subsidies",
+					"behandelaars"
+				],
+				"roles": [
+					"Subsidieadviseur"
+				]
+			},
+			{
+				"key": "hans",
+				"uid": "hans.koster",
+				"displayName": "Hans Koster",
+				"givenName": "Hans",
+				"prefix": "",
+				"familyName": "Koster",
+				"email": "hans.koster@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Informatie en Parlement",
+				"function": "Afdelingshoofd Informatie en Parlement",
+				"groups": [
+					"medewerkers",
+					"woo",
+					"parlement"
+				],
+				"roles": [
+					"Afdelingshoofd Informatie en Parlement"
+				],
+				"$comment": "Team lead of Woo and parliamentary affairs; lands on Mijn team and signs off answers before they go to the minister."
+			},
+			{
+				"key": "annemiek",
+				"uid": "annemiek.vos",
+				"displayName": "Annemiek Vos",
+				"givenName": "Annemiek",
+				"prefix": "",
+				"familyName": "Vos",
+				"email": "annemiek.vos@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Beleid",
+				"function": "Directeur Beleid",
+				"groups": [
+					"medewerkers",
+					"beleid",
+					"directie"
+				],
+				"roles": [
+					"Directeur Beleid"
+				]
+			},
+			{
+				"key": "sophie",
+				"uid": "sophie.vanleeuwen",
+				"displayName": "Sophie van Leeuwen",
+				"givenName": "Sophie",
+				"prefix": "van",
+				"familyName": "Leeuwen",
+				"email": "sophie.vanleeuwen@minvoorbeeldzaken.example",
+				"role": "employee",
+				"department": "Directie Communicatie",
+				"function": "Communicatieadviseur",
+				"groups": [
+					"medewerkers",
+					"communicatie"
+				],
+				"roles": [
+					"Communicatieadviseur"
+				]
+			},
+			{
+				"key": "esther",
+				"uid": "esther.vandam",
+				"displayName": "Esther van Dam",
+				"givenName": "Esther",
+				"firstNames": "Esther Johanna",
+				"prefix": "van",
+				"familyName": "Dam",
+				"email": "esther.vandam@mail.example",
+				"role": "resident",
+				"function": "Woo-verzoeker",
+				"bsn": "999993021",
+				"gender": "V",
+				"birthDate": "1979-05-08",
+				"address": {
+					"street": "Populierenlaan",
+					"number": 22,
+					"postcode": "2999BK",
+					"city": "Zuiddrecht"
+				},
+				"$comment": "The example resident of the ministry's citizen portal MijnOverheid (voorbeeld): portaliq's fragment writes her portal account and messages; dossiq's fragment holds her Woo request MVZ-2026-1187; this fragment gives her a row in the mock brp register (brp-esther), so a BRP source flagged mock answers her own BSN with her registered address."
+			},
+			{
+				"key": "rik",
+				"displayName": "Rik Hofman",
+				"givenName": "Rik",
+				"prefix": "",
+				"familyName": "Hofman",
+				"email": "r.hofman@devoorbode.example",
+				"role": "business-contact",
+				"function": "Onderzoeksjournalist",
+				"organisation": "voorbode"
+			},
+			{
+				"key": "mirjam",
+				"displayName": "Mirjam Overdam",
+				"givenName": "Mirjam",
+				"prefix": "",
+				"familyName": "Overdam",
+				"email": "m.overdam@voorbeeldkamer.example",
+				"role": "business-contact",
+				"function": "Kamerlid",
+				"organisation": "voorbeeldkamer"
+			},
+			{
+				"key": "jelle",
+				"displayName": "Jelle Terpstra",
+				"givenName": "Jelle",
+				"prefix": "",
+				"familyName": "Terpstra",
+				"email": "j.terpstra@voorbeeldkamer.example",
+				"role": "business-contact",
+				"function": "Griffier vaste commissie Voorbeeldzaken",
+				"organisation": "voorbeeldkamer"
+			},
+			{
+				"key": "ilona",
+				"displayName": "Ilona Schepers",
+				"givenName": "Ilona",
+				"prefix": "",
+				"familyName": "Schepers",
+				"email": "ilona@groenewijken.example",
+				"role": "business-contact",
+				"function": "Projectleider",
+				"organisation": "groenewijken"
+			},
+			{
+				"key": "gerrit",
+				"displayName": "Gerrit Postma",
+				"givenName": "Gerrit",
+				"prefix": "",
+				"familyName": "Postma",
+				"email": "g.postma@energiekwesterbroek.example",
+				"role": "business-contact",
+				"function": "Voorzitter",
+				"organisation": "energiekwesterbroek"
+			},
+			{
+				"key": "pieterjan",
+				"displayName": "Pieter-Jan Groen",
+				"givenName": "Pieter-Jan",
+				"prefix": "",
+				"familyName": "Groen",
+				"email": "pj.groen@gemeente-zuiddrecht.example",
+				"role": "business-contact",
+				"function": "Beleidsadviseur dienstverlening",
+				"organisation": "zuiddrecht"
+			},
+			{
+				"key": "hanna",
+				"displayName": "Hanna Veldkamp",
+				"givenName": "Hanna",
+				"prefix": "",
+				"familyName": "Veldkamp",
+				"email": "hanna.veldkamp@koepeldigitalegemeenten.example",
+				"role": "business-contact",
+				"function": "Beleidsadviseur digitale dienstverlening",
+				"organisation": "koepel"
+			},
+			{
+				"key": "ruud",
+				"displayName": "Ruud Bakker",
+				"givenName": "Ruud",
+				"prefix": "",
+				"familyName": "Bakker",
+				"email": "r.bakker@koepeldigitalegemeenten.example",
+				"role": "business-contact",
+				"function": "Directeur",
+				"organisation": "koepel"
+			},
+			{
+				"key": "sannekoepel",
+				"displayName": "Sanne Mulder",
+				"givenName": "Sanne",
+				"prefix": "",
+				"familyName": "Mulder",
+				"email": "sanne.mulder@koepeldigitalegemeenten.example",
+				"role": "business-contact",
+				"function": "Adviseur informatievoorziening",
+				"organisation": "koepel"
+			},
+			{
+				"key": "pieterkoepel",
+				"displayName": "Pieter Jansen",
+				"givenName": "Pieter",
+				"prefix": "",
+				"familyName": "Jansen",
+				"email": "pers@koepeldigitalegemeenten.example",
+				"role": "business-contact",
+				"function": "Communicatieadviseur",
+				"organisation": "koepel"
+			}
+		],
+		"organisations": [
+			{
+				"key": "voorbode",
+				"name": "Dagblad De Voorbode",
+				"kind": "Media",
+				"contact": "rik",
+				"owner": "femke",
+				"email": "redactie@devoorbode.example",
+				"website": "devoorbode.example",
+				"address": {
+					"street": "Drukkerijweg",
+					"number": 5,
+					"postcode": "2999PR",
+					"city": "Zuiddrecht"
+				},
+				"$comment": "A newspaper that does not exist; its journalist files Woo requests."
+			},
+			{
+				"key": "voorbeeldkamer",
+				"name": "Tweede Kamer der Voorbeeldstaten",
+				"kind": "Volksvertegenwoordiging",
+				"contact": "jelle",
+				"owner": "yasmin",
+				"email": "griffie@voorbeeldkamer.example",
+				"website": "voorbeeldkamer.example",
+				"address": {
+					"street": "Binnenplein",
+					"number": 1,
+					"postcode": "2999AB",
+					"city": "Voorbeeldstad"
+				},
+				"$comment": "A fictitious parliament: Kamervragen come from its members and the clerk of the standing committee."
+			},
+			{
+				"key": "groenewijken",
+				"name": "Stichting Groene Wijken Voorbeeldstad",
+				"kind": "Stichting",
+				"contact": "ilona",
+				"owner": "lieke",
+				"email": "info@groenewijken.example",
+				"website": "groenewijken.example",
+				"address": {
+					"street": "Lindeplein",
+					"number": 9,
+					"postcode": "2999GW",
+					"city": "Voorbeeldstad"
+				},
+				"$comment": "Applies for the subsidy Groene leefomgeving."
+			},
+			{
+				"key": "energiekwesterbroek",
+				"name": "Coöperatie Energiek Westerbroek U.A.",
+				"kind": "Coöperatie",
+				"contact": "gerrit",
+				"owner": "lieke",
+				"email": "bestuur@energiekwesterbroek.example",
+				"website": "energiekwesterbroek.example",
+				"address": {
+					"street": "Dorpsstraat",
+					"number": 41,
+					"postcode": "2998EW",
+					"city": "Westerbroek"
+				},
+				"$comment": "An energy cooperative that applies for a subsidy for a local heat network."
+			},
+			{
+				"key": "zuiddrecht",
+				"name": "Gemeente Zuiddrecht",
+				"kind": "Gemeente",
+				"contact": "pieterjan",
+				"owner": "wouter",
+				"email": "info@zuiddrecht.example",
+				"website": "zuiddrecht.example",
+				"address": {
+					"street": "Raadhuisplein",
+					"number": 1,
+					"postcode": "2999AA",
+					"city": "Zuiddrecht"
+				},
+				"$comment": "The fictitious municipality of the municipality demo; consulted on the policy note on proactive disclosure."
+			},
+			{
+				"key": "koepel",
+				"name": "Koepel Digitale Gemeenten (voorbeeld)",
+				"kind": "Koepelorganisatie",
+				"contact": "hanna",
+				"owner": "femke",
+				"email": "info@koepeldigitalegemeenten.example",
+				"website": "koepeldigitalegemeenten.example",
+				"address": {
+					"street": "Voorbeeldplein",
+					"number": 12,
+					"postcode": "2999KD",
+					"city": "Voorbeeldstad"
+				},
+				"$comment": "A fictitious association of municipalities; responded to the internet consultation on the Wdto bill (boards rijkshuisstijl/PqOrganisation, DqDossier)."
+			}
+		],
+		"openregisterOrganisations": [
+			{
+				"key": "mvz",
+				"name": "Ministerie van Voorbeeldzaken (demo)",
+				"slug": "ministerie-van-voorbeeldzaken",
+				"tooi": "https://identifier.overheid.nl/tooi/id/ministerie/mnre9999",
+				"description": "De voorbeeldorganisatie van de ministerie-demo. Alles van deze organisatie is demo-inhoud.",
+				"members": [
+					"femke",
+					"daan",
+					"yasmin",
+					"wouter",
+					"lieke",
+					"hans",
+					"annemiek",
+					"sophie"
+				]
+			}
+		]
+	},
+	"objects": [
+		{
+			"key": "brp-esther",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:esther.bsn}}",
+				"voornamen": "{{cast:esther.firstNames}}",
+				"voorletters": "E.J.",
+				"voorvoegsel": "{{cast:esther.prefix}}",
+				"geslachtsnaam": "{{cast:esther.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:esther.gender}}",
+				"geboortedatum": "{{cast:esther.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:esther.address.street}}",
+					"huisnummer": "{{cast:esther.address.number}}",
+					"postcode": "{{cast:esther.address.postcode}}",
+					"woonplaats": "{{cast:esther.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000022"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2004-09-01",
+				"partners": [],
+				"ouders": [],
+				"kinderen": []
+			}
+		}
+	]
+}

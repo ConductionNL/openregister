@@ -129,13 +129,20 @@ describe('AuditTrailSideBar counts and statistics', () => {
 		expect(vm.topObjects).toEqual([{ name: 'b' }])
 	})
 
-	it('reloads everything when the list changes', () => {
+	it('recounts on the list\'s first answer without reading the statistics mount() reads, and reloads everything on a later change', () => {
 		const vm = sidebar({ updateFilteredCount: jest.fn(), loadStatistics: jest.fn(), loadActionDistribution: jest.fn(), loadTopObjects: jest.fn() })
-		AuditTrailSideBar.watch['auditTrailStore.auditTrailList'].call(vm)
-		expect(vm.updateFilteredCount).toHaveBeenCalled()
-		expect(vm.loadStatistics).toHaveBeenCalled()
-		expect(vm.loadActionDistribution).toHaveBeenCalled()
-		expect(vm.loadTopObjects).toHaveBeenCalled()
+		const onList = AuditTrailSideBar.watch['auditTrailStore.auditTrailList']
+
+		onList.call(vm)
+		expect(vm.updateFilteredCount).toHaveBeenCalledTimes(1)
+		expect(vm.loadStatistics).not.toHaveBeenCalled()
+		expect(vm.loadActionDistribution).toHaveBeenCalledTimes(1)
+		expect(vm.loadTopObjects).toHaveBeenCalledTimes(1)
+
+		onList.call(vm)
+		expect(vm.loadStatistics).toHaveBeenCalledTimes(1)
+		expect(vm.loadActionDistribution).toHaveBeenCalledTimes(2)
+		expect(vm.loadTopObjects).toHaveBeenCalledTimes(2)
 	})
 })
 

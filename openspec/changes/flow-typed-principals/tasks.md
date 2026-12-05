@@ -39,8 +39,9 @@
 
 - [x] 5.1 A `principal` widget in `CnFlowNodeEditModal.vue`: multi-select, searches as you type against `/ocs/v2.php/core/autocomplete/get` with `shareTypes[]=0,1`.
 - [x] 5.2 A stored reference the current user cannot see must still SHOW, the way the existing `user` widget synthesises an unseen uid — otherwise a save silently clears a delegation.
-- [ ] 5.3 App-contributed types are offered from a server-declared option source, not from a list the editor hard-codes.
+- [x] 5.3 App-contributed types are offered from a server-declared option source, not from a list the editor hard-codes.
       > 2026-11-13, server half done: every `principal` field in the catalog carries `principalTypes`, the registry's `types()` (`UserTaskNode::principalField()`, `UserTaskPrincipalFieldsTest`). Left open for the nextcloud-vue half: the widget must offer that list instead of its own.
+      > 2026-12-05 (or-12), nextcloud-vue half done: nextcloud-vue#2840. `CnFlowNodeEditModal` offers the field's `principalTypes`: looked-up people and groups only where declared, every other declared type for the typed text as `{type, id}`; a field that declares none keeps people and groups. `tests/dialogs/CnFlowNodeEditPrincipal.spec.js` (4 new). OpenRegister picks it up with the next `@conduction/nextcloud-vue@dev`.
 - [x] 5.4 `runAs` keeps the existing single-user widget.
 - [x] 5.5 jest specs seen RED first; en/nl catalogues for every new string, `writing` skill loaded first.
 
@@ -57,8 +58,14 @@
 - [x] 7.2 Playwright: a step naming a group that does not exist fails the step and leaves no suspended run — the measured defect, inverted into a test.
 - [x] 7.3 Playwright: an unknown type is refused when the flow is saved.
 - [ ] 7.4 `composer check:strict`, both l10n gates, and the full unit suite. Read the exit code, not the summary line.
+  - Run on main (or-12, 5 Dec, sandbox), not green, every red inherited and none in this change's files: `check:strict` exit 1 (lint passed; check:migration-version gives no verdict without `origin/development`; check:modularity reports newly exposed files; phpcs errors in other files such as `PortalTaskController.php` and `RelatedRowQueryApplier.php`; psalm runs out of its 2 GB limit; phpstan 33 errors, 8 of them in `TenancyIdentityTrait.php`). `test:l10n` red (14 keys used in `src/` and missing from `en.js`, the known state); `test:l10n:parity` red on locales that miss keys main added. The full unit suite (70,019 tests) passed its first 2,242 without a failure and was stopped: at that speed it takes hours in this sandbox. Left open until the gates are green.
 
 ## 8. Afterwards, not here
 
 - [ ] 8.1 decidiq contributes `position`; hermiq contributes `function`; dossiq contributes `role`. Separate PRs in their own repos.
+  - blocked (or-12, 5 Dec): decidiq, hermiq and dossiq each register their resolver in their own repo; open for those lanes.
+  - 5 Dec 2026 (dossiq-3, overflow): dossiq's `role` is built, dossiq#8285 (`OrganisationRolePrincipalResolver`: an organisation role's id or case-insensitive name, the current members of its `ncGroupId` group). decidiq's `position` is built, decidiq#2650 (`PositionPrincipalResolver`: the `nextcloudUserId` behind each position hold running today, through membership and person). Live (NC 34.0.6 + PostgreSQL 16.16, OpenRegister main 93c59ece, dossiq and decidiq development + those branches): `PrincipalResolverRegistry::types()` answers agent,group,position,role,user; `role:Afdelingshoofd` resolves both spellings' groups and drops a member removed from the group at the next question; `position:<Voorzitter>` answers today's holder only, not the one whose hold ended yesterday.
+  - Still open: `function`. hermiq schedules AI agents and has no job-function concept (no schema, no record of who holds a function), so there is nothing in hermiq to resolve. DECISION (dossiq-3, queued): left open until the owner of job functions is named (humaniq is the likely home); the box stays open for that one resolver.
 - [ ] 8.2 Retiring `dossiq.askPerson` onto this node — its own change, once the resolvers exist.
+  - blocked (or-12, 5 Dec): its own change in dossiq, once the resolvers of 8.1 exist.
+  - 5 Dec 2026 (or-06, overflow): the change is written, dossiq `ask-person-onto-the-user-task-node` (dossiq#8295, merged). The role and position resolvers exist; it measures the 9 shipped askPerson nodes against `openregister.user-task` and lists the gaps (key mapping, the `{{ case.assignee }}` and `{{cast:...}}` assignees, the implied case-handler fallback, the answer bag, the case anchor). No engine change needed for `dueInDays` (a relative `dueAt` parses). This box ticks when that change has retired the node.

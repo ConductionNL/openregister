@@ -704,3 +704,187 @@ SHALL answer as before (202, or 409 while a pending change of the same gate is o
 - **GIVEN** a listener that refuses an update with `{"status": 200}`
 - **WHEN** a caller updates the object
 - **THEN** the answer is 422
+
+### Requirement: Every schema is served as a REST collection (REQ-RAT-001)
+
+For every schema in a register, the system SHALL serve `/api/objects/{register}/{schema}` with `GET` to list and `POST` to create, and `/api/objects/{register}/{schema}/{id}` with `GET` to read, `PUT` to replace, `PATCH` to change named fields and `DELETE` to delete. `{register}` and `{schema}` SHALL accept an id or a slug, and `{id}` a uuid, an id or the object's slug. The routes SHALL exist as soon as the schema is saved, with no code or restart, and SHALL apply the schema's validation and the caller's rights on every verb.
+
+#### Scenario: A new schema is usable over the API at once
+- **GIVEN** a functional administrator saves a new schema `boom` in register `groen`
+- **WHEN** a client posts `{"soort": "eik"}` to `/api/objects/groen/boom`
+- **THEN** the response is 201 with the stored object and its uuid
+- **AND** `GET /api/objects/groen/boom/{uuid}` returns it
+- @e2e exclude {REST surface, covered by the Newman collection in task 2.1}
+
+#### Scenario: A patch changes only the named field
+- **GIVEN** an object with `soort: eik` and `hoogte: 12`
+- **WHEN** a client sends `PATCH` with `{"hoogte": 14}`
+- **THEN** `hoogte` is 14 and `soort` is still `eik`
+- @e2e exclude {covered by the Newman collection in task 2.1}
+
+#### Scenario: A caller without rights is refused
+- **GIVEN** a schema with `delete: ["beheer"]` and a caller outside `beheer`
+- **WHEN** the caller sends `DELETE` for one of its objects
+- **THEN** the response is 403 and the object still exists
+- @e2e exclude {covered by the Newman collection in task 2.1}
+
+### Requirement: Several object list reads can be asked in one request
+
+OpenRegister SHALL serve `POST /api/objects/reads` to an authenticated caller
+with a body `{reads: [{register, schema, query}]}`, `query` the query string
+of the read's `GET /api/objects/{register}/{schema}`. It SHALL answer
+`{results: [{status, data, headers}]}` with one result per read in the order
+asked. Identical reads SHALL run once. A batch that is not a list, carries
+more than 50 reads, or has a read without a scalar register and schema or
+with a query that is not a string SHALL be refused whole with 400 and run
+nothing. The route SHALL be sheddable under database pressure, like the
+reads it carries.
+
+#### Scenario: a dashboard asks its lists together
+- **GIVEN** a register `crm` with schemas `lead` and `deal`
+- **WHEN** a caller posts reads of `crm/lead` with `_limit=3&_order[created]=desc` and of `crm/deal` with `_limit=1&stage=won`
+- **THEN** the reply SHALL carry two results in that order, each with the status and body its GET returns
+- @e2e exclude {no screen of its own; covered by ObjectReadBatchTest and the live comparison against the GETs}
+
+#### Scenario: a malformed batch runs nothing
+- **WHEN** a caller posts 51 reads, or a read without a schema
+- **THEN** the reply SHALL be 400 and no read SHALL run
+- @e2e exclude {API contract; covered by ObjectReadBatchTest}
+
+### Requirement: A batched read answers what its GET answers
+
+Each read SHALL be answered by the action its GET reaches, as the same
+caller, with the read's own parameters, path and URI, so RBAC, multitenancy,
+paging links and refusals are its GET's. Its exception and its response SHALL
+pass through OpenRegister's middlewares in the order Nextcloud's dispatcher
+uses, so a refusal is the same problem document (its `instance` the read's
+path) and a redacted read stays redacted. Each read SHALL count against the
+user rate limit of its GET; a read over it SHALL answer 429 while the others
+still answer. A read that fails SHALL answer its own status; a read that
+throws unanswered SHALL answer 500 without the exception's message.
+
+#### Scenario: a read of an unknown schema
+- **WHEN** a batch carries a read of `crm/nosuchschema` next to a read of `crm/lead`
+- **THEN** the first result SHALL be the 404 problem document its GET returns, and the second the list
+- @e2e exclude {API contract; covered by ObjectReadBatchTest and the live comparison}
+
+### Requirement: A read the batch cannot answer like its GET is sent as its GET
+
+A read whose query carries a parameter that is read from the request below
+the controller (`_translations`, `_translationMeta`, `_lang`, `language`,
+`_purpose`, `_validate`, `recurrenceOccurrences`) with a value the batch
+request does not carry itself, a read that lacks such a parameter the batch
+request carries, a read with a route key, and every read of a batch sent with
+the portal subject header, SHALL answer 422 with `batchable: false` and SHALL
+NOT run, so the client sends it as its GET. A read whose request-read
+parameters are exactly the batch request's own (for example
+`POST /api/objects/reads?_lang=nl` with reads carrying `_lang=nl`) SHALL be
+batched: the code below the controller reads the batch request and so sees the
+read's own values.
+
+#### Scenario: a translated list
+- **WHEN** a batch carries a read with `_translations=all`
+- **THEN** that result SHALL be 422 with `batchable: false` and the other reads SHALL still answer
+- @e2e exclude {API contract; covered by ObjectReadBatchTest}
+
+#### Scenario: a list in the page's language
+- **WHEN** a batch is posted to `/api/objects/reads?_lang=nl` with one read carrying `_lang=nl`, one carrying `_lang=en` and one carrying no `_lang`
+- **THEN** the first SHALL be answered like its GET and the other two SHALL be 422 with `batchable: false`
+- @e2e exclude {API contract; covered by ObjectReadBatchTest}
+
+### Requirement: A client can tell whether the batch is served
+
+The platform capability SHALL publish `objectReadBatch: true`, so a client
+only posts the batch to an OpenRegister that serves it.
+
+#### Scenario: the capability names the batch
+- **WHEN** a client reads the capabilities
+- **THEN** the OpenRegister platform block SHALL carry `objectReadBatch: true`
+- @e2e exclude {capability; covered by PlatformCapabilityTest}
+
+<!-- Added by change modelling-composite-identity (archived 2026-12-05). -->
+
+### Requirement: A schema may declare one identity over a combination of fields
+
+A named uniqueness constraint with action `refuse` MAY carry `identity: true`. A
+schema SHALL have at most one identity constraint, and the system MUST refuse at
+schema save an identity on a `report` constraint or a second identity.
+
+#### Scenario: A functional administrator declares a composite key
+
+- **GIVEN** a functional administrator editing the schema `zaken`
+- **WHEN** they save the constraint `zaaksleutel` over `gemeentecode` and `zaaknummer` with action `refuse` and `identity: true`
+- **THEN** `GET /api/schemas/{id}` returns the constraint with `identity: true`
+
+#### Scenario: A report constraint cannot be the identity
+
+- **GIVEN** a schema with a constraint whose action is `report`
+- **WHEN** an administrator sets `identity: true` on it and saves
+- **THEN** the response is 400 and names the constraint
+
+### Requirement: An object can be addressed by its key
+
+The system SHALL answer `GET`, `PUT`, `PATCH` and `DELETE` on
+`/api/objects/{register}/{schema}/by-key` with the identity properties as query
+parameters, acting on the one object whose identity values match. It MUST answer
+400 when a property is missing, 404 when no readable object matches, and 409 with
+the matching uuids when more than one does. RBAC and multitenancy MUST apply as on
+`objects#show`.
+
+#### Scenario: An outside system fetches a case by its number
+
+- **GIVEN** a case in schema `zaken` with `gemeentecode` 0363 and `zaaknummer` Z-2026-0042
+- **WHEN** a synchronisation client with read access requests `GET /api/objects/zaken-register/zaken/by-key?gemeentecode=0363&zaaknummer=Z-2026-0042`
+- **THEN** the response is 200 with the same body `objects#show` returns for that case
+- **AND** the body carries `@self.key` `0363:Z-2026-0042`
+
+#### Scenario: A caller who may not read the case gets not found
+
+- **GIVEN** the same case and a user without read access to it
+- **WHEN** the user requests the same by-key URL
+- **THEN** the response is 404
+
+#### Scenario: A key that matches two legacy records is refused
+
+- **GIVEN** two objects from before the identity was declared with the same `gemeentecode` and `zaaknummer`
+- **WHEN** a client sends `PATCH` to the by-key URL
+- **THEN** the response is 409 and lists both uuids
+- **AND** neither object is changed
+- @e2e exclude {specified only; task 2.2 adds the API test}
+
+### Requirement: Identity values do not change after creation
+
+The system MUST refuse, with 422 naming the property, a write that changes an
+identity property of an existing object. Only the audited schema migration path
+SHALL rewrite identity values.
+
+#### Scenario: A caseworker cannot renumber a case by editing it
+
+- **GIVEN** an existing case with `zaaknummer` Z-2026-0042
+- **WHEN** a caseworker sends `PATCH /api/objects/zaken-register/zaken/{id}` with `zaaknummer` Z-2026-0043
+- **THEN** the response is 422 and names `zaaknummer`
+- **AND** the case keeps Z-2026-0042
+
+### Requirement: A read by id answers only an object that lives at the asked address
+
+`GET /api/objects/{register}/{schema}/{id}` SHALL answer 404 when the id belongs to an object of another
+register or schema that did not move from the asked register and schema. The body SHALL be the same as for a
+missing object.
+
+#### Scenario: a uuid of another schema is not found under this one
+
+- **GIVEN** an object of schema `kvkCompany` in register `dossiq`
+- **WHEN** `GET /api/objects/dossiq/brpPerson/{its uuid}` is requested
+- **THEN** the answer is 404 `{"error": "Not Found"}`
+
+#### Scenario: the object's own address still answers
+
+- **GIVEN** the same object
+- **WHEN** `GET /api/objects/dossiq/kvkCompany/{its uuid}` is requested
+- **THEN** the object is returned with 200
+
+#### Scenario: a moved object still answers at its old address
+
+- **GIVEN** an object moved from schema `a` to schema `b`
+- **WHEN** its old address under `a` is requested
+- **THEN** the object is returned with `@self.movedTo` naming `b`

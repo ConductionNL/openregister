@@ -37,6 +37,11 @@ jest.mock('../shared/TabErrorState.vue', () => ({
 	props: ['name', 'description'],
 	render: () => null,
 }))
+jest.mock('./TextDisclosureList.vue', () => ({
+	name: 'TextDisclosureList',
+	props: ['fileId'],
+	render: () => null,
+}))
 jest.mock('./ExtractNowButton.vue', () => ({
 	name: 'ExtractNowButton',
 	props: ['extracting'],
@@ -120,6 +125,7 @@ describe('ExtractionTab', () => {
 		])
 		expect(wrapper.find('.extraction-tab__badge--error').text()).toBe('High')
 		expect(wrapper.findComponent({ name: 'ExtractNowButton' }).exists()).toBe(false)
+		expect(wrapper.findComponent({ name: 'TextDisclosureList' }).props('fileId')).toBe(9)
 	})
 
 	it('shows the spinner while loading', () => {

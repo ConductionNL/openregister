@@ -1,0 +1,526 @@
+{
+ "info": {
+  "name": "OpenRegister grant ceiling",
+  "description": "rights-administration-hardening 2.3 (REQ-RAH-002), through the route: a delegated administrator (manage, read and update on a schema through a group, not a Nextcloud administrator) gets 403 grant-exceeds-granter on a schema update adding delete, nothing is stored, and 200 on an update within their rights. Hermetic: it creates its group, user and schema and removes all three. Cookies are off on every request, so the delegated administrator's requests never ride on the administrator's session.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Setup: a group for the delegated administrator",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the group is created', () => pm.expect(pm.response.code).to.equal(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "groupid",
+       "value": "rah-{{run}}"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Setup: the delegated administrator, not a Nextcloud administrator",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the user is created', () => pm.expect(pm.response.code).to.equal(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "userid",
+       "value": "rah-{{run}}"
+      },
+      {
+       "key": "password",
+       "value": "Rah-pass-{{run}}-x9"
+      },
+      {
+       "key": "groups[]",
+       "value": "rah-{{run}}"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Setup: a schema the group manages, reads and updates",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the schema is created', () => pm.expect(pm.response.code).to.equal(201));",
+       "pm.collectionVariables.set('schema_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"title\": \"Grant ceiling {{run}}\", \"slug\": \"grant-ceiling-{{run}}\", \"properties\": {\"title\": {\"type\": \"string\"}}, \"authorization\": {\"manage\": [\"rah-{{run}}\"], \"read\": [\"rah-{{run}}\"], \"update\": [\"rah-{{run}}\"]}}"
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "The delegated administrator gives delete, which they do not hold: 403",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('refused with 403', () => pm.expect(pm.response.code).to.equal(403));",
+       "const body = pm.response.json();",
+       "pm.test('the refusal is grant-exceeds-granter', () => pm.expect(body.error).to.equal('grant-exceeds-granter'));",
+       "pm.test('the excess names delete on the schema', () => pm.expect(body.excess).to.eql([{register: null, schema: 'grant-ceiling-' + pm.collectionVariables.get('run'), action: 'delete'}]));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "rah-{{run}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "Rah-pass-{{run}}-x9",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"authorization\": {\"manage\": [\"rah-{{run}}\"], \"read\": [\"rah-{{run}}\"], \"update\": [\"rah-{{run}}\"], \"delete\": [\"redactie\"]}}"
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Nothing was stored on refusal",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the schema answers', () => pm.expect(pm.response.code).to.equal(200));",
+       "pm.test('the block has no delete rule', () => pm.expect(pm.response.json().authorization).to.not.have.property('delete'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "The delegated administrator gives read, which they hold: 200",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('stored with 200', () => pm.expect(pm.response.code).to.equal(200));",
+       "pm.test('the new read entry is stored', () => pm.expect(pm.response.json().authorization.read).to.include('redactie'));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "PATCH",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "rah-{{run}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "Rah-pass-{{run}}-x9",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\"authorization\": {\"manage\": [\"rah-{{run}}\"], \"read\": [\"rah-{{run}}\", \"redactie\"], \"update\": [\"rah-{{run}}\"]}}"
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Cleanup: the schema",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the schema is removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Cleanup: the user",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the user is removed', () => pm.expect(pm.response.code).to.equal(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/rah-{{run}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Cleanup: the group",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('the group is removed', () => pm.expect(pm.response.code).to.equal(200));"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/groups/rah-{{run}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{username}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{password}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "username",
+   "value": "admin"
+  },
+  {
+   "key": "password",
+   "value": "admin"
+  },
+  {
+   "key": "run",
+   "value": ""
+  },
+  {
+   "key": "schema_id",
+   "value": ""
+  }
+ ]
+}

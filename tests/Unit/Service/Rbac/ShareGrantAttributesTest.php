@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ShareGrantAttributes;
+use OCP\Files\Cache\ICacheEntry;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Share\IAttributes;
@@ -174,6 +175,72 @@ class ShareGrantAttributesTest extends TestCase {
 		$gone->method('getNode')->willThrowException(new NotFoundException('node gone'));
 		$this->assertNull($this->attributes->objectUuidOf(share: $gone));
 	}//end testOnlyAUuidFolderShareNamesAnObject()
+
+	/**
+	 * A received folder share whose cached file entry shows an ordinary name is
+	 * dropped without resolving its node (no file-system setup for the owner).
+	 *
+	 * @return void
+	 */
+	public function testACachedOrdinaryFolderNameIsDroppedWithoutTheNode(): void {
+		$share = $this->share(attributes: null);
+		$share->method('getNodeCacheEntry')->willReturn($this->cacheEntry(name: 'Vergunningen'));
+		$share->expects($this->never())->method('getNode');
+
+		$this->assertNull($this->attributes->objectUuidOf(share: $share));
+	}//end testACachedOrdinaryFolderNameIsDroppedWithoutTheNode()
+
+	/**
+	 * A cached UUID-shaped name is only a hint: the node is still resolved and its
+	 * own name decides, so a vanished node still names nothing.
+	 *
+	 * @return void
+	 */
+	public function testACachedUuidNameStillResolvesTheNode(): void {
+		$share = $this->share(attributes: null, nodeName: self::UUID);
+		$share->method('getNodeCacheEntry')->willReturn($this->cacheEntry(name: self::UUID));
+		$share->expects($this->once())->method('getNode');
+		$this->assertSame(self::UUID, $this->attributes->objectUuidOf(share: $share));
+
+		$gone = $this->share(attributes: null);
+		$gone->method('getNodeCacheEntry')->willReturn($this->cacheEntry(name: self::UUID));
+		$gone->method('getNode')->willThrowException(new NotFoundException('node gone'));
+		$this->assertNull($this->attributes->objectUuidOf(share: $gone));
+	}//end testACachedUuidNameStillResolvesTheNode()
+
+	/**
+	 * A share without a cached entry (or whose entry cannot be read) takes the
+	 * node path as before.
+	 *
+	 * @return void
+	 */
+	public function testAShareWithoutACachedEntryResolvesTheNode(): void {
+		$uncached = $this->share(attributes: null, nodeName: self::UUID);
+		$uncached->method('getNodeCacheEntry')->willReturn(null);
+		$this->assertSame(self::UUID, $this->attributes->objectUuidOf(share: $uncached));
+
+		$unreadable = $this->share(attributes: null, nodeName: self::UUID);
+		$unreadable->method('getNodeCacheEntry')->willThrowException(new RuntimeException('no entry'));
+		$this->assertSame(self::UUID, $this->attributes->objectUuidOf(share: $unreadable));
+
+		$ordinary = $this->share(attributes: null, nodeName: 'Publicaties');
+		$ordinary->method('getNodeCacheEntry')->willReturn(null);
+		$this->assertNull($this->attributes->objectUuidOf(share: $ordinary));
+	}//end testAShareWithoutACachedEntryResolvesTheNode()
+
+	/**
+	 * A file-cache entry double with a name.
+	 *
+	 * @param string $name The cached node name.
+	 *
+	 * @return ICacheEntry
+	 */
+	private function cacheEntry(string $name): ICacheEntry {
+		$entry = $this->createMock(ICacheEntry::class);
+		$entry->method('getName')->willReturn($name);
+
+		return $entry;
+	}//end cacheEntry()
 
 	/**
 	 * An attribute set answering from a map under the openregister scope.

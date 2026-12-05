@@ -12,11 +12,12 @@
 
 ## 3. Consumers
 
-- [ ] 3.1 Manifest action schema accepts `macro` so a host renders it in the actions menu and bulk bar (nextcloud-vue). (not run: a nextcloud-vue change)
+- [x] 3.1 Manifest action schema accepts `macro` so a host renders it in the actions menu and bulk bar (nextcloud-vue). (or-07, 5 Dec: a macro is a declared action OpenRegister lists like any other, so `type: "object-action"` and `actionsFrom: "openregister"` already render and run it on the detail page, the row menu and the bulk bar; the missing half was `next`, built in nextcloud-vue#2839: the dispatcher publishes `next`/`list` and `CnDetailPage` steps to the next record and emits `action-next`.)
 
 ## 4. Tests
 
 - [ ] 4.1 `tests/e2e/ci/macro-action.spec.ts`: invoke a macro from a list, see the changes and land on the next item. (not run: e2e needs a live instance and a host that honours next)
+  - Blocked (or-07, 5 Dec): OpenRegister's own object pages neither render declared actions (`actionsFrom`) nor pass `listNavigation`, so there is no list-to-next host in this repository; the e2e belongs with the first host app that does (dossiq), once nextcloud-vue@dev carries #2839.
 - [x] 4.2 Unit tests for the validator, authorisation, sync result, bulk summary and `next` (`ObjectActionsControllerTest`, 15).
 
 ## Status, 2026-09-18

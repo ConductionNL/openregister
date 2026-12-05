@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -30,6 +30,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Kernel\Contracts\ObjectWriteValidatorInterface;
+use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
+use OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -43,7 +45,7 @@ use Throwable;
  *
  * @template-implements ObjectWriteValidatorInterface<Event>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 class DetectionPatternValidationListener implements ObjectWriteValidatorInterface {
 
@@ -54,16 +56,32 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	public const SCHEMA = 'detectionPattern';
 
 	/**
+	 * The redactionProfile schema: a profile may not bind a document type another profile binds.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public const PROFILE_SCHEMA = 'redactionProfile';
+
+	/**
+	 * The error code of a profile refused for a document type another profile binds.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public const PROFILE_ERROR_CODE = 'redaction-profile-binding-taken';
+
+	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface   $schemas   Resolves the written object's schema.
-	 * @param RegisterMapperInterface $registers Resolves its register.
+	 * @param SchemaMapperInterface                $schemas   Resolves the written object's schema.
+	 * @param RegisterMapperInterface              $registers Resolves its register.
+	 * @param RedactionProfileSourceInterface|null $profiles  The other redaction profiles, for the binding check.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterMapperInterface $registers,
+		private readonly ?RedactionProfileSourceInterface $profiles = null,
 	) {
 	}//end __construct()
 
@@ -74,7 +92,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
@@ -98,10 +116,20 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @listener-placement inline cheap-bounded — one schema lookup, and for a pattern one register lookup and a
 	 *   bounded regex check; deferred, the bad pattern would already be stored.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
-		$isPattern = $this->isDetectionPattern(schema: (string)$object->getSchema(), register: (string)$object->getRegister());
+		$findSchema = fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false);
+		$schemaSlug = $this->slugOf(find: $findSchema, reference: (string)$object->getSchema());
+		if ($schemaSlug === self::PROFILE_SCHEMA) {
+			if ($this->inPolicyRegister(register: (string)$object->getRegister()) === true) {
+				$this->validateProfile(event: $event, object: $object);
+			}
+
+			return;
+		}
+
+		$isPattern = $this->isDetectionPattern(schemaSlug: $schemaSlug, register: (string)$object->getRegister());
 		if ($isPattern === false) {
 			return;
 		}
@@ -120,17 +148,69 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	}//end validate()
 
 	/**
+	 * Refuse a profile that binds a document type another active profile already binds.
+	 *
+	 * @param ObjectCreatingEvent|ObjectUpdatingEvent $event  The pre-write event.
+	 * @param ObjectEntity                            $object The profile about to be written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private function validateProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
+		if ($this->profiles === null) {
+			return;
+		}
+
+		$profile          = (array)($object->getObject() ?? []);
+		$profile['@self'] = ['uuid' => (string)$object->getUuid(), 'slug' => (string)$object->getSlug()];
+		$conflicts        = (new ProfileResolver())->bindingConflicts(profile: $profile, others: $this->profiles->redactionProfileObjects());
+		if ($conflicts === []) {
+			return;
+		}
+
+		$named = [];
+		foreach ($conflicts as $type => $holder) {
+			$named[] = '"'.$type.'" (bound by '.$holder.')';
+		}
+
+		$event->setErrors(
+			[
+				'code'    => self::PROFILE_ERROR_CODE,
+				'message' => 'The redaction profile cannot be saved: another profile is already bound to document type '.implode(', ', $named).'.',
+			]
+		);
+		$event->stopPropagation();
+	}//end validateProfile()
+
+	/**
+	 * Whether a register reference is the redaction policy register; an unreadable one is not.
+	 *
+	 * @param string $register The register reference.
+	 *
+	 * @return bool
+	 */
+	private function inPolicyRegister(string $register): bool {
+		$findRegister = fn (string $ref) => $this->registers->find($ref, _rbac: false, _multitenancy: false);
+
+		return $this->slugOf(find: $findRegister, reference: $register) === self::REGISTER;
+	}//end inPolicyRegister()
+
+	/**
 	 * Whether the object is a detection pattern of the redaction policy register.
 	 *
-	 * @param string $schema   The schema reference.
-	 * @param string $register The register reference.
+	 * @param string|null $schemaSlug The schema's slug, null when it could not be read.
+	 * @param string      $register   The register reference.
 	 *
 	 * @return bool|null True or false, or null when a reference that might be one cannot be read.
 	 */
-	private function isDetectionPattern(string $schema, string $register): ?bool {
-		$schemaSlug = $this->slugOf(find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false), reference: $schema);
+	private function isDetectionPattern(?string $schemaSlug, string $register): ?bool {
+		if ($schemaSlug === null) {
+			return null;
+		}
+
 		if ($schemaSlug !== self::SCHEMA) {
-			return ($schemaSlug === null) ? null : false;
+			return false;
 		}
 
 		// Another app may hold a schema of the same slug in its own register; its rows are not this policy.

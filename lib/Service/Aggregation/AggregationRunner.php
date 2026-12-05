@@ -1688,18 +1688,18 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param RowAggregation                   $aggregation The metric (count/sum/avg/min/max/count_distinct) and the
 	 *                                                      field it aggregates over (ignored for count).
 	 *
-	 * @return int|float|null The metric result, or null when no rows match.
+	 * @return int|float|string|null The metric result (min/max over a date column answer the date as stored), or null when no rows match.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-19
 	 */
-	private function computeMetric(array $rows, RowAggregation $aggregation): int|float|null {
+	private function computeMetric(array $rows, RowAggregation $aggregation): int|float|string|null {
 		$field = (string) $aggregation->field;
 		return match ($aggregation->metric) {
 			'count' => count($rows),
 			'sum' => array_reduce($this->numericValues(rows: $rows, field: $field), fn (float $a, float $b) => $a + $b, 0.0),
 			'avg' => $this->avg(rows: $rows, field: $field),
-			'min' => self::reduceFromFirst(values: $this->numericValues(rows: $rows, field: $field), reducer: fn (float $a, float $b) => min($a, $b)),
-			'max' => self::reduceFromFirst(values: $this->numericValues(rows: $rows, field: $field), reducer: fn (float $a, float $b) => max($a, $b)),
+			'min' => $this->extremum(rows: $rows, field: $field, wantMax: false),
+			'max' => $this->extremum(rows: $rows, field: $field, wantMax: true),
 			'count_distinct' => $this->countDistinct(rows: $rows, field: $field),
 			default => null,
 		};
@@ -2192,7 +2192,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *                                                      multi-metric list (with more than one entry each group row
 	 *                                                      carries a `values` map instead of a single scalar `value`).
 	 *
-	 * @return array<int, array{key?: mixed, keys?: array<string, mixed>, value?: int|float|null, values?: array<string, int|float|null>}>
+	 * @return array<int, array{key?: mixed, keys?: array<string, mixed>, value?: int|float|string|null, values?: array<string, int|float|string|null>}>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-19
 	 * @spec openspec/specs/aggregation-api/spec.md
@@ -2276,6 +2276,84 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return $values;
 	}//end numericValues()
+
+	/**
+	 * The smallest or largest value of a column.
+	 *
+	 * Numeric values compare as numbers, as before. A column without any
+	 * numeric value whose values are dates (a `format: date` or `date-time`
+	 * property, e.g. a supplier's last delivery) compares them as points in
+	 * time and answers the winning value as stored, so `max` of a date column
+	 * is its latest date instead of null. Values that are neither are skipped.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    Rows to read.
+	 * @param string                           $field   Column to read.
+	 * @param bool                             $wantMax True for max, false for min.
+	 *
+	 * @return float|string|null
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private function extremum(array $rows, string $field, bool $wantMax): float|string|null {
+		$numbers = $this->numericValues(rows: $rows, field: $field);
+		if (count($numbers) > 0) {
+			if ($wantMax === true) {
+				return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => max($a, $b));
+			}
+
+			return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => min($a, $b));
+		}
+
+		$best      = null;
+		$bestStamp = null;
+		foreach ($rows as $row) {
+			$value = ($row[$field] ?? null);
+			$stamp = self::dateStamp(value: $value);
+			if ($stamp === null) {
+				continue;
+			}
+
+			$wins = ($bestStamp === null || ($wantMax === true && $stamp > $bestStamp) || ($wantMax === false && $stamp < $bestStamp));
+			if ($wins === true) {
+				$best      = $value;
+				$bestStamp = $stamp;
+			}
+		}
+
+		if ($best instanceof \DateTimeInterface) {
+			return $best->format(DATE_ATOM);
+		}
+
+		return $best;
+	}//end extremum()
+
+	/**
+	 * A value's point in time in seconds (with fraction), when it is a date; null otherwise.
+	 *
+	 * Accepts a DateTimeInterface and an ISO-8601 date or date-time string
+	 * (`2026-11-27`, `2026-11-27T10:00:00+01:00`); anything else is not a date.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return float|null
+	 */
+	private static function dateStamp(mixed $value): ?float {
+		if ($value instanceof \DateTimeInterface) {
+			return (float) $value->format('U.u');
+		}
+
+		if (is_string($value) === false || preg_match('/^\d{4}-\d{2}-\d{2}([T ][0-9:.]+(Z|[+-]\d{2}:?\d{2})?)?$/', trim($value)) !== 1) {
+			return null;
+		}
+
+		try {
+			$date = new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC'));
+		} catch (\Exception $e) {
+			return null;
+		}
+
+		return (float) $date->format('U.u');
+	}//end dateStamp()
 
 	/**
 	 * Reduce values with a binary reducer seeded by the first value; null when there are none.
@@ -2783,6 +2861,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		$spec = $request->spec;
 		return self::nativeShapeSupported(platform: $platform) === true
 			&& self::nativeMetricSupported(metric: $spec['metric'], field: $spec['field']) === true
+			&& self::nativeMetricFitsField(metric: $spec['metric'], field: $spec['field'], schema: $request->schema) === true
 			&& self::nativeFilterSupported(filter: $spec['filter'], schema: $request->schema) === true;
 	}//end nativeRequestSupported()
 
@@ -2867,6 +2946,31 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		return $metric === 'count' || ($field !== null && $field !== '');
 	}//end nativeMetricSupported()
+
+	/**
+	 * Whether the native SQL computes the metric right for the field's type.
+	 *
+	 * The native aggregate casts the column to a number (`::numeric` on
+	 * PostgreSQL, `+ 0` on MySQL and SQLite). For min/max over a string
+	 * property (a date, a date-time) that cast fails or yields the year, so
+	 * those go to the PHP path, which compares dates as dates.
+	 *
+	 * @param string      $metric The metric
+	 * @param string|null $field  The field the metric aggregates
+	 * @param Schema      $schema The schema
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md
+	 */
+	private static function nativeMetricFitsField(string $metric, ?string $field, Schema $schema): bool {
+		if (in_array($metric, ['min', 'max'], true) === false || $field === null) {
+			return true;
+		}
+
+		$properties = ($schema->getProperties() ?? []);
+		return (($properties[$field]['type'] ?? null) !== 'string');
+	}//end nativeMetricFitsField()
 
 	/**
 	 * Whether every filter translates to native SQL.
@@ -2994,7 +3098,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function addPreservedPredicate(NativeAggregationQuery $query, Schema $schema): void {
 		if ($schema->isPreservationEnabled() === false) {
@@ -5708,7 +5812,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @throws NotAuthorizedException When any of them is explicit-reveal.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function assertNoExplicitValues(Schema $schema, array $fields): void {
 		$withheld = [];
@@ -5741,7 +5845,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @throws NotAuthorizedException When the filter names such a property.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function assertNoExplicitFilter(Schema $schema, array $filter): void {
 		$this->assertNoExplicitValues(

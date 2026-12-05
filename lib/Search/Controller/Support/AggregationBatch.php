@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md
+ * @spec openspec/specs/aggregation-api/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * the body its GET returns; only the round trip is shared. Identical reads run
  * once.
  *
- * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+ * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
  */
 final class AggregationBatch {
 	/**
@@ -51,7 +51,7 @@ final class AggregationBatch {
 	 *
 	 * @var int
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	public const MAX_READS = 50;
 
@@ -60,7 +60,7 @@ final class AggregationBatch {
 	 *
 	 * @var list<string>
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	public const KINDS = ['value', 'grouped', 'timeseries'];
 
@@ -70,7 +70,7 @@ final class AggregationBatch {
 	 * @param IRequest                      $request  The batch request.
 	 * @param AggregationControllerServices $services The runner, the ad-hoc validator and the logger.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	public function __construct(
 		private readonly IRequest $request,
@@ -89,7 +89,7 @@ final class AggregationBatch {
 	 *
 	 * @return JSONResponse `{results: [{status, data, cache}]}`, or the refusal.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	public function respond(mixed $reads): JSONResponse {
 		if ($reads === null || $reads === []) {
@@ -122,7 +122,7 @@ final class AggregationBatch {
 	 *
 	 * @return JSONResponse|null The refusal, naming the first bad index; null when the batch can run.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	private static function refusalFor(mixed $reads): ?JSONResponse {
 		if (is_array($reads) === false || array_is_list($reads) === false) {
@@ -152,7 +152,7 @@ final class AggregationBatch {
 	 *
 	 * @return bool True when it can run.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	public static function isWellFormed(mixed $read): bool {
 		if (is_array($read) === false) {
@@ -183,7 +183,7 @@ final class AggregationBatch {
 	 *
 	 * @return array{status: int, data: mixed, cache: string|null} The read's answer.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	private function answer(array $read): array {
 		$register = (string)$read['register'];
@@ -229,7 +229,7 @@ final class AggregationBatch {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	private static function readKey(array $read): string {
 		return json_encode(
@@ -245,7 +245,7 @@ final class AggregationBatch {
 	 *
 	 * @return JSONResponse The refusal.
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	private static function refusal(string $message): JSONResponse {
 		return new JSONResponse(['error' => $message], Http::STATUS_BAD_REQUEST);

@@ -12,7 +12,10 @@
  *   - `grouped` a count (or sum, avg, min, max) per value of `groupBy`, with
  *               every key the section lists in `rows` present, 0 included;
  *   - `series`  a count per `interval` bucket (day, week, month, quarter,
- *               year) of the date property, every bucket present.
+ *               year) of the date property, every bucket present;
+ *   - `metric`  a calculated metric: an `expression` over aggregations
+ *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
+ *               to `decimals`, with an optional threshold `level`.
  *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier. Sections run with the caller's rights:
@@ -31,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -50,7 +53,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @var array<int, string>
 	 */
-	public const SECTION_TYPES = ['total', 'grouped', 'series'];
+	public const SECTION_TYPES = ['total', 'grouped', 'series', 'metric'];
 
 	/**
 	 * The date property a period narrows when the template names none.
@@ -84,7 +87,7 @@ class ReportTemplateGenerator {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read a section's schema.
 	 * @throws \RuntimeException When a section's register or schema does not exist.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$sections = $this->sections(template: $template);
@@ -150,6 +153,12 @@ class ReportTemplateGenerator {
 
 		if ($type === 'grouped' && is_string($section['groupBy'] ?? null) === false) {
 			throw new InvalidArgumentException(sprintf('Grouped section %s MUST name `groupBy`', (string)$index));
+		}
+
+		if ($type === 'metric') {
+			// Parsed before anything is read, so a typo is a 400 rather than half a report.
+			new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+			ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
 		}
 	}//end assertSection()
 

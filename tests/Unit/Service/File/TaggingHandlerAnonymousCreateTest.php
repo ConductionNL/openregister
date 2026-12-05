@@ -39,7 +39,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Files\Service\File\TagCaller
  * @covers \OCA\OpenRegister\Files\Service\File\TaggingHandler
  *
- * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class TaggingHandlerAnonymousCreateTest extends TestCase {
 

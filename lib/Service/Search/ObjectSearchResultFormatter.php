@@ -116,7 +116,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The URL, or null.
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function fileUrl(array|ObjectEntity $owner, int $fileId): ?string {
 		$ids = self::hitOf(result: $owner)->ids();
@@ -231,8 +231,10 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 			return $objectUrl;
 		}
 
+		// The object's page (ui#objectDetail), not objects#show: that one is
+		// the JSON API and would open raw JSON from the search bar.
 		return $this->urlGenerator->linkToRoute(
-			'openregister.objects.show',
+			'openregister.ui.objectDetail',
 			['register' => $ids['register'], 'schema' => $ids['schema'], 'id' => $ids['uuid']]
 		);
 	}//end resolveObjectUrl()
@@ -321,7 +323,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return string The composed subline.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private function buildSubline(
 		ObjectSearchHit $hit,
@@ -358,7 +360,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The summary.
 	 *
-	 * @spec openspec/changes/platform-reference-provider/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md#requirement-a-schema-declares-what-its-reference-card-shows-req-prp-002
 	 */
 	private static function cardSummary(?ReferenceCardDeclaration $card, array $object): ?string {
 		$rows = ($card?->summaryRows(objectData: $object) ?? []);

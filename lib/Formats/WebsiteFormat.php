@@ -27,9 +27,9 @@ use Opis\JsonSchema\Format;
 /**
  * A website is a host, with an optional `http://` or `https://` scheme and an
  * optional path. The host is one or more DNS labels and a letter-only TLD of at
- * least two letters, so `www.nl` passes while `http://.nl` (no host) and a
- * hyphen-only label are refused — the cases the app-local validator forks this
- * format replaces disagreed on.
+ * least two letters. `www.nl` (no site name before the TLD), `http://.nl` (no
+ * host) and a hyphen-only label are refused, as the form clients' check
+ * (`form-validations.js`) refuses them.
  *
  * The same value enforces identically through the UI and the API, because both
  * reach this one format.
@@ -67,7 +67,13 @@ final class WebsiteFormat implements Format {
 		}
 
 		$pattern = '/^' . self::LABEL . '(?:\.' . self::LABEL . ')*\.[A-Za-z]{2,}$/';
-		return preg_match($pattern, $host) === 1;
+		if (preg_match($pattern, $host) !== 1) {
+			return false;
+		}
+
+		// The label before the top-level domain names the site; `www` names none (`www.nl`).
+		$labels = explode('.', $host);
+		return strtolower($labels[count($labels) - 2]) !== 'www';
 	}//end validate()
 
 	/**

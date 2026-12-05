@@ -114,7 +114,7 @@ class RegisterCalendarTest extends TestCase {
 			$this->sources()
 		);
 
-		$result = $calendar->search('');
+		$result = $calendar->search('', [], ['types' => []]);
 		$this->assertSame([], $result);
 	}
 
@@ -141,7 +141,7 @@ class RegisterCalendarTest extends TestCase {
 
 		$this->transformer->method('transform')->willReturn($eventArray);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertCount(1, $result);
 		$this->assertSame('openregister-42-test-uuid', $result[0]['id']);
@@ -159,7 +159,7 @@ class RegisterCalendarTest extends TestCase {
 		// Transformer returns null for objects with no date.
 		$this->transformer->method('transform')->willReturn(null);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertCount(0, $result);
 	}
@@ -200,7 +200,7 @@ class RegisterCalendarTest extends TestCase {
 		$register->setSchemas([99]);  // Different schema ID
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 
-		$result = $this->calendar->search('');
+		$result = $this->calendar->search('', [], ['types' => []]);
 
 		$this->assertSame([], $result);
 	}

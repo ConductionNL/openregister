@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\MentionPrincipals;
 use OCA\OpenRegister\Notifications\Service\Timeline\MentionReadCheck;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
@@ -333,5 +334,44 @@ class EntryMentionServiceTest extends TestCase {
 		$this->notifications->expects($this->never())->method('notify');
 
 		$this->assertSame([], $this->service->apply($this->written('@jurist')));
+	}
+
+	public function testAnEntryForNamedGroupsPullsInItsMembersOnly(): void {
+		$this->signIn('vtrouw');
+		$this->everybodyExists();
+		$this->allowRead(true);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => ($uid === 'collega' && $group === 'vertrouwenspersonen')
+		);
+		$service = new EntryMentionService(
+			new MentionPrincipals($this->watchers, $this->userManager, $this->userSession, $groups),
+			new MentionReadCheck($this->schemaMapper, $this->permissions),
+			new MentionDelivery($this->notifications, $this->deepLinks, $this->urls),
+			$this->createMock(LoggerInterface::class)
+		);
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-b');
+		$entry->setAudienceGroupList(['vertrouwenspersonen']);
+
+		$this->watchers->expects($this->once())->method('subscribeMentioned')->willReturn(new Watcher());
+		$this->notifications->expects($this->once())->method('notify');
+
+		$pulled = $service->apply(new WrittenEntry($this->object(), $entry, 'Graag overleg, @collega en @behandelaar'));
+
+		$this->assertSame(['collega'], $pulled);
+	}
+
+	public function testAnEntryForNamedGroupsWithoutTheGroupManagerPullsInNobody(): void {
+		$this->signIn('vtrouw');
+		$this->everybodyExists();
+		$this->allowRead(true);
+		$entry = new TimelineEntry();
+		$entry->setUuid('entry-c');
+		$entry->setAudienceGroupList(['vertrouwenspersonen']);
+
+		$this->watchers->expects($this->never())->method('subscribeMentioned');
+
+		$this->assertSame([], $this->service->apply(new WrittenEntry($this->object(), $entry, 'Graag overleg, @collega')));
 	}
 }

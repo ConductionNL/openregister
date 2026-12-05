@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Exception;
  * be shown, and saving it would look like it works; so the save refuses it,
  * naming the property and the key.
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
  */
 final class ErrorMessagesDeclaration {
 
@@ -82,7 +82,7 @@ final class ErrorMessagesDeclaration {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-property-may-declare-its-own-validation-messages
 	 */
 	public static function assert(array $property, string $path=''): void {
 		if (array_key_exists(self::KEY, $property) === false) {

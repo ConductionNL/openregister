@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 
 declare(strict_types=1);
@@ -137,4 +137,38 @@ final class ObjectTermRuleSourceTest extends TestCase {
 		$cache->invalidate();
 		$this->assertFalse($cache->isBuilt());
 	}
-}//end class
+
+	public function testItReadsTheDetectionPatternSchemaWithTheSlugLifted(): void {
+		$configs = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(2))->method('findAll')->willReturnCallback(
+			function (array $config) use (&$configs): array {
+				$configs[] = $config;
+				return [self::entity('33333333-3333-3333-3333-333333333333', ['kind' => 'regex', 'pattern' => 'ZK-\\d+', 'entityType' => 'CASE_NUMBER'], 'zaaknummer')];
+			}
+		);
+		$clock = $this->createMock(ClockInterface::class);
+		$source = new ObjectTermRuleSource($objects);
+		$cache = new PolicyIndexCache($source, $clock, $source);
+
+		$this->assertFalse($cache->isBuilt());
+		$patterns = $cache->patterns();
+		$cache->patterns();
+
+		$this->assertCount(1, $patterns, 'read once until invalidated');
+		$this->assertSame('zaaknummer', $patterns[0]['slug']);
+		$this->assertTrue($cache->isBuilt());
+		$this->assertSame(['register' => 'redaction-policy', 'schema' => 'detectionPattern'], $configs[0]['filters']);
+
+		$cache->invalidate();
+		$this->assertFalse($cache->isBuilt());
+		$cache->patterns();
+		$this->assertCount(2, $configs, 'an invalidated cache reads the patterns again');
+	}
+
+	public function testWithoutAPatternSourceNoPatternIsRead(): void {
+		$cache = new PolicyIndexCache($this->createMock(ObjectTermRuleSource::class), $this->createMock(ClockInterface::class));
+
+		$this->assertSame([], $cache->patterns());
+	}
+}

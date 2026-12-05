@@ -35,7 +35,7 @@ use OCP\SystemTag\ISystemTagManager;
  * and app-named prefixes listed here in code. Any other label goes to Nextcloud
  * as before and is refused, so a request cannot mint arbitrary system tags.
  *
- * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class TagCaller {
 	/**
@@ -67,7 +67,7 @@ class TagCaller {
 	 *
 	 * @return IUser|null The user.
 	 *
-	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function user(): ?IUser {
 		return $this->userSession->getUser();
@@ -82,7 +82,7 @@ class TagCaller {
 	 *
 	 * @return ISystemTag The new tag.
 	 *
-	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function createTag(string $tagName, bool $visible, bool $assignable): ISystemTag {
 		$create = fn (): ISystemTag => $this->systemTagManager->createTag(
@@ -105,7 +105,7 @@ class TagCaller {
 	 *
 	 * @return bool True when allow-listed.
 	 *
-	 * @spec openspec/changes/anonymous-write-creates-allow-listed-tags/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function isAllowListed(string $tagName): bool {
 		foreach (self::ANONYMOUS_CREATABLE_PREFIXES as $prefix) {

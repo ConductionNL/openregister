@@ -95,15 +95,12 @@ accordingly.
 ### Requirement: Privilege changes are guarded, and an expression reads only what is allowlisted (REQ-IHC-005)
 
 Removing the last principal holding administration of a register, a schema
-or an organisation SHALL be refused, naming what would be left without
-one. A grant that would give access to more than an administered share of
-a register in one act SHALL be held for a second administrator to confirm,
-and both the attempt and the outcome SHALL be recorded. An expression
-SHALL resolve an environment variable only when it is on the administered
-allowlist; any other variable SHALL resolve as absent and the attempt
-SHALL be logged. A principal MAY be barred from further interaction, with
-a reason, reversibly, and what they already wrote SHALL stay and stay
-attributed.
+or an organisation SHALL be refused, naming what it would leave bare.
+A grant over more than an administered share of a register in one act SHALL
+be held for a second administrator, with attempt and outcome recorded. An
+expression SHALL resolve only allowlisted environment variables; any other
+resolves as absent and is logged. A principal MAY be barred, reversibly and
+with a reason; what they wrote stays attributed.
 
 #### Scenario: the last administrator stays
 
@@ -132,16 +129,13 @@ attributed.
 
 ### Requirement: The instance reports every control against a declared floor, and refuses a change that weakens one (REQ-IHC-006)
 
-The instance SHALL publish a hardening report naming every security control it
-knows: the password policy and the session policy as Nextcloud enforces them,
-the rate limit on each authenticated surface, the brute-force state, the
-origins a browser may read a public answer from, and the largest file somebody
-may push in. Each control SHALL carry the value in force, who enforces it, the
-floor declared for it, and whether the two agree. A control whose value cannot
-be read SHALL be reported as unknown and SHALL fail its floor. A change that
-would take a control below its declared floor SHALL be refused, and a floor
-SHALL NOT be declared weaker than the shipped baseline. Every change and every
-refusal SHALL be written to the audit trail.
+The instance SHALL publish a hardening report naming every security control
+it knows: password and session policy, rate limits, brute-force state, public
+read origins and the largest upload. Each control SHALL carry the value in
+force, its enforcer, its declared floor and whether they agree; an unreadable
+value SHALL be unknown and fail its floor. A change below a floor SHALL be
+refused, no floor SHALL be weaker than the shipped baseline, and every change
+and refusal SHALL be audited.
 
 #### Scenario: an administrator reads what is on and what is not
 

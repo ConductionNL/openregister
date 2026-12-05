@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
+ * @spec openspec/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * happen; a session that cannot be removed is logged by the service and left
  * for the next run.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
+ * @spec openspec/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
  */
 class UploadSessionCleanupJob extends TimedJob {
 
@@ -67,7 +67,7 @@ class UploadSessionCleanupJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) TimedJob's signature.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
 	 */
 	protected function run(mixed $argument): void {
 		try {

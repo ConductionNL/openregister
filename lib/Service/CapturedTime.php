@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Throwable;
 /**
  * When the work started, how long it took, what it was, and where it is booked when no task is linked yet.
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 final class CapturedTime {
 
@@ -53,7 +53,7 @@ final class CapturedTime {
 	 * @param string            $taskName        The name a new task gets: the object's name.
 	 * @param string            $projectName     The project a new task is created under.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function __construct(
 		public readonly DateTimeImmutable $start,
@@ -74,7 +74,7 @@ final class CapturedTime {
 	 *
 	 * @throws Exception With code 400 when start is not a date-time or the duration is not 1 to 1440 minutes.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public static function fromFields(array $fields, string $taskName): self {
 		$project = trim((string)($fields['project'] ?? ''));
@@ -96,7 +96,7 @@ final class CapturedTime {
 	 *
 	 * @return DateTimeImmutable The end, in UTC.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function end(): DateTimeImmutable {
 		return $this->start->modify('+' . $this->durationMinutes . ' minutes');

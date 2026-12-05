@@ -46,7 +46,7 @@ final class FacetCalculation {
 	 * @param FacetWeekRelabelInterface|null $weeks  Relabels week buckets by a declared first week; null keeps ISO weeks.
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function __construct(
 		private readonly MagicObjectSearchInterface $mapper,
@@ -64,7 +64,7 @@ final class FacetCalculation {
 	 * @return array{facets: array<string, mixed>, performance_metadata: array<string, mixed>}
 	 *
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-response-standardized-format
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function calculate(array $facetQuery, array $facetableConfig): array {
 		$facets = $this->mergedFacets(facetQuery: $facetQuery, facetableConfig: $facetableConfig);

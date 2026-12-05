@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IUserSession;
 /**
  * The held-back read of the destruction list review.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class ArchivalHeldBackController extends Controller {
 
@@ -78,7 +78,7 @@ class ArchivalHeldBackController extends Controller {
 	 *
 	 * @return JSONResponse `results` and `truncated`, or 401/403.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md#requirement-the-hold-back-is-visible-before-anything-is-destroyed-req-aip-003
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#requirement-the-hold-back-is-visible-before-anything-is-destroyed-req-aip-003
 	 */
 	#[NoAdminRequired]
 	public function index(): JSONResponse {
@@ -106,7 +106,7 @@ class ArchivalHeldBackController extends Controller {
 	 *
 	 * @return array<string, mixed> The row.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md#requirement-the-hold-back-is-visible-before-anything-is-destroyed-req-aip-003
+	 * @spec openspec/specs/archivering-vernietiging/spec.md#requirement-the-hold-back-is-visible-before-anything-is-destroyed-req-aip-003
 	 */
 	private function row(array $entry): array {
 		$ancestor = ($entry['ancestor'] ?? []);

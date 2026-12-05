@@ -1148,6 +1148,82 @@ class ObjectServiceTest extends TestCase {
 		$this->assertSame($mockLogs, $result);
 	}
 
+	/**
+	 * getLogs() named register and schema scope the object find to their table.
+	 */
+	public function testGetLogsFindsInTheTableTheFiltersName(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(7);
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+
+		$this->registerMapper->expects($this->once())->method('find')->with('3')->willReturn($register);
+		$this->schemaMapper->expects($this->once())->method('find')->with('7')->willReturn($schema);
+		$this->objectEntityMapper
+			->expects($this->once())
+			->method('find')
+			->with('test-uuid', $register, $schema)
+			->willReturn($entity);
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid', filters: ['register' => 3, 'schema' => 7]);
+	}
+
+	/**
+	 * getLogs() without filters uses the register and schema set on the service.
+	 */
+	public function testGetLogsFindsInTheTableSetOnTheService(): void {
+		$register = new Register();
+		$register->setId(3);
+		$schema = new Schema();
+		$schema->setId(7);
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+		$this->reflection->getProperty('currentRegister')->setValue($this->service, $register);
+		$this->reflection->getProperty('currentSchema')->setValue($this->service, $schema);
+
+		$this->registerMapper->expects($this->never())->method('find');
+		$this->objectEntityMapper
+			->expects($this->once())
+			->method('find')
+			->with('test-uuid', $register, $schema)
+			->willReturn($entity);
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid');
+	}
+
+	/**
+	 * A miss in the named table falls back to the scan: a moved object keeps its uuid.
+	 */
+	public function testGetLogsFallsBackToTheScanWhenTheNamedTableMisses(): void {
+		$register = new Register();
+		$schema = new Schema();
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+		$this->reflection->getProperty('currentRegister')->setValue($this->service, $register);
+		$this->reflection->getProperty('currentSchema')->setValue($this->service, $schema);
+
+		$calls = [];
+		$this->objectEntityMapper
+			->expects($this->exactly(2))
+			->method('find')
+			->willReturnCallback(function (...$args) use (&$calls, $entity) {
+				$calls[] = $args;
+				if (count($calls) === 1) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('not here');
+				}
+				return $entity;
+			});
+		$this->getHandler->expects($this->once())->method('findLogs')->with($entity)->willReturn([]);
+
+		$this->service->getLogs(uuid: 'test-uuid');
+
+		$this->assertSame(['test-uuid', null, null], array_slice($calls[1], 0, 3));
+	}
+
 	// ── 15. Private: extractUuidAndNormalizeObject() tests ──────────────
 
 	/**

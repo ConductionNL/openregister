@@ -9,7 +9,7 @@
  * filter, a terminal task is not chased, and a second sweep with the row
  * byte-identical dedupes.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-deadline-notifications-filter-on-the-derived-predicate
  */
 
 declare(strict_types=1);

@@ -379,6 +379,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$schema->setProperties([
 			'title'    => ['type' => 'string'],
 			'note'     => ['type' => ['string', 'null']],
+			'name'     => ['type' => 'string', 'translatable' => true],
 			'count'    => ['type' => 'integer'],
 			'mixed'    => ['type' => ['string', 'integer']],
 			'onlyNull' => ['type' => ['null']],

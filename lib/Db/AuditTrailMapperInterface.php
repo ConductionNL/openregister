@@ -187,6 +187,17 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	public function findTrail(ListQuery $query): array;
 
 	/**
+	 * The number of audit trails a listing's filters match (findTrail()'s filters; no search, sort or page).
+	 *
+	 * @param array $filters The filters, keyed by column.
+	 *
+	 * @return int The number of matching rows.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 */
+	public function countTrail(array $filters): int;
+
+	/**
 	 * Creates an audit trail for object changes
 	 *
 	 * @param ObjectEntity|null $old The old state of the object
@@ -582,7 +593,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array;
 
@@ -593,7 +604,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int;
 
@@ -605,7 +616,7 @@ interface AuditTrailMapperInterface extends ObjectAuditRecorderInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable;
 

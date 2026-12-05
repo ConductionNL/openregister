@@ -909,7 +909,7 @@ export default {
 		 * @param {string} update.right The special right (agent_use, llm_use, grant_manage)
 		 * @param {Array} update.groups Array of group objects with {id, name}
 		 * @return {void}
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		updateSpecialRight({ right, groups }) {
 			// Initialize authorization if it doesn't exist
@@ -932,7 +932,7 @@ export default {
 		 * Initialize special rights from organization authorization
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+		 * @spec openspec/specs/object-ownership/spec.md
 		 */
 		initializeSpecialRights() {
 			const auth = this.organisationItem.authorization || {}

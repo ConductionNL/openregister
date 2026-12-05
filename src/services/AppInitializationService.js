@@ -140,7 +140,7 @@ async function loadOrganisations() {
  * @return {Promise<void>}
  * @spec openspec/changes/boot-reads-only-what-the-page-uses/specs/frontend-app-bootstrap/spec.md
  */
-async function loadActiveOrganisation(listed) {
+export async function loadActiveOrganisation(listed) {
 	if (listed && Object.hasOwn(listed, 'active')) {
 		if (listed.active) {
 			organisationStore.setActiveOrganisation(listed.active)

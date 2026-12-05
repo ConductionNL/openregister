@@ -914,6 +914,41 @@ class AuditTrailControllerTest extends TestCase {
 	}
 
 	/**
+	 * The settings view exports its own rows: the administrative category and
+	 * the settings.* actions, read by the page query as a prefix.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/specs/apphost-settings-plane/spec.md#requirement-the-audit-page-lists-settings-changes
+	 */
+	public function testTheSettingsViewExportsOnlySettingsChanges(): void {
+		$this->request->method('getParams')->willReturn(['category' => 'administrative', 'action' => 'settings.*']);
+		$this->request->method('getParam')->willReturnCallback(static fn ($key, $default = null) => ($key === 'format' ? 'csv' : $default));
+		$this->pageQuery->expects($this->once())->method('collect')
+			->with($this->callback(static fn ($criteria): bool => $criteria->filters === ['actionPrefix' => 'settings.', 'category' => 'administrative']))
+			->willReturn(['results' => [], 'truncated' => false]);
+		$this->logService->method('exportRows')->willReturn(['content' => '', 'filename' => 'audit.csv', 'contentType' => 'text/csv']);
+
+		$this->assertSame(200, $this->controller->export()->getStatus());
+	}
+
+	/**
+	 * An unknown category does not narrow the export to anything.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCategoryIsNotAnExportFilter(): void {
+		$this->request->method('getParams')->willReturn(['category' => 'everything', 'actor' => 'anna']);
+		$this->request->method('getParam')->willReturnCallback(static fn ($key, $default = null) => ($key === 'format' ? 'csv' : $default));
+		$this->pageQuery->expects($this->once())->method('collect')
+			->with($this->callback(static fn ($criteria): bool => $criteria->filters === ['actor' => 'anna']))
+			->willReturn(['results' => [], 'truncated' => false]);
+		$this->logService->method('exportRows')->willReturn(['content' => '', 'filename' => 'audit.csv', 'contentType' => 'text/csv']);
+
+		$this->assertSame(200, $this->controller->export()->getStatus());
+	}
+
+	/**
 	 * Past the inline limit the export is queued for the requester (202).
 	 *
 	 * @return void

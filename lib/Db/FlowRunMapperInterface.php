@@ -94,7 +94,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such run.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function lockByUuid(string $uuid): FlowRun;
 
@@ -673,7 +673,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return array<string, array<string, int>> Run counts by status, keyed by flow id.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function countByStatusInWindow(array $flowIds, string $organisation, DateTime $from, DateTime $to): array;
 
@@ -687,7 +687,7 @@ interface FlowRunMapperInterface {
 	 *
 	 * @return array<string, DateTime> Creation moment keyed by run uuid.
 	 *
-	 * @spec openspec/changes/tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
 	 */
 	public function completedRunStartsInWindow(string $flowId, string $organisation, DateTime $from, DateTime $to): array;
 }//end interface

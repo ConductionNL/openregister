@@ -473,7 +473,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function pageFilters(): array {
@@ -486,6 +486,18 @@ class AuditTrailController extends Controller {
 		];
 		foreach (['action', 'register', 'schema', 'object', 'tool', 'actionPrefix', 'toolPrefix'] as $key) {
 			$filters[$key] = ($params[$key] ?? null);
+		}
+
+		// The list reads `action=settings.*` as a prefix; the page query reads it as actionPrefix.
+		if (is_string($filters['action']) === true && str_ends_with($filters['action'], '.*') === true) {
+			$filters['actionPrefix'] ??= substr($filters['action'], 0, -1);
+			$filters['action'] = null;
+		}
+
+		// A known category the request names narrows the page and its export to it.
+		$category = ($params['category'] ?? null);
+		if (is_string($category) === true && AuditCategory::isCategory(value: $category) === true) {
+			$filters['category'] = $category;
 		}
 
 		return array_filter($filters, static fn ($value): bool => $value !== null && $value !== '');
@@ -501,7 +513,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return string|null The category, or null when the request names an unknown one.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	private function requestedCategory(): ?string {
 		$asked = $this->request->getParam('category');
@@ -521,7 +533,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The rows, newest first, and the cursor of the next page.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	private function cursorPage(): JSONResponse {
 		$params = $this->request->getParams();
@@ -1354,7 +1366,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The file, a 202 for a queued export, or a refusal.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportPage(string $format, bool $includeChanges): JSONResponse {
 		$filters = $this->pageFilters();

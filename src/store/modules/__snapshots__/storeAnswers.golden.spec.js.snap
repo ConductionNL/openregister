@@ -17,7 +17,14 @@ exports[`object answers of the list stores golden deleteRegister([{"id":5,"title
           },
         ],
         [
-          "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -734,7 +741,14 @@ exports[`object answers of the list stores golden saveRegister([{"id":5,"title":
           },
         ],
         [
-          "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -949,7 +963,14 @@ exports[`object answers of the list stores golden saveRegister([{"title":"New"}]
           },
         ],
         [
-          "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",
@@ -1695,7 +1716,14 @@ exports[`object answers of the list stores golden uploadRegister([{"title":"Up",
           },
         ],
         [
-          "/index.php/apps/openregister/api/v1/registers?_extend[]=schemas&_extend[]=@self.stats",
+          "/index.php/apps/openregister/api/v1/registers?_extend[]=@self.stats&_extend[]=@self.schemaStats",
+          {
+            "body": "undefined",
+            "method": "GET",
+          },
+        ],
+        [
+          "/index.php/apps/openregister/api/v1/schemas",
           {
             "body": "undefined",
             "method": "GET",

@@ -267,6 +267,40 @@ class PartyNotificationServiceTest extends TestCase {
 	}//end testAMelderWithNoAccountIsNotifiedAtTheCorrespondenceAddress()
 
 	/**
+	 * An address the record marks unverified gets a pointer and no case content (D-4);
+	 * an address that says nothing gets the message, as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 */
+	public function testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead(): void {
+		$this->objectHasPartyWith(
+			addresses: [['kind' => 'correspondence', 'type' => 'email', 'value' => 'gok@example.org', 'label' => null, 'verified' => false]]
+		);
+
+		$this->service->notifyParties(message: new PartyMessage(objectUuid: 'case-1', subject: 'Uw bezwaar Z-2026-17', body: 'Jan Jansen, uw bezwaar is ongegrond.'));
+
+		$this->assertCount(expectedCount: 1, haystack: $this->sent);
+		$this->assertSame(expected: PartyNotificationService::POINTER_SUBJECT, actual: $this->sent[0]['subject']);
+		$this->assertStringStartsWith(prefix: PartyNotificationService::POINTER_BODY, string: $this->sent[0]['body']);
+		$this->assertStringNotContainsString(needle: 'Z-2026-17', haystack: $this->sent[0]['subject'].$this->sent[0]['body']);
+		$this->assertStringNotContainsString(needle: 'ongegrond', haystack: $this->sent[0]['body']);
+		$this->assertFalse(condition: $this->service->recipientsForObject(objectUuid: 'case-1')[0]['addressVerified']);
+	}//end testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead()
+
+	/**
+	 * A verified or unmarked address gets the message itself.
+	 *
+	 * @return void
+	 */
+	public function testAVerifiedAddressGetsTheMessage(): void {
+		$message = ['subject' => 'Uw bezwaar', 'body' => 'Tekst'];
+		$this->assertSame(expected: $message, actual: PartyNotificationService::contentFor(recipient: ['addressVerified' => true], message: $message));
+		$this->assertSame(expected: $message, actual: PartyNotificationService::contentFor(recipient: [], message: $message));
+	}//end testAVerifiedAddressGetsTheMessage()
+
+	/**
 	 * A party carrying a refuse-send indicator gets nothing, and the outcome
 	 * says why rather than reporting a delivery that never happened.
 	 *

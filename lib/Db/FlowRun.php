@@ -75,6 +75,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setTriggeredBy(?string $triggeredBy)
  * @method string|null getRunAs()
  * @method void setRunAs(?string $runAs)
+ * @method string|null getCredentialIdentity()
+ * @method void setCredentialIdentity(?string $credentialIdentity)
  * @method string|null getTrigger()
  * @method void setTrigger(?string $trigger)
  * @method string|null getOrganisation()
@@ -331,6 +333,18 @@ class FlowRun extends Entity implements JsonSerializable {
 	 * @var string|null
 	 */
 	protected ?string $runAs = null;
+
+	/**
+	 * The user whose credentials this run's steps resolve as.
+	 *
+	 * Separate from `triggeredBy` and `runAs` on purpose: a flow in `owner`
+	 * mode LENDS its owner's credential, and only a third field keeps that
+	 * attributable after the fact (shared-credentials-and-flows, design D4).
+	 * Resolved once, at queue time; null on runs queued before this column.
+	 *
+	 * @var string|null
+	 */
+	protected ?string $credentialIdentity = null;
 
 	/**
 	 * What started the run (an event id, `manual`, `nc-flow`, `sub-flow`).

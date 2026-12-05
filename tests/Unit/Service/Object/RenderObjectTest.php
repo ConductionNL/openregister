@@ -786,6 +786,38 @@ class RenderObjectTest extends TestCase {
 		$this->assertSame($result1, $result2);
 	}
 
+	/**
+	 * A reference that names no schema is looked up once per render, not once per row.
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 */
+	public function testGetSchemaRemembersAMiss(): void {
+		$this->schemaMapper->expects($this->once())
+			->method('find')
+			->with('#/components/schemas/casetype')
+			->willThrowException(new Exception('Not found'));
+
+		for ($row = 0; $row < 20; $row++) {
+			$this->assertNull($this->invokePrivate('getSchema', ['#/components/schemas/casetype']));
+		}
+	}
+
+	/**
+	 * A remembered miss is forgotten with the rest of the render caches.
+	 *
+	 * @spec openspec/changes/render-remembers-an-unresolved-schema-ref/specs/upgrade-performance/spec.md#requirement-a-render-resolves-each-schema-reference-once
+	 */
+	public function testClearCacheForgetsARememberedMiss(): void {
+		$schema = $this->createSchema(5);
+		$this->schemaMapper->expects($this->exactly(2))
+			->method('find')
+			->willReturnOnConsecutiveCalls($this->throwException(new Exception('Not found')), $schema);
+
+		$this->assertNull($this->invokePrivate('getSchema', [5]));
+		$this->handler->clearCache();
+		$this->assertSame($schema, $this->invokePrivate('getSchema', [5]));
+	}
+
 	// =========================================================================
 	// isUuidLike - private method
 	// =========================================================================
@@ -7021,7 +7053,8 @@ class RenderObjectTest extends TestCase {
 		$extend = ['list', 'single', 'under', 'at', 'circ', 'gone', 'named' => 'plain', 'dotted', 'list.friend'];
 		$exposures = ['list' => ['exposes' => ['name']], 'single' => ['exposes' => ['name']]];
 
-		return $this->invokePrivate('handleExtendDot', [new \OCA\OpenRegister\Service\Object\ExtendDotRequest($data, $extend, $exposures), $this->extendDotRun($allFlag, ['u3'])]);
+		// The path holds visit keys: a non-uuid id (`u3`) is qualified by its schema (dbal-virtual-registers 7.2).
+		return $this->invokePrivate('handleExtendDot', [new \OCA\OpenRegister\Service\Object\ExtendDotRequest($data, $extend, $exposures), $this->extendDotRun($allFlag, [RenderObject::visitKey($cache['u3'])])]);
 	}
 
 	/**

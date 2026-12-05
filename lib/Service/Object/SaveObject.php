@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\ObjectSource\WritableObjectSourceProvider;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedPass;
 use OCA\OpenRegister\Service\RecordUpdate;
+use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\Object\SaveObject\SlugRequest;
 use Adbar\Dot;
@@ -370,6 +371,11 @@ class SaveObject implements SaveObjectInterface {
 	 * How deep the schema graph is followed when tables are healed before a nested save.
 	 */
 	private const NESTED_HEAL_DEPTH = 8;
+
+	/**
+	 * The app setting that turns the one-transaction-per-write off: `0` writes each statement in its own commit, as before.
+	 */
+	public const WRITE_TRANSACTION_SETTING = 'object_write_transaction';
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -2251,10 +2257,12 @@ class SaveObject implements SaveObjectInterface {
 	}//end saveObject()
 
 	/**
-	 * Save an object; a save that writes nested objects runs as one transaction.
+	 * Save an object; a persisting save runs as one transaction.
 	 *
-	 * A refused or failing nested object then undoes the parent, the nested
-	 * objects saved before it and any orphan cleanup of the same save.
+	 * A failing later step (the audit row, a relation, a nested object) then
+	 * undoes the row and everything the same save wrote before it, and the
+	 * save commits once instead of once per statement. Work queued for after
+	 * the commit (the deferred object-event job) runs only once it committed.
 	 *
 	 * @param ObjectSaveCall $call The resolved save call.
 	 *
@@ -2267,9 +2275,9 @@ class SaveObject implements SaveObjectInterface {
 	private function saveInNestedTransaction(ObjectSaveCall $call): ObjectEntity {
 		try {
 			return $this->nestedSave->run(
-				opens: $this->writesNestedObjects(call: $call) || $this->isSystemWrite(call: $call),
+				opens: $this->opensWriteTransaction(call: $call),
 				heal: function () use ($call): void {
-					$this->healNestedSaveTables(call: $call);
+					$this->healWriteTables(call: $call);
 				},
 				save: fn (): ObjectEntity => $this->saveResolvedObject(call: $call)
 			);
@@ -2282,6 +2290,55 @@ class SaveObject implements SaveObjectInterface {
 			throw $e;
 		}
 	}//end saveInNestedTransaction()
+
+	/**
+	 * Whether this save opens the write transaction when none is open yet.
+	 *
+	 * Every persisting save to a table of this app does; a save to an external
+	 * object source does not, since those rows are not written on this connection.
+	 * `object_write_transaction=0` keeps the earlier rule: only a save that writes
+	 * nested objects, or runs inside a system operation, opens one.
+	 *
+	 * @param ObjectSaveCall $call The resolved save call.
+	 *
+	 * @return bool True when the save runs in its own transaction.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function opensWriteTransaction(ObjectSaveCall $call): bool {
+		if ($this->writesNestedObjects(call: $call) === true || $this->isSystemWrite(call: $call) === true) {
+			return true;
+		}
+
+		if ($call->flags->persist === false || $call->schema === null || $call->schema->getObjectSource() !== null) {
+			return false;
+		}
+
+		return $this->appConfig?->getValueString('openregister', self::WRITE_TRANSACTION_SETTING, '1') !== '0';
+	}//end opensWriteTransaction()
+
+	/**
+	 * Create or sync the tables a save writes to, before its transaction opens.
+	 *
+	 * DDL commits an open transaction on MySQL and MariaDB. A save with nested
+	 * objects heals every table its cascade reaches; any other save only its own.
+	 *
+	 * @param ObjectSaveCall $call The resolved save call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function healWriteTables(ObjectSaveCall $call): void {
+		if ($this->writesNestedObjects(call: $call) === true) {
+			$this->healNestedSaveTables(call: $call);
+			return;
+		}
+
+		if ($call->register !== null && $call->schema !== null && $call->flags->persist === true) {
+			$this->objectEntityMapper->ensureTableForRegisterSchema(register: $call->register, schema: $call->schema);
+		}
+	}//end healWriteTables()
 
 	/**
 	 * Whether a save persists inside a system operation, whose audit row is written in the same transaction.
@@ -2509,6 +2566,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function saveResolvedObject(ObjectSaveCall $call): ObjectEntity {
 		$this->guardSharedMasterData(call: $call);
+		$this->guardActingHuman(call: $call);
 
 		// Read-only projection guard: a schema served from an external source
 		// (x-openregister-object-source) is read-only unless its provider opts
@@ -2557,6 +2615,30 @@ class SaveObject implements SaveObjectInterface {
 			);
 		}
 	}//end guardSharedMasterData()
+
+	/**
+	 * Refuse a persisting machine write that names no human it may act for.
+	 *
+	 * The guard is resolved lazily from the injected container, like the shared
+	 * master data guard above; without a container (a hand-built handler) there
+	 * is nothing to ask, and the guard is off by default anyway.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return void
+	 *
+	 * @throws \OCA\OpenRegister\Exception\ActingHumanRefusedException When the write must name a human and does not, or may not act for them.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 */
+	private function guardActingHuman(ObjectSaveCall $call): void {
+		if ($call->flags->persist === false) {
+			return;
+		}
+
+		$guard = $this->containerService(id: ActingHumanGuardInterface::class, label: 'ActingHumanGuard');
+		$guard?->assertMayWrite(schema: $call->schema);
+	}//end guardActingHuman()
 
 	/**
 	 * Normalize translatable properties (wrap simple values under default language).
@@ -2633,7 +2715,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ValidationException When the label ranks below the floor.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
@@ -2660,7 +2742,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws PropertyWriteNotAuthorizedException When the incoming data touches a property the caller may not modify.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
 		$isCreate = ($call->uuid === null);
@@ -2674,7 +2756,11 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$unauthorizedProps = $this->propertyRbacHandler->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(schema: $call->schema, request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate), incoming: $call->data)
+			write: new PropertyWriteCheck(
+				schema: $call->schema,
+				request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate),
+				incoming: $call->data
+			)
 		);
 
 		if (empty($unauthorizedProps) === false) {
@@ -3027,6 +3113,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not update it.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function assertMayUpdateRelated(ObjectEntity $target): void {
 		$register = $target->getRegister();
@@ -3034,6 +3121,7 @@ class SaveObject implements SaveObjectInterface {
 			$register = (string)$register;
 		}
 
+		$rbac = in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false;
 		$this->permissionHandler->checkPermission(
 			schema: $this->getCachedSchema(schemaId: (string)$target->getSchema()),
 			action: 'update',
@@ -3042,8 +3130,14 @@ class SaveObject implements SaveObjectInterface {
 				object: $target,
 				register: $register
 			),
-			_rbac: in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false
+			_rbac: $rbac
 		);
+
+		// The read filter admits the Default Organisation's shipped configuration
+		// from any organisation; writing back into it stays with that organisation.
+		if ($rbac === true && $this->objectEntityMapper->readsOnlyAsShippedConfiguration(row: $target) === true) {
+			throw new NotAuthorizedException(message: 'You may not change this object.');
+		}
 	}//end assertMayUpdateRelated()
 
 	/**
@@ -3358,7 +3452,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ObjectStateWriteException When the object is preserved and its schema offers the regime.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function refusePreservedContentWrite(ObjectEntity $existingObject, ?Schema $schema): void {
 		if ($schema === null || $schema->isPreservationEnabled() === false) {
@@ -3932,7 +4026,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function applyOwnerAttribution(ObjectEntity $objectEntity, ObjectSaveFlags $flags = new ObjectSaveFlags()): void {
 		$owner = ($this->attributedOwner(_unowned: $flags->unowned, _owner: $flags->owner) ?? $this->ownerWithoutSession(objectEntity: $objectEntity));
@@ -4055,7 +4149,11 @@ class SaveObject implements SaveObjectInterface {
 			array_unique(
 				array_merge(
 					$omittedWriteOnly,
-					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(schema: $schema, incoming: $data, stored: $storedRecord))
+					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(
+						schema: $schema,
+						incoming: $data,
+						stored: $storedRecord
+					))
 				)
 			)
 		);
@@ -5260,7 +5358,7 @@ class SaveObject implements SaveObjectInterface {
 
 		try {
 			return $retentionService->recalculateActionDate(
-				new RecordUpdate($preparedObject, $run->schema, $run->oldObject->getObject())
+				new RecordUpdate(object: $preparedObject, schema: $run->schema, previousData: $run->oldObject->getObject())
 			);
 		} catch (\Throwable $e) {
 			$this->logger->debug('[SaveObject] Skipping archive action date recalculation: ' . $e->getMessage());
@@ -5458,7 +5556,8 @@ class SaveObject implements SaveObjectInterface {
 			$this->auditTrailMapper->recordChange(change: new AuditedChange(old: $change->old, new: $change->new, action: $change->action));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid()) . ' could not be recorded: ' . $e->getMessage(),
+				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid())
+					.' could not be recorded: ' . $e->getMessage(),
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}

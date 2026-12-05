@@ -158,6 +158,12 @@
 									}}
 								</span>
 								<span
+									v-if="decidedElsewhere(relation)"
+									class="relationDecidedElsewhere"
+									data-testid="relation-decided-elsewhere">
+									{{ t('openregister', 'Decided by another reviewer') }}
+								</span>
+								<span
 									v-if="capacityLine(relation)"
 									class="relationCapacity"
 									data-testid="relation-capacity">
@@ -300,6 +306,19 @@ export default {
 		canConfirmCapacity,
 
 		capacityLine,
+
+		/**
+		 * Whether another reviewer decided this detection and the review policy
+		 * hides that decision from the reader (the server sends `decision: "hidden"`
+		 * and no ground).
+		 *
+		 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
+		 * @param {object} relation The relation as the server presented it
+		 * @return {boolean} True when the decision is someone else's and hidden
+		 */
+		decidedElsewhere(relation) {
+			return relation?.decision === 'hidden'
+		},
 
 		/**
 		 * Confirm the suggested capacity of one relation and show what the
@@ -596,6 +615,11 @@ export default {
 .relationCapacity {
 	color: var(--color-main-text);
 	font-weight: bold;
+}
+
+.relationDecidedElsewhere {
+	color: var(--color-text-maxcontrast);
+	font-style: italic;
 }
 
 .relationActions {

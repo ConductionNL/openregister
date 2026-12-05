@@ -326,4 +326,44 @@ class DatabaseIntrospectionServiceTest extends TestCase {
 			$this->assertFalse($reflection->invoke($service, $name), $name . ' must NOT be filtered');
 		}
 	}//end testSystemCatalogObjectsAreFiltered()
+
+	/**
+	 * The picker lists the fixture's tables and its view, nothing picked yet.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testListTablesNamesTablesAndViews(): void {
+		$listing = $this->service()->listTables(source: $this->source(path: self::$fixturePath));
+
+		$this->assertContains('permits', $listing['tables']);
+		$this->assertContains('applicants', $listing['tables']);
+		$this->assertContains('permit_types', $listing['tables']);
+		$this->assertSame(['active_permits'], $listing['views']);
+		$this->assertSame([], $listing['chosen']);
+	}//end testListTablesNamesTablesAndViews()
+
+	/**
+	 * Picked tables are the only ones introspected; a key to a table left out is skipped.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function testPickedTablesAreTheOnlyOnesIntrospected(): void {
+		$source = $this->source(path: self::$fixturePath);
+		$source->setAuthConfig(['driver' => 'pdo_sqlite', 'path' => self::$fixturePath, 'tables' => ['permits', 'applicants', 7, '']]);
+
+		$blueprint = $this->service()->buildBlueprint(source: $source);
+		$titles    = array_column($blueprint['schemas'], 'title');
+		sort($titles);
+
+		$this->assertSame(['applicants', 'permits'], $titles);
+		$this->assertSame(['permits', 'applicants'], $this->service()->listTables(source: $source)['chosen']);
+
+		$byTitle = array_combine(array_column($blueprint['schemas'], 'title'), $blueprint['schemas']);
+		$this->assertSame('applicants', $byTitle['permits']['properties']['applicant_id']['$ref']);
+		$this->assertArrayNotHasKey('$ref', $byTitle['permits']['properties']['permit_type_id'] ?? []);
+	}//end testPickedTablesAreTheOnlyOnesIntrospected()
 }//end class

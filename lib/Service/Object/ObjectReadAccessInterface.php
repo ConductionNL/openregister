@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ interface ObjectReadAccessInterface {
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not readable.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function readable(string $register, string $schema, string $id): ?ObjectEntity;
 
@@ -69,7 +69,7 @@ interface ObjectReadAccessInterface {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function schemaById(string|int|null $schemaId): ?Schema;
 
@@ -92,7 +92,7 @@ interface ObjectReadAccessInterface {
 	 *
 	 * @return JSONResponse The refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function notReadable(): JSONResponse;
 }//end interface

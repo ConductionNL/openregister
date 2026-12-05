@@ -26,7 +26,7 @@ use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 /**
  * The verdict of {@see ReminderPlan::decide()}.
  *
- * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 final class ReminderDecision {
 
@@ -76,7 +76,7 @@ final class ReminderDecision {
 	 *
 	 * @return integer The sequence number.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function sequence(): int {
 		return (($this->progress->sent ?? 0) + 1);

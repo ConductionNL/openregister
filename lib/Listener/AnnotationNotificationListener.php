@@ -130,7 +130,7 @@ class AnnotationNotificationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	private function handleNoteAdded(ObjectNoteAddedEvent $event): void {
 		$object = $this->objects?->resolve(entry: ['uuid' => $event->getObjectUuid()]);

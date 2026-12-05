@@ -302,6 +302,22 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		$this->assertSame($expected, $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
 	}
 
+	public function testAUserWithoutAPreferenceReadsTheInstanceLanguage(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->with('alice', 'core', 'lang', '')->willReturn('');
+		$config->method('getSystemValueString')->with('default_language', '')->willReturn('en_GB');
+
+		$this->assertSame('en', $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
+	}
+
+	public function testTheUserPreferenceWinsOverTheInstanceLanguage(): void {
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturn('nl');
+		$config->expects($this->never())->method('getSystemValueString');
+
+		$this->assertSame('nl', $this->call($this->dispatcher(config: $config), 'resolveUserLocale', ['uid' => 'alice']));
+	}
+
 	public function testWithoutConfigOrWhenItFailsTheLocaleIsUnknown(): void {
 		$this->assertNull($this->call($this->dispatcher(), 'resolveUserLocale', ['uid' => 'alice']));
 

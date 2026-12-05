@@ -3,7 +3,7 @@
     "info": {
         "title": "Forms",
         "description": "System register for forms and journeys. A form is a manifest-v2 form-page config with where its answers land; a journey is an ordered sequence of form, review and confirmation steps that may branch, write objects at declared steps and be saved part-way as draft objects.",
-        "version": "1.1.0"
+        "version": "1.2.0"
     },
     "x-openregister": {
         "type": "core",
@@ -17,7 +17,7 @@
             "forms": {
                 "slug": "forms",
                 "title": "Forms",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "description": "Forms and the journeys that string them together.",
                 "published": "2026-01-01T00:00:00+00:00",
                 "schemas": [
@@ -31,7 +31,7 @@
             "form": {
                 "slug": "form",
                 "title": "Form",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "published": "2026-01-01T00:00:00+00:00",
                 "summary": "A form as its own object: its page config, its audience and where its answers are written.",
                 "description": "The config is a manifest-v2 `type: form` page config, validated by the same manifest validator an app manifest is, so a form body and a manifest form page cannot drift. Its writes, or its destination and mapping, name where a submit lands; the mapping is judged against the destination schema when the form is saved.",
@@ -75,6 +75,11 @@
                         "default": "public",
                         "facetable": true
                     },
+                    "indexable": {
+                        "type": "boolean",
+                        "title": "May be indexed",
+                        "description": "Whether search engines may index the public page of this form. Not set or false keeps the page out of search engines; true lets them index it."
+                    },
                     "config": {
                         "type": "object",
                         "title": "Form config",
@@ -115,7 +120,7 @@
             "journey": {
                 "slug": "journey",
                 "title": "Journey",
-                "version": "1.1.0",
+                "version": "1.2.0",
                 "published": "2026-01-01T00:00:00+00:00",
                 "summary": "An ordered sequence of form, review and confirmation steps, with branching, writes and access.",
                 "description": "A journey is UI-facing: it may trigger a flow, and it is not one. Each step is { id, type, form?, fields?, next?, writes? }; a next rule is { when, step } where `when` is the manifest `visibleWhen` condition. Objects are created or leave draft only at a step declaring writes, all or none. Access is required and never inferred.",
@@ -242,10 +247,19 @@
                                                             "type": "string"
                                                         },
                                                         "typeValue": {
-                                                            "type": "string"
+                                                            "type": "string",
+                                                            "description": "Written onto typeProperty of each item sent to this target."
+                                                        },
+                                                        "typeProperty": {
+                                                            "type": "string",
+                                                            "description": "The property typeValue is written onto, in place of the write's typeProperty."
                                                         }
                                                     }
                                                 }
+                                            },
+                                            "typeProperty": {
+                                                "type": "string",
+                                                "description": "The property of each item's object its target's typeValue is written onto."
                                             },
                                             "bundle": {
                                                 "type": "boolean",

@@ -103,9 +103,9 @@ class BaseImportPlannerTest extends TestCase {
 	 */
 	public function testAnUnknownFormatIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('readable formats: baserow');
+		$this->expectExceptionMessage('readable formats: baserow, airtable, nocodb');
 
-		$this->planner()->plan(format: 'airtable', filePath: self::FIXTURE);
+		$this->planner()->plan(format: 'grist', filePath: self::FIXTURE);
 	}//end testAnUnknownFormatIsRefused()
 
 	/**

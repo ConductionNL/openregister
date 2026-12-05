@@ -93,6 +93,13 @@ class MagicStatisticsHandler {
 	private ?array $pairCountMemo = null;
 
 	/**
+	 * Finds the walk's tables without rows (one probe per table inside a window).
+	 *
+	 * @var EmptyTables
+	 */
+	private EmptyTables $emptyTables;
+
+	/**
 	 * Registers already fetched this request, keyed by id.
 	 *
 	 * @var array<int, Register>
@@ -150,6 +157,7 @@ class MagicStatisticsHandler {
 	 * @param SchemaCatalogInterface       $catalog             The register and schema mappers for lookups
 	 * @param DateTimeNormalizerInterface  $dateTimeNormalizer  Normaliser for user-supplied datetime values
 	 * @param SchemaTypeConverterInterface $schemaTypeConverter Schema-driven type converter for row values
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
@@ -158,6 +166,7 @@ class MagicStatisticsHandler {
 		private readonly SchemaTypeConverterInterface $schemaTypeConverter,
 	) {
 		$this->columnRoles = new MagicMetadataColumn();
+		$this->emptyTables = new EmptyTables(db: $sql->db);
 	}//end __construct()
 
 	/**
@@ -249,6 +258,7 @@ class MagicStatisticsHandler {
 	 * @template T
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	public function rememberPairCounts(callable $work): mixed {
 		if ($this->pairCountMemo !== null) {
@@ -256,10 +266,12 @@ class MagicStatisticsHandler {
 		}
 
 		$this->pairCountMemo = [];
+		$this->emptyTables->remember();
 		try {
 			return $work();
 		} finally {
 			$this->pairCountMemo = null;
+			$this->emptyTables->forget();
 		}
 	}//end rememberPairCounts()
 
@@ -565,6 +577,7 @@ class MagicStatisticsHandler {
 	 * @return array Statistics array with keys: total, size, invalid, deleted, locked.
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function pairStatistics(StatisticsPairFilter $filter): array {
 		$total = 0;
@@ -582,11 +595,18 @@ class MagicStatisticsHandler {
 			return ['total' => $remembered, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
 		}
 
+		// A table without rows counts 0 for every reader: no filtered count is built or run for it.
 		$this->preloadRegisters(pairs: $pairs);
 		$this->preloadSchemas(pairs: $pairs);
-		$prefetched = $this->prefetchCounts(pairs: $matching, prefix: '');
+		$empty = $this->emptyTables->ofPairs(pairs: $matching);
+		$prefetched = $this->prefetchCounts(pairs: $this->emptyTables->idsWithRows(ids: $matching, empty: $empty), prefix: '');
 		foreach ($matching as $ids) {
-			$total += $this->cachedPairCount(ids: $ids, prefetched: ($prefetched[$ids[0].':'.$ids[1]] ?? null));
+			$key = $ids[0].':'.$ids[1];
+			if (isset($empty[$key]) === true) {
+				$prefetched[$key] = 0;
+			}
+
+			$total += $this->cachedPairCount(ids: $ids, prefetched: ($prefetched[$key] ?? null));
 		}
 
 		return ['total' => $total, 'size' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0];
@@ -807,6 +827,7 @@ class MagicStatisticsHandler {
 	 * @return array<int, array{registerId: int, schemaId: int, register: Register, schema: Schema, count: int}>
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @spec openspec/changes/archive/2026-12-05-dashboard-counts-skip-empty-tables/tasks.md#task-1.2
 	 */
 	private function countedPairs(RegisterSchemaFilter $filter): array {
 		$counted = [];
@@ -822,9 +843,16 @@ class MagicStatisticsHandler {
 			}
 		}
 
-		$prefetched = $this->prefetchCounts(pairs: $matching, prefix: 'chart:');
+		// A chart still names an empty table's register and schema; it only skips the filtered count.
+		$empty = $this->emptyTables->ofPairs(pairs: $matching);
+		$prefetched = $this->prefetchCounts(pairs: $this->emptyTables->idsWithRows(ids: $matching, empty: $empty), prefix: 'chart:');
 		foreach ($matching as $ids) {
-			$entry = $this->countedPair(ids: $ids, prefetched: ($prefetched['chart:'.$ids[0].':'.$ids[1]] ?? null));
+			$key = 'chart:'.$ids[0].':'.$ids[1];
+			if (isset($empty[$ids[0].':'.$ids[1]]) === true) {
+				$prefetched[$key] = 0;
+			}
+
+			$entry = $this->countedPair(ids: $ids, prefetched: ($prefetched[$key] ?? null));
 			if ($entry !== null) {
 				$counted[] = $entry;
 			}

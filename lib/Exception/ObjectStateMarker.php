@@ -101,13 +101,21 @@ final class ObjectStateMarker {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	public function preservedMessage(): string {
 		return 'Cannot write to this object\'s content: it is in the preservation (statisch) regime. '
 			. 'Its references still resolve and it stays readable; change the retention regime before editing it.';
 	}//end preservedMessage()
 
+	/**
+	 * The refusal sentence for a marked object: what happened, by whom and when.
+	 *
+	 * @param string $state   What happened to the object (locked, archived, ...).
+	 * @param string $because Why, appended as is.
+	 *
+	 * @return string The sentence.
+	 */
 	private function sentence(string $state, string $because): string {
 		return 'Cannot write to this object: it was ' . $state . ' by '
 			. ($this->field(key: 'by') ?? 'an unknown user') . ' on ' . ($this->field(key: 'at') ?? 'an unrecorded date')

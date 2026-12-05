@@ -3,7 +3,7 @@
  * installed @vue/test-utils is the Vue 3 build, so the component's computed
  * getters and methods run against a synthetic `this`).
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+ * @spec openspec/specs/record-templates/spec.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

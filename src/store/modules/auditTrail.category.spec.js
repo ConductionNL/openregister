@@ -3,7 +3,7 @@
  * history by default, the administrative changes on request, kept apart from
  * the sidebar filters, which replace theirs wholesale.
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -46,6 +46,19 @@ describe('AuditTrail store category', () => {
 		store.setAuditTrailCategory('everything')
 		expect(store.auditTrailCategory).toBe('domain')
 		expect(store.listFilters()).toEqual({})
+	})
+
+	it('reads the settings changes as administrative rows whose action is settings.*', async () => {
+		store.setAuditTrailCategory('settings')
+		store.setAuditTrailFilters({ user: 'anna', action: 'schema.updated' })
+		await store.fetchAuditTrails({ page: 1, limit: 50 })
+
+		const url = decodeURIComponent(global.fetch.mock.calls[0][0])
+		expect(store.auditTrailCategory).toBe('settings')
+		expect(url).toContain('category=administrative')
+		expect(url).toContain('settings.*')
+		expect(url).not.toContain('schema.updated')
+		expect(store.listFilters()).toEqual({ user: 'anna', action: 'settings.*', category: 'administrative' })
 	})
 
 	it('does not share one list request between the two categories', async () => {

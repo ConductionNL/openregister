@@ -18,7 +18,7 @@
  * @license  EUPL-1.2
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use SimpleXMLElement;
 /**
  * Pins that declaring a Sabre plugin also declares the type that loads it.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 class SabrePluginsAreLoadedTest extends TestCase {
 
@@ -67,7 +67,7 @@ class SabrePluginsAreLoadedTest extends TestCase {
 	/**
 	 * Every declared Sabre plugin needs the `dav` type, or apps/dav never loads it.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 *
 	 * @return void
 	 */
@@ -91,7 +91,7 @@ class SabrePluginsAreLoadedTest extends TestCase {
 	/**
 	 * The plugin the info.xml names is the in-band write-back hook, and it exists.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 *
 	 * @return void
 	 */

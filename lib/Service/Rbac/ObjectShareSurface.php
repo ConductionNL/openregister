@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\Share\IManager;
 /**
  * The share collaborators of ObjectSharingService, wired by DI autowiring.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class ObjectShareSurface {
 	/**
@@ -39,6 +39,8 @@ final class ObjectShareSurface {
 	 * @param SharerFolderAccess      $sharerAccess Gives the sharer a view of the folder.
 	 * @param ObjectShareReader|null  $shareReader  Reads the shares on the object folder. Null only in legacy fixtures.
 	 * @param ShareTimeWriter|null    $shareTimes   Dates a new share in the past. Null only in legacy fixtures.
+	 * @param GrantHolderCeiling|null $holderCeiling What a holder of grant_manage may grant. Null refuses every holder grant.
+	 * @param GrantAcceptance|null    $acceptance   Accepts a new user or group grant for its recipients. Null leaves it to core.
 	 */
 	public function __construct(
 		public readonly FolderManagementHandler $folders,
@@ -46,6 +48,8 @@ final class ObjectShareSurface {
 		public readonly SharerFolderAccess $sharerAccess,
 		public readonly ?ObjectShareReader $shareReader = null,
 		public readonly ?ShareTimeWriter $shareTimes = null,
+		public readonly ?GrantHolderCeiling $holderCeiling = null,
+		public readonly ?GrantAcceptance $acceptance = null,
 	) {
 	}//end __construct()
 }//end class

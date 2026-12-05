@@ -179,10 +179,17 @@ class SourcesController extends Controller {
 
 		// Return all sources that match the filters.
 		// Strip databaseUrl from non-admin responses to prevent credential exposure.
-		$limit = $this->getIntParam(params: $params, key: '_limit');
+		// `_page` (with `_limit`) wins over `_offset`.
+		$limit  = $this->getIntParam(params: $params, key: '_limit');
+		$page   = $this->getIntParam(params: $params, key: '_page');
+		$offset = $this->getIntParam(params: $params, key: '_offset');
+		if ($page !== null && $limit !== null) {
+			$offset = (($page - 1) * $limit);
+		}
+
 		$query = new ListQuery(
 			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $this->pageOffset(params: $params, limit: $limit),
+			offset: $offset,
 			filters: $filters
 		);
 		$sources = $this->sourceMapper->findList(query: $query);
@@ -190,23 +197,6 @@ class SourcesController extends Controller {
 			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
 		);
 	}//end index()
-
-	/**
-	 * The offset a list request asks for: `_page` (with `_limit`) wins over `_offset`.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param int|null $limit The requested page size.
-	 *
-	 * @return int|null The offset, or null when none was asked for.
-	 */
-	private function pageOffset(array $params, ?int $limit): ?int {
-		$page = $this->getIntParam(params: $params, key: '_page');
-		if ($page !== null && $limit !== null) {
-			return (($page - 1) * $limit);
-		}
-
-		return $this->getIntParam(params: $params, key: '_offset');
-	}//end pageOffset()
 
 	/**
 	 * Retrieves a single source by its ID
@@ -678,6 +668,41 @@ class SourcesController extends Controller {
 
 		return new JSONResponse(data: $summary);
 	}//end introspect()
+
+	/**
+	 * The tables and views of a `type: database` source, for the table picker.
+	 *
+	 * Answers `{tables, views, chosen}`: names only, never rows and never the
+	 * password. `chosen` is what `authConfig.tables` holds; empty means every
+	 * table and view is introspected.
+	 *
+	 * @param int $id The source id.
+	 *
+	 * @return JSONResponse The names, or a 403/404/422/502/503 error.
+	 *
+	 * @NoAdminRequired
+	 *
+	 * @no-admin-idor-exempt Admin-gated (isCurrentUserAdmin → 403) AND
+	 *   organisation-scoped: the source is loaded via SourceMapperInterface::find(),
+	 *   which applies the active-organisation filter and 404s on a foreign
+	 *   tenant's id. The response never contains the credential value.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function tables(int $id): JSONResponse {
+		$source = $this->databaseSource(id: $id);
+		if ($source instanceof JSONResponse) {
+			return $source;
+		}
+
+		try {
+			return new JSONResponse(data: $this->services->domain->introspectionService->listTables(source: $source));
+		} catch (DbalConnectionException $exception) {
+			return $this->fail(message: $this->l10n->t('Could not connect to the database source'), status: 503);
+		} catch (Throwable $exception) {
+			return $this->introspectionFailed(exception: $exception);
+		}
+	}//end tables()
 
 	/**
 	 * Log an unexpected introspection failure and answer a fixed 502.

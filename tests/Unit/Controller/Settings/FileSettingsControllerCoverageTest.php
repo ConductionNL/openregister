@@ -118,7 +118,7 @@ class FileSettingsControllerCoverageTest extends TestCase {
 	/**
 	 * An unknown jurisdiction pattern set is answered 400 naming the code, not 500.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	public function testAnUnknownPatternSetIsA400NamingTheCode(): void {
 		$this->request->method('getParams')->willReturn(['entityPatternSets' => ['xx']]);

@@ -32,7 +32,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -140,7 +140,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string|null The reason, or null when the address is fine.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function refusalFor(string $layer, string $configKey): ?string {
 		if (ConfigurationLayer::isKnown($layer) === false) {
@@ -207,7 +207,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string One of the TYPE_* constants.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function typeOf(string $configKey): string {
 		return (self::DECLARED[$configKey] ?? self::TYPE_ANY);
@@ -222,7 +222,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return string|null The reason, or null when the value fits.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function valueRefusalFor(string $configKey, mixed $value): ?string {
 		$type = $this->typeOf(configKey: $configKey);
@@ -273,7 +273,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *                              prefixes, and the keys no deployment may
 	 *                              carry, each with the reason.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function vocabulary(): array {
 		return [
@@ -292,7 +292,7 @@ class ConfigurationKeyRegistry implements ConfigurationKeyRegistryInterface {
 	 *
 	 * @return boolean True when a prefix claims it.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function isOpenKey(string $configKey): bool {
 		foreach (self::OPEN_PREFIXES as $prefix) {

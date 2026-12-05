@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -69,7 +69,7 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 		$this->source = new TokenGrantSource();
 	}//end setUp()
 
-	private function controller(?string $uid, mixed $grantParam = null, bool $tokenRequest = false): PersonalTokenGrantsController {
+	private function controller(?string $uid, mixed $grantParam = null, bool $tokenRequest = false, ?array $held = null): PersonalTokenGrantsController {
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
@@ -105,15 +105,33 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 		$catalogue = $this->createMock(PermissionCatalogueInterface::class);
 		$catalogue->method('verbs')->willReturn(['read', 'create', 'update', 'delete', 'share', 'manage']);
 
-		$services = new PersonalTokenGrantsServices(
-			new PersonalTokenGrantStore($config),
-			$binder,
-			$this->source,
-			new TokenGrantValidator($catalogue),
-			$catalogue
+		// The issuer holds every verb unless the test names what it holds.
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(false);
+		$permissions = $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class);
+		$permissions->method('hasPermission')->willReturnCallback(
+			static fn (\OCA\OpenRegister\Service\Object\PermissionAsk $ask): bool => $held === null || in_array($ask->action, $held, true)
+		);
+		$schemas = $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class);
+		$schemas->method('find')->willReturnCallback(
+			static function (string|int $id): \OCA\OpenRegister\Db\Schema {
+				$schema = new \OCA\OpenRegister\Db\Schema();
+				$schema->setSlug((string) $id);
+
+				return $schema;
+			}
 		);
 
-		return new PersonalTokenGrantsController($request, $session, $services);
+		$services = new PersonalTokenGrantsServices(
+			store: new PersonalTokenGrantStore($config),
+			binder: $binder,
+			source: $this->source,
+			validator: new TokenGrantValidator($catalogue),
+			catalogue: $catalogue,
+			schemas: $schemas
+		);
+
+		return new PersonalTokenGrantsController($request, $session, $services, new \OCA\OpenRegister\Service\Authorization\TokenGrantCeiling(new \OCA\OpenRegister\Service\Authorization\GrantCeiling(groups: $groups, permissions: $permissions), $schemas));
 	}//end controller()
 
 	private static function validGrant(string $expiresAt = '+30 days'): array {
@@ -130,6 +148,38 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 		$this->assertSame('alice', $response->getData()['issuedBy']);
 		$this->assertSame($grant, json_decode($this->values['alice/token_grant_42'], true)['grant']);
 	}//end testTheOwnerPutsAGrantOnTheirToken()
+
+	/**
+	 * A token grant naming a verb the issuer does not hold on a named schema is refused, and nothing is stored.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testATokenGrantBeyondTheIssuersRightsIsRefused(): void {
+		$grant    = ['verbs' => ['read', 'delete']] + self::validGrant();
+		$response = $this->controller('alice', $grant, false, ['read'])->update('42');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(
+			['error' => 'grant-exceeds-granter', 'excess' => [['register' => null, 'schema' => 'case', 'action' => 'delete']]],
+			$response->getData()
+		);
+		$this->assertSame([], $this->values);
+	}//end testATokenGrantBeyondTheIssuersRightsIsRefused()
+
+	/**
+	 * A grant that names no schema reaches only what its user may do, so it is not judged.
+	 *
+	 * @return void
+	 */
+	public function testATokenGrantWithoutSchemasIsNotJudged(): void {
+		$grant = ['verbs' => ['read', 'delete'], 'expiresAt' => (new \DateTimeImmutable('+30 days'))->format(DATE_ATOM)];
+
+		$response = $this->controller('alice', $grant, false, [])->update('42');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testATokenGrantWithoutSchemasIsNotJudged()
 
 	public function testAGrantWithoutAnEndDateIsRefusedNamingTheRequirement(): void {
 		$response = $this->controller('alice', ['verbs' => ['read']])->update('42');

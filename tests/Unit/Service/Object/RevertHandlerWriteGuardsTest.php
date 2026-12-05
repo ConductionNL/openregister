@@ -336,6 +336,25 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 	}//end testNoUpdatePermissionRefusesRevertBeforeTheLock()
 
 	/**
+	 * A Default Organisation row the caller reads only as shipped configuration
+	 * is not reverted, even with update permission, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testShippedConfigurationOfAnotherOrganisationIsNotReverted(): void {
+		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->current)->willReturn(true);
+
+		$this->save->expects($this->never())->method('updateObject');
+		$this->audit->expects($this->never())->method('revertObjectWith');
+		$this->events->expects($this->never())->method('dispatchTyped');
+
+		$this->expectException(exception: \OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'You do not have permission to revert this object');
+
+		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
+	}//end testShippedConfigurationOfAnotherOrganisationIsNotReverted()
+
+	/**
 	 * An object locked by someone else refuses a revert, names the holder, and is checked before the freeze.
 	 *
 	 * @return void

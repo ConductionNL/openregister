@@ -3619,6 +3619,355 @@ The object list, its count and its facets SHALL read `_deleted`: absent or false
 - **WHEN** the list is called with `_deleted=yes please`
 - **THEN** the working set is listed
 
+### Requirement: Every lifecycle action reached leaves an outcome record
+
+A declared lifecycle action MAY carry a `key`. For every declared action the executor reaches on a transition, the system SHALL write one automation record with kind `lifecycle-action`, the key, the action name, the transition, the schema, the object uuid, the time, an outcome `succeeded`, `failed` or `skipped` and a message. A false condition SHALL record `skipped`.
+
+#### Scenario: a set-fields action succeeded
+
+- **GIVEN** a transition `indienen` with an action `set-fields` declared with `key` `aut-91c0`
+- **WHEN** an object makes that transition
+- **THEN** one record with key `aut-91c0`, action `set-fields`, transition `indienen` and outcome `succeeded` exists for the object
+- @e2e exclude {backend; task 3.1 adds a Newman case}
+
+### Requirement: Lifecycle action records are read like notification records
+
+Lifecycle action records SHALL be readable through `GET /api/automation-records` with `kind=lifecycle-action`, under the same filters and access rule as notification records.
+
+#### Scenario: an app reads its lifecycle runs by key
+
+- **GIVEN** a `succeeded` record of a `set-fields` action declared with `key` `aut-91c0`
+- **WHEN** the caller, who may read the object, reads `GET /api/automation-records?kind=lifecycle-action&key=aut-9`
+- **THEN** that record is returned and no notification record is
+- @e2e exclude {backend; covered by the Newman collection of task 3.1}
+
+### Requirement: A failed or rolled-back transition leaves no succeeded action record
+
+A handler that throws SHALL record `failed` with its message, and the executor SHALL still fail the transition. A transition that rolls back SHALL NOT leave a `succeeded` record for any of its actions.
+
+#### Scenario: a failing action is recorded and still fails
+
+- **GIVEN** a transition whose second action throws
+- **WHEN** an object attempts the transition
+- **THEN** the transition is refused as today
+- **AND** the first action's record is not `succeeded`, and the second's is `failed` with the handler's message
+- @e2e exclude {backend; covered by a unit test on LifecycleActionExecutor}
+
+### Requirement: A preservation regime sits between active and transferred (REQ-APS-006)
+
+A nominated object SHALL be able to enter a preservation state distinct
+from the archive state that takes a finished object out of the working
+views. In the preservation state an object SHALL leave the working views,
+SHALL refuse writes to its content, SHALL keep its references resolvable
+and SHALL remain readable. A schema SHALL be able to offer the archive
+state, the preservation state, both or neither, and the two SHALL be
+reported separately wherever a state is shown.
+
+#### Scenario: a closed dossier and a static dossier are not the same thing
+
+- **GIVEN** one object in the archive state and one in the preservation state
+- **WHEN** both are read
+- **THEN** each reports its own state and they are distinguishable
+
+#### Scenario: a preserved object refuses a content write and still resolves
+
+- **GIVEN** an object in the preservation state that another object references
+- **WHEN** a write to its content is attempted and the reference is resolved
+- **THEN** the write is refused naming the preservation state
+- **AND** the reference resolves normally
+
+### Requirement: A lifecycle end may be a referenced row, not only a listed value (REQ-APS-007)
+
+`x-openregister-lifecycle.final` SHALL accept the reference form
+`{ "from": "<schema>", "field": "<property>" }` beside the static list of
+state values it already accepts. `from` SHALL name the schema the
+lifecycle field references, and `field` SHALL name the property on that
+row that says whether the lifecycle ends there. A schema save SHALL
+refuse any other shape, naming the shape rather than the field's enum. A
+reference form SHALL NOT be checked against the field's enum, because a
+lifecycle field that is a `$ref` declares none.
+
+The reference form SHALL be resolved by reading the referenced row and
+taking the named property, resolved once per state per request. A state
+that resolves to no row, to a row outside the declared schema, or to a
+row without the named property SHALL NOT be terminal and SHALL be
+reported in the log.
+
+A lifecycle field that is a `$ref` carries the identifier of a row each
+tenant creates for itself. A static list can only name values written
+into the schema, so it names nothing, nothing is terminal, and an object
+closes with no archival future and no error. That silence is what this
+requirement ends.
+
+#### Scenario: a case closes because its status row says the case is over
+
+- **GIVEN** a schema whose lifecycle field references a status schema, declaring `final` as `{ from: statusType, field: isFinal }`
+- **WHEN** an object reaches a status whose row carries `isFinal: true`
+- **THEN** the state is terminal and the object is nominated
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a status row that is not an end leaves the case open
+
+- **GIVEN** the same schema
+- **WHEN** an object reaches a status whose row carries `isFinal: false`
+- **THEN** the state is not terminal and nothing is nominated
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a state nobody can resolve is reported, not treated as an end
+
+- **GIVEN** the same schema
+- **WHEN** an object reaches a value that resolves to no row, or to a row in another schema
+- **THEN** the state is not terminal
+- **AND** the reason is written to the log naming the value and the declared schema
+- @e2e exclude {log assertion, covered by unit tests}
+
+#### Scenario: half a reference is refused at schema save
+
+- **GIVEN** a schema declaring `final` as `{ from: statusType }`
+- **WHEN** the schema is saved
+- **THEN** the save is refused with `lifecycle-final-malformed`
+- **AND** the message names the two keys the reference form needs
+- @e2e exclude {schema-save validation, covered by unit tests}
+
+#### Scenario: a graph block already names the end and is read there
+
+- **GIVEN** a schema whose lifecycle declares `graph.schema` and `graph.finalField` and no `final`
+- **WHEN** an object reaches a state whose row carries that property as true
+- **THEN** the state is terminal, without the schema declaring the same thing twice
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+#### Scenario: a static list of states still decides
+
+- **GIVEN** a schema declaring `final` as a list of state values
+- **WHEN** an object reaches one of them
+- **THEN** the state is terminal, and no row is read
+- @e2e exclude {resolution against a referenced row, covered by unit tests}
+
+### Requirement: An administrator adds a validation with its own message (REQ-RCT-004)
+
+A schema MAY declare validations. Each declares a condition in the shared
+expression vocabulary, a severity of `refuse` or `warn`, the properties the
+message concerns, and a message as translatable content. A `refuse`
+validation whose condition holds SHALL refuse the save with HTTP 422
+carrying the administrator's message verbatim and the named properties. A
+`warn` validation SHALL save and return the message. A validation naming a
+property the schema does not declare, or carrying no message, SHALL be
+refused at schema save.
+
+#### Scenario: the handler reads the sentence somebody wrote
+
+- **GIVEN** a validation refusing a save when `bedrag` is above 50000 and `mandaat` is empty, with the message "Boven 50.000 euro is een mandaat verplicht"
+- **WHEN** such an object is saved
+- **THEN** the save fails with HTTP 422
+- **AND** the response carries that message and names `mandaat`
+
+#### Scenario: a warning does not block the work
+
+- **GIVEN** the same condition declared with severity `warn`
+- **WHEN** such an object is saved
+- **THEN** the save succeeds and the response carries the message
+
+#### Scenario: a validation without a message is refused
+
+- **GIVEN** a validation declaring a condition and no message
+- **WHEN** the schema is saved
+- **THEN** the save fails naming the validation
+- @e2e exclude {annotation validator, covered by unit tests}
+
+#### Scenario: the message is translatable content
+
+- **GIVEN** a validation whose message is declared in Dutch and English
+- **WHEN** a save is refused for a caller whose language is English
+- **THEN** the English message is returned
+
+### Requirement: An administered validation is evaluated on every write path (REQ-RCT-005)
+
+Declared validations SHALL be evaluated at the same point in the save
+pipeline as the other declared rules, so that the object API, an import, a
+flow node write and a bulk job write all reach them. The write-path
+enumeration test SHALL cover the validations, so a path added later that
+skips them fails.
+
+#### Scenario: an import meets the same check
+
+- **GIVEN** a schema with a refusing validation
+- **WHEN** an import row would violate it
+- **THEN** the row is refused with the administrator's message and no object is created
+
+#### Scenario: a new write path that skips validations fails the test
+
+- **GIVEN** the enumerated write paths
+- **WHEN** a write path is added that bypasses the save pipeline
+- **THEN** the enumeration test fails and names the path
+- @e2e exclude {test-suite invariant, covered by the enumeration unit test}
+
+### Requirement: A bulk job can move selected records through one lifecycle action
+
+The bulk job framework SHALL offer `openregister:transition` with an `action`
+and its `data`. Each selected object SHALL be moved through the same engine
+call a single move uses, as the job's actor, and its outcome SHALL be
+`applied`, `skipped` when the object is already in the target state, or
+`failed` with the message a single move would answer.
+
+#### Scenario: a case handler starts forty requests at once
+
+- **GIVEN** a case handler with `update` rights on schema `aanvraag`, and forty `aanvraag` records in state `ontvangen`, two of them already `in behandeling`
+- **WHEN** the handler creates a bulk job through `POST /api/bulk-jobs` with action `openregister:transition`, `action: "start"`, over all forty
+- **THEN** thirty-eight records are `in behandeling` with one audit entry each naming the handler
+- **AND** the job lists thirty-eight `applied` and two `skipped`
+- @e2e tests/e2e/ci/bulk-transition.spec.ts — three records selected on the tables page, previewed (two move, one already there) and committed through the Change status dialog
+
+#### Scenario: a move the lifecycle refuses is reported, not forced
+
+- **GIVEN** the same job where one record's lifecycle requires an input `reden` that the job's `data` lacks
+- **WHEN** the job runs
+- **THEN** that record stays where it was and its outcome is `failed` with the missing-input message
+- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2 and Newman in task 2.1}
+
+#### Scenario: the preview shows what would move
+
+- **GIVEN** the same selection
+- **WHEN** the handler previews the job before committing
+- **THEN** each record is listed as available or not for `start`, and nothing changes
+- @e2e exclude {specified only; covered by TransitionActionTest in task 1.2}
+
+### Requirement: A transition guard can judge the stored object
+
+The system SHALL call a transition guard that implements
+`LifecycleTransitionGuardInterface` with a `LifecycleGuardContext` holding the
+incoming data, the entity being saved as it is stored, the transition action
+and the caller's uid. The context's `uuid()` SHALL come from the stored
+entity, never from the incoming data, so a guard never resolves the object
+it judges from client data. A guard that implements only
+`LifecycleGuardInterface` SHALL be called with `check()` and the incoming
+data, as before.
+
+#### Scenario: a guard reads the applicant from the stored object
+
+- **GIVEN** a stored request filed by `alice`, and a guard that refuses when the stored applicant is the caller
+- **WHEN** `alice` moves it to the next state with a payload that names `bob` as the applicant
+- **THEN** the guard sees `alice` as the stored applicant and the transition is refused
+- @e2e exclude {needs an app guard; covered by `LifecycleValidationListenerTest::testAStoredObjectGuardCannotBeFooledByThePayload`}
+
+#### Scenario: a payload id that names another object does not move the guard
+
+- **GIVEN** a stored request `real-request` filed by `alice`
+- **WHEN** a write to it sends `id: someone-elses-request` in its payload
+- **THEN** the guard's context names `real-request` and its stored data says `alice` filed it
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadIdNamingAnotherObjectDoesNotMoveTheGuard`}
+
+#### Scenario: a payload guard is unchanged
+
+- **GIVEN** a guard that implements only `check()`
+- **WHEN** the transition runs
+- **THEN** `check()` receives the incoming data, the action and the caller
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadGuardStillReceivesThePayload`}
+
+### Requirement: A create starts in the declared initial state
+
+When a schema declares `x-openregister-lifecycle.initial` and a create sets
+the lifecycle field, the system SHALL refuse the create with
+`lifecycle-invalid-initial` unless the value equals the resolved initial
+state or is one of the states listed in `x-openregister-lifecycle.createStates`.
+The comparison SHALL be strict. When a dynamic initial cannot be resolved,
+only a `createStates` value SHALL be accepted. A `createStates` that is not a
+list of strings SHALL allow nothing extra, and the annotation validator SHALL
+report it, as it SHALL report a listed state outside the field's enum. A
+create that leaves the field empty SHALL get the initial state. A write
+inside `SystemOperationContext` SHALL NOT be refused by this check.
+`createStates` SHALL survive a schema save, export and update.
+
+#### Scenario: a client creates an object in a later state
+
+- **GIVEN** a lifecycle with `initial: open`
+- **WHEN** a client creates an object with `status: closed`
+- **THEN** the create is refused with `lifecycle-invalid-initial` and nothing is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testACreateInAnotherStateIsRefused`}
+
+#### Scenario: a seed creates an object in a later state
+
+- **WHEN** the same create runs inside `SystemOperationContext`
+- **THEN** it is stored with `status: closed`
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testTheSystemMayCreateInAnyState`}
+
+#### Scenario: a dynamic initial is compared
+
+- **GIVEN** a lifecycle whose initial comes from the case type, which says `intake`
+- **WHEN** a client creates a case with `status: closed`, and another with `status: intake`
+- **THEN** the first is refused and the second is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADynamicInitialIsComparedWithTheCallersValue`}
+
+#### Scenario: a schema lets a create start in a later state
+
+- **GIVEN** a lifecycle with `initial: draft` and `createStates: [published]`
+- **WHEN** an app creates a version with `status: published`, and another with `status: archived`
+- **THEN** the first is stored and the second is refused, naming the allowed states
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADeclaredCreateStateMayBeChosen` and `SchemaLifecycleCreateStatesRoundTripTest`}
+
+### Requirement: An administrator can import historic data in its own states
+
+The system SHALL accept a `historic` flag on the register import
+(`POST /api/registers/{id}/import`). When it is set and the caller is an
+administrator, each row SHALL keep its own lifecycle state: the import runs
+inside `KeepLifecycleStatesScope`, which lifts only the initial-state check on
+creates. The import SHALL NOT be elevated: it runs as the administrator, and
+permissions, guards and validation still apply (ADR-099). When it is set and the caller is not an
+administrator, the import SHALL be refused with 403 before any row is read.
+Without the flag, every row SHALL be checked as an ordinary create.
+
+#### Scenario: an administrator imports closed cases
+
+- **GIVEN** an administrator and a CSV whose rows are in later states
+- **WHEN** the administrator imports it with `historic=true`
+- **THEN** the rows keep their states, and the import does not run inside `SystemOperationContext`
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAnAdminsHistoricImportKeepsTheRowsStates` and `LifecycleInitialStateListenerTest::testAHistoricImportKeepsTheState`}
+
+#### Scenario: a register manager asks for a historic import
+
+- **GIVEN** a user who may manage the register but is not an administrator
+- **WHEN** the user imports with `historic=true`
+- **THEN** the answer is 403 and nothing is imported
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAHistoricImportIsRefusedForSomebodyWhoIsNotAnAdmin`}
+
+### Requirement: A consuming app asks which moves an object may make
+
+OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId)` as a kernel contract, answered by the engine behind the transitions endpoint, so an app can refuse a move by the schema's declared lifecycle before a side effect it cannot take back, without a copy of the transition table.
+
+#### Scenario: An app reads the moves of a declared lifecycle
+
+- **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
+- **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
+- **THEN** the answer SHALL hold one action whose `to` is `sent`
+- @e2e exclude {asserted in tests/Unit/Kernel/LifecycleActionsBindingTest.php; the answer is TransitionEngine::availableActions, covered with the transitions endpoint}
+
+### Requirement: A refused write rule names its property and rule
+
+An update refused because it changes a `readOnly` or an `immutable` property SHALL be raised as a `WriteRuleRefusedException`, a `ValidationException` that carries, per offending property, the property name, the rule it broke (`readOnly` or `immutable`) and the message, so an app can answer the refusal without parsing text. The object API's answer SHALL be unchanged.
+
+#### Scenario: An app reads which property broke which rule
+
+- **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
+- **WHEN** an update changes `caseNumber`
+- **THEN** the refusal SHALL be a `WriteRuleRefusedException` whose violations hold `{property: caseNumber, rule: immutable}`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceReadOnlySystemOperationTest.php::testTheRefusalNamesEachPropertyAndItsRule}
+
+### Requirement: A lifecycle state may refuse delete
+
+`x-openregister-lifecycle.states.<state>` MAY declare `refusesDelete: true` and an optional `refusesDeleteMessage`. Deleting an object whose lifecycle field holds that state SHALL be refused with 409 and code `state-refuses-delete`, for every caller including a system operation, whether the delete is permanent or soft, and a move of the object out of its schema SHALL be refused the same way. Only the retention machinery's destruction at the end of the record's term SHALL go through. A block with `enabled: false` SHALL declare nothing. Schema validation SHALL refuse a `refusesDelete` that is not a boolean and a `refusesDeleteMessage` that is not text.
+
+#### Scenario: A signed decision cannot be deleted
+
+- **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
+- **WHEN** an administrator deletes an object in state `signed`, soft or permanently
+- **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+
+#### Scenario: Another state deletes as before
+
+- **GIVEN** the same schema
+- **WHEN** an object in state `draft` is deleted
+- **THEN** the delete SHALL succeed
+- @e2e exclude {asserted in tests/Unit/Listener/StateDeleteGuardListenerTest.php; live in the change's tasks.md}
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

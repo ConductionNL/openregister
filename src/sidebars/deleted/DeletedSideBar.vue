@@ -196,26 +196,22 @@ export default {
 	 * @spec exclude Lifecycle plumbing; loads lists/statistics and seeds state from the route, delegating to already-annotated methods.
 	 */
 	async mounted() {
-		// Load required data
-		if (!registerStore.registerList.length) {
-			await registerStore.refreshRegisterList()
-		}
-
-		if (!schemaStore.schemaList.length) {
-			await schemaStore.refreshSchemaList()
-		}
-
-		// Load statistics and top deleters
-		await this.loadStatistics()
-		await this.loadTopDeleters()
-
-		// Initialize from current URL query params
-		this.applyQueryParamsFromRoute()
-
 		// Listen for filtered count updates
 		eventBus.on('deleted-filtered-count', (count) => {
 			this.filteredCount = count
 		})
+
+		// The statistics and the top deleters depend on nothing else: read
+		// them together with the register and schema lists, not after them.
+		this.loadStatistics()
+		this.loadTopDeleters()
+		await Promise.all([
+			registerStore.registerList.length ? null : registerStore.refreshRegisterList(),
+			schemaStore.schemaList.length ? null : schemaStore.refreshSchemaList(),
+		])
+
+		// Initialize from current URL query params
+		this.applyQueryParamsFromRoute()
 	},
 
 	beforeUnmount() {

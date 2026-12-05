@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * without rewriting it. The Search area answers and is bound to this contract in
  * its own wiring, so the preview never names that area's classes.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
  */
 interface ViewNamingDocumentsInterface {
 
@@ -37,7 +37,7 @@ interface ViewNamingDocumentsInterface {
 	 *
 	 * @return list<array{kind: string, id: mixed, name: string|null, content: array<mixed>}>
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/tasks.md#1.2
+	 * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
 	 */
 	public function namingDocuments(): array;
 }//end interface

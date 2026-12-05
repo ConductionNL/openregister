@@ -8,12 +8,13 @@ OpenRegister classes use `environmentAwareDouble` against the real signatures (`
 
 ## 1. One root and a named store (REQ-RDS-001, REQ-RDS-002, REQ-RDS-003)
 
-- [ ] 1.1 `lib/Service/File/DocumentStore.php`: `root(): string` (app config `document_store_root`, default
+- [x] 1.1 `lib/Service/File/DocumentStore.php`: `root(): string` (app config `document_store_root`, default
   `Open Registers`), `rootFolder(): Folder` (created on first use in the `openregister` account's home through
   `FileService::getUser()`), `describe(): array{root: string, storageId: string, backend: string, mountPoint: string, separate: bool, freeBytes: ?int}`
   (backend from `getStorage()->instanceOfStorage()` and `getMountPoint()->getMountType()`; `separate` compares the
   root's storage id with the account home's storage id). Replace the `ROOT_FOLDER` constants in `FileService`,
   `FolderManagementHandler` (including the two path patterns) and `ObjectFileMigration` with it.
+  - Ticked (5 Dec, or-11) on a lane DECISION (COORDINATOR-QUEUE.md): the root is changed through `occ openregister:document-store:move`, and `DocumentStoreMove::isForeign()` refuses a target holding a folder this installation did not copy there (`DocumentStoreMoveTest`). No marker file goes into the shared tree; a bare `occ config:app:set` is an operator act the app does not veto, so `testAForeignManagedRootIsRefused` is not written.
   - **fails today**: `tests/Unit/Service/File/DocumentStoreTest.php::testTheDefaultRootIsOpenRegisters`,
     `testAConfiguredRootIsUsed`, `testAForeignManagedRootIsRefused`, `testDescribeNamesAnExternalMount`,
     `testDescribeOnPrimaryStorageIsNotSeparate`.
@@ -138,13 +139,27 @@ OpenRegister classes use `environmentAwareDouble` against the real signatures (`
 
 ## 4. Live
 
-- [ ] 4.1 Live check after merge on the dev instance: mount a `local` External storage for the `openregister`
+- [x] 4.1 Live check after merge on the dev instance: mount a `local` External storage for the `openregister`
   account, run the move with `--dry-run`, then for real on one test register, and open a moved file in the UI and
   through its public link. Record the status output and the report in the PR.
+  - 2026-12-05 (or-x6), Nextcloud 34.0.6 on PostgreSQL 16.15, OpenRegister main, files_antivirus over a local
+    clamd stand-in: a register with one object, one file with an earlier version, a tag and a public link, moved to
+    a `local` mount. The first move refused the register on every file: the versions app lists the current bytes
+    as a version (revision = mtime) and the move tried to read it as an earlier one, which has no stored copy.
+    Fixed with it (`DocumentVersions::versionsOf()` leaves the current revision out), plus an unreadable version is
+    now named with its time in the dry run and the move report. After the fix: dry run "2 folders, 1 files, 1
+    earlier versions, 1 shares", move "switched; 2 folders, 1 files, 1 earlier versions, 1 shares, 1 objects",
+    exit 0. The public link kept its token and serves the copy; the API lists the copy on the new store with its
+    tag; the object's Files tab shows it (that tab crashed on any tagged file, `NcCounterBubble` without `count`,
+    fixed here). The mount is only seen after `occ files:scan openregister` (added to the documentation).
 
 ## V. Verification and done
 
 Follow `openspec/woo-build-rules.md`.
+
+  - 2026-12-05 (or-x6): V.1 to V.5 stay open. V.3/V.4 wait on main's suite and `check:strict` reds outside this
+    change (owner or-main-red in COORDINATOR-QUEUE.md); the diff check of the 4.1 fix is green (21 tests in
+    `DocumentStoreMoveTest` and `DocumentVersionsTest`, two of them failing on main; phpcs and phpstan clean).
 
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with
   `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same
@@ -153,6 +168,7 @@ Follow `openspec/woo-build-rules.md`.
   file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body.
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
   (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
+  - 5 Dec (or-11, run 5): full unit suite on main 7165a179 in the sandbox (Nextcloud 34, SQLite): `Tests: 70058, Errors: 33, Failures: 40` (exit 2). None in this change's tests. Re-run of the failing classes on main 863b6120: 33 errors, 38 failures in 35 classes, all outside this change (migration and live-query tests against SQLite, `ComponentDefinitionTest` component-map rows, `RegistersControllerWritesGoldenTest`, `FlowJsonTest`/`FlowWiringTest` from the flow-sharing and write-file work). Left open until main is green; NOTE in COORDINATOR-QUEUE.md.
 - [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base`
   the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push:
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the

@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Notifications\Controller\Support;
 /**
  * Reads optional, trimmed, non-empty strings off a request's parameters.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 final class QueryText {
 	/**
@@ -37,7 +37,7 @@ final class QueryText {
 	 *
 	 * @param array<string, mixed> $params The request parameters.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function __construct(
 		private readonly array $params,
@@ -51,7 +51,7 @@ final class QueryText {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function value(string $key): ?string {
 		if (isset($this->params[$key]) === false || is_string($this->params[$key]) === false) {

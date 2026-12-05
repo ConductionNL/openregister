@@ -31,33 +31,34 @@
 
 ## @conduction/nextcloud-vue — registry + host lifecycle (consuming change)
 
-- [ ] Registry descriptor: accept optional `renderMode` (`component` default |
+- [x] Registry descriptor: accept optional `renderMode` (`component` default |
       `mount`), `mount(el, props)`, `unmount(el)`. Validation — `component`
       requires `tab`+`widget` (unchanged); `mount` requires `mount`+`unmount`,
       makes `tab`/`widget` optional (same-major fast path); a half mount pair
       throws in dev / warns-and-drops in prod.
-- [ ] Add `CnLeafMountHost` — the shared wrapper that owns the bare container
+- [x] Add `CnLeafMountHost` — the shared wrapper that owns the bare container
       element and the mount/unmount lifecycle (detect, mount timing, unmount
       timing, re-mount on object change, error isolation).
-- [ ] `CnObjectSidebar` — render a mount-mode leaf through `CnLeafMountHost`;
+- [x] `CnObjectSidebar` — render a mount-mode leaf through `CnLeafMountHost`;
       mount lazily when the tab becomes active, unmount on tab hide / teardown.
-- [ ] `CnDetailPage` — render a mount-mode integration widget through
+- [x] `CnDetailPage` — render a mount-mode integration widget through
       `CnLeafMountHost`; forward `{ register, schema, objectId, surface, integrationContext }`.
-- [ ] `CnDashboardPage` — same, for the dashboard surface.
-- [ ] Error isolation: a throwing leaf mount/unmount is caught, logged, and shown
+- [x] `CnDashboardPage` — same, for the dashboard surface.
+- [x] Error isolation: a throwing leaf mount/unmount is caught, logged, and shown
       as an inline error in that container only (never blanks the surface).
-- [ ] Re-mount on object change: unmount then mount with new props on
+- [x] Re-mount on object change: unmount then mount with new props on
       `objectId`/`register`/`schema` change.
-- [ ] Keep the built-in / same-major SFC path (`LIB_INTEGRATION_COMPONENTS`,
+- [x] Keep the built-in / same-major SFC path (`LIB_INTEGRATION_COMPONENTS`,
       `resolveTab`/`resolveWidget`, openregister#1958) unchanged.
-- [ ] gate-24 `check-integration-parity.js`: a `renderMode: 'mount'` descriptor
+- [x] gate-24 `check-integration-parity.js`: a `renderMode: 'mount'` descriptor
       satisfies parity via `mount`+`unmount` instead of `tab`+`widget`; correlate
       renderMode across the server descriptor and JS registration.
-- [ ] Unit tests: descriptor validation for both modes; mount called on show,
+- [x] Unit tests: descriptor validation for both modes; mount called on show,
       unmount on hide/teardown; re-mount on object change; error isolation;
       backward-compat of the SFC path.
-- [ ] Docs: registry guide + `CnObjectSidebar`/`CnDetailPage`/`CnDashboardPage`
+- [x] Docs: registry guide + `CnObjectSidebar`/`CnDetailPage`/`CnDashboardPage`
       doc pages describe `renderMode: 'mount'` and the mount/unmount contract.
+      > Verified 5 Dec on nextcloud-vue development: `registry.js` validates `renderMode` (mount pair required, half pair throws in dev and is dropped with a warning in prod); `CnLeafMountHost` owns the element and the lifecycle; `CnObjectSidebar` (lazy, `:active`), `CnDetailWidgetHost` (CnDetailPage) and `CnDashboardPage` render a mount provider through it; `scripts/check-integration-parity.js` accepts `mount`+`unmount` for `renderMode: 'mount'`. `jest CnLeafMountHost.spec.js CnIntegrationWidgetMount.spec.js registry.spec.js check-integration-parity.spec.js`: 77 passed (mount on show, unmount on hide and teardown, re-mount on object change only, error isolation, both descriptor modes). The three host doc pages gained their mount sections in nextcloud-vue#2828.
 
 ## hermiq — leaf migration (reference; fixes #44)
 

@@ -136,6 +136,47 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	}//end buildBlueprint()
 
 	/**
+	 * The user tables and views of a source, for an administrator to pick from.
+	 *
+	 * Opens the connection and reads names only: no rows, no persistence.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array{tables: array<int, string>, views: array<int, string>, chosen: array<int, string>}
+	 *
+	 * @throws DbalConnectionException When the source cannot be connected.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 */
+	public function listTables(SourceInterface $source): array {
+		$schemaManager = $this->tools->connectionFactory->getConnection(source: $source)->createSchemaManager();
+		$tables        = $this->userTableNames(schemaManager: $schemaManager);
+		$views         = array_values(array_diff($this->userViewNames(schemaManager: $schemaManager), $tables));
+
+		return [
+			'tables' => $tables,
+			'views' => $views,
+			'chosen' => $this->chosenTables(source: $source),
+		];
+	}//end listTables()
+
+	/**
+	 * The tables and views an administrator picked for a source; empty means all.
+	 *
+	 * @param SourceInterface $source The `type: database` source.
+	 *
+	 * @return array<int, string> The picked names.
+	 */
+	private function chosenTables(SourceInterface $source): array {
+		$picked = (($source->getAuthConfig() ?? [])['tables'] ?? []);
+		if (is_array($picked) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($picked, fn ($name): bool => is_string($name) === true && $name !== ''));
+	}//end chosenTables()
+
+	/**
 	 * The virtual register a database source is introspected into.
 	 *
 	 * @param SourceInterface $source   The database source.
@@ -174,7 +215,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 
 		// First pass: introspect every table/view into a working record so the
 		// second pass can resolve foreign-key targets and add inverse sides.
-		$tables = $this->workingRecords(pass: $pass);
+		$tables = $this->workingRecords(pass: $pass, only: $this->chosenTables(source: $source));
 
 		// Second pass: map single-column foreign keys onto the relation dialect
 		// and add the inverse side on the referenced schema.
@@ -187,14 +228,19 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 * The working record of every user table, then of every user view not already a table.
 	 *
 	 * @param SourceIntrospection $pass The schema manager and the owning source id.
+	 * @param array<int, string>  $only The table and view names to keep; empty keeps all.
 	 *
 	 * @return array<string, array<string, mixed>> The records, keyed by table name.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function workingRecords(SourceIntrospection $pass): array {
+	private function workingRecords(SourceIntrospection $pass, array $only=[]): array {
 		$tableNames = $this->userTableNames(schemaManager: $pass->schemaManager);
 		$viewNames  = $this->userViewNames(schemaManager: $pass->schemaManager);
+		if ($only !== []) {
+			$tableNames = array_values(array_intersect($tableNames, $only));
+			$viewNames  = array_values(array_intersect($viewNames, $only));
+		}
 
 		$tables = [];
 		foreach ($tableNames as $tableName) {

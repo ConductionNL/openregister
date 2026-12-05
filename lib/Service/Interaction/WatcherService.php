@@ -264,7 +264,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 *
 	 * @throws NotAuthorizedException When the object carries no uuid to hang the row on.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function subscribeMentioned(AddressedObject $target, string $userId): Watcher {
 		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $userId, target: $target));
@@ -441,7 +441,10 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
 	public function primeWatcherCounts(array $objectUuids): void {
-		$wanted = array_values(array_filter(array_unique($objectUuids), fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false));
+		$wanted = array_values(array_filter(
+			array_unique($objectUuids),
+			fn (string $uuid): bool => $uuid !== '' && array_key_exists($uuid, $this->primedCounts) === false
+		));
 		if ($wanted === []) {
 			return;
 		}

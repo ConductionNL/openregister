@@ -47,6 +47,7 @@
 
 - [ ] 5.1 Each app's own migration off its `organization` schema. This unblocks (not run: each consuming app migrates in its own repo)
       them; it performs none of them.
+      Blocked (or-02, 5 Dec): each consuming app's own repository; HANDOVER in COORDINATOR-QUEUE.md, 07:46:06Z.
 - [x] 5.2 `ObjectsController::destroy()` resolves the uuid through `MagicMapper`
       before the object-source dispatch, so a delete on ANY virtual schema
       answers 404 rather than the read-only rejection, and `remove()` is never
