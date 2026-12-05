@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "захаваць",
     "Save anyway" : "Усё роўна захаваць",
     "Save as a new pack" : "Захаваць як новы пакет",
+    "Save as new view" : "Захаваць як новае прадстаўленне",
     "Save changes" : "захаваць изменения",
     "Save chat to object" : "Захаваць чат у аб'екце",
     "Save Configuration" : "захаваць конфигурацию",

@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Ruaj",
     "Save anyway" : "Ruaj gjithsesi",
     "Save as a new pack" : "Ruaje si paketë të re",
+    "Save as new view" : "Ruaje si pamje të re",
     "Save changes" : "Ruaj ndryshimet",
     "Save chat to object" : "Ruaj bisedën te objekti",
     "Save Configuration" : "Ruaj Konfigurimin",

@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Vista",
     "Save anyway" : "Vista samt",
     "Save as a new pack" : "Vista sem nýjan pakka",
+    "Save as new view" : "Vista sem nýtt yfirlit",
     "Save changes" : "Vista breytingar",
     "Save chat to object" : "Vista spjall í hlut",
     "Save Configuration" : "Vista stillingu",

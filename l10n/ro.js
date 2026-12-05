@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Salvare",
     "Save anyway" : "Salvați oricum",
     "Save as a new pack" : "Salvare ca pachet nou",
+    "Save as new view" : "Salvează ca vizualizare nouă",
     "Save changes" : "Salvați modificările",
     "Save chat to object" : "Salvați conversația într-un obiect",
     "Save Configuration" : "Salvați configurația",

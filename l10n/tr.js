@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Kaydet",
     "Save anyway" : "Yine de kaydet",
     "Save as a new pack" : "Yeni paket olarak kaydet",
+    "Save as new view" : "Yeni görünüm olarak kaydet",
     "Save changes" : "Değişiklikleri kaydet",
     "Save chat to object" : "Sohbeti nesneye kaydet",
     "Save Configuration" : "Yapılandırmayı Kaydet",

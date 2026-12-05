@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Įrašyti",
     "Save anyway" : "Vis tiek įrašyti",
     "Save as a new pack" : "Įrašyti kaip naują paketą",
+    "Save as new view" : "Išsaugoti kaip naują rodinį",
     "Save changes" : "Įrašyti pakeitimus",
     "Save chat to object" : "Įrašyti pokalbį į objektą",
     "Save Configuration" : "Įrašyti konfigūraciją",

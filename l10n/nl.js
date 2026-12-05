@@ -3096,6 +3096,7 @@ OC.L10N.register(
     "Save" : "Opslaan",
     "Save anyway" : "Toch opslaan",
     "Save as a new pack" : "Opslaan als nieuw pakket",
+    "Save as new view" : "Opslaan als nieuwe weergave",
     "Save as template" : "Opslaan als sjabloon",
     "Save changes" : "Wijzigingen opslaan",
     "Save chat to object" : "Chat in object opslaan",

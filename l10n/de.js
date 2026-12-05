@@ -2844,6 +2844,7 @@ OC.L10N.register(
     "Save" : "Speichern",
     "Save anyway" : "Trotzdem speichern",
     "Save as a new pack" : "Als neues Paket speichern",
+    "Save as new view" : "Als neue Ansicht speichern",
     "Save as template" : "Als Vorlage speichern",
     "Save changes" : "Änderungen speichern",
     "Save chat to object" : "Chat in Objekt speichern",

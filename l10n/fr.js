@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Enregistrer",
     "Save anyway" : "Enregistrer quand même",
     "Save as a new pack" : "Enregistrer comme nouveau pack",
+    "Save as new view" : "Enregistrer comme nouvelle vue",
     "Save changes" : "Enregistrer les modifications",
     "Save chat to object" : "Enregistrer la discussion dans un objet",
     "Save Configuration" : "Enregistrer la configuration",

@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Issejvja",
     "Save anyway" : "Issejvja xorta",
     "Save as a new pack" : "Issejvja bħala pakkett ġdid",
+    "Save as new view" : "Issejvja bħala veduta ġdida",
     "Save changes" : "Issejvja l-bidliet",
     "Save chat to object" : "Issejvja ċ-chat f'oġġett",
     "Save Configuration" : "Issejvja l-Konfigurazzjoni",

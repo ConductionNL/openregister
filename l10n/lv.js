@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Saglabāt",
     "Save anyway" : "Tomēr saglabāt",
     "Save as a new pack" : "Saglabāt kā jaunu pakotni",
+    "Save as new view" : "Saglabāt kā jaunu skatu",
     "Save changes" : "Saglabāt izmaiņas",
     "Save chat to object" : "Saglabāt tērzēšanu objektā",
     "Save Configuration" : "Saglabāt konfigurāciju",

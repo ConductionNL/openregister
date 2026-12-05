@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Mentés",
     "Save anyway" : "Mentés mégis",
     "Save as a new pack" : "Mentés új csomagként",
+    "Save as new view" : "Mentés új nézetként",
     "Save changes" : "Módosítások mentése",
     "Save chat to object" : "Csevegés mentése objektumba",
     "Save Configuration" : "Konfiguráció mentése",

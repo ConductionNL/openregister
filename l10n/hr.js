@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Spremi",
     "Save anyway" : "Ipak spremi",
     "Save as a new pack" : "Spremi kao novi paket",
+    "Save as new view" : "Spremi kao novi prikaz",
     "Save changes" : "Spremi promjene",
     "Save chat to object" : "Spremi chat u objekt",
     "Save Configuration" : "Spremi konfiguraciju",

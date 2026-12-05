@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Tallenna",
     "Save anyway" : "Tallenna silti",
     "Save as a new pack" : "Tallenna uutena pakettina",
+    "Save as new view" : "Tallenna uutena näkymänä",
     "Save changes" : "Tallenna muutokset",
     "Save chat to object" : "Tallenna keskustelu objektiin",
     "Save Configuration" : "Tallenna kokoonpano",

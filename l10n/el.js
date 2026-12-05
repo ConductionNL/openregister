@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Αποθήκευση",
     "Save anyway" : "Αποθήκευση ούτως ή άλλως",
     "Save as a new pack" : "Αποθήκευση ως νέο πακέτο",
+    "Save as new view" : "Αποθήκευση ως νέα προβολή",
     "Save changes" : "Αποθήκευση αλλαγών",
     "Save chat to object" : "Αποθήκευση συνομιλίας σε αντικείμενο",
     "Save Configuration" : "Αποθήκευση διαμόρφωσης",

@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Desar",
     "Save anyway" : "Desa igualment",
     "Save as a new pack" : "Desar com a paquet nou",
+    "Save as new view" : "Desa com a vista nova",
     "Save changes" : "Desar els canvis",
     "Save chat to object" : "Desa el xat en un objecte",
     "Save Configuration" : "Desar la configuració",

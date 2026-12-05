@@ -2812,6 +2812,7 @@ OC.L10N.register(
     "Save" : "Spara",
     "Save anyway" : "Spara ändå",
     "Save as a new pack" : "Spara som nytt paket",
+    "Save as new view" : "Spara som ny vy",
     "Save changes" : "Spara ändringar",
     "Save chat to object" : "Spara chatt i objekt",
     "Save Configuration" : "Spara konfiguration",
