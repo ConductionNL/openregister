@@ -54,8 +54,9 @@ code named beside it:
       actual mechanism in code while writing — stop/disable per flow, stale
       run handling; document only what exists and file gaps as issues).
       > note: shipped: per-flow `enabled`, the instance kill switch (`flow_kill_switch`, checked before every hop, ends runs as `stopped`), per-organisation halts, stale/queued/abandoned-signal reapers. Not shipped: cancelling a single run (no endpoint); disabling a flow does not end runs already queued or suspended. Doc says so; gaps to be filed as issues.
-- [ ] **Sharing** — a shared flow can be read and run, never edited; how
+- [x] **Sharing** — a shared flow can be read and run, never edited; how
       that interacts with the `flow.*` rights matrix.
+      > 5 Dec (or-x6): flow sharing shipped (shared-credentials-and-flows group 6, flow-invitation-path #12179), and the section now describes it: `GET`/`PUT /api/flows/{id}/shares`, `shared-with-me`, read vs run, owner-only edits, run history not carried by a share. Checked live, see the spot-check note below.
       > note: left open. Per-flow read/run sharing is not implemented (shared-credentials-and-flows group 6 is blocked; `sharedWith` exists only on the unused flow register schema). The doc states that plainly and documents the organisation scoping, the flow.* rights and FlowRunAuthorization that govern access today. Tick when flow sharing ships and the section can describe it.
 - [x] **Shipping flows** — `x-openregister-flows`: flows shipped inside a
       configuration and imported on install (`SchemaFlowImportListener`),
@@ -82,7 +83,7 @@ code named beside it:
       links `flows.md`. Positive control: the test fails when an id is
       removed from the doc.
       > note: tests/Unit/Docs/FlowsDocumentationTest.php. Positive controls run: deleting the `tag.unassigned` row fails the event test; renaming `openregister.batch` in the doc fails both node tests; both restored, suite green.
-- [ ] Every behaviour claim spot-checked against the live dev instance (live pass, decision 139)
+- [x] Every behaviour claim spot-checked against the live dev instance (live pass, decision 139)
       while writing; each mismatch filed as an issue and the doc worded to
       the shipped behaviour.
       > note: left open: no live dev instance was available; every claim was checked against the code instead.
@@ -93,6 +94,23 @@ code named beside it:
       > is not enabled, and once enabled an `object.created` trigger queued a run that the minute worker completed.
       > Not yet documented, seen live: a manual run of a flow carrying both a manual and an object trigger entered
       > through the object trigger node. Left open: approvals, retry/resume, limits and sharing not spot-checked.
+      > Rest of the live pass 5 Dec (or-x6, NC 34.0.6 on PostgreSQL 16.16, OR main 5ecb8e4d, users alice/bram/carla):
+      > **Sharing** 12/12 as documented: unshared flow 404 to another user; `read` share lets bram open it and lists it
+      > in `shared-with-me` but a run is 403 "not shared with you to run"; bram's edit and share-list `PUT` are 403
+      > "Only the owner of this flow can change it"; a malformed entry refuses the whole list (400, list unchanged); a
+      > `group` `run` share lets carla (in `finance`) run it; withdrawn, the flow is 404 again; run history: the owner
+      > sees every run, carla only her own, a read-share recipient none and a GET of the owner's run is 404.
+      > **Approvals** as documented: owner answering a step assigned to bram 403 "assigned to someone else"; unknown
+      > key 404 "not stored"; a key two suspended runs carry 409 and wakes neither; a nudge (no `decision`) leaves it
+      > suspended; `approve` by key routes the switch to its `yes` exit, `reject` by uuid to the other, and
+      > `failOnReject: true` ends the run `failed` "Rejected: No budget". Mismatch, doc reworded: the assignee must
+      > also be allowed to run the flow (bram without a `run` share got 404 "No such flow").
+      > **Retry/resume** two mismatches, fixed in code (this PR): retry of a draft flow's test run answered an HTML
+      > 500 (uncaught `FlowLifecycleRefused`), now 409 with `reason: no-published-version`; and carla (run share)
+      > retrying alice's run got a run acting as alice (`triggeredBy` copied), now it acts as carla. Retry of a queued
+      > run 409, by a read-share recipient 403, by the owner 201 with trigger `retry`, the original untouched.
+      > **Limits**: a two-node loop failed at exactly 1000 log entries, "Flow did not settle within 1000 transitions";
+      > the doc now says so. The runtime limit and the reapers were checked in code only (`FlowRunService::runtimeBudgetSeconds`, the reaper jobs).
 
 ## Acceptance criteria
 

@@ -48,7 +48,7 @@ use Psr\Log\LoggerInterface;
  * notify_push refuses a custom message without a user, so a hint that names no
  * reader groups goes to each recently active user, never user-less.
  *
- * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 class NotifyPushOpenCollectionHintTest extends TestCase {
 

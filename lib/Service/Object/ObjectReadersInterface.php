@@ -72,7 +72,7 @@ interface ObjectReadersInterface {
 	 *
 	 * @return bool True only when the schema resolved and names no reader groups.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function readsAreOpen(ObjectEntity $object): bool;
 }//end interface

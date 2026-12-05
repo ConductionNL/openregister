@@ -805,13 +805,17 @@ class FlowRunService implements FlowRunServiceInterface {
 	 * Only a terminal run can be retried: a queued or running one is already on
 	 * its way, and a suspended one resumes rather than restarts.
 	 *
-	 * @param FlowRun $run The run to repeat.
+	 * The new run acts as `$retriedBy` when given: a retry is a new start by
+	 * that person, never a way to act with the original trigger's rights.
+	 *
+	 * @param FlowRun     $run       The run to repeat.
+	 * @param string|null $retriedBy The uid retrying it; null keeps the original's `triggeredBy`.
 	 *
 	 * @return FlowRun|null The new queued run, or null when the source is not terminal.
 	 *
 	 * @spec openspec/specs/flow-tooling/spec.md
 	 */
-	public function retry(FlowRun $run): ?FlowRun {
+	public function retry(FlowRun $run, ?string $retriedBy = null): ?FlowRun {
 		if ($run->isTerminal() === false) {
 			return null;
 		}
@@ -826,7 +830,7 @@ class FlowRunService implements FlowRunServiceInterface {
 				],
 				trigger: 'retry',
 				context: ($run->getContext() ?? []),
-				user: $run->getTriggeredBy()
+				user: ($retriedBy ?? $run->getTriggeredBy())
 			)
 		);
 
