@@ -47,13 +47,13 @@ v-for="verb in verbs"
 		<table v-else class="machine-credentials__table" data-test="mc-list">
 			<thead>
 				<tr>
-					<th>{{ t('openregister', 'Name') }}</th>
-					<th>{{ t('openregister', 'Group') }}</th>
-					<th>{{ t('openregister', 'Contact name') }}</th>
-					<th>{{ t('openregister', 'Grant') }}</th>
-					<th>{{ t('openregister', 'Expires') }}</th>
-					<th>{{ t('openregister', 'Last used') }}</th>
-					<th>{{ t('openregister', 'Actions') }}</th>
+					<th scope="col">{{ t('openregister', 'Name') }}</th>
+					<th scope="col">{{ t('openregister', 'Group') }}</th>
+					<th scope="col">{{ t('openregister', 'Contact name') }}</th>
+					<th scope="col">{{ t('openregister', 'Grant') }}</th>
+					<th scope="col">{{ t('openregister', 'Expires') }}</th>
+					<th scope="col">{{ t('openregister', 'Last used') }}</th>
+					<th scope="col">{{ t('openregister', 'Actions') }}</th>
 				</tr>
 			</thead>
 			<tbody>
