@@ -1,0 +1,1202 @@
+{
+  "info": {
+    "name": "OpenRegister e-Depot transfers (self-contained)",
+    "description": "openspec/changes/archival-transfer-hardening task 5.2, the self-contained variant of openregister-edepot-transfers (which reads lists seed.py drew up): transfer#index, transfer#show and transfer#create over stored transfer lists. Seeds three lists in the edepot-transfers system register (the shape TransferListService gives a new list), then reads them back through index and show, refuses create for a list that is in review or rejected (409, nothing dispatched), approves one and queues it (202). Creates and removes its own register, schema, record and lists. The queued TransferExecutionJob finds its list gone and stops; no package is sent, so no e-Depot is needed. A live delivery is covered by tests/e2e/workflows/archival-transfer-hardening-hermetic.spec.ts against the stand-in in tests/e2e/support/edepot-stand-in.mjs (node tests/e2e/support/edepot-stand-in.mjs <port> to run it by hand). Run: newman run tests/newman/openregister-edepot-transfers-hermetic.postman_collection.json --env-var base_url=<instance>",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin"
+    },
+    {
+      "key": "run",
+      "value": ""
+    },
+    {
+      "key": "now",
+      "value": ""
+    },
+    {
+      "key": "schema_id",
+      "value": ""
+    },
+    {
+      "key": "register_id",
+      "value": ""
+    },
+    {
+      "key": "object_uuid",
+      "value": ""
+    },
+    {
+      "key": "list_review",
+      "value": ""
+    },
+    {
+      "key": "list_approve",
+      "value": ""
+    },
+    {
+      "key": "list_reject",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup: a schema whose records get a retention period",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }",
+              "pm.collectionVariables.set('now', new Date().toISOString());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the schema is created', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.collectionVariables.set('schema_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Newman transfer besluit {{run}}\",\"slug\":\"newman-transfer-besluit-{{run}}\",\"properties\":{\"titel\":{\"type\":\"string\",\"maxLength\":128}},\"archive\":{\"enabled\":true,\"defaultNominatie\":\"bewaren\",\"defaultBewaartermijn\":\"P20Y\"}}"
+        }
+      }
+    },
+    {
+      "name": "Setup: a register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the register is created', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.collectionVariables.set('register_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/registers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Newman transfer {{run}}\",\"slug\":\"newman-transfer-{{run}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Setup: attach the schema to the register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the schema is attached', () => pm.expect(pm.response.code).to.equal(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\":\"Newman transfer {{run}}\",\"schemas\":[{{schema_id}}]}"
+        }
+      }
+    },
+    {
+      "name": "Setup: a record to transfer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the record is created', () => pm.expect(pm.response.code).to.equal(201));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('object_uuid', body['@self'].id);",
+              "pm.test('it has a retention period', () => pm.expect(body['@self'].retention.bewaartermijn).to.equal('P20Y'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titel\":\"Besluit 2001-001\"}"
+        }
+      }
+    },
+    {
+      "name": "Setup: a transfer list in review, stored in the edepot-transfers register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the list is stored', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.collectionVariables.set('list_review', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"in_review\",\"objectReferences\":[{\"uuid\":\"{{object_uuid}}\",\"schema\":{{schema_id}},\"register\":{{register_id}}}],\"exclusions\":[],\"attempts\":[],\"transferResult\":null,\"packageFormat\":\"zip\",\"createdAt\":\"{{now}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Setup: a transfer list to approve, stored in the edepot-transfers register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the list is stored', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.collectionVariables.set('list_approve', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"in_review\",\"objectReferences\":[{\"uuid\":\"{{object_uuid}}\",\"schema\":{{schema_id}},\"register\":{{register_id}}}],\"exclusions\":[],\"attempts\":[],\"transferResult\":null,\"packageFormat\":\"zip\",\"createdAt\":\"{{now}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Setup: a transfer list to reject, stored in the edepot-transfers register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the list is stored', () => pm.expect(pm.response.code).to.equal(201));",
+              "pm.collectionVariables.set('list_reject', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"in_review\",\"objectReferences\":[{\"uuid\":\"{{object_uuid}}\",\"schema\":{{schema_id}},\"register\":{{register_id}}}],\"exclusions\":[],\"attempts\":[],\"transferResult\":null,\"packageFormat\":\"zip\",\"createdAt\":\"{{now}}\"}"
+        }
+      }
+    },
+    {
+      "name": "transfer#index lists the stored lists",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "const mine = body.results.filter((row) => [pm.collectionVariables.get('list_review'), pm.collectionVariables.get('list_approve'), pm.collectionVariables.get('list_reject')].includes(row.uuid));",
+              "pm.test('all three stored lists are listed', () => pm.expect(mine.length).to.equal(3));",
+              "pm.test('each row is the stored record', () => mine.forEach((row) => { pm.expect(row.status).to.equal('in_review'); pm.expect(row.objectReferences[0].uuid).to.equal(pm.collectionVariables.get('object_uuid')); }));",
+              "pm.test('total counts the results', () => pm.expect(body.total).to.equal(body.results.length));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers"
+      }
+    },
+    {
+      "name": "transfer#show reads one stored list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "pm.test('it is the stored list', () => pm.expect(body.uuid).to.equal(pm.collectionVariables.get('list_review')));",
+              "pm.test('with its status and records', () => { pm.expect(body.status).to.equal('in_review'); pm.expect(body.objectReferences[0]).to.include({ uuid: pm.collectionVariables.get('object_uuid'), register: Number(pm.collectionVariables.get('register_id')), schema: Number(pm.collectionVariables.get('schema_id')) }); });",
+              "pm.test('and an empty attempt history', () => pm.expect(body.attempts).to.eql([]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_review}}"
+      }
+    },
+    {
+      "name": "transfer#show answers 404 for an unknown list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.expect(pm.response.code).to.equal(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/00000000-0000-4000-8000-000000000000"
+      }
+    },
+    {
+      "name": "transfer#create without a list is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.expect(pm.response.code).to.equal(400));",
+              "pm.test('naming the missing field', () => pm.expect(pm.response.json().error).to.include('transferListUuid'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create for an unknown list is 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.expect(pm.response.code).to.equal(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\": \"00000000-0000-4000-8000-000000000000\"}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create refuses a list that is not approved",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.expect(pm.response.code).to.equal(409));",
+              "const body = pm.response.json();",
+              "pm.test('saying which status it has', () => { pm.expect(body.status).to.equal('in_review'); pm.expect(body.error).to.include('approved'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\":\"{{list_review}}\"}"
+        }
+      }
+    },
+    {
+      "name": "The refused list is unchanged",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "pm.test('still in review, nothing dispatched', () => { pm.expect(body.status).to.equal('in_review'); pm.expect(body.attempts).to.eql([]); pm.expect(body.transferResult).to.equal(null); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_review}}"
+      }
+    },
+    {
+      "name": "A rejection needs a reason",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.expect(pm.response.code).to.equal(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_reject}}/reject",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Reject a list with a reason",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "pm.test('rejected, with who and why', () => { pm.expect(body.status).to.equal('rejected'); pm.expect(body.approvalMetadata.rejectionReason).to.equal('Selectie klopt niet'); pm.expect(body.approvalMetadata.rejectedBy).to.equal(pm.variables.get('username')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_reject}}/reject",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"reason\": \"Selectie klopt niet\"}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create refuses a rejected list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.expect(pm.response.code).to.equal(409));",
+              "pm.test('saying it is rejected', () => pm.expect(pm.response.json().status).to.equal('rejected'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\":\"{{list_reject}}\"}"
+        }
+      }
+    },
+    {
+      "name": "Approve a list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "pm.test('approved, with who and when', () => { pm.expect(body.status).to.equal('approved'); pm.expect(body.approvalMetadata.approvedBy).to.equal(pm.variables.get('username')); pm.expect(Date.parse(body.approvalMetadata.approvedAt)).to.not.be.NaN; });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_approve}}/approve",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "Approving it twice is a conflict",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.expect(pm.response.code).to.equal(409));",
+              "pm.test('wrong status', () => pm.expect(pm.response.json().reason).to.equal('wrong-status'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_approve}}/approve",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create queues an approved list",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('202', () => pm.expect(pm.response.code).to.equal(202));",
+              "pm.test('queued for this list', () => pm.expect(pm.response.json()).to.include({ status: 'queued', transferListUuid: pm.collectionVariables.get('list_approve') }));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\":\"{{list_approve}}\"}"
+        }
+      }
+    },
+    {
+      "name": "transfer#show reads the approved list back",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.expect(pm.response.code).to.equal(200));",
+              "pm.test('the approval is stored', () => { const body = pm.response.json(); pm.expect(body.status).to.be.oneOf(['approved', 'in_progress', 'completed', 'failed']); pm.expect(body.approvalMetadata.approvedBy).to.equal(pm.variables.get('username')); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/transfers/{{list_approve}}"
+      }
+    },
+    {
+      "name": "Cleanup: transfer list list_review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer/{{list_review}}"
+      }
+    },
+    {
+      "name": "Cleanup: purge transfer list list_review",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('purged or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/deleted/{{list_review}}?force=true"
+      }
+    },
+    {
+      "name": "Cleanup: transfer list list_approve",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer/{{list_approve}}"
+      }
+    },
+    {
+      "name": "Cleanup: purge transfer list list_approve",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('purged or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/deleted/{{list_approve}}?force=true"
+      }
+    },
+    {
+      "name": "Cleanup: transfer list list_reject",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/edepot-transfers/edepotTransfer/{{list_reject}}"
+      }
+    },
+    {
+      "name": "Cleanup: purge transfer list list_reject",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('purged or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/deleted/{{list_reject}}?force=true"
+      }
+    },
+    {
+      "name": "Cleanup: the record",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}/{{object_uuid}}"
+      }
+    },
+    {
+      "name": "Cleanup: purge the record",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('purged or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/deleted/{{object_uuid}}?force=true"
+      }
+    },
+    {
+      "name": "Cleanup: the schema",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{schema_id}}"
+      }
+    },
+    {
+      "name": "Cleanup: the register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}"
+      }
+    },
+    {
+      "name": "Cleanup: the notifications this run's register raised",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('notifications read', () => pm.expect(pm.response.code).to.equal(200));",
+              "const run = pm.collectionVariables.get('run');",
+              "(pm.response.json().ocs.data || []).filter((n) => String(n.subject || '').includes(run)).forEach((n) => {",
+              "  pm.sendRequest({ url: pm.variables.get('base_url') + '/ocs/v2.php/apps/notifications/api/v2/notifications/' + n.notification_id, method: 'DELETE', header: { 'OCS-APIRequest': 'true', Authorization: 'Basic ' + btoa(pm.variables.get('username') + ':' + pm.variables.get('password')) } });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/apps/notifications/api/v2/notifications?format=json"
+      }
+    }
+  ]
+}
