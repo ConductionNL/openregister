@@ -30,3 +30,4 @@
 - RUNNING 2026-12-05T13:53:33Z
 - 2026-12-05T13:54:32Z dossiq#8287 MERGED c74e9665a12a00a2cb86ac1171543dfb7b7767bd on development ([skip ci]): designed confirmation letter in the kvk example set. nc-vue 2.312.0-dev.16 (dossiq's current lock) predates #2868 (board card still 12px); the kvk set in thematiq#2950 already squares it; dossiq lock bump to the next -dev follows when it publishes. Run 47527146082 still in_progress (started 13:50); next run: read it, judge DqCase Bestanden PNG, merge thematiq#2950, write #12 with DOSSIQ_REF=c74e966. Lease released.
 - 2026-12-05T13:54:36Z dossiq#8287 merged into development (designed letter in the kvk set). Dossiq pin for #12: DOSSIQ_REF=c74e9665a12a00a2cb86ac1171543dfb7b7767bd. Still open: thematiq#2950 pending run 47527146082.
+- RUNNING 2026-12-05T14:53:20Z
