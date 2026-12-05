@@ -12,6 +12,7 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 ## 2. TypeScript library
 
 - [ ] 2.1 Create `ConductionNL/openregister-client-ts` with the client over the surface in design D-2, the version handling in D-3 and credential handling in D-7. Verify: `npm test` runs unit tests for the `API-Version` header, the one-time deprecation warning and `ContractWithdrawn` on a 410.
+      Blocked (5 Dec, or-11): sections 2 and 3 need two new organisation repositories and the npm and PyPI publishing accounts with provenance and trusted publishing (D-6). Creating repositories and package accounts is Ruben's call; queued in COORDINATOR-QUEUE.md. 1.3 and the install half of 4.1 wait on the first release.
 - [ ] 2.2 Add the `generate` command writing register types with `openapi-typescript`. Verify: a test generates types for a fixture document and `tsc --noEmit` compiles a typed `objects.get<Zaak>()` call.
 - [ ] 2.3 Add the `contract-test` command, the daily run against Open Register `development`, and the tagged publish to npm with provenance. Verify: the contract suite passes against a local instance; a dry-run publish prints the provenance statement.
 

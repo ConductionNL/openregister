@@ -303,6 +303,7 @@ Controller/GitHubIssuesController.php,229,Controller,Configuration,Configuration
 Controller/HandoffController.php,80,Controller,Integrations,Integrations/Controller/HandoffController.php,0,,Integrations
 Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controller/HardeningController.php,0,,Compliance
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
+Controller/HardeningBarController.php,,Controller,,,,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
