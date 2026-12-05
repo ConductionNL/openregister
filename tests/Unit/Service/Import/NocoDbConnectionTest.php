@@ -109,8 +109,18 @@ final class NocoDbConnectionTest extends TestCase {
 				],
 				'views' => [['title' => 'Meldingen', 'type' => 3], ['title' => 'Per status', 'type' => 3]],
 			]],
-			'/api/v2/tables/mwijk/records?limit=1000&offset=0' => [200, ['list' => [['Id' => 1, 'Naam' => 'Centrum', 'Inwoners' => 4200], ['Id' => 2, 'Naam' => 'Noordhoek', 'Inwoners' => 3100]], 'pageInfo' => $page]],
-			'/api/v2/tables/mmeld/records?limit=1000&offset=0' => [200, ['list' => [['Id' => 1, 'Onderwerp' => 'Losse stoeptegel', 'Wijk' => 1], ['Id' => 2, 'Onderwerp' => 'Zwerfvuil', 'Wijk' => 2], ['Id' => 3, 'Onderwerp' => 'Nergens', 'Wijk' => 0]], 'pageInfo' => $page]],
+			'/api/v2/tables/mwijk/records?limit=1000&offset=0' => [200, [
+				'list' => [['Id' => 1, 'Naam' => 'Centrum', 'Inwoners' => 4200], ['Id' => 2, 'Naam' => 'Noordhoek', 'Inwoners' => 3100]],
+				'pageInfo' => $page,
+			]],
+			'/api/v2/tables/mmeld/records?limit=1000&offset=0' => [200, [
+				'list' => [
+					['Id' => 1, 'Onderwerp' => 'Losse stoeptegel', 'Wijk' => 1],
+					['Id' => 2, 'Onderwerp' => 'Zwerfvuil', 'Wijk' => 2],
+					['Id' => 3, 'Onderwerp' => 'Nergens', 'Wijk' => 0],
+				],
+				'pageInfo' => $page,
+			]],
 			'/api/v2/tables/mmeld/links/d3/records/1?limit=1000&offset=0' => [200, ['list' => [['Id' => 1, 'Naam' => 'Centrum']], 'pageInfo' => $page]],
 			'/api/v2/tables/mmeld/links/d3/records/2?limit=1000&offset=0' => [200, ['list' => [['Id' => 1], ['Id' => 2]], 'pageInfo' => $page]],
 		];
@@ -142,8 +152,10 @@ final class NocoDbConnectionTest extends TestCase {
 
 	public function testRecordsArePagedUntilTheLastPage(): void {
 		$answers = $this->base();
-		$answers['/api/v2/tables/mwijk/records?limit=1000&offset=0'] = [200, ['list' => [['Id' => 1, 'Naam' => 'Centrum']], 'pageInfo' => ['isLastPage' => false]]];
-		$answers['/api/v2/tables/mwijk/records?limit=1000&offset=1'] = [200, ['list' => [['Id' => 2, 'Naam' => 'Noordhoek']], 'pageInfo' => ['isLastPage' => true]]];
+		$first  = '/api/v2/tables/mwijk/records?limit=1000&offset=0';
+		$second = '/api/v2/tables/mwijk/records?limit=1000&offset=1';
+		$answers[$first]  = [200, ['list' => [['Id' => 1, 'Naam' => 'Centrum']], 'pageInfo' => ['isLastPage' => false]]];
+		$answers[$second] = [200, ['list' => [['Id' => 2, 'Naam' => 'Noordhoek']], 'pageInfo' => ['isLastPage' => true]]];
 
 		$path = $this->connection(answers: $answers)->export(address: 'https://noco.example.org', baseId: 'pbase1', token: 't');
 		try {
@@ -171,8 +183,14 @@ final class NocoDbConnectionTest extends TestCase {
 		$this->connection(answers: [])->export(address: 'https://noco.example.org', baseId: 'pother', token: 't');
 	}
 
+	public function testAnEmptyAnswerForTheBaseNamesItUnknown(): void {
+		$this->expectExceptionMessage('NocoDB has no base "pother" this token can read.');
+		$this->connection(answers: ['/api/v2/meta/bases/pother' => [200, null]])->export(address: 'https://noco.example.org', baseId: 'pother', token: 't');
+	}
+
 	public function testIncompleteInputIsRefusedBeforeAnyCall(): void {
-		foreach ([['ftp://noco.example.org', 'pbase1', 't'], ['https://noco.example.org', '../x', 't'], ['https://noco.example.org', 'pbase1', ' ']] as [$address, $baseId, $token]) {
+		$inputs = [['ftp://noco.example.org', 'pbase1', 't'], ['https://noco.example.org', '../x', 't'], ['https://noco.example.org', 'pbase1', ' ']];
+		foreach ($inputs as [$address, $baseId, $token]) {
 			try {
 				$this->connection(answers: $this->base())->export(address: $address, baseId: $baseId, token: $token);
 				$this->fail('refused: '.$address.' '.$baseId);

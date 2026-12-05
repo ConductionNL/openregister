@@ -314,6 +314,11 @@ class NocoDbConnection {
 		}
 
 		$decoded = json_decode((string) $response->getBody(), true);
+		if ($status < 300 && is_array($decoded) === false && str_contains($path, '/meta/bases/') === true) {
+			// NocoDB answers an unknown base id with 200 and an empty body.
+			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
+		}
+
 		if ($status >= 300 || is_array($decoded) === false) {
 			throw new InvalidArgumentException('NocoDB answered '.$status.' while the base "'.$baseId.'" was read.');
 		}
