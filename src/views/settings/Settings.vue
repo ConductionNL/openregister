@@ -44,6 +44,8 @@
 				<MultitenancyConfiguration />
 				<OrganisationConfiguration />
 				<ApiTokenConfiguration />
+				<!-- Machine credentials: service accounts another system calls the API with -->
+				<MachineCredentials />
 				<!-- Action rights: who may author flows and put powerful steps in them -->
 				<ActionRights />
 				<!-- Who sees who read a record: read entries on the audit trail -->
@@ -110,6 +112,7 @@ import Refresh from 'vue-material-design-icons/Refresh.vue'
 import Dialogs from '../../dialogs/Dialogs.vue'
 import ActionRights from './sections/ActionRights.vue'
 import ApiTokenConfiguration from './sections/ApiTokenConfiguration.vue'
+import MachineCredentials from './sections/MachineCredentials.vue'
 import CacheManagement from './sections/CacheManagement.vue'
 import DeclaredCredentialProviders from './sections/DeclaredCredentialProviders.vue'
 import EdepotHostKeyConfiguration from './sections/EdepotHostKeyConfiguration.vue'
@@ -172,6 +175,7 @@ export default {
 		LoadSheddingConfiguration,
 		FileConfiguration,
 		ApiTokenConfiguration,
+		MachineCredentials,
 		EdepotHostKeyConfiguration,
 		ExportKeysConfiguration,
 		FederatedTrustConfiguration,
