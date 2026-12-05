@@ -9,3 +9,4 @@
 - Newman (tests/integration/run-newman.sh) on the same rig: 85 requests, 181/181 assertions green.
 # Sweep 2 (development 1718d8b + #2943 + #2944 applied, Imagick SVG installed): 661 passed, 1 failed (Theming settings perf budget, SANDBOX), 16 skipped (54.6 min). Functional suite green.
 # Later: 11:10Z coordinator decision keeps the canon at 34px; #2945 put zuiddrecht.css back to 34px/14px, but the 11:27Z sweep had already merged #2943 (spec 42/15), leaving development 20351c7 red on same-shell-every-page:81. Fixed in thematiq#2954 (spec back to 34/14; live 4 passed/3 skipped + shell-canon 1/1), MERGE PLEASE queued. #2944 closed (superseded).
+# Sweep 3 (development 20351c7 + #2954's spec): 660 passed, 2 failed (perf budget Theming settings and Files on php -S, SANDBOX), 16 skipped (55.3 min). Functional suite green.
