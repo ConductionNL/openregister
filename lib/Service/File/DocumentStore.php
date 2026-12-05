@@ -38,7 +38,7 @@ use RuntimeException;
 /**
  * Owns the document store root and describes the storage it is on.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStore {
 
@@ -78,7 +78,7 @@ class DocumentStore {
 	 * @param IAppConfig  $appConfig  Holds `document_store_root`.
 	 * @param IRootFolder $rootFolder Reaches the openregister account's home.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -107,7 +107,7 @@ class DocumentStore {
 	 *
 	 * @return string The root, without leading or trailing slashes.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function root(): string {
 		$root = trim($this->appConfig->getValueString('openregister', self::ROOT_KEY, self::DEFAULT_ROOT), " \t/");
@@ -125,7 +125,7 @@ class DocumentStore {
 	 *
 	 * @throws RuntimeException When the root exists and is not a folder.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rootFolder(): Folder {
 		$home = $this->home();
@@ -152,7 +152,7 @@ class DocumentStore {
 	 *
 	 * @return array{root: string, storageId: string, backend: string, backendName: string, mountPoint: string, separate: bool, freeBytes: int|null}
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function describe(): array {
 		$folder = $this->rootFolder();

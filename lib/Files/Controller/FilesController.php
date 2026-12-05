@@ -809,7 +809,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws DocumentStoreMoving When the object's register is being moved.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function writableObject(string $id): ObjectEntity {
 		$object = $this->routedObject(id: $id);
