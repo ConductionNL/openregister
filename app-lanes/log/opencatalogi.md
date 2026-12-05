@@ -49,3 +49,4 @@ DONE
 - 2026-12-05T16:17:11Z OVERFLOW run end (opencatalogi-20261205T153331-7b1a12ad); lease overflow-openregister-object-write-at-instance-floor released
 - 2026-12-05T17:32:28Z OVERFLOW run start (opencatalogi-20261205T173228-fa7f3252)
 - 2026-12-05T17:33:32Z START OVERFLOW openregister/notification-scheduled-filter-grammar 6.2 (opencatalogi half live; softwarecatalog stays out) branch app-lane/opencatalogi/notification-scheduled-filter-grammar
+- 2026-12-05T17:41:20Z MERGED OVERFLOW openregister/notification-scheduled-filter-grammar openregister#12274 (4058e674): 6.2 live on NC34.0.6+PG16.16 (OR main 34e35417, opencatalogi dev 3be54b0): depublication-due-soon imports unchanged, job dispatched exactly the 2 of 5 publications inside 7 days, second run none, date change re-armed one; legacy vs current evaluator 0 differing over 12 values; softwarecatalog half = 6.1 census (DECISION). Change archived, notificatie-engine delta synced (2 modified, 2 added).
