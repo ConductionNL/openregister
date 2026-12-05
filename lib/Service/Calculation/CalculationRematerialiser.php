@@ -96,7 +96,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @return RecomputeResult The counts and the failed rows with their reasons.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A dry run is the request's own flag.
-	 * @SuppressWarnings(PHPMD.StaticAccess)        RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) Immutable values; their named constructors hold no state to inject.
 	 *
 	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
 	 */
@@ -143,7 +143,7 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 *
 	 * @return array{touched: int, unchanged: int, failed: array<int, array{id: string, reason: string}>} The counts.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) Immutable values; their named constructors hold no state to inject.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
