@@ -51,3 +51,4 @@ DONE
 - 2026-12-05T20:45:55Z MERGED OVERFLOW nextcloud-vue/cn-tasks-entity-source 4.4 nextcloud-vue#2998 (3e5a268e): hydra-gates schema on .github main already carries entitySource tasks; ticked with that evidence. 6.2 (live) left open.
 - 2026-12-05T20:46:50Z MERGED OVERFLOW nextcloud-vue/flow-board-canvas-chrome nextcloud-vue#3002 (7d0f0fa9): ARCHIVED (4 ADDED synced into specs/flow-board, refs repointed); the two 'not in this change' lines became follow-up notes + coordinator NOTE. jest 22/22, eslint 0 errors. BOARD: none.
 - 2026-12-05T20:47:56Z CLOSED OVERFLOW nextcloud-vue/checklist-run-start-at-first-open nextcloud-vue#3009: duplicate, another lane archived it unleased as #3007 a minute earlier. Nothing lost.
+- 2026-12-05T20:48:49Z START OVERFLOW openregister/rbac-cross-organisation-is-explicit 5.1 (filinq's marker PR) branch app-lane/filinq/rbac-cross-organisation-is-explicit-filinq
