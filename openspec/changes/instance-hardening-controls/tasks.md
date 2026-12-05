@@ -101,7 +101,8 @@
       declaration are read without a second factor, and a definition without a manage rule may
       empty its authorization. The form robots answer and the unverified-address pointer have
       their own undeclared cases (`PublicFormPageControllerTest`, `testAVerifiedAddressGetsTheMessage`).
-- [ ] 6.4 `openspec validate instance-hardening-controls --strict`.
+- [x] 6.4 `openspec validate instance-hardening-controls --strict`.
+  - 5 Dec, or-11: valid. It failed on two warnings (REQ-IHC-005 and REQ-IHC-006 requirement text over 500 characters); both shortened without changing a SHALL, the details stay in their scenarios.
 
 ## 7. Hand over
 
