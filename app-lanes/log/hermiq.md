@@ -45,3 +45,4 @@ DONE
 - 2026-12-05T19:29:11Z OVERFLOW run end. Waiting on MERGE PLEASE: openregister#12382 (finishes + archives leaf-mount-render-escape-hatch), integriq#4370. Lease overflow-openregister-leaf-mount-render-escape-hatch kept until #12382 lands (expires 20:50Z). OpenRegister needs the next @conduction/nextcloud-vue@dev (after dev.22) for nc-vue #2890/#2894/#2896.
 - 2026-12-05T19:30:07Z MERGED openregister#12382 (by Ruben, at ad16ca5c: every leaf-mount task ticked). The archive commit missed it; it is now openregister#12405 (MERGE PLEASE queued).
 - 2026-12-05T19:38:36Z MERGED integriq#4370 (synced-from leaf icon CloudSyncOutline), merged from MERGE PLEASE.
+- 2026-12-05T19:45:00Z ARCHIVED OVERFLOW openregister/leaf-mount-render-escape-hatch: openregister#12405 merged from MERGE PLEASE (new spec leaf-mount-render). Lease released.
