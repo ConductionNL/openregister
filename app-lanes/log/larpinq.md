@@ -14,3 +14,6 @@ DONE
 - 2026-12-05T09:56:06Z START OVERFLOW openregister/schema-delete-cascade (6.1 nextcloud-vue half: check:docs, check:jsdoc, jest) branch app-lane/larpinq/schema-delete-cascade
 - 2026-12-05T10:06:37Z MERGED OVERFLOW openregister/schema-delete-cascade nextcloud-vue#2854 (1b77a003: check:docs gaps on CnDataTable/CnDetailPage, CnNotesTab lock releases a refused body, two stale jest tests; check:docs 0, check:jsdoc 0, the 3 failing suites pass after the fix)
 - 2026-12-05T10:06:37Z ARCHIVE OVERFLOW openregister/schema-delete-cascade openregister#11913 (6.1 ticked, delta specs synced): merge refused, MERGE PLEASE queued
+- 2026-12-05T13:58:37Z OVERFLOW run start
+- 2026-12-05T13:58:37Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all ticked, archive only) branch app-lane/larpinq/kvk-designed-confirmation-letter
+- 2026-12-05T13:59:53Z ARCHIVE OVERFLOW dossiq/kvk-designed-confirmation-letter dossiq#8292 (all 3 tasks ticked by #8287; delta MODIFIED->ADDED, synced into example-sets spec): merge refused, MERGE PLEASE queued
