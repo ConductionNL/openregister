@@ -29,7 +29,8 @@
 - [ ] Implement: CI integration with automated Newman runs and PCOV coverage (live pass, decision 139)
 - [ ] Implement: Test data setup and teardown for idempotent test runs
 - [ ] Implement: Postman test script patterns with schema validation
-- [ ] Implement: Modular collection structure aligned with API domains
+- [x] Implement: Modular collection structure aligned with API domains
+  - or-07, 5 Dec run 5: the structure is `tests/newman/run-all.sh`: `DOMAIN_ORDER` names the default domains and `DOMAIN_COLLECTIONS` the collection of each (most under `tests/integration/`, agent-cms and federation in their own folders); domains needing an external stand-in (`vector-search`) are opt-in through `COLLECTIONS=`. `ApiCoverageCommandsTest` checks every default domain maps to a Postman collection on disk: 3 tests, 10 assertions, OK. The requirement now says this instead of the planned file table, whose names never matched what was built. The delta spec was rewritten into delta format (the archive prerequisite run 4b noted): only the four requirements that differ from `openspec/specs/api-test-coverage/spec.md` remain, as MODIFIED plus two RENAMED; the analysis sections moved to design.md.
 - [x] Implement: Add API coverage commands to composer.json (code exists; guarded by tests/Unit/ApiCoverage/ApiCoverageCommandsTest.php, which also checks every collection run-all.sh names)
 
 ## Live pass, or-07, 5 Dec 2026
