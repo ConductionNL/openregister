@@ -66,7 +66,7 @@ final class ReviewPolicyFileOwners {
 	 *
 	 * @throws \Throwable When the file's folder or the object lookup fails.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function objectOwningFile(int $fileId): ?ObjectEntity {
 		$node = $this->rootFolder->getUserFolder(self::ACCOUNT)->getFirstNodeById($fileId);

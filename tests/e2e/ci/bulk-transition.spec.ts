@@ -4,7 +4,7 @@
  *
  * CHANGE THE STATUS OF A SELECTION — end to end.
  *
- * openspec/changes/records-bulk-transition task 2.2. Three records of a schema
+ * openspec/changes/archive/2026-12-05-records-bulk-transition task 2.2. Three records of a schema
  * with a lifecycle are selected on the tables page and moved through "start"
  * in the Change status dialog: the preview writes nothing and names two that
  * move and one already there, the commit moves the two.

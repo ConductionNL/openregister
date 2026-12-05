@@ -43,7 +43,7 @@ interface DecisionMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no decision has that uuid.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function findByUuid(string $uuid): Decision;
 
@@ -55,7 +55,7 @@ interface DecisionMapperInterface {
 	 *
 	 * @return Decision[] The decisions.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function findForSubject(string $subjectType, string $subjectId): array;
 
@@ -66,7 +66,7 @@ interface DecisionMapperInterface {
 	 *
 	 * @return Decision The stored decision.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function insert(Entity $entity): Decision;
 }//end interface

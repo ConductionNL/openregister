@@ -14,7 +14,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * a record because its parent could not be checked is the one mistake this
  * rule exists to prevent.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class InheritedAppraisal {
 
@@ -105,7 +105,7 @@ class InheritedAppraisal {
 	 * @return string|null `inherited_permanent_appraisal:<ancestor uuid>`,
 	 *                     `unresolved_ancestor:<property>:<reference>`, or null.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function holdBack(ObjectEntity $object): ?string {
 		$visited  = [(string) $object->getUuid() => true];
@@ -145,7 +145,7 @@ class InheritedAppraisal {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public static function declaredProperties(?array $configuration): array {
 		$declared = (($configuration[self::ANNOTATION] ?? [])[self::KEY] ?? []);

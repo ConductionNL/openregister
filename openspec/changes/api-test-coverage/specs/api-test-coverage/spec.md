@@ -125,7 +125,7 @@ Every `GET` endpoint that returns a collection (index routes) SHALL be tested wi
 
 #### Scenario: Filtering by date range
 - **GIVEN** objects created on different dates
-- **WHEN** `GET /api/objects/{register}/{schema}?_created[after]=2024-01-01&_created[before]=2024-12-31` is called
+- **WHEN** `GET /api/objects/{register}/{schema}?@self[created][gte]=2024-01-01T00:00:00&@self[created][lte]=2024-12-31T23:59:59` is called (the metadata filter syntax of `docs/Features/search.md`)
 - **THEN** only objects created within that range SHALL be returned
 
 #### Scenario: Empty collection returns valid response
