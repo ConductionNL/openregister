@@ -50,6 +50,10 @@
       Tests: `LeafRegistryTest::testALeafClaimingTheSharedEntryWithNoBundleIsRefused`,
       `::testALeafThatLoadsItsOwnScriptIsNotRefused`, `::testALeafThatHasNotSaidHowItLoadsIsNotRefused`.
       REQ-LPR-020's "refused" scenario holds for a leaf that claims the shared entry; 2.1's report covers the rest.
-- [ ] 3.2 (not openregister code: a hydra-gates change) A fleet gate. This refuses at runtime, where the instance knows which
+- [x] 3.2 (not openregister code: a hydra-gates change) A fleet gate. This refuses at runtime, where the instance knows which
       apps are installed. A build-time gate cannot see that, and would have to
       guess.
+      Not built, by design (or-07, 5 Dec 2026, DECISION in COORDINATOR-QUEUE): this section lists what the change
+      does not do. The refusal is runtime and declared (3.3, REQ-LPR-021: `LeafRegistryTest` 29 tests OK this run);
+      a build-time gate cannot see which apps an instance has, so it would refuse on a guess, the unsound refusal 2.1
+      took back.
