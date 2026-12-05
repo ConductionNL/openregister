@@ -10,3 +10,4 @@ PHASE 4 ARCHIVE
 - 2026-12-05T09:52:29Z START archive branch app-lane/stackiq/archive (admin-settings-tabs 2.2; sharing-itsm-exchange and stackiq-uses-the-shared-organisation stay open, blocked)
 - 2026-12-05T09:53:23Z MERGED archive stackiq#2422 (dc7fab7e): admin-settings-tabs archived to archive/2026-12-05-admin-settings-tabs, REQ-FE-311..314 synced into fe-settings-ui, REQ-ART-005 into archimate-round-trip-check. Left open (blocked, NOTEs in COORDINATOR-QUEUE 08:55:53Z): sharing-itsm-exchange (Ruben's ServiceNow instance), stackiq-uses-the-shared-organisation 4.3 (DECISION: waits on an OR public-read capability) and 4.4 (admin-run runbook).
 DONE
+- 2026-12-05T09:53:41Z OVERFLOW run start
