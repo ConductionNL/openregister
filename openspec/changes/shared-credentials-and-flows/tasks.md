@@ -112,7 +112,10 @@
 ## 9. Verify
 
 - [ ] 9.1 `composer check:strict` clean (run in the container — host PHP is too old)
+
+      > 5 Dec 2026 (or-03, TESTING): blocked, `composer check:strict` is red on main for reasons outside this change (NC 34 + PG 16 sandbox: modularity baseline stale, phpcs errors in ~35 files, ~2000 phpmd findings past the baseline, psalm out of memory at 2G, a phpstan internal error on ScheduledReport, test:all fatal in tests/Unit/Db/ArrayCacheDouble against NC 34's ICache). None of them is in this change's files.
 - [ ] 9.2 The full parity matrix green, and re-checked after the last change to either path
+      > 5 Dec 2026 (or-03): the credential parity matrix was not re-run this pass; the flow side no longer goes through RBAC (native table, one FlowViewer rule with a find and a list form, both covered by FlowServiceSharingTest and the live check in 9.3).
 - [x] 9.3 Live-verify a share end to end: grant, recipient uses it, owner revokes, recipient is denied — through the UI, not only the API
       > Through the API on NC 34 + PG 16 (5 Dec, or-03): grant, recipient sees and runs, owner revokes, recipient gets 404. The UI half needs a share control, which is hermiq's (10.2); OpenRegister ships no flow share UI.
 - [x] 9.4 Live-verify a lent-credential flow run and confirm the run records both identities
