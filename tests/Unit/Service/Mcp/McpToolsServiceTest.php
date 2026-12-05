@@ -191,10 +191,10 @@ class McpToolsServiceTest extends TestCase {
 		$provider = $this->stubProvider('foo', [$this->descriptor('foo.x')], ['ok' => true]);
 		$this->logger->expects($this->once())
 			->method('debug')
-			->with($this->stringContains('Tool call'), $this->arrayHasKey('tool'));
+			->with($this->stringContains('Tool call'), ['tool' => 'foo.x', 'argumentNames' => ['bsn']]);
 
 		$service = new McpToolsService([$provider], $this->logger);
-		$service->callTool('foo.x', []);
+		$service->callTool('foo.x', ['bsn' => '999993653']);
 
 	}//end testCallToolLogsDebugOnEveryCall()
 
