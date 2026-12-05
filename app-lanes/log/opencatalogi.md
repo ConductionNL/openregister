@@ -22,3 +22,5 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T13:33:42Z OVERFLOW run start
 - 2026-12-05T13:33:42Z START OVERFLOW openregister/reviewer-owns-their-decisions (Ruben 09:39Z: stamp entity organisation at 3 insert paths + backfill; opencatalogi wooAssessment authorization block for 3.2) branch app-lane/opencatalogi/reviewer-owns-their-decisions
+- 2026-12-05T13:44:28Z OVERFLOW run start (run 6); reviewer-owns-their-decisions lease is live (held by the 13:33 run), skipped
+- 2026-12-05T13:44:28Z START OVERFLOW openregister/or-mcp-registration-event (alias-scan removal: migrate the remaining IMcpToolProvider:: registrations, then drop the scan) branch app-lane/opencatalogi/or-mcp-registration-event
