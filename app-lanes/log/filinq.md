@@ -8,4 +8,5 @@ PHASE 1 BUILD
 - 2026-12-05T09:13:39Z START edit-through-the-open-editor branch app-lane/filinq/edit-through-the-open-editor (live Collabora found two relay defects; fix pushed)
 - 2026-12-05T09:17:53Z MERGED filinq#2666 edit-through-the-open-editor: relay fixed for Collabora in the Files viewer (frame name, form-post origin, "unmodified" save); unsaved-changes test ticked; open-in-each-suite has Collabora done, Euro-Office connector half blocked (private-IP filter)
 PHASE 2 BOARD COMPARISON
-- 0.000000T
+- 2026-12-05T09:18:49Z no screen with a board was touched this run (docs, the editor relay script and its toast only); nothing to compare
+PHASE 3 TESTING
