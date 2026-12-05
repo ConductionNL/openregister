@@ -51,7 +51,7 @@ use Throwable;
 /**
  * Export a selection or a filtered set into one CSV file per job.
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 class ExportSelectionAction implements StepBulkActionInterface {
 
@@ -113,7 +113,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @return string The action id.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function getId(): string {
 		return self::ID;
@@ -124,7 +124,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function getLabel(): string {
 		return 'Export';
@@ -135,7 +135,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function getDescription(): string {
 		return 'Writes the selected records to one CSV file in your Files, under Exports.';
@@ -146,7 +146,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function requiresJustification(): bool {
 		return false;
@@ -157,7 +157,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @return array<int, string> No guards.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function getGuards(): array {
 		return [];
@@ -172,7 +172,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @throws InvalidArgumentException When no usable file name is given.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function validateParameters(array $parameters): void {
 		$this->fileNameOf(parameters: $parameters);
@@ -188,7 +188,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named
 	 *     constructors are its only constructor.
 	 *
-	 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
 		if ($step->actor === null) {

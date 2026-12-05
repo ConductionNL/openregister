@@ -259,9 +259,9 @@ final class LeafRegistration {
 			self::settingsServiceFactory(class: self::GENERIC_SETTINGS_PLANE_SERVICE, appId: $this->appId)
 		);
 
-		$registerConfigResolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
-		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $registerConfigResolverFactory);
-		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $registerConfigResolverFactory);
+		$resolverFactory = self::registerConfigResolverFactory(appId: $this->appId);
+		$this->context->registerService(self::REGISTER_CONFIG_RESOLVER, $resolverFactory);
+		$this->context->registerService($serviceNs . '\\RegisterConfigResolver', $resolverFactory);
 	}//end registerServices()
 
 	/**

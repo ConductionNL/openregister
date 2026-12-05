@@ -985,7 +985,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -1106,7 +1106,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return null|numeric-string The resolved schema ID or null if not found
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchemaReference(string $reference, mixed $register = null): ?string {
 		return $this->lookups()->schemaId(reference: $reference, register: $register);

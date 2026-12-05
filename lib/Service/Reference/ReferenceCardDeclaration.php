@@ -205,6 +205,8 @@ final class ReferenceCardDeclaration {
 	 * Whether the declaration names nothing at all.
 	 *
 	 * @return bool True when it names no title, summary, icon or image.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called on another instance of this class.
 	 */
 	private function declaresNothing(): bool {
 		return $this->titleProperty === null && $this->summary === [] && $this->icon === null && $this->imageProperty === null;

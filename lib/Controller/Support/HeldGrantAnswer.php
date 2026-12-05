@@ -26,14 +26,14 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Hardening\GrantHold;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
- * Asks GrantHold whether an update is held and, when it is, answers 202 with
+ * Asks the grant hold whether an update is held and, when it is, answers 202 with
  * the held grant. Nothing of a held update is written: the authorization is
  * applied once a different administrator confirms it
  * (`POST /api/hardening/held-grants/{id}/confirm`).
@@ -45,7 +45,7 @@ final class HeldGrantAnswer {
 	/**
 	 * The 202 for a held update, or null when the update may go on.
 	 *
-	 * @param ContainerInterface   $container   Resolves GrantHold.
+	 * @param ContainerInterface   $container   Resolves the grant hold.
 	 * @param Register|Schema      $target      The register or schema being edited.
 	 * @param array<string, mixed> $document    The incoming document.
 	 * @param string               $requestedBy The editing administrator.
@@ -56,13 +56,13 @@ final class HeldGrantAnswer {
 	 */
 	public static function for(ContainerInterface $container, Register|Schema $target, array $document, string $requestedBy): ?JSONResponse {
 		try {
-			$hold = $container->get(GrantHold::class);
+			$hold = $container->get(GrantHoldInterface::class);
 		} catch (Throwable $unresolved) {
 			// A container that cannot build the hold leaves the update as it was before holds existed.
 			return null;
 		}
 
-		if ($hold instanceof GrantHold === false) {
+		if ($hold instanceof GrantHoldInterface === false) {
 			return null;
 		}
 

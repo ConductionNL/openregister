@@ -9,7 +9,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
  */
 
 /** Property types whose one value can be set on many rows with the form's own control. */
@@ -29,7 +29,7 @@ const PER_ROW_FORMATS = ['uuid', 'uri', 'url', 'email', 'file', 'binary', 'passw
  *
  * @param {object|null} schema The schema the page lists, with its properties
  * @return {Array<string>} The property keys, in the schema's own order
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 export function bulkEditFields(schema) {
 	const properties = schema && typeof schema.properties === 'object' && schema.properties !== null ? schema.properties : {}
@@ -81,7 +81,7 @@ function orderOf(property) {
  * @param {object|null} schema The listed schema
  * @param {boolean} oneSchemaListed Whether a register and a schema are chosen
  * @return {{fields: Array<string>}|null} The config
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 export function bulkEditConfig(schema, oneSchemaListed) {
 	if (!oneSchemaListed) {
@@ -101,7 +101,7 @@ export function bulkEditConfig(schema, oneSchemaListed) {
  *
  * @param {object|null} searchParams The page's search params
  * @return {object|null} The query, or null when no register and schema are chosen
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
  */
 export function bulkListQuery(searchParams) {
 	if (!searchParams || searchParams.register === null || searchParams.register === undefined
@@ -128,4 +128,24 @@ export function bulkListQuery(searchParams) {
 		query[key] = value
 	}
 	return query
+}
+
+/**
+ * Where a bulk job that keeps running after its dialog closed can be followed:
+ * the Operations page (design D-3). CnIndexPage links "1 job running" here.
+ *
+ * @param {object|null} router The app's router
+ * @return {string} The page's address, or '' when the router has no such page
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
+ */
+export function bulkJobsHref(router) {
+	if (!router || typeof router.resolve !== 'function') {
+		return ''
+	}
+	try {
+		const resolved = router.resolve({ name: 'operationsConsole' })
+		return (resolved && resolved.matched && resolved.matched.length > 0 && resolved.href) || ''
+	} catch {
+		return ''
+	}
 }

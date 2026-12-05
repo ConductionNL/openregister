@@ -44,8 +44,19 @@ behavioural change that is no longer being made.
       and `non-admin-access` 3/3: 9 passed). Still open: the three `schema-access-scopes-rbac` scenarios wait on
       a draft-version schema fixture (the spec header: the version chain carries no `-staging-` schema copy),
       and the `save-as-template` viewer assertion is tracked in buildiq#178. Neither waits on OpenRegister.
+      Built and verified (or-07, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main 04caf769) in
+      ConductionNL/buildiq#2100, waiting on its merge (MERGE PLEASE queued): `support/draftSchemaChain.ts`
+      gives the app a staging version with its own register and schema copy; the three
+      `schema-access-scopes-rbac` scenarios are un-skipped and pass 3/3, twice in a row; the
+      `save-as-template` viewer test passes. Running them found three buildiq bugs, fixed in the same PR:
+      the production Access lock read `version.uuid` (the endpoint serves `id`), `useRole` ignored
+      `group:<gid>` entries, and a typed group was dropped by the Access editor. Tick on merge.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
       Open (or-08, 5 Dec): runs after 2.1's fixture; not run in this pass.
+      Open (or-07, 5 Dec): not run in full (109 specs). Run with #2100's specs: `versionRouting`,
+      `non-admin-access`, `schema-access-scopes-rbac`, `save-as-template` 13 passed; one existing red,
+      `save-as-template` "captures an app as an org-local template" (times out waiting for the
+      ApplicationTemplate record; red before #2100 too).
 
 ## 3. OpenRegister cleanup (no behavioural change)
 
