@@ -493,9 +493,11 @@ partial saves may already have happened — the import caller MUST flush the
 accumulated collection events: a single `or-collection-{register-slug}-{schema-slug}`
 event per affected `(register, schema)` pair, deduplicated across all saved objects.
 
-The batch flush is an untargeted broadcast: the pushed message carries no
-per-user targeting and its payload contains only the register slug, the schema
-slug, and the action `batch` — never object data. Authorization is enforced at
+The batch flush is a collection hint: its payload contains only the register
+slug, the schema slug, and the action `batch`, never object data. notify_push
+refuses a custom message without a `user`, so the hint is sent once to each
+recently active user (a session token used within the last day, at most 2000
+users), each message carrying that user's id. Authorization is enforced at
 refetch time: clients receiving the event re-query the RBAC-filtered REST API,
 so subscribers without access simply get an empty page.
 
@@ -511,9 +513,10 @@ the import.
 - **WHEN** 500 objects in schema `meldingen` (register `zaken`) are saved in a loop
 - **THEN** `IQueue::push()` MUST NOT be called during the loop
 - **WHEN** `NotifyPushListener::flushBatch($queue)` is called
-- **THEN** `IQueue::push('notify_custom', ...)` MUST be called exactly once with
-  message `or-collection-zaken-meldingen`
-- **AND** the push payload MUST NOT contain a `user` key (broadcast)
+- **AND** users `alice` and `bob` used a session within the last day
+- **THEN** `IQueue::push('notify_custom', ...)` MUST be called once for `alice`
+  and once for `bob` with message `or-collection-zaken-meldingen`
+- **AND** each push payload MUST carry that user's id as `user`
 - **AND** the payload body MUST be exactly `{action: "batch", register: "zaken", schema: "meldingen"}`
 - **AND** per-object `or-object-{uuid}` events MUST NOT be emitted for any of the 500 objects
 
@@ -645,6 +648,135 @@ SHALL depart nobody. The route SHALL keep Nextcloud's CSRF check.
 - WHEN a POST reaches `.../presence` without `_method=DELETE`
 - THEN the answer is 400 and alice is still present
 
+### Requirement: An object knows who has it open
+
+The system SHALL record a presence row (user, object, last seen) on a
+heartbeat from a client viewing an object's detail, SHALL expire a row 90
+seconds after its last heartbeat, and SHALL list the other present users to
+any caller who may read the object. Presence SHALL write nothing to the
+object, its audit trail or its versions.
+
+#### Scenario: two handlers see each other
+
+- **GIVEN** two users with read on one object, both with its detail open
+- **WHEN** either lists the object's presence
+- **THEN** the other user is returned with the time they arrived
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/object-presence.spec.ts when the component ships}
+
+#### Scenario: a closed tab disappears within two beats
+
+- **GIVEN** a user whose client stopped sending heartbeats
+- **WHEN** 90 seconds pass
+- **THEN** the user is no longer listed and a departure is pushed
+- @e2e exclude {expiry, covered by PresenceService unit tests with a clock}
+
+### Requirement: Presence changes are pushed, not polled
+
+The system SHALL push an event of kind `presence` on the per-object channel
+on arrival, departure and expiry, and SHALL NOT push on a renewal that
+changes nothing. The push SHALL reach only the users authorised to read the
+object.
+
+#### Scenario: a renewal is silent
+
+- **GIVEN** a present user
+- **WHEN** their client sends the next heartbeat inside the window
+- **THEN** no push is emitted
+- @e2e exclude {push dedup, covered by NotifyPushListener unit tests}
+
+### Requirement: The live-updates client offers presence
+
+The shared live-updates client plugin SHALL expose `presence(objectUuid)`
+returning a reactive list of other present users and managing the heartbeat
+and the departure call for the component's lifetime.
+
+#### Scenario: a detail page mounts one component
+
+- **GIVEN** a manifest that places the presence component in a detail header
+- **WHEN** a user opens the detail
+- **THEN** the component shows the other readers and stops the heartbeat when the page unmounts
+- @e2e exclude {client plugin, covered by vitest on the plugin and the e2e spec of task 3.1}
+
+### Requirement: The dashboard MUST consume live update events for its sidebar-scoped register+schema
+
+The dashboard page MUST, while scoped to a register+schema via the sidebar
+filter, hold a live collection subscription
+(`or-collection-{register-slug}-{schema-slug}`) through the shared
+`@conduction/nextcloud-vue` live-updates layer, and MUST treat received
+events as refetch hints for its object-CRUD-derived widgets — refetching
+through the existing dashboard store actions and NEVER applying event
+payloads as data.
+
+- The subscription MUST re-scope when the sidebar filter changes and MUST be
+  released on unmount; an in-flight subscribe MUST be deduplicated per scope
+  and a resolution landing after a release MUST be unsubscribed instead of
+  leaked (same guard set as the object list view).
+- Refetches MUST be coalesced with a trailing debounce so a bulk-import event
+  burst results in a single refetch after the burst settles.
+- Widgets whose data is NOT signalled by the push event dialect
+  (register/schema CRUD counts, search-trail activity) and the unscoped
+  ("all registers") dashboard MUST keep their existing manual/one-shot
+  refresh behaviour — no wildcard or register-level event key exists.
+- A failed subscription attempt MUST NOT break the dashboard — it degrades to
+  the pre-existing manual-refresh behaviour with a console warning.
+
+#### Scenario: Scoped dashboard refreshes when another session changes the collection
+- **WHEN** the dashboard is scoped to register `zaken` / schema `meldingen` and another session creates or deletes a `meldingen` object
+- **THEN** the client receives the `or-collection-zaken-meldingen` event and, after the trailing debounce, refetches the register totals, the objects-by-* chart data, and the audit-trail statistics, so the Objects KPI, Events KPI, charts, and sidebar totals reflect the change without a manual refresh
+
+#### Scenario: Bulk import burst coalesces into one refetch
+- **WHEN** a bulk import flushes a burst of collection events for the subscribed scope
+- **THEN** the dashboard performs a single refetch of its widget data after the burst settles instead of one refetch per event
+
+#### Scenario: Subscription follows the sidebar scope
+- **WHEN** the user switches the sidebar filter to a different register/schema, clears it, or leaves the dashboard
+- **THEN** the previous subscription is released (and any pending debounced refetch cancelled) before a new one is established for the new scope, and no subscription is held while the dashboard is unscoped
+
+#### Scenario: Unscoped dashboard keeps one-shot behaviour
+- **WHEN** the dashboard shows the default "all registers" view (no register+schema selected)
+- **THEN** no live subscription is held and the widgets refresh only via mount fetches or the manual refresh action
+
+@e2e exclude Live-updates transport requires a notify_push-enabled instance and a second mutating session; covered by nc-vue unit tests on the shared plugin and manual verification.
+
+### Requirement: A collection hint without reader groups MUST reach the users who can be connected
+
+An object whose schema names no reader groups (no read rule, or a read set that
+admits every user) resolves an empty reader list. On a create or a delete of
+such an object the system MUST send the `or-collection-{register-slug}-{schema-slug}`
+hint to each recently active user (a session token used within the last day, at
+most 2000 users), one `notify_custom` message per user, because notify_push
+refuses a message without a `user`. The hint body MUST be exactly
+`{action, register, schema}`: it names the collection, never the object, so a
+client that may not read the object learns nothing it could not list itself. The
+per-object channel MUST NOT be sent for such an object. An empty reader list
+that is not open (the schema cannot be found, or its authorization cannot be
+resolved) MUST stay silent (fail-closed).
+
+#### Scenario: An open schema's create reaches the active users as a hint
+- **GIVEN** schema `meldingen` in register `zaken` has no read rule
+- **AND** users `alice` and `bob` used a session within the last day
+- **WHEN** another session creates a melding
+- **THEN** `alice` and `bob` each receive `or-collection-zaken-meldingen` with body `{action: "create", register: "zaken", schema: "meldingen"}`
+- **AND** no `or-object-{uuid}` message is sent
+
+#### Scenario: An unresolvable authorization stays silent
+- **GIVEN** the schema's authorization cannot be resolved
+- **WHEN** an object is created
+- **THEN** no push is sent
+
+### Requirement: A soft delete MUST push as a delete
+
+A soft delete is stored as an update that sets `deleted`. The system MUST push it
+as a `delete` on the object and the collection channel, and a restore (an update
+that clears `deleted`) as a `create`, so a list or a scoped dashboard follows the
+default delete.
+
+#### Scenario: A soft delete leaves the collection
+- **GIVEN** a scoped dashboard holds the `or-collection-zaken-meldingen` subscription
+- **WHEN** another session deletes a melding (soft delete)
+- **THEN** the subscribers receive the collection hint with action `delete`
+- **AND** the dashboard's Objects card drops by one without a reload
+
 ## Current Implementation Status
 
 **Partially implemented via GraphQL Subscriptions:**
@@ -716,52 +848,3 @@ SHALL depart nobody. The route SHALL keep Nextcloud's CSRF check.
 **Nextcloud Core Integration**: The SSE implementation works within Nextcloud's PHP request model, though long-lived PHP processes are resource-intensive. The 30-second connection limit is a pragmatic mitigation. For production deployments, the event buffer SHOULD use Nextcloud's `OCP\ICacheFactory` with a Redis backend (`\OC\Memcache\Redis`) for cross-process event sharing, replacing the per-process APCu buffer. The `INotificationManager` integration in `NotificationService` can be extended to fire push notifications alongside SSE events, giving Nextcloud desktop and mobile clients native realtime awareness via the notify_push app. Authentication SHOULD use Nextcloud's `IRequest` session validation (already in place via the controller's `@NoAdminRequired` annotation) and extend to support API token validation for headless clients.
 
 **Recommendation**: Extract the SSE streaming logic from `GraphQLSubscriptionController` into a new `SseController` that registers dedicated REST routes (`/api/sse/{register}`, `/api/sse/{register}/{schema}`, `/api/sse/{register}/{schema}/{objectId}`). Reuse `SubscriptionService` as the event buffer backend, adding a `ICache`-based implementation alongside APCu. Add a frontend composable (`useRealtimeUpdates`) that manages `EventSource` lifecycle with BroadcastChannel-based cross-tab leader election. Implement debouncing in `SubscriptionService.pushEvent()` by coalescing same-object events within a configurable window. For CloudEvents payload format, reuse `CloudEventFormatter` from the webhook system to format SSE `data` fields consistently.
-
-### Requirement: An object knows who has it open
-
-The system SHALL record a presence row (user, object, last seen) on a
-heartbeat from a client viewing an object's detail, SHALL expire a row 90
-seconds after its last heartbeat, and SHALL list the other present users to
-any caller who may read the object. Presence SHALL write nothing to the
-object, its audit trail or its versions.
-
-#### Scenario: two handlers see each other
-
-- **GIVEN** two users with read on one object, both with its detail open
-- **WHEN** either lists the object's presence
-- **THEN** the other user is returned with the time they arrived
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/object-presence.spec.ts when the component ships}
-
-#### Scenario: a closed tab disappears within two beats
-
-- **GIVEN** a user whose client stopped sending heartbeats
-- **WHEN** 90 seconds pass
-- **THEN** the user is no longer listed and a departure is pushed
-- @e2e exclude {expiry, covered by PresenceService unit tests with a clock}
-
-### Requirement: Presence changes are pushed, not polled
-
-The system SHALL push an event of kind `presence` on the per-object channel
-on arrival, departure and expiry, and SHALL NOT push on a renewal that
-changes nothing. The push SHALL reach only the users authorised to read the
-object.
-
-#### Scenario: a renewal is silent
-
-- **GIVEN** a present user
-- **WHEN** their client sends the next heartbeat inside the window
-- **THEN** no push is emitted
-- @e2e exclude {push dedup, covered by NotifyPushListener unit tests}
-
-### Requirement: The live-updates client offers presence
-
-The shared live-updates client plugin SHALL expose `presence(objectUuid)`
-returning a reactive list of other present users and managing the heartbeat
-and the departure call for the component's lifetime.
-
-#### Scenario: a detail page mounts one component
-
-- **GIVEN** a manifest that places the presence component in a detail header
-- **WHEN** a user opens the detail
-- **THEN** the component shows the other readers and stops the heartbeat when the page unmounts
-- @e2e exclude {client plugin, covered by vitest on the plugin and the e2e spec of task 3.1}

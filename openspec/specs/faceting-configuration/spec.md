@@ -9,7 +9,9 @@ Provides a comprehensive, backend-agnostic faceting system for OpenRegister that
 
 **OpenSpec changes**
 - `fix-date-histogram-mariadb` (archived 2026-05-02) — adds explicit cross-DB correctness requirements for `date_histogram` facets: MariaDB platform branching, ISO-week alignment, correct week-bucket bounds.
+
 ## Requirements
+
 ### Requirement: Facetable config object support with backward compatibility
 The system MUST accept the `facetable` property on schema properties as either a boolean (`true`/`false`) or a configuration object. When a configuration object is provided, it MUST support the fields `aggregated` (boolean), `title` (string), `description` (string), `order` (integer), `type` (string: `terms`, `date_range`, or `date_histogram`), and `options` (object with type-specific settings). All fields in the configuration object MUST be optional with sensible defaults. The `FacetHandler.normalizeFacetConfig()` method (line ~1119) MUST normalize both formats into a standard internal representation. Boolean `true` MUST be treated as `{ aggregated: true, title: null, description: null, order: null }`.
 
@@ -655,6 +657,28 @@ The faceting system MUST operate on the database backends only (PostgreSQL/Maria
 - **WHEN** `MagicFacetHandler.getSimpleFacetsUnion()` computes facets
 - **THEN** it MUST build a single UNION ALL query combining `SELECT status, COUNT(*) FROM oc_or_r1_s1 GROUP BY status` with `SELECT status, COUNT(*) FROM oc_or_r1_s2 GROUP BY status`
 - **AND** bucket counts from both tables MUST be merged into aggregated totals
+
+### Requirement: A facet carries a bucket for the objects missing the value (REQ-SQF-001)
+
+A facet response SHALL carry a bucket counting the objects in scope that
+hold no value for the faceted property, alongside the value buckets. The
+count SHALL be produced by the same query that produces the value buckets,
+never by a second pass over the result set, and the bucket SHALL be
+selectable as a filter that returns exactly those objects.
+
+#### Scenario: the cases with no result type are counted and clickable
+
+- **GIVEN** forty objects of which twelve hold no `resultType`
+- **WHEN** the facet for `resultType` is requested
+- **THEN** the response holds a missing bucket with count twelve
+- **AND** selecting it returns those twelve objects
+
+#### Scenario: the missing bucket obeys the caller's access
+
+- **GIVEN** a user who may read twenty of the forty objects, eight of them missing the value
+- **WHEN** the same facet is requested
+- **THEN** the missing bucket counts eight
+- @e2e exclude {access resolution, covered by unit tests}
 
 ## Current Implementation Status
 - **Fully implemented -- facetable config object support**: `FacetHandler.normalizeFacetConfig()` (line ~1119) handles both boolean and config object formats with `aggregated`, `title`, `description`, `order` fields. Type and options fields supported.
