@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 
 /**
  * The services of the notes API.
@@ -51,6 +52,7 @@ final class NotesControllerServices {
 		public readonly TimelineVisibilityService $visibility,
 		public readonly TimelineWriteService $timeline,
 		public readonly ?TablePdfRendererInterface $export = null,
+		public readonly ?TimelineAudience $audience = null,
 	) {
 	}//end __construct()
 }//end class

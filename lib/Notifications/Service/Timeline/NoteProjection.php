@@ -66,6 +66,7 @@ class NoteProjection {
 			'message' => $this->message(),
 			'commentId' => ($this->note['id'] ?? null),
 			'visibility' => ($this->note['visibility'] ?? null),
+			'audienceGroups' => ($this->note['audienceGroups'] ?? []),
 			'register' => $this->register,
 			'schema' => $this->schema,
 		];

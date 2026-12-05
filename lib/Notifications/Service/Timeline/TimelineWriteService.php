@@ -203,6 +203,12 @@ class TimelineWriteService {
 			return null;
 		}
 
+		// A note for named groups derives nothing, as an entry for named groups:
+		// a reference or a mention would carry it to readers outside its groups.
+		if ($entry->audienceGroupList() !== []) {
+			return $entry;
+		}
+
 		$written = new WrittenEntry(object: $object, entry: $entry, message: $note->message());
 		$this->derive(written: $written, data: $note->labels());
 

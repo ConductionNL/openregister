@@ -47,6 +47,8 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -697,11 +699,9 @@ class NotesController extends Controller {
 			return $refusal;
 		}
 
-		// A note cannot be restricted to groups yet: the notes list has no audience filter, so a
-		// note carrying audienceGroups would be read by every internal reader. Refuse rather than
-		// store it as if restricted; a timeline entry takes audienceGroups (a-timeline-entry-for-named-groups-only).
-		if (($data['audienceGroups'] ?? null) !== null && $data['audienceGroups'] !== []) {
-			return new JSONResponse(data: ['error' => 'A note cannot name audience groups; write a timeline entry for named groups'], statusCode: 400);
+		$audience = $this->audienceOf(data: $data);
+		if ($audience['refusal'] !== null) {
+			return $audience['refusal'];
 		}
 
 		$parentId = $this->parentIdOf(data: $data);
@@ -717,17 +717,60 @@ class NotesController extends Controller {
 					message: $data['message'],
 					visibility: $this->visibilityOf(data: $data),
 					parentId: $parentId,
-					readable: $readable
+					readable: $readable,
+					audienceGroups: $audience['groups']
 				)
 			);
 		} catch (InvalidNoteParentException $e) {
 			return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		} catch (EntriesClosedException $e) {
 			return new JSONResponse(data: $e->toResponseBody(), statusCode: $e->getHttpStatus());
 		}
 
 		return $this->projected(target: $target, note: $note);
 	}//end createOn()
+
+	/**
+	 * The groups a new note is restricted to, checked, or the refusal.
+	 *
+	 * The same rules as an entry for named groups: a list of group ids, never
+	 * on a public note, and only on an instance that can resolve groups.
+	 *
+	 * @param array<string, mixed> $data The request parameters.
+	 *
+	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function audienceOf(array $data): array {
+		$requested = ($data['audienceGroups'] ?? null);
+		if ($requested === null || $requested === [] || $requested === '') {
+			return ['groups' => [], 'refusal' => null];
+		}
+
+		$audience = $this->services->audience;
+		if ($audience === null || $audience->canRestrict() === false) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+		}
+
+		try {
+			$groups = $audience->fromPayload(value: $requested);
+		} catch (TimelineValidationException $e) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'audienceGroups must be a list of group ids'], statusCode: 400)];
+		}
+
+		if ($groups === []) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'This instance cannot restrict a note to groups'], statusCode: 400)];
+		}
+
+		if ($this->services->visibility->normalise(value: $this->visibilityOf(data: $data)) === TimelineVisibilityService::PUBLIC_ENTRY) {
+			return ['groups' => [], 'refusal' => new JSONResponse(data: ['error' => 'A note for named groups is internal and cannot be public'], statusCode: 400)];
+		}
+
+		return ['groups' => $groups, 'refusal' => null];
+	}//end audienceOf()
 
 	/**
 	 * The note a new note replies to, from the request; null for a top-level note.
