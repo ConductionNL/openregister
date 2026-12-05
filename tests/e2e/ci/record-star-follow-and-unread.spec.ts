@@ -99,6 +99,9 @@ test.describe.serial('follow a record and catch up on it (record-star-follow-and
 		}
 		reader = await contextFor(READER, PASS)
 		colleague = await contextFor(COLLEAGUE, PASS)
+		// A new user gets the first-open support note over the page; this reader has seen it.
+		const seen = await reader.put('/index.php/apps/openregister/api/preferences/support-dialog-seen', { data: { value: '1' } })
+		expect(seen.ok(), `marking the support note seen failed: ${await seen.text()}`).toBeTruthy()
 
 		const schema = await admin.post(`${API}/schemas`, {
 			data: {
@@ -151,6 +154,13 @@ test.describe.serial('follow a record and catch up on it (record-star-follow-and
 		expect((await followed).status(), 'following failed').toBeLessThan(300)
 
 		expect(await idsUnder('_watching')).toContain(objectId)
+	})
+
+	test('the records table draws a follow toggle per row beside the schema\'s own columns', async ({ page }) => {
+		await page.goto(`/index.php/apps/openregister/tables?register=${registerId}&schema=${schemaId}`, { waitUntil: 'domcontentloaded' })
+		const row = page.locator('tbody tr').filter({ hasText: 'Aanvraag' })
+		await expect(row, 'the schema\'s own column still shows the record').toHaveCount(1, { timeout: 60_000 })
+		await expect(row.getByTestId('cn-follow-toggle-button'), 'the followed record reads as followed').toHaveAttribute('aria-pressed', 'true')
 	})
 
 	test('switching its notifications off keeps it under Following', async () => {

@@ -4018,20 +4018,20 @@
    "dossiqRows": [
     "2.19"
    ],
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-favourites-and-recent, backend only: PUT/DELETE .../favourite appinfo/routes.php:183,189 -> lib/Controller/ObjectFavouriteController.php; views registered on the audit trail through lib/Service/Interaction/ReadHistoryService.php registerAuditRead (read-history-on-audit-trail, replaced recordObjectView); _favourite/_recent lenses in lib/Service/Object/SearchQueryHandler.php:88. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Folded into following (merge-follow-and-favourites): the records table (/tables, src/views/search/SearchIndex.vue) draws a follow toggle per row (CnIndexPage showFollowColumn) and the Following and Recent tabs (personalLenses -> _watching / _recent, src/views/search/personalLensQuery.js); Recent reads the audit trail's reads. e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": [
      "openspec/specs/object-interactions :: A user can star an object without changing it",
      "openspec/specs/object-interactions :: Favourites and recent are lenses on the object query",
      "openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md :: The Tables page filters on following and recent"
     ]
    },
-   "reachedOn": "API only: PUT /api/objects/{r}/{s}/{id}/favourite, GET /api/objects?_favourite / _recent",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
    "objects-api": "no",
@@ -4047,7 +4047,7 @@
     "nocodb": "source read at 2026.09.0, not driven: bookmarks cover bases, tables, views, documents, dashboards, workflows, scripts, not records (docs https://nocodb.com/docs/product/bases/bookmarks, Enterprise only per https://nocodb.com/docs/product/account-settings/cloud-enterprise-edition/community-vs-paid-editions); nocodb:packages/nc-gui/lang/en.json:2258 Recent Views lists views, not records; searched \"favourite|favorite\" in nc-gui/components: no record favourites",
     "pocketbase": "source read at v0.40.4, not driven: only collections can be pinned, per browser: pocketbase:ui/src/collections/collectionsSidebar.js:1 pbPinnedCollections in localStorage; searched \"favourite|favorite|recent\" in ui/src/records: none"
    },
-   "note": "Archived without the user-facing half. Missing: a star on the record page and list, and a recent and favourites list. Delivered by favourites-and-recent; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "screen": {
     "canvas": "design-system",
     "board": [
@@ -4061,19 +4061,19 @@
    "area": "records",
    "name": "Follow a record and be notified when it changes.",
    "source": "own-code-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-object-watchers, backend only: PUT/DELETE .../watch appinfo/routes.php:142 -> lib/Notifications/Controller/ObjectWatchersController.php:98,129; watchers list :160; notify when a schema rule names {\"watchers\": true} lib/Notifications/Service/Notification/NotificationRecipientResolver.php:160; _watching lens lib/Service/Object/SearchQueryHandler.php:197. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Record page follow button (CnFollowToggle on the object detail) and a follow toggle per row in the records table (/tables, SearchIndex.vue showFollowColumn), the Following tab lists followed records (_watching), the bell switches notifications off while still following. e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": "openspec/specs/object-interactions :: A user can watch an object they may read"
    },
-   "reachedOn": "API only: PUT /api/objects/{r}/{s}/{id}/watch",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
-   "note": "Archived without the user-facing half. Missing: a follow button on the record page. Following alone notifies nobody unless the schema's notification rule lists watchers. Delivered by object-watchers; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "objects-api": "no",
    "directus": "no",
    "strapi": "no",
@@ -4295,16 +4295,16 @@
    "area": "records",
    "name": "See which records are new or changed since you last looked.",
    "source": "own-code-derived",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Change archived 2026-10-05-object-read-state, backend only: GET/PUT/DELETE .../read-state appinfo/routes.php:205-217 -> lib/Controller/ObjectReadStateController.php:96,142,194; _unread lens lib/Service/Object/SearchQueryHandler.php:254. No page in openregister src/ or in nextcloud-vue development calls it (git grep on 2026-10-07).",
+    "evidence": "Records table (/tables, SearchIndex.vue) draws unread rows bold (showUnreadRows) and an Unread tab (_unread); opening a record marks it read (PUT .../read-state), Mark as unread on the record page brings it back (DELETE .../read-state). e2e tests/e2e/ci/record-star-follow-and-unread.spec.ts 5 passed on NC 34 + PostgreSQL 16, 2026-12-05.",
     "change": "record-star-follow-and-unread-on-screen",
-    "readOn": "2026-10-07",
+    "readOn": "2026-12-05",
     "requirement": "openspec/specs/object-read-state :: Unread is a filter and a badge, resolved in the query (REQ-ORS-002)"
    },
-   "reachedOn": "API only: GET /api/objects/{r}/{s}?_unread=true",
+   "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",
    "provider": "openregister",
    "providerHow": "read-from-code",
    "objects-api": "no",
@@ -4320,7 +4320,7 @@
     "nocodb": "source read at 2026.09.0, not driven: nocodb:packages/nc-gui/lang/en.json:718 'Unread' belongs to the notification centre (notifications.controller.ts:133 mark-all-read); searched \"lastSeen|last_viewed|unread\" in packages/nocodb/src/models: no per-record unread state",
     "pocketbase": "source read at v0.40.4, not driven: searched \"unread|seen|last visit\" in ui/src and core: none"
    },
-   "note": "Archived without the user-facing half. Missing: an unread marker in lists and a mark-as-read action on the record page. Delivered by object-read-state; the missing part is specified in record-star-follow-and-unread-on-screen (spec round part 3, 2026-10-07).",
+   "note": "Built by record-star-follow-and-unread-on-screen (2026-12-05): the user-facing half is on the records table and the record page.",
    "screen": {
     "canvas": "design-system",
     "board": [
