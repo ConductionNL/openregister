@@ -35,6 +35,7 @@
 ## 6. Re-rate and hand over
 
 - [ ] 6.1 Re-rate the four members with the dossiq lane: the build plan's table reads all four `partial` against isolation, and three of the four requirements here are absent.
+  - Blocked (or-07, 5 Dec): needs the dossiq lane to re-rate with; asked in COORDINATOR-QUEUE.md (NOTE).
 - [x] 6.2 Hand the shared master declaration to the dossiq lane for `TenantAuthenticationService`, with candidate ids C-case-core-14, C-access-and-privacy-51, C-access-and-privacy-68 and C-configuration-72.
 
 ## Where this stopped
