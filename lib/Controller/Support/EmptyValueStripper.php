@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Controller\Support;
  * the object has no files (opt-in-files-extend).
  *
  * @spec openspec/specs/object-interactions/spec.md
- * @spec openspec/changes/opt-in-files-extend/specs/files-render-extension/spec.md
+ * @spec openspec/specs/files-render-extension/spec.md
  */
 final class EmptyValueStripper {
 
