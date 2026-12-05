@@ -62,3 +62,10 @@ DONE
 - 2026-12-05T20:09:24Z OVERFLOW run start
 - 2026-12-05T20:09:24Z START OVERFLOW openregister/unit-test-coverage (exception classes still without a direct test) branch app-lane/or-x6/unit-test-coverage (lease overflow-openregister-unit-test-coverage)
 - 2026-12-05T20:23:28Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12451 (aa0209c5): VocabularyAndPack/CarriedValue/FixedSentence exception tests, 23 classes only their callers exercised; 28 tests green on NC34, 7/7 mutations caught. (Closed own #12450: it had picked up the old merged branch -2.)
+- 2026-12-05T20:30:27Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12454 (5842f3a9): ExceptionParentsTest, 66 bare exceptions pinned to their parent + message/code/cause, abstract RuleRefusedException defaults; 136 tests, 4/4 mutations caught.
+- 2026-12-05T20:30:27Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12456 (8d957599): SemVerFormatTest (27) found semver and date-time accepting a trailing newline ($ without D); both fixed. UuidFormat has the same gap, left (golden equivalence test pins it); NOTE queued.
+- 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12458 (9b1c739e): upload-scan, OData, BPMN, sync refusals (7 tests, 4/4 mutations).
+- 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12462 (2bb13e88): 14 flow/file/credential refusals + FlowStop/FlowSuspension (10 tests, 5/5 mutations).
+- 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12463 (409ab84d): FormatFactoryTest + FormatValueObjectsTest; task 'Test All Exception and Format Classes' TICKED (every throwable under lib/ and every lib/Formats class has a test of its own).
+- 2026-12-05T20:38:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12467 (b53cec9e): CalculationRecomputeQueue + 8 job/command carriers (7 tests, 3/3 mutations).
+- 2026-12-05T20:38:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12470 (33cd3940): ReferencedCalculationListener, FilesSidebarListener, PlatformListenerBindings (5 tests, 3/3 mutations).
