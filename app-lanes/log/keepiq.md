@@ -40,3 +40,4 @@ DONE
 - 2026-12-05T20:25:59Z MERGED OVERFLOW learniq#3149 (by the coordinator from MERGE PLEASE): calendar feed and screen address on CnSecretAddressCard; secret-address-card fully landed.
 - 2026-12-05T20:34:21Z OVERFLOW run start
 - 2026-12-05T20:41:41Z START OVERFLOW portaliq/portal-restates-page-blocks + portaliq/cta-tile-text (last tasks built by portaliq#3780 and thematiq#3012, merged 20:35Z; verify and archive) branch app-lane/keepiq/portaliq-kvk-overview-archive (leases overflow-portaliq-portal-restates-page-blocks, overflow-portaliq-cta-tile-text)
+- 2026-12-05T20:57:28Z OVERFLOW portaliq/cta-tile-text + portal-restates-page-blocks: board pass kvk/PtHome tiles vs the kvk set found 2 values off (title line height 28px -> normal, gap 4 -> 6): thematiq#3016; archive portaliq#3782 (specs synced, 37 unit tests green). Both merges refused by the permission check, MERGE PLEASE queued. Leases released.
