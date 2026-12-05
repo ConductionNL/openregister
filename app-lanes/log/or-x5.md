@@ -1,0 +1,4 @@
+- 2026-12-05T12:06:17Z PHASE 1 BUILD (or-x5 overflow lane, scope per or-x5.txt)
+- 2026-12-05T12:06:17Z START or-flow-scheduled-trigger branch app-lane/or-x5/or-flow-scheduled-trigger-hermiq (only hermiq findAll fix open)
+- 2026-12-05T12:06:17Z START organisation-capability-halt branch app-lane/or-x5/organisation-capability-halt-hermiq (only 3.1 hermiq open)
+- 2026-12-05T12:06:17Z START a-file-text-read-for-consuming-apps (only 3.1 hydra-gates contracts open)
