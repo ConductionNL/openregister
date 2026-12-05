@@ -615,7 +615,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$relation->setPositionStart($detected['position_start']);
 		$relation->setPositionEnd($detected['position_end']);
 		$relation->setConfidence($detected['confidence']);
-		$relation->setDetectionMethod($scan->method);
+		$relation->setDetectionMethod(self::detectionMethodOf(detected: $detected, method: $scan->method));
 		$context = $this->extractContext(detected: $detected, scan: $scan);
 		$relation->setContext($this->sanitizeUtf8(value: $context));
 		$relation->setCreatedAt(new DateTime());
@@ -626,6 +626,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		$this->presetFromPolicy(relation: $relation, detected: $detected);
+		self::fillPatternBases(relation: $relation, detected: $detected);
 
 		$this->setRelationSource(relation: $relation, chunk: $chunk);
 		$relation->setArchiveMember(self::memberOf(chunk: $chunk));
@@ -690,6 +691,44 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 			]
 		);
 	}//end presetFromPolicy()
+
+	/**
+	 * The method a relation records: a pattern's own `pattern:<slug>`, else the run's method.
+	 *
+	 * @param array<string, mixed> $detected The detection.
+	 * @param string               $method   The run's detection method.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 */
+	private static function detectionMethodOf(array $detected, string $method): string {
+		$own = ($detected['detectionMethod'] ?? null);
+		if (is_string($own) === true && $own !== '') {
+			return $own;
+		}
+
+		return $method;
+	}//end detectionMethodOf()
+
+	/**
+	 * Fill a relation's grounds from the pattern that found it, only when no rule filled them.
+	 *
+	 * The matched rule's grounds come first (presetFromPolicy), then the pattern's (REQ-RPD-005).
+	 *
+	 * @param EntityRelation       $relation The relation being built.
+	 * @param array<string, mixed> $detected The detection, with `bases` when a pattern found it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
+	 */
+	private static function fillPatternBases(EntityRelation $relation, array $detected): void {
+		$bases = array_values(array_filter((array) ($detected['bases'] ?? []), 'is_string'));
+		if ($bases !== [] && empty($relation->getBases()) === true) {
+			$relation->setBases($bases);
+		}
+	}//end fillPatternBases()
 
 	/**
 	 * Whether this finding is already stored on the file at this chunk and position.
