@@ -20,3 +20,4 @@ DONE
 - 2026-12-05T13:57:49Z OVERFLOW run start
 - 2026-12-05T13:57:49Z OVERFLOW openregister/platform-search-provider superseded: or-12 built 2.1 and archived it (openregister#12013); branch app-lane/learniq/platform-search-provider left unmerged; its lease (earlier session) expired 13:59Z
 - 2026-12-05T13:58:40Z START OVERFLOW dossiq/kvk-designed-confirmation-letter (all tasks ticked; ARCHIVE only) branch app-lane/learniq/kvk-designed-confirmation-letter
+- 2026-12-05T13:58:55Z DROPPED OVERFLOW dossiq/kvk-designed-confirmation-letter: lease lost to session-20261205T135828-33ac0e48 (taken 13:58:34Z), nothing built
