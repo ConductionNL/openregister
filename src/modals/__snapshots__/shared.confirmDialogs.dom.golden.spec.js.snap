@@ -434,23 +434,23 @@ exports[`confirm dialog object shows the busy state 1`] = `
 `;
 
 exports[`confirm dialog organisation asks 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -464,44 +464,44 @@ exports[`confirm dialog organisation cancels 1`] = `
 `;
 
 exports[`confirm dialog organisation closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog organisation confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>Cannot read properties of undefined (reading 'push')</p></slot-default>
@@ -529,23 +529,23 @@ exports[`confirm dialog organisation confirms, reports success and closes by its
 `;
 
 exports[`confirm dialog organisation reports a refusal 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p></slot-default>
@@ -554,49 +554,49 @@ exports[`confirm dialog organisation reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog organisation shows the blocked state 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Cannot delete the default organisation. The default organisation is required for the system to function properly. </p>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
-    <p> This organisation has 2 members. Please remove all members before deleting the organisation. </p>
-    <p> Cannot delete your currently active organisation. Please switch to another organisation first. </p></slot-default>
+    <p>t:The default organisation cannot be deleted, because the system needs it to work.</p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
+    <p>t:This organisation still has members. Remove all members before deleting it. t:Members ({count})</p>
+    <p>t:Your active organisation cannot be deleted. Switch to another organisation first.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog organisation shows the blocked state 2`] = `2`;
 
 exports[`confirm dialog organisation shows the busy state 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
