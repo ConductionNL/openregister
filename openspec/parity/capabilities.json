@@ -4103,7 +4103,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "API: PUT/GET .../presence appinfo/routes.php:1233-1235 -> lib/Controller/ObjectsController.php:5284 presenceBeat, :5368 presenceList. git grep presence in src: no heartbeat or avatar display.",
     "change": "object-presence",
-    "requirement": "openspec/changes/object-presence/specs/realtime-updates :: An object knows who has it open"
+    "requirement": "openspec/changes/archive/2026-12-05-object-presence/specs/realtime-updates :: An object knows who has it open"
    },
    "reachedOn": "API only: GET /api/objects/{r}/{s}/{id}/presence",
    "provider": "openregister",
@@ -7760,7 +7760,7 @@
     "change": "export-pdf-house-style",
     "requirement": [
      "openspec/specs/export-pdf-format :: The system MUST support PDF export of register/schema object lists",
-     "openspec/changes/export-pdf-house-style/specs/export-pdf-format :: A single record exports as a PDF"
+     "openspec/changes/archive/2026-12-05-export-pdf-house-style/specs/export-pdf-format :: A single record exports as a PDF"
     ]
    },
    "reachedOn": "API only: GET /api/registers/{id}/export?format=pdf",
@@ -9708,7 +9708,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/ValidateObject.php:2144 generateErrorMessage builds fixed English strings such as :2186 'The required property ({property}) is missing'; grep errorMessage or x-error in ValidateObject.php and lib/Service/Schemas/PropertyValidatorHandler.php: no schema key for a custom message",
     "change": "modelling-validation-messages",
-    "requirement": "openspec/changes/modelling-validation-messages/specs/schema-validation-messages :: A failed rule returns the declared message in the request language"
+    "requirement": "openspec/changes/archive/2026-12-05-modelling-validation-messages/specs/schema-validation-messages :: A failed rule returns the declared message in the request language"
    },
    "reachedOn": "nothing",
    "provider": "openregister",

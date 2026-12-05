@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -80,7 +80,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return bool True when a register and a schema are named in the archival settings.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function isConfigured(): bool {
 		try {
@@ -103,7 +103,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return ObjectEntity[] The destruction lists, empty when there are none or none are configured.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function findLists(?array $statuses = null): array {
 		try {
@@ -178,7 +178,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return ObjectEntity|null The list, or null when there is no such object.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function find(string $uuid): ?ObjectEntity {
 		try {
@@ -283,7 +283,7 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function save(ObjectEntity $list, array $listData): void {
 		$list->setObject($listData);

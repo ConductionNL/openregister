@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 
 declare(strict_types=1);
@@ -158,8 +158,8 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return bool True when the schema calls this state an end.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isTerminalState(Schema $schema, string $state): bool {
 		if (trim($state) === '') {
@@ -209,7 +209,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function nominate(ObjectEntity $object, Schema $schema): array {
 		return $this->nominateFor(run: new NominationRun(object: $object, schema: $schema), cause: new NominationCause(trigger: 'closure'));
@@ -224,7 +224,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return array<string, mixed> The nomination block that was written.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function recompute(NominationRecompute $request): array {
 		$cause = new NominationCause(trigger: 'recompute', actor: $request->actor, reason: $request->reason);
@@ -505,7 +505,7 @@ class ArchivalNominationService implements ArchivalNominationServiceInterface, A
 	 *
 	 * @return array<string, mixed>|null The reference form, or null when the annotation is not graph mode.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function graphFinal(array $annotation): ?array {
 		$graph = ($annotation['graph'] ?? null);

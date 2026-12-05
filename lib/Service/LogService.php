@@ -370,7 +370,7 @@ class LogService {
 	 * Counted in the database with the listing's filters (it read and hydrated
 	 * every matching row before, ~60 ms for 4,000 rows and growing with the trail).
 	 *
-	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.2
 	 */
 	public function countAllLogs(array $filters = []): int {
 		return max(0, $this->auditTrailMapper->countTrail(filters: $filters));

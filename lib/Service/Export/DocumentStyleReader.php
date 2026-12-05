@@ -128,7 +128,7 @@ class DocumentStyleReader {
 	 *
 	 * @return OdtLogo|null The logo, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function logo(?array $profile): ?OdtLogo {
 		$logo = ($profile['logo'] ?? null);
@@ -171,7 +171,7 @@ class DocumentStyleReader {
 	 *
 	 * @return list<OdtFont> The fonts, heading first.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function fonts(?array $profile): array {
 		$section = ($profile['fonts'] ?? null);

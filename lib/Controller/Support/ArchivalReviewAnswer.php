@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * A reviewer's answer to one destruction-list entry, as the request gave it.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final readonly class ArchivalReviewAnswer {
 	/**
@@ -34,7 +34,7 @@ final readonly class ArchivalReviewAnswer {
 	 * @param string|null $newDate  The new archiefactiedatum of a retained record.
 	 * @param string      $reviewer The user id of the reviewer answering.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public string $answer,

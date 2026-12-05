@@ -3392,7 +3392,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ObjectStateWriteException When the object is preserved and its schema offers the regime.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
 	 */
 	private function refusePreservedContentWrite(ObjectEntity $existingObject, ?Schema $schema): void {
 		if ($schema === null || $schema->isPreservationEnabled() === false) {

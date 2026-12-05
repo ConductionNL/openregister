@@ -53,7 +53,7 @@ use OCA\OpenRegister\Notifications\Service\PresenceLookup;
  * @uses \OCA\OpenRegister\Notifications\Service\PresenceBeat
  * @uses \OCA\OpenRegister\Notifications\Service\PresenceLookup
  *
- * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md
+ * @spec openspec/specs/realtime-updates/spec.md
  */
 final class PresenceServiceTest extends TestCase {
 
@@ -124,7 +124,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testTheFirstBeatIsAnArrival(): void {
 		$beat = $this->service()->heartbeat(beat: new PresenceBeat(userId: 'anna', objectUuid: self::OBJ, now: $this->at(0)));
@@ -138,7 +138,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function testABeatInsideTheWindowIsNotAnArrival(): void {
 		$service = $this->service();
@@ -162,7 +162,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testTheArrivalTimeSurvivesARenewal(): void {
 		$service = $this->service();
@@ -186,7 +186,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function testABeatAfterTheWindowIsAnArrivalAgain(): void {
 		$service = $this->service();
@@ -207,7 +207,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testTheEdgeOfTheWindowIsStillPresent(): void {
 		$service = $this->service();
@@ -225,7 +225,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testTheCutoffIsTheWindowBehindTheClock(): void {
 		$now = $this->at(0);
@@ -241,7 +241,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testTheCallerIsLeftOutOfTheirOwnList(): void {
 		$this->mapper->method('findPresent')->willReturn(
@@ -261,7 +261,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function testExpiryNamesWhoWentBeforeDeletingThem(): void {
 		$this->mapper->method('findStale')->willReturn([$this->row(user: 'anna')]);
@@ -277,7 +277,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function testNothingStaleSweepsNothing(): void {
 		$this->mapper->method('findStale')->willReturn([]);
@@ -294,7 +294,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function testADepartureBySomebodyWhoWasNotThereIsNotAChange(): void {
 		$this->mapper->method('removeOne')->willReturn(false);
@@ -310,7 +310,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testAnUnwritableBeatIsNotAnArrivalAndDoesNotThrow(): void {
 		$mapper = $this->createMock(ObjectPresenceMapper::class);
@@ -329,7 +329,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testABlankReaderOrObjectIsNoBeat(): void {
 		$this->mapper->expects($this->never())->method('insert');
@@ -343,7 +343,7 @@ final class PresenceServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-an-object-knows-who-has-it-open
 	 */
 	public function testAnUnreadableListIsEmpty(): void {
 		$this->mapper->method('findPresent')->willThrowException(new RuntimeException('table is gone'));

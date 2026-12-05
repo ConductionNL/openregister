@@ -222,7 +222,7 @@ class FlowController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 naming the step type and the right, or null when allowed.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function refuseRestrictedSteps(array $document, ?array $stored=null): ?JSONResponse {
 		$user = $this->access->currentUser();
@@ -246,7 +246,7 @@ class FlowController extends Controller {
 	 *
 	 * @return array{nodes: array, edges: array}
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private static function documentOf(Flow $flow): array {
 		return ['nodes' => ($flow->getNodes() ?? []), 'edges' => ($flow->getEdges() ?? [])];
@@ -260,7 +260,7 @@ class FlowController extends Controller {
 	 *
 	 * @return JSONResponse The action's response, 401/403 or 404.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	private function withAuthorableFlow(string $id, callable $then): JSONResponse {
 		return $this->withUpdatableFlow(
