@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Metadata and every value, one per line; cut texts are recognised.
  *
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class SearchIndexTextTest extends TestCase {
 
@@ -35,7 +35,7 @@ class SearchIndexTextTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testJoinsMetadataAndValuesOnePerLine(): void {
 		$text = SearchIndexText::of(
@@ -52,7 +52,7 @@ class SearchIndexTextTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testALongTextIsCutAndRecognised(): void {
 		$text = SearchIndexText::of(metadata: [], values: ['body' => str_repeat('é', SearchIndexText::MAX_BYTES)]);
