@@ -299,3 +299,4 @@ NEEDS-COORDINATOR: merge thematiq#2916 (squash, head 1e106971, commit title "fix
 - 2026-12-05T06:32Z thematiq#2916 MERGED 296ce2eacad288b24576821aa33cd772b2cfb8e6; NEEDS-COORDINATOR for #2916 cleared.
 NOTE PIN frankendesk THEMATIQ_REF=296ce2eacad288b24576821aa33cd772b2cfb8e6
 RUNNING 2026-12-05T07:22:07Z
+2026-12-05T07:22:45Z workspace-demo#118 MERGED (34c0950, squash, [skip ci]): demos/frankendesk/apps.env THEMATIQ_REF=296ce2e (thematiq#2916); NOTE PIN for 296ce2e carried, coordinator need not. No buildable flag left for FD without a product decision (Docs/Euro-Office/Element/OpenProject/XWiki not in the frankendesk image; Dossiq pin current state is a Header vs AppMenu board conflict; bell and Sidebar counts are live data). Event needed: a decision on installing those apps or new boards. Lease released.
