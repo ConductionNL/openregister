@@ -11,3 +11,5 @@ PHASE 1 BUILD
 - 2026-12-05T14:24:58Z START apphost-settings-plane branch app-lane/or-x1/apphost-settings-plane (3.3 petstore reference consumer + 4.4 hydra ADRs; petstore branch app-lane/or-x1/apphost-settings-plane-petstore)
 PHASE 4 ARCHIVE
 - 2026-12-05T14:25:33Z ARCHIVED openregister#12093: object-event-sync-async-split, relation-types-with-inverses, working-calendar-admin (no screens touched, so no BOARD pass; TESTING evidence in each change's PR)
+- 2026-12-05T14:26:09Z RUN END or-x1 run 1: 3 changes built and archived (#12006 #12018 #12041 #12093; dossiq#8279 #8288, humaniq#1431). Open: .github#1024 (gate 61 registrar fix) waits on MERGE PLEASE. Left unclaimed: consolidate-organisation-on-or, organisations-are-objects (opencatalogi/stackiq data migrations), migration-pack-editor-ui (stackiq rig), large-file-handling V.x (or-04 list), referenced-by-reads-every-database (MariaDB), or-silent-field-loss / register-scoped-slug-resolution (operator steps on a named instance), openregister-legacy-quality-cleanup (debt lanes).
+DONE
