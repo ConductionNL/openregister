@@ -13,7 +13,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
  */
 
 declare(strict_types=1);

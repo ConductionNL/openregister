@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
 /**
  * Averages a per-object date difference with the caller's rights.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 class ReportDateDifference {
 	/**
@@ -63,7 +63,7 @@ class ReportDateDifference {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the schema or a date property.
 	 * @throws InvalidArgumentException When the unit is unknown, the filter cannot be read or too many objects match.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $filter, array $dates): ?float {
 		$unitSeconds = (ReportMetricExpression::DATEDIFF_UNITS[$dates['unit']] ?? null);
@@ -99,7 +99,7 @@ class ReportDateDifference {
 	 *
 	 * @return float|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function difference(array $row, string $later, string $earlier): ?float {
 		$to = self::moment(value: ReportRowReader::valueOf(row: $row, field: $later));
@@ -118,7 +118,7 @@ class ReportDateDifference {
 	 *
 	 * @return DateTimeInterface|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function moment(mixed $value): ?DateTimeInterface {
 		if ($value instanceof DateTimeInterface) {

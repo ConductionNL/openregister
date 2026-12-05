@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ final class ReportPeriod {
 	 *
 	 * @throws InvalidArgumentException When a bound is not a date or the range is reversed.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(string $from, string $to) {
 		$start = $this->date(value: $from, name: 'from');
@@ -69,7 +69,7 @@ final class ReportPeriod {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function previousYear(): self {
 		return new self(
@@ -83,7 +83,7 @@ final class ReportPeriod {
 	 *
 	 * @return string `Y-m-d`.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function exclusiveEnd(): string {
 		return (new DateTimeImmutable($this->to))->modify('+1 day')->format('Y-m-d');
@@ -94,7 +94,7 @@ final class ReportPeriod {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function label(): string {
 		$start = new DateTimeImmutable($this->from);
@@ -118,7 +118,7 @@ final class ReportPeriod {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function narrow(array $filter, string $field): array {
 		$existing = ($filter[$field] ?? []);

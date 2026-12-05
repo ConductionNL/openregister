@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
  */
 
 declare(strict_types=1);
@@ -71,7 +71,7 @@ class CrossRegisterReport {
 	 *
 	 * @throws InvalidArgumentException When the metric or field is not a valid aggregation, or is avg.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	public function totals(string $metric, ?string $field, array $registerRefs=[]): array {
 		if ($metric === 'avg') {
@@ -116,7 +116,7 @@ class CrossRegisterReport {
 	 *
 	 * @return array{labels: list<string>, series: list<array{name: string, data: list<int|float>}>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
 	 */
 	public function series(array $registerRefs, string $gap, array $range, callable $queryFor): array {
 		$labels = [];

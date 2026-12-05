@@ -23,8 +23,8 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
 /**
  * Reads a register/schema's objects page by page with the caller's rights.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 class ReportRowReader {
 	/**
@@ -95,7 +95,7 @@ class ReportRowReader {
 	 *
 	 * @throws InvalidArgumentException When no schema is named and the register has none or several.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function pair(string $registerRef, string $schemaRef): array {
 		$register = $this->registers->find($registerRef);
@@ -127,7 +127,7 @@ class ReportRowReader {
 	 * @throws NotAuthorizedException When the caller may not read the schema or one of the properties.
 	 * @throws InvalidArgumentException When the filter cannot be read or too many objects match.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->assertReadable(schema: $schema, fields: $fields);
@@ -173,7 +173,7 @@ class ReportRowReader {
 	 *
 	 * @return mixed
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function valueOf(array $row, string $field): mixed {
 		$column = self::metadataColumn(name: $field);
@@ -193,7 +193,7 @@ class ReportRowReader {
 	 *
 	 * @throws InvalidArgumentException When one field has both an exact value and a range.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public static function searchParams(array $filter): array {
 		$params = [];
@@ -225,7 +225,7 @@ class ReportRowReader {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function metadataColumn(string $name): ?string {
 		if (str_starts_with($name, '@self.') === true) {

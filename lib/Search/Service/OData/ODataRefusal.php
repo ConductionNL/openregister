@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use RuntimeException;
 /**
  * A refused OData request.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 final class ODataRefusal extends RuntimeException {
 	/**
@@ -38,7 +38,7 @@ final class ODataRefusal extends RuntimeException {
 	 * @param int                  $status  The HTTP status.
 	 * @param array<string, mixed> $body    The response body.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(string $message, public readonly int $status, public readonly array $body) {
 		parent::__construct(message: $message);
@@ -51,7 +51,7 @@ final class ODataRefusal extends RuntimeException {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function badRequest(string $message): self {
 		return new self(message: $message, status: 400, body: ['error' => ['code' => 'BadRequest', 'message' => $message]]);
@@ -62,7 +62,7 @@ final class ODataRefusal extends RuntimeException {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function notFound(): self {
 		return new self(message: 'Not Found', status: 404, body: ['error' => ['code' => 'NotFound', 'message' => 'Not Found']]);
@@ -75,7 +75,7 @@ final class ODataRefusal extends RuntimeException {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function purpose(ReadPurposeRefusalInterface $refusal): self {
 		return new self(message: 'purpose refused', status: $refusal->getStatusCode(), body: $refusal->toResponseBody());

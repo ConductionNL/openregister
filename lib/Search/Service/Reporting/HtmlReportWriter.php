@@ -226,7 +226,7 @@ HTML;
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	private function renderColumnTable(array $table): string {
 		$head = '';
