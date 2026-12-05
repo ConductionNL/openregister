@@ -1,0 +1,10 @@
+# Lane KPB: build the Mijn KVK portal to the redrawn board (build, Opus; Ruben 5 Dec 2026)
+
+Start only when log/KPD.md ends with DONE. Until then, write "waiting for KPD" and end.
+
+1. Read LANE-KPD.md and log/KPD.md for the redrawn board `kvk-PtStart` and its measurable spec.
+2. Find what renders the Mijn KVK portal in the KvK demo (the public portal page in the kvk seed; check workspace-demo demos/kvk and the portal app it uses) and build it to the board: the left edge, the rhythm, the lockup, square cards, the login card aligned. Keep every change in the kvk set or the kvk seed, so other demos are untouched.
+3. Add `kvk-PtStart` with its portal route to workspace-demo `.github/compdiff/kvk.tsv`, so it is measured from now on. Measure on a GitHub runner (`gh workflow run image.yml -R ConductionNL/workspace-demo --ref main -f demo=kvk -f boards=PtStart,... -f push=false -f <app>_ref=<sha>`) until PtStart has 0 high and at most 2 explained medium, and the 8 KvK boards stay at their exit.
+4. Merge your own verified PRs ([skip ci]); NEEDS-COORDINATOR if refused. Write `FOR workspace-demo: #13 kvk <APP>_REF=<sha> ...` for the KvK movie, then `DONE`.
+
+Rules: BUILD-BRIEF.md applies.
