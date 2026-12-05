@@ -213,13 +213,17 @@ class TablesSchemaSyncService implements TablesSchemaReconcilerInterface {
 		$payload = $this->schemaPayload(table: $table);
 
 		$schema = $this->findSchemaBySlug(slug: $payload['slug'], register: $register);
-		if ($schema === null) {
-			$schema = $this->schemaMapper->createFromArray(object: $payload);
-		} elseif ($this->isManaged(schema: $schema) === false) {
+		if ($schema !== null && $this->isManaged(schema: $schema) === false) {
 			$this->warnHandAuthored(slug: $payload['slug']);
 			return false;
-		} else {
+		}
+
+		if ($schema !== null) {
 			$this->schemaMapper->updateFromArray(id: (int)$schema->getId(), object: $payload);
+		}
+
+		if ($schema === null) {
+			$schema = $this->schemaMapper->createFromArray(object: $payload);
 		}
 
 		$this->linkSchema(register: $register, schema: $schema);

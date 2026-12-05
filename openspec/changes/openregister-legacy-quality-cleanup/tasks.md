@@ -29,6 +29,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       AggregationRunner:2350 left, a multi-line expression). Note: PHPMD auto-loads phpmd.baseline.xml next to phpmd.xml, and with
       it main still reports about 2,100 violations the baseline does not cover (StaticAccess 955, CouplingBetweenObjects 276,
       BooleanArgumentFlag 173, ...), so `composer phpmd` is red on main independent of the baseline size.
+      Slice 5 (or-x5, 5 Dec run 8): ElseExpression outside the baseline 30 -> 6. Else branches out of 20 files (match arms,
+      mutually exclusive ifs, a local before a readonly property; inline ternaries are banned by phpcs). Left: DeletedController
+      (the split adds Cyclomatic/NPath on restoreFound), AdvisoryLockStore x2, ODataService, BagitPayload, AttachTargetSearch,
+      OutboundBreaker (each needs a method extracted).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
