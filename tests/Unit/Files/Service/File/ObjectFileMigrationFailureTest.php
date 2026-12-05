@@ -219,7 +219,8 @@ class ObjectFileMigrationFailureTest extends TestCase {
 		$tree->expects($this->never())->method('getDirectoryListing');
 		$this->appConfig->expects($this->once())->method('setValueString')
 			->with('openregister', ObjectFileMigration::REFUSAL_KEY, ObjectFileMigration::REFUSAL_MESSAGE);
-		$this->appConfig->expects($this->never())->method('deleteKey');
+		// The refusal stays recorded: every deleteKey clears only the move-done flag, since a tree was left behind.
+		$this->appConfig->expects($this->atLeastOnce())->method('deleteKey')->with('openregister', DocumentStore::MOVE_DONE_KEY);
 
 		$result = $this->migration(aliceHome: fn () => $this->homeWith(tree: $tree))->run();
 

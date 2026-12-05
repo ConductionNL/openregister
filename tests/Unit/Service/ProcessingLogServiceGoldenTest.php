@@ -54,6 +54,39 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 final class ProcessingLogServiceGoldenTest extends TestCase {
 
 	/**
+	 * The real `\OC::$CLI` while a test runs with it off, or null without a booted Nextcloud.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $cli = null;
+
+	/**
+	 * Run as a web request: phpunit on a booted Nextcloud sets `\OC::$CLI`, which the channel reads as background.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		if (class_exists('\OC', false) === true) {
+			$this->cli = \OC::$CLI;
+			\OC::$CLI  = false;
+		}
+	}//end setUp()
+
+	/**
+	 * Give `\OC::$CLI` back.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		if ($this->cli !== null) {
+			\OC::$CLI = $this->cli;
+		}
+
+		parent::tearDown();
+	}//end tearDown()
+
+	/**
 	 * Schema configuration by schema id.
 	 *
 	 * @var array<string, array|null>
