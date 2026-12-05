@@ -111,6 +111,8 @@ test.describe('a whole base becomes a register in one job', () => {
 	})
 
 	test('the confirmed base is imported, and every task points at its project', async () => {
+		// The job is polled for up to two minutes below; the default 30 s test timeout would cut that short.
+		test.setTimeout(180_000)
 		const res = await admin.post(`${API}/import-previews/base/confirm`, {
 			multipart: {
 				file: exportFile(),
@@ -138,7 +140,8 @@ test.describe('a whole base becomes a register in one job', () => {
 
 		const taken = await (await admin.get(`${API}/schemas/${schemaIds.Taken}`)).json()
 		expect(taken.slug).toBe(`taken-${RUN}`)
-		expect(JSON.stringify(taken.properties.project)).toContain(`projecten-${RUN}`)
+		// OpenRegister stores a schema reference as the schema's id once saved; the slug is accepted too.
+		expect([String(schemaIds.Projecten), `projecten-${RUN}`]).toContain(String(taken.properties.project.$ref).split('/').pop())
 
 		const projects = (await (await admin.get(`${API}/objects/${registerId}/${schemaIds.Projecten}?_limit=50`)).json()).results as Array<Record<string, any>>
 		const tasks = (await (await admin.get(`${API}/objects/${registerId}/${schemaIds.Taken}?_limit=50`)).json()).results as Array<Record<string, any>>
