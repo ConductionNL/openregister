@@ -239,3 +239,4 @@ RUNNING 2026-12-05T07:17:18Z
 2026-12-05T07:19:38Z workspace-demo#117 MERGED as a0ccfcf (by FD3): frankendesk seed installs burgerzaken + woo-verzoek; apps.env OPENREGISTER_REF=3d8046ac3f8f63d2d309114f2951b96e6d826fc0 (main, has #11677), DOSSIQ_REF=3774e634f9ada9d7b7193c7001688679c4c4c23e (development).
 NOTE FD: frankendesk seed broke on dossiq#8192 (resident cases); fixed in workspace-demo#117 (packages burgerzaken woo-verzoek, openregister main pin).
 MEASURING frankendesk run 47493445284 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq a673d72, launchpad 41ab07a, dossiq 3774e63, openregister 3d8046a, seed a0ccfcf). RUNNING 2026-12-05T07:19:38Z
+2026-12-05T07:20:25Z progress: building nextcloud-vue filterSelects kinds 'quickFilters' (a Status select that picks the state tab) and 'sort' (a Sortering select) for DqCases toolbar 5 vs 7. RUNNING 2026-12-05T07:20:25Z
