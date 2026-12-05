@@ -1,0 +1,44 @@
+{
+ "boards": {
+  "kvk-Header": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-Sidebar": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-AppMenu": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-SignIn": {
+   "high": 0,
+   "medium": 1
+  },
+  "kvk-Dashboard": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-LpStart": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-LpTeamLead": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-CreateMenu": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-PtStart": {
+   "high": 17,
+   "medium": 5
+  },
+  "kvk-PtSignIn": {
+   "high": 14,
+   "medium": 1
+  }
+ }
+}
