@@ -45,3 +45,5 @@
 - 2026-12-05T17:11:46Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 5 branch app-lane/or-x5/platform-provided-capabilities-2
 - 2026-12-05T17:16:34Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 5 openregister#12251 (610ca0cf): StatisticsOverview wrapped, ratchet 27 -> 26 files (571 -> 565), 9 new keys in 36 locales (patchcheck register fixes lb/sq/ro/rm/lv before commit)
 - 2026-12-05T17:16:34Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 6 branch app-lane/or-x5/platform-provided-capabilities-3
+- 2026-12-05T17:18:48Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 6 openregister#12254 (4e3711f7): ObjectsList wrapped, ratchet 26 -> 25 files (565 -> 555), 2 new keys + 'Loading objects…' filled in 35 locales
+- 2026-12-05T17:18:48Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 7 branch app-lane/or-x5/platform-provided-capabilities-4
