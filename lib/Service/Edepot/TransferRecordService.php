@@ -308,7 +308,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 * @throws \Throwable When the store cannot be read.
 	 */
 	private function rows(array $filters): array {
-		// findAll() hands back ObjectEntity rows; callers keep only arrays, so
+		// The findAll() call hands back ObjectEntity rows; callers keep only arrays, so
 		// unrendered rows made every list read and proof lookup come back empty.
 		return array_map(
 			static fn (mixed $row): mixed => self::renderedIfEntity(row: $row),

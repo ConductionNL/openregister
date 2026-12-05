@@ -95,6 +95,7 @@ class FolderManagementHandler {
 	 *                                      (injected lazily to avoid circular dependency).
 	 * @param ContainerInterface|null $container Resolves the facade on first use when nothing
 	 *                                           has injected it yet (see fileService()).
+	 * @param DocumentStore|null $documentStore The document store, when one is wired.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */

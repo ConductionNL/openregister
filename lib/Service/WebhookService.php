@@ -688,7 +688,6 @@ class WebhookService {
 	 *
 	 * @return string|null The `webhook:{host}` key.
 	 *
-	 *
 	 * @spec openspec/specs/load-shedding/spec.md
 	 */
 	private function receiverBreakerKey(Webhook $webhook): ?string {

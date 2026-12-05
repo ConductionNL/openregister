@@ -42,10 +42,10 @@ class GrantExceedsGranterException extends Exception {
 	public const CODE = 'grant-exceeds-granter';
 
 	/**
-	 * Build the refusal.
+	 * Build the refusal. In $excess, a null schema is a register-wide grant with no
+	 * schema to judge it on.
 	 *
-	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own;
-	 *                                                                                      a null schema is a register-wide grant with no schema to judge it on.
+	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own.
 	 */
 	public function __construct(private readonly array $excess) {
 		parent::__construct(message: 'The grant gives rights the granter does not hold.');
