@@ -3,7 +3,8 @@
 /**
  * The voorbeeldzaken example set this repository ships: the cast of the
  * Ministerie van Voorbeeldzaken gathers, is fictional, and shares an instance
- * with the other shipped sets.
+ * with the other shipped sets; the example resident has a row in the mock
+ * brp register.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -55,7 +56,7 @@ class VoorbeeldzakenCastTest extends ExampleSetTestCase {
 		$orgs   = $plan['cast']['organisations'];
 
 		$this->assertSame(expected: 'Ministerie van Voorbeeldzaken (demo)', actual: $plan['title']);
-		$this->assertSame(expected: [], actual: $plan['requires']);
+		$this->assertSame(expected: ['brp' => ['mock' => true]], actual: $plan['requires']);
 		$staff = array_keys(array_filter($people, static fn (array $p): bool => ($p['role'] ?? '') === 'employee'));
 		$this->assertSame(expected: ['femke', 'daan', 'yasmin', 'wouter', 'lieke', 'hans', 'annemiek', 'sophie'], actual: $staff);
 		$this->assertSame(expected: 'esther.vandam', actual: $people['esther']['uid']);
@@ -103,4 +104,25 @@ class VoorbeeldzakenCastTest extends ExampleSetTestCase {
 			$this->assertSame(expected: [], actual: array_values(array_intersect($gids, array_column($cast['groups'], 'gid'))), message: $other);
 		}
 	}//end testNothingClashesWithTheOtherSets()
+
+	/**
+	 * Esther van Dam, the portal's example resident, has a row in the mock brp register that fills from her cast entry.
+	 *
+	 * @return void
+	 */
+	public function testEstherHasAMockBrpRow(): void {
+		$plan    = $this->plan();
+		$objects = array_column($plan['fragments'][0]['objects'], null, 'key');
+		$this->assertSame(expected: ['brp-esther'], actual: array_keys($objects));
+		$row     = $objects['brp-esther'];
+		$gaps    = [];
+		$context = ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()];
+		$data    = (new ExampleSetValues())->fill(value: $row['data'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
+
+		$this->assertSame(expected: [], actual: $gaps);
+		$this->assertSame(expected: ['brp', 'ingeschreven-persoon'], actual: [$row['register'], $row['schema']]);
+		$this->assertSame(expected: '999993021', actual: (string) $data['burgerservicenummer']);
+		$this->assertSame(expected: 'Populierenlaan', actual: $data['verblijfplaats']['straat']);
+		$this->assertSame(expected: '2999BK', actual: $data['verblijfplaats']['postcode']);
+	}//end testEstherHasAMockBrpRow()
 }//end class

@@ -1,9 +1,14 @@
 {
 	"set": "voorbeeldzaken",
 	"title": "Ministerie van Voorbeeldzaken (demo)",
-	"$comment": "The cast of the Voorbeeldzaken example set: the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for the ministry setup of workspace-demo (it replaces La Frankendesk's data; the frankendesk set stays). Femke de Wit coordinates Woo requests with legal adviser Daan Mulder; Yasmin Bouzid answers Kamervragen; Wouter Dijkstra writes the policy note on proactive disclosure for director Annemiek Vos; Lieke Brouwer handles subsidy decisions; Hans Koster leads Information and Parliament and Sophie van Leeuwen edits the intranet. Contacts without an account: journalist Rik Hofman (Dagblad De Voorbode) and resident Esther van Dam file Woo requests, Kamerlid Mirjam Overdam and committee clerk Jelle Terpstra of the fictitious Tweede Kamer der Voorbeeldstaten ask questions, Stichting Groene Wijken Voorbeeldstad and Coöperatie Energiek Westerbroek apply for subsidies, and Gemeente Zuiddrecht is consulted. Koepel Digitale Gemeenten (voorbeeld), an association of municipalities, responds to the consultation on the Wdto bill through Hanna Veldkamp; director Ruud Bakker, adviser Sanne Mulder and press officer Pieter Jansen are its other contacts. Esther van Dam has an account (uid esther.vandam) only so the citizen portal MijnOverheid (voorbeeld) can sign her in, as Sanne de Vries has in the zuiddrecht set. Everything is fictional: e-mail addresses end in .example, the one BSN is a test number, nobody has a KVK number. The eight staff accounts come from Launchpad's voorbeeldzaken-boards seed (launchpad#3099), which runs first and gives them their dashboards, so the demo installs with `occ openregister:example-set:install voorbeeldzaken --adopt femke.dewit --adopt daan.mulder --adopt yasmin.bouzid --adopt wouter.dijkstra --adopt lieke.brouwer --adopt hans.koster --adopt annemiek.vos --adopt sophie.vanleeuwen`; installed before the seed it creates them itself and needs no --adopt. OpenRegister's fragment carries the cast only; dossiq, pipelinq and portaliq add cases, contacts and the portal in their own lib/Settings/example-sets/voorbeeldzaken.json.",
+	"$comment": "The cast of the Voorbeeldzaken example set: the Ministerie van Voorbeeldzaken, a fictitious Dutch ministry, for the ministry setup of workspace-demo (it replaces La Frankendesk's data; the frankendesk set stays). Femke de Wit coordinates Woo requests with legal adviser Daan Mulder; Yasmin Bouzid answers Kamervragen; Wouter Dijkstra writes the policy note on proactive disclosure for director Annemiek Vos; Lieke Brouwer handles subsidy decisions; Hans Koster leads Information and Parliament and Sophie van Leeuwen edits the intranet. Contacts without an account: journalist Rik Hofman (Dagblad De Voorbode) and resident Esther van Dam file Woo requests, Kamerlid Mirjam Overdam and committee clerk Jelle Terpstra of the fictitious Tweede Kamer der Voorbeeldstaten ask questions, Stichting Groene Wijken Voorbeeldstad and Coöperatie Energiek Westerbroek apply for subsidies, and Gemeente Zuiddrecht is consulted. Koepel Digitale Gemeenten (voorbeeld), an association of municipalities, responds to the consultation on the Wdto bill through Hanna Veldkamp; director Ruud Bakker, adviser Sanne Mulder and press officer Pieter Jansen are its other contacts. Esther van Dam has an account (uid esther.vandam) only so the citizen portal MijnOverheid (voorbeeld) can sign her in, as Sanne de Vries has in the zuiddrecht set. Everything is fictional: e-mail addresses end in .example, the one BSN is a test number, nobody has a KVK number. The eight staff accounts come from Launchpad's voorbeeldzaken-boards seed (launchpad#3099), which runs first and gives them their dashboards, so the demo installs with `occ openregister:example-set:install voorbeeldzaken --adopt femke.dewit --adopt daan.mulder --adopt yasmin.bouzid --adopt wouter.dijkstra --adopt lieke.brouwer --adopt hans.koster --adopt annemiek.vos --adopt sophie.vanleeuwen`; installed before the seed it creates them itself and needs no --adopt. OpenRegister's fragment carries the cast and Esther's row in the mock brp register; dossiq, pipelinq and portaliq add cases, contacts and the portal in their own lib/Settings/example-sets/voorbeeldzaken.json.",
 	"timezone": "Europe/Amsterdam",
-	"requires": [],
+	"requires": [
+		{
+			"register": "brp",
+			"mock": true
+		}
+	],
 	"apps": [
 		"openregister",
 		"dossiq",
@@ -264,7 +269,7 @@
 					"postcode": "2999BK",
 					"city": "Zuiddrecht"
 				},
-				"$comment": "The example resident of the ministry's citizen portal MijnOverheid (voorbeeld): portaliq's fragment writes her portal account and messages; dossiq's fragment holds her Woo request MVZ-2026-1187."
+				"$comment": "The example resident of the ministry's citizen portal MijnOverheid (voorbeeld): portaliq's fragment writes her portal account and messages; dossiq's fragment holds her Woo request MVZ-2026-1187; this fragment gives her a row in the mock brp register (brp-esther), so a BRP source flagged mock answers her own BSN with her registered address."
 			},
 			{
 				"key": "rik",
@@ -495,5 +500,39 @@
 			}
 		]
 	},
-	"objects": []
+	"objects": [
+		{
+			"key": "brp-esther",
+			"register": "brp",
+			"schema": "ingeschreven-persoon",
+			"data": {
+				"burgerservicenummer": "{{cast:esther.bsn}}",
+				"voornamen": "{{cast:esther.firstNames}}",
+				"voorletters": "E.J.",
+				"voorvoegsel": "{{cast:esther.prefix}}",
+				"geslachtsnaam": "{{cast:esther.familyName}}",
+				"aanduidingNaamgebruik": "E",
+				"geslachtsaanduiding": "{{cast:esther.gender}}",
+				"geboortedatum": "{{cast:esther.birthDate}}",
+				"geboorteland": "Nederland",
+				"geboortelandCode": "6030",
+				"nationaliteit": "Nederlandse",
+				"nationaliteitCode": "0001",
+				"verblijfplaats": {
+					"straat": "{{cast:esther.address.street}}",
+					"huisnummer": "{{cast:esther.address.number}}",
+					"postcode": "{{cast:esther.address.postcode}}",
+					"woonplaats": "{{cast:esther.address.city}}",
+					"functieAdres": "W",
+					"adresseerbaarObjectIdentificatie": "9999010000000022"
+				},
+				"gemeenteVanInschrijving": "Zuiddrecht",
+				"gemeenteVanInschrijvingCode": "9999",
+				"datumInschrijvingInGemeente": "2004-09-01",
+				"partners": [],
+				"ouders": [],
+				"kinderen": []
+			}
+		}
+	]
 }
