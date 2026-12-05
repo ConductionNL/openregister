@@ -58,6 +58,17 @@ class PartyNotificationService {
 	public const OUTCOME_AUTHORITY_UNAVAILABLE = OptOutAuthority::CODE_AUTHORITY_UNAVAILABLE;
 
 	/**
+	 * The subject sent to an address marked unverified, in place of the message's.
+	 */
+	public const POINTER_SUBJECT = 'Er staat een bericht voor u klaar / A message is waiting for you';
+
+	/**
+	 * The body sent to an address marked unverified: a pointer, no case content.
+	 */
+	public const POINTER_BODY = "Er staat een nieuw bericht voor u klaar. Log in om het te lezen.\n\n"
+		. 'A new message is waiting for you. Sign in to read it.';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PartyRecipientsInterface $recipients The parties on an object, with their outbound address.
@@ -183,19 +194,42 @@ class PartyNotificationService {
 			return ['party' => $recipient['party'], 'address' => null, 'outcome' => $this->refusalOutcome(decision: $decision)];
 		}
 
+		$content = self::contentFor(recipient: $recipient, message: $message);
+
 		return [
 			'party' => $recipient['party'],
 			'address' => $recipient['address'],
 			'outcome' => $this->email->sendMailTo(
 				addressee: new MailAddressee(address: $recipient['address'], displayName: (string)($recipient['displayName'] ?? '')),
 				content: new MailContent(
-					subject: $message['subject'],
-					body: $this->optOut->withLink(body: $message['body'], unsubscribe: $decision['unsubscribe']),
+					subject: $content['subject'],
+					body: $this->optOut->withLink(body: $content['body'], unsubscribe: $decision['unsubscribe']),
 					unsubscribe: $decision['unsubscribe']
 				)
 			),
 		];
 	}//end outcomeFor()
+
+	/**
+	 * What a recipient is sent: the message, or only a pointer for an address marked unverified (D-4).
+	 *
+	 * A wrong address then learns that there is something to read and nothing
+	 * of the case: no subject, no body, no name.
+	 *
+	 * @param array<string, mixed> $recipient The recipient.
+	 * @param array<string, mixed> $message   The subject and body.
+	 *
+	 * @return array{subject: string, body: string} What is mailed.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
+	 */
+	public static function contentFor(array $recipient, array $message): array {
+		if (($recipient['addressVerified'] ?? null) === false) {
+			return ['subject' => self::POINTER_SUBJECT, 'body' => self::POINTER_BODY];
+		}
+
+		return ['subject' => (string) $message['subject'], 'body' => (string) $message['body']];
+	}//end contentFor()
 
 	/**
 	 * The outcome of a refused decision: an unavailable authority, else an opt-out.

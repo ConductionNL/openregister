@@ -1160,7 +1160,7 @@ class WebhooksController extends Controller {
 	 *   (the built-in ones plus those the installed apps declare); no tenant data.
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
-	 * @spec openspec/changes/connect-document-webhooks/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
+	 * @spec openspec/specs/app-declared-webhook-events/spec.md#requirement-the-event-catalogue-lists-declared-events
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

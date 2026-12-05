@@ -102,6 +102,27 @@ class DocumentStoreMoveTest extends TestCase {
 		$this->assertSame(2, $outcome->versions);
 	}//end testVersionsAreCarriedOldestFirst()
 
+	public function testTheDryRunNamesAnEarlierVersionThatCannotBeRead(): void {
+		$this->versionsByFile[101] = [self::version(time: 1700000000, bytes: 'v1'), self::version(time: 1710000000, bytes: null)];
+
+		$outcome = $this->move()->move(options: $this->options(dryRun: true))['outcomes'][0];
+
+		$this->assertCount(1, $outcome->refusals);
+		$this->assertStringContainsString('besluit.pdf: An earlier version cannot be read (saved 2024-03-09T16:00:00+00:00)', $outcome->refusals[0]);
+		$this->assertSame(2, $outcome->versions);
+		$this->assertSame([], $this->updates);
+	}//end testTheDryRunNamesAnEarlierVersionThatCannotBeRead()
+
+	public function testAnEarlierVersionThatCannotBeReadStopsTheRegisterWithItsTime(): void {
+		$this->versionsByFile[101] = [self::version(time: 1710000000, bytes: null)];
+		$this->objects->expects($this->never())->method('rewrite');
+
+		$outcome = $this->move()->move(options: $this->options())['outcomes'][0];
+
+		$this->assertSame(DocumentMoveOutcome::REFUSED, $outcome->state);
+		$this->assertStringContainsString('besluit.pdf: An earlier version cannot be read (saved 2024-03-09T16:00:00+00:00)', $outcome->refusals[0]);
+	}//end testAnEarlierVersionThatCannotBeReadStopsTheRegisterWithItsTime()
+
 	public function testATargetWithoutVersionsRefusesAVersionedRegister(): void {
 		$this->keepsVersions = false;
 		$this->versionsByFile[102] = [self::version(time: 1700000000, bytes: 'v1')];

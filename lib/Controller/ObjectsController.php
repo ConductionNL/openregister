@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
+use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -428,8 +429,31 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return false;
 		}
 
+		// A request made with a scoped token is a scoped caller, its administrator included:
+		// skipping the rules would also skip the token's ceiling.
+		if ($this->tokenGrantBound() === true) {
+			return false;
+		}
+
 		return AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user);
 	}//end isCurrentUserAdmin()
+
+	/**
+	 * Whether the request carries a token grant.
+	 *
+	 * @return bool True when a scoped token or Consumer grant is bound to this request.
+	 *
+	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+	 */
+	private function tokenGrantBound(): bool {
+		try {
+			$source = $this->container->get(TokenGrantSource::class);
+		} catch (\Throwable) {
+			return false;
+		}
+
+		return $source instanceof TokenGrantSource && $source->current() !== null;
+	}//end tokenGrantBound()
 
 	/**
 	 * Whether the current request asks for JSON-LD output via content negotiation.
@@ -3554,14 +3578,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	/**
 	 * The object, when a grant that holds for this one record lets the caller read it.
 	 *
-	 * The list filter (SQL) knows the schema's rules but not emergency access
-	 * taken with a reason on one record, which lives in the permission handler
-	 * only. So for a schema that declares break glass, a scoped read that found
-	 * nothing reads the row again inside the caller's organisations, without the
-	 * rules, and returns it only when the handler grants `read`. The handler asks
-	 * the ordinary rules first, so this never widens what they decide; it adds
-	 * only what a holding take adds, and the take audits its own use. A schema
-	 * without the declaration costs no second query.
+	 * The list filter (SQL) knows the schema's rules but not the grants that hold
+	 * for one record and live in the permission handler only: emergency access
+	 * taken with a reason, and a current party relationship. So when the schema
+	 * declares break glass, or some relationship schema declares relationship
+	 * grants, a scoped read that found nothing reads the row again inside the
+	 * caller's organisations, without the rules, and returns it only when the
+	 * handler grants `read`. The handler asks the ordinary rules first, so this
+	 * never widens what they decide; it adds only what a holding take or a
+	 * current relationship adds. Without either declaration there is no second query.
 	 *
 	 * @param ObjectShow        $show The object asked for.
 	 * @param ObjectReadOptions $read The caller's render options.
@@ -3569,11 +3594,13 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @return ObjectEntity|null The object, or null when no grant lets the caller read it.
 	 *
 	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
 	 */
 	private function grantedOnThisRecord(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		$schema = ($show->resolved['schemaEntity'] ?? null);
 		if (($schema instanceof Schema) === false
-			|| \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
+			|| (\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::fromSchema(schema: $schema) === null
+			&& $this->relationshipGrantsDeclared() === false)
 		) {
 			return null;
 		}
@@ -3603,6 +3630,22 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 
 		return null;
 	}//end grantedOnThisRecord()
+
+	/**
+	 * Whether some schema declares relationship grants; false when the resolver is unavailable.
+	 *
+	 * @return bool True when a relationship can grant a read at all.
+	 */
+	private function relationshipGrantsDeclared(): bool {
+		try {
+			$resolver = $this->container->get(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class);
+		} catch (\Throwable $e) {
+			return false;
+		}
+
+		return ($resolver instanceof \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver) === true
+			&& $resolver->declaresAny() === true;
+	}//end relationshipGrantsDeclared()
 
 	/**
 	 * The object at its new address, when the address asked for is one it moved away from.

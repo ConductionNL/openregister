@@ -279,7 +279,7 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 				$preview->setProcessed($index + 1);
 
 				if ((($index + 1) % self::PROGRESS_EVERY) === 0) {
-					$this->store->previewMapper->persist(preview: $preview);
+					$this->flushProgress(preview: $preview);
 				}
 			}
 
@@ -441,9 +441,23 @@ class ImportPreviewService implements ImportPreviewServiceInterface {
 
 			$this->writeBatch(run: $run, batch: $batch);
 
-			$this->store->previewMapper->persist(preview: $preview);
+			$this->flushProgress(preview: $preview);
 		}
 	}//end writePendingBatches()
+
+	/**
+	 * Store the preview's progress and hand it to the bulk job tracking the phase.
+	 *
+	 * @param ImportPreview $preview The preview, mid-phase.
+	 *
+	 * @return void
+	 *
+	 * @throws ImportCancelledException When the tracked bulk job was cancelled.
+	 */
+	private function flushProgress(ImportPreview $preview): void {
+		$this->store->previewMapper->persist(preview: $preview);
+		$this->store->tracker?->progress(preview: $preview);
+	}//end flushProgress()
 
 	/**
 	 * Refuse a commit that cannot honestly run.

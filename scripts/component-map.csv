@@ -113,6 +113,7 @@ BackgroundJob/FormUploadPurgeJob.php,36,BackgroundJob,Work,Work/BackgroundJob/Fo
 BackgroundJob/GroupReconcilerJob.php,28,BackgroundJob,Access,Access/BackgroundJob/GroupReconcilerJob.php,0,,Core
 BackgroundJob/HandoffQueueDrainJob.php,34,BackgroundJob,Integrations,Integrations/BackgroundJob/HandoffQueueDrainJob.php,0,,Integrations
 BackgroundJob/ImportPreviewRunner.php,53,BackgroundJob,Configuration,Configuration/BackgroundJob/ImportPreviewRunner.php,0,,Configuration
+BackgroundJob/InstanceSetRunner.php,97,BackgroundJob,Configuration,Configuration/BackgroundJob/InstanceSetRunner.php,0,,Configuration
 BackgroundJob/LogCleanUpTask.php,175,BackgroundJob,Service,Service/BackgroundJob/LogCleanUpTask.php,0,,Compliance
 BackgroundJob/NameCacheWarmupJob.php,61,BackgroundJob,Configuration,Configuration/BackgroundJob/NameCacheWarmupJob.php,0,,Configuration
 BackgroundJob/OAuth2TokenRefreshJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/OAuth2TokenRefreshJob.php,0,,Integrations
@@ -129,6 +130,8 @@ BackgroundJob/ReviewReminderJob.php,105,BackgroundJob,Compliance,Compliance/Back
 BackgroundJob/RuleRunRetentionJob.php,40,BackgroundJob,Flows,Flows/BackgroundJob/RuleRunRetentionJob.php,0,,Processes
 BackgroundJob/ScheduledMessageSweepJob.php,15,BackgroundJob,Work,Work/BackgroundJob/ScheduledMessageSweepJob.php,0,,Notifications
 BackgroundJob/SchemaRunJob.php,63,BackgroundJob,Service,Service/BackgroundJob/SchemaRunJob.php,0,,Core
+BackgroundJob/CalculationRecomputeJob.php,,BackgroundJob,,,,,Core
+BackgroundJob/CalculationRecomputeQueue.php,,BackgroundJob,,,,,Core
 BackgroundJob/SourceRecordRecomputeJob.php,37,BackgroundJob,Flows,Flows/BackgroundJob/SourceRecordRecomputeJob.php,0,,Processes
 BackgroundJob/StateHistoryRebuildJob.php,94,BackgroundJob,Service,Service/BackgroundJob/StateHistoryRebuildJob.php,0,,Core
 BackgroundJob/SubjectExportJob.php,37,BackgroundJob,Compliance,Compliance/BackgroundJob/SubjectExportJob.php,0,,Compliance
@@ -242,6 +245,7 @@ Controller/BookmarkLinksController.php,138,Controller,Integrations,Integrations/
 Controller/BulkController.php,536,Controller,Access,Access/Controller/BulkController.php,0,,Core
 Controller/BulkJobsController.php,329,Controller,Flows,Flows/Controller/BulkJobsController.php,0,,Processes
 Controller/CalculationsController.php,115,Controller,Flows,Flows/Controller/CalculationsController.php,0,,Processes
+Controller/RecomputeController.php,,Controller,,,,,Processes
 Controller/CalendarEventsController.php,186,Controller,Work,Work/Controller/CalendarEventsController.php,0,,Processes
 Controller/CalendarFeedController.php,164,Controller,Work,Work/Controller/CalendarFeedController.php,0,,Processes
 Controller/CaseController.php,173,Controller,Work,Work/Controller/CaseController.php,0,,Processes
@@ -306,6 +310,7 @@ Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/
 Controller/HardeningBarController.php,,Controller,,,,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
+Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/Controller/InstanceSetController.php,0,,Configuration
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
@@ -1309,6 +1314,8 @@ Formats/UuidFormat.php,25,Formats,Formats,Formats/UuidFormat.php,0,,Kernel
 Kernel/Contracts/IntegrationPromotionRowsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/PromotionLandingInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StringTypedValuesRestorerInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/CalculationRecomputeInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/CalculationRecomputeQueueInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/PromotionRefusedException.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AppContainerFinderInterface.php,7,Kernel,Kernel,Kernel/Contracts/AppContainerFinderInterface.php,0,,Kernel
 Kernel/Contracts/AdministrativeRetentionPeriod.php,,Kernel,,,,,Kernel
@@ -3231,6 +3238,7 @@ Service/Rbac/ExplicitRevealMasker.php,80,Service,Service,Service/Rbac/ExplicitRe
 Service/Rbac/ExplicitRevealTrailMasker.php,73,Service,Access,Access/Service/Rbac/ExplicitRevealTrailMasker.php,0,321,Core
 Service/Rbac/ExternalGrantGuard.php,143,Service,Access,Access/Service/Rbac/ExternalGrantGuard.php,0,213,Core
 Service/Rbac/ExternalGrantLapseNotifier.php,66,Service,Access,Access/Service/Rbac/ExternalGrantLapseNotifier.php,0,,Core
+Service/Rbac/GrantAcceptance.php,,Service,,,,,Core
 Service/Rbac/GrantChangeAuditor.php,64,Service,Access,Access/Service/Rbac/GrantChangeAuditor.php,0,,Core
 Service/Rbac/GrantConstraints.php,147,Service,Access,Access/Service/Rbac/GrantConstraints.php,0,,Core
 Service/Rbac/GrantHolderCeiling.php,,Service,,,,,Core
@@ -4430,7 +4438,6 @@ Service/Retention/ExpiredObjectStoreInterface.php,,Service,,,,,Kernel
 Service/Retention/ExpiredObjectSweeper.php,,Service,,,,,Compliance
 BackgroundJob/ExpiredObjectSweepJob.php,,BackgroundJob,,,,,Compliance
 Command/ExpirySweepCommand.php,,Command,,,,,Compliance
-Listener/RecordTypeAuditListener.php,,Listener,,,,,Compliance
 Listener/SchemaAuthorizationAuditListener.php,,Listener,,,,,Compliance
 Command/ReconcileOrganisationCommand.php,,Command,,,,,Core
 Exception/OrganisationFromPropertyException.php,,Exception,,,,,Kernel

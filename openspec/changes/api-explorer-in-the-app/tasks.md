@@ -24,6 +24,8 @@ Spec: `specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-f
 
 ## 3. Verification
 
-- [ ] 3.1 Each task above has a PHPUnit or jest test that is red before the code and green after.
+- [x] 3.1 Each task above has a PHPUnit or jest test that is red before the code and green after.
+  - 2026-12-05 (or-11): green on main: `apiSamples.spec.js`, `graphqlExplorerFetcher.spec.js`, `registerApiOperations.spec.js`, `RegisterApi.spec.js`, `RegisterDetail.mount.spec.js`, `registry.spec.js` 86 of 86; `GraphQLControllerExplorerTest` 3 of 3. Red before: 1.1 and 2.2/2.3/2.5 test modules that did not exist before their commits (`cb006393`, `aff5f4e5`, `dedc82a6`), so the suites cannot load; 1.2/1.3 with the old unpkg.com script source put back in `explorerPolicy()` the test fails ("does not contain unpkg.com"); 2.1 `registry.js` from before `aff5f4e5` fails "RegisterApi lazily loads its own view module"; 2.4 `RegisterDetail.vue` from before `aff5f4e5` fails "opens the register's API page from the header". 1.4 and 2.6 are the e2e (2/2 on 29 Nov).
 - [ ] 3.2 Run `composer check:strict`, `npm run lint`, `stylelint`, `test:l10n`, `check:specs` and the hydra gates once before push.
-- [ ] 3.3 `openspec validate api-explorer-in-the-app --strict`.
+- [x] 3.3 `openspec validate api-explorer-in-the-app --strict`.
+  - 2026-12-05 (or-11): "Change 'api-explorer-in-the-app' is valid".

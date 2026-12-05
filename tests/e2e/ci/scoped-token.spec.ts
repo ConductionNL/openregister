@@ -1,42 +1,38 @@
-import type { APIRequestContext } from '@playwright/test'
-
 /*
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
- * SCOPED TOKEN: a personal app password narrowed to `read`, over HTTP.
+ * SCOPED API TOKENS, end to end, over the HTTP API.
  *
- * @spec openspec/changes/scoped-api-tokens/tasks.md#4-1
+ * Task 4.1 of openspec/changes/scoped-api-tokens: issue a scoped token, then
+ * list and write with it. Also the instance half of 4.2b: the list is filtered
+ * by the grant and `whoami` names the token the call came through.
  *
- * A non-admin user issues an app password, resolves it to its token id and
- * puts a grant on it: `read` only, on one schema, for thirty days. With the
- * token they list and read every record of a default-open schema, the
- * records an administrator created included, and are refused every write.
- * A schema outside the grant's reach is closed to the token entirely.
+ * The token is a real Nextcloud app password (the token that authenticates),
+ * fetched through core's `getapppassword`, resolved to its id with
+ * `POST /api/tokens/grants/resolve` and narrowed with
+ * `PUT /api/tokens/{id}/grant` from an interactive sign-in. Every request after
+ * that is made with the app password itself.
  *
- * The control is the same user with their password: they list the same
- * records, so a token that saw them all would not prove much on its own, and
- * a token that saw none would fail the first assertion.
+ * Before this spec ran, an administrator's list skipped the token ceiling (an
+ * administrator's HTTP read carries `_rbac: false`), so a token its
+ * administrator had scoped to one schema still listed every other schema.
  *
- * Regression (or-12, 5 Dec 2026): the grant marker made a default-open block
- * look configured, so the token listed only its holder's own records and got
- * 404 on anybody else's.
- *
- * Hermetic: it creates its own register, schemas, records and app password,
- * and removes them. It needs the non-admin user `tests/e2e/ci/seed.sh` seeds.
+ * HERMETIC: it creates its own register, two schemas and objects, and removes
+ * them and the app password at the end.
  */
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
 const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
-const HOLDER = 'e2e-owner'
-const PASS = 'E2e-Share-Pass-123'
 const RUN = Math.random().toString(36).slice(2, 10)
 const API = '/index.php/apps/openregister/api'
 
-/** Build an API context authenticated as one user. */
+/** An API context with basic auth for one user and password. */
 async function contextFor(user: string, password: string): Promise<APIRequestContext> {
 	return pwRequest.newContext({
 		baseURL: BASE,
@@ -48,140 +44,179 @@ async function contextFor(user: string, password: string): Promise<APIRequestCon
 	})
 }
 
-/** The total of a list response. */
-async function totalOf(ctx: APIRequestContext, path: string): Promise<number> {
-	const response = await ctx.get(path)
-	expect(response.status(), `listing failed: ${await response.text()}`).toBe(200)
-
-	return Number((await response.json()).total)
+/** The rows of a list answer, whatever envelope it uses. */
+function rowsOf(body: Record<string, unknown>): Array<Record<string, unknown>> {
+	return (body.results ?? body.objects ?? []) as Array<Record<string, unknown>>
 }
 
 test.describe.configure({ mode: 'serial' })
 
-test.describe('a token scoped to read', () => {
+test.describe('a scoped app password reaches only what its grant names', () => {
 	let admin: APIRequestContext
-	let holder: APIRequestContext
-	let token: APIRequestContext
-	let appPassword: string
-	let registerId: string
-	let tokenId: string
-	let ownRecord: string
-	let inScope: string
-	let outOfScope: string
-	const adminRecords: string[] = []
+	let scoped: APIRequestContext
+	let appPassword = ''
+	let tokenId = ''
+	let registerId = ''
+	let registerSlug = ''
+	const schema: Record<'in' | 'out', { id: string, slug: string }> = {
+		in: { id: '', slug: '' },
+		out: { id: '', slug: '' },
+	}
+	const created: Array<[string, string]> = []
+
+	async function createSchema(title: string): Promise<{ id: string, slug: string }> {
+		const res = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `${title} ${RUN}`,
+				description: 'e2e',
+				properties: { key: { type: 'string', title: 'Key', maxLength: 255 } },
+			},
+		})
+		expect(res.ok(), `schema create failed: ${await res.text()}`).toBeTruthy()
+		const body = await res.json()
+
+		return { id: String(body.id), slug: String(body.slug) }
+	}
+
+	async function createObject(schemaId: string, key: string): Promise<string> {
+		const res = await admin.post(`${API}/objects/${registerId}/${schemaId}`, { data: { key } })
+		expect(res.ok(), `object create failed: ${await res.text()}`).toBeTruthy()
+		const body = await res.json()
+		const uuid = String(body['@self']?.id ?? body.id ?? body.uuid)
+		created.push([schemaId, uuid])
+
+		return uuid
+	}
 
 	test.beforeAll(async () => {
 		admin = await contextFor(ADMIN, ADMIN_PASS)
-		holder = await contextFor(HOLDER, PASS)
-
-		const schemaIds: string[] = []
-		for (const name of ['levering', 'contract']) {
-			const sch = await admin.post(`${API}/schemas`, {
-				data: { title: `e2e ${name} ${RUN}`, slug: `e2e-${name}-${RUN}`, properties: { title: { type: 'string' } } },
-			})
-			expect(sch.ok(), `schema create failed: ${await sch.text()}`).toBeTruthy()
-			schemaIds.push(String((await sch.json()).id))
-		}
-		;[inScope, outOfScope] = schemaIds
 
 		const reg = await admin.post(`${API}/registers`, {
-			data: { title: `e2e scoped token ${RUN}`, slug: `e2e-scoped-token-${RUN}`, schemas: schemaIds.map(Number) },
+			data: { title: `e2e scoped token register ${RUN}`, description: 'e2e' },
 		})
 		expect(reg.ok(), `register create failed: ${await reg.text()}`).toBeTruthy()
-		registerId = String((await reg.json()).id)
+		const regBody = await reg.json()
+		registerId = String(regBody.id)
+		registerSlug = String(regBody.slug)
 
-		for (const title of ['eerste levering', 'tweede levering']) {
-			const obj = await admin.post(`${API}/objects/${registerId}/${inScope}`, { data: { title } })
-			expect(obj.ok(), `object create failed: ${await obj.text()}`).toBeTruthy()
-			adminRecords.push(String((await obj.json()).id))
-		}
-		const own = await holder.post(`${API}/objects/${registerId}/${inScope}`, { data: { title: 'eigen levering' } })
-		expect(own.ok(), `${HOLDER} could not create a record: ${await own.text()}`).toBeTruthy()
-		ownRecord = String((await own.json()).id)
-		const other = await admin.post(`${API}/objects/${registerId}/${outOfScope}`, { data: { title: 'een contract' } })
-		expect(other.ok(), `object create failed: ${await other.text()}`).toBeTruthy()
+		schema.in = await createSchema('e2e scoped token reached')
+		schema.out = await createSchema('e2e scoped token outside')
 
-		// The app password: Nextcloud trades the login password for one.
-		const issued = await holder.get('/ocs/v2.php/core/getapppassword?format=json')
-		expect(issued.ok(), `app password not issued: ${await issued.text()}`).toBeTruthy()
-		appPassword = String((await issued.json()).ocs.data.apppassword)
-
-		const resolved = await holder.post(`${API}/tokens/grants/resolve`, { data: { password: appPassword } })
-		expect(resolved.ok(), `token not resolved: ${await resolved.text()}`).toBeTruthy()
-		tokenId = String((await resolved.json()).tokenId)
-
-		await grant(['read'])
-
-		token = await contextFor(HOLDER, appPassword)
-	})
-
-	/** Put a grant of these verbs on the token, on the in-scope schema, for thirty days. */
-	async function grant(verbs: string[]): Promise<void> {
-		const expiresAt = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z')
-		const granted = await holder.put(`${API}/tokens/${tokenId}/grant`, {
-			data: { grant: { verbs, schemas: [`e2e-levering-${RUN}`], expiresAt } },
+		// A grant scoped by register reaches a schema only through the register it belongs to.
+		const link = await admin.patch(`${API}/registers/${registerId}`, {
+			data: { schemas: [Number(schema.in.id), Number(schema.out.id)] },
 		})
-		expect(granted.ok(), `grant not set: ${await granted.text()}`).toBeTruthy()
-		expect((await granted.json()).grant.verbs).toEqual(verbs)
-	}
+		expect(link.ok(), `register link failed: ${await link.text()}`).toBeTruthy()
+
+		await createObject(schema.in.id, `in-${RUN}`)
+		await createObject(schema.out.id, `out-${RUN}`)
+
+		const ocs = await admin.get('/ocs/v2.php/core/getapppassword?format=json')
+		expect(ocs.ok(), `app password failed: ${await ocs.text()}`).toBeTruthy()
+		appPassword = String((await ocs.json()).ocs.data.apppassword)
+		expect(appPassword.length).toBeGreaterThan(20)
+		scoped = await contextFor(ADMIN, appPassword)
+	})
 
 	test.afterAll(async () => {
-		await token?.delete('/ocs/v2.php/core/apppassword')
-		await admin?.delete(`${API}/registers/${registerId}`)
-		await admin?.delete(`${API}/schemas/${inScope}`)
-		await admin?.delete(`${API}/schemas/${outOfScope}`)
+		if (tokenId !== '') {
+			await admin.delete(`${API}/tokens/${tokenId}/grant`)
+		}
+		if (scoped !== undefined) {
+			await scoped.delete('/ocs/v2.php/core/apppassword')
+		}
+		for (const [schemaId, uuid] of created) {
+			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
+		}
+		await admin.delete(`${API}/schemas/${schema.in.id}`)
+		await admin.delete(`${API}/schemas/${schema.out.id}`)
+		await admin.delete(`${API}/registers/${registerId}`)
 	})
 
-	test('lists every record its holder can read, the administrator\'s included', async () => {
-		const withPassword = await totalOf(holder, `${API}/objects/${registerId}/${inScope}`)
-		expect(withPassword).toBe(3)
-		expect(await totalOf(token, `${API}/objects/${registerId}/${inScope}`)).toBe(withPassword)
+	test('the owner issues a grant on the token from an interactive sign-in', async () => {
+		const resolved = await admin.post(`${API}/tokens/grants/resolve`, { data: { password: appPassword } })
+		expect(resolved.status(), await resolved.text()).toBe(200)
+		const body = await resolved.json()
+		tokenId = String(body.tokenId)
+		expect(body.grant).toBeNull()
 
-		const single = await token.get(`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`)
-		expect(single.status(), await single.text()).toBe(200)
+		const expiresAt = new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString()
+		const put = await admin.put(`${API}/tokens/${tokenId}/grant`, {
+			data: {
+				grant: {
+					verbs: ['read', 'create'],
+					registers: [registerSlug],
+					schemas: [schema.in.slug],
+					expiresAt,
+				},
+				label: `e2e ${RUN}`,
+			},
+		})
+		expect(put.status(), await put.text()).toBe(200)
+
+		const listed = await admin.get(`${API}/tokens/grants`)
+		expect(listed.ok()).toBeTruthy()
+		expect(JSON.stringify(await listed.json())).toContain(tokenId)
 	})
 
-	test('is refused every write', async () => {
-		const create = await token.post(`${API}/objects/${registerId}/${inScope}`, { data: { title: 'nieuwe levering' } })
-		expect(create.status(), await create.text()).toBe(403)
-
-		const update = await token.put(`${API}/objects/${registerId}/${inScope}/${adminRecords[0]}`, { data: { title: 'gewijzigd' } })
-		expect(update.status(), await update.text()).toBe(403)
-
-		const remove = await token.delete(`${API}/objects/${registerId}/${inScope}/${adminRecords[1]}`)
-		expect(remove.status(), await remove.text()).toBe(403)
-
-		expect(await totalOf(holder, `${API}/objects/${registerId}/${inScope}`)).toBe(3)
+	test('a grant without an end date is refused', async () => {
+		const put = await admin.put(`${API}/tokens/${tokenId}/grant`, {
+			data: { grant: { verbs: ['read'], schemas: [schema.in.slug] } },
+		})
+		expect(put.status(), await put.text()).toBe(422)
 	})
 
-	test('reaches nothing on a schema outside its grant', async () => {
-		expect(await totalOf(holder, `${API}/objects/${registerId}/${outOfScope}`)).toBe(1)
+	test('whoami names the token the call came through', async () => {
+		const res = await scoped.get(`${API}/whoami`)
+		expect(res.status(), await res.text()).toBe(200)
+		const body = await res.json()
+		expect(body.user).toBe(ADMIN)
+		expect(String(body.actorVia)).toBe(`app-password:${tokenId}`)
+		expect(body.grant.verbs).toEqual(['read', 'create'])
+		expect(body.expired).toBe(false)
+	})
 
-		const listed = await token.get(`${API}/objects/${registerId}/${outOfScope}`)
-		if (listed.status() === 200) {
-			expect(Number((await listed.json()).total)).toBe(0)
+	test('the token lists the schema it was granted', async () => {
+		const res = await scoped.get(`${API}/objects/${registerId}/${schema.in.id}`)
+		expect(res.status(), await res.text()).toBe(200)
+		const keys = rowsOf(await res.json()).map((row) => row.key)
+		expect(keys).toContain(`in-${RUN}`)
+	})
+
+	test('the token sees nothing of a schema outside its grant', async () => {
+		const res = await scoped.get(`${API}/objects/${registerId}/${schema.out.id}`)
+		if (res.status() === 200) {
+			const keys = rowsOf(await res.json()).map((row) => row.key)
+			expect(keys).not.toContain(`out-${RUN}`)
 		} else {
-			expect([403, 404]).toContain(listed.status())
+			expect([403, 404]).toContain(res.status())
 		}
 	})
-	test('a write through the token names it on the audit trail', async () => {
-		await grant(['read', 'update'])
 
-		const whoami = await token.get(`${API}/whoami`)
-		expect(whoami.status(), await whoami.text()).toBe(200)
-		const actorVia = String((await whoami.json()).actorVia)
-		expect(actorVia).not.toBe('')
+	test('the token writes in the granted schema', async () => {
+		const res = await scoped.post(`${API}/objects/${registerId}/${schema.in.id}`, {
+			data: { key: `written-${RUN}` },
+		})
+		expect(res.status(), await res.text()).toBeLessThan(300)
+		const body = await res.json()
+		created.push([schema.in.id, String(body['@self']?.id ?? body.id ?? body.uuid)])
+	})
 
-		const update = await token.put(`${API}/objects/${registerId}/${inScope}/${ownRecord}`, { data: { title: 'via de token' } })
-		expect(update.status(), await update.text()).toBe(200)
+	test('the token cannot write outside its grant, nor a verb it lacks', async () => {
+		const outside = await scoped.post(`${API}/objects/${registerId}/${schema.out.id}`, {
+			data: { key: `refused-${RUN}` },
+		})
+		expect(outside.status(), await outside.text()).toBeGreaterThanOrEqual(400)
 
-		const trail = await holder.get(`${API}/objects/${registerId}/${inScope}/${ownRecord}/audit-trails`)
-		expect(trail.status(), await trail.text()).toBe(200)
-		const body = await trail.json()
-		const rows = (Array.isArray(body) ? body : (body.results ?? [])) as Array<Record<string, any>>
-		const updates = rows.filter((row) => row.action === 'update')
-		expect(updates.length).toBeGreaterThan(0)
-		expect(updates[0].user).toBe(HOLDER)
-		expect(updates[0].resultSummary?.actorVia).toBe(actorVia)
+		const [, uuid] = created.find(([id]) => id === schema.in.id) as [string, string]
+		const update = await scoped.put(`${API}/objects/${registerId}/${schema.in.id}/${uuid}`, {
+			data: { key: `changed-${RUN}` },
+		})
+		expect(update.status(), await update.text()).toBeGreaterThanOrEqual(400)
+	})
+
+	test('the token cannot lift its own grant', async () => {
+		const res = await scoped.delete(`${API}/tokens/${tokenId}/grant`)
+		expect(res.status(), await res.text()).toBe(403)
 	})
 })

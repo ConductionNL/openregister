@@ -7,7 +7,8 @@
 - [x] 1.3 Expiry and note fields carried from the platform's own share shape.
 - [x] 1.4 Explicit permission bit mapping; an unmapped bit is refused naming the bit (D-2).
 - [x] 1.5 A schema declaration opting its objects into platform sharing, defaulting to out (D-3).
-- [ ] 2.1 `tests/e2e/ci/platform-share-provider.spec.ts`: share an object, find it in shared with you, fail an update on a read share.
+- [x] 2.1 `tests/e2e/ci/platform-share-provider.spec.ts`: share an object, find it in shared with you, fail an update on a read share.
+      - 5 Dec (or-08, live NC 34 + PostgreSQL 16): 5/5 green; on main's code the first test fails. The run found two defects the unit tests could not: a grant stayed pending for its recipient (the Activity app's ShareCreatedEvent listener throws on an object folder and core stops before its own auto-accept; `GrantAcceptance` now applies core's rule after the grant), and the gate never refused (core honours a BeforeShareCreatedEvent error only with stopped propagation; the listener now stops it). Core's sharing API answers a refusal with its generic 403 "Failed to create share."; the bit is named in the exception core logs.
 - [x] 2.2 Unit tests: one share in both lists, the refused bit, the opted-out schema.
       - refused bit and opted-out schema: `PlatformShareRoutingListenerTest`, `PlatformSharePermissions` tests; one share in the object's own list: `ObjectShareReaderTest::testAShareMadeThroughThePlatformSurfaceIsListedOnce` (core's shared-with-you half is core's list, checked live in 2.1)
 - [x] 2.3 `openspec validate platform-share-provider --strict`.

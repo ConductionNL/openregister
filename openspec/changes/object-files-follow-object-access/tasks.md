@@ -55,5 +55,5 @@
 
 - [x] 7.1 Diff check on changed files while building
 - [x] 7.2 Run `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint` once before the PR, and record the exit codes in the PR body
-- [ ] 7.3 Update `file-actions` requirements that describe the transfer and share-back fallback, so the main spec no longer promises a step that is gone
-  - At archive: the transfer and share-back sentences in `file-actions` go when this change is synced.
+- [x] 7.3 Update `file-actions` requirements that describe the transfer and share-back fallback, so the main spec no longer promises a step that is gone
+  - or-12, 5 Dec: a MODIFIED delta of "Publishing, ZIP export, sharing and batch operations follow the system-user share model" in this change's `specs/file-actions/spec.md`: managed folders are never re-owned or shared back, the folder paths call neither `transferFolderOwnershipIfNeeded()` nor a share with the current user, and the file-level fallback stays only for folders bound from outside the managed tree (both calls are still in `CreateFileHandler` and `UpdateFileHandler`, and never fire for a file written as the `openregister` account). New scenario: a save into a managed folder shares nothing back. It lands in the main spec when the change is synced.

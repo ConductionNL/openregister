@@ -308,7 +308,7 @@ class FederationController extends Controller {
 	 *       another organisation's id is a 404, and the change goes through `setStatus()` with
 	 *       the same rights check as a revoke.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function acceptShare(int $id): JSONResponse {
@@ -325,7 +325,7 @@ class FederationController extends Controller {
 	 * @no-admin-idor-exempt The id IS caller-supplied, and it is checked one layer down, as for
 	 *       {@see acceptShare()}.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function declineShare(int $id): JSONResponse {

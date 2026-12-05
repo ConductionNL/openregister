@@ -159,7 +159,7 @@ that number is read, so "done" is a measurement rather than an opinion.
       - `findMultipleOptimized()`: it returns stored rows WITHOUT composition,
         the map holds composed schemas, so either way round the value changes.
 
-- [ ] **Task 3 — make the miss path cheap.**
+- [x] **Task 3 — make the miss path cheap.**
       Only for reads that genuinely miss the map:
       - stop `SELECT *` where only metadata is needed — the `properties` blob
         is ~2 KB per row and is hydrated 5,135 times today;
@@ -205,6 +205,22 @@ that number is read, so "done" is a measurement rather than an opinion.
       then slug, then uuid; uuid-shaped uuid then slug; else slug then uuid).
       This change now uses main's arms and keeps only what it adds on top:
       the row cache, the narrow probes and the `LOWER(slug)` indexes.
+      5 Dec: CLOSED without narrowing `findAll()` / `findBySlug()`, because no
+      caller can be shown to need metadata only in a way that saves a read.
+      `findBySlug()` has five callers, none on the object write path, and all
+      use the whole schema: `ManifestService` reads `configuration` and
+      returns the schemas, `RelatedRowQueryApplier` filters against the
+      returned schema, `ImportHandler` returns the candidate and assigns the
+      external schema to the seed object. Of the `findAll()` callers on the
+      write path, `CascadingHandler::findSchemaBySlug()` returns the full
+      schema and `SaveLookups::scanSchemas()` keeps every listed schema in its
+      `schemaCache`, which `schema()` hands out as a full schema later in the
+      save. The one id-and-slug-only consumer,
+      `RelationCascadeHandler::resolveSchemaReference()`'s slug fallback,
+      reads the same unpaged list that `findAll()` already memoises once per
+      request for `SaveLookups`; a narrow read there would add a query to
+      that request, not remove one. The rows of the id-set reads were already
+      narrowed (c7).
 
 - [x] **Task 4 — cross-request cache.**
       APCu layer keyed on `schema.id + schema.updated`, so a cold worker does
@@ -247,6 +263,9 @@ that number is read, so "done" is a measurement rather than an opinion.
       a repair step for existing rows. The 2,728-branch `UNION ALL` is then
       deleted, not optimised — 86 % of its cost is planning, which no index
       can touch.
+      5 Dec: still open. Not started in the or-10 lane: it needs a new table,
+      write-path maintenance on every create/update/delete, a backfill
+      migration and a repair step, which did not fit after tasks 7, 2 and 3.
 
 ## Transaction and post-write work
 

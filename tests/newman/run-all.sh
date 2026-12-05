@@ -117,6 +117,7 @@ DOMAIN_ORDER=(
     "flow-subjects"
     "delegation"
     "task-delegation-mandate"
+    "token-row-condition"
     "register-descriptors"
     "working-calendars"
     "object-watchers"
@@ -142,6 +143,10 @@ DOMAIN_ORDER=(
     "run-migration"
     "lifecycle-side-moves"
     "import-run-readback"
+    "app-harvest"
+    "semantic-object-handoff"
+    "organisation-from-property"
+    "webhook-lifecycle"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
@@ -176,6 +181,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).
     [task-delegation-mandate]="$REPO_ROOT/tests/integration/openregister-task-delegation-mandate.postman_collection.json"
+    # A scoped token's grant with a row condition (match) through the route
+    # (scoped-api-tokens W.1, row 12.19).
+    [token-row-condition]="$REPO_ROOT/tests/integration/openregister-token-row-condition.postman_collection.json"
     # A reviewer owns their decision on a relation on an object's file:
     # one decides, a second is refused 403 decision-owned, the decision
     # reads back (reviewer-owns-their-decisions 1.3).
@@ -309,6 +317,17 @@ declare -A DOMAIN_COLLECTIONS=(
     # a written row naming its object, refused rows with their reasons, the failing rows as CSV, the created
     # object's audit entry naming the run, and a retry naming the original. Uploads the two CSVs beside it.
     [import-run-readback]="$REPO_ROOT/tests/integration/openregister-import-run-readback.postman_collection.json"
+    # app-harvest-fetchers-and-flow-node 8.2: source types, a scheduled source refused without runAs (422),
+    # the source's flow and sync now returning a run id, the conflicts list, a resolve and its refusals.
+    [app-harvest]="$REPO_ROOT/tests/newman/openregister-app-harvest.postman_collection.json"
+    # semantic-object-handoff-engine 6.2: availability and execute: available, executed with provenance both
+    # ways, unavailable (409), queued (202 parked), not declared (404), forbidden (403).
+    [semantic-object-handoff]="$REPO_ROOT/tests/newman/openregister-semantic-object-handoff.postman_collection.json"
+    # object-organisation-from-a-property 1.3: an object takes its organisation from the property its schema
+    # names; a user of only the other organisation does not see it; the 403 non-member and 422 unknown bodies.
+    [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
+    # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
+    [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

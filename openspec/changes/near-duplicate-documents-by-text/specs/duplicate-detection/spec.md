@@ -8,7 +8,7 @@ status: proposed
 
 ### Requirement: Every extracted file carries a text signature (REQ-NDT-001)
 
-When `TextExtractionService` stores text chunks for a file it SHALL compute and store a MinHash signature of 128 values over word 5-shingles of the normalised text (lower-cased, whitespace folded, punctuation stripped), the shingle count and the SHA-256 of the normalised text. A file with fewer than 50 shingles SHALL get no signature and SHALL be reported as `tooShort`. A re-extraction SHALL replace the signature; deleting a file's chunks SHALL delete its signature. The signature computation SHALL be deterministic: the same text gives the same signature on every instance.
+When `TextExtractionService` stores a file's text chunks it SHALL store a 128-value MinHash signature over word 5-shingles of the normalised text (lower-cased, whitespace folded, punctuation stripped), the shingle count and the text's SHA-256. Under 50 shingles there is no signature and the file is `tooShort`. A re-extraction SHALL replace the signature and deleting the chunks SHALL delete it. The same text SHALL give the same signature on every instance.
 
 #### Scenario: a re-extracted file gets a fresh signature
 <!-- @e2e exclude Covered by PHPUnit TextSignatureTest::testReExtractionReplacesTheSignature through TextExtractionService::extractFile. -->
@@ -26,7 +26,7 @@ When `TextExtractionService` stores text chunks for a file it SHALL compute and 
 
 ### Requirement: Near-identical documents are grouped by their text (REQ-NDT-002)
 
-`GET /api/files/near-duplicates` SHALL accept exactly one scope of `objectIds`, `folderId` or `fileIds`, SHALL drop every file the caller may not read before comparing, and SHALL return `groups: [{representative, members: [{fileId, similarity, identicalText}]}]` and `notCompared: [{fileId, reason}]` with reason `noText`, `tooShort` or `notExtracted`. Candidate pairs SHALL be found by banding (32 bands of 4 rows), never by comparing all pairs, and SHALL be grouped when their estimated Jaccard similarity is at or above the threshold (`duplicates.textThreshold`, default 0.9, refused outside 0.5 to 1). The representative SHALL be the earliest created file of the group. A scope of more than 5000 files SHALL be refused with 400.
+`GET /api/files/near-duplicates` SHALL take one scope (`objectIds`, `folderId` or `fileIds`, at most 5000 files, else 400), drop unreadable files before comparing, and return `groups[{representative, members[{fileId, similarity, identicalText}]}]` and `notCompared[{fileId, reason}]` (`noText`, `tooShort`, `notExtracted`). Pairs SHALL come from banding (32 bands of 4 rows), grouped at or above `duplicates.textThreshold` (default 0.9, 0.5 to 1). The earliest created file represents a group.
 
 #### Scenario: a forwarded mail, its reply and its print are grouped
 - **GIVEN** three files on one object: `mail.eml`, `fw-mail.eml` that adds a forward header, and `mail.pdf` printed from the first, plus an unrelated `besluit.pdf`

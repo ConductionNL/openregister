@@ -1913,3 +1913,57 @@ objects rather than evaluated per object.
 - **WHEN** the rule is evaluated over the schema
 - **THEN** the due objects are selected by an indexed comparison
 - @e2e exclude {query plan, covered by a performance unit test}
+
+### Requirement: An organisation's work in one app can be halted without halting anyone else
+
+Open Register SHALL keep per-organisation halts, each naming the organisation, the app, a node-type prefix (default `<app>.`), a reason, the actor who engaged it and when. Engaging and releasing SHALL require a signed-in actor and SHALL be recorded on the audit trail. While a halt is engaged, a flow step whose node type starts with its prefix SHALL be refused for runs of that organisation, and SHALL run for every other organisation; a step whose run's organisation cannot be established SHALL be refused while a halt matches its node type. Open Register SHALL offer a read that answers, for an organisation, an app and optionally a node type, the halt that applies or none, so an app can stop work that does not run as a flow step.
+
+#### Scenario: one organisation's agent work stops, another's continues
+
+- **GIVEN** an administrator engaged a halt for organisation A and app `hermiq` with reason "Incident 42"
+- **WHEN** a flow step of type `hermiq.agent-tick` is about to run for a run of organisation A, and one for a run of organisation B
+- **THEN** the step of organisation A is refused with a reason naming "Incident 42"
+- **AND** the step of organisation B runs
+- **AND** a step of type `openregister.http` of organisation A runs
+- @e2e exclude {flow oversight, no page; covered by OrganisationHaltTest}
+
+#### Scenario: an app asks before work outside a flow
+
+- **GIVEN** the same halt
+- **WHEN** hermiq asks whether organisation A's `hermiq` work is halted
+- **THEN** it gets the halt with its reason, actor and time
+- **AND** after the halt is released it gets none, and the audit trail holds an engaged and a released row naming the actor
+- @e2e exclude {service read, no page; covered by OrganisationHaltTest}
+
+#### Scenario: a halt that could not be recorded properly is refused
+
+- **GIVEN** no signed-in actor, or no reason, or no app, or an organisation that does not exist, or the same halt already engaged
+- **WHEN** a halt is engaged
+- **THEN** it is refused with a reason and nothing is stored
+- @e2e exclude {refusal path; covered by OrganisationHaltTest and OrganisationHaltControllerTest}
+
+### Requirement: A person draws parallel paths and waits in the flow editor, and the flow runs as drawn
+
+The flow editor SHALL let a person draw two or more edges out of one node to start parallel paths, mark the node where they meet as waiting for all of them (`join: true`), and place an await-signal node where the process waits for something outside it. The saved flow SHALL run exactly as drawn. A process imported from BPMN SHALL open on the same canvas as nodes and edges, and SHALL be edited and saved like a drawn flow.
+
+#### Scenario: Two checks run side by side and the decision waits for both
+- **GIVEN** a flow in the editor with a start node and a node `Beslissen`
+- **WHEN** an author draws edges from the start node to `Budget toetsen` and to `Vergunning toetsen`, draws both into `Beslissen`, and turns on "Wait for all paths" on `Beslissen`
+- **AND** saves the flow
+- **THEN** the stored flow has two edges out of the start node and `join: true` on `Beslissen`
+- **AND** a run reaches `Beslissen` once, after both checks have finished
+- @e2e exclude {specified only; task 2.1 adds the e2e}
+
+#### Scenario: A process waits for an answer from outside
+- **GIVEN** the flow above with an await-signal node `Wachten op advies` placed before `Beslissen`
+- **WHEN** a run reaches `Wachten op advies`
+- **THEN** the run page shows the run waiting at that node
+- **AND** when the signal arrives the run continues to `Beslissen`
+- @e2e exclude {specified only; task 2.1 adds the e2e}
+
+#### Scenario: A process modelled in another tool is edited here
+- **GIVEN** a BPMN file with a parallel gateway that splits into two tasks and joins them again
+- **WHEN** an administrator imports it and opens the flow
+- **THEN** the canvas shows the two paths and the joined node with "Wait for all paths" on
+- **AND** after the administrator moves a node and saves, the flow runs as before
+- @e2e exclude {specified only; task 1.3 adds the import e2e}
