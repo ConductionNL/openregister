@@ -49,11 +49,16 @@
       nc-vue runtime renders the set's manifest. (openbuild #181)
 
 ## Phase 8 — UI + governance
-- [ ] nc-vue `CnConfigurationStore` — user settings pane: pick which GitHub
+- [x] nc-vue `CnConfigurationStore` — user settings pane: pick which GitHub
       credential the store uses + instance signing key + browse-by-type discovery. (nc-vue #242)
       Unticked 2026-10-30: `git grep CnConfigurationStore` finds nothing on nextcloud-vue
       `main` or `development`; the shared store page is `CnStorePage`, which lists only the
       types a manifest declares.
+      Done (or-11, 5 Dec 2026): nextcloud-vue#2886 adds `CnConfigurationStore` (the person's
+      GitHub credentials, stored as the `federated-config-credential` preference this
+      controller reads; the instance public key with a copy button; a type select over
+      `/api/federated-config/types` listing `/api/federated-config/discover` results, browse
+      only). Mounted in OpenRegister's user settings dialog after Credentials.
 - [x] Store type `nldesign.theme`: add `"nldesign.theme"` to `store.types` in
       `src/manifest.json` (next to `openregister.configset` and `openregister.flows`), so the
       Store page offers thematiq's shareable theme (registered by thematiq's
@@ -66,11 +71,18 @@
       only the declared types `FederatedStoreCatalog::ownedTypes()` finds in the registry, for
       both the filter kinds and the searched types. Unit-tested on the controller and the
       catalogue; the live Store-page check with thematiq on and off is not done here.
+      Live (or-11, 5 Dec 2026, NC34 + PostgreSQL 16, thematiq development): with thematiq on,
+      `GET /api/store/items` offers `nldesign.theme`; off, it is absent. The chips read raw ids
+      while nothing was published, so the search now also serves `kindNames`
+      (openregister#12373, nextcloud-vue#2888) and the chip reads "NL Design theme".
 - [x] Org source-allowlist / trusted-keys **admin** UI (config keys exist; no UI yet).
       Done: `FederatedTrustConfiguration` section in the admin settings — allowed sources,
       trusted publisher keys, the unsigned-bundle switch, publish/install groups and this
       instance's public key with a copy button, over the existing trust API. Unit-tested;
       not browser-checked here.
+      Browser-checked (or-11, 5 Dec 2026, NC34 + PostgreSQL 16): on the Integrations tab an
+      administrator sees this instance's key and saves the allowed sources, which the trust
+      API then returns (`tests/e2e/ci/configuration-store-settings.spec.ts`, 4 passed x2).
 - [x] "How to share a config" end-user docs. Done: `docs/tutorials/user/09-share-a-configuration.md`,
       linked from `docs/federated-configuration.md`.
 
