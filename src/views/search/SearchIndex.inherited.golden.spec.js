@@ -10,6 +10,7 @@ import { objectStore, schemaStore } from '../../store/store.js'
  * @spec exclude Golden record of client-side schema property merging.
  */
 
+jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },

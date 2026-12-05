@@ -944,71 +944,6 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **AND** `@self.objects` holds every property they could see directly
 - @e2e exclude {intersection rule, covered by unit tests}
 
-## Current Implementation Status
-
-**Substantially implemented.** The row-level and field-level security system is production-ready with the following components:
-
-**Fully implemented (row-level security):**
-- `MagicRbacHandler` (`lib/Db/MagicMapper/MagicRbacHandler.php`) — SQL-level RBAC filtering with QueryBuilder integration and raw SQL for UNION queries. Supports conditional rules with `group` + `match`, dynamic variable resolution (`$organisation`, `$userId`, `$now`), MongoDB-style operators (`$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$exists`), owner bypass (`t._owner`), admin bypass, `public` and `authenticated` pseudo-groups, camelCase-to-snake_case column mapping, and SQL injection prevention via `quoteValue()`.
-- `PermissionHandler` (`lib/Service/Object/PermissionHandler.php`) — Schema-level RBAC with `hasPermission()` for non-query access checks, supporting conditional rules with object data for individual object authorization.
-- `MultiTenancyTrait` (`lib/Db/MultiTenancyTrait.php`) — Organisation-level data isolation with RBAC bypass detection via `hasConditionalRulesBypassingMultitenancy()`.
-
-**Fully implemented (field-level security):**
-- `PropertyRbacHandler` (`lib/Service/PropertyRbacHandler.php`) — Property-level RBAC with `canReadProperty()`, `canUpdateProperty()`, `filterReadableProperties()`, `getUnauthorizedProperties()`. Supports conditional rules with match criteria, admin bypass, `public`/`authenticated` pseudo-groups, and create-operation organisation match skipping.
-- `ConditionMatcher` (`lib/Service/ConditionMatcher.php`) — Evaluates match conditions with dynamic variable resolution (`$organisation`, `$userId`, `$now`), `@self` property lookup for system fields, and delegation to `OperatorEvaluator`.
-- `OperatorEvaluator` (`lib/Service/OperatorEvaluator.php`) — MongoDB-style operator evaluation for PHP-level condition matching (`$eq`, `$ne`, `$in`, `$nin`, `$exists`, `$gt`, `$gte`, `$lt`, `$lte`).
-- `Schema` entity (`lib/Db/Schema.php`) — `hasPropertyAuthorization()`, `getPropertyAuthorization()`, `getPropertiesWithAuthorization()` methods for inspecting property-level authorization rules.
-- Write-only secrets (`lib/Db/Schema.php`, `lib/Service/PropertyRbacHandler.php`) — top-level `writeOnly: true` via `hasWriteOnlyProperties()`/`getWriteOnlyProperties()`, and nested dot-paths via the `x-openregister-writeonly-paths` annotation (`Schema::WRITEONLY_PATHS_ANNOTATION`, `hasWriteOnlyPaths()`, `getWriteOnlyPaths()`). Both are enforced by `PropertyRbacHandler::stripWriteOnlyProperties()`, which strips the object body and the flattened `@self.relations` mirror. Enforcement is unconditional at the render boundary (`RenderObject::renderEntity()` and the list cheap path `redactWriteOnlyFromRows()`), gated only by `RenderObject::schemaHasWriteOnlyRule()`. The annotation is validated at save time by `Schema::validateWriteOnlyPathsValue()` and is the one configuration key exempt from per-key isolation: a malformed declaration aborts the save rather than being dropped, because a dropped write-only declaration is fail-open.
-- Save-side preservation (`lib/Service/PropertyRbacHandler.php`, `lib/Service/Object/SaveObject.php`) — the counterpart to the read-side strip (openregister#463). `collectOmittedWriteOnlyPaths()` reports which declared locations an incoming update payload omits, and `restoreWriteOnlyValues()` carries the stored values forward, both honouring top-level `writeOnly` and nested dot-paths under one rule (a top-level property is treated as a single-segment path). `SaveObject::prepareObjectForUpdate()` detects omissions against the raw payload before `setDefaultValues()` can materialise a key, and restores after `prepareObjectData()` (so an encrypted stored value is not double-encrypted) but before `fillMissingSchemaPropertiesWithNull()` (which would otherwise erase the absent-vs-explicit-null distinction). Absent preserves; explicit `null` clears. The stored value is read from the raw `ObjectEntity::getObject()` snapshot, never a rendered read.
-
-**Fully integrated across access methods:**
-- REST API: `RenderObject` calls `PropertyRbacHandler::filterReadableProperties()` during object rendering (line ~1065).
-- REST write: `SaveObject` calls `PropertyRbacHandler::getUnauthorizedProperties()` during save validation (line ~2562).
-- GraphQL queries: `GraphQLResolver` integrates `PropertyRbacHandler` for field-level filtering and `MagicRbacHandler` for query-level RLS.
-- GraphQL mutations: `GraphQLResolver` checks `PropertyRbacHandler::getUnauthorizedProperties()` before mutation execution.
-- Exports: `ExportService` uses `PropertyRbacHandler::canReadProperty()` to filter export columns (line ~531).
-- Search: `MagicRbacHandler::applyRbacFilters()` is called before search query execution, ensuring facet counts reflect accessible data.
-
-**Partially implemented:**
-- Save-side write-only preservation covers the single-object path only (`SaveObject::prepareObjectForUpdate()`, which also serves `saveObjectsStreaming()` since it delegates per row). The **bulk** path does not have it: `SaveObjects::saveObjects()` builds payloads via `extractBusinessData()` and persists through `MagicMapper::ultraFastBulkSave()` as an upsert-by-UUID (`INSERT ... ON CONFLICT DO UPDATE`), never reading the existing row (`existingObjects: []`), so a bulk update omitting a declared write-only location overwrites it. This is a narrower vector than the single-object round-trip — bulk payloads originate from import files rather than from a stripped GET — and closing it requires a chunk-level batched existing-row fetch gated on the schema declaring write-only. Tracked separately.
-- Audit logging of RLS/FLS decisions exists at debug level via `LoggerInterface` but is not integrated with Nextcloud's audit log (`OCP\Log\ILogFactory`) for production compliance visibility.
-- No dedicated security rule management API (rules are configured as part of the schema definition JSON, not via a separate CRUD endpoint).
-- No security rule testing/dry-run endpoint to preview what a user would see without executing the actual query.
-
-**Not implemented:**
-- `$CURRENT_USER.groups` dynamic variable for matching user group membership in conditions (currently only `$userId` for user identity).
-- `$CURRENT_USER.customAttribute` for matching against Nextcloud user profile attributes.
-- Security rule versioning or rollback capability.
-- Real-time security rule change propagation to active sessions (changes take effect on next request via schema reload).
-- Permission matrix UI for visual management of property-level authorization rules.
-
-## Standards & References
-- **PostgreSQL Row-Level Security (RLS)** — Conceptual reference for row-level filtering where policies define visibility predicates per table.
-- **Directus ABAC (v11)** — Competitive reference for filter-based permissions with dynamic variables (`$CURRENT_USER`, `$CURRENT_ROLE`, `$NOW`), additive policy system, and field-level access per CRUD action.
-- **ABAC — NIST SP 800-162** — Attribute-Based Access Control guide for fine-grained authorization using subject, object, and environment attributes.
-- **Dutch BIO (Baseline Informatiebeveiliging Overheid)** — Baseline information security for Dutch government organizations, requiring data compartmentalization and need-to-know access controls.
-- **AVG/GDPR** — Data protection regulation requiring purpose limitation and data minimization, supported by field-level security to restrict access to personal data fields.
-- **WCAG 2.1 AA** — Accessible display of security-restricted content (e.g., indicating that fields are hidden, not showing empty columns).
-- **RBAC — NIST RBAC Model** — Role-Based Access Control standard that `MagicRbacHandler` implements using Nextcloud groups as roles.
-- **MongoDB Query Operators** — The operator syntax (`$eq`, `$gt`, `$in`, etc.) used in match conditions follows MongoDB's filter query language.
-- **Nextcloud OCP Interfaces** — `IUserSession`, `IGroupManager`, `IAppConfig` for user identity and group resolution.
-- **ZGW Autorisaties API (VNG)** — Dutch government authorization patterns for zaaktype-based access control with confidentiality levels.
-
-## Cross-References
-- **`auth-system`** — Defines the authentication system that resolves all access methods to Nextcloud user identities before RLS/FLS evaluation. RLS and FLS depend on `IUserSession::getUser()` being set correctly by the auth system.
-- **`rbac-scopes`** — Maps Nextcloud group-based RBAC to OAuth2 scopes in the OAS output. Property-level authorization groups are extracted by `OasService` and included as OAuth2 scopes.
-- **`rbac-zaaktype`** — Schema-level RBAC per zaaktype. RLS and FLS extend this with finer-grained per-object and per-field control within the same schema.
-
-## Specificity Assessment
-- **Highly specific and substantially implemented**: All core RLS and FLS components are implemented and integrated across REST, GraphQL, search, and export access methods.
-- **Code-grounded scenarios**: Every scenario references specific classes (`MagicRbacHandler`, `PropertyRbacHandler`, `ConditionMatcher`, `OperatorEvaluator`), methods, and line numbers from the actual implementation.
-- **Complete operator coverage**: All 9 MongoDB-style operators are specified with SQL generation and PHP evaluation paths.
-- **Dynamic variables fully specified**: `$userId`, `$organisation`, `$now` with resolution paths, caching behavior, and null-handling.
-- **No major design ambiguity**: The condition syntax, evaluation order (schema > row > field), and interaction with multi-tenancy are well-defined.
-- **Minor gaps identified**: Audit log integration, security rule management API, and extended `$CURRENT_USER` variable support are the remaining enhancement opportunities.
-
-<!-- Added by change sensitive-field-reveal-audit (archived 2026-12-05). -->
-
 ### Requirement: A protected property can audit every reveal
 
 A property `authorization` block MAY declare `audit: true`. Schema save
@@ -1121,3 +1056,68 @@ with 403 and the names of the refused properties.
 - **THEN** the form shows `besluitdatum` disabled
 - **AND** the PATCH is refused with 403 naming `besluitdatum`
 - @e2e tests/e2e/field-access-editor.spec.ts
+
+## Current Implementation Status
+
+**Substantially implemented.** The row-level and field-level security system is production-ready with the following components:
+
+**Fully implemented (row-level security):**
+- `MagicRbacHandler` (`lib/Db/MagicMapper/MagicRbacHandler.php`) — SQL-level RBAC filtering with QueryBuilder integration and raw SQL for UNION queries. Supports conditional rules with `group` + `match`, dynamic variable resolution (`$organisation`, `$userId`, `$now`), MongoDB-style operators (`$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`, `$exists`), owner bypass (`t._owner`), admin bypass, `public` and `authenticated` pseudo-groups, camelCase-to-snake_case column mapping, and SQL injection prevention via `quoteValue()`.
+- `PermissionHandler` (`lib/Service/Object/PermissionHandler.php`) — Schema-level RBAC with `hasPermission()` for non-query access checks, supporting conditional rules with object data for individual object authorization.
+- `MultiTenancyTrait` (`lib/Db/MultiTenancyTrait.php`) — Organisation-level data isolation with RBAC bypass detection via `hasConditionalRulesBypassingMultitenancy()`.
+
+**Fully implemented (field-level security):**
+- `PropertyRbacHandler` (`lib/Service/PropertyRbacHandler.php`) — Property-level RBAC with `canReadProperty()`, `canUpdateProperty()`, `filterReadableProperties()`, `getUnauthorizedProperties()`. Supports conditional rules with match criteria, admin bypass, `public`/`authenticated` pseudo-groups, and create-operation organisation match skipping.
+- `ConditionMatcher` (`lib/Service/ConditionMatcher.php`) — Evaluates match conditions with dynamic variable resolution (`$organisation`, `$userId`, `$now`), `@self` property lookup for system fields, and delegation to `OperatorEvaluator`.
+- `OperatorEvaluator` (`lib/Service/OperatorEvaluator.php`) — MongoDB-style operator evaluation for PHP-level condition matching (`$eq`, `$ne`, `$in`, `$nin`, `$exists`, `$gt`, `$gte`, `$lt`, `$lte`).
+- `Schema` entity (`lib/Db/Schema.php`) — `hasPropertyAuthorization()`, `getPropertyAuthorization()`, `getPropertiesWithAuthorization()` methods for inspecting property-level authorization rules.
+- Write-only secrets (`lib/Db/Schema.php`, `lib/Service/PropertyRbacHandler.php`) — top-level `writeOnly: true` via `hasWriteOnlyProperties()`/`getWriteOnlyProperties()`, and nested dot-paths via the `x-openregister-writeonly-paths` annotation (`Schema::WRITEONLY_PATHS_ANNOTATION`, `hasWriteOnlyPaths()`, `getWriteOnlyPaths()`). Both are enforced by `PropertyRbacHandler::stripWriteOnlyProperties()`, which strips the object body and the flattened `@self.relations` mirror. Enforcement is unconditional at the render boundary (`RenderObject::renderEntity()` and the list cheap path `redactWriteOnlyFromRows()`), gated only by `RenderObject::schemaHasWriteOnlyRule()`. The annotation is validated at save time by `Schema::validateWriteOnlyPathsValue()` and is the one configuration key exempt from per-key isolation: a malformed declaration aborts the save rather than being dropped, because a dropped write-only declaration is fail-open.
+- Save-side preservation (`lib/Service/PropertyRbacHandler.php`, `lib/Service/Object/SaveObject.php`) — the counterpart to the read-side strip (openregister#463). `collectOmittedWriteOnlyPaths()` reports which declared locations an incoming update payload omits, and `restoreWriteOnlyValues()` carries the stored values forward, both honouring top-level `writeOnly` and nested dot-paths under one rule (a top-level property is treated as a single-segment path). `SaveObject::prepareObjectForUpdate()` detects omissions against the raw payload before `setDefaultValues()` can materialise a key, and restores after `prepareObjectData()` (so an encrypted stored value is not double-encrypted) but before `fillMissingSchemaPropertiesWithNull()` (which would otherwise erase the absent-vs-explicit-null distinction). Absent preserves; explicit `null` clears. The stored value is read from the raw `ObjectEntity::getObject()` snapshot, never a rendered read.
+
+**Fully integrated across access methods:**
+- REST API: `RenderObject` calls `PropertyRbacHandler::filterReadableProperties()` during object rendering (line ~1065).
+- REST write: `SaveObject` calls `PropertyRbacHandler::getUnauthorizedProperties()` during save validation (line ~2562).
+- GraphQL queries: `GraphQLResolver` integrates `PropertyRbacHandler` for field-level filtering and `MagicRbacHandler` for query-level RLS.
+- GraphQL mutations: `GraphQLResolver` checks `PropertyRbacHandler::getUnauthorizedProperties()` before mutation execution.
+- Exports: `ExportService` uses `PropertyRbacHandler::canReadProperty()` to filter export columns (line ~531).
+- Search: `MagicRbacHandler::applyRbacFilters()` is called before search query execution, ensuring facet counts reflect accessible data.
+
+**Partially implemented:**
+- Save-side write-only preservation covers the single-object path only (`SaveObject::prepareObjectForUpdate()`, which also serves `saveObjectsStreaming()` since it delegates per row). The **bulk** path does not have it: `SaveObjects::saveObjects()` builds payloads via `extractBusinessData()` and persists through `MagicMapper::ultraFastBulkSave()` as an upsert-by-UUID (`INSERT ... ON CONFLICT DO UPDATE`), never reading the existing row (`existingObjects: []`), so a bulk update omitting a declared write-only location overwrites it. This is a narrower vector than the single-object round-trip — bulk payloads originate from import files rather than from a stripped GET — and closing it requires a chunk-level batched existing-row fetch gated on the schema declaring write-only. Tracked separately.
+- Audit logging of RLS/FLS decisions exists at debug level via `LoggerInterface` but is not integrated with Nextcloud's audit log (`OCP\Log\ILogFactory`) for production compliance visibility.
+- No dedicated security rule management API (rules are configured as part of the schema definition JSON, not via a separate CRUD endpoint).
+- No security rule testing/dry-run endpoint to preview what a user would see without executing the actual query.
+
+**Not implemented:**
+- `$CURRENT_USER.groups` dynamic variable for matching user group membership in conditions (currently only `$userId` for user identity).
+- `$CURRENT_USER.customAttribute` for matching against Nextcloud user profile attributes.
+- Security rule versioning or rollback capability.
+- Real-time security rule change propagation to active sessions (changes take effect on next request via schema reload).
+- Permission matrix UI for visual management of property-level authorization rules.
+
+## Standards & References
+- **PostgreSQL Row-Level Security (RLS)** — Conceptual reference for row-level filtering where policies define visibility predicates per table.
+- **Directus ABAC (v11)** — Competitive reference for filter-based permissions with dynamic variables (`$CURRENT_USER`, `$CURRENT_ROLE`, `$NOW`), additive policy system, and field-level access per CRUD action.
+- **ABAC — NIST SP 800-162** — Attribute-Based Access Control guide for fine-grained authorization using subject, object, and environment attributes.
+- **Dutch BIO (Baseline Informatiebeveiliging Overheid)** — Baseline information security for Dutch government organizations, requiring data compartmentalization and need-to-know access controls.
+- **AVG/GDPR** — Data protection regulation requiring purpose limitation and data minimization, supported by field-level security to restrict access to personal data fields.
+- **WCAG 2.1 AA** — Accessible display of security-restricted content (e.g., indicating that fields are hidden, not showing empty columns).
+- **RBAC — NIST RBAC Model** — Role-Based Access Control standard that `MagicRbacHandler` implements using Nextcloud groups as roles.
+- **MongoDB Query Operators** — The operator syntax (`$eq`, `$gt`, `$in`, etc.) used in match conditions follows MongoDB's filter query language.
+- **Nextcloud OCP Interfaces** — `IUserSession`, `IGroupManager`, `IAppConfig` for user identity and group resolution.
+- **ZGW Autorisaties API (VNG)** — Dutch government authorization patterns for zaaktype-based access control with confidentiality levels.
+
+## Cross-References
+- **`auth-system`** — Defines the authentication system that resolves all access methods to Nextcloud user identities before RLS/FLS evaluation. RLS and FLS depend on `IUserSession::getUser()` being set correctly by the auth system.
+- **`rbac-scopes`** — Maps Nextcloud group-based RBAC to OAuth2 scopes in the OAS output. Property-level authorization groups are extracted by `OasService` and included as OAuth2 scopes.
+- **`rbac-zaaktype`** — Schema-level RBAC per zaaktype. RLS and FLS extend this with finer-grained per-object and per-field control within the same schema.
+
+## Specificity Assessment
+- **Highly specific and substantially implemented**: All core RLS and FLS components are implemented and integrated across REST, GraphQL, search, and export access methods.
+- **Code-grounded scenarios**: Every scenario references specific classes (`MagicRbacHandler`, `PropertyRbacHandler`, `ConditionMatcher`, `OperatorEvaluator`), methods, and line numbers from the actual implementation.
+- **Complete operator coverage**: All 9 MongoDB-style operators are specified with SQL generation and PHP evaluation paths.
+- **Dynamic variables fully specified**: `$userId`, `$organisation`, `$now` with resolution paths, caching behavior, and null-handling.
+- **No major design ambiguity**: The condition syntax, evaluation order (schema > row > field), and interaction with multi-tenancy are well-defined.
+- **Minor gaps identified**: Audit log integration, security rule management API, and extended `$CURRENT_USER` variable support are the remaining enhancement opportunities.
+
+<!-- Added by change sensitive-field-reveal-audit (archived 2026-12-05). -->

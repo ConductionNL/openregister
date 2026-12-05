@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use ddn\sapp\PDFObject;
  * Known limit: a tagged PDF's structure tree is kept, so alternate text it
  * holds for elements of a blanked page survives there.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class PdfPageBlanker {
 
@@ -74,7 +74,7 @@ class PdfPageBlanker {
 	 *
 	 * @return bool True when the box reaches every edge.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public static function coversThePage(ImageRegion $region): bool {
 		$box = $region->box;
@@ -92,7 +92,7 @@ class PdfPageBlanker {
 	 *
 	 * @return array{0: list<int>, 1: array<int, list<ImageRegion>>} The pages a full-page region covers, and the regions of the other pages.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function split(array $regionsByPage): array {
 		$blanked = [];
@@ -114,7 +114,7 @@ class PdfPageBlanker {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function blank(PDFDoc $doc, array $pages): void {
 		if ($pages === []) {

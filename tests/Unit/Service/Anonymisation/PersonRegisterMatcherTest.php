@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
  */
 
 declare(strict_types=1);

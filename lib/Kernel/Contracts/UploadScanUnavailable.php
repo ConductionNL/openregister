@@ -28,7 +28,7 @@ use RuntimeException;
  * this rather than writing unscanned; the scan itself answers with the same
  * body when files_antivirus is absent or its scanner fails.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 final class UploadScanUnavailable extends RuntimeException implements UploadRefusalInterface {
 

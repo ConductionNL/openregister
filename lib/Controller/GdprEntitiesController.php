@@ -45,6 +45,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * GdprEntitiesController handles GDPR entity management operations
@@ -473,7 +474,7 @@ class GdprEntitiesController extends Controller {
 		$entity = $this->entityMapper->find($id);
 
 		if ($this->isOutsideCallerOrganisations(entity: $entity) === true) {
-			throw new \OCP\AppFramework\Db\DoesNotExistException('Entity not found');
+			throw new DoesNotExistException('Entity not found');
 		}
 
 		return $entity;

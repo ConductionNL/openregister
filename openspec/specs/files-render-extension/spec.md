@@ -118,13 +118,13 @@ The behavior described above is a property of OpenRegister's render pipeline, no
 - **GIVEN** opencatalogi's `PublicationsController::show` (which calls `ObjectService::renderEntity`)
 - **WHEN** the show endpoint is requested without extend
 - **THEN** the response's `@self.files` SHALL be a list of file IDs
-- **AND** opencatalogi requires no code changes to receive this behavior
+- **AND** opencatalogi receives this behaviour through OpenRegister's render pipeline
 
 #### Scenario: opencatalogi PublicationsController::index inherits the contract
 - **GIVEN** opencatalogi's `PublicationsController::index` (which calls `ObjectService::searchObjectsPaginated`)
 - **WHEN** the list endpoint is requested without extend
 - **THEN** every result row's `@self.files` SHALL be a list of file IDs
-- **AND** opencatalogi requires no code changes to receive this behavior
+- **AND** opencatalogi receives this behaviour through OpenRegister's render pipeline
 
 ### Requirement: This change SHALL be flagged as a BREAKING change for show consumers
 
@@ -137,7 +137,7 @@ Any consumer that today reads the full file-metadata object structure on a show 
 #### Scenario: opencatalogi documentation updated
 - **WHEN** the opencatalogi public-facing documentation for `/publications/{catalogSlug}/{id}` and `/publications/{catalogSlug}` is updated
 - **THEN** the documentation SHALL describe the new default (file IDs), the opt-in syntax (both `_extend[]=@self.files` and `_extend[]=_files`), and the perf warning for list+extend
-- **AND** opencatalogi code SHALL NOT require modification (docs-only change)
+- **AND** opencatalogi's public reads SHALL pass the contract through unchanged: its public extend allowlist SHALL read `_files` as `@self.files`, and its empty-value pruning SHALL keep `@self.files: []`
 
 ### Requirement: Out-of-scope behaviors SHALL remain untouched
 

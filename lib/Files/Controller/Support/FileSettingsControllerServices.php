@@ -43,7 +43,7 @@ final class FileSettingsControllerServices {
 	 * @param DocumentStore|null   $documentStore   Where the documents live; null leaves it out of the file settings.
 	 * @param MalwareScanState|null $malwareScanState Whether uploads can be scanned for malware (upload-malware-scan).
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		public readonly ContainerInterface $container,

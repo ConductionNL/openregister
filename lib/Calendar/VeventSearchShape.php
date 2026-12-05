@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * a list of those, and a nested component (the VALARM) is a list of property
  * maps, as the platform's own CalDAV search answers them.
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 class VeventSearchShape {
 
@@ -63,7 +63,7 @@ class VeventSearchShape {
 	 * @return array{id: string, type: string, calendar-key: string, calendar-uri: string, objects: array<int, array<string, mixed>>}|null
 	 *         The result, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function toSearchResult(array $lines, string $calendarKey): ?array {
 		$vevent = $this->component(lines: $lines, name: 'VEVENT');
@@ -92,7 +92,7 @@ class VeventSearchShape {
 	 *
 	 * @return array{start: DateTimeImmutable, end: DateTimeImmutable}|null The span, or null without a readable DTSTART.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function span(array $vevent, DateTimeZone $timeZone): ?array {
 		$start = $this->instant(property: ($vevent['DTSTART'] ?? null), timeZone: $timeZone);

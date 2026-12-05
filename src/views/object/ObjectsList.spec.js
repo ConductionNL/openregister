@@ -188,7 +188,7 @@ describe('ObjectsList — header actions', () => {
 		expect(objectStore.setObjectItem).toHaveBeenCalledWith(null)
 		expect(navigationStore.setModal).toHaveBeenCalledWith('uploadObject')
 
-		await button(wrapper, 'Add Object').trigger('click')
+		await button(wrapper, 'Add object').trigger('click')
 		expect(openAddObjectModal).toHaveBeenCalledTimes(1)
 	})
 
@@ -226,7 +226,7 @@ describe('ObjectsList — paging', () => {
 	})
 
 	it('shows the pager only when there are more objects than one page holds', () => {
-		expect(mount(ObjectsList).text()).toContain('Page 1 of')
+		expect(mount(ObjectsList).text()).toContain('Page {current} of {total}')
 
 		objectStore.pagination = { total: 200, pages: 1 }
 		expect(mount(ObjectsList).findComponent({ name: 'CnPagination' }).exists()).toBe(false)

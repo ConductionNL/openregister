@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\File;
  *
  * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The switches are the command's own flags, carried as values.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentStoreMoveOptions {
 
@@ -39,7 +39,7 @@ final class DocumentStoreMoveOptions {
 	 * @param bool     $dryRun          Report what would happen and change nothing.
 	 * @param bool     $withoutVersions Move registers with earlier versions to a target that keeps none.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		public readonly string $target,
@@ -54,7 +54,7 @@ final class DocumentStoreMoveOptions {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function targetPath(): string {
 		return trim($this->target, " \t/");

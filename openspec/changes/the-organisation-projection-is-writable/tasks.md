@@ -48,6 +48,11 @@
 - [ ] 5.1 Each app's own migration off its `organization` schema. This unblocks (not run: each consuming app migrates in its own repo)
       them; it performs none of them.
       Blocked (or-02, 5 Dec): each consuming app's own repository; HANDOVER in COORDINATOR-QUEUE.md, 07:46:06Z.
+      Survey (or-x2, 5 Dec): pipelinq, decidiq and filinq (development) ship no `organization`
+      schema in their registers, so they have nothing to migrate. The migrations that do exist are
+      the apps' own changes: stackiq `stackiq-uses-the-shared-organisation`, opencatalogi
+      `publications-reference-the-shared-organisation` (leased there). This change is archived
+      when those land; it holds no code of its own.
 - [x] 5.2 `ObjectsController::destroy()` resolves the uuid through `MagicMapper`
       before the object-source dispatch, so a delete on ANY virtual schema
       answers 404 rather than the read-only rejection, and `remove()` is never

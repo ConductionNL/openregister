@@ -25,7 +25,7 @@ use InvalidArgumentException;
 /**
  * A credential's `vaultRef`: the outside-vault connection, the secret path and the key.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
  */
 final class VaultReference {
 
@@ -38,7 +38,7 @@ final class VaultReference {
 	 *
 	 * @throws InvalidArgumentException When a part is empty or the path leaves its mount.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function __construct(
 		public readonly string $connection,
@@ -63,7 +63,7 @@ final class VaultReference {
 	 *
 	 * @throws InvalidArgumentException When a part is missing or malformed.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public static function fromArray(array $vaultRef): self {
 		return new self(

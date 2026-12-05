@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\Files\Node;
 /**
  * The mapping rows, the old-to-new ids and the node pairs of one register's copy.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 final class DocumentCopyRun {
 
@@ -69,7 +69,7 @@ final class DocumentCopyRun {
 	 * @param bool                        $allowWithoutVersions Whether a versioned file may move without its versions.
 	 * @param DocumentMoveOutcome         $outcome              Counts and refusals.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		public readonly int $registerId,
@@ -89,7 +89,7 @@ final class DocumentCopyRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function map(Node $old, Node $new, string $kind): void {
 		$this->moved[(int)$old->getId()] = (int)$new->getId();
@@ -106,7 +106,7 @@ final class DocumentCopyRun {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public static function key(string $kind, int $oldId, ?int $time = null): string {
 		return sprintf('%s:%d:%d', $kind, $oldId, (int)$time);
