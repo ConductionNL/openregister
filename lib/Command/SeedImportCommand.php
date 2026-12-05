@@ -75,6 +75,8 @@ class SeedImportCommand extends Command {
 	 * @return int 0 on success, 2 on a partial run, 1 on a failed run or no directory.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Symfony's; the command takes no input.
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->importer->import();
