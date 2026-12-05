@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Крайните срокове, които вече текат, запазват датите, които са им зададени. Промяна тук се прилага за крайни срокове, започнати след запазването.",
     "Decided at" : "Решено на",
     "Decided by" : "Решено от",
+    "Decided by another reviewer" : "Решено от друг проверяващ",
     "Decision" : "Решение",
     "Decision Table" : "Таблица за решения",
     "Decisions" : "Решения",

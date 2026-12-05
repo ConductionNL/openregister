@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Termenele care rulează deja păstrează datele care le-au fost atribuite. O modificare aici se aplică termenelor începute după salvare.",
     "Decided at" : "Decis la",
     "Decided by" : "Decis de",
+    "Decided by another reviewer" : "Decis de un alt evaluator",
     "Decision" : "Decizie",
     "Decision Table" : "Tabel de decizie",
     "Decisions" : "Decizii",

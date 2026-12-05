@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Роковите што веќе течат ги задржуваат датумите што им се доделени. Промена тука се однесува на рокови започнати по зачувувањето.",
     "Decided at" : "Одлучено на",
     "Decided by" : "Одлучено од",
+    "Decided by another reviewer" : "Одлучено од друг прегледувач",
     "Decision" : "Одлука",
     "Decision Table" : "Табела на одлуки",
     "Decisions" : "Одлуки",

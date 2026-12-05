@@ -850,6 +850,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save.",
     "Decided at" : "Decided at",
     "Decided by" : "Decided by",
+    "Decided by another reviewer" : "Decided by another reviewer",
     "Decision" : "Decision",
     "Decision Table" : "Decision Table",
     "Decisions" : "Decisions",

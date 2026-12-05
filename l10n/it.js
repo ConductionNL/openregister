@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Le scadenze già in corso mantengono le date loro assegnate. Una modifica qui si applica alle scadenze avviate dopo il salvataggio.",
     "Decided at" : "Deciso il",
     "Decided by" : "Deciso da",
+    "Decided by another reviewer" : "Deciso da un altro revisore",
     "Decision" : "Decisione",
     "Decision Table" : "Tabella decisionale",
     "Decisions" : "Decisioni",

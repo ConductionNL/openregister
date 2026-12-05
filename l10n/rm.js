@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Termins che curran gia mantegnan las datas ch'els han retschavì. Ina midada qua vala per termins cumenzads suenter ch'ei avais memorisà.",
     "Decided at" : "Decidì ils",
     "Decided by" : "Decidì da",
+    "Decided by another reviewer" : "Decidì d'in auter examinatur",
     "Decision" : "Decisiun",
     "Decision Table" : "Tabella da decisiuns",
     "Decisions" : "Decisiuns",

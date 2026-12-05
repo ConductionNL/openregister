@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Tidsfrister som redan löper behåller de datum de fått. En ändring här gäller tidsfrister som startas efter att du sparat.",
     "Decided at" : "Beslutad",
     "Decided by" : "Beslutad av",
+    "Decided by another reviewer" : "Beslutad av en annan granskare",
     "Decision" : "Beslut",
     "Decision Table" : "Beslutstabell",
     "Decisions" : "Beslut",
