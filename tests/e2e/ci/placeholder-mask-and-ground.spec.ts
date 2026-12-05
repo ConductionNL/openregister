@@ -108,7 +108,7 @@ test.describe.serial('the anonymised copy shows the chosen mask and the ground (
 			)
 			await page.getByRole('option', { name: /Keep the last characters|De laatste tekens tonen/ }).click()
 			expect((await saved).status(), 'saving the mask form failed').toBeLessThan(300)
-			await expect(page.getByTestId('mask-form-IBAN-keep').locator('input')).toHaveValue('4')
+			await expect(row.getByLabel(/Characters to keep|Aantal tekens om te tonen/)).toHaveValue('4')
 
 			const anonymisation = (await fileSettings()).anonymisation as Record<string, unknown>
 			expect((anonymisation.maskForms as Record<string, unknown>).IBAN).toEqual({ form: 'last', n: 4 })
