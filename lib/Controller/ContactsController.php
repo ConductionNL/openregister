@@ -523,7 +523,10 @@ class ContactsController extends Controller {
 	public function update(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->updatedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end update()
 
 	/**
@@ -550,7 +553,10 @@ class ContactsController extends Controller {
 	public function destroy(string $register, string $schema, string $id, string $contactUid): JSONResponse {
 		$ref = new ObjectRef(register: $register, schema: $schema, id: $id);
 
-		return $this->withWritableObject(ref: $ref, handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid));
+		return $this->withWritableObject(
+			ref: $ref,
+			handler: fn (ObjectEntity $object): JSONResponse => $this->removedLink(object: $object, contactUid: $contactUid)
+		);
 	}//end destroy()
 
 	/**
