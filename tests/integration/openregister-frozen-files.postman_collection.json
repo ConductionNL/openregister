@@ -372,6 +372,18 @@
       ]
     },
     {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+              "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
       "name": "Cleanup object",
       "request": {
         "method": "DELETE",
@@ -393,6 +405,18 @@
       }
     },
     {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+              "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
       "name": "Cleanup schema",
       "request": {
         "method": "DELETE",
@@ -414,6 +438,18 @@
       }
     },
     {
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Deleted now, or already gone (an earlier request or run removed it): both leave nothing behind.",
+              "pm.test('deleted or already gone', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));"
+            ]
+          }
+        }
+      ],
       "name": "Cleanup register",
       "request": {
         "method": "DELETE",
