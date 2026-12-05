@@ -6,3 +6,4 @@
 - 2026-12-05T12:18:46Z MERGED retention-linked-destruction-conflict openregister#11925 (finder magic-table fix + e2e 3 passed on PG16); archive pending
 - 2026-12-05T12:21:42Z START shipped-flow-update-is-published (2.4 live) on app-lane/or-x2/archive-batch-1
 - 2026-12-05T12:21:42Z ARCHIVED openregister#11926: shipped-flow-update-is-published (2.4 live green: v2 published by nobody, v1 deprecated), retention-linked-destruction-conflict, object-write-templates-nested-fields, a-translatable-string-column-is-text
+- 2026-12-05T12:23:07Z ARCHIVED openregister#11927: kvk-team-today-roster, show-refuses-an-object-of-another-schema, example-set-objects-in-the-set-organisation (all ticked, code on main)
