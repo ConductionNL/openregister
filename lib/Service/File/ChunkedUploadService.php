@@ -60,7 +60,8 @@ use Throwable;
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Session, parts storage, assembly, hashing and the shared upload checks belong to one flow.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A session spans the app data folder, the session store, the object
+ *   rule, hashing, the clock and the file writer; each is one step of open, store, complete or expire.
  */
 class ChunkedUploadService {
 
@@ -452,7 +453,7 @@ class ChunkedUploadService {
 	 *
 	 * @return DateTime
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) The clock seam itself.
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromImmutable() converts the clock's value; no instance to call it on.
 	 */
 	private function now(): DateTime {
 		return DateTime::createFromImmutable($this->clock->now());

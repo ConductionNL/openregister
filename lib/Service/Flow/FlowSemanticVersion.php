@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
  */
 
 declare(strict_types=1);
@@ -88,7 +88,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @return string The next semantic version.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
 	 */
 	public function next(?string $previous, string $verdict): string {
 		$parts = $this->parse(value: $previous);
@@ -127,7 +127,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @throws UnexpectedValueException When the author asked to call a removal minor.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-an-author-may-raise-the-verdict-and-never-lower-it
 	 */
 	public function reconcile(FlowGraphFinding $found, ?string $requested): string {
 		$asked = self::askedBump(requested: $requested);
@@ -191,7 +191,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @return string The back-filled semantic version.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-existing-published-versions-are-stamped-once-and-honestly
 	 */
 	public function backfilled(int $ordinalPosition): string {
 		return '1.' . max(0, $ordinalPosition) . '.0';
@@ -207,7 +207,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @throws UnexpectedValueException When the author asked to call a removal minor.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
 	 */
 	public function versionFor(FlowGraphRevision $revision, ?string $requested): string {
 		if ($revision->published === null) {
@@ -247,7 +247,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *     first: bool
 	 * } What the publish would be called and why.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
 	public function previewOf(FlowGraphRevision $revision): array {
 		if ($revision->published === null) {
@@ -278,7 +278,7 @@ class FlowSemanticVersion implements FlowSemanticVersionInterface {
 	 *
 	 * @return array{0: int, 1: int, 2: int}|null The parts, or null when unreadable.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
 	 */
 	private function parse(?string $value): ?array {
 		$trimmed = trim((string)$value);

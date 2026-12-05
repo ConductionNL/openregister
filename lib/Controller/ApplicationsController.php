@@ -22,7 +22,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ApplicationsControllerServices;
 use OCA\OpenRegister\Db\Application;
@@ -58,6 +58,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class ApplicationsController extends Controller {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Application service for business logic
@@ -234,7 +236,7 @@ class ApplicationsController extends Controller {
 		try {
 			$data = $this->request->getParams();
 			unset($data['_route']);
-			$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['name']);
+			$missing = $this->missingField(data: $data, fields: ['name']);
 			if ($missing !== null) {
 				return $missing;
 			}
@@ -246,7 +248,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
 			);
 
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Application', verb: 'create');
+			return $this->writeFailed(error: $e, noun: 'Application', verb: 'create');
 		}
 	}//end create()
 
@@ -281,7 +283,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Application', verb: 'update');
+			return $this->writeFailed(error: $e, noun: 'Application', verb: 'update');
 		}
 	}//end update()
 
@@ -344,7 +346,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Application', verb: 'delete', withDetail: false);
+			return $this->writeFailedWithoutDetail(error: $e, noun: 'Application', verb: 'delete');
 		}
 	}//end destroy()
 

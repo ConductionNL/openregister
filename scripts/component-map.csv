@@ -309,6 +309,7 @@ Controller/HandoffController.php,80,Controller,Integrations,Integrations/Control
 Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controller/HardeningController.php,0,,Compliance
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
 Controller/HardeningBarController.php,,Controller,,,,,Compliance
+Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Controller/IconController.php,32,Controller,Configuration,Configuration/Controller/IconController.php,0,,Configuration
 Controller/ImportPreviewController.php,305,Controller,Configuration,Configuration/Controller/ImportPreviewController.php,0,,Configuration
 Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/Controller/InstanceSetController.php,0,,Configuration
@@ -1696,6 +1697,7 @@ Notifications/Service/Notification/ScheduledFilterParser.php,368,Notifications,N
 Notifications/Service/Notification/ScheduledFilterPosition.php,41,Notifications,Notifications,Notifications/Service/Notification/ScheduledFilterPosition.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageAudit.php,0,,Notifications
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
+Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
 Notifications/Service/Notification/ScheduledMessagePolicy.php,74,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessagePolicy.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageStore.php,60,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageStore.php,0,,Notifications
@@ -3437,6 +3439,8 @@ Service/Search/HistoryPredicate.php,115,Service,Service,Service/Search/HistoryPr
 Service/Search/ObjectSearchResultFormatter.php,176,Service,Platform,Platform/Service/Search/ObjectSearchResultFormatter.php,0,,Core
 Service/Search/SearchResultDeclaration.php,,Service,,,,,Core
 Service/Search/SearchResultDeclarations.php,,Service,,,,,Core
+Service/Search/SearchFieldTerms.php,,Service,,,,,Core
+Service/Search/SearchFieldTermsResult.php,,Service,,,,,Core
 Service/Search/SearchDictionary.php,104,Service,Service,Service/Search/SearchDictionary.php,0,,Core
 Service/Search/SearchDictionaryProvider.php,188,Service,Service,Service/Search/SearchDictionaryProvider.php,0,,Core
 Service/Search/SearchTermNode.php,86,Service,Service,Service/Search/SearchTermNode.php,0,,Core
@@ -5400,6 +5404,7 @@ Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
 Exception/FlowEditRefused.php,,Exception,,,,,Processes
 Exception/WriteRuleRefusedException.php,,Exception,,,,,Kernel
+Listener/StateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/SearchIndexListener.php,,Listener,,,,,Core
 Repair/BackfillEntityOrganisation.php,,Repair,,,,,Core
 Repair/BackfillObjectIndex.php,,Repair,,,,,Core
@@ -5418,3 +5423,6 @@ Service/Search/ContentSnippetFinder.php,,Service,,,,,Core
 Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
 Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
+Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
+Listener/CollectionHint.php,,Listener,,,,,Platform
+Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform

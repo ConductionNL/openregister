@@ -824,6 +824,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -859,6 +860,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
@@ -901,13 +903,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect

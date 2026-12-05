@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * `ALL` without a reader is a suite failure (OutputModeCoverageTest), not a
  * silent gap. A mode nobody gave a reader is a mode nobody verified.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 final class RedactionOutputMode {
 
@@ -129,7 +129,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return string The output mode.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
 	public static function forFileName(string $fileName): string {
 		$extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -142,7 +142,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return list<string> The gaps, empty when every mode is covered.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.3
 	 */
 	public static function unverified(): array {
 		return array_values(array_diff(self::ALL, array_keys(self::READERS)));
@@ -155,7 +155,7 @@ final class RedactionOutputMode {
 	 *
 	 * @return string|null The reader.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
 	public static function readerFor(string $mode): ?string {
 		return (self::READERS[$mode] ?? null);

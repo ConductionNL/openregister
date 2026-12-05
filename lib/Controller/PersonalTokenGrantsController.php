@@ -292,7 +292,8 @@ class PersonalTokenGrantsController extends Controller {
 	 *
 	 * @return JSONResponse `{verbs: [{verb, holder, token}], expired, empty}`; 401, 404 or 422 when refused.
 	 *
-	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights; an unreadable one answers 404.
+	 * @no-admin-idor-exempt the object is read through the object access gate with the caller's own rights;
+	 *   an unreadable one answers 404.
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */

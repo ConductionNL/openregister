@@ -80,7 +80,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler states the ceiling rule as a pure function the repair step reuses.
+	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler::withCeiling() is the pure settings rewrite the handler itself uses.
 	 */
 	public function run(IOutput $output): void {
 		try {

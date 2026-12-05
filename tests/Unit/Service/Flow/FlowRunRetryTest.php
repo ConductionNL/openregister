@@ -104,6 +104,20 @@ class FlowRunRetryTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_FAILED, $source->getStatus());
 	}
 
+	/**
+	 * Retried by someone else, the new run acts as that person, not as the
+	 * original trigger: a run-share recipient retrying the owner's run must
+	 * not get a run with the owner's rights.
+	 *
+	 * @return void
+	 */
+	public function testARetryActsAsWhoeverRetriesIt(): void {
+		$new = $this->service->retry(run: $this->terminalRun(), retriedBy: 'carla');
+
+		$this->assertNotNull(actual: $new);
+		$this->assertSame(expected: 'carla', actual: $new->getTriggeredBy());
+	}
+
 	/** @dataProvider terminalStatuses */
 	public function testEveryTerminalStatusCanBeRetried(string $status): void {
 		$run = $this->terminalRun();

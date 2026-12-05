@@ -27,7 +27,7 @@ use OCP\IL10N;
 /**
  * The platform services of the object draft API.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class ObjectDraftPlatform {
 	/**
@@ -36,7 +36,7 @@ final class ObjectDraftPlatform {
 	 * @param ControllerSession $session The acting user, who is the asserted owner, and the logger.
 	 * @param IL10N             $l10n    Translations.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function __construct(
 		public readonly ControllerSession $session,
