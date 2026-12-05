@@ -18,3 +18,4 @@ PHASE 3 TESTING
 2026-12-05T13:33:11Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T071847-557a470a (expires 15:18Z; no integriq-1 log write since 07:44Z; next firing after 15:18Z resumes PHASE 3 TESTING)
 2026-12-05T14:28:22Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T071847-557a470a (expires 15:18Z; no integriq-1 log write since 07:44Z; next firing after 15:18Z resumes PHASE 3 TESTING)
 2026-12-05T14:33:18Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T071847-557a470a (expires 15:18Z; no integriq-1 log write since 07:44Z; next firing after 15:18Z resumes PHASE 3 TESTING)
+- 2026-12-05T15:28:40Z TAKEOVER stale lease app-integriq-1 from integriq-1-20261205T071847-557a470a (silent since 07:46Z, lease expired 15:18Z); resuming PHASE 3 TESTING
