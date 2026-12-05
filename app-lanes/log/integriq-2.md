@@ -31,3 +31,7 @@ PHASE 2 BOARD COMPARISON
 2026-12-05T13:43:35Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (expires 15:19Z; no log write from holder since 07:35Z)
 2026-12-05T14:30:19Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (expires 15:19Z; no log write from holder since 07:35Z)
 2026-12-05T14:49:30Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (expires 15:19Z; no log write from holder since 07:35Z)
+- 2026-12-05T15:30:38Z TAKEOVER stale lease app-integriq-2 from integriq-2-20261205T071944-1cb44384 (silent since 07:35Z, expired 15:19Z); run 3 start, PHASE 2 BOARD COMPARISON continues
+PHASE 2 BOARD COMPARISON: no screens to compare; the lane's only BUILD output (integriq#4321, connector-set sharing listener) is backend-only
+PHASE 3 TESTING
+2026-12-05T15:38:07Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T153025-31200cf3 (active, took over 15:30Z; expires 21:30Z)

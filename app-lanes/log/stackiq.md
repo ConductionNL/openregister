@@ -24,3 +24,6 @@ DONE
 - 2026-12-05T14:52:30Z OVERFLOW run start
 - 2026-12-05T14:56:26Z START OVERFLOW openregister/migration-pack-editor-ui 5.2 (live on a rig with stackiq) branch app-lane/stackiq/migration-pack-editor-ui
 - 2026-12-05T15:03:10Z FOUND live: stackiq's SeedCmdbImportPacks fails on OR main (create() lost its builtin flag for seedBuiltin(), update() its read time for revise(PackRevision)): no stackiq pack is stored, the CMDB import cannot use edited packs. Fix on branch app-lane/stackiq/migration-pack-editor-ui-stackiq.
+- 2026-12-05T15:43:39Z MERGED stackiq#2429 (30f8f72b): CMDB import works on OR main again (pack seed via seedBuiltin()/revise(PackRevision); import creates keep the export's state via LifecycleStatesKeeperInterface). Live: 4 packs stored, export imports 2 created/0 failed (was 2 failed); PHPUnit Cmdb + CmdbExportImportService 387 green.
+- 2026-12-05T15:43:39Z PR OVERFLOW openregister#12193 migration-pack-editor-ui 5.2 ticked (rig spec 3/3 live; CI spec follows /api/v1, 36/38); merge refused by the session permission check, MERGE PLEASE queued. Archive of the change (its last task) left for after #12193 lands: the archive step was refused in this session too. Lease overflow-openregister-migration-pack-editor-ui kept until then.
+- 2026-12-05T15:43:39Z OVERFLOW run end (OR merges #11901 #12076 #12193 all wait on MERGE PLEASE)
