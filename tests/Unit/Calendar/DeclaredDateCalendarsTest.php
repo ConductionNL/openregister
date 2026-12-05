@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
+use Psr\Container\ContainerInterface;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\NamedUserScope;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -169,18 +173,18 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$attendees = $this->createMock(AppointmentAttendeeService::class);
 		$attendees->method('responsesByAttendee')->willReturn([]);
 
-		$sources = new ObjectCalendarFeedSources($this->objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($this->objects), $this->schemas, $this->views, $this->userManager);
 		$this->feed = new ObjectCalendarFeedService(
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees),
+				$this->builderIn(new \OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder($this->termEngine, $attendees)),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->feed, $this->objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -312,25 +316,54 @@ class DeclaredDateCalendarsTest extends TestCase {
 		}
 	}
 
+	public function testListingCalendarsBuildsNeitherTheObjectServiceNorTheEventBuilder(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$zone = $this->createMock(IDateTimeZone::class);
+		$feed = new ObjectCalendarFeedService(
+			new ObjectCalendarFeedSources($container, $this->schemas, $this->views, $this->userManager),
+			new ObjectCalendarFeedRendering(
+				$zone,
+				$container,
+				new IcalendarWriter()
+			),
+			$this->createMock(LoggerInterface::class)
+		);
+		$calendarView = new View();
+		$calendarView->setId(5);
+		$calendarView->setName('Termijnen');
+		$calendarView->setPresentation(['viewType' => 'calendar']);
+		$this->views->method('findAll')->willReturn([$calendarView]);
+
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$schema    = $this->deadlineSchema();
+		$config    = (array)$schema->getCalendarProviderConfig();
+
+		$this->assertTrue($calendars->declaresDates($schema, $config));
+		$this->assertFalse($calendars->declaresDates($schema, ['enabled' => true, 'dtstart' => 'datum']));
+		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar($schema, $config, 'principals/users/alice')->getKey());
+		$this->assertSame(['openregister-view-5'], array_map(static fn ($calendar): string => $calendar->getKey(), $calendars->viewCalendars('principals/users/alice')));
+	}
+
 	public function testADeniedReadAnswersNoEvents(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
 		$objects->expects($this->once())->method('searchObjectsPaginated')
 			->willThrowException(new RuntimeException('Access denied'));
 
-		$sources = new ObjectCalendarFeedSources($objects, $this->schemas, $this->views, $this->userManager);
+		$sources = new ObjectCalendarFeedSources($this->objectsIn($objects), $this->schemas, $this->views, $this->userManager);
 		$zone = $this->createMock(IDateTimeZone::class);
 		$zone->method('getTimeZone')->willReturn(new DateTimeZone('UTC'));
 		$feed = new ObjectCalendarFeedService(
 			$sources,
 			new ObjectCalendarFeedRendering(
 				$zone,
-				$this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class),
+				$this->builderIn($this->createMock(\OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder::class)),
 				new IcalendarWriter()
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($feed, $objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($feed, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 
 		$schema = $this->deadlineSchema();
 		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
@@ -452,7 +485,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$calendars = new DeclaredDateCalendars(
 			$feed,
-			$this->objects,
+			$this->userScope(),
 			$this->views,
 			$this->userManager,
 			new VeventSearchShape(),
@@ -470,4 +503,43 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
 	}
+
+	/**
+	 * The named-user scope over a session double that records the acting user.
+	 *
+	 * @return NamedUserScope The scope.
+	 */
+	private function userScope(): NamedUserScope {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('setVolatileActiveUser')->willReturnCallback(
+			function (?IUser $user): void {
+				$this->currentUser = $user?->getUID();
+			}
+		);
+		return new NamedUserScope($session);
+	}//end userScope()
+	/**
+	 * A container that answers the object service, as the DI container does on first use.
+	 *
+	 * @param ObjectOperationsInterface $objects The object service.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function objectsIn(ObjectOperationsInterface $objects): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
+		return $container;
+	}//end objectsIn()
+	/**
+	 * A container that answers the event builder, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventBuilder $builder The event builder.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function builderIn(ObjectDateEventBuilder $builder): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventBuilder::class)->willReturn($builder);
+		return $container;
+	}//end builderIn()
 }

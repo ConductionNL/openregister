@@ -5428,6 +5428,8 @@ Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
 Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform
+Service/NamedUserScope.php,,Service,,,,,Core
+Kernel/Contracts/NamedUserScopeInterface.php,,Kernel,,,,,Kernel
 Files/Listener/ObjectFileVersionAuthorListener.php,146,Files,Files,Files/Listener/ObjectFileVersionAuthorListener.php,0,,Files
 Kernel/Contracts/GrantHoldInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/PrincipalBarReaderInterface.php,,Kernel,,,,,Kernel
