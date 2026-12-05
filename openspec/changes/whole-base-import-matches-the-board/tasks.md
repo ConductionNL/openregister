@@ -15,6 +15,7 @@ Board: `screens-src/zuiddrecht/OrImport.dc.html` (design-system main), panel "Ee
   - 5 Dec (or-x5): the table is built with source table, type (always "(nieuw)": a base import creates a new register today), rows and the relation remark per link field, live. Open: the attachment and history remarks wait on 2.2 and on the readers telling attachment and history tables apart.
 - [ ] 2.2 Attachments in a base become files on the imported objects, through the scanned upload path.
   - Open (5 Dec, or-x5): the three export readers drop attachment columns today; next run.
+  - Findings (5 Dec, or-x5 run 4), for the run that builds it: the rows are written by `ImportPreviewService::writeBulk` through `saveObjects` with validation and events off, which never reaches `FilePropertyHandler`, so a file property in the payload is not stored. Attachments therefore need their own step after each table's commit in `BaseImportRun::importTable`: for every created row (`createdUuids`) add its files to the object through the object file service, where the malware gate runs. Sources: Airtable `multipleAttachments` and NocoDB `Attachment` cells carry `url`, `filename`/`title`, `size` and a mime type (today read as a list of strings); a URL goes through `UrlFileFetchInterface` (its SSRF refusal stays). Baserow `file` cells carry `name`, `visible_name`, `size`; the file itself is only in a zip export. The sizes also give 2.1 its "attachments as files with size" remark.
 
 ## 3. Options
 
