@@ -165,10 +165,10 @@ class TranslationController extends Controller {
 	private function searchRows(TranslationFilter $filter, TranslationSearchOptions $options): JSONResponse {
 		if ($options->withSource() === true) {
 			$rows = $this->rowsWithSource(filter: $filter, options: $options);
-		} else {
-			$rows = $this->plainRows(filter: $filter, options: $options);
+			return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 		}
 
+		$rows = $this->plainRows(filter: $filter, options: $options);
 		return new JSONResponse(['results' => $rows, 'count' => count($rows)]);
 	}//end searchRows()
 

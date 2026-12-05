@@ -385,8 +385,6 @@ class LeafRegistry implements LeafRegistryInterface {
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
-		$id = $descriptor->getId();
-
 		$refusal = $this->refusalForLeaf(descriptor: $descriptor, provider: $provider);
 		if ($refusal !== null) {
 			$this->logger->warning($refusal);

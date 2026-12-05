@@ -33,4 +33,5 @@
   - Test: AccessReviewGateGoldenTest, ObjectSharingEndpointGoldenTest (each red without the fix)
 
 ## 5. Consumer
-- [ ] 5.1 dossiq `case-access-card-lists-team-and-group-grants` wires the Toegang card to this read
+- [x] 5.1 dossiq `case-access-card-lists-team-and-group-grants` wires the Toegang card to this read
+  - Done in dossiq: `case-access-card-lists-team-and-group-grants` (archived 2026-12-04) reads `GET /apps/openregister/api/objects/dossiq/case/@objectId/grants?principalTypes=user,group` in the Toegang card (task 2.1), declares `readGrants` in `lib/Settings/register.d/99-case-grants-read.json` (1.1); live pass 4 Dec 2026 on NC 34.0.6 + PostgreSQL 16 with OpenRegister main 0854c258 ticked it (owner, share, team and rule rows as Pieter Jansen), e2e `tests/e2e/case-access-card.spec.ts` 3/3.

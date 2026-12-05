@@ -199,7 +199,7 @@ class GrantRuleFitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function testAppPrefixedPrincipalIsAnApp(): void {
 		$this->assertSame(['app', 'portaliq'], $this->fit->principalOf(principal: 'app:portaliq', entry: 'app:portaliq'));

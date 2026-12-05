@@ -93,8 +93,11 @@ export function bulkEditConfig(schema, oneSchemaListed) {
 
 /**
  * The list query the page searches with, for a job that selects every
- * matching row: the search params with empty values dropped. CnIndexPage drops
- * the paging keys itself.
+ * matching row, in the shape the objects API reads it: the search params with
+ * empty values dropped, without `register` and `schema` (the job carries those
+ * and the API reads them from the path, never as property filters), and with
+ * `filters` flattened into one key per field, as the search store sends it.
+ * CnIndexPage drops the paging keys itself.
  *
  * @param {object|null} searchParams The page's search params
  * @return {object|null} The query, or null when no register and schema are chosen
@@ -105,8 +108,20 @@ export function bulkListQuery(searchParams) {
 		|| searchParams.schema === null || searchParams.schema === undefined) {
 		return null
 	}
+	const params = { ...searchParams }
+	const filters = params.filters
+	delete params.register
+	delete params.schema
+	delete params.filters
+	if (filters && typeof filters === 'object') {
+		for (const [field, values] of Object.entries(filters)) {
+			if ((Array.isArray(values) && values.length > 0) || (values && !Array.isArray(values))) {
+				params[field] = values
+			}
+		}
+	}
 	const query = {}
-	for (const [key, value] of Object.entries(searchParams)) {
+	for (const [key, value] of Object.entries(params)) {
 		if (value === null || value === undefined || value === '') {
 			continue
 		}

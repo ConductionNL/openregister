@@ -16,6 +16,14 @@ Because this is unconditional, every consumer of every show endpoint pays the fi
 
 The result: `@self.files` is over-served on show, missing on list, and consumers cannot opt in or out. We want a single, explicit, symmetric contract under the existing `_extend` mechanism.
 
+## Current State (before this change)
+
+- `RenderObject::renderEntity` (`lib/Service/Object/RenderObject.php:908`) unconditionally calls `$this->renderFiles($entity)` on every render, attaching full formatted file metadata (id, path, title, accessUrl, downloadUrl, type, extension, size, hash, published, modified, labels) to `@self.files`.
+- `renderFiles()` issues at least one `FileMapper::getFilesForObject` query and one `SystemTagMapper::getTagIdsForObjects` query per object — paid on every show response, regardless of whether the consumer needs files.
+- List endpoints (`PublicationsController::index`, `ObjectService::searchObjectsPaginated`, etc.) bypass `renderEntity` and emit no `@self.files` field at all.
+- `RenderObject::renderEntity` already supports a `_extend` parameter and a `normalizeMap` (line 1015) that maps shorthand `_x` extension keys to canonical `@self.x` paths. Currently only `_schema` ⇄ `@self.schema` and `_register` ⇄ `@self.register` are normalized.
+- `ObjectEntity::getObjectArray()` (`lib/Db/ObjectEntity.php:748`) emits the entity's `files` property under `@self.files` when serialized.
+
 ## Goals / Non-Goals
 
 **Goals:**

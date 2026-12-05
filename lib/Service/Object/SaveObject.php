@@ -158,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use LogicException;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -1238,7 +1239,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$defaults = $this->container->get(ExpressionDefaultsInterface::class);
 		if ($defaults instanceof ExpressionDefaultsInterface === false) {
-			throw new \LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
+			throw new LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
 		}
 
 		return $defaults->apply(schema: $schema, data: $data);
