@@ -223,6 +223,7 @@
 ## Woo programme amendment (row 12.19; 12.20 and 13.11 moved to `scoped-api-tokens-machine-callers`)
 
 - [ ] W.1 Row 12.19 through the route, once 1.1d and 2.1c are done: a Newman sequence in `tests/newman/` issues a Consumer grant of `read` on schema `zaak` with `match` on `leverancier`, lists (only matching rows), reads a non-matching row (404) and attempts a `PUT` (403). Verify: the sequence fails on today's `development` at the list step (the match is not evaluated) and passes after.
+  - Blocked (5 Dec 2026, lane filinq): no route in OpenRegister authenticates a Consumer. `AuthorizationService::authorizeApiKey()` / `authorizeJwt()` bind the Consumer's grant, but nothing in lib/ or appinfo/ calls them, so a Consumer key on `/api/objects` is never read. The personal-token half of the same ceiling is proven by `tests/newman/openregister-scoped-api-token.postman_collection.json`. Needs the Consumer authentication wired into the object API (or the OpenConnector route this row means).
 
 ## V. Verification and done
 
