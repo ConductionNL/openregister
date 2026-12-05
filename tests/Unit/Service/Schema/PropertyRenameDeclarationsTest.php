@@ -37,51 +37,51 @@ class PropertyRenameDeclarationsTest extends TestCase {
 	private const PLAN = [['op' => 'rename', 'from' => 'straat', 'to' => 'straatnaam']];
 
 	public function testDeclaresTheTargetWithTheSourceDefinitionAndKeepsTheSource(): void {
-		$result = PropertyRenameDeclarations::declare(['straat' => self::STRAAT, 'nummer' => ['type' => 'integer']], self::PLAN);
+		$result = (new PropertyRenameDeclarations())->declare(['straat' => self::STRAAT, 'nummer' => ['type' => 'integer']], self::PLAN);
 
 		$this->assertSame(['straat' => self::STRAAT, 'nummer' => ['type' => 'integer'], 'straatnaam' => self::STRAAT], $result['properties']);
 		$this->assertSame(['added' => ['straatnaam'], 'retire' => ['straat'], 'before' => ['straat' => self::STRAAT]], $result['record']);
-		$this->assertTrue(PropertyRenameDeclarations::changed($result['record']));
+		$this->assertTrue((new PropertyRenameDeclarations())->changed($result['record']));
 	}
 
 	public function testATargetTheSchemaAlreadyDeclaresIsLeftToTheAdministrator(): void {
 		$properties = ['straat' => self::STRAAT, 'straatnaam' => ['type' => 'string', 'title' => 'Mine']];
-		$result = PropertyRenameDeclarations::declare($properties, self::PLAN);
+		$result = (new PropertyRenameDeclarations())->declare($properties, self::PLAN);
 
 		$this->assertSame($properties, $result['properties']);
-		$this->assertFalse(PropertyRenameDeclarations::changed($result['record']));
+		$this->assertFalse((new PropertyRenameDeclarations())->changed($result['record']));
 	}
 
 	public function testOtherOpsAndUndeclaredSourcesChangeNothing(): void {
 		$plan = [['op' => 'setDefault', 'field' => 'x', 'value' => 1], ['op' => 'rename', 'from' => 'onbekend', 'to' => 'iets']];
-		$result = PropertyRenameDeclarations::declare(['straat' => self::STRAAT], $plan);
+		$result = (new PropertyRenameDeclarations())->declare(['straat' => self::STRAAT], $plan);
 
 		$this->assertSame(['straat' => self::STRAAT], $result['properties']);
-		$this->assertFalse(PropertyRenameDeclarations::changed($result['record']));
-		$this->assertFalse(PropertyRenameDeclarations::changed(null));
+		$this->assertFalse((new PropertyRenameDeclarations())->changed($result['record']));
+		$this->assertFalse((new PropertyRenameDeclarations())->changed(null));
 	}
 
 	public function testAChainRetiresEveryIntermediateAndRestoresTheOriginal(): void {
 		$plan = [['op' => 'rename', 'from' => 'a', 'to' => 'b'], ['op' => 'rename', 'from' => 'b', 'to' => 'c']];
-		$declared = PropertyRenameDeclarations::declare(['a' => self::STRAAT], $plan);
+		$declared = (new PropertyRenameDeclarations())->declare(['a' => self::STRAAT], $plan);
 
 		$this->assertSame(['a' => self::STRAAT, 'b' => self::STRAAT, 'c' => self::STRAAT], $declared['properties']);
-		$this->assertSame(['c' => self::STRAAT], PropertyRenameDeclarations::retire($declared['properties'], $declared['record']));
-		$this->assertSame(['a' => self::STRAAT], PropertyRenameDeclarations::restore(['c' => self::STRAAT], $declared['record']));
+		$this->assertSame(['c' => self::STRAAT], (new PropertyRenameDeclarations())->retire($declared['properties'], $declared['record']));
+		$this->assertSame(['a' => self::STRAAT], (new PropertyRenameDeclarations())->restore(['c' => self::STRAAT], $declared['record']));
 	}
 
 	public function testRetireKeepsTheSourceWhenTheTargetWasRemovedSince(): void {
-		$record = PropertyRenameDeclarations::declare(['straat' => self::STRAAT], self::PLAN)['record'];
+		$record = (new PropertyRenameDeclarations())->declare(['straat' => self::STRAAT], self::PLAN)['record'];
 
-		$this->assertSame(['straat' => self::STRAAT], PropertyRenameDeclarations::retire(['straat' => self::STRAAT], $record));
+		$this->assertSame(['straat' => self::STRAAT], (new PropertyRenameDeclarations())->retire(['straat' => self::STRAAT], $record));
 	}
 
 	public function testRestoreKeepsWhatWasAddedSinceAndOnlyDropsTheRunsOwnTarget(): void {
-		$record = PropertyRenameDeclarations::declare(['straat' => self::STRAAT], self::PLAN)['record'];
+		$record = (new PropertyRenameDeclarations())->declare(['straat' => self::STRAAT], self::PLAN)['record'];
 
 		$this->assertSame(
 			['postcode' => ['type' => 'string'], 'straat' => self::STRAAT],
-			PropertyRenameDeclarations::restore(['straatnaam' => self::STRAAT, 'postcode' => ['type' => 'string']], $record)
+			(new PropertyRenameDeclarations())->restore(['straatnaam' => self::STRAAT, 'postcode' => ['type' => 'string']], $record)
 		);
 	}
 
