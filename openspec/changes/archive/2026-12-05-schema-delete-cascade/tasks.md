@@ -44,7 +44,7 @@ not apply** here.
 
 - [x] 6.1 Both repos green: openregister `composer check:strict` (PHPCS, PHPMD, Psalm, PHPStan) + PHPUnit; nextcloud-vue `check:docs` + `check:jsdoc` + jest.
   - [x] **openregister half**: `composer check:strict` exits 0 → `ALL CHECKS PASSED`. lint clean; PHPCS **0 errors** (57 pre-existing errors in 8 untouched files were fixed en route); PHPMD 0 new; Psalm 26 errors = baseline, 0 new; PHPStan = baseline, 0 new; PHPUnit 14099 tests, 19 errors + 7 failures — **byte-identical to the `origin/development` baseline** (verified by running the suite on a baseline worktree), all in unrelated subsystems (link services, SaveObjects, AppHost bootstrap). 19 new tests, all passing.
-  - [ ] nextcloud-vue half — owned by the frontend agent (tasks 4.x / 5.5).
+  - [x] nextcloud-vue half (tasks 4.x / 5.5), checked 5 Dec (larpinq overflow) on nextcloud-vue development: `CnEditDataModalSchemaDelete.spec.js` and `CnEditDataModal.spec.js` pass. `check:docs` and `check:jsdoc` exit 0 after nextcloud-vue#2854. The full jest run had 3 failing suites from other merges (24198 of 24200 tests passed); #2854 fixed those 3 suites and each passes when rerun.
 
 ## Acceptance criteria
 
