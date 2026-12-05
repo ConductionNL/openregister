@@ -63,3 +63,4 @@ DONE
 - 2026-12-05T19:16:55Z OVERFLOW run start (session_01D6npeS5m7iSZKZrrGe6f45). Own scope DONE.
 - 2026-12-05T19:17:53Z START OVERFLOW openregister/object-level-sharing-and-private-scope 5.8 + 9.3 (run verb and owner credential identity shipped by shared-credentials-and-flows group 6/7: tick with evidence) branch app-lane/dossiq-2/object-level-sharing-and-private-scope
 - 2026-12-05T19:19:21Z MERGED OVERFLOW openregister#12389 (34d37fb6) object-level-sharing-and-private-scope 5.8 + 9.3 ticked: run verb lives on the flow's share list (FlowViewer::mayRun), owner credential identity shipped after run authorization (shared-credentials-and-flows 6/7); 31 flow tests OK on main 04caf769. Left: 7.2/7.3 second instance, 8.3/8.5 migrations, 10.5 widget render. Not archivable.
+- 2026-12-05T19:22:00Z START OVERFLOW openregister/shared-credentials-and-flows 9.2 (parity matrix re-run live) branch app-lane/dossiq-2/shared-credentials-and-flows
