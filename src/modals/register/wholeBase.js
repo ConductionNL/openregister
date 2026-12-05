@@ -117,6 +117,27 @@ export function jobProgress(plan, job) {
 }
 
 /**
+ * How many days after its end a base import can be rolled back (BaseImportRollback::DAYS).
+ */
+export const ROLLBACK_DAYS = 7
+
+/**
+ * Whether a finished base import can still be rolled back.
+ *
+ * @param {object} job The bulk job
+ * @param {Date} now The moment to judge at
+ * @return {boolean} True for a completed import, not rolled back, that finished less than ROLLBACK_DAYS ago
+ */
+export function canRollBack(job, now = new Date()) {
+	const finishedAt = job?.report?.finishedAt
+	if (job?.state !== 'completed' || job?.report?.rolledBack || typeof finishedAt !== 'string') {
+		return false
+	}
+	const until = new Date(finishedAt).getTime() + ROLLBACK_DAYS * 24 * 60 * 60 * 1000
+	return now.getTime() <= until
+}
+
+/**
  * The job states after which nothing changes any more.
  */
 export const FINISHED_STATES = ['completed', 'failed', 'cancelled']
