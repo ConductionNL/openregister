@@ -30,7 +30,8 @@
     two digits or more, so the anonymised copy also masks the digits of `ZK-12-AB-34` and of a postcode; and a save
     of the file settings replaces them, so a PATCH naming one key resets every other to its default.
   - Also kept: the Playwright API spec `tests/e2e/ci/licence-plate-detection.spec.ts` (2 passed on a sandbox Nextcloud 34 on MariaDB, 2026-11-25) runs the same path on MariaDB beside the PostgreSQL Newman run. The scenario's `[KENTEKEN-1]` is corrected to `[KENTEKEN: 1]`, the shape the code writes and both tests assert.
-- [ ] 4.2 Update `docs/features/ner-nlp-concepts.md` with the jurisdiction sets, the plate type, the guard and the setting, with a screenshot of the setting.
+- [x] 4.2 Update `docs/features/ner-nlp-concepts.md` with the jurisdiction sets, the plate type, the guard and the setting, with a screenshot of the setting.
+  - Done (5 Dec, or-11): "Country-specific identifiers" section in `docs/features/ner-nlp-concepts.md` (the `nl` set, the plate type in the entity table, the D-3 guard, the setting and its API), screenshot `docs/images/settings/country-specific-identifiers.png` taken on a sandbox Nextcloud 34 on PostgreSQL 16 with OpenRegister main.
 
 Acceptance:
 

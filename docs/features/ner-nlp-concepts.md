@@ -435,8 +435,9 @@ Both clear the default threshold of 0.5.
 
 ### The setting
 
-**Administration settings > OpenRegister > Files > Country-specific identifiers**
-chooses the enabled sets. The default follows the server's default phone region
+**Administration settings > Open Register > Search and text**, in the **Entity Recognition**
+card (shown once entity recognition is on), **Country-specific identifiers** chooses the enabled
+sets. The default follows the server's default phone region
 (`default_phone_region` in `config.php`): `NL` enables `nl`, any other region enables
 none. Through the API the setting is `entityPatternSets` on `PATCH /api/settings/files`;
 an unknown code is refused with 400 naming it, and `[]` switches every set off.
