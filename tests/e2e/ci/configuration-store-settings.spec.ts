@@ -104,3 +104,34 @@ test.describe('configuration store settings (federated-config-sharing)', () => {
 		}
 	})
 })
+
+test.describe('shared configuration trust, admin settings (federated-config-sharing)', () => {
+	const TRUST = `${API}/federated-config/trust`
+	let before: Record<string, string> = {}
+
+	test.beforeAll(async ({ request }) => {
+		before = await (await request.get(TRUST)).json()
+	})
+
+	test.afterAll(async ({ request }) => {
+		await request.put(TRUST, { headers: { 'Content-Type': 'application/json' }, data: before })
+	})
+
+	test('an administrator saves the allowed sources and sees this instance key', async ({ page, request }) => {
+		const key = (await (await request.get(`${API}/federated-config/public-key`)).json()).publicKey
+		await page.goto('/index.php/settings/admin/openregister', { waitUntil: 'domcontentloaded' })
+		// The section sits on the Integrations tab of the admin settings.
+		await page.getByRole('tab', { name: 'Integrations' }).click({ timeout: 30_000 })
+		const section = page.locator('#federated-config-trust')
+		await section.scrollIntoViewIfNeeded({ timeout: 15_000 })
+		await expect(section.locator('#federated-trust-public-key')).toHaveValue(key)
+
+		const sources = section.locator('#federated-trust-sources')
+		await expect(sources).toBeEnabled()
+		await sources.fill('ConductionNL, gemeente-voorbeeld/zaaktypen')
+		await section.getByRole('button', { name: 'Save' }).click()
+
+		await expect.poll(async () => (await (await request.get(TRUST)).json()).sourceAllowlist)
+			.toContain('ConductionNL')
+	})
+})

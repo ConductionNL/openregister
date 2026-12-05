@@ -76,6 +76,9 @@
       trusted publisher keys, the unsigned-bundle switch, publish/install groups and this
       instance's public key with a copy button, over the existing trust API. Unit-tested;
       not browser-checked here.
+      Browser-checked (or-11, 5 Dec 2026, NC34 + PostgreSQL 16): on the Integrations tab an
+      administrator sees this instance's key and saves the allowed sources, which the trust
+      API then returns (`tests/e2e/ci/configuration-store-settings.spec.ts`, 4 passed x2).
 - [x] "How to share a config" end-user docs. Done: `docs/tutorials/user/09-share-a-configuration.md`,
       linked from `docs/federated-configuration.md`.
 
