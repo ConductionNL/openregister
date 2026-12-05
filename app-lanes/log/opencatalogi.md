@@ -47,3 +47,4 @@ DONE
 - 2026-12-05T15:55:50Z OVERFLOW run end; no leases held. Stack was NC 34.0.6 + PG 16 (embedded :55432), OR main f769dd5c, opencatalogi development.
 - 2026-12-05T16:17:11Z MERGED OVERFLOW openregister/object-write-at-instance-floor openregister#12211 (79d94a2c): task 7 (updated/deleted events deferred with the state before the write kept in openregister_event_snapshots, job takes it; audit sealing stays inline, DECISION queued), task 14 (object-write-budget.yml gates p95 minus same-run floor at 50 ms; harness 31/22 ms PASS), task 16 (form creates p95 134/122 ms vs ~195 ms floor). Live on NC34+PG16.16. Change stays open: 12 openconnector (no push), 17 production data, 19 Codeberg; not archivable.
 - 2026-12-05T16:17:11Z OVERFLOW run end (opencatalogi-20261205T153331-7b1a12ad); lease overflow-openregister-object-write-at-instance-floor released
+- 2026-12-05T17:32:28Z OVERFLOW run start (opencatalogi-20261205T173228-fa7f3252)
