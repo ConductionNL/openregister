@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * Holds no state and touches nothing but the nodes it is given. A node that
  * cannot be read ends the walk instead of failing it.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 final class OwnerFolderWalk {
 
@@ -54,7 +54,7 @@ final class OwnerFolderWalk {
 	 *
 	 * @return array{owner: \OCP\IUser|null, id: int, exact: bool}|null The stored node's owner and id; null when none is found.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function nearestStored(Node $node): ?array {
 		$current = $node;
@@ -84,7 +84,7 @@ final class OwnerFolderWalk {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag names where the walk starts (the node or its parent), not a second behaviour.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function candidateOwnerFolder(Node $node, bool $includeSelf = false): ?array {
 		$first = $node;

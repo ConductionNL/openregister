@@ -544,7 +544,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return PersonRegisterRun
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
 	 */
 	private function personRegisterRun(array $detectedEntities): PersonRegisterRun {
 		if ($this->personRegisters === null || $this->fileSettings === null || $this->hasPerson(detectedEntities: $detectedEntities) === false) {
@@ -566,7 +566,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
 	 */
 	private function logPersonRegisterRun(PersonRegisterRun $run, ChunkEntityScan $scan): void {
 		$this->logger->info(
@@ -764,7 +764,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return array{policy: CapacityPolicy, officials: list<array<string, string>>}|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
 	private function capacityRun(array $detectedEntities): ?array {
 		if ($this->hasPerson(detectedEntities: $detectedEntities) === false) {
@@ -799,7 +799,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
 	private function suggestCapacity(EntityRelation $relation, array $detected, string $context, ?array $capacity): void {
 		if ($capacity === null || ($detected['type'] ?? null) !== self::ENTITY_TYPE_PERSON) {
@@ -827,7 +827,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string|null The member path, or null.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(Chunk $chunk): ?string {
 		$member = ($chunk->getPositionReference()['member'] ?? null);

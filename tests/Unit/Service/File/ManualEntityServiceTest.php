@@ -264,7 +264,7 @@ class ManualEntityServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 	 */
 	public function testAMarkedPersonGetsACapacitySuggestion(): void {
 		$rows = $this->markWithCapacity(type: 'PERSON', value: 'Pieter de Vries', text: 'Getekend, Pieter de Vries, wethouder van Zuiddrecht.');

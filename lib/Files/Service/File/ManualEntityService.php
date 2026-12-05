@@ -632,7 +632,7 @@ class ManualEntityService {
 	 *
 	 * @return callable|null The suggester, or null.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 	 */
 	private function capacitySuggester(GdprEntity $entity): ?callable {
 		if ($this->personCapacity === null || $entity->getType() !== EntityRecognitionHandler::ENTITY_TYPE_PERSON) {

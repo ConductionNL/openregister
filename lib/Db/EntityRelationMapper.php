@@ -1103,7 +1103,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return array<string, array{previous: mixed, new: mixed}> The audited change, empty when nothing changed.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
 	private static function applyCapacityConfirmation(EntityRelation $relation, array $fields, ?IUser $actingUser): array {
 		if (array_key_exists('capacity', $fields) === false || $relation->getCapacityApplied() === $fields['capacity']) {

@@ -66,7 +66,7 @@ use Throwable;
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 class FileSettingsHandler implements
 	FileSettingsReaderInterface,
@@ -695,7 +695,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function capacityPolicy(): CapacityPolicy {
 		return CapacityPolicy::fromStored(stored: $this->storedAnonymisation()['capacityPolicy'] ?? null);
@@ -706,7 +706,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function officialsSource(): ?array {
 		return OfficialsSource::normalise(value: $this->storedAnonymisation()['officialsSource'] ?? null);
@@ -717,7 +717,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, string>|null The source and its purpose.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegister(): ?array {
 		return PersonRegisterSource::personRegister(value: $this->storedAnonymisation()['personRegister'] ?? null);
@@ -728,7 +728,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegisterBoost(): float {
 		return PersonRegisterSource::boost(value: $this->storedAnonymisation()['personRegisterBoost'] ?? null);
@@ -739,7 +739,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function placeRegister(): ?array {
 		return PersonRegisterSource::placeRegister(value: $this->storedAnonymisation()['placeRegister'] ?? null);
