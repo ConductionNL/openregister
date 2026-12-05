@@ -40,3 +40,4 @@
 - 2026-12-05T23:42:30Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12530 (bea5fa7a): FIX DeclarationValidator auth header/method/local id and FlowWebhookResponse header name lacked D; one case each, 783 credential + 920 webhook tests green.
 - 2026-12-05T23:43:29Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12531 (60cc1aea): FIX CodeNode::isPublicHostName lacked D ('printer.local\n' passed the egress guard, newline also beat the private-suffix check); 455 node tests green.
 - 2026-12-05T23:44:52Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12533 (2dfaa819): FIX DraftService key + DraftOwner scope lacked D; DraftOwnerScopeTest (10 tests), 592 draft tests green.
+- 2026-12-05T23:46:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12534 (deb99ae8): HardeningPolicy::parseOrigins (7 tests) + DeleteRowRules::isTransferred/appendOnlyRefusal (10 tests) direct; 6/7 mutations, 1 equivalent.
