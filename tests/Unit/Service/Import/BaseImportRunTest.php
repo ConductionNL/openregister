@@ -69,7 +69,7 @@ final class BaseImportRunTest extends TestCase {
 		$this->records = new InMemoryRunRecords();
 	}
 
-	private function baseRun(): BaseImportRun {
+	private function baseRun(?\OCA\OpenRegister\Service\Import\BaseImportViews $views=null): BaseImportRun {
 		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, array $argument): void {
@@ -150,7 +150,8 @@ final class BaseImportRunTest extends TestCase {
 			$transfer,
 			$configurations,
 			$service,
-			$rowMapper
+			$rowMapper,
+			$views
 		);
 	}
 
@@ -196,6 +197,42 @@ final class BaseImportRunTest extends TestCase {
 
 		$this->assertSame(RunRecordsInterface::STATE_COMPLETED, $done['state']);
 		$this->assertSame([2, 3], array_map(static fn (array $p): int => count($p['rows']), $this->previews));
+	}
+
+	public function testTheBaseViewsBecomeSavedViewsWhenAsked(): void {
+		$views = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportViews::class);
+		$views->expects($this->once())->method('save')
+			->with(
+				$this->callback(static fn ($set): bool => $set->table('Taken')->views === ['Alle taken', 'Per status']),
+				3,
+				['Projecten' => 10, 'Taken' => 11],
+				'beheer'
+			)
+			->willReturn(['saved' => 2, 'failed' => 0, 'ids' => [41, 42]]);
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun(views: $views);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, true);
+		unlink($upload);
+
+		$this->assertTrue($job['parameters']['views']);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame(['saved' => 2, 'failed' => 0, 'ids' => [41, 42]], $done['report']['views']);
+	}
+
+	public function testNoViewsAreSavedUnlessAsked(): void {
+		$views = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportViews::class);
+		$views->expects($this->never())->method('save');
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		copy(self::FIXTURE, $upload);
+		$run = $this->baseRun(views: $views);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		unlink($upload);
+
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertArrayNotHasKey('views', $done['report']);
 	}
 
 	public function testAFullImportIsNoTrial(): void {

@@ -4,7 +4,15 @@
 
 ### Requirement: The view editor sets a view's presentation (REQ-VIEW-PRES-06)
 
-The save form and the edit modal of a saved view on the Tables page SHALL let the user choose the view type `table`, `kanban` or `calendar`, and per type SHALL offer the fields the view save validates: `groupByField` with optional `cardFields` and `columnOrder` for `kanban`, `dateField` with optional `endDateField` for `calendar`. A field picker SHALL offer only properties of the view's schema that can serve its role. The form SHALL send the chosen `presentation` with the view, and SHALL show a validation refusal from the save on the field it names without closing.
+The save form and the edit modal of a saved view on the Tables page SHALL let the user choose the view type `table`, `kanban` or `calendar` and the fields the view save validates for that type. A field picker SHALL offer only properties of the view's schema that can serve its role. The form SHALL send the chosen `presentation` with the view, and SHALL show a refusal from the save on the field it names without closing.
+
+#### Scenario: each view type offers the fields the save validates
+
+- **GIVEN** the save form or the edit modal of a saved view
+- **WHEN** the user picks the view type Board
+- **THEN** the form offers `groupByField` with optional `cardFields` and `columnOrder`
+- **AND** for the view type Calendar it offers `dateField` with optional `endDateField`
+- @e2e exclude {specified only; covered by the nextcloud-vue component test of the picker}
 
 #### Scenario: a caseworker saves a board grouped by status
 
