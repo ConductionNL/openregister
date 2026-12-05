@@ -1,0 +1,72 @@
+/**
+ * The Tables page's bulk edit (tables-bulk-jobs-and-file-search task 2.1):
+ * which properties "Change a field" offers, the list query "Select all N
+ * matching" hands over, and that the page passes both to CnIndexPage.
+ *
+ * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md
+ */
+import fs from 'fs'
+import path from 'path'
+import { bulkEditConfig, bulkEditFields, bulkListQuery } from './bulkEdit.js'
+
+const schema = {
+	properties: {
+		notes: { type: 'string', order: 4 },
+		title: { type: 'string', order: 1 },
+		prioriteit: { type: 'string', enum: ['laag', 'hoog'], order: 2 },
+		amount: { type: 'number', order: 3 },
+		active: { type: ['boolean', 'null'] },
+		id: { type: 'string', format: 'uuid' },
+		contact: { type: 'string', format: 'email' },
+		created: { type: 'string', readOnly: true },
+		secret: { type: 'string', hideOnForm: true },
+		tags: { type: 'array', items: { type: 'string' } },
+		address: { type: 'object' },
+		owner: { type: 'string', $ref: 'person' },
+	},
+}
+
+describe('bulkEditFields', () => {
+	it('offers the plain, writable values in form order and nothing per row', () => {
+		expect(bulkEditFields(schema)).toEqual(['title', 'prioriteit', 'amount', 'notes', 'active'])
+	})
+
+	it('offers nothing for a schema without properties', () => {
+		expect(bulkEditFields(null)).toEqual([])
+		expect(bulkEditFields({})).toEqual([])
+	})
+})
+
+describe('bulkEditConfig', () => {
+	it('is the fields once one register and schema are listed', () => {
+		expect(bulkEditConfig(schema, true)).toEqual({ fields: ['title', 'prioriteit', 'amount', 'notes', 'active'] })
+	})
+
+	it('is off before a schema is chosen, or when nothing can be set', () => {
+		expect(bulkEditConfig(schema, false)).toBeNull()
+		expect(bulkEditConfig({ properties: { tags: { type: 'array' } } }, true)).toBeNull()
+	})
+})
+
+describe('bulkListQuery', () => {
+	it('is the search with empty values dropped', () => {
+		expect(bulkListQuery({ register: 5, schema: 12, _search: 'appel', _order: { title: 'asc' }, _watching: null, _page: 3 }))
+			.toEqual({ register: 5, schema: 12, _search: 'appel', _order: { title: 'asc' }, _page: 3 })
+	})
+
+	it('is null until a register and a schema are chosen', () => {
+		expect(bulkListQuery({ register: 5, schema: null })).toBeNull()
+		expect(bulkListQuery(null)).toBeNull()
+	})
+})
+
+describe('SearchIndex passes the bulk edit to CnIndexPage', () => {
+	const source = fs.readFileSync(path.join(__dirname, 'SearchIndex.vue'), 'utf8')
+	const indexPage = source.slice(source.indexOf('<CnIndexPage'), source.indexOf('>', source.indexOf('@quickFilterChange')))
+
+	it('turns on Change a field, Run a step and Select all matching', () => {
+		expect(indexPage).toContain(':bulkEdit="bulkEdit"')
+		expect(indexPage).toContain(':bulkTransitions="hasSelectedRegisters && hasSelectedSchemas"')
+		expect(indexPage).toContain(':listQuery="bulkQuery"')
+	})
+})
