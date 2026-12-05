@@ -32,3 +32,4 @@ DONE
 - 2026-12-05T19:49:16Z MERGE PLEASE OVERFLOW openregister/published-file-digest openregister#12386 (merge refused by the permission check, queued). Change left open: V.4 (one full check:strict that finishes; phpmd passed 30 min here), V.5 (after #12386). Lease released.
 - 2026-12-05T19:49:16Z OVERFLOW run end: openregister#12386 and #12153 wait on MERGE PLEASE. Branch app-lane/larpinq/published-file-digest pushed. No lease held.
 - 2026-12-05T19:57:44Z OVERFLOW run start
+- 2026-12-05T20:01:25Z START OVERFLOW openregister/published-file-digest V.4 (one full composer check:strict that finishes, on branch app-lane/larpinq/published-file-digest with main merged in) (lease overflow-openregister-published-file-digest)
