@@ -131,7 +131,7 @@ export default [
 		// The baseline: the components that held bare strings when the rule
 		// landed (77 files, 705 findings, 5 Dec 2026), mostly admin settings
 		// views; 38 left after the first wrapping pass (632 findings), 29 after
-		// the second, 27 after the third, 26 after the fourth, 17 after the thirteenth.
+		// the second, 27 after the third, 26 after the fourth, 16 after the fourteenth.
 		// A RATCHET, not an exemption list to grow: a file leaves this list when
 		// its strings are wrapped and translated in every locale, and no file
 		// is ever added. A new component is held to the rule from its first line.
@@ -143,7 +143,6 @@ export default [
 			'src/modals/object/ViewObject.vue',
 			'src/modals/register/ImportRegister.vue',
 			'src/modals/schema/ValidateSchema.vue',
-			'src/modals/settings/LLMConfigModal.vue',
 			'src/modals/settings/MassValidateModal.vue',
 			'src/views/object/ObjectDetails.vue',
 			'src/views/settings/sections/ApiTokenConfiguration.vue',
