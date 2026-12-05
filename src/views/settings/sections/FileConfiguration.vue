@@ -2,7 +2,7 @@
 	<SettingsSection
 		id="section-text-extraction"
 		:name="t('openregister', 'Text Extraction')"
-		description="Configure extraction pipelines for files, objects, and detected entities"
+		:description="t('openregister', 'Configure extraction pipelines for files, objects and detected entities')"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
 		<template #actions>
@@ -115,8 +115,8 @@
 						<SettingsTextField
 							id="dolphin-endpoint"
 							v-model="fileSettings.dolphinApiEndpoint"
-							label="Dolphin API Endpoint"
-							hint="URL to your Dolphin API instance"
+							:label="t('openregister', 'Dolphin API endpoint')"
+							:hint="t('openregister', 'URL of your Dolphin API instance')"
 							placeholder="https://api.your-dolphin-instance.com"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -127,8 +127,8 @@
 						<SettingsTextField
 							id="dolphin-key"
 							v-model="fileSettings.dolphinApiKey"
-							label="Dolphin API Key"
-							hint="Your Dolphin API authentication key"
+							:label="t('openregister', 'Dolphin API key')"
+							:hint="t('openregister', 'Your Dolphin API authentication key')"
 							type="password"
 							:placeholder="t('openregister', 'Enter your API key')"
 							@update:modelValue="saveSettings">
@@ -566,8 +566,8 @@
 						<SettingsTextField
 							id="presidio-endpoint"
 							v-model="fileSettings.presidioApiEndpoint"
-							label="Presidio API Endpoint"
-							hint="URL to your Presidio Analyzer instance"
+							:label="t('openregister', 'Presidio API endpoint')"
+							:hint="t('openregister', 'URL of your Presidio Analyzer instance')"
 							placeholder="http://openregister-presidio-analyzer:3000"
 							@update:modelValue="saveSettings">
 							<template #icon>
