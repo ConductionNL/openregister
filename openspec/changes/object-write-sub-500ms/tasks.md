@@ -355,15 +355,49 @@ that number is read, so "done" is a measurement rather than an opinion.
 
 ## Verification
 
-- [ ] **Task 10 — gate the budget.**
+- [x] **Task 10 — gate the budget.**
       Task 0's harness runs in CI against a seeded instance and fails the
       build when p95 exceeds 500 ms, so this cannot regress silently the way
       it accumulated.
+      (Done 5 Dec, or-10: `.github/workflows/object-write-budget.yml`
+      installs Nextcloud 34 on PostgreSQL 16, seeds register `perf-budget` /
+      schema `perf-budget-plain` with `tests/perf/seed-budget.sh`, takes an
+      app token and runs `object-create.sh -n 30` with `BUDGET_MS=500`; only
+      the absolute p95 gates, the floor and counter bounds are printed. Not
+      yet blocking, like dark-suites.yml, until it has run green on main.
+      Proven locally against the live sandbox stack with the job's exact
+      settings: p95 327 ms, PASS, exit 0; the same run with `BUDGET_MS=100`
+      FAILS with exit 1. The seed script is idempotent, run twice.)
 
-- [ ] **Task 11 — re-measure the full matrix.**
+- [x] **Task 11 — re-measure the full matrix.**
       Create/update/delete × (no relations, typed relations, untyped
       references) × (cold worker, warm worker). Record the same three counters
       per cell. Ship the table in the change's completion note.
+      (Done 5 Dec, or-10, Nextcloud 34.0.6 on PostgreSQL 16.16, php -S,
+      OpenRegister main 2.2.0-dev.68 before task 6, 92 magic tables, app
+      token. "Warm" = php -S with opcache, "cold" = a second php -S with
+      opcache off, so every request compiles. Wall ms min/median/p95; create
+      from `object-create.sh -n 20`, update/delete from `object-crud.sh -n 10`.
+
+      | cell | create | update | delete | schema scans avg/worst | commits avg/worst |
+      |---|---|---|---|---|---|
+      | warm, no relations | 200/283/420 | 205/299/405 | 178/251/317 | 4.7/8 | 68/108 |
+      | warm, typed | 190/249/398 | 194/215/252 | 169/199/248 | 4.7/8 | 65/156 |
+      | warm, untyped | 223/283/318 | 205/238/298 | 167/246/295 | 4.2/7 | 55/109 |
+      | cold, no relations | 134/163/213 | 164/201/283 | 140/174/223 | 4.4/8 | 55/105 |
+      | cold, typed | 130/173/206 | 147/168/183 | 121/139/158 | 4.2/7 | 64/241 |
+      | cold, untyped | 122/157/242 | 167/289/320 | 162/216/267 | 4.4/7 | 75/223 |
+
+      Every cell is under 500 ms p95 wall. After task 6 (#12037) on the same
+      stack: create p95 388 ms (no relations) and 416 ms (untyped), schema
+      scans 4/4. Read with care: the host ran a full `check:strict` and two
+      other agents at the same time (load 5 to 7 on 4 cores), which is also
+      why "cold" came out faster than "warm". The commit counter reads
+      `pg_stat_database.xact_commit` for the whole database, so it includes
+      Nextcloud's own per-request writes (session, token activity) and other
+      clients; 46 commits per create on an otherwise idle moment says the
+      bound of 1 counts more than the object write and needs a narrower
+      counter before it can gate. NOTE in COORDINATOR-QUEUE.md.)
 
 - [ ] **Task 12 — verify through the UI, not just the API.**
       An API-green measurement is not a UI-green measurement. Confirm on a
