@@ -239,6 +239,9 @@ that number is read, so "done" is a measurement rather than an opinion.
       a repair step for existing rows. The 2,728-branch `UNION ALL` is then
       deleted, not optimised — 86 % of its cost is planning, which no index
       can touch.
+      5 Dec: still open. Not started in the or-10 lane: it needs a new table,
+      write-path maintenance on every create/update/delete, a backfill
+      migration and a repair step, which did not fit after tasks 7, 2 and 3.
 
 ## Transaction and post-write work
 
