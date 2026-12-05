@@ -6,7 +6,7 @@ use one, for example stackiq's TOPdesk CMDB import.
 
 The requirements are in [the migration-mapping-packs spec](../../openspec/specs/migration-mapping-packs/spec.md)
 and, until it is archived, in the
-[migration-pack-editor-ui change](../../openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md).
+[migration-pack-editor-ui change](../../openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md).
 
 ## Who can do what
 

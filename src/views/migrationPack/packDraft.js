@@ -22,7 +22,7 @@
  *
  * Free of Vue on purpose, so the round trip can be tested on its own.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -171,7 +171,7 @@ function ordered(base, values, known) {
  * @param {unknown} value The stored value.
  * @return {{text: string, json: boolean}} The cell.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function cellFromValue(value) {
 	if (typeof value === 'string') {
@@ -187,7 +187,7 @@ export function cellFromValue(value) {
  * @return {unknown} The value.
  * @throws {SyntaxError} When a JSON cell does not parse.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function valueFromCell(cell) {
 	if (!cell || !cell.json) {
@@ -223,7 +223,7 @@ function cellIsValid(cell) {
  * @param {{text: string, json: boolean}} cell The cell.
  * @return {boolean} True for a JSON cell holding true, false, 1 or 0.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function isBooleanCell(cell) {
 	try {
@@ -240,7 +240,7 @@ export function isBooleanCell(cell) {
  * @param {object|Array} object The stored object. An empty PHP array comes back as `[]`.
  * @return {Array<{uid: string, key: string, text: string, json: boolean}>} The rows.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function entryRowsFrom(object) {
 	if (!isPlainObject(object) && !Array.isArray(object)) {
@@ -259,7 +259,7 @@ export function entryRowsFrom(object) {
  * @param {boolean} [json] Whether the value is edited as JSON.
  * @return {{uid: string, key: string, text: string, json: boolean}} The row.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function newEntryRow(json = false) {
 	return { uid: uid(), key: '', text: json ? 'true' : '', json }
@@ -286,7 +286,7 @@ function objectFromEntryRows(rows) {
  * @param {object} transform The stored transform.
  * @return {object} The transform draft.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function transformFromStored(transform) {
 	const base = isPlainObject(transform) ? clone(transform) : {}
@@ -327,7 +327,7 @@ function defaultFields(base) {
  * @param {string} type The transform type.
  * @return {object} The transform draft.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function newTransform(type) {
 	const draft = transformFromStored({ type })
@@ -347,7 +347,7 @@ export function newTransform(type) {
  * @param {string} type The new type.
  * @return {object} A new transform draft.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function withTransformType(draft, type) {
 	const next = { ...draft, type }
@@ -424,7 +424,7 @@ const TRANSFORM_VALUES = {
  * @return {object} The transform block.
  * @throws {SyntaxError} When a JSON cell does not parse.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function transformPayload(draft) {
 	const base = draft.base || {}
@@ -444,7 +444,7 @@ export function transformPayload(draft) {
  * @param {object} draft The transform draft.
  * @return {Array<string>} The unknown keys.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function unknownTransformKeys(draft) {
 	return Object.keys(draft?.base || {}).filter(
@@ -458,7 +458,7 @@ export function unknownTransformKeys(draft) {
  * @param {object} mapping The stored mapping.
  * @return {object} The row.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function rowFromMapping(mapping) {
 	const base = isPlainObject(mapping) ? clone(mapping) : {}
@@ -490,7 +490,7 @@ function storedTransform(base) {
  *
  * @return {object} The row.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function newRow() {
 	return rowFromMapping({})
@@ -523,7 +523,7 @@ function mappingPayload(row) {
  * @param {number} delta -1 for up, 1 for down.
  * @return {Array<object>} A new array; the same order when the move is out of range.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function moveRow(rows, index, delta) {
 	const to = index + delta
@@ -542,7 +542,7 @@ export function moveRow(rows, index, delta) {
  * @param {string} text Comma- or space-separated row numbers.
  * @return {{rows: Array<number>, invalid: Array<string>}} The numbers, and the parts that are not positive whole numbers.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function parseSkipRows(text) {
 	const rows = []
@@ -566,7 +566,7 @@ export function parseSkipRows(text) {
  * @param {object} definition The stored definition (`pack.definition`).
  * @return {object} The draft.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function draftFromStored(definition) {
 	const base = isPlainObject(definition) ? clone(definition) : {}
@@ -645,7 +645,7 @@ function idStrategyPayload(draft, base) {
  * @return {object} The definition.
  * @throws {SyntaxError} When a JSON cell does not parse; run validateDraft() first.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function payloadFromDraft(draft) {
 	const base = draft.base || {}
@@ -718,7 +718,7 @@ function skipRowsPayload(draft, base) {
  * @param {unknown} value The value.
  * @return {string} The normalised JSON.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function stableStringify(value) {
 	if (Array.isArray(value)) {
@@ -740,7 +740,7 @@ export function stableStringify(value) {
  * @param {object} b Another definition.
  * @return {boolean} True when equal after key normalisation.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function sameDefinition(a, b) {
 	return stableStringify(a) === stableStringify(b)
@@ -752,7 +752,7 @@ export function sameDefinition(a, b) {
  * @param {string} version The current version.
  * @return {string} The next version; `1.0.0` when there is none, the input when it is not semver.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function nextVersion(version) {
 	if (!version) {
@@ -774,7 +774,7 @@ export function nextVersion(version) {
  * @param {Array<object>} rows The field-mapping rows.
  * @return {Map<string, Array<number>>} Target to row numbers, only for targets written more than once.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-the-pack-editor-must-save-a-definition-without-losing-what-it-does-not-show
  */
 export function duplicateTargets(rows) {
 	const seen = new Map()
@@ -793,7 +793,7 @@ export function duplicateTargets(rows) {
  * @param {object} draft The draft.
  * @return {Array<string>} The columns: mapping sources, concat fields and the id field.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
 export function sampleColumns(draft) {
 	const columns = []
@@ -827,7 +827,7 @@ export function sampleColumns(draft) {
  * @param {object} sample The typed values by column.
  * @return {object} The row.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
 export function sampleRowFrom(columns, sample) {
 	const row = {}
@@ -888,7 +888,7 @@ function parentAt(row, segments) {
  * @param {string} key The key.
  * @param {unknown} value The value.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
 function setOwn(target, key, value) {
 	Object.defineProperty(target, key, {
@@ -1020,7 +1020,7 @@ function concatErrors(draft) {
  * @param {object} draft The transform draft.
  * @return {Array<string>} Readable messages; empty when the transform can be saved.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function validateTransform(draft) {
 	if (draft.type === 'lookup' || draft.type === 'bool-map') {
@@ -1180,7 +1180,7 @@ function defaultValueErrors(row) {
  * @param {object} draft The draft.
  * @return {Array<string>} Readable messages; empty when the draft can be saved.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function validateDraft(draft) {
 	return [
@@ -1263,7 +1263,7 @@ const TRANSFORM_SUMMARIES = {
  * @param {object|null} draft The transform draft, or null for none.
  * @return {string} The summary.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 export function transformSummary(draft) {
 	if (!draft || draft.type === '') {
