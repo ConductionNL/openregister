@@ -2,3 +2,4 @@
 PHASE 1 BUILD
 - 2026-12-05T08:47:18Z run 1 started; scope: every open change in buildiq openspec/changes (35)
 - 2026-12-05T08:49:43Z START operate-organisation-scoped-apps branch app-lane/buildiq/operate-organisation-scoped-apps (T10)
+- 2026-12-05T09:13:44Z MERGED operate-organisation-scoped-apps buildiq#2084 (a3e23fa2): T10 built (option b), scope switch + wizard scope-loss bugs fixed, organisation e2e 4/4 live. All tasks ticked.
