@@ -86,3 +86,4 @@ DONE
 - 2026-12-05T20:53:39Z MERGED OVERFLOW nextcloud-vue/competitor-parity-2026-09 nextcloud-vue#3017 (dfaae9b2): index change closed and archived; 7 named changes archived, saved-view-as-a-place withdrawn in d1c4a1c2 (savedViewPlaces removed), register (market-intelligence gap-register-v3) already names the 3 round-2 changes, OR umbrella archived.
 - 2026-12-05T20:54:04Z START OVERFLOW nextcloud-vue/sandboxed-code-frame 6 (frame runtimes + evaluator) then 7 (docs + e2e), handed off by hermiq 20:30Z, branch app-lane/opencatalogi/sandboxed-code-frame
 - 2026-12-05T20:54:24Z DROPPED nextcloud-vue/sandboxed-code-frame: lease already held by session-20261205T204338-75420fc7 (20:43Z); nothing built, left to it
+- 2026-12-05T20:56:16Z START OVERFLOW nextcloud-vue/flow-canvas-run-animation (last task: live check on OpenRegister main, editor run + replay, no polling after navigating away) branch app-lane/opencatalogi/flow-canvas-run-animation
