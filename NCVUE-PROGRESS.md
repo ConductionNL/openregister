@@ -357,3 +357,4 @@
 2026-12-05T22:32:45Z ncvue-3 run ended, nothing taken: CLOUD ON OTHER APPS/DEMO FOCUS unchanged; lane-3 PRs #3021 #2865 #2679 (perf, owned by perf lane, out of focus), #2655 #2325 (dependabot), all base development, unchanged since previous run; untouched. [skip ci]
 2026-12-05T22:32:57Z ncvue-3 run ended, nothing taken: CLOUD ON OTHER APPS/DEMO FOCUS unchanged; lane-3 PRs #3021 #2865 #2679 (perf, out of focus), #2655 #2325 (dependabot), all base development, unchanged since previous run; untouched. [skip ci]
 2026-12-05T22:34:04Z ncvue-2 no-op: only lane PR #2654 (@nextcloud/dialogs 8.0.0 major, base development) unchanged since 18:33 comment (head 86e6f3bd), left open; no other N%6==2 PRs. [skip ci]
+2026-12-05T23:31:07Z ncvue-5 no-op: lane share unchanged since 22:33Z: #3005 (perf draft, base development, owned by its perf lane), #2657 #2621 (dependabot, out of DEMO FOCUS) left open. [skip ci]
