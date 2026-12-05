@@ -52,7 +52,10 @@ final class BaserowCells {
 			'number' => $this->number(raw: $raw),
 			'rating' => (int) $raw,
 			// The export zip holds each file under its stored `name`; `visible_name` is what people saw.
-			'file' => BaseAttachments::fromCell(raw: $raw, keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']),
+			'file' => BaseAttachments::fromCell(
+				raw: $raw,
+				keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']
+			),
 			default => $raw,
 		};
 	}//end value()

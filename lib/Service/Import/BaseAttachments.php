@@ -67,14 +67,7 @@ final class BaseAttachments {
 				'url'   => self::text(file: $file, key: ($keys['url'] ?? '')),
 				'entry' => self::text(file: $file, key: ($keys['entry'] ?? '')),
 			];
-			if ($attachment['name'] === '') {
-				$attachment['name'] = basename($attachment['entry']);
-			}
-
-			if ($attachment['name'] === '') {
-				$attachment['name'] = basename((string) parse_url($attachment['url'], PHP_URL_PATH));
-			}
-
+			$attachment['name'] = self::nameOf(attachment: $attachment);
 			if ($attachment['name'] === '' || ($attachment['url'] === '' && $attachment['entry'] === '')) {
 				continue;
 			}
@@ -119,6 +112,23 @@ final class BaseAttachments {
 			)
 		);
 	}//end listOf()
+
+	/**
+	 * The attachment's name, else its archive entry's file name, else its URL's.
+	 *
+	 * @param array{name: string, size: int, mime: string, url: string, entry: string} $attachment The attachment.
+	 *
+	 * @return string
+	 */
+	private static function nameOf(array $attachment): string {
+		foreach ([$attachment['name'], basename($attachment['entry']), basename((string) parse_url($attachment['url'], PHP_URL_PATH))] as $name) {
+			if ($name !== '') {
+				return $name;
+			}
+		}
+
+		return '';
+	}//end nameOf()
 
 	/**
 	 * A text member of a file object.

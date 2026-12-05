@@ -446,9 +446,7 @@ class BaseImportRun {
 			// What this import created is what a rollback removes; updated objects are left alone.
 			if ($withDeferred === false && $row->getDecision() === ImportPreviewRow::DECISION_CREATE && is_string($uuid) === true) {
 				$created[] = $uuid;
-				if (isset($payload[self::SOURCE_ID]) === true) {
-					$createdByRow[(string) $payload[self::SOURCE_ID]] = $uuid;
-				}
+				$createdByRow[(string) ($payload[self::SOURCE_ID] ?? '')] = $uuid;
 			}
 		}
 
@@ -471,19 +469,40 @@ class BaseImportRun {
 			'createdUuids' => $created,
 		];
 
-		$source = $pass->set->table(name: $table);
-		if ($withDeferred === false && $this->files !== null && $source !== null && BaseImportFiles::declared(table: $source)['count'] > 0) {
-			// The bulk write stores no file, so a created row's attachments are written onto its object here.
-			$files = $this->files->attach(table: $source, uuids: $createdByRow, exportPath: $path);
-			$outcome['files']        = $files['files'];
-			$outcome['fileBytes']    = $files['bytes'];
-			$outcome['filesSkipped'] = count($files['skipped']);
-			$outcome['filesTooLarge'] = count(array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE));
-			$outcome['fileSkips']    = array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED);
+		if ($withDeferred === true) {
+			return $outcome;
 		}
 
-		return $outcome;
+		return $this->withFiles(outcome: $outcome, source: $pass->set->table(name: $table), uuids: $createdByRow, path: $path);
 	}//end importTable()
+
+	/**
+	 * Write a table's attachments onto the objects its rows became, and add what happened to its outcome.
+	 *
+	 * The bulk write stores no file, so a created row's attachments are written here.
+	 *
+	 * @param array<string, mixed>  $outcome The table's outcome.
+	 * @param BaseTable|null        $source  The source table.
+	 * @param array<string, string> $uuids   The uuid of each created object by source row id.
+	 * @param string                $path    The staged export.
+	 *
+	 * @return array<string, mixed> The outcome, with the files when the table has attachments.
+	 */
+	private function withFiles(array $outcome, ?BaseTable $source, array $uuids, string $path): array {
+		if ($this->files === null || $source === null || BaseImportFiles::declared(table: $source)['count'] === 0) {
+			return $outcome;
+		}
+
+		$files   = $this->files->attach(table: $source, uuids: $uuids, exportPath: $path);
+		$tooBig  = array_filter($files['skipped'], static fn (array $skip): bool => $skip['reason'] === BaseImportFiles::TOO_LARGE);
+		$outcome['files']         = $files['files'];
+		$outcome['fileBytes']     = $files['bytes'];
+		$outcome['filesSkipped']  = count($files['skipped']);
+		$outcome['filesTooLarge'] = count($tooBig);
+		$outcome['fileSkips']     = array_slice($files['skipped'], 0, self::FILE_SKIPS_REPORTED);
+
+		return $outcome;
+	}//end withFiles()
 
 	/**
 	 * Report progress after a table.
