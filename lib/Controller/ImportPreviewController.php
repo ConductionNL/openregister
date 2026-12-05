@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRun;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
@@ -159,6 +160,13 @@ class ImportPreviewController extends Controller {
 	private readonly ?BaseImportPlanner $basePlanner;
 
 	/**
+	 * Queues a confirmed whole-base import, or null where a test built the controller without it.
+	 *
+	 * @var BaseImportRun|null
+	 */
+	private readonly ?BaseImportRun $baseRun;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -178,6 +186,7 @@ class ImportPreviewController extends Controller {
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
 		$this->basePlanner = $services->domain->basePlanner;
+		$this->baseRun = $services->domain->baseRun;
 		$this->logger = $services->logger;
 	}//end __construct()
 
@@ -356,6 +365,64 @@ class ImportPreviewController extends Controller {
 			return new JSONResponse(data: ['error' => 'The base could not be read'], statusCode: 500);
 		}
 	}//end proposeBase()
+
+	/**
+	 * Import a whole base as confirmed: its register, its schemas, then one
+	 * preview and commit per table in dependency order (REQ-IPC-006).
+	 *
+	 * The request carries the export again (`file`, `format`), the policy,
+	 * and the administrator's changes to the proposal as JSON in `proposal`
+	 * (`register` {title, slug} and `schemas` {table: {title, slug}}). The
+	 * import runs as a bulk job; its progress and per-table outcome are read
+	 * at `/api/bulk-jobs/{id}`.
+	 *
+	 * @return JSONResponse 202 with the job, or 400 / 401 / 403 / 503.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	#[NoAdminRequired]
+	public function confirmBase(): JSONResponse {
+		$uid = $this->currentUid();
+		if ($uid === null) {
+			return $this->authRequired();
+		}
+
+		if ($this->groupManager->isAdmin($uid) === false) {
+			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
+		}
+
+		$uploadedFile = $this->request->getUploadedFile('file');
+		if ($uploadedFile === null || ($uploadedFile['tmp_name'] ?? '') === '') {
+			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
+		}
+
+		if ($this->baseRun === null) {
+			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
+		}
+
+		$overrides = $this->request->getParam('proposal', []);
+		if (is_string($overrides) === true) {
+			$overrides = json_decode($overrides, true);
+		}
+
+		if (is_array($overrides) === false) {
+			return new JSONResponse(data: ['error' => 'The proposal changes are not valid JSON'], statusCode: 400);
+		}
+
+		try {
+			$job = $this->baseRun->queue(
+				uid: $uid,
+				format: (string)$this->request->getParam('format', 'baserow'),
+				filePath: (string)$uploadedFile['tmp_name'],
+				overrides: $overrides,
+				policy: $this->request->getParam('policy')
+			);
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		}
+
+		return new JSONResponse(data: $job, statusCode: 202);
+	}//end confirmBase()
 
 	/**
 	 * The uuid of the run a retry names through `retryOf`, which the caller must be able to read.
