@@ -190,7 +190,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function isMaskedExplicit(?Schema $schema, string $property): bool {
 		if ($schema === null) {
@@ -224,7 +224,7 @@ class AggregateVisibility implements AggregateVisibilityInterface {
 	 *
 	 * @return bool Whether its values may be summarised.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool {
 		if ($this->isMaskedExplicit(schema: $schema, property: $property) === true) {

@@ -13,7 +13,7 @@ import { translate as t } from '@nextcloud/l10n'
  * The classifications, in order of restriction.
  *
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
  */
 export function classifications() {
 	return [
@@ -28,7 +28,7 @@ export function classifications() {
  * The update frequencies.
  *
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
  */
 export function updateFrequencies() {
 	return [
@@ -45,7 +45,7 @@ export function updateFrequencies() {
  * Both vocabularies, in the shape CnSchemaFormDialog's `catalogueVocabulary` takes.
  *
  * @return {{classifications: Array<object>, updateFrequencies: Array<object>}}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
  */
 export function catalogueVocabulary() {
 	return { classifications: classifications(), updateFrequencies: updateFrequencies() }
@@ -56,7 +56,7 @@ export function catalogueVocabulary() {
  * the values the header filter offers.
  *
  * @return {object}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
  */
 export function classificationColumn() {
 	const options = classifications()
@@ -74,7 +74,7 @@ export function classificationColumn() {
  *
  * @param {string|null|undefined} id The stored value
  * @return {string}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
  */
 export function classificationLabel(id) {
 	if (!id) {
@@ -91,7 +91,7 @@ export function classificationLabel(id) {
  *
  * @param {object|null} schema The schema
  * @return {Array<{key: string, label: string, value: string}>}
- * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
  */
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
