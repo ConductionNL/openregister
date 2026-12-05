@@ -10,6 +10,15 @@
       it tried and why it failed.
       Both in `docs/Features/access-control.md`, "An app declares object access;
       it does not guard it".
+- [x] 1.3 A verb an app declares can say the block decides it (`PermissionVerb`
+      `rulesDecide: true`): `PermissionHandler::customVerbVerdict()` then lets the
+      schema's rules answer instead of refusing an unvoted verb. Found while
+      building 6.1 in dossiq on a live Nextcloud 34 + PostgreSQL 16: the case
+      schema's `handle` verb (Ruben 5 Dec 2026, option b of dossiq
+      case-access-declared-not-guarded) could not be saved undeclared, and once
+      declared it was refused for everyone. Tests:
+      `PermissionHandlerChainContractTest::testADeclaredVerbTheRulesDecideIsAnsweredByTheBlock`,
+      `PermissionVerbRulesDecideTest`. Doc: "A verb of your own that the block decides".
 
 ## 2. The undecidable posture
 
