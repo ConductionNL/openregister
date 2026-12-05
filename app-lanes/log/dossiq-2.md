@@ -41,3 +41,4 @@ DONE
 - 2026-12-05T16:42:22Z MERGED dossiq#8346 (resolvedFrom enum gains caseCondition, follow-up to #8344) and dossiq#8349 OVERFLOW one-term-capability group 3 (TermNotExceededGuard, tags dossiq.termNotExceeded[.<kind>], BezwaarDeadlineGuard gone, baseline 61->60); 3.1 3.2 ticked. Next: 2.5 dead code, then group 5.1 golden test
 - 2026-12-05T16:45:14Z MERGED dossiq#8351 OVERFLOW one-term-capability 2.5 (checkAndWarn + DeadlineWarningNotice gone). Next: 5.1 golden test of TermLetters
 - 2026-12-05T16:47:59Z MERGED dossiq#8354 OVERFLOW one-term-capability 5.1 (golden record of the 80 term letters). Next: group 2 (DSO onto the term core)
+- 2026-12-05T16:53:58Z MERGED dossiq#8355 OVERFLOW one-term-capability 2.1 2.2 (vth term definitions by procedureType, DSO intake writes no deadlineDate). Next: 2.3 repair + 2.4 removal of the DSO timer
