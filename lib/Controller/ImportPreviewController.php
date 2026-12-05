@@ -372,7 +372,8 @@ class ImportPreviewController extends Controller {
 	 *
 	 * The request carries the export again (`file`, `format`), the policy,
 	 * and the administrator's changes to the proposal as JSON in `proposal`
-	 * (`register` {title, slug} and `schemas` {table: {title, slug}}). The
+	 * (`register` {title, slug} and `schemas` {table: {title, slug}}), and
+	 * `trial` to import only the first 100 rows of each table. The
 	 * import runs as a bulk job; its progress and per-table outcome are read
 	 * at `/api/bulk-jobs/{id}`.
 	 *
@@ -415,7 +416,8 @@ class ImportPreviewController extends Controller {
 				format: (string)$this->request->getParam('format', 'baserow'),
 				filePath: (string)$uploadedFile['tmp_name'],
 				overrides: $overrides,
-				policy: $this->request->getParam('policy')
+				policy: $this->request->getParam('policy'),
+				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN)
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
