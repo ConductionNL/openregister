@@ -296,3 +296,5 @@ RUNNING 2026-12-05T06:22:12Z
 NEEDS-COORDINATOR: merge thematiq#2916 (squash, head 1e106971, commit title "fix(app-menu): a pinned app that fits stays in the bar (#2916) [skip ci]"); this run's merge call was again refused by the session permission check (not worked around). After the merge: NOTE PIN frankendesk THEMATIQ_REF=<merge sha>.
 2026-12-05T06:22:34Z No buildable flag left for FD without a product decision (missing apps are not in the frankendesk image). Event needed: #2916 merged. Lease released.
 - 2026-12-05T06:31Z coordinator: thematiq#2916 MERGED 296ce2eacad288b24576821aa33cd772b2cfb8e6 [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-05T06:32Z thematiq#2916 MERGED 296ce2eacad288b24576821aa33cd772b2cfb8e6; NEEDS-COORDINATOR for #2916 cleared.
+NOTE PIN frankendesk THEMATIQ_REF=296ce2eacad288b24576821aa33cd772b2cfb8e6
