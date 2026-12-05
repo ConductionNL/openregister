@@ -449,3 +449,4 @@
 2026-12-05T04:33:44Z GREEN prs=11673,11675 main=4a6a07ce86 integrator-cloud (tree 340e190431 front=skip, squash-merged by hand e0baf4f9 651cf476 [skip ci]; reviewed both myself, no reviewer verdicts since 4 Dec 12:41Z; only red is main's 4-edge ComponentDependencyRules baseline)
 2026-12-05T04:34:16Z IDLE prs=- main=651cf476d9 integrator-cloud (no landable PR: #11568 and #11622 conflict with main, #11622 also failed-solo; watching for new heads, lease held until 07:45Z)
 2026-12-05T04:45:15Z LEASE-HELD prs=- main=651cf476d9 integrator-cloud (lease held by integrator-20261205T034547-a2593f66 until 07:45:51Z, last tree 04:33Z; this run took nothing)
+2026-12-05T05:24:43Z END prs=11671,11672,11674,11673,11675 main=651cf476d9 integrator-cloud (run 03:45-05:24Z: 5 merged in 2 GREEN trees; 11673+11675 reviewed by me (no reviewer verdicts since 4 Dec 12:41Z); left: #11568 and #11622 conflict with main (#11622 also failed-solo); lease released)
