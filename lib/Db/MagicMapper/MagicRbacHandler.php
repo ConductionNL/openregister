@@ -934,7 +934,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		$notPrivate = $qb->createFunction($this->reachableRowSqlFor(call: $call));
 		$ownerAdmits = $this->ownerAdmits(call: $call);
 
-		if (empty($call->authorization) === true) {
+		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
 			$this->logger->debug(
 				message: '[MagicRbacHandler] No authorization configured, schema is open to non-private rows',
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -2643,7 +2643,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 
 		$notPrivate = $this->reachableRowSqlFor(call: $call);
 		$ownerAdmits = $this->ownerAdmitConditionsSql(call: $call);
-		if (empty($call->authorization) === true) {
+		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
 			return $this->withDenyTerm(conditions: array_merge($ownerAdmits, [$notPrivate]), denyTerm: $denyTerm);
 		}
 
@@ -2952,7 +2952,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 * @return bool True for an open schema, or when a rule for the action admits the caller.
 	 */
 	private function authorizationAdmitsCaller(RbacAccessCall $call): bool {
-		if (empty($call->authorization) === true) {
+		if (TokenGrantNarrower::declaresNoRules(authorization: $call->authorization) === true) {
 			return true;
 		}
 
