@@ -51,3 +51,4 @@ DONE
 - 2026-12-05T20:32:26Z CLOSED OVERFLOW nextcloud-vue archive batch 4 nextcloud-vue#2977: superseded by #2970 (another lane archived 1506 fully ticked changes in one PR while mine was open); nothing lost. Leases released.
 - 2026-12-05T20:42:44Z OVERFLOW run start
 - 2026-12-05T20:44:54Z START OVERFLOW nextcloud-vue/archive-refused-a-to-f (ticked changes a..f still open after #2970: fix the main/delta specs the CLI refused, then archive) branch app-lane/shillinq/archive-refused-a-to-f (lease overflow-nextcloud-vue-archive-refused-a-to-f)
+- 2026-12-05T20:51:18Z ARCHIVED OVERFLOW nextcloud-vue/archive-refused-a-to-f nextcloud-vue#3016 (a62cc060): 42 ticked changes a..f archived (10 got a scenario, 6 MODIFIED->ADDED/moved, 4 scenario-drop deltas aligned or hand-applied, dashboard-widget-system --skip-specs as main specs already carry it); @spec refs repointed; openspec validate 11 failures = development's own; 64 suites 664 green. BOARD: none. Lease released.
