@@ -12,3 +12,5 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T12:28:45Z run 2 started (session_01D6npeRSX1kFECmjVVZ6My9), continuing PHASE 1 BUILD. Remaining open tasks are blocked/live/archive-time except capability-rows 1.11.
 - 2026-12-05T12:28:45Z START capability-rows-say-the-whole-capability branch app-lane/dossiq-3/capability-rows-say-the-whole-capability (+ integriq app-lane/dossiq-3/capability-rows-say-the-whole-capability-integriq, nextcloud-vue app-lane/dossiq-3/capability-rows-say-the-whole-capability-nextcloud-vue): 1.11 live registry lookup
+- 2026-12-05T12:29:09Z MERGED dossiq#8253 board pass: Notes tab composer without template (DqCaseNotes); the timeline note card already offers OR text blocks
+PHASE 3 TESTING
