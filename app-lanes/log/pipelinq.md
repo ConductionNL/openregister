@@ -38,3 +38,4 @@
 - 2026-12-05T16:58:48Z OVERFLOW run end: merged integriq#4348 #4349 #4353, openregister#12245 #12247.
 - 2026-12-05T17:00:03Z MERGED OVERFLOW openregister/flow-parity-mapping-and-webhooks 6.6 ticked: openregister#12249 (a9dbf0b5) (integriq synchronization-run node + failure tests); 6.7/6.8/6.9/6.11 re-noted as integriq work (FetchFileNode pattern), not blocked. Run end; leases kept to 19:30Z for the next run (6.7 extend-external-input node next, then the executeMapping delegation after the sandbox DECISION).
 - 2026-12-05T17:21:44Z MERGED OVERFLOW planninq/add-week-view-to-planning-board + blocked-task-reason-and-filter: planninq#1465 (5eaf932) and #1466 (e16fe83, both changes archived) merged by the coordinator from the MERGE PLEASE queue.
+- 2026-12-05T17:36:27Z OVERFLOW run start (continuing openregister/flow-parity-mapping-and-webhooks, own leases to 19:28Z: 6.7 extend-external-input node next)
