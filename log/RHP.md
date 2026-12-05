@@ -150,3 +150,4 @@ RUNNING 2026-12-05T06:39Z
 - 2026-12-05T06:50Z NEEDS-COORDINATOR: merge thematiq#2919 (squash, title "fix(rijkshuisstijl): the case page's section cards square with lintblauw titles, as board DqNota (#2919) [skip ci]"); this session's merge call was refused by its permission layer. After it: NOTE PIN ministry THEMATIQ_REF=<merge sha>.
 - 2026-12-05T06:50Z run 14 end. Run 47490074091 in progress. Next run: read 47490074091 (compdiff-ministry; boards rijkshuisstijl-*), judge DqNota for GOOD ENOUGH TO FILM (movie blocker); if it passes write FOR workspace-demo: #10 GOOD ENOUGH TO FILM with pins; then the next DqNota/Header flags. Lease free.
 - 2026-12-05T06:44Z coordinator: thematiq#2919 MERGED a673d7260829078bf5d47ebe983b508415867052 [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-05T06:44Z NOTE PIN ministry THEMATIQ_REF=a673d7260829078bf5d47ebe983b508415867052 (case overview section cards as board DqNota; not in run 47490074091, measure next run). Lease free.
