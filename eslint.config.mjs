@@ -154,7 +154,6 @@ export default [
 			'src/views/Endpoint/EndpointDetails.vue',
 			'src/views/integration/IntegrationsView.vue',
 			'src/views/object/ObjectDetails.vue',
-			'src/views/object/ObjectsList.vue',
 			'src/views/settings/sections/ApiTokenConfiguration.vue',
 			'src/views/settings/sections/CacheManagement.vue',
 			'src/views/settings/sections/FileConfiguration.vue',
