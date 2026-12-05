@@ -480,7 +480,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { getCanonicalLocale, translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -509,6 +509,24 @@ function objectsToValidate(maxObjects, totalObjects) {
 }
 
 /**
+ * A number with its unit, worded and pluralised by the reader's locale.
+ *
+ * @param {number} value The amount
+ * @param {string} unit An `Intl` unit: millisecond, second, minute or hour
+ * @param {string} display `long` (4 minutes) or `narrow` (4m)
+ * @param {number|undefined} digits Fixed fraction digits, if any
+ * @return {string} The wording
+ */
+function withUnit(value, unit, display, digits = undefined) {
+	const options = { style: 'unit', unit, unitDisplay: display }
+	if (digits !== undefined) {
+		options.minimumFractionDigits = digits
+		options.maximumFractionDigits = digits
+	}
+	return new Intl.NumberFormat(getCanonicalLocale(), options).format(value)
+}
+
+/**
  * A rough duration in seconds, minutes, or hours and minutes.
  *
  * @param {number} totalSeconds The duration
@@ -516,14 +534,13 @@ function objectsToValidate(maxObjects, totalObjects) {
  */
 function roughDuration(totalSeconds) {
 	if (totalSeconds < 60) {
-		return `~${Math.ceil(totalSeconds)} seconds`
+		return `~${withUnit(Math.ceil(totalSeconds), 'second', 'long')}`
 	} else if (totalSeconds < 3600) {
-		const minutes = Math.ceil(totalSeconds / 60)
-		return `~${minutes} minute${minutes !== 1 ? 's' : ''}`
+		return `~${withUnit(Math.ceil(totalSeconds / 60), 'minute', 'long')}`
 	} else {
 		const hours = Math.floor(totalSeconds / 3600)
 		const minutes = Math.ceil((totalSeconds % 3600) / 60)
-		return `~${hours}h ${minutes}m`
+		return `~${withUnit(hours, 'hour', 'narrow')} ${withUnit(minutes, 'minute', 'narrow')}`
 	}
 }
 
@@ -687,13 +704,13 @@ export default {
 			if (!milliseconds) return t('openregister', 'Unknown')
 
 			if (milliseconds < 1000) {
-				return `${milliseconds.toFixed(0)}ms`
+				return withUnit(milliseconds, 'millisecond', 'narrow', 0)
 			} else if (milliseconds < 60000) {
-				return `${(milliseconds / 1000).toFixed(2)}s`
+				return withUnit(milliseconds / 1000, 'second', 'narrow', 2)
 			} else {
 				const minutes = Math.floor(milliseconds / 60000)
 				const seconds = (milliseconds % 60000) / 1000
-				return `${minutes}m ${seconds.toFixed(1)}s`
+				return `${withUnit(minutes, 'minute', 'narrow')} ${withUnit(seconds, 'second', 'narrow', 1)}`
 			}
 		},
 
