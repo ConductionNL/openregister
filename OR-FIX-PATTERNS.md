@@ -1092,3 +1092,6 @@ Fix: keep both sides' lines (union of each hunk: ours then theirs), then bash -n
 Symptom: a docs(openspec) PR touching only openspec/changes/<x>/tasks.md conflicts with main on openspec/changes/archive/<date>-<x>/tasks.md (git follows the rename).
 Cause: another lane finished, verified and archived the same change the same day; main's note supersedes the PR's 'Blocked'/status note.
 Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs origin/main. If what remains is only stale notes, the PR is obsolete: comment so, do not push, leave it open. Seen on #11705 #12155 #12195 #12205.
+## l10n/<loc>.js conflicts with main's new keys (or-fix-4, 5 Dec, #12364)
+- Symptom: a locale-fix PR conflicts with main in l10n/<loc>.js (main added or wrapped strings next to the edited ones).
+- Fix: merge main, git checkout --theirs l10n/<loc>.js; with lib.js loadJsTranslations compare merge-base / PR / main: every key the PR changed whose main value still equals the base goes into a patch.json; node scripts/l10n/apply.js <loc> patch.json --apply --allow-replace=<those keys joined by ||> (pass it via execFileSync, not the shell). Report keys main changed too instead of replaying them. Then parity/selfcheck vs plain main.
