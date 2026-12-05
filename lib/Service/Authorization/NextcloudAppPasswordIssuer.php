@@ -83,6 +83,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
+	#[\Override]
 	public function issue(string $uid, string $name): array {
 		$password = $this->random->generate(
 			self::TOKEN_LENGTH,
@@ -110,6 +111,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
+	#[\Override]
 	public function lastUsed(string $tokenId): ?int {
 		try {
 			$token = $this->provider()->getTokenById((int)$tokenId);
@@ -133,6 +135,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
+	#[\Override]
 	public function revokeAll(string $uid): void {
 		$this->tokens->invalidateTokensOfUser($uid, null);
 	}//end revokeAll()
