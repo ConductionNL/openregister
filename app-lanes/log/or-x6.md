@@ -67,3 +67,5 @@ DONE
 - 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12458 (9b1c739e): upload-scan, OData, BPMN, sync refusals (7 tests, 4/4 mutations).
 - 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12462 (2bb13e88): 14 flow/file/credential refusals + FlowStop/FlowSuspension (10 tests, 5/5 mutations).
 - 2026-12-05T20:34:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12463 (409ab84d): FormatFactoryTest + FormatValueObjectsTest; task 'Test All Exception and Format Classes' TICKED (every throwable under lib/ and every lib/Formats class has a test of its own).
+- 2026-12-05T20:38:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12467 (b53cec9e): CalculationRecomputeQueue + 8 job/command carriers (7 tests, 3/3 mutations).
+- 2026-12-05T20:38:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12470 (33cd3940): ReferencedCalculationListener, FilesSidebarListener, PlatformListenerBindings (5 tests, 3/3 mutations).
