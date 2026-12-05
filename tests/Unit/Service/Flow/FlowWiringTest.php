@@ -106,6 +106,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNodeInterface;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKinds;
 use OCA\OpenRegister\Service\Flow\Principal\PrincipalKindsInterface;
 use OCA\OpenRegister\Service\Form\FormDependentsCheck;
@@ -498,6 +500,7 @@ final class FlowWiringTest extends TestCase {
 				CodeNodeInterface::class                   => CodeNode::class,
 				CodeRunnerClientInterface::class           => CodeRunnerClient::class,
 				TagObjectNodeInterface::class              => TagObjectNode::class,
+				WriteFileNodeInterface::class              => WriteFileNode::class,
 				SurveyInviteNodeInterface::class           => SurveyInviteNode::class,
 				AuditTrailNodeInterface::class             => AuditTrailNode::class,
 				ExtendInputNodeInterface::class            => ExtendInputNode::class,

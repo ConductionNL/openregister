@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCP\Files\File;
 
 /**
@@ -34,10 +34,10 @@ interface ObjectFileWriterInterface {
 	/**
 	 * Save a file in the object's folder: create it, or replace a file of the same name.
 	 *
-	 * @param ObjectEntity $object   The object.
-	 * @param string       $fileName The file name.
-	 * @param string       $content  The bytes.
-	 * @param bool         $share    Whether a new file is shared by link.
+	 * @param ObjectEntityInterface $object   The object.
+	 * @param string                $fileName The file name.
+	 * @param string                $content  The bytes.
+	 * @param bool                  $share    Whether a new file is shared by link.
 	 *
 	 * @return File The saved file.
 	 *
@@ -45,5 +45,5 @@ interface ObjectFileWriterInterface {
 	 *
 	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
-	public function writeObjectFile(ObjectEntity $object, string $fileName, string $content, bool $share=false): File;
+	public function writeObjectFile(ObjectEntityInterface $object, string $fileName, string $content, bool $share=false): File;
 }//end interface
