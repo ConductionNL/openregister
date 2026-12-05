@@ -5360,7 +5360,7 @@ Command/RebuildObjectIndexCommand.php,,Command,,,,,Core
 Controller/OperationsReindexController.php,,Controller,,,,,Core
 Controller/ExportKeysController.php,,Controller,,,,,Configuration
 Controller/FlowShareController.php,,Controller,,,,,Processes
-Controller/MachineCredentialsController.php,,Controller,,,,,Integrations
+Controller/MachineCredentialsController.php,,Controller,,,,,Core
 Service/Exchange/ExportKeyDirectory.php,,Service,,,,,Configuration
 Kernel/Contracts/ActiveOrganisationReaderInterface.php,,Kernel,,,,,Kernel
 Service/ActiveOrganisationReader.php,,Service,,,,,Core
