@@ -670,7 +670,7 @@ class FilePropertyHandler {
 	 * @throws Exception          If the file cannot be stored, or the register is being moved.
 	 * @throws UploadRefusalInterface When the file is infected or could not be scanned; nothing is written.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function addFile(FileStoreRequest $request, array $fileData): int {
 		// REQ-RDS-004: nothing is written into a register whose documents are moving.

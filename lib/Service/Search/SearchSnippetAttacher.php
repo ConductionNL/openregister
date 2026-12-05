@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * that the caller may read. Without a finder (or for any other content hit)
  * the row gets no snippet.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 final class SearchSnippetAttacher {
 
@@ -88,7 +88,7 @@ final class SearchSnippetAttacher {
 	 *
 	 * @return bool True when snippets are wanted.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public static function asked(array $query): bool {
 		$flag = ($query[self::FLAG] ?? false);
@@ -105,7 +105,7 @@ final class SearchSnippetAttacher {
 	 *
 	 * @return array<string, mixed> The result.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function attach(array $result, array $query): array {
 		if (self::asked(query: $query) === false || is_array($result['results'] ?? null) === false) {

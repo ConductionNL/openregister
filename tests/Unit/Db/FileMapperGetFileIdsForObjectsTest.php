@@ -40,7 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://OpenRegister.app
  *
- * @see openspec/changes/opt-in-files-extend/specs/files-render-extension/spec.md
+ * @see openspec/specs/files-render-extension/spec.md
  */
 class FileMapperGetFileIdsForObjectsTest extends TestCase {
 

@@ -104,7 +104,7 @@ interface OrganisationServiceInterface {
 	 *
 	 * @return Organisation|null The organisation, or null when it does not exist.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function findContextOrganisation(string $uuid): ?Organisation;
 

@@ -29,3 +29,5 @@
 - [x] 6.3 On :8099 `_order={"name":"asc"}` on pipelinq clients lists "Gemeente Voorbeeld" before "GGD Rotterdam-Rijnmond" (case-insensitive).
 - [ ] 6.4 After ConductionNL/.github#832 is merged and a pipelinq beta is released: `GET /apps/openregister/api/manifest/pipelinq` on cloud.conduction.nl answers 200 and a "Client changed" notification opens the client. (live pass, decision 139)
   - blocked (or-12, 5 Dec): needs ConductionNL/.github#832 merged, a pipelinq beta release and cloud.conduction.nl, none of which this lane runs; the same behaviour is proven on :8099 (6.1 to 6.3).
+
+> 5 Dec (or-04): the deltas archive now. notificatie-engine's MODIFIED block carries the pipelinq scenario and the parsed-actions paragraph the canonical spec gained after this delta was written; the canonical deep-link-registry spec had its file-route requirement after `## Current Implementation Status`, outside `## Requirements`, and is moved back. `openspec archive` dry run on a copy: + 4, ~ 1, applied. The change stays open for 6.4 (release).

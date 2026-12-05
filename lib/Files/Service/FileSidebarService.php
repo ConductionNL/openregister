@@ -439,7 +439,7 @@ class FileSidebarService {
 	 *   `skipped-too-large` (textSearched false, with the ceiling) for a file above the extraction ceiling.
 	 *
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
 	 */
 	public function getExtractionStatus(int $fileId): array {
@@ -492,7 +492,7 @@ class FileSidebarService {
 	 *
 	 * @return array<string, mixed>|null The report: type, status, members read and the members not read with the reason.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private function archiveReport(array $chunks): ?array {
 		foreach ($chunks as $chunk) {

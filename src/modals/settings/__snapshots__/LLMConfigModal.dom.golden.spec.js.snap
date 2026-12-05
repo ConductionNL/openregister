@@ -112,7 +112,7 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         <slot-icon>
           <x-ncloadingicon size="20"></x-ncloadingicon>
         </slot-icon>
-        <slot-default> Saving...</slot-default>
+        <slot-default> Saving…</slot-default>
       </x-ncbutton>
     </div>
   </slot-actions>
@@ -251,7 +251,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <div class="form-group"><label for="fireworks-embedding-model">Embedding Model</label>
           <x-ncselect inputlabel="Fireworks Config Embedding Model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
@@ -262,7 +262,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <div class="form-group"><label for="fireworks-chat-model">Chat Model</label>
           <x-ncselect inputlabel="Fireworks Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • </small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
@@ -376,7 +376,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <div class="form-group"><label for="fireworks-embedding-model">Embedding Model</label>
           <x-ncselect inputlabel="Fireworks Config Embedding Model" options="[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
@@ -653,7 +653,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         <div class="form-group"><label for="openai-chat-model">Chat Model</label>
           <x-ncselect inputlabel="Openai Config Chat Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • /1M tokens</small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • {cost} per million tokens {}</small></div>
             </slot-option>
           </x-ncselect>
         </div>
@@ -767,11 +767,12 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <div class="form-group"><label for="openai-model">Embedding Model</label>
           <x-ncselect inputlabel="Openai Config Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field"></div>
+        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field">
+        </div>
       </div>
       <div class="config-section">
         <h3>Fireworks AI Chat Settings</h3>
@@ -779,7 +780,7 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <div class="form-group"><label for="fireworks-chat-model">Chat Model</label>
           <x-ncselect inputlabel="Fireworks Config Chat Model" options="[object Object],[object Object],[object Object],[object Object],[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • </small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
@@ -893,18 +894,19 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <div class="form-group"><label for="openai-model">Embedding Model</label>
           <x-ncselect inputlabel="Openai Config Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> dimensions • </small></div>
+              <div class="model-option"><strong></strong><small>Dimensions: {count} {} • </small></div>
             </slot-option>
           </x-ncselect>
         </div>
-        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field"></div>
+        <div class="form-group"><label for="openai-org">Organization ID (Optional)</label><input id="openai-org" type="text" autocomplete="off" placeholder="org-..." class="input-field">
+        </div>
       </div>
       <div class="config-section">
         <h3>OpenAI Chat Settings</h3>
         <div class="form-group"><label for="openai-chat-model">Chat Model</label>
           <x-ncselect inputlabel="Openai Config Chat Model" options="[object Object],[object Object],[object Object]" label="name" placeholder="Select chat model" labeloutside="true" data-on="onUpdate:modelValue">
             <slot-option>
-              <div class="model-option"><strong></strong><small> tokens • /1M tokens</small></div>
+              <div class="model-option"><strong></strong><small>Tokens: {count} {} • {cost} per million tokens {}</small></div>
             </slot-option>
           </x-ncselect>
         </div>

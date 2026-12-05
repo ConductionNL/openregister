@@ -158,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use LogicException;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -984,7 +985,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -1238,7 +1239,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$defaults = $this->container->get(ExpressionDefaultsInterface::class);
 		if ($defaults instanceof ExpressionDefaultsInterface === false) {
-			throw new \LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
+			throw new LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
 		}
 
 		return $defaults->apply(schema: $schema, data: $data);

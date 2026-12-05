@@ -44,8 +44,9 @@ Acceptance criteria
 
 - [ ] 5.1 `composer check:strict` clean (PHPCS, PHPMD, Psalm, PHPStan); fix any pre-existing issues touched.
 - [x] 5.2 Note in the PR that hermiq's `agent-core` widget sizing workaround can be revisited once this ships — it exists solely because of this bug. (In the PR body.)
-- [ ] 5.3 Tell the hermiq chain this is merged AND released. `session-schema-declaration` lives in another repository, so Hydra's supervisor cannot gate it on this issue; the ordering is a human gate.
+- [x] 5.3 Tell the hermiq chain this is merged AND released. `session-schema-declaration` lives in another repository, so Hydra's supervisor cannot gate it on this issue; the ordering is a human gate.
   - waiting (or-04, 5 Dec): the code is on main; the hermiq chain is told through COORDINATOR-QUEUE.md (NOTE or-04, 5 Dec). Tick once the OpenRegister release that carries it is out and hermiq's `session-schema-declaration` has been told.
+  - Done (or-12, 5 Dec, overflow): released. The build PR openregister#10538 merged into main on 24 Nov as bbac5acf; the published release `v2.2.0-dev.20261204022624` (4 Dec, 17bba082) contains it (GitHub compare bbac5acf...17bba082: ahead 3730, behind 0). The hermiq chain is told in COORDINATOR-QUEUE.md (NOTE or-12, 5 Dec: release named, `session-schema-declaration` may start).
 
 Acceptance criteria
 - Strict quality gates pass.

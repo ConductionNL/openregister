@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use RuntimeException;
 /**
  * Lists, reads and detects support for earlier versions.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentVersions {
 
@@ -53,7 +53,7 @@ class DocumentVersions {
 	 * @param IUserManager       $userManager Resolves the openregister account.
 	 * @param ContainerInterface $container   Reaches the optional version manager.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly IAppManager $appManager,
@@ -69,7 +69,7 @@ class DocumentVersions {
 	 *
 	 * @return bool False when the versions app is off, absent, or has no backend for the storage.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function keepsVersions(Folder $folder): bool {
 		$manager = $this->manager();
@@ -93,7 +93,7 @@ class DocumentVersions {
 	 *
 	 * @return list<object> The versions app's version objects (`getTimestamp()`).
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function versionsOf(File $file): array {
 		$manager = $this->manager();
@@ -125,7 +125,7 @@ class DocumentVersions {
 	 *
 	 * @throws RuntimeException When the version cannot be read.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function read(object $version) {
 		$manager = $this->manager();

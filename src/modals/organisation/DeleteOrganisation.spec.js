@@ -90,10 +90,10 @@ describe('DeleteOrganisation', () => {
 	})
 
 	it.each([
-		['the default organisation', { isDefault: true }, null, 'Cannot delete the default organisation'],
-		['an organisation someone else owns', { owner: 'other' }, null, 'You can only delete organisations that you own'],
-		['an organisation with members', { users: ['current-user', 'b', 'c'] }, null, 'This organisation has 3 members'],
-		['the active organisation', {}, { uuid: 'org-1' }, 'Cannot delete your currently active organisation'],
+		['the default organisation', { isDefault: true }, null, 'The default organisation cannot be deleted'],
+		['an organisation someone else owns', { owner: 'other' }, null, 'You can only delete organisations you own'],
+		['an organisation with members', { users: ['current-user', 'b', 'c'] }, null, 'Remove all members before deleting it'],
+		['the active organisation', {}, { uuid: 'org-1' }, 'Your active organisation cannot be deleted'],
 	])('refuses %s', (label, fields, active, reason) => {
 		organisationStore.organisationItem = deletable(fields)
 		if (active) {

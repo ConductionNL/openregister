@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
+use RuntimeException;
 
 /**
  * The permission side of the task mandate check (design D-2).
@@ -153,7 +154,7 @@ class MandateEvidence implements MandateEvidenceInterface {
 			_multitenancy: false
 		);
 		if ($object === null) {
-			throw new \RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
+			throw new RuntimeException(sprintf('The subject %s could not be loaded.', $uuid));
 		}
 
 		return $object;
