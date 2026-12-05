@@ -28,3 +28,4 @@ DONE
 - 2026-12-05T15:43:39Z PR OVERFLOW openregister#12193 migration-pack-editor-ui 5.2 ticked (rig spec 3/3 live; CI spec follows /api/v1, 36/38); merge refused by the session permission check, MERGE PLEASE queued. Archive of the change (its last task) left for after #12193 lands: the archive step was refused in this session too. Lease overflow-openregister-migration-pack-editor-ui kept until then.
 - 2026-12-05T15:43:39Z OVERFLOW run end (OR merges #11901 #12076 #12193 all wait on MERGE PLEASE)
 - 2026-12-05T15:52:27Z OVERFLOW run start (OR merge of #12076 refused again in this session; MERGE PLEASE stands for #11901 #12076 #12193)
+- 2026-12-05T15:53:50Z START OVERFLOW openregister/an-object-lists-its-grants-with-their-origin 5.1 (dossiq built it: case-access-card-lists-team-and-group-grants archived 2026-12-04) then archive, branch app-lane/stackiq/an-object-lists-its-grants-with-their-origin
