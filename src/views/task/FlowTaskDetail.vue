@@ -125,6 +125,36 @@
 						{{ completeLabel(outcome) }}
 					</NcButton>
 				</section>
+
+				<section class="taskAudit" data-testid="task-audit">
+					<h2>{{ t('openregister', 'Audit trail') }}</h2>
+					<NcLoadingIcon v-if="auditLoading" :size="20" />
+					<p v-else-if="audit.length === 0">
+						{{ t('openregister', 'No audit trail entries found') }}
+					</p>
+					<table v-else class="taskAuditTable">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('openregister', 'Date') }}</th>
+								<th scope="col">{{ t('openregister', 'Action') }}</th>
+								<th scope="col">{{ t('openregister', 'User') }}</th>
+								<th scope="col">{{ t('openregister', 'Reason') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="entry in audit"
+								:key="entry.id"
+								:class="{ refused: entry.authorized === false }"
+								data-testid="task-audit-entry">
+								<td>{{ formatDateTime(entry.created) }}</td>
+								<td><code>{{ entry.action }}</code></td>
+								<td>{{ entry.actor }}</td>
+								<td>{{ entry.reason || '' }}</td>
+							</tr>
+						</tbody>
+					</table>
+				</section>
 			</template>
 		</div>
 	</NcAppContent>
@@ -170,6 +200,8 @@ export default {
 			loading: true,
 			notFound: false,
 			acting: false,
+			audit: [],
+			auditLoading: false,
 		}
 	},
 
@@ -433,6 +465,32 @@ export default {
 			} finally {
 				this.loading = false
 			}
+			if (this.task) {
+				await this.loadAudit(uuid)
+			}
+		},
+
+		/**
+		 * Read the task's audit trail, oldest first. Same visibility check
+		 * as the task read; a failure leaves the list empty and is logged.
+		 *
+		 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-task-audit-is-append-only-and-names-the-performer-type
+		 * @param {string} uuid The task uuid.
+		 * @return {Promise<void>} Resolves when the read settled.
+		 */
+		async loadAudit(uuid) {
+			this.auditLoading = true
+			try {
+				const response = await axios.get(flowTaskUrl(`${uuid}/audit`))
+				const results = response.data?.results
+				this.audit = Array.isArray(results) ? results : []
+			} catch (error) {
+				// eslint-disable-next-line no-console
+				console.error('[FlowTaskDetail] audit read failed', error)
+				this.audit = []
+			} finally {
+				this.auditLoading = false
+			}
 		},
 
 		/**
@@ -517,6 +575,23 @@ export default {
 		},
 
 		/**
+		 * A locale date and time for an audit entry.
+		 *
+		 * @spec exclude UI wording — audit timestamp formatting only
+		 * @param {string|null} value The ISO timestamp.
+		 * @return {string} The formatted date and time, or ''.
+		 */
+		formatDateTime(value) {
+			if (!value) {
+				return ''
+			}
+			const parsed = new Date(value)
+			return Number.isNaN(parsed.getTime())
+				? String(value)
+				: parsed.toLocaleString()
+		},
+
+		/**
 		 * A locale date for a due value the temporal projection could not
 		 * turn into day counts.
 		 *
@@ -569,6 +644,27 @@ export default {
 .taskFactsTable td.overdue {
 	color: var(--color-error-text);
 	font-weight: 600;
+}
+
+.taskAudit {
+	margin-top: 32px;
+}
+
+.taskAuditTable {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.taskAuditTable th,
+.taskAuditTable td {
+	text-align: start;
+	padding: 6px 12px 6px 0;
+	vertical-align: top;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.taskAuditTable tr.refused td {
+	color: var(--color-error-text);
 }
 
 .taskActions {

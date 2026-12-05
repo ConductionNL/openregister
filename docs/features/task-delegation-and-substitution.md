@@ -39,4 +39,4 @@ When the absence ends, tasks nobody touched go back to the person who was away.
 }
 ```
 
-The task page does not show the audit yet; read it through the API.
+The task page shows the same entries under Audit trail, oldest first: date, action, who did it and why. A refused step is shown in red.
