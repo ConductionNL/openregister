@@ -140,3 +140,4 @@
 - 2026-12-05T07:30Z coordinator: launchpad#3504 MERGED 06f42acf8e422eecd8ddaa85f56d7e5ab79e30ed [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-05T07:31Z launchpad#3504 MERGED 06f42acf [skip ci] (coordinator); NEEDS-COORDINATOR cleared. FOR workspace-demo: baarn THEMATIQ_REF=7be1e5b3 LAUNCHPAD_REF=06f42acf WORKSPACE_DEMO_REF=e93d1690; zuiddrecht LAUNCHPAD_REF=06f42acf (Today's announcement card). Measuring run 47494320388 is on the #3504 head (same tree).
 - RUNNING 2026-12-05T07:42Z
+- 2026-12-05T07:46Z run 15 progress: run 47494320388 still in_progress. Arms left of Today: launchpad seed's Today title already sets header `emblem: true` (nc-vue CnHeaderWidget draws --nldesign-emblem-url, 52px, as both Zuiddrecht and Baarn LpToday/LpStart boards); baarn named no emblem, so nothing drew. Building thematiq fix/baarn-today-emblem: baarn --nldesign-emblem-url from the uploaded header logo (no vendored arms).
