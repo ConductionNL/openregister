@@ -1123,6 +1123,7 @@ export default {
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
+			showFollowColumn
 			showUnreadRows
 			searchInFiles
 			@add="handleAddObject"
