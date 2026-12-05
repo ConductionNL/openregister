@@ -293,7 +293,7 @@
 				<div class="cache-warmup">
 					<h4>{{ t('openregister', 'Cache warmup schedule') }}</h4>
 					<p class="warmup-description">
-						{{ t('openregister', 'Warm the caches automatically to prevent cold-start delays. A background job fills the caches at the interval you choose.') }}
+						{{ t('openregister', 'Automatic cache warmup prevents cold-start delays. A background job fills the caches at the configured interval.') }}
 					</p>
 					<div class="warmup-controls">
 						<div class="warmup-select">
