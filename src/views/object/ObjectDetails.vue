@@ -280,9 +280,8 @@
 								{{ t('openregister', 'Files') }}
 								<NcCounterBubble
 									v-if="unreadBadges.files"
-									class="tab-unread">
-									{{ unreadBadges.files }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.files" />
 							</template>
 							<NcButton
 								@click="openFolder(objectStore.objectItem.folder)">
@@ -330,11 +329,12 @@
 									</template>
 									<template #indicator>
 										<div class="fileLabelsContainer">
-											<NcCounterBubble
+											<span
 												v-for="label of attachment.labels"
-												:key="label">
+												:key="label"
+												class="fileLabel">
 												{{ label }}
-											</NcCounterBubble>
+											</span>
 										</div>
 									</template>
 									<template #subname>
@@ -399,9 +399,8 @@
 								{{ t('openregister', 'Syncs') }}
 								<NcCounterBubble
 									v-if="unreadBadges.syncs"
-									class="tab-unread">
-									{{ unreadBadges.syncs }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.syncs" />
 							</template>
 							<div class="tabPanel">
 								{{ t('openregister', 'No synchronizations found') }}
@@ -412,9 +411,8 @@
 								Emails
 								<NcCounterBubble
 									v-if="unreadBadges.emails"
-									class="tab-unread">
-									{{ unreadBadges.emails }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.emails" />
 							</template>
 							<EmailsTab
 								:register="relationContext.register"
@@ -426,9 +424,8 @@
 								Events
 								<NcCounterBubble
 									v-if="unreadBadges.events"
-									class="tab-unread">
-									{{ unreadBadges.events }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.events" />
 							</template>
 							<EventsTab
 								:register="relationContext.register"
@@ -440,9 +437,8 @@
 								Contacts
 								<NcCounterBubble
 									v-if="unreadBadges.contacts"
-									class="tab-unread">
-									{{ unreadBadges.contacts }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.contacts" />
 							</template>
 							<ContactsTab
 								:register="relationContext.register"
@@ -454,9 +450,8 @@
 								Deck
 								<NcCounterBubble
 									v-if="unreadBadges.deck"
-									class="tab-unread">
-									{{ unreadBadges.deck }}
-								</NcCounterBubble>
+									class="tab-unread"
+									:count="unreadBadges.deck" />
 							</template>
 							<DeckTab
 								:register="relationContext.register"
@@ -1914,6 +1909,14 @@ h4 {
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileLabel {
+	padding: 0 8px;
+	border-radius: var(--border-radius-pill);
+	background-color: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
+	font-size: 0.85em;
 }
 
 .fileDigest {
