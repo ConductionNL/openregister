@@ -54,3 +54,5 @@
 - [ ] Implement
 - [ ] Test
   - BLOCKED with Task 3: under today's public default the absent default never refuses, so there is no default refusal to observe yet. The object plane already logs an anonymous refusal once per schema, verb and cause (`PermissionHandler::recordAnonymousRefusal()`, consolidate-permission-handling Task 4), with `cause: no-rule` naming an undeclared verb; Task 4 adds the "came from the absent default" marker in the same line when Task 3 lands.
+
+> 5 Dec (or-04): the delta archives now. It MODIFIED two requirements of a capability that has no spec yet (`openspec/specs/rbac-default-authenticated` does not exist), which archive refuses for a new spec; all three requirements are now ADDED, text unchanged. `openspec archive` dry run on a copy: + 3, applied, and the new spec validates. Tasks 3 and 4 stay open (BLOCKED, see above).
