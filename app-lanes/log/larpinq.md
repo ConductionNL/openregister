@@ -27,3 +27,4 @@ DONE
 - 2026-12-05T15:58:33Z REFRESH openregister#12153: main 85a82cd1 merged in (cde872c1), full jest 748 suites / 10016 tests / 4936 snapshots green; merge refused again by the permission check, MERGE PLEASE re-queued.
 - 2026-12-05T15:58:33Z OVERFLOW run end: no lease held; branch app-lane/larpinq/or-main-jest-red pushed.
 - 2026-12-05T18:55:21Z OVERFLOW run start
+- 2026-12-05T18:59:15Z START OVERFLOW openregister/published-file-digest 1.2 (the window's opening is publishFile: test testTheWindowOpeningRecordsTheDigest) + V.2/V.3 branch app-lane/larpinq/published-file-digest (lease overflow-openregister-published-file-digest)
