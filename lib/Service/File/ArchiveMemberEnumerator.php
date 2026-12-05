@@ -17,7 +17,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use ZipArchive;
  * nested zip is read from the outer archive into a temporary file of its
  * already-bounded size, never extracted next to the archive.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
  */
 class ArchiveMemberEnumerator {
 
@@ -74,7 +74,7 @@ class ArchiveMemberEnumerator {
 	 *
 	 * @return ArchiveListing
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function enumerate(File $file): ArchiveListing {
 		$path = $this->temp->getTemporaryFile('.zip');
@@ -103,7 +103,7 @@ class ArchiveMemberEnumerator {
 	 *
 	 * @return ArchiveListing An empty listing when the file is not a readable zip.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public function enumeratePath(string $path, ?ArchiveBounds $bounds=null): ArchiveListing {
 		$walk = new ArchiveWalk(bounds: ($bounds ?? $this->bounds()), listing: new ArchiveListing());
@@ -126,7 +126,7 @@ class ArchiveMemberEnumerator {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
 	 */
 	public static function leavesTheArchive(string $name): bool {
 		if ($name === '' || str_contains($name, "\0") === true || preg_match('#^([/\\\\]|[A-Za-z]:)#', $name) === 1) {

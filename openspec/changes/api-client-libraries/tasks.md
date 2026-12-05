@@ -24,7 +24,8 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 ## 4. Docs and end-to-end test
 
 - [ ] 4.1 Add `docs/api/client-libraries.md`: install, authenticate, the version rule in design D-3, typed generation, and the `openapi-generator` recipe for Java, C# and PHP. Verify: `npm run build` in `docs/` succeeds; the Java recipe is run in the TypeScript repository's CI and compiles.
-- [ ] 4.2 Add `tests/e2e/ci/api-client-libraries.spec.ts`: a call with the TypeScript client's `User-Agent` shows its client name and version in the caller record read by an administrator, and a deprecated contract answers with `Deprecation`. Verify: the spec runs green in the Playwright CI project.
+- [x] 4.2 Add `tests/e2e/ci/api-client-libraries.spec.ts`: a call with the TypeScript client's `User-Agent` shows its client name and version in the caller record read by an administrator, and a deprecated contract answers with `Deprecation`. Verify: the spec runs green in the Playwright CI project.
+      Done 5 Dec (or-x1): on Nextcloud 34.0.6 with PostgreSQL 16.16, OpenRegister main 573e6f67, 4 passed with `--repeat-each 2`. The call carries the library's User-Agent (design D-4, `openregister-client-ts/<version> node/...`) and `API-Version: 1`; the caller record row names principal, route, method, version and client. With version 1 declared deprecated the call answers 200 with `Deprecation`, `Sunset` and a `successor-version` link; the declaration is restored in a `finally`. The library itself is not installed (no release yet, 2.1).
 
 ## Acceptance
 

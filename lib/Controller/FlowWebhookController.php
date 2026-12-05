@@ -261,7 +261,7 @@ class FlowWebhookController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	private function answer(array $response, FlowRun $run): JSONResponse {
 		$answer = FlowWebhookResponse::failed(run: $run);
@@ -330,7 +330,7 @@ class FlowWebhookController extends Controller {
 	 *
 	 * @return JSONResponse|null
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-authenticates-its-caller
 	 */
 	private function refusal(array $config, string $raw, string $secret): ?JSONResponse {
 		$method = TriggerWebhookNode::authenticationOf(config: $config);
