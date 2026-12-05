@@ -316,7 +316,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	private function rows(array $filters): array {
 		$rows = [];
 		foreach ($this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false) as $row) {
-			// findAll answers entities; an array row is kept as it is.
+			// The store answers entities; an array row is kept as it is.
 			if ($row instanceof ObjectEntity) {
 				$rows[] = self::rendered(object: $row);
 			} elseif (is_array($row) === true) {

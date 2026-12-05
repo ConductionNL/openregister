@@ -7,8 +7,8 @@
             false,
             "edepot-transfers",
             "edepotTransfer",
-            true,
-            true,
+            false,
+            false,
             true,
             true
         ]
@@ -29,8 +29,8 @@
             false,
             "edepot-transfers",
             "edepotTransfer",
-            true,
-            true,
+            false,
+            false,
             true,
             true
         ]
@@ -47,8 +47,8 @@
             false,
             "edepot-transfers",
             "edepotTransfer",
-            true,
-            true,
+            false,
+            false,
             true,
             true
         ]
