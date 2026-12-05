@@ -100,7 +100,8 @@ class BaseImportPlanner {
 	 * @param string $format   The product format.
 	 * @param string $filePath The uploaded export.
 	 *
-	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, order: array<int, string>, deferredLinks: array<int, string>}
+	 * @return array{format: string, proposal: array<string, mixed>, tables: array<string, int>, order: array<int, string>, deferredLinks:
+	 *                       array<int, string>}
 	 *         The plan.
 	 *
 	 * @throws InvalidArgumentException When the format is unknown or the file is not an export of it.

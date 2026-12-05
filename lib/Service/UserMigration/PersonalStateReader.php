@@ -242,7 +242,8 @@ class PersonalStateReader {
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return list<array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTime|null, expiresAt: DateTime|null, revokedAt: DateTime|null, lastReadAt: DateTime|null}>
+	 * @return list<array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTime|null, expiresAt: DateTime|null,
+	 *                           revokedAt: DateTime|null, lastReadAt: DateTime|null}>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.3
 	 */
@@ -268,7 +269,8 @@ class PersonalStateReader {
 	 *
 	 * @param string $userId The user.
 	 *
-	 * @return list<array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string, message: string|null, created: DateTime|null}>
+	 * @return list<array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string, message:
+	 *                                string|null, created: DateTime|null}>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-platform-user-migrator/tasks.md#task-1.4
 	 */

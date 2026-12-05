@@ -44,7 +44,8 @@ class GrantExceedsGranterException extends Exception {
 	/**
 	 * Build the refusal.
 	 *
-	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own; a null schema is a register-wide grant with no schema to judge it on.
+	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own;
+	 *                                                                                      a null schema is a register-wide grant with no schema to judge it on.
 	 */
 	public function __construct(private readonly array $excess) {
 		parent::__construct(message: 'The grant gives rights the granter does not hold.');

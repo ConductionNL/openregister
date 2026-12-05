@@ -130,7 +130,11 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	private function isDetectionPattern(string $schema, string $register): ?bool {
 		$schemaSlug = $this->slugOf(find: fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false), reference: $schema);
 		if ($schemaSlug !== self::SCHEMA) {
-			return ($schemaSlug === null) ? null : false;
+			if ($schemaSlug === null) {
+				return null;
+			}
+
+			return false;
 		}
 
 		// Another app may hold a schema of the same slug in its own register; its rows are not this policy.

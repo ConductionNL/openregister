@@ -199,7 +199,12 @@ class ObjectsTool extends AbstractTool {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function searchObjects(int $limit = 20, int $offset = 0, ?string $register = null, ?string $schema = null, ?string $query = null): array {
-		return $this->findPage(query: new ListQuery(limit: $limit, offset: $offset, filters: ['register' => $register, 'schema' => $schema], search: $query));
+		return $this->findPage(query: new ListQuery(
+			limit: $limit,
+			offset: $offset,
+			filters: ['register' => $register, 'schema' => $schema],
+			search: $query
+		));
 	}//end searchObjects()
 
 	/**

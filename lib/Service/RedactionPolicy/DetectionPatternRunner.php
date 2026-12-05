@@ -52,7 +52,8 @@ final class DetectionPatternRunner {
 	 * @param array<int, array<string, mixed>> $patterns The detectionPattern objects, each with its `slug`.
 	 * @param string                           $text     The document text.
 	 *
-	 * @return array{detections: array<int, array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod: string, bases: array<int, string>}>, failed: array<string, string>}
+	 * @return array{detections: array<int, array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod:
+	 *                           string, bases: array<int, string>}>, failed: array<string, string>}
 	 *         The detections in pattern then text order, and the slugs that could not run with why.
 	 *
 	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
@@ -114,7 +115,10 @@ final class DetectionPatternRunner {
 	private function matchesOf(array $pattern, string $text): ?array {
 		$regex = DetectionPatternValidator::compiled(pattern: (string)$pattern['pattern']);
 		if (($pattern['kind'] ?? 'regex') === 'term') {
-			$regex = DetectionPatternValidator::DELIMITER.preg_quote((string)$pattern['pattern'], DetectionPatternValidator::DELIMITER).DetectionPatternValidator::DELIMITER.'iu';
+			$regex = DetectionPatternValidator::DELIMITER.preg_quote(
+				(string)$pattern['pattern'],
+				DetectionPatternValidator::DELIMITER
+			).DetectionPatternValidator::DELIMITER.'iu';
 		}
 
 		[$result, , $matches] = DetectionPatternValidator::matchAllBounded(regex: $regex, text: $text);
@@ -132,7 +136,8 @@ final class DetectionPatternRunner {
 	 * @param string               $value   The matched text.
 	 * @param int                  $start   Its byte offset.
 	 *
-	 * @return array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod: string, bases: array<int, string>} The detection.
+	 * @return array{entityType: string, text: string, start: int, end: int, confidence: float, detectionMethod: string, bases: array<int,
+	 *                           string>} The detection.
 	 */
 	private function detection(array $pattern, string $value, int $start): array {
 		$bases = $pattern['bases'] ?? [];

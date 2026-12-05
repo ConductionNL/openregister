@@ -143,7 +143,10 @@ class DocumentStore {
 		return [
 			'root' => $this->root(),
 			'storageId' => (string)$storage->getId(),
-			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)),
+			'backend' => self::backend(
+				mountType: (string)$mount->getMountType(),
+				objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)
+			),
 			'backendName' => self::shortName(class: get_class($storage)),
 			'mountPoint' => (string)$mount->getMountPoint(),
 			'separate' => ((string)$storage->getId() !== (string)$this->home()->getStorage()->getId()),
