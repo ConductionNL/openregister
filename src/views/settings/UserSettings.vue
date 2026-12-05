@@ -9,7 +9,8 @@
   - Nextcloud's personal settings (Ruben, 11 Oct 2026: user configuration goes
   - into the user settings dialog, app configuration into the admin settings).
   - The three sections that form carried are below: browser notifications, the
-  - credential wallet and connected accounts.
+  - credential wallet and connected accounts. The configuration store section
+  - follows the wallet, since its credential choice is one of those credentials.
   -
   - The wallet keeps the whole broker surface (no appId filter): it is the
   - person's own wallet, and a credential reaches apps through its allowedApps
@@ -38,6 +39,10 @@
 			:appCredentials="(manifest && manifest.credentials) || []" />
 	</NcAppSettingsSection>
 
+	<!-- The federated store's own choices: which GitHub credential it uses,
+	     this instance's signing key, browse by type (federated-config-sharing). -->
+	<CnConfigurationStore />
+
 	<NcAppSettingsSection
 		v-if="walkthrough"
 		id="cn-walkthrough"
@@ -64,7 +69,7 @@
 </template>
 
 <script>
-import { CnCredentials, CnNotificationPreferences } from '@conduction/nextcloud-vue'
+import { CnConfigurationStore, CnCredentials, CnNotificationPreferences } from '@conduction/nextcloud-vue'
 import { NcAppSettingsSection, NcButton } from '@nextcloud/vue'
 import BrowserNotificationsSection from '../../components/userSettings/BrowserNotificationsSection.vue'
 import OAuth2ConnectionsSection from '../../components/userSettings/OAuth2ConnectionsSection.vue'
@@ -74,6 +79,7 @@ export default {
 
 	components: {
 		BrowserNotificationsSection,
+		CnConfigurationStore,
 		CnCredentials,
 		CnNotificationPreferences,
 		NcAppSettingsSection,
