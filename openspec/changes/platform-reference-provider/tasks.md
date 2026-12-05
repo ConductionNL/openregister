@@ -8,7 +8,8 @@
 - [ ] 2.1 `tests/e2e/ci/platform-reference-provider.spec.ts`: an object URL in a conversation renders a card for a reader and a bare link for a non-reader.
 - [x] 2.2 Unit tests: URL parsing, the access branch, the declared and undeclared card shapes.
 - [x] 2.3 `openspec validate platform-reference-provider --strict`.
-- [ ] 3.1 Hand over to the dossiq lane: declare the card per schema, register no provider.
+- [x] 3.1 Hand over to the dossiq lane: declare the card per schema, register no provider.
+  - Handed over (5 Dec, or-11): HANDOFF dossiq line in COORDINATOR-QUEUE.md on sig-pipeline/state: declare `x-openregister-card` on the case schemas, register no provider.
 
 ## Build notes
 
