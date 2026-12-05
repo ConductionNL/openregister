@@ -343,7 +343,7 @@ final class MagicTableIndexer {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createStemmedMetadataIndex(MagicTableIndexRun $run): void {
 		if ($this->textSearchConfig === null) {
