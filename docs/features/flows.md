@@ -936,28 +936,69 @@ What does not exist:
 
 ## Sharing
 
-What governs access to a flow today:
+What governs access to a flow:
 
 - Every flow belongs to one **organisation**. You only see and open flows of
-  your active organisation.
+  your active organisation. A share never crosses it.
 - **Rights.** Five named rights, each seeded for all signed-in users and
   narrowable by an administrator: `flow.read` (list and open flows),
-  `flow.create`, `flow.update` (edit, adopt, dry-run, and run or retry a flow
-  you do not own), `flow.delete`, and `flow.run` (may start flows at all).
-- **Running someone else's flow** needs more than `flow.run`: you must own the
-  flow, hold `flow.update`, or be an administrator. A flow without an owner
-  runs for nobody until somebody adopts it.
+  `flow.create`, `flow.update` (edit your own flows, adopt one nobody owns,
+  dry-run), `flow.delete`, and `flow.run` (may start flows at all).
+- **Who sees and runs a flow.** Its owner, whoever it is shared with, and
+  administrators. Anybody else gets "no such flow". A flow nobody owns yet is
+  visible to everyone who may adopt it (`flow.update`), and runs for nobody
+  until somebody adopts it.
+- **A share grants read or run, never edit.** Only the owner (or an
+  administrator) changes the flow, its share list, or deletes it.
 - **Whose rights a run uses.** A run you start acts as you. A triggered run acts
   as the user whose action caused the event. A scheduled run acts as the
   trigger's `runAs`. When none of these names anyone, the run is refused: the
   flow's owner is never used as a stand-in.
 - **Run history** is visible to whoever started the run and to the flow's owner.
+  A share does not carry it: a recipient sees only the runs they started,
+  because a run log records the data the flow touched.
 
-There is **no per-flow share list yet**. Read-and-run sharing with named users
-or groups, where a recipient can never edit, is designed but not built: the
-share fields exist on the flow's storage schema but nothing reads them when a
-flow is opened or run. Until it ships, letting a colleague run your flow means
-giving them `flow.update`, which also lets them edit it.
+### Sharing a flow
+
+The owner manages the list with `GET` and `PUT /api/flows/{id}/shares`. A `PUT`
+replaces the whole list, so revoking is a `PUT` without that person:
+
+```json
+{ "sharedWith": [
+  { "type": "user",  "id": "bram",    "permission": "read" },
+  { "type": "group", "id": "finance", "permission": "run" }
+] }
+```
+
+- `read` lets the recipient see the flow. `run` lets them start it as well.
+- `group` `authenticated` means everyone in the organisation.
+- A malformed entry refuses the whole list (400) rather than storing a shorter one.
+- `GET /api/flows/shared-with-me` lists the flows others shared with you.
+
+Flows that existed before sharing was added were shared with exactly the
+groups that could read (`flow.read`) and run (`flow.update`) them before, so
+nobody lost a flow. On an instance with the seeded rights that is
+`authenticated` with `run`; the owner can narrow it.
+
+### Whose credentials a run uses
+
+`credentialIdentity` on a flow decides whose credentials its steps resolve
+through the credential broker:
+
+- `runner` (the default): the user the run acts as. A recipient who runs your
+  flow uses their own credentials, and the step fails when they hold none.
+- `owner`: the flow **lends its owner's credentials**. A colleague you shared
+  the flow with to run can then make calls signed with your credential. That is
+  a delegation of your authority, so only you, the owner, can switch it on.
+  Not a recipient, and not an administrator.
+
+It grants use, never sight: steps get the owner's user id and go through the
+broker, which returns no secret on its routed path. Every run records the
+identity it resolved as (`credentialIdentity` on the run), separately from who
+triggered it (`triggeredBy`) and whom it acts as (`runAs`), so a call made with
+a lent credential stays attributable. A step reads it from the run context key
+`credentialIdentity` and passes it to the broker as `actingUserId`; a request
+cannot set it.
 
 Copying flows to another organisation or instance does exist, as part of a
 configuration set. An installed flow arrives disabled and owned by the person
