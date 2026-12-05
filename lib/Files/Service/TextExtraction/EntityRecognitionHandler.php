@@ -53,6 +53,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
+use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
 /**
  * Entity Recognition Handler.
@@ -1391,7 +1392,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$responseData = null;
 		if ($transport->useExternal === false) {
 			$responseData = $this->backends->anonymisationBackendService->requestOpenAnonymiser(
-				call: new \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
+				call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
 			);
 		}
 

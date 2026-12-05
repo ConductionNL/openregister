@@ -28,6 +28,8 @@ use Exception;
 use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use InvalidArgumentException;
+use RuntimeException;
 
 /**
  * A record's date plus the trigger's offset.
@@ -175,7 +177,7 @@ final class TriggerCalendarMoment {
 			$cursor = $cursor->modify('+1 day')->setTime(0, 0);
 		}
 
-		throw new \RuntimeException(
+		throw new RuntimeException(
 			sprintf('The working calendar "%s" has no working day in the next %d days.', $calendar->getSlug(), self::OPENING_HORIZON_DAYS)
 		);
 	}//end opening()
@@ -234,7 +236,7 @@ final class TriggerCalendarMoment {
 		try {
 			return [$sign, new DateInterval($offset)];
 		} catch (Exception) {
-			throw new \InvalidArgumentException(sprintf('"%s" is not an ISO 8601 duration.', $offset));
+			throw new InvalidArgumentException(sprintf('"%s" is not an ISO 8601 duration.', $offset));
 		}
 	}//end duration()
 }//end class
