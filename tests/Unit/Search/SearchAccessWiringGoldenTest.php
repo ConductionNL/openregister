@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Organisation;
@@ -242,7 +243,7 @@ class SearchAccessWiringGoldenTest extends TestCase {
 		);
 
 		return new ObjectsProvider(
-			$objects,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objects),
 			new \OCA\OpenRegister\Db\SchemaCatalog($registers, $schemas, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)),
 			new ObjectsProviderOutput($l10n, new ObjectSearchResultFormatter($urls, $deepLinks, $preview), $logger)
 		);

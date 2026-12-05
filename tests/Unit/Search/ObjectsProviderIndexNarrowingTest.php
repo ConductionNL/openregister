@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -113,7 +114,7 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 		$store->method('candidateSchemas')->willReturn($candidates);
 
 		return new ObjectsProvider(
-			$objectService,
+			new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 			$catalog,
 			new ObjectsProviderOutput($l10n, $this->createMock(ObjectSearchResultFormatterInterface::class), $logger),
 			new SearchScopeCatalog(catalog: $catalog, logger: $logger),
