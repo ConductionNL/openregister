@@ -57,11 +57,14 @@ class ZuidwaardCastTest extends ExampleSetTestCase {
 		$this->assertSame(expected: 'Zuidwaard Installatietechniek (demo)', actual: $plan['title']);
 		$this->assertSame(expected: [], actual: $plan['requires']);
 		$this->assertSame(
-			expected: ['marloes', 'joost', 'lotte', 'ilse', 'kees', 'bram', 'youssef', 'niek', 'femke', 'ellen', 'wilma'],
+			expected: ['marloes', 'joost', 'lotte', 'ilse', 'kees', 'bram', 'youssef', 'niek', 'femke', 'ellen', 'wilma', 'ahmed'],
 			actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true))
 		);
 		$this->assertSame(expected: 'customer', actual: $people['wilma']['role']);
 		$this->assertArrayNotHasKey(key: 'groups', array: $people['wilma'], message: 'the portal client is in no staff group');
+		// Ahmed Benali signs in to Mijn Zuidwaard to accept his quote (board zuidwaard/PtQuoteAccept).
+		$this->assertSame(expected: 'customer', actual: $people['ahmed']['role']);
+		$this->assertArrayNotHasKey(key: 'groups', array: $people['ahmed'], message: 'the portal client is in no staff group');
 		$this->assertSame(
 			expected: ['zuidwaard', 'dewaard', 'parkzicht', 'garagevanrijn', 'warmtebron', 'zonnehandel'],
 			actual: array_keys($orgs)
