@@ -1945,6 +1945,7 @@ OC.L10N.register(
     "Inspect SOLR Index" : "Inspect SOLR Index",
     "Install and enable the Antivirus for files app, then configure its scanner." : "Install and enable the Antivirus for files app, then configure its scanner.",
     "Install OpenAnonymiser" : "Install OpenAnonymiser",
+    "Install registers, schemas and flows that other organisations have published." : "Install registers, schemas and flows that other organisations have published.",
     "Install the notify_push app from the Nextcloud App Store to enable real-time updates." : "Install the notify_push app from the Nextcloud App Store to enable real-time updates.",
     "Installation year" : "Installation year",
     "Intake source" : "Intake source",
