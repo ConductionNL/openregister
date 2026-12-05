@@ -1,0 +1,2 @@
+- 2026-12-05T11:59:09Z PHASE 1 BUILD (or-x2 overflow lane, scope per or-x2.txt)
+- 2026-12-05T11:59:09Z START draft-creation-side-effects branch app-lane/or-x2/draft-creation-side-effects (only 5.1 open)
