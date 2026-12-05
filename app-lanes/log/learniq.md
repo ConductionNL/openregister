@@ -17,3 +17,5 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T09:59:49Z OVERFLOW run start
 - 2026-12-05T09:59:49Z START OVERFLOW openregister/platform-search-provider 2.1 (dossiq claims landed: dossiq#8224 #8227) branch app-lane/learniq/platform-search-provider
+- 2026-12-05T13:57:49Z OVERFLOW run start
+- 2026-12-05T13:57:49Z OVERFLOW openregister/platform-search-provider superseded: or-12 built 2.1 and archived it (openregister#12013); branch app-lane/learniq/platform-search-provider left unmerged; its lease (earlier session) expired 13:59Z
