@@ -266,3 +266,7 @@ RUNNING 2026-12-05T08:22:10Z
 NOTE PIN frankendesk THEMATIQ_REF=6c602c7d8cc96803bc8d9e55054d8ae0c390d314
 NOTE PIN frankendesk LAUNCHPAD_REF=eb4c3d7c7b0436ef2a995ad811ab6619293e8d86
 RUNNING 2026-12-05T08:25:06Z
+2026-12-05T08:35:16Z launchpad#3509 MERGED as 2b1ec513c6c0a1c1f2ac6e1a0f70da1a82d3183b (by FD3): frankendesk-boards Today "First things today" per record as the kvk seed (itemCards, appSources false, order when, plainRows, rowAlign center, sources: Dossiq cases deadline today severity error + personal-calendar meetings today), nl strings. Sources pass widgetSource(), launchpad vitest 5084 OK; PHPUnit not run (composer).
+NOTE PIN frankendesk LAUNCHPAD_REF=2b1ec513c6c0a1c1f2ac6e1a0f70da1a82d3183b
+NOTE FD: LpToday "Vandaag eerst" now lists Inês's cases with a deadline TODAY and her personal-calendar meetings today; the board wants 4 rows (09:30 Dagstart team werkplekken, 11:00 Intake Stadt Freiburg, vandaag SLA-wijziging Région Occitanie, 14:00 Stuurgroep gedeelde werkplekken). Live agenda/case data is English/other (Digital policy stand-up, Aanbouw Beethovenlaan 8).
+RUNNING 2026-12-05T08:35:16Z
