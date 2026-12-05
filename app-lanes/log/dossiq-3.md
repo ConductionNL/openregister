@@ -74,3 +74,4 @@ DONE
 - 2026-12-05T18:36:38Z START OVERFLOW openregister/stored-decision-tables 1.5 publish refusal: rebuild stackiq's #11901 (MERGE PLEASE since 10:00Z, its lane cannot merge into main) on main as branch app-lane/dossiq-3/stored-decision-tables-publish
 - 2026-12-05T18:36:51Z OVERFLOW openregister/stored-decision-tables 1.5 left untouched: or-11 holds the lease since 18:30Z (taken after this lane released it). No branch pushed.
 - 2026-12-05T18:38:20Z MERGED portaliq#3661 (archive a-resident-opts-in-to-news) and portaliq#3664 (archive portal-start-measures), merged by the coordinator from the MERGE PLEASE queue. Still queued: thematiq#3007 then portaliq#3713.
+- 2026-12-05T18:38:49Z MERGED portaliq#3713 (sign-in card reads the title line and gap tokens; falls back to today's values until thematiq#3007 lands). Still queued: thematiq#3007.
