@@ -645,6 +645,55 @@ SHALL depart nobody. The route SHALL keep Nextcloud's CSRF check.
 - WHEN a POST reaches `.../presence` without `_method=DELETE`
 - THEN the answer is 400 and alice is still present
 
+### Requirement: An object knows who has it open
+
+The system SHALL record a presence row (user, object, last seen) on a
+heartbeat from a client viewing an object's detail, SHALL expire a row 90
+seconds after its last heartbeat, and SHALL list the other present users to
+any caller who may read the object. Presence SHALL write nothing to the
+object, its audit trail or its versions.
+
+#### Scenario: two handlers see each other
+
+- **GIVEN** two users with read on one object, both with its detail open
+- **WHEN** either lists the object's presence
+- **THEN** the other user is returned with the time they arrived
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/object-presence.spec.ts when the component ships}
+
+#### Scenario: a closed tab disappears within two beats
+
+- **GIVEN** a user whose client stopped sending heartbeats
+- **WHEN** 90 seconds pass
+- **THEN** the user is no longer listed and a departure is pushed
+- @e2e exclude {expiry, covered by PresenceService unit tests with a clock}
+
+### Requirement: Presence changes are pushed, not polled
+
+The system SHALL push an event of kind `presence` on the per-object channel
+on arrival, departure and expiry, and SHALL NOT push on a renewal that
+changes nothing. The push SHALL reach only the users authorised to read the
+object.
+
+#### Scenario: a renewal is silent
+
+- **GIVEN** a present user
+- **WHEN** their client sends the next heartbeat inside the window
+- **THEN** no push is emitted
+- @e2e exclude {push dedup, covered by NotifyPushListener unit tests}
+
+### Requirement: The live-updates client offers presence
+
+The shared live-updates client plugin SHALL expose `presence(objectUuid)`
+returning a reactive list of other present users and managing the heartbeat
+and the departure call for the component's lifetime.
+
+#### Scenario: a detail page mounts one component
+
+- **GIVEN** a manifest that places the presence component in a detail header
+- **WHEN** a user opens the detail
+- **THEN** the component shows the other readers and stops the heartbeat when the page unmounts
+- @e2e exclude {client plugin, covered by vitest on the plugin and the e2e spec of task 3.1}
+
 ## Current Implementation Status
 
 **Partially implemented via GraphQL Subscriptions:**
@@ -716,52 +765,3 @@ SHALL depart nobody. The route SHALL keep Nextcloud's CSRF check.
 **Nextcloud Core Integration**: The SSE implementation works within Nextcloud's PHP request model, though long-lived PHP processes are resource-intensive. The 30-second connection limit is a pragmatic mitigation. For production deployments, the event buffer SHOULD use Nextcloud's `OCP\ICacheFactory` with a Redis backend (`\OC\Memcache\Redis`) for cross-process event sharing, replacing the per-process APCu buffer. The `INotificationManager` integration in `NotificationService` can be extended to fire push notifications alongside SSE events, giving Nextcloud desktop and mobile clients native realtime awareness via the notify_push app. Authentication SHOULD use Nextcloud's `IRequest` session validation (already in place via the controller's `@NoAdminRequired` annotation) and extend to support API token validation for headless clients.
 
 **Recommendation**: Extract the SSE streaming logic from `GraphQLSubscriptionController` into a new `SseController` that registers dedicated REST routes (`/api/sse/{register}`, `/api/sse/{register}/{schema}`, `/api/sse/{register}/{schema}/{objectId}`). Reuse `SubscriptionService` as the event buffer backend, adding a `ICache`-based implementation alongside APCu. Add a frontend composable (`useRealtimeUpdates`) that manages `EventSource` lifecycle with BroadcastChannel-based cross-tab leader election. Implement debouncing in `SubscriptionService.pushEvent()` by coalescing same-object events within a configurable window. For CloudEvents payload format, reuse `CloudEventFormatter` from the webhook system to format SSE `data` fields consistently.
-
-### Requirement: An object knows who has it open
-
-The system SHALL record a presence row (user, object, last seen) on a
-heartbeat from a client viewing an object's detail, SHALL expire a row 90
-seconds after its last heartbeat, and SHALL list the other present users to
-any caller who may read the object. Presence SHALL write nothing to the
-object, its audit trail or its versions.
-
-#### Scenario: two handlers see each other
-
-- **GIVEN** two users with read on one object, both with its detail open
-- **WHEN** either lists the object's presence
-- **THEN** the other user is returned with the time they arrived
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/object-presence.spec.ts when the component ships}
-
-#### Scenario: a closed tab disappears within two beats
-
-- **GIVEN** a user whose client stopped sending heartbeats
-- **WHEN** 90 seconds pass
-- **THEN** the user is no longer listed and a departure is pushed
-- @e2e exclude {expiry, covered by PresenceService unit tests with a clock}
-
-### Requirement: Presence changes are pushed, not polled
-
-The system SHALL push an event of kind `presence` on the per-object channel
-on arrival, departure and expiry, and SHALL NOT push on a renewal that
-changes nothing. The push SHALL reach only the users authorised to read the
-object.
-
-#### Scenario: a renewal is silent
-
-- **GIVEN** a present user
-- **WHEN** their client sends the next heartbeat inside the window
-- **THEN** no push is emitted
-- @e2e exclude {push dedup, covered by NotifyPushListener unit tests}
-
-### Requirement: The live-updates client offers presence
-
-The shared live-updates client plugin SHALL expose `presence(objectUuid)`
-returning a reactive list of other present users and managing the heartbeat
-and the departure call for the component's lifetime.
-
-#### Scenario: a detail page mounts one component
-
-- **GIVEN** a manifest that places the presence component in a detail header
-- **WHEN** a user opens the detail
-- **THEN** the component shows the other readers and stops the heartbeat when the page unmounts
-- @e2e exclude {client plugin, covered by vitest on the plugin and the e2e spec of task 3.1}

@@ -230,6 +230,49 @@ class NotifyPushOpenCollectionHintTest extends TestCase {
 	}//end testUpdateInOpenSchemaSendsNothing()
 
 	/**
+	 * A soft delete (an update that sets `deleted`) leaves the collection.
+	 *
+	 * @return void
+	 */
+	public function testSoftDeleteHintsADelete(): void {
+		$deleted = $this->object();
+		$deleted->setDeleted(['deletedAt' => '2026-12-05T16:00:00+00:00', 'deletedBy' => 'alice']);
+
+		$this->listener(open: true, audience: $this->audience(['alice']))->handle(new ObjectUpdatedEvent($deleted, $this->object()));
+
+		$this->assertSame([$this->hint('alice', 'delete')], $this->pushes);
+	}//end testSoftDeleteHintsADelete()
+
+	/**
+	 * A restore (an update that clears `deleted`) joins the collection again.
+	 *
+	 * @return void
+	 */
+	public function testRestoreHintsACreate(): void {
+		$deleted = $this->object();
+		$deleted->setDeleted(['deletedAt' => '2026-12-05T16:00:00+00:00']);
+
+		$this->listener(open: true, audience: $this->audience(['alice']))->handle(new ObjectUpdatedEvent($this->object(), $deleted));
+
+		$this->assertSame([$this->hint('alice', 'create')], $this->pushes);
+	}//end testRestoreHintsACreate()
+
+	/**
+	 * A soft delete of a restricted object reaches its readers as a delete on both channels.
+	 *
+	 * @return void
+	 */
+	public function testSoftDeleteOfARestrictedObjectReachesReadersAsADelete(): void {
+		$deleted = $this->object();
+		$deleted->setDeleted(['deletedAt' => '2026-12-05T16:00:00+00:00']);
+
+		$this->listener(open: false, audience: null, readers: ['carol'])->handle(new ObjectUpdatedEvent($deleted, $this->object()));
+
+		$this->assertSame(['or-object-obj-1', 'or-collection-zaken-meldingen'], array_map(static fn (array $push): string => $push[1]['message'], $this->pushes));
+		$this->assertSame('delete', $this->pushes[0][1]['body']['action']);
+	}//end testSoftDeleteOfARestrictedObjectReachesReadersAsADelete()
+
+	/**
 	 * An empty reader list that is not open (missing schema, unresolvable rule) stays silent.
 	 *
 	 * @return void
