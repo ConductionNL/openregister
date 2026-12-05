@@ -47,3 +47,4 @@ DONE
 - 2026-12-05T20:37:24Z OVERFLOW run start
 - 2026-12-05T20:39:54Z openregister#12448 MERGED by the coordinator (flow-typed-principals 7.4 PHPMD structural cleared); 7.4 still open for the l10n gates and a full-suite pass.
 - 2026-12-05T20:42:08Z START OVERFLOW nextcloud-vue/archive-refused-m-to-r (fully ticked changes m..r still open after #2970: sync delta specs, move to archive) branch app-lane/filinq/archive-refused-m-to-r (lease overflow-nextcloud-vue-archive-refused-m-to-r)
+- 2026-12-05T20:44:50Z MERGED OVERFLOW nextcloud-vue/archive-refused-m-to-r nextcloud-vue#2997 (7fa13952): 26 fully ticked changes m..r archived, delta specs synced (missing MODIFIED targets in manifest-delta-merge and json-manifest-renderer appended; 5 new living specs), @spec repointed; 26 touched jest suites 119/119, check:docs green, eslint 0 errors. BOARD: none.
