@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\FormSubmitRefusedException;
 /**
  * Maps a submitted payload onto the object a write stores, and redeems the upload tokens it carries.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormPayloadMapper {
 
@@ -36,7 +36,7 @@ final readonly class FormPayloadMapper {
 	 *
 	 * @param FormUploadStore $uploads Holds and releases upload tokens.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		private FormUploadStore $uploads,
@@ -58,7 +58,7 @@ final readonly class FormPayloadMapper {
 	 *
 	 * @throws FormSubmitRefusedException 422 for an unknown, expired or misdirected upload token.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function mapPayload(?array $mapping, FormSubmission $submission): array {
 		[$object, $uploads] = $this->splitUploads(pairs: $this->pairsOf(mapping: $mapping, payload: $submission->payload));

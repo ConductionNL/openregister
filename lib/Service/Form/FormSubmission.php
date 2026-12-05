@@ -28,7 +28,7 @@ use OCP\IUser;
 /**
  * One request to the submit path: what to write, what was filled in, and by whom.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmission {
 
@@ -92,7 +92,7 @@ final readonly class FormSubmission {
 	 * @param FormSubmitter                    $submitter Who submits it and where it lands.
 	 * @param array<string, string>            $uuids     The uuid a fresh write is stored under, by its name.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(array $writes, array $payload, FormSubmitter $submitter=new FormSubmitter(), array $uuids=[]) {
 		$this->writes  = $writes;
@@ -109,7 +109,7 @@ final readonly class FormSubmission {
 	 *
 	 * @return string The user id, a scope value, or the anonymous marker.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function submitter(): string {
 		if ($this->subject !== null) {
@@ -128,7 +128,7 @@ final readonly class FormSubmission {
 	 *
 	 * @return string The scope.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function keyScope(): string {
 		if ($this->scope !== '') {

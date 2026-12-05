@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCP\IL10N;
  * FormRequiredFindings; the codes stay
  * here, so every family raises the same constants.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 class FormDestinationValidator implements FormDestinationValidatorInterface {
 
@@ -151,7 +151,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return array<int, array{field?: string, property: string, code: string, message: string}> The findings; empty when valid.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function validate(array $mapping, FormDestination $destination): array {
 		$schema = $destination->schema;
@@ -229,7 +229,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return string|null The reason, translated, or null when renderable.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function unrenderableReason(Schema $schema, string $field): ?string {
 		$properties = $schema->getProperties();
@@ -260,7 +260,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return bool True when marked.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public static function marker(array $property, string $name): bool {
 		$block = ($property[self::DIALECT] ?? null);
@@ -279,7 +279,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return array<int, string> The property names.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public static function markedProperties(Schema $schema, string $name): array {
 		$marked = [];

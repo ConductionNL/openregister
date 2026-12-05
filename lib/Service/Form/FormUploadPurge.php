@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\Files\SimpleFS\ISimpleFolder;
 /**
  * One pass over the upload store folder.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+ * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
  */
 final class FormUploadPurge {
 
@@ -51,7 +51,7 @@ final class FormUploadPurge {
 	 *
 	 * @return int How many tokens were deleted.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	public function run(ISimpleFolder $folder): int {
 		return $this->purgeFolder(run: new FormUploadPurgeRun(folder: $folder, now: $this->time->getTime()));
@@ -64,7 +64,7 @@ final class FormUploadPurge {
 	 *
 	 * @return int How many files were deleted.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
+	 * @spec openspec/specs/form-destination/spec.md#requirement-upload-tokens-must-hold-bytes-only-and-expire
 	 */
 	private function purgeFolder(FormUploadPurgeRun $run): int {
 		$deleted = 0;

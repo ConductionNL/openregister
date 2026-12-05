@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
 /**
  * The four save-path dialects, answered in one.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormPayloadFindings {
 
@@ -53,7 +53,7 @@ class FormPayloadFindings {
 	 *
 	 * @return array<int, array{property: string, code: string, message: string, write?: string}> The findings.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function fromResult(ValidationResult $result, ?string $write = null): array {
 		$error = $result->error();
@@ -72,7 +72,7 @@ class FormPayloadFindings {
 	 *
 	 * @return array<int, array{property: string, code: string, message: string, write?: string}> The findings.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function fromThrowable(Throwable $exception, ?string $write = null): array {
 		return $this->tagged(findings: $this->throwableFindings(exception: $exception), write: $write);
@@ -85,7 +85,7 @@ class FormPayloadFindings {
 	 *
 	 * @return bool True for a refusal of what was filled in.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
 	public function isPayloadRefusal(Throwable $exception): bool {
 		return $exception instanceof ValidationException
