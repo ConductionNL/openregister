@@ -6,7 +6,7 @@
   save, so `"Saas": ["SaaS"]` stays a list. With `booleanValues` (a yes/no
   table) every value is a yes/no choice instead, stored as true or false.
 
-  @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+  @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -145,7 +145,7 @@ export default {
 		 * @param {number} index The row.
 		 * @return {string} The label, with the row number.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		rowLabel(label, index) {
 			return t('openregister', '{label} of row {number}', {
@@ -160,7 +160,7 @@ export default {
 		 * @param {{text: string, json: boolean}} row The row.
 		 * @return {string} 'true', 'false', or '' when the row holds something else.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		booleanChoice(row) {
 			if (!isBooleanCell(row)) {
@@ -175,7 +175,7 @@ export default {
 		 * @param {number} index The row.
 		 * @param {object} patch The changed fields.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		update(index, patch) {
 			this.$emit(
@@ -189,7 +189,7 @@ export default {
 		/**
 		 * Add an empty row at the end.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		add() {
 			this.$emit('update:rows', [...this.rows, newEntryRow(this.newRowJson)])
@@ -200,7 +200,7 @@ export default {
 		 *
 		 * @param {number} index The row.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
 		 */
 		remove(index) {
 			this.$emit(
