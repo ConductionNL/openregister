@@ -32,7 +32,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Export </slot-default>
+      <slot-default> t:Export</slot-default>
       <slot-icon>
         <x-export size="20"></x-export>
       </slot-icon>
@@ -45,9 +45,9 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
       </slot-default>
     </x-ncnotecard>
     <div class="formContainer">
-      <p>Export configuration "Conf"?</p>
+      <p>t:Export configuration "{title}"? {"title":"Conf"}</p>
       <x-nccheckboxradioswitch modelvalue="false">
-        <slot-default> Include related objects </slot-default>
+        <slot-default>t:Include related objects</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </slot-default>
@@ -64,7 +64,7 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="primary">
-      <slot-default> Export </slot-default>
+      <slot-default> t:Export</slot-default>
       <slot-icon>
         <x-export size="20"></x-export>
       </slot-icon>
@@ -73,9 +73,9 @@ exports[`import, export, upload and download dialogs (DOM golden) exportConfigur
   <slot-default>
     <!--v-if-->
     <div class="formContainer">
-      <p>Export configuration "Conf"?</p>
+      <p>t:Export configuration "{title}"? {"title":"Conf"}</p>
       <x-nccheckboxradioswitch modelvalue="false">
-        <slot-default> Include related objects </slot-default>
+        <slot-default>t:Include related objects</slot-default>
       </x-nccheckboxradioswitch>
     </div>
   </slot-default>
@@ -154,7 +154,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
@@ -199,7 +199,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
   <slot-default>
     <x-ncnotecard type="success">
       <slot-default>
-        <p>Object successfully uploaded</p>
+        <p>t:Object successfully uploaded</p>
       </slot-default>
     </x-ncnotecard>
     <!--v-if-->
@@ -220,7 +220,7 @@ exports[`import, export, upload and download dialogs (DOM golden) uploadObject r
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="primary">
-      <slot-default> Upload </slot-default>
+      <slot-default> t:Upload</slot-default>
       <slot-icon>
         <!--v-if-->
         <x-upload size="20"></x-upload>
