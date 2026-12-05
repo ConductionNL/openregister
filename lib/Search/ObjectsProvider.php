@@ -502,6 +502,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-same-contract-holds-with-and-without-a-search-backend
+	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function fileEntries(ListQuery $page, array $target): array {
 		$term = trim((string)($page->search ?? ''));
@@ -531,6 +532,11 @@ class ObjectsProvider implements IFilteringProvider {
 				$title = (string)($owner['title'] ?? '');
 			}
 
+			$member = ($hit['member'] ?? null);
+			if ($member !== null) {
+				$title .= ' › '.$member;
+			}
+
 			$entry = new SearchResultEntry(
 				(string)($owner['thumbnailUrl'] ?? ''),
 				$title,
@@ -541,6 +547,10 @@ class ObjectsProvider implements IFilteringProvider {
 			);
 			$entry->addAttribute('fileId', (string)$hit['fileId']);
 			$entry->addAttribute('fileName', $hit['fileName']);
+			if ($member !== null) {
+				$entry->addAttribute('member', $member);
+			}
+
 			$entries[] = $entry;
 		}//end foreach
 
@@ -550,7 +560,7 @@ class ObjectsProvider implements IFilteringProvider {
 	/**
 	 * Where a file hit opens: the owning app's file route, else the object's link.
 	 *
-	 * @param array{fileId: int, fileName: string, excerpt: string, object: ObjectEntity} $hit      The file hit.
+	 * @param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit      The file hit.
 	 * @param string                                                                     $ownerUrl The owning object's link.
 	 *
 	 * @return string The link.
