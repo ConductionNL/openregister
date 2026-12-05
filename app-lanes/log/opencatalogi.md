@@ -78,3 +78,5 @@ DONE
 - 2026-12-05T20:07:14Z OVERFLOW run end (opencatalogi-20261205T194316-13f3cf7b): merged nextcloud-vue#2932 (development jest 6 reds -> 0). No leases held. l10n-sr stays with the 19:33Z run.
 - 2026-12-05T20:36:07Z OVERFLOW run start (session-20261205T203530-ed7b8de1)
 - 2026-12-05T20:36:07Z START OVERFLOW nextcloud-vue/layout-phone-width tasks 2 (narrow table as cards) then 4/5/6 branch app-lane/opencatalogi/layout-phone-width (lease overflow-nextcloud-vue-layout-phone-width)
+- 2026-12-05T20:47:33Z OVERFLOW run start (session-20261205T204715-02160964); layout-phone-width lease live (ed7b8de1, 20:35Z), left to it
+- 2026-12-05T20:47:33Z START OVERFLOW nextcloud-vue/cn-openbuild-edit-shell (26 open tasks, 0 ticked; the shell shipped renamed as CnBuildiqEditButton/useManifestEditor: reconcile tasks against development, build what is missing) branch app-lane/opencatalogi/cn-openbuild-edit-shell
