@@ -97,6 +97,7 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 ##
 DOMAIN_ORDER=(
     "crud"
+    "resource-lifecycle"
     "unified-search"
     "jsonld"
     "register-resolver"
@@ -157,6 +158,7 @@ DOMAIN_ORDER=(
 
 declare -A DOMAIN_COLLECTIONS=(
     [crud]="$REPO_ROOT/tests/integration/openregister-crud.postman_collection.json"
+    [resource-lifecycle]="$REPO_ROOT/tests/integration/openregister-resource-lifecycle.postman_collection.json"
     [unified-search]="$REPO_ROOT/tests/integration/openregister-unified-search.postman_collection.json"
     [jsonld]="$REPO_ROOT/tests/integration/openregister-jsonld.postman_collection.json"
     [register-resolver]="$REPO_ROOT/tests/integration/openregister-register-resolver.postman_collection.json"
