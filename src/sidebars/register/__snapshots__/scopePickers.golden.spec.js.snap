@@ -291,6 +291,7 @@ exports[`scope pickers golden import: close resets the form 1`] = `
     "expandedErrors": {},
     "expandedSheets": {},
     "heartbeatStatus": null,
+    "importMode": "file",
     "importResults": null,
     "importSummary": null,
     "includeObjects": true,

@@ -110,6 +110,9 @@ module.exports = {
 		// here instead and jest tried to run a Playwright spec. Two collectors
 		// with opposite exclusions — a file has to be named in both.
 		'<rootDir>/tests/demo-e2e/',
+		// Out-of-process exapps (flow-code-runner) are ESM node:test suites run
+		// by their own `npm test`, not by jest.
+		'<rootDir>/exapps/',
 	],
 	modulePathIgnorePatterns: [
 		'<rootDir>/custom_apps/',
