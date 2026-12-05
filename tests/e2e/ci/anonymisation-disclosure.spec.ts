@@ -16,6 +16,8 @@
  *
  * It restores the setting it found.
  */
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
@@ -43,7 +45,7 @@ test.describe('the anonymisation pipeline names each step and its state', () => 
 	})
 
 	/** Open the page and unfold the pipeline card; return the anonymiser's state cell. */
-	async function anonymiserState(page: import('@playwright/test').Page) {
+	async function anonymiserState(page: Page) {
 		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
 		const card = page.getByText(/^\S+ Anonymisation pipeline$/)
 		await expect(card).toBeVisible({ timeout: 30_000 })
