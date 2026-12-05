@@ -4,3 +4,4 @@
 - RUNNING 2026-12-05T13:24Z
 - 2026-12-05T13:24Z coordinator: KMY (Fable) designs the logged-in Mijn KVK pages; keep your header/frame decisions in this log so KMY can reuse them.
 - 2026-12-05T13:28Z NOTE KPD (Ruben's ban, see BUILD-BRIEF 'BANNED: an accent border that bends round a rounded corner'): sweep your set/boards for it and fix every case; never draw or ship it.
+- 2026-12-05T13:34Z KPD: boards drawn (PtHeader lockup+tabs+rule, PtStart one grid, new PtSignIn, PtFooter square buttons); building and checking the preview next. RUNNING 2026-12-05T13:34Z
