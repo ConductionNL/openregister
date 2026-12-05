@@ -70,7 +70,9 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
+use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\DraftCaller;
@@ -5834,7 +5836,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `_snippet=true` adds `@self.snippet` to each row (search-dutch-language-quality
         // REQ-SDL-002); without it the result is returned untouched.
         if (SearchSnippetAttacher::asked(query: $query) === true) {
-            $result = (new SearchSnippetAttacher(schemas: $this->schemaMapper))->attach(result: $result, query: $query);
+            $result = (new SearchSnippetAttacher(
+                schemas: $this->schemaMapper,
+                snippets: $this->snippetBuilder(),
+                content: $this->contentSnippetFinder()
+            ))->attach(result: $result, query: $query);
         }
 
         (new SearchTrailRecorder(
@@ -5846,6 +5852,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * The finder that quotes a content hit from a clean, published anonymised copy; null when it cannot be built.
+     *
+     * Null means content hits get no snippet (fail closed), property hits are unaffected.
+     *
+     * @return ContentSnippetFinder|null The finder, or null.
+     *
+     * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     */
+    private function contentSnippetFinder(): ?ContentSnippetFinder
+    {
+        try {
+            $finder = $this->container->get(ContentSnippetFinder::class);
+        } catch (\Throwable $e) {
+            $this->logger->debug(
+                message: '[ObjectService] Content snippets unavailable',
+                context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+            );
+            return null;
+        }
+
+        if ($finder instanceof ContentSnippetFinder) {
+            return $finder;
+        }
+
+        return null;
+    }//end contentSnippetFinder()
+
+    /**
+     * The passage builder, with PostgreSQL's stemmed marking when the container provides it.
+     *
+     * @return SnippetBuilder The builder; a substring-only one when the container has none.
+     *
+     * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     */
+    private function snippetBuilder(): SnippetBuilder
+    {
+        try {
+            $builder = $this->container->get(SnippetBuilder::class);
+        } catch (\Throwable $e) {
+            $builder = null;
+        }
+
+        if ($builder instanceof SnippetBuilder) {
+            return $builder;
+        }
+
+        return new SnippetBuilder();
+    }//end snippetBuilder()
 
     /**
      * Scope a paginated search query to the service context, apply views and drop `_source`.

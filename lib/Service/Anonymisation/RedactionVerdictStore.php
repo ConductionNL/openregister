@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Anonymisation;
 
 use OCA\OpenRegister\Exception\RedactionNotPublishableException;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
 use OCP\Files\File;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ use Throwable;
  * Only the public form is kept: verdict, output mode, routes and a count per
  * route, never a redacted value.
  */
-class RedactionVerdictStore {
+class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 
 	/**
 	 * The file metadata key the verdict is kept under.
@@ -123,6 +124,31 @@ class RedactionVerdictStore {
 			return false;
 		}
 	}//end record()
+
+	/**
+	 * The verdict word kept on a copy, or null when it has none or its metadata cannot be read.
+	 *
+	 * @param int $fileId The copy.
+	 *
+	 * @return string|null The verdict, or null.
+	 *
+	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
+	public function verdictOf(int $fileId): ?string {
+		if ($fileId <= 0) {
+			return null;
+		}
+
+		try {
+			return ($this->read(fileId: $fileId)['verdict'] ?? null);
+		} catch (Throwable $error) {
+			$this->logger->debug(
+				message: '[RedactionVerdictStore] Could not read the verdict of a file',
+				context: ['fileId' => $fileId, 'error' => $error->getMessage()]
+			);
+			return null;
+		}
+	}//end verdictOf()
 
 	/**
 	 * The verdict kept on a copy, or null when it has none.
