@@ -66,6 +66,21 @@ beforeEach(() => {
 })
 
 describe('RecordsTreeView', () => {
+	it('waits for the view\'s schema, then starts once (a view opened from the sidebar mounts first)', async () => {
+		answer(() => ROOTS)
+		const ctx = context({ schema: null })
+
+		await ctx.start()
+		expect(axios.get).not.toHaveBeenCalled()
+
+		ctx.schema = SCHEMA
+		await RecordsTreeView.watch.source.call(ctx)
+		await ctx.start()
+
+		expect(axios.get).toHaveBeenCalledTimes(1)
+		expect(ctx.nodes.map((node) => node.label)).toEqual(['Gemeente'])
+	})
+
 	it('loads the roots, one level, with child counts', async () => {
 		answer(() => ROOTS)
 		const ctx = context()

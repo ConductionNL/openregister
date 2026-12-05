@@ -139,6 +139,7 @@ export default {
 			rootPage: 1,
 			hasMoreRoots: false,
 			error: '',
+			startedFor: '',
 		}
 	},
 
@@ -161,6 +162,29 @@ export default {
 		hasHiddenParents() {
 			return this.nodes.some((node) => node.parentHidden)
 		},
+
+		/**
+		 * What the tree lists from: register, schema and parent property; empty until all three are known.
+		 *
+		 * @return {string}
+		 */
+		source() {
+			const schemaId = this.schema?.id ?? this.schema?.slug ?? ''
+			if (!this.parentField || this.register === '' || this.register === null || schemaId === '') {
+				return ''
+			}
+			return `${this.register}|${schemaId}|${this.parentField}`
+		},
+	},
+
+	watch: {
+		/**
+		 * Start once the view's register and schema have arrived, and again when they change.
+		 * A view opened from the sidebar mounts the tree before its schema is loaded.
+		 */
+		source() {
+			this.start()
+		},
 	},
 
 	mounted() {
@@ -177,9 +201,12 @@ export default {
 		 * @spec openspec/changes/records-tree-view/specs/saved-search-views/spec.md#requirement-a-saved-view-can-present-hierarchical-records-as-a-tree
 		 */
 		async start() {
-			if (!this.parentField) {
+			if (this.source === '' || this.source === this.startedFor) {
 				return
 			}
+			this.startedFor = this.source
+			this.nodes = []
+			this.expandedIds = []
 			await this.loadRoots(1)
 			for (const id of rememberedBranches(this.viewKey)) {
 				if (findNode(this.nodes, id)) {
