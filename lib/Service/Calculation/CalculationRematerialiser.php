@@ -51,6 +51,8 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Reads the rows, resolves references and aggregates,
  *   asks the update right and saves; each collaborator is one of those steps.
  * @SuppressWarnings(PHPMD.TooManyMethods)          The row walk is split into one step per method.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The row walk RematerialiseCalculationsCommand carried,
+ *   moved here whole so the command, the endpoint and the queued job share it; already one step per method.
  *
  * @spec openspec/specs/computed-fields/spec.md
  */
@@ -94,6 +96,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @return RecomputeResult The counts and the failed rows with their reasons.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A dry run is the request's own flag.
+	 * @SuppressWarnings(PHPMD.StaticAccess)        RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no
+	 *                                                                 state to inject.
 	 *
 	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
 	 */
@@ -139,6 +143,9 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @param array<string, mixed> $argument `{register, schema, ids|filters, actor, dryRun}`.
 	 *
 	 * @return array{touched: int, unchanged: int, failed: array<int, array{id: string, reason: string}>} The counts.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */

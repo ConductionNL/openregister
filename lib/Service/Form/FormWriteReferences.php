@@ -28,7 +28,7 @@ use OCP\IL10N;
 /**
  * Resolves the `{ "$write": "<as>" }` values that let one write of a submit point at an earlier one.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormWriteReferences {
 
@@ -37,7 +37,7 @@ final readonly class FormWriteReferences {
 	 *
 	 * @param IL10N $l10n Translates the refusal for a reference to no earlier write.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		private IL10N $l10n,
@@ -51,7 +51,7 @@ final readonly class FormWriteReferences {
 	 *
 	 * @return array<string, mixed> The object.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function withPlaceholders(array $object): array {
 		foreach ($object as $property => $value) {
@@ -73,7 +73,7 @@ final readonly class FormWriteReferences {
 	 *
 	 * @throws FormSubmitRefusedException 422 when a reference names no earlier write.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function withEarlierIds(array $object, array $ids): array {
 		foreach ($object as $property => $value) {

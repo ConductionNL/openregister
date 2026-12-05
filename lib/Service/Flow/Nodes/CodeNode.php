@@ -52,7 +52,14 @@ use UnexpectedValueException;
  *
  * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
-class CodeNode extends LogicNodeBase implements IFlowNode, CodeNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy, IFlowNodeRequiresRight, IFlowNodeRuntime {
+class CodeNode extends LogicNodeBase implements
+	IFlowNode,
+	CodeNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeTaxonomy,
+	IFlowNodeRequiresRight,
+	IFlowNodeRuntime
+{
 
 	/**
 	 * The only language so far.

@@ -88,7 +88,6 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\AttachTargetsController', 'OCA\\OpenRegister\\Controller\\AttachTargetsController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ContactSearchController', 'OCA\\OpenRegister\\Controller\\ContactSearchController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\CrossRegisterReportController', 'OCA\\OpenRegister\\Controller\\CrossRegisterReportController');
-	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'OCA\\OpenRegister\\Controller\\ReportTemplateController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\DashboardController', 'OCA\\OpenRegister\\Controller\\DashboardController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\DuplicateController', 'OCA\\OpenRegister\\Controller\\DuplicateController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\EmailsController', 'OCA\\OpenRegister\\Controller\\EmailsController');
@@ -112,9 +111,11 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationRuleReachController', 'OCA\\OpenRegister\\Controller\\NotificationRuleReachController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationSubscriptionsController', 'OCA\\OpenRegister\\Controller\\NotificationSubscriptionsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\NotificationTemplatesController', 'OCA\\OpenRegister\\Controller\\NotificationTemplatesController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\ODataController', 'OCA\\OpenRegister\\Controller\\ODataController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\ObjectFilesArchiveController', 'OCA\\OpenRegister\\Controller\\ObjectFilesArchiveController');
 	class_alias('OCA\\OpenRegister\\Files\\Controller\\ObjectFolderController', 'OCA\\OpenRegister\\Controller\\ObjectFolderController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\ObjectWatchersController', 'OCA\\OpenRegister\\Controller\\ObjectWatchersController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportTemplateController', 'OCA\\OpenRegister\\Controller\\ReportTemplateController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ReportsController', 'OCA\\OpenRegister\\Controller\\ReportsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\ScheduledReportsController', 'OCA\\OpenRegister\\Controller\\ScheduledReportsController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\SearchController', 'OCA\\OpenRegister\\Controller\\SearchController');

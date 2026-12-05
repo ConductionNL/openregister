@@ -25,7 +25,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 
 declare(strict_types=1);
@@ -45,14 +45,14 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
 /**
  * Serves OData v4 documents and entity set pages.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 class ODataService {
 	/**
@@ -84,7 +84,7 @@ class ODataService {
 	 * @param PropertyRbacHandlerInterface   $propertyRbac The property-level read rules.
 	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard, null where absent.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
@@ -103,7 +103,7 @@ class ODataService {
 	 *
 	 * @return array{'@odata.context': string, value: list<array{name: string, kind: string, url: string}>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function serviceDocument(string $serviceRoot): array {
 		$value = [];
@@ -127,7 +127,7 @@ class ODataService {
 	 *
 	 * @return string The CSDL XML.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function metadata(): string {
 		$types = '';
@@ -159,7 +159,7 @@ class ODataService {
 	 *
 	 * @throws ODataRefusal When the pair is not found or not readable, a purpose is refused, or an option is invalid.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function entitySet(string $registerRef, string $schemaRef, array $params, string $serviceRoot): array {
 		[$register, $schema] = $this->readablePair(registerRef: $registerRef, schemaRef: $schemaRef);
@@ -227,7 +227,7 @@ class ODataService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function nextLink(array $options, int $total, array $params): ?string {
 		$nextSkip = ($options['skip'] + $options['limit']);
@@ -269,7 +269,7 @@ class ODataService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function entitySetName(Register $register, Schema $schema): string {
 		$name = preg_replace('/[^A-Za-z0-9_]/', '_', self::ref(register: $register).'_'.self::schemaRef(schema: $schema));
@@ -288,7 +288,7 @@ class ODataService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function entityType(string $name, Schema $schema): string {
 		$declared = [];
@@ -381,7 +381,7 @@ class ODataService {
 			];
 		}//end if
 
-		$data = ExplicitReveal::maskAll(schema: $schema, object: $data);
+		$data = ExplicitRevealMasks::maskAll(schema: $schema, object: $data);
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {

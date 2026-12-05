@@ -182,9 +182,6 @@ class FilePropertyHandler {
 	 * @param ObjectFilesInterface        $fileService File service for file operations
 	 * @param DocumentStoreMoveGuard|null $moveGuard   Holds file writes off a register being moved
 	 * @param UrlFileFetchInterface|null  $urlFetcher  The shared URL fetch (Files' UrlFileFetcher); null uses the guarded fallback.
-	 * @param LoggerInterface $logger Logger for logging operations
-	 * @param ObjectFilesInterface $fileService File service for file operations
-	 * @param DocumentStoreMoveGuard|null $moveGuard Holds file writes off a register being moved
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans each file before it is written; without it a file is refused
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md

@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
  *
  * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
-class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface {
+class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternSourceInterface, RedactionProfileSourceInterface {
 
 	/**
 	 * Slug of the redaction-policy register.
@@ -59,6 +59,13 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	 * @var string
 	 */
 	public const PATTERN_SCHEMA = 'detectionPattern';
+
+	/**
+	 * Slug of the redactionProfile schema.
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public const PROFILE_SCHEMA = 'redactionProfile';
 
 	/**
 	 * The objects read per page.
@@ -96,6 +103,17 @@ class ObjectTermRuleSource implements TermRuleSourceInterface, DetectionPatternS
 	public function detectionPatternObjects(): array {
 		return $this->objectsOf(schema: self::PATTERN_SCHEMA);
 	}//end detectionPatternObjects()
+
+	/**
+	 * Every redactionProfile object, read with the caller's rights.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public function redactionProfileObjects(): array {
+		return $this->objectsOf(schema: self::PROFILE_SCHEMA);
+	}//end redactionProfileObjects()
 
 	/**
 	 * Every object of one schema of the register, page by page.

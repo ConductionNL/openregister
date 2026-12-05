@@ -166,7 +166,8 @@ final class DestructionCopies {
 
 		if ($sealer === null) {
 			$this->refusal = sprintf(
-				'The copy before destruction must be encrypted (%s is "%s"), and organisation "%s" has no usable export key; nothing was destroyed. Create an export key for the organisation, or change the setting.',
+				'The copy before destruction must be encrypted (%s is "%s"), and organisation "%s" has no usable export key; '
+				.'nothing was destroyed. Create an export key for the organisation, or change the setting.',
 				self::SETTING,
 				self::MODE_REQUIRED,
 				(string) $this->organisation
