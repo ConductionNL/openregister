@@ -99,7 +99,9 @@ class InstanceSetEncryption {
 			return $this->keyEntry(block: $block, organisation: $organisation, fileHeader: $fileHeader);
 		}
 
-		return $this->passphraseEntry(block: $block, entry: new JobKeyRequest(jobName: $jobName, uid: $uid, organisation: $organisation), fileHeader: $fileHeader);
+		$request = new JobKeyRequest(jobName: $jobName, uid: $uid, organisation: $organisation);
+
+		return $this->passphraseEntry(block: $block, entry: $request, fileHeader: $fileHeader);
 	}//end forJob()
 
 	/**
@@ -149,6 +151,8 @@ class InstanceSetEncryption {
 	 * @param string $path The file.
 	 *
 	 * @return bool True for an encrypted set.
+	 *
+	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
 	 */
 	public static function isEncrypted(string $path): bool {
 		$handle = @fopen($path, 'rb');
@@ -170,6 +174,8 @@ class InstanceSetEncryption {
 	 * @return EncryptedSetHeader The header.
 	 *
 	 * @throws EncryptedSetException When the file has no readable header.
+	 *
+	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
 	 */
 	public static function headerOf(string $path): EncryptedSetHeader {
 		$handle = @fopen($path, 'rb');
