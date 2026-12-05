@@ -39,3 +39,5 @@ DONE
 - 2026-12-05T19:40:45Z OVERFLOW run start
 - 2026-12-05T19:45:23Z START OVERFLOW nextcloud-vue/layout-phone-width branch app-lane/thematiq/layout-phone-width (unleased, 6 code tasks; OR l10n PRs #12369 #12380 #12383 #12391 had gone dirty: main merged in, pushed, clean)
 - 2026-12-05T20:08:49Z MERGED nextcloud-vue#2940 (54c3ba2d) layout-phone-width task 3: CnDashboardPage reflows to one column below 640px for every look; props columnOpts/responsive; also fixed CnFileComments @example that broke prebuild:docs. jest 24414 green, 6 reds identical on development (4 suites). Tasks 1,2,4,5,6 open on the same branch name.
+- 2026-12-05T20:20:04Z MERGED nextcloud-vue#2960 (45322636) layout-phone-width task 5 part: CnFormDialog full size at <=640px (jest 24498/24498). Open in layout-phone-width: 1 (phone e2e), 2 (table cards), 4 (action bar/sidebar), 5 rest (board look, detail stack), 6 (docs).
+- 2026-12-05T20:20:04Z OVERFLOW run end: lease xrepo-nextcloud-vue-layout-phone-width released; OR l10n PRs #12364 #12369 #12380 #12383 #12391 still MERGE PLEASE (main merged into the 4 dirty ones this run).
