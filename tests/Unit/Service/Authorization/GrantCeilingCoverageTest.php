@@ -84,6 +84,8 @@ class GrantCeilingCoverageTest extends TestCase {
 		'personalTokenGrants#preview' => 'answers what a grant would allow, stores nothing',
 		'personalTokenGrants#resolve' => 'reads the grant a pasted token carries, stores nothing',
 		'machineCredentials#create' => 'administrator-only (route admin check and isAdministrator()), where the ceiling never binds',
+		'hardeningHeldGrant#confirm' => 'administrator-only (route admin check): a second administrator confirms a grant instance hardening held',
+		'hardeningHeldGrant#reject' => 'administrator-only (route admin check): a second administrator rejects a held grant, granting nothing',
 		'derivedGrants#reapply' => 're-runs the claim rules; they are only written with occ config:app:set (administrator-only)',
 	];
 
