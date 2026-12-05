@@ -53,9 +53,10 @@
   `ObjectStateWriteException` already carries a named state and an actor, and
   the `frozen` marker is the pattern a per-entry lock copies.
 
-- [ ] C29.9 Hand over to the dossiq lane with candidate ids C-case-core-8,
+- [x] C29.9 Hand over to the dossiq lane with candidate ids C-case-core-8,
       C-tasks-and-phases-35, C-documents-5, C-communication-4,
       C-communication-12 and C-communication-13.
+      Done (or-02, 5 Dec): HANDOVER to the dossiq lane in COORDINATOR-QUEUE.md.
 
   The contract the consumers need is in the PR body: the two states, the four
   endpoints, the query flag and the `immutable` property keyword. C-case-core-8
