@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Ham günlük",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC ayarları başarıyla güncellendi",
+    "Re-analyze" : "Yeniden analiz et",
     "Re-import" : "Yeniden içe aktar",
     "Re-import {register}?" : "{register} yeniden içe aktarılsın mı?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "{app} uygulamasını yeniden içe aktarmak, şemalarının yetkilendirmesini dosyadan alır ve bu örnekte yapılan tüm değişikliklerin yerini alır; yalnızca {register} değil, uygulamanın tüm kayıtlarını da yeniden içe aktarabilir.",

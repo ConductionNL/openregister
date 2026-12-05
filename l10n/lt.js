@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Neapdorotas žurnalas",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC nustatymai sėkmingai atnaujinti",
+    "Re-analyze" : "Analizuoti iš naujo",
     "Re-import" : "Importuoti iš naujo",
     "Re-import {register}?" : "Importuoti {register} iš naujo?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Iš naujo importuojant {app}, jos schemų įgaliojimai paimami iš failo, pakeičiant visus šiame egzemplioriuje atliktus pakeitimus, ir gali būti iš naujo importuoti visi programos registrai, ne tik {register}.",

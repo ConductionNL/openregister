@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Regjistri i papërpunuar",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Cilësimet RBAC u përditësuan me sukses",
+    "Re-analyze" : "Analizoni përsëri",
     "Re-import" : "Riimporto",
     "Re-import {register}?" : "Ta riimportoni {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Riimportimi i {app} merr autorizimin e skemave të tij nga skedari, duke zëvendësuar çdo ndryshim të bërë në këtë instancë, dhe mund të riimportojë çdo regjistër të aplikacionit, jo vetëm {register}.",

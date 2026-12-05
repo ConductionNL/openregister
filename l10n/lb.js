@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Rout Protokoll",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC-Astellungen erfollegräich aktualiséiert",
+    "Re-analyze" : "Nach eng Kéier analyséieren",
     "Re-import" : "Nei importéieren",
     "Re-import {register}?" : "{register} nei importéieren?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Beim neien Import vun {app} gëtt d'Autorisatioun vu senge Schemaen aus der Datei iwwerholl a jiddwer Ännerung op dëser Instanz ersat, a kann all Register vun der App nei importéiert ginn, net nëmmen {register}.",

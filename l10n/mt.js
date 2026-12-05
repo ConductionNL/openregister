@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Log mhux ipproċessat",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "L-issettjar RBAC ġie aġġornat b'suċċess",
+    "Re-analyze" : "Erġa' analizza",
     "Re-import" : "Erġa’ importa",
     "Re-import {register}?" : "Terġa’ timporta {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Meta terġa’ timporta {app}, l-awtorizzazzjoni tal-iskemi tagħha tittieħed mill-fajl, tissostitwixxi kull bidla magħmula f’din l-istanza, u jistgħu jiġu importati mill-ġdid ir-reġistri kollha tal-applikazzjoni, mhux biss {register}.",

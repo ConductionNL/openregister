@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Raaka loki",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC-asetukset päivitetty onnistuneesti",
+    "Re-analyze" : "Analysoi uudelleen",
     "Re-import" : "Tuo uudelleen",
     "Re-import {register}?" : "Tuodaanko {register} uudelleen?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Kohteen {app} uudelleentuonti ottaa sen skeemojen valtuutukset tiedostosta ja korvaa kaikki tässä instanssissa tehdyt muutokset, ja se voi tuoda uudelleen sovelluksen kaikki rekisterit, ei vain rekisteriä {register}.",

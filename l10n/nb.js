@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Rålogg",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC-innstillinger oppdatert",
+    "Re-analyze" : "Analyser på nytt",
     "Re-import" : "Importer på nytt",
     "Re-import {register}?" : "Importere {register} på nytt?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Ny import av {app} henter autorisasjonen for skjemaene fra filen og erstatter alle endringer som er gjort på denne instansen, og kan importere alle appens registre på nytt, ikke bare {register}.",

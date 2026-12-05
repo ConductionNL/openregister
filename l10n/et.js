@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Toorlogi",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "RBAC seaded uuendati edukalt",
+    "Re-analyze" : "Analüüsi uuesti",
     "Re-import" : "Impordi uuesti",
     "Re-import {register}?" : "Kas importida {register} uuesti?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "{app} uuesti importimine võtab selle skeemide volitused failist, asendades kõik sellel instantsil tehtud muudatused, ning võib uuesti importida kõik rakenduse registrid, mitte ainult {register}.",

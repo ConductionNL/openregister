@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Protocol brut",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Definições RBAC atualizadas com sucesso",
+    "Re-analyze" : "Analisar danovamain",
     "Re-import" : "Importar danovamain",
     "Re-import {register}?" : "Importar danovamain {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Cur ch'ins importescha danovamain {app}, vegn l'autorisaziun da ses schemas surpigliada da la datoteca e remplazza mintga midada fatga sin questa instanza, e tut ils registers da l'app pon vegnir importads danovamain, buca mo {register}.",

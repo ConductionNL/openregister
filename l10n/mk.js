@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Необработен дневник",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Поставките на RBAC се успешно ажурирани",
+    "Re-analyze" : "Анализирај повторно",
     "Re-import" : "Увези повторно",
     "Re-import {register}?" : "Да се увезе ли повторно {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Повторното увезување на {app} ја презема авторизацијата на нејзините шеми од датотеката, заменувајќи ги сите промени направени на оваа инстанца, и може повторно да ги увезе сите регистри на апликацијата, не само {register}.",

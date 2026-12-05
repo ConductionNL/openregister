@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Surový záznam",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Nastavení RBAC byla úspěšně aktualizována",
+    "Re-analyze" : "Znovu analyzovat",
     "Re-import" : "Znovu importovat",
     "Re-import {register}?" : "Znovu importovat {register}?",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Opětovný import aplikace {app} převezme autorizaci jejích schémat ze souboru a nahradí všechny změny provedené v této instanci; může také znovu importovat všechny registry aplikace, nejen {register}.",

@@ -2633,6 +2633,7 @@ OC.L10N.register(
     "Raw log" : "Ακατέργαστο αρχείο καταγραφής",
     "RBAC" : "RBAC",
     "RBAC settings updated successfully" : "Οι ρυθμίσεις RBAC ενημερώθηκαν με επιτυχία",
+    "Re-analyze" : "Επανάληψη ανάλυσης",
     "Re-import" : "Επανεισαγωγή",
     "Re-import {register}?" : "Επανεισαγωγή του {register};",
     "Re-importing {app} takes the authorization of its schemas from the file, replacing any change made on this instance, and may re-import every register of the app, not only {register}." : "Η επανεισαγωγή της εφαρμογής {app} παίρνει την εξουσιοδότηση των σχημάτων της από το αρχείο, αντικαθιστώντας κάθε αλλαγή που έγινε σε αυτήν την εγκατάσταση, και μπορεί να επανεισαγάγει όλα τα μητρώα της εφαρμογής, όχι μόνο το {register}.",
