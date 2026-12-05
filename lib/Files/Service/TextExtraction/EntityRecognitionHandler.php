@@ -1866,11 +1866,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
 				->setMaxResults(1);
 			// One organisation's entity row is never reused by another.
-			if ($organisation === null) {
-				$qb->andWhere($qb->expr()->isNull('organisation'));
-			} else {
-				$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
+			$organisationMatch = $qb->expr()->isNull('organisation');
+			if ($organisation !== null) {
+				$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation));
 			}
+
+			$qb->andWhere($organisationMatch);
 
 			/*
 			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.

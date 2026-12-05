@@ -250,11 +250,12 @@ class GgmImporter implements SchemaDialectImporter {
 		$selected = [];
 		$unknown = [];
 		foreach ($subset as $name) {
-			if (isset($byName[$name]) === true) {
-				$selected[] = $byName[$name];
-			} else {
+			if (isset($byName[$name]) === false) {
 				$unknown[] = $name;
+				continue;
 			}
+
+			$selected[] = $byName[$name];
 		}
 
 		return [$selected, $unknown];
