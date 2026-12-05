@@ -3028,7 +3028,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when the object falls outside the grant's rows.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	private function tokenRowConditionRefuses(?array $match, GroupRuleRequest $request): bool {
 		if ($match === null || $request->objectData === null) {
@@ -3617,7 +3617,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array<string, mixed>|null The block to evaluate.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function narrowByToken(?array $authorization, Schema $schema): ?array {
 		if ($this->grants->derived->tokenGrantNarrower === null) {

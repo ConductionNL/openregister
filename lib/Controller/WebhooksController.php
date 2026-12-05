@@ -510,7 +510,7 @@ class WebhooksController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal naming the allowlist, or null when admitted.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
 	 */
 	private function destinationRefused(mixed $url): ?JSONResponse {
 		if ($this->allowlist === null) {

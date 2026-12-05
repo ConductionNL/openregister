@@ -225,6 +225,7 @@ Contract/RegisterSlugResolverInterface.php,7,Contract,Contract,Contract/Register
 Contract/ToolInvocationRecorderInterface.php,4,Contract,Contract,Contract/ToolInvocationRecorderInterface.php,1,,Kernel
 Controller/AccessLinkController.php,272,Controller,Access,Access/Controller/AccessLinkController.php,0,,Core
 Controller/AccessLinkPageController.php,29,Controller,Access,Access/Controller/AccessLinkPageController.php,0,,Core
+Controller/ActivityFeedController.php,189,Controller,Integrations,Integrations/Controller/ActivityFeedController.php,0,,Integrations
 Controller/ActivityLinksController.php,118,Controller,Integrations,Integrations/Controller/ActivityLinksController.php,0,,Integrations
 Controller/AgentsController.php,301,Controller,Platform,Platform/Controller/AgentsController.php,0,,Platform
 Controller/AnalyticsLinksController.php,106,Controller,Integrations,Integrations/Controller/AnalyticsLinksController.php,0,,Integrations
@@ -2756,9 +2757,11 @@ Service/Import/SourceRowReader.php,138,Service,Configuration,Configuration/Servi
 Service/ImportService.php,1197,Service,Configuration,Configuration/Service/ImportService.php,0,,Configuration
 Service/Integration/PromotionIntegrationRows.php,,Service,,,,,Integrations
 Service/Integration/AbstractIntegrationProvider.php,51,Service,Integrations,Integrations/Service/Integration/AbstractIntegrationProvider.php,7,418,Integrations
+Service/Integration/ActivityFeedCriteria.php,,Service,,,,,Integrations
 Service/Integration/ActivityFeedExport.php,54,Service,Integrations,Integrations/Service/Integration/ActivityFeedExport.php,0,,Integrations
 Service/Integration/ActivityFeedMerge.php,112,Service,Integrations,Integrations/Service/Integration/ActivityFeedMerge.php,0,,Integrations
 Service/Integration/ActivityFeedService.php,103,Service,Integrations,Integrations/Service/Integration/ActivityFeedService.php,0,,Integrations
+Service/Integration/ActivityFeedRowScope.php,,Service,,,,,Integrations
 Service/Integration/BuiltinIntegrationServices.php,321,Service,Integrations,Integrations/Service/Integration/BuiltinIntegrationServices.php,0,,Integrations
 Service/Integration/BuiltinProviders/AuditTrailProvider.php,51,Service,Integrations,Integrations/Service/Integration/BuiltinProviders/AuditTrailProvider.php,0,,Integrations
 Service/Integration/BuiltinProviders/FilesProvider.php,104,Service,Integrations,Integrations/Service/Integration/BuiltinProviders/FilesProvider.php,0,,Integrations

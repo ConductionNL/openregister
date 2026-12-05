@@ -4771,8 +4771,8 @@
     "evidence": "Nextcloud app passwords give an outside system its own credential with the user's full rights. OR's scoped path is dead: AuthorizationService.php:257 authorizeJwt / :506 authorizeApiKey have no caller in lib/, so TokenGrantSource::bindFromConsumer (only called at :376) never runs; Consumers CRUD route appinfo/routes.php:13",
     "change": "scoped-api-tokens",
     "requirement": [
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
-     "openspec/changes/scoped-api-tokens/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
+     "openspec/specs/auth-system/spec.md :: A token or Consumer may carry a grant narrower than its user",
+     "openspec/specs/auth-system/spec.md :: A token carries a required end date and is warned before it lapses (REQ-SAT-003)"
     ],
     "plan": "scoped-api-tokens-machine-callers"
    },
