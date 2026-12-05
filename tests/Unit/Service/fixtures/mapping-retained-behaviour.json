@@ -52,11 +52,11 @@
         },
         "twig error": {
             "threw": "Exception",
-            "message": "Error for mapping: GoldenMapping, key: bad, value: {{ name | nosuchfilter }} and with message thrown: Unknown \"nosuchfilter\" filter in \"__string_template__38c38e7f9bfd461347f8da7f546cde45\" at line 1."
+            "message": "Error for mapping: GoldenMapping, key: bad, value: {{ name | nosuchfilter }} and message: Unknown \"nosuchfilter\" filter in \"__string_template__38c38e7f9bfd461347f8da7f546cde45\" at line 1."
         },
         "twig error unnamed": {
             "threw": "Exception",
-            "message": "Error for mapping: , key: bad, value: {% nosuchtag %} and with message thrown: Unknown \"nosuchtag\" tag in \"__string_template__72c4be35ffd21c5eb2cd54fcf2d2cfe6\" at line 1."
+            "message": "Error for mapping: Unknown, key: bad, value: {% nosuchtag %} and message: Unknown \"nosuchtag\" tag in \"__string_template__72c4be35ffd21c5eb2cd54fcf2d2cfe6\" at line 1."
         },
         "input key with dot": {
             "output": {
@@ -139,9 +139,7 @@
             }
         },
         "root hash missing path": {
-            "output": [
-                "missing"
-            ]
+            "output": []
         },
         "root hash template": {
             "output": [
@@ -516,7 +514,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -562,11 +560,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "strtolower(): Passing null to parameter #1 ($string) of type string is deprecated",
-                    "strtolower(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -773,8 +767,20 @@
                 "hasKey": true
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "strtolower(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": false,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion",
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -884,11 +890,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "strtolower(): Passing null to parameter #1 ($string) of type string is deprecated",
-                    "strtolower(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -1095,8 +1097,20 @@
                 "hasKey": true
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "strtolower(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": false,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion",
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -1210,7 +1224,7 @@
             },
             "empty": {
                 "document": {
-                    "f": false,
+                    "f": null,
                     "other": [
                         1,
                         2,
@@ -1413,8 +1427,20 @@
                 "hasKey": true
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "strtolower(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": false,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion",
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -1528,7 +1554,7 @@
             },
             "empty": {
                 "document": {
-                    "f": false,
+                    "f": null,
                     "other": [
                         1,
                         2,
@@ -1731,8 +1757,20 @@
                 "hasKey": true
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "strtolower(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": false,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion",
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -3150,7 +3188,7 @@
             "accented": {
                 "document": {
                     "f": [
-                        "\u00dcn\u00efc\u00f6d\u00e9"
+                        "Ünïcödé"
                     ],
                     "other": [
                         1,
@@ -3190,95 +3228,6 @@
                 "hasKey": true
             }
         },
-        "date": {
-            "null": {
-                "document": {
-                    "f": "",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true,
-                "warnings": [
-                    "date(): Passing null to parameter #1 ($format) of type string is deprecated"
-                ]
-            },
-            "empty": {
-                "document": {
-                    "f": "",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            },
-            "one string": {
-                "document": {
-                    "f": "1",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            },
-            "one int": {
-                "document": {
-                    "f": "1",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            },
-            "zero int": {
-                "document": {
-                    "f": "0",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            },
-            "cents": {
-                "document": {
-                    "f": "123456",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            },
-            "date format": {
-                "document": {
-                    "f": "Ym",
-                    "other": [
-                        1,
-                        2,
-                        3
-                    ],
-                    "scalar": 5
-                },
-                "hasKey": true
-            }
-        },
         "url": {
             "null": {
                 "document": {
@@ -3290,10 +3239,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "urlencode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -3464,20 +3410,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "urlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "urlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "urlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "urlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -3587,10 +3577,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "urldecode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -3761,20 +3748,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "urldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "urldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "urldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "urldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -3838,7 +3869,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -3884,10 +3915,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "rawurlencode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -4058,20 +4086,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "rawurlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "rawurlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "rawurlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "rawurlencode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -4181,10 +4253,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "rawurldecode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -4355,20 +4424,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "rawurldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "rawurldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "rawurldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "rawurldecode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -4432,7 +4545,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -4478,10 +4591,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "htmlentities(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -4652,20 +4762,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "htmlentities(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "htmlentities(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "htmlentities(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "htmlentities(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -4775,10 +4929,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "html_entity_decode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -4949,20 +5100,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "html_entity_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "html_entity_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "html_entity_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "html_entity_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -5026,7 +5221,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -5072,10 +5267,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "base64_encode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -5246,20 +5438,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "base64_encode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "QXJyYXk=",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "base64_encode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "QXJyYXk=",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "base64_encode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "QXJyYXk=",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "base64_encode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": "QXJyYXk=",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -5369,10 +5605,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "base64_decode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -5543,20 +5776,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "base64_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": null,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "base64_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": null,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "base64_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": null,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "base64_decode(): Argument #1 ($string) must be of type string, array given"
+                "document": {
+                    "f": null,
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -5608,7 +5885,7 @@
             },
             "float": {
                 "document": {
-                    "f": "\u07fe",
+                    "f": "߾",
                     "other": [
                         1,
                         2,
@@ -5992,10 +6269,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "html_entity_decode(): Passing null to parameter #1 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -6340,10 +6614,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "iconv(): Passing null to parameter #3 ($string) of type string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -6514,20 +6785,64 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "iconv(): Argument #3 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "iconv(): Argument #3 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "iconv(): Argument #3 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "iconv(): Argument #3 ($string) must be of type string, array given"
+                "document": {
+                    "f": "Array",
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -6928,7 +7243,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -6965,14 +7280,20 @@
         },
         "coordinateStringToArray": {
             "null": {
-                "threw": "TypeError",
-                "message": "OCA\\Integriq\\Service\\MappingService::coordinateStringToArray(): Argument #1 ($coordinates) must be of type string, null given, called in /home/user/integriq/lib/Service/MappingService.php on line 466"
+                "document": {
+                    "f": [],
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true
             },
             "empty": {
                 "document": {
-                    "f": [
-                        ""
-                    ],
+                    "f": [],
                     "other": [
                         1,
                         2,
@@ -7171,20 +7492,72 @@
                 "hasKey": true
             },
             "list": {
-                "threw": "TypeError",
-                "message": "OCA\\Integriq\\Service\\MappingService::coordinateStringToArray(): Argument #1 ($coordinates) must be of type string, array given, called in /home/user/integriq/lib/Service/MappingService.php on line 466"
+                "document": {
+                    "f": [
+                        "Array"
+                    ],
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
-                "threw": "TypeError",
-                "message": "OCA\\Integriq\\Service\\MappingService::coordinateStringToArray(): Argument #1 ($coordinates) must be of type string, array given, called in /home/user/integriq/lib/Service/MappingService.php on line 466"
+                "document": {
+                    "f": [
+                        "Array"
+                    ],
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "filled map": {
-                "threw": "TypeError",
-                "message": "OCA\\Integriq\\Service\\MappingService::coordinateStringToArray(): Argument #1 ($coordinates) must be of type string, array given, called in /home/user/integriq/lib/Service/MappingService.php on line 466"
+                "document": {
+                    "f": [
+                        "Array"
+                    ],
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
-                "threw": "TypeError",
-                "message": "OCA\\Integriq\\Service\\MappingService::coordinateStringToArray(): Argument #1 ($coordinates) must be of type string, array given, called in /home/user/integriq/lib/Service/MappingService.php on line 466"
+                "document": {
+                    "f": [
+                        "Array"
+                    ],
+                    "other": [
+                        1,
+                        2,
+                        3
+                    ],
+                    "scalar": 5
+                },
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -7259,7 +7632,7 @@
             "accented": {
                 "document": {
                     "f": [
-                        "\u00dcn\u00efc\u00f6d\u00e9"
+                        "Ünïcödé"
                     ],
                     "other": [
                         1,
@@ -7601,7 +7974,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -7927,7 +8300,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -8263,7 +8636,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -8595,7 +8968,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -8932,7 +9305,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -9595,7 +9968,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -9932,7 +10305,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -10269,7 +10642,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -10315,10 +10688,7 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true,
-                "warnings": [
-                    "str_replace(): Passing null to parameter #3 ($subject) of type array|string is deprecated"
-                ]
+                "hasKey": true
             },
             "empty": {
                 "document": {
@@ -10490,7 +10860,7 @@
             },
             "list": {
                 "document": {
-                    "f": 1,
+                    "f": 0,
                     "other": [
                         1,
                         2,
@@ -10498,11 +10868,14 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null map": {
                 "document": {
-                    "f": 1,
+                    "f": 0,
                     "other": [
                         1,
                         2,
@@ -10517,7 +10890,7 @@
             },
             "filled map": {
                 "document": {
-                    "f": 1,
+                    "f": 0,
                     "other": [
                         1,
                         2,
@@ -10525,7 +10898,10 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "empty list": {
                 "document": {
@@ -10537,7 +10913,10 @@
                     ],
                     "scalar": 5
                 },
-                "hasKey": true
+                "hasKey": true,
+                "warnings": [
+                    "Array to string conversion"
+                ]
             },
             "null string": {
                 "document": {
@@ -11118,7 +11497,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -11455,7 +11834,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -11792,7 +12171,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
@@ -12129,7 +12508,7 @@
             },
             "accented": {
                 "document": {
-                    "f": "\u00dcn\u00efc\u00f6d\u00e9",
+                    "f": "Ünïcödé",
                     "other": [
                         1,
                         2,
