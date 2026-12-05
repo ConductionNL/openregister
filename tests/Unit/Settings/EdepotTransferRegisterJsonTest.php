@@ -92,6 +92,8 @@ class EdepotTransferRegisterJsonTest extends TestCase {
 		$proof = self::schema('edepotTransferProof');
 
 		$this->assertTrue($proof['immutable'] ?? false);
+		// `immutable` guards the schema definition; `appendOnly` is what refuses an UPDATE of a stored proof.
+		$this->assertTrue($proof['appendOnly'] ?? false, 'a stored proof must refuse every later write');
 		$this->assertSame(['objectUuid', 'transferUuid', 'confirmedAt'], $proof['required'] ?? null);
 		foreach (['eDepotReference', 'transportReceipt', 'packageId', 'packageFormat', 'packageManifestSha256', 'fileChecksums', 'transportName'] as $field) {
 			$this->assertArrayHasKey($field, $proof['properties'], "edepotTransferProof lacks {$field}");

@@ -48,6 +48,13 @@
       > another scope is declared and validated but refuses nothing yet.
 - [x] 3.4 The floor is checked at save and a lowering write is refused naming
       both levels.
+      > 5 Dec 2026 (helper-dossiq-4): the floor is also a validate-only rule. `ClassificationFloorCheck` (an
+      > `ObjectSaveCheck` over the same `ClassificationFloorGuard`) joins `ObjectSaveChecks`, so
+      > `ObjectServiceInterface::validateObject()` answers a below-floor label as `{property, message, rule:
+      > classification-floor}` without writing. An app that stores a file before its record (dossiq's document upload,
+      > dossiq document-clearance-declared-on-the-schema 3.3) asks first and leaves nothing behind. Live (NC 34.0.6 +
+      > PostgreSQL 16, dossiq informatieobject 1.8.0, a type at `vertrouwelijk`): `intern` refused naming both levels,
+      > `vertrouwelijk` and `geheim` valid, nothing saved. `ClassificationFloorCheckTest` 5/5, mutation-checked.
 
 ## 4. The dead vocabulary
 

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -979,4 +980,120 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->assertStringContainsString('`oc_openregister_table_1_2`', $union);
 		$this->assertStringNotContainsString('"_uuid"', $union);
 	}//end testLocateQueryQuotesIdentifiersPerPlatform()
+
+	/**
+	 * Put an object index double into a mapper.
+	 *
+	 * @param MagicMapper $mapper   The mapper.
+	 * @param bool        $readable Whether the index is complete.
+	 * @param string[]    $tables   What locate() answers.
+	 *
+	 * @return ObjectIndexMapper&MockObject
+	 */
+	private function withIndex(MagicMapper $mapper, bool $readable, array $tables): ObjectIndexMapper {
+		$index = $this->createMock(ObjectIndexMapper::class);
+		$index->method('isReadable')->willReturn($readable);
+		$index->method('locate')->willReturn($tables);
+
+		$property = new \ReflectionProperty(MagicMapper::class, 'objectIndex');
+		$property->setAccessible(true);
+		$property->setValue($mapper, $index);
+
+		return $index;
+	}//end withIndex()
+
+	/**
+	 * A complete index sends the lookup to the one table it names; no union over the others.
+	 *
+	 * @return void
+	 */
+	public function testACompleteIndexProbesOnlyTheTableItNames(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: []);
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: [$this->row(id: 7, uuid: $uuid, slug: 's', uri: 'u')]);
+		$this->givenLiveTable(registerId: 4, schemaId: 5, rows: []);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $found['object']->getUuid());
+		foreach ($this->unionQueries() as $sql) {
+			$this->assertStringContainsString("'openregister_table_1_3'", $sql);
+			$this->assertStringNotContainsString("'openregister_table_1_2'", $sql);
+			$this->assertStringNotContainsString("'openregister_table_4_5'", $sql);
+		}
+	}//end testACompleteIndexProbesOnlyTheTableItNames()
+
+	/**
+	 * A complete index that knows nothing of the identifier ends the lookup: no scan at all.
+	 *
+	 * @return void
+	 */
+	public function testACompleteIndexMissIsNotFoundWithoutAScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 1, uuid: 'a', slug: 'unindexed', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: []);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'unindexed'));
+			$this->fail('A complete index miss must be not found.');
+		} catch (DoesNotExistException) {
+			// Expected.
+		}
+
+		$this->assertSame([], $this->unionQueries(), 'no table may be scanned once the index is complete');
+	}//end testACompleteIndexMissIsNotFoundWithoutAScan()
+
+	/**
+	 * An index entry whose row is gone (a stale entry) does not produce an object.
+	 *
+	 * @return void
+	 */
+	public function testAStaleIndexEntryIsNotFound(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: []);
+
+		$mapper = $this->makeMapper();
+		$this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_2', 'openregister_table_9_9']);
+
+		$this->expectException(DoesNotExistException::class);
+		$mapper->findAcross(find: new MagicIdentifierFind(identifier: 'gone-slug'));
+	}//end testAStaleIndexEntryIsNotFound()
+
+	/**
+	 * While the index is still being filled, the scan finds what it finds today.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteIndexFallsBackToTheScan(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 3, uuid: 'x', slug: 'only-in-the-table', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: false, tables: []);
+		$index->expects($this->never())->method('locate');
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'only-in-the-table'));
+
+		$this->assertSame('x', $found['object']->getUuid());
+		$this->assertNotSame([], $this->unionQueries());
+	}//end testAnIncompleteIndexFallsBackToTheScan()
+
+	/**
+	 * A numeric identifier also matches a table's own `_id`, which the index does not hold: it still scans.
+	 *
+	 * @return void
+	 */
+	public function testANumericIdentifierStillScans(): void {
+		$this->givenLiveTable(registerId: 1, schemaId: 2, rows: [$this->row(id: 42, uuid: 'n', slug: 's', uri: 'u')]);
+
+		$mapper = $this->makeMapper();
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->expects($this->never())->method('locate');
+
+		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: '42'));
+
+		$this->assertSame('n', $found['object']->getUuid());
+	}//end testANumericIdentifierStillScans()
 }//end class

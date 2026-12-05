@@ -33,7 +33,8 @@ use JsonSerializable;
  * Rules: `schema` (the schema validator), `unique`, `field-type` (an extended
  * field type), `write-rule` (declared bounds, repeating groups, geometry,
  * read-only and lens rules, which name no single property),
- * `coded-value`, `concept-shape`, `dependent-value`. A property of null
+ * `coded-value`, `concept-shape`, `dependent-value`, `classification-floor`
+ * (a label below the declared floor). A property of null
  * means the refusal names no single property.
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-a-record-can-be-validated-without-saving-it

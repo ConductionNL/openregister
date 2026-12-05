@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class ReportGenerationFailures {
 	 * @return JSONResponse 400 invalid input, 403 a section not readable, 404 unknown template or source,
 	 *                      the office server's status without one for a PDF, else a generic 500.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function response(string $templateId, \Throwable $error): JSONResponse {
 		if ($error instanceof OfficeServerRequiredException) {
