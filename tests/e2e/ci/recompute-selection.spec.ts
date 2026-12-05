@@ -12,6 +12,9 @@
  * (Updated 3, Unchanged 1) that writes nothing, and Apply stores the new
  * totals.
  *
+ * @e2e computed-fields::an-officer-recomputes-the-deadlines-of-a-filtered-set
+ * @e2e computed-fields::a-dry-run-writes-nothing
+ *
  * HERMETIC BY CONSTRUCTION. The spec makes its own register, schema and
  * records, and afterAll removes them.
  */
