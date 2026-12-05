@@ -34,3 +34,4 @@ PHASE 1 BUILD
 DONE
 - 2026-12-05T16:23:17Z OVERFLOW run start
 - 2026-12-05T16:24:20Z START OVERFLOW openregister/tables-bulk-jobs-and-file-search 1.1/2.1-2.3/3.x (nc-vue index-bulk-edit-and-transitions is in 2.312.0-dev.21 now) branch app-lane/or-x4/tables-bulk-jobs-and-file-search
+- 2026-12-05T16:42:48Z MERGED tables-bulk-jobs-and-file-search openregister#12231: nc-vue 2.312.0-dev.21 locked (index-bulk-edit-and-transitions); Tables page Change a field / Run a step / Select all matching; bulkEdit.spec 7 + SearchIndex specs 77 green; tables-bulk-jobs.spec.ts green live (NC34+PG16, job runs on background jobs); docs 3.1. Ticked 1.1, 3.1. Open: 2.1 '1 job running' link (nc-vue emits nothing when a job outlives its dialog), 2.2 + rest of 2.3 (no bulk action exports a selection), 3.2, 3.3
