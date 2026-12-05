@@ -229,6 +229,28 @@ class TransferListServiceTest extends TestCase {
 	}
 
 	/**
+	 * A list that ran out of attempts escalates as a failure, naming how many
+	 * attempts were made, not as a new list to review.
+	 */
+	public function testAnExhaustedListEscalatesAsAFailure(): void {
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $method) {
+			$notification->method($method)->willReturnSelf();
+		}
+
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('edepot_transfer_failed', ['uuid' => 'transfer-uuid-1', 'objectCount' => 2, 'attempts' => 2])
+			->willReturnSelf();
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+
+		$list = $this->createSampleList();
+		$list['status']   = TransferListService::STATUS_FAILED;
+		$list['attempts'] = [['attempt' => 1], ['attempt' => 2]];
+		$this->service->notifyArchivists($list);
+	}
+
+	/**
 	 * Create a sample transfer list.
 	 *
 	 * @return array<string,mixed> Sample list data.

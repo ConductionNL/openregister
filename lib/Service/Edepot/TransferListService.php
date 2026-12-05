@@ -124,7 +124,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 
 		$transferList = self::newList(objectReferences: self::referencesOf(objects: $objects), packageFormat: $this->packageFormat());
 
-		$this->logStep(message: 'Created transfer list', context: ['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)]);
+		$this->logStep(message: 'Created transfer list', context: ['uuid' => $transferList['uuid'], 'objectCount' => $transferList['objectCount']]);
 
 		return $this->persist(transferList: $transferList);
 	}//end createTransferList()
@@ -446,10 +446,15 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		$notification->setUser('admin');
 		$notification->setDateTime(new DateTime());
 		$notification->setObject('transfer_list', $transferList['uuid']);
-		$notification->setSubject(
-			'edepot_transfer_list_created',
-			['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)]
-		);
+		$parameters = ['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)];
+		$subject    = 'edepot_transfer_list_created';
+		// A list that ran out of attempts is an escalation, not a new list to review.
+		if (($transferList['status'] ?? '') === self::STATUS_FAILED) {
+			$subject = 'edepot_transfer_failed';
+			$parameters['attempts'] = count((array)($transferList['attempts'] ?? []));
+		}
+
+		$notification->setSubject($subject, $parameters);
 
 		return $notification;
 	}//end archivistNotification()
