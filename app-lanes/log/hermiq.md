@@ -64,3 +64,4 @@ DONE
 - 2026-12-05T20:27:28Z START OVERFLOW nextcloud-vue/sandboxed-code-frame 5 (code pages and code-frame widgets) branch app-lane/hermiq/sandboxed-code-frame-7
 - 2026-12-05T20:30:39Z MERGED OVERFLOW nextcloud-vue#2976 (fe8f986d) sandboxed-code-frame 5: CnCodeFrameWidget, built-in widget code-frame, CnPageRenderer dispatches custom pages with config.code; jest 4 new + 701 related green, jsdoc 8/8.
 - 2026-12-05T20:30:39Z OVERFLOW run end (second): sandboxed-code-frame tasks 1-5 merged; 6 (frame-runtime/evaluator-runtime builds, useExpressionEvaluator, expression columns/defaults/visibility) and 7 (docs + e2e harness) open and unleased for the next run. Lease released.
+- 2026-12-05T20:48:44Z OVERFLOW run start
