@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * writes the `export.key-used` audit row; a candidate the broker refuses is
  * passed over, and with none left the answer is null.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
  */
 class ExportKeySealers implements ExportKeySealersInterface {
 
@@ -80,7 +80,7 @@ class ExportKeySealers implements ExportKeySealersInterface {
 	 *
 	 * @return CopySealerInterface|null The sealer, or null when the organisation has no usable export key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function sealerFor(string $organisation): ?CopySealerInterface {
 		if (trim($organisation) === '') {

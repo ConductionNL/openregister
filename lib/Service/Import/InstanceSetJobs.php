@@ -380,7 +380,7 @@ class InstanceSetJobs {
 	 *
 	 * @return string The written file.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	private function writeEncrypted(string $json, array $entry, string $token): string {
 		$path = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
@@ -399,7 +399,7 @@ class InstanceSetJobs {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	private function plainText(string $path, mixed $entry): string {
 		if (is_array($entry) === false) {
