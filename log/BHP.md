@@ -212,3 +212,4 @@ RUNNING 2026-12-05T08:42Z
 - NEEDS-COORDINATOR merge launchpad#3529 ([skip ci] squash, title "feat(title): a configured kind chip, and the department dashboard's header as board LpDepartment (#3529) [skip ci]"); the merge from this box was refused.
 - MEASURING zuiddrecht-baarn run 47522122834 (boards=LpDepartment,LpToday,LpStart; launchpad dcb4a0ed = #3529 head, thematiq 8139a9bf)
 - 2026-12-05T12:54Z run 23 end (lease released). Next run: read run 47522122834 (LpDepartment header chip, titleY) and publish; once #3529 merged write its squash as next-round LAUNCHPAD_REF (not movie-blocking). Then LpDepartment tiles (first/last tile 8px rounded, Files tile grey 111 vs board 51, board 7th Talk tile), Permits guide row inset 15 vs 19 with chevrons, card header separators; LpToday Birthdays/New colleagues rows.
+- 2026-12-05T12:55Z coordinator: launchpad#3529 MERGED 14a29c67a0771cbbc23954b9da28c84abe1cc0c7 [skip ci]; NEEDS-COORDINATOR cleared.
