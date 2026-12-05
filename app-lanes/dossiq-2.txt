@@ -1,0 +1,4 @@
+# dossiq-2 (5 Dec 09:15Z, 35 open tasks; case-access-declared-not-guarded: Ruben answered option (b) 08:59Z, assignee-only becomes a declared action verb)
+procedures-are-configuration-dossiq
+dossiq-duplication-to-abstractions
+case-access-declared-not-guarded
