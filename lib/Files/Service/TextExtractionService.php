@@ -1851,7 +1851,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MailHeader::fromHeaders is a named constructor.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	private function storeMailHeaders(int $fileId, ?array $headers): void {
 		$mailHeaders = $this->sources->storage->mailHeaders;
