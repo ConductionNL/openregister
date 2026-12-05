@@ -48,6 +48,7 @@
 - [x] Implement: Test Webhook Service Delivery and Retry Logic
   - Done: `WebhookServiceTest` (delivery, retry scheduling, logging) and `WebhookInterceptionFastPathTest` resolve hosts through a fixed offline address guard instead of DNS, so their delivery paths run and assert on every machine; before, 14 + 3 of them failed without DNS.
 - [ ] Implement: Test Import and Export Service Handlers
+  - Progress 5 Dec (or-x3, overflow, batch 4): `Export\Odt\OdtTableBuilder` (7 tests: header and body rows padded to the widest row with the column count declared, one column for an empty table; body rows alternate `OR_TD`/`OR_TD_Alt`, header cells `OR_TH` with `OR_HeadCell` paragraphs, every cell a string value; rows directly under the table read, no header rows without thead; only th/td are cells; a definition list becomes term/description rows, a term without description blank, a description before any term dropped, upper-case tag names read); break-checked (10 mutations, each fails a test).
 - [ ] Implement: CI Integration with composer check:strict
 - [ ] Implement: Test Naming Convention and File Organization
 - [ ] Implement: Use Reflection for Private Methods and Final Classes
