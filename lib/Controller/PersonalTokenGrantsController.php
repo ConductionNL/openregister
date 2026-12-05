@@ -42,6 +42,9 @@ use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantIssue;
 use OCP\AppFramework\Controller;
+use OCA\OpenRegister\Exception\GrantExceedsGranterException;
+use OCA\OpenRegister\Service\Authorization\GrantedRight;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -132,6 +135,11 @@ class PersonalTokenGrantsController extends Controller {
 			return self::refusal(status: Http::STATUS_UNPROCESSABLE_ENTITY, message: $refusal);
 		}
 
+		$ceilingRefusal = $this->grantCeilingRefusal(grant: $grant);
+		if ($ceilingRefusal !== null) {
+			return $ceilingRefusal;
+		}
+
 		$label  = $this->request->getParam('label');
 		$record = $this->services->store->write(
 			uid: $uid,
@@ -144,6 +152,61 @@ class PersonalTokenGrantsController extends Controller {
 
 		return new JSONResponse(data: self::describe(tokenId: $tokenId, record: $record));
 	}//end update()
+
+	/**
+	 * Refuse a token grant that names a verb on a schema the issuer does not hold there.
+	 *
+	 * Every verb is judged on every schema the grant names, through the one
+	 * GrantCeiling check (rights-administration-hardening REQ-RAH-002). A grant
+	 * that names no schema reaches only what its user may do at request time,
+	 * so it gives nothing beyond the issuer and is not judged. Nothing is
+	 * stored on refusal.
+	 *
+	 * @param array<string, mixed> $grant The grant as sent.
+	 *
+	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may be stored.
+	 *
+	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function grantCeilingRefusal(array $grant): ?JSONResponse {
+		$slugs = array_values(array_filter((array)($grant['schemas'] ?? []), 'is_string'));
+		$verbs = array_values(array_unique(array_filter((array)($grant['verbs'] ?? []), 'is_string')));
+		if ($slugs === [] || $verbs === []) {
+			return null;
+		}
+
+		$granter = $this->userSession->getUser();
+		$ceiling = $this->services->ceiling;
+		$schemas = $this->services->schemas;
+		try {
+			if ($granter === null || $ceiling === null || $schemas === null) {
+				// No check to ask: refused, never stored on a guess.
+				throw new GrantExceedsGranterException(
+					excess: array_map(static fn (string $verb): array => ['register' => null, 'schema' => null, 'action' => $verb], $verbs)
+				);
+			}
+
+			$grants = [];
+			foreach ($slugs as $slug) {
+				try {
+					$schema = $schemas->find(id: $slug, _rbac: false, _multitenancy: false);
+				} catch (DoesNotExistException $e) {
+					// A schema that does not exist reaches nothing.
+					continue;
+				}
+
+				foreach ($verbs as $verb) {
+					$grants[] = new GrantedRight(schema: $schema, action: $verb);
+				}
+			}
+
+			$ceiling->assertWithin(granter: $granter, grants: $grants);
+		} catch (GrantExceedsGranterException $refusal) {
+			return new JSONResponse(data: $refusal->body(), statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end grantCeilingRefusal()
 
 	/**
 	 * Take the grant off one of the caller's tokens.

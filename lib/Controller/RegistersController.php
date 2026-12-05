@@ -824,23 +824,113 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Register $existing, array $document): ?JSONResponse {
-		if (array_key_exists('authorization', $document) === false) {
+		if ($this->isCurrentUserAdmin() === true) {
 			return null;
 		}
 
-		$actions = (new AddedGrants())->between(old: $existing->getAuthorization(), new: $document['authorization']);
-		if ($actions === [] || $this->isCurrentUserAdmin() === true) {
-			return null;
+		$definitions = $this->roleDefinitions(configuration: ($document['configuration'] ?? $existing->getConfiguration()));
+		$actions     = [];
+		if (array_key_exists('authorization', $document) === true) {
+			$actions = (new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $document['authorization'],
+				definitions: $definitions
+			);
 		}
 
 		try {
-			$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			if ($actions !== []) {
+				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			}
+
+			$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document, definitions: $definitions);
 		} catch (GrantExceedsGranterException $refusal) {
 			return new JSONResponse(data: $refusal->body(), statusCode: 403);
 		}
 
 		return null;
 	}//end grantCeilingRefusal()
+
+	/**
+	 * Throw unless the editor holds every action a role definition gains, wherever that role is assigned.
+	 *
+	 * An action added to a role reaches every group the role is assigned to:
+	 * through the register's own block on the schemas it decides, and through
+	 * a schema's own block on that schema. A role assigned nowhere grants nothing.
+	 *
+	 * @param Register             $existing    The register as stored.
+	 * @param array<string, mixed> $document    The incoming register.
+	 * @param array<int, mixed>    $definitions The role definitions as they will be stored.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When a gained action is beyond the editor's rights.
+	 *
+	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function assertRoleDefinitionsWithinCeiling(Register $existing, array $document, array $definitions): void {
+		if (is_array($document['configuration'] ?? null) === false) {
+			return;
+		}
+
+		$gained = (new AddedGrants())->roleActionsAdded(
+			old: $this->roleDefinitions(configuration: $existing->getConfiguration()),
+			new: $definitions
+		);
+		if ($gained === []) {
+			return;
+		}
+
+		$block = ($document['authorization'] ?? $existing->getAuthorization());
+		foreach ($gained as $role => $actions) {
+			if (self::assignsRole(block: $block, role: $role) === true) {
+				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			}
+
+			foreach ($this->schemasWithOwnBlock(register: $existing) as $schema) {
+				if (self::assignsRole(block: $schema->getAuthorization(), role: $role) === true) {
+					$this->assertWithinCeiling(actions: $actions, schemas: [$schema], register: $existing);
+				}
+			}
+		}
+	}//end assertRoleDefinitionsWithinCeiling()
+
+	/**
+	 * The `roles` definitions of a register configuration, as a list.
+	 *
+	 * @param mixed $configuration The configuration (array or anything else).
+	 *
+	 * @return array<int, mixed> The definitions.
+	 */
+	private function roleDefinitions(mixed $configuration): array {
+		if (is_array($configuration) === false || is_array($configuration['roles'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values($configuration['roles']);
+	}//end roleDefinitions()
+
+	/**
+	 * Whether an authorization block assigns a role to at least one group.
+	 *
+	 * @param mixed  $block The block (array, JSON text or null).
+	 * @param string $role  The role name.
+	 *
+	 * @return bool True when the role has a group.
+	 */
+	private static function assignsRole(mixed $block, string $role): bool {
+		if (is_string($block) === true) {
+			$block = json_decode($block, true);
+		}
+
+		if (is_array($block) === false) {
+			return false;
+		}
+
+		$groups = ($block['roles'][$role] ?? null);
+
+		return is_array($groups) === true && $groups !== [];
+	}//end assignsRole()
 
 	/**
 	 * Throw unless the editor holds every added action on every schema the register decides.
@@ -888,6 +978,41 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, Schema> The schemas.
 	 */
 	private function schemasDecidedBy(Register $register): array {
+		return array_values(
+			array_filter(
+				$this->schemasOf(register: $register),
+				static fn (Schema $schema): bool => is_array($schema->getAuthorization()) === false || $schema->getAuthorization() === []
+			)
+		);
+	}//end schemasDecidedBy()
+
+	/**
+	 * The schemas of a register that write a block of their own.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 */
+	private function schemasWithOwnBlock(Register $register): array {
+		return array_values(
+			array_filter(
+				$this->schemasOf(register: $register),
+				static fn (Schema $schema): bool => is_array($schema->getAuthorization()) === true && $schema->getAuthorization() !== []
+			)
+		);
+	}//end schemasWithOwnBlock()
+
+	/**
+	 * Every schema of a register, read without RBAC or tenancy.
+	 *
+	 * A schema the editor cannot see is still one a grant would reach, and
+	 * leaving it out would let the grant through unjudged there.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 */
+	private function schemasOf(Register $register): array {
 		$ids = array_values(array_filter(($register->getSchemas() ?? []), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
 		if ($ids === []) {
 			return [];
@@ -897,10 +1022,9 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			array_filter(
 				$this->schemaMapper->findMultiple(ids: $ids, _rbac: false, _multitenancy: false),
 				static fn (mixed $schema): bool => $schema instanceof Schema
-					&& (is_array($schema->getAuthorization()) === false || $schema->getAuthorization() === [])
 			)
 		);
-	}//end schemasDecidedBy()
+	}//end schemasOf()
 
 	/**
 	 * Save an update the caller may make and answer with the result.
