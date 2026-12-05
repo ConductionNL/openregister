@@ -208,6 +208,27 @@ class TransferListServiceTest extends TestCase {
 	}
 
 	/**
+	 * A list read back from the store has no objectCount; the escalation counts
+	 * its references instead of failing on the missing key.
+	 */
+	public function testAStoredListIsCountedFromItsReferences(): void {
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $method) {
+			$notification->method($method)->willReturnSelf();
+		}
+
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('edepot_transfer_list_created', ['uuid' => 'transfer-uuid-1', 'objectCount' => 2])
+			->willReturnSelf();
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+
+		$list = $this->createSampleList();
+		unset($list['objectCount']);
+		$this->service->notifyArchivists($list);
+	}
+
+	/**
 	 * Create a sample transfer list.
 	 *
 	 * @return array<string,mixed> Sample list data.

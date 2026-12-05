@@ -124,7 +124,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 
 		$transferList = self::newList(objectReferences: self::referencesOf(objects: $objects), packageFormat: $this->packageFormat());
 
-		$this->logStep(message: 'Created transfer list', context: ['uuid' => $transferList['uuid'], 'objectCount' => $transferList['objectCount']]);
+		$this->logStep(message: 'Created transfer list', context: ['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)]);
 
 		return $this->persist(transferList: $transferList);
 	}//end createTransferList()
@@ -448,9 +448,33 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 		$notification->setObject('transfer_list', $transferList['uuid']);
 		$notification->setSubject(
 			'edepot_transfer_list_created',
-			['uuid' => $transferList['uuid'], 'objectCount' => $transferList['objectCount']]
+			['uuid' => $transferList['uuid'], 'objectCount' => self::objectCountOf(transferList: $transferList)]
 		);
 
 		return $notification;
 	}//end archivistNotification()
+
+	/**
+	 * How many objects a list carries.
+	 *
+	 * The stored list has no `objectCount` (the schema does not declare it), so a
+	 * list read back from the store counts its references.
+	 *
+	 * @param array<string,mixed> $transferList The transfer list.
+	 *
+	 * @return int The count.
+	 */
+	private static function objectCountOf(array $transferList): int {
+		if (isset($transferList['objectCount']) === true) {
+			return (int)$transferList['objectCount'];
+		}
+
+		$references = ($transferList['objectReferences'] ?? []);
+
+		if (is_array($references) === false) {
+			return 0;
+		}
+
+		return count($references);
+	}//end objectCountOf()
 }//end class
