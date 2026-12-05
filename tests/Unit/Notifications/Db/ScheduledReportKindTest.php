@@ -51,7 +51,7 @@ final class ScheduledReportKindTest extends TestCase {
 	public function testTheConnectionReportKindNamesTheSameValues(): void {
 		$this->assertSame(ScheduledReport::KIND_EXPORT, ConnectionReportKind::EXPORT);
 		$this->assertSame(ScheduledReport::KIND_CONNECTION_HEALTH, ConnectionReportKind::CONNECTION_HEALTH);
-		$this->assertSame([ScheduledReport::KIND_EXPORT, ScheduledReport::KIND_CONNECTION_HEALTH], ConnectionReportKind::KINDS);
+		$this->assertSame([ScheduledReport::KIND_EXPORT, ScheduledReport::KIND_CONNECTION_HEALTH, ScheduledReport::KIND_REPORT_TEMPLATE], ConnectionReportKind::KINDS);
 	}//end testTheConnectionReportKindNamesTheSameValues()
 
 	/**

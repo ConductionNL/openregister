@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use DateTimeInterface;
 /**
  * A calendar, an anchor moment, an SLA and an optional ladder.
  *
- * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 final class TermQuery {
 
@@ -45,7 +45,7 @@ final class TermQuery {
 	 * @param array<int, mixed>    $ladder   Optional rungs, each `{value, unit}`.
 	 * @param ResolvedWorkingCalendar|null $resolution How the calendar was resolved, when it was; null for a definition given as is.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public function __construct(
@@ -79,7 +79,7 @@ final class TermQuery {
 	 *
 	 * @return DateTimeImmutable The anchor.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function start(): DateTimeImmutable {
 		return DateTimeImmutable::createFromInterface($this->anchor);

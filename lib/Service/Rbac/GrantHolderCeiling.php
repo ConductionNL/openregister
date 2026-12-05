@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * schema's rules give the holder, asked without the record, so a grant never
  * carries a verb the rules do not give the holder either.
  *
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 final class GrantHolderCeiling {
 	/**
@@ -71,7 +71,7 @@ final class GrantHolderCeiling {
 	 *
 	 * @return string The uid the share is made by.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function sharerFor(ObjectEntity $object, Folder $folder, string $uid, int $permissions): string {
 		$held  = $this->held(object: $object, uid: $uid);
@@ -97,7 +97,7 @@ final class GrantHolderCeiling {
 	 *
 	 * @return int The core permission mask.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function held(ObjectEntity $object, string $uid): int {
 		$schemaId = $object->getSchema();

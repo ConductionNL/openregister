@@ -80,7 +80,7 @@ interface ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function grant(ObjectEntity $object, string $type, string $shareWith, int $permissions = 1): array;
 
@@ -98,7 +98,7 @@ interface ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created grant.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function grantWithTerms(ObjectEntity $object, GrantRequest $request): array;
 
@@ -128,7 +128,7 @@ interface ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created link, including its token.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array;
 
@@ -153,7 +153,7 @@ interface ObjectSharingServiceInterface {
 	 *
 	 * @return array<string, mixed> The created invitation.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function inviteByEmail(ObjectEntity $object, LinkInvitation $invitation): array;
 
@@ -172,7 +172,7 @@ interface ObjectSharingServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function revoke(ObjectEntity $object, string $shareId): void;
 }//end interface

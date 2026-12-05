@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+ * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\EventDispatcher\Event;
 /**
  * The object, the note, who wrote it and who may see it.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+ * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
  */
 class ObjectNoteAddedEvent extends Event {
 
@@ -46,7 +46,7 @@ class ObjectNoteAddedEvent extends Event {
 	 * @param string $visibility The note's normalised visibility, e.g. `public` or `internal`.
 	 * @param array<int, string> $audienceGroups The groups the note is restricted to; empty for none.
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function __construct(
 		private readonly string $objectUuid,
@@ -64,7 +64,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function getObjectUuid(): string {
 		return $this->objectUuid;
@@ -75,7 +75,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function getNoteId(): string {
 		return $this->noteId;
@@ -86,7 +86,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function getActorType(): string {
 		return $this->actorType;
@@ -97,7 +97,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function getActorId(): string {
 		return $this->actorId;
@@ -108,7 +108,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 */
 	public function getVisibility(): string {
 		return $this->visibility;
@@ -118,7 +118,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function getAudienceGroups(): array {
 		return $this->audienceGroups;

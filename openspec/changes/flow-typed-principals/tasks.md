@@ -39,8 +39,9 @@
 
 - [x] 5.1 A `principal` widget in `CnFlowNodeEditModal.vue`: multi-select, searches as you type against `/ocs/v2.php/core/autocomplete/get` with `shareTypes[]=0,1`.
 - [x] 5.2 A stored reference the current user cannot see must still SHOW, the way the existing `user` widget synthesises an unseen uid — otherwise a save silently clears a delegation.
-- [ ] 5.3 App-contributed types are offered from a server-declared option source, not from a list the editor hard-codes.
+- [x] 5.3 App-contributed types are offered from a server-declared option source, not from a list the editor hard-codes.
       > 2026-11-13, server half done: every `principal` field in the catalog carries `principalTypes`, the registry's `types()` (`UserTaskNode::principalField()`, `UserTaskPrincipalFieldsTest`). Left open for the nextcloud-vue half: the widget must offer that list instead of its own.
+      > 2026-12-05 (or-12), nextcloud-vue half done: nextcloud-vue#2840. `CnFlowNodeEditModal` offers the field's `principalTypes`: looked-up people and groups only where declared, every other declared type for the typed text as `{type, id}`; a field that declares none keeps people and groups. `tests/dialogs/CnFlowNodeEditPrincipal.spec.js` (4 new). OpenRegister picks it up with the next `@conduction/nextcloud-vue@dev`.
 - [x] 5.4 `runAs` keeps the existing single-user widget.
 - [x] 5.5 jest specs seen RED first; en/nl catalogues for every new string, `writing` skill loaded first.
 
@@ -61,4 +62,6 @@
 ## 8. Afterwards, not here
 
 - [ ] 8.1 decidiq contributes `position`; hermiq contributes `function`; dossiq contributes `role`. Separate PRs in their own repos.
+  - blocked (or-12, 5 Dec): decidiq, hermiq and dossiq each register their resolver in their own repo; open for those lanes.
 - [ ] 8.2 Retiring `dossiq.askPerson` onto this node — its own change, once the resolvers exist.
+  - blocked (or-12, 5 Dec): its own change in dossiq, once the resolvers of 8.1 exist.

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * cannot be read is an empty string, so the placeholder renders empty rather
  * than the firing failing.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 class NoteTriggerContext {
 
@@ -93,7 +93,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<int, string> The recipients in one of the note's groups.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withinAudience(array $uids, array $context): array {
 		$audience = $this->audienceOf(noteId: (string)($context['noteId'] ?? ''));
@@ -154,7 +154,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function enrich(array $context): array {
 		$context['note.author']  = $this->author(
@@ -174,7 +174,7 @@ class NoteTriggerContext {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-hears-about-a-new-comment
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-hears-about-a-new-comment
 	 */
 	public function withoutAuthor(array $uids, array $context): array {
 		if ((string)($context['actorType'] ?? '') !== self::USER_ACTOR) {

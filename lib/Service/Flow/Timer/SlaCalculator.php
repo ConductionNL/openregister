@@ -175,7 +175,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @return DateTimeImmutable The resulting instant.
 	 *
-	 * @spec openspec/changes/term-engine-diagnostic/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function addWatched(SlaAddition $addition, ?WalkCollector $collector): DateTimeImmutable {
 		$this->validateUnit(unit: $addition->unit);

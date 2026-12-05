@@ -1,6 +1,7 @@
 # Tasks: Production Observability
 
-- [ ] Implement: Prometheus Metrics Endpoint
+- [x] Implement: Prometheus Metrics Endpoint
+  - Verified live (5 Dec, or-11; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main 2.2.0-dev.67): `GET /index.php/apps/openregister/api/metrics` as admin answers 200 with `Content-Type: text/plain; version=0.0.4; charset=utf-8` and 31 `# HELP` / 31 `# TYPE` families; a non-admin session 403, anonymous 401; with `metrics_api_token` set, the right Bearer token 200 and a wrong one 403; with `metrics_allowed_ips` holding the caller's range an anonymous request 200, outside it 401. The richer counters and histograms the requirement text names are the other items, all ticked.
 - [x] Implement: Standard Application Metrics
 - [x] Implement: Register, Schema, and Object Count Metrics
 - [x] Implement: CRUD Operation Counters
@@ -9,7 +10,8 @@
 - [x] Implement: Health Check Endpoint
 - [x] Implement: Readiness Endpoint
 - [ ] Implement: Structured Logging
-- [ ] Implement: BIO2 Audit Logging Compliance
+- [x] Implement: BIO2 Audit Logging Compliance
+  - Verified on main (5 Dec, or-11), scenario by scenario. Mutation: `AuditTrailMapper` sets `user`, `userName`, `action`, `object`, `register`, `schema`, `changed`, `session` (`session_id()`), `ipAddress` (`IRequest::getRemoteAddress()`) and `created` on every create/update/delete entry. Immutable: `AuditTrailController::update()`, `destroy()` and `destroyMultiple()` answer 405 (`AuditTrailControllerTest::testUpdateReturns405`, `testDestroyReturns405`); only the admin-only `clearAll()` removes rows. The delta scenario said 403 and `LogService.deleteLog()`, which neither exists nor matches the canonical `audit-trail-immutable` spec (405); the delta is amended to it. Export: `GET /api/audit-trails/export` through `LogService::exportLogs()` with the list filters, in csv, json, xml or txt. Retention: `MetricsService::cleanOldMetrics()` deletes from `openregister_metrics` only.
 - [ ] Implement: Database Connection Monitoring
 - [x] Implement: Alerting Threshold Configuration
 - [x] Implement: Metrics Storage Strategy

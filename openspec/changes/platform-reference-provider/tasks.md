@@ -5,7 +5,8 @@
 - [x] 1.3 A declared card per schema: title, up to three summary properties, icon, optional image (D-3).
 - [x] 1.4 An undeclared schema renders title and schema name.
 - [x] 1.5 The smart picker offers objects over the same declaration.
-- [ ] 2.1 `tests/e2e/ci/platform-reference-provider.spec.ts`: an object URL in a conversation renders a card for a reader and a bare link for a non-reader.
+- [x] 2.1 `tests/e2e/ci/platform-reference-provider.spec.ts`: an object URL in a conversation renders a card for a reader and a bare link for a non-reader.
+  - Written and green (5 Dec, or-11; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main, 2 runs of 2 passed): the URL is resolved through Nextcloud's reference API (`/ocs/v2.php/references/resolve`), the call Talk makes for a pasted link. The admin gets the `openregister-object` card with the object's title; `e2e-other`, who may not read the schema, gets no openregister card and nothing of the object.
 - [x] 2.2 Unit tests: URL parsing, the access branch, the declared and undeclared card shapes.
 - [x] 2.3 `openspec validate platform-reference-provider --strict`.
 - [x] 3.1 Hand over to the dossiq lane: declare the card per schema, register no provider.

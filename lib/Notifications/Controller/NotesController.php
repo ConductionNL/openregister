@@ -708,6 +708,12 @@ class NotesController extends Controller {
 		$readable = null;
 		if ($parentId !== null) {
 			$readable = $this->services->visibility->effectiveFilter(object: $object, requested: null);
+			// A note for groups the writer is not in cannot be answered: to them it does not exist.
+			try {
+				$this->noteService->requireNoteOf(objectUuid: (string)$object->getUuid(), noteId: $parentId);
+			} catch (Exception $e) {
+				return new JSONResponse(data: ['error' => InvalidNoteParentException::MESSAGE], statusCode: 422);
+			}
 		}
 
 		try {
@@ -742,7 +748,7 @@ class NotesController extends Controller {
 	 *
 	 * @return array{groups: array<int, string>, refusal: JSONResponse|null}
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function audienceOf(array $data): array {
 		$requested = ($data['audienceGroups'] ?? null);

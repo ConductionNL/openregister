@@ -132,7 +132,7 @@ class TimelineWriteServiceTest extends TestCase {
 	 * reference showing its text from another object. Its mentions run, and the mention service
 	 * reaches the members among those named only (EntryMentionServiceTest).
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testAnEntryForNamedGroupsWritesNoNoteAndNoReference(): void {
 		$entry = new TimelineEntry();
@@ -280,7 +280,7 @@ class TimelineWriteServiceTest extends TestCase {
 	 * A note for named groups gives its record the groups and records no reference;
 	 * the mention step runs, and itself reaches only the members.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testProjectingANoteForNamedGroupsKeepsItsGroupsAndRecordsNoReference(): void {
 		$entry = new TimelineEntry();

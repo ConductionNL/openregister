@@ -543,7 +543,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	private function narrowToNoteReaders(RuleFiring $firing): void {
 		$uids     = $this->noteContext()->withoutAuthor(uids: $firing->recipients, context: $firing->context);

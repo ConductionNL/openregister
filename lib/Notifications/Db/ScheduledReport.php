@@ -108,6 +108,11 @@ class ScheduledReport extends Entity implements JsonSerializable, ScheduledRepor
 	public const KIND_CONNECTION_HEALTH = 'connection-health';
 
 	/**
+	 * The kind that runs a report template over the period that just ended.
+	 */
+	public const KIND_REPORT_TEMPLATE = 'report-template';
+
+	/**
 	 * The owning Nextcloud user id.
 	 *
 	 * @var string|null

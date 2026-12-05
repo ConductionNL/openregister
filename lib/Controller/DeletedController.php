@@ -288,8 +288,8 @@ class DeletedController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function index(): JSONResponse {
 		// REQ-SYNC-004: taken before the query, so a write during the read is in the next run.
@@ -376,7 +376,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function includeDestroyed(): bool {
 		$raw = $this->request->getParam('_includeDestroyed');
@@ -394,7 +394,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function destroyedListing(DeletedFilter $filter, bool $scoped, int $deletedTotal, array $params): array {
 		$actor = null;
@@ -431,7 +431,7 @@ class DeletedController extends Controller {
 	 *
 	 * @return DeletedFilter|JSONResponse The filter, or the refusal.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
 	 */
 	private function deletedFilter(bool $scoped): DeletedFilter|JSONResponse {
 		$since = $this->deletedSince();

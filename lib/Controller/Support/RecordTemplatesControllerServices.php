@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The collaborators of RecordTemplatesController, wired by DI autowiring.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 final class RecordTemplatesControllerServices {
 	/**

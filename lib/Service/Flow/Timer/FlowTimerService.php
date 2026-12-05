@@ -747,7 +747,7 @@ class FlowTimerService implements FlowTimerControlInterface {
 	 * @return int How many rungs THIS call fired.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-each-escalation-rung-fires-exactly-once
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function fireRungs(FlowTimer $timer, DateTimeInterface $now): int {
 		if ($timer->getState() !== FlowTimer::STATE_ARMED || $timer->getFireAt() === null) {

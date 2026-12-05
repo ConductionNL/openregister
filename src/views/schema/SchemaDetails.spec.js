@@ -36,6 +36,7 @@ jest.mock('./SchemaRightsTab.vue', () => ({ name: 'SchemaRightsTab', props: ['sc
 jest.mock('../../components/audit/EntityChangesList.vue', () => ({ name: 'EntityChangesList', props: ['kind', 'entityId'], render: () => null }))
 jest.mock('@nextcloud/auth', () => ({ getCurrentUser: jest.fn(() => ({ uid: 'admin', isAdmin: true })) }))
 jest.mock('./SchemaIndexesTab.vue', () => ({ name: 'SchemaIndexesTab', props: ['schema'], render: () => null }))
+jest.mock('./SchemaMigrationsTab.vue', () => ({ name: 'SchemaMigrationsTab', props: ['schema'], render: () => null }))
 jest.mock('../../store/store.js', () => ({
 	dashboardStore: { loading: false, error: null, chartData: {}, fetchAllChartData: jest.fn() },
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },

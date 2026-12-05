@@ -232,7 +232,7 @@ class EntryMentionService {
 	 *
 	 * @return boolean True for an entry without groups, or a member of one of them.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function inAudience(MentionRun $run, string $uid): bool {
 		$audience = $run->written->entry->audienceGroupList();

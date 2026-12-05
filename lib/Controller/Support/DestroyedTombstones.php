@@ -46,7 +46,7 @@ use OCP\AppFramework\Db\Entity;
  * Tombstones follow the bin rows in one list: on a page the bin rows come
  * first, and the tombstones fill the rest of the page once the bin is used up.
  *
- * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+ * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
  */
 final class DestroyedTombstones {
 
@@ -56,7 +56,7 @@ final class DestroyedTombstones {
 	 * @param AuditTrailMapperInterface        $auditTrailMapper Reads the destruction entries.
 	 * @param DeletedObjectAuthorizerInterface $authorizer       Decides which destruction records the caller may read.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function __construct(
 		private readonly AuditTrailMapperInterface $auditTrailMapper,
@@ -72,7 +72,7 @@ final class DestroyedTombstones {
 	 *
 	 * @return DestructionQuery|null The query, or null when the filter has no `deletedSince`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function queryFor(DeletedFilter $filter, ?string $actor): ?DestructionQuery {
 		if ($filter->deletedSince === null) {
@@ -97,7 +97,7 @@ final class DestroyedTombstones {
 	 *
 	 * @return array{results: array<int, array<string, mixed>>, total: int, destroyedCoverageFrom: string|null}
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function listing(DestructionQuery $query, int $deletedTotal, int $limit, int $offset): array {
 		$offset = max(0, $offset);
@@ -136,7 +136,7 @@ final class DestroyedTombstones {
 	 *
 	 * @return array{id: string|null, register: int|null, schema: int|null, destroyedAt: string|null, tombstone: true}
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public static function tombstone(AuditRecordInterface $record): array {
 		$created     = $record->getCreated();

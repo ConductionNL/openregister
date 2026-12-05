@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Task\TaskProjectionServiceInterface;
  * The task projection side of a calendar write-back: which task a document
  * projects, and the reconciliation that rebuilds it.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 final readonly class TaskVtodoWriteBackServices {
 	/**
@@ -38,7 +38,7 @@ final readonly class TaskVtodoWriteBackServices {
 	 * @param TaskProjectionServiceInterface $projections Failure-isolated reconciliation.
 	 * @param TaskCalendarDocumentInterface  $documents   Reads which task a document projects.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function __construct(
 		public TaskProjectionServiceInterface $projections,

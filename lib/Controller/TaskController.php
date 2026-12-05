@@ -235,7 +235,7 @@ class TaskController extends Controller {
 	 *   the SPA consumes it from the URL; dropping the parameter would
 	 *   unbind the route.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]

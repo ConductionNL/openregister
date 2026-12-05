@@ -46,11 +46,12 @@
       `configKeys()`; positive control with a deliberately bogus field proving
       the assertion can fail. (`tests/Unit/Service/Flow/FlowNodeConfigFormKeysTest.php`,
       walking every node class that declares a form.)
-- [ ] Editor round-trip (nextcloud-vue, `CnFlowSidebar` component tests):
+- [x] Editor round-trip (nextcloud-vue, `CnFlowSidebar` component tests):
       form → JSON shows the written value; JSON → form populates the field;
       an un-covered key survives a form edit; malformed JSON is refused at the
       pane naming the parse error. If any of these does not already hold,
       the fix lands in nextcloud-vue as this change's dependency.
+      > 5 Dec (or-08): the step editor is nextcloud-vue's `CnFlowNodeEditModal` (the sidebar opens it). `tests/dialogs/CnFlowNodeEditModalRoundTrip.spec.js` covers all four; three already held, the fourth (naming the parse error) did not and is fixed in nextcloud-vue#2834 (merged into development), which reaches this app with the next `@dev` bump.
 - [x] All labels and help strings through `IL10N` — they are shown to
       operators (AwaitSignalNode is the pattern).
 
