@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 
 /**
  * Resolves item placeholders in a user-task step's performer fields.
@@ -67,6 +68,7 @@ final class UserTaskItemPerformers {
 	 */
 	public static function resolve(array $config, array $items): array {
 		$json = self::representativeJson(items: $items);
+		$templatedAssignee = (array_key_exists('assignee', $config) === true && self::hasPlaceholder(value: $config['assignee']) === true);
 		foreach (self::KEYS as $key) {
 			if (array_key_exists($key, $config) === false || self::hasPlaceholder(value: $config[$key]) === false) {
 				continue;
@@ -75,8 +77,56 @@ final class UserTaskItemPerformers {
 			$config[$key] = self::withoutBlanks(value: FlowValueTemplate::render(value: $config[$key], json: $json));
 		}
 
+		if ($templatedAssignee === true) {
+			$config = self::fallbackForAnEmptyAssignee(config: $config);
+		}
+
 		return $config;
 	}//end resolve()
+
+	/**
+	 * The routing fallback as the assignee, when the item's field named nobody and nothing else does.
+	 *
+	 * An assignee read from the item (`{{ assignee }}`) is empty on an item
+	 * that has none. Left empty, the task is unassigned, and an unassigned
+	 * step is open to anyone. The fallback the author declared is who they
+	 * meant in that case, so it becomes the assignee. With a candidate pool
+	 * configured the pool decides, as before.
+	 *
+	 * @param array<string, mixed> $config The configuration with resolved performers.
+	 *
+	 * @return array<string, mixed> The configuration, its assignee filled from the fallback where it applies.
+	 *
+	 * @spec openspec/specs/flow-user-task-node/spec.md#requirement-an-assignee-read-from-the-item-falls-back-to-the-declared-fallback
+	 */
+	private static function fallbackForAnEmptyAssignee(array $config): array {
+		if (self::namesNobody(value: ($config['assignee'] ?? null)) === false
+			|| self::namesNobody(value: ($config['routingFallback'] ?? null)) === true
+		) {
+			return $config;
+		}
+
+		foreach (['candidates', 'candidateUsers', 'candidateGroups', 'candidateRole'] as $pool) {
+			if (self::namesNobody(value: ($config[$pool] ?? null)) === false) {
+				return $config;
+			}
+		}
+
+		$config['assignee'] = $config['routingFallback'];
+
+		return $config;
+	}//end fallbackForAnEmptyAssignee()
+
+	/**
+	 * Whether a performer value names nobody.
+	 *
+	 * @param mixed $value A string, a list or a `{type, id}` map.
+	 *
+	 * @return bool
+	 */
+	private static function namesNobody(mixed $value): bool {
+		return PrincipalReference::listFrom(value: $value) === [];
+	}//end namesNobody()
 
 	/**
 	 * Whether a configured value carries a `{{ … }}` placeholder anywhere.
