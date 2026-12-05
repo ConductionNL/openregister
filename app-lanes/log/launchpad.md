@@ -1,0 +1,8 @@
+# launchpad app lane log
+- 2026-12-05T11:48:32Z PHASE 1 BUILD (scope: every open change of launchpad = demo-seed-brand-tiles only; its one open task, the Baarn half of the LpToday measurement, needs a workspace-demo runner with the organisation's confirmation for the restricted baarn set (outside the fleet), and done-launchpad holds lease done-launchpad on it; nothing to build)
+- 2026-12-05T11:48:32Z PHASE 2 BOARD COMPARISON: nothing (Zuiddrecht half already compared 0 flags by done-launchpad)
+- 2026-12-05T11:48:32Z PHASE 3 TESTING: nothing of this lane's own
+- 2026-12-05T11:48:32Z PHASE 4 ARCHIVE: demo-seed-brand-tiles not archivable (Baarn task open, blocked outside the fleet)
+DONE
+- 2026-12-05T11:48:32Z OVERFLOW run start
+- 2026-12-05T11:49:37Z START OVERFLOW openregister/tasks-progress-report branch app-lane/launchpad/tasks-progress-report (4.2: the inbox applies the overdue link's flow, node and overdue filters)
