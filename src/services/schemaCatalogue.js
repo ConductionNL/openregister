@@ -83,3 +83,26 @@ export function classificationLabel(id) {
 
 	return classifications().find((option) => option.id === id)?.label ?? id
 }
+
+/**
+ * A schema's catalogue description as the rows of its Catalogue card, in the
+ * board's order: owner, contact person, source system, update frequency and
+ * confidentiality. An unset row has an empty value.
+ *
+ * @param {object|null} schema The schema
+ * @return {Array<{key: string, label: string, value: string}>}
+ * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+ */
+export function catalogueRows(schema) {
+	const catalogue = schema?.catalogue || {}
+	const join = (...parts) => parts.filter((part) => typeof part === 'string' && part.trim() !== '').join(', ')
+	const frequency = updateFrequencies().find((option) => option.id === catalogue.updateFrequency)
+
+	return [
+		{ key: 'owner', label: t('openregister', 'Owner'), value: join(catalogue.maintainer?.organisation, catalogue.maintainer?.department) },
+		{ key: 'contact', label: t('openregister', 'Contact person'), value: join(catalogue.contact?.name, catalogue.contact?.email) },
+		{ key: 'sourceSystem', label: t('openregister', 'Source system'), value: join(catalogue.sourceSystem) },
+		{ key: 'updateFrequency', label: t('openregister', 'Update frequency'), value: frequency?.label ?? join(catalogue.updateFrequency) },
+		{ key: 'classification', label: t('openregister', 'Confidentiality'), value: classificationLabel(schema?.classification) },
+	]
+}
