@@ -49,5 +49,18 @@
 - [x] 5.1 `npm run lint` passes on the touched files.
 - [x] 5.2 `npm test` (jest) passes.
 - [x] 5.3 `npm run build` (webpack production) succeeds.
-- [ ] 5.4 Live two-session verification on a notify_push-enabled instance
+- [x] 5.4 Live two-session verification on a notify_push-enabled instance
   (deferred — requires a deployed instance; not part of this change's CI).
+  5 Dec, or-10 run 6: Nextcloud 34.0.6 + PostgreSQL 16.16 + Redis 7 + notify_push
+  1.4.2 (`occ notify_push:setup` all checks green), OpenRegister main. First run
+  RED: the dashboard socket authenticated but no collection event ever arrived.
+  Two backend defects, fixed in this PR: an object of a schema without a read
+  rule resolved no readers and pushed nothing, and the import flush sent a
+  message without `user`, which notify_push refuses ("missing field `user`").
+  Also a soft delete (the default delete) pushed as an update, so no collection
+  hint. After the fix `tests/e2e/ci/dashboard-live-updates.spec.ts` passed live:
+  session one scoped via the tables view, then Dashboard; an API session created
+  two objects and deleted one; the Objects card went 1 -> 3 -> 2 without a
+  reload, the socket carried `or-collection-<register>-<schema>` create and
+  delete hints with no uuid. Spec delta: open-collection hint, soft delete as
+  delete, batch flush targeted per recently active user.

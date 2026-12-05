@@ -69,7 +69,10 @@ final class BaseImportRunTest extends TestCase {
 		$this->records = new InMemoryRunRecords();
 	}
 
-	private function baseRun(?\OCA\OpenRegister\Service\Import\BaseImportViews $views=null): BaseImportRun {
+	private function baseRun(
+		?\OCA\OpenRegister\Service\Import\BaseImportViews $views=null,
+		?\OCA\OpenRegister\Service\Import\BaseImportFiles $files=null
+	): BaseImportRun {
 		$jobList = $this->createMock(IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, array $argument): void {
@@ -151,7 +154,8 @@ final class BaseImportRunTest extends TestCase {
 			$configurations,
 			$service,
 			$rowMapper,
-			$views
+			$views,
+			$files
 		);
 	}
 
@@ -338,5 +342,35 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertArrayNotHasKey('hoofdproject', $this->previews[0]['rows'][1]);
 		$this->assertSame('Projecten.json', $this->previews[2]['params']['sourceName']);
 		$this->assertSame('uuid-1-1', $this->previews[2]['rows'][1]['hoofdproject']);
+	}
+
+	public function testTheAttachmentsOfTheCreatedRowsBecomeFilesAndTheReportCountsThem(): void {
+		$document = json_decode((string) file_get_contents(self::FIXTURE), true);
+		$document[0]['tables'][0]['fields'][] = ['id' => 109, 'type' => 'file', 'name' => 'Bijlagen', 'order' => 9, 'primary' => false];
+		$document[0]['tables'][0]['rows'][0]['field_109'] = [
+			['name' => 'a_1.pdf', 'visible_name' => 'begroting.pdf', 'size' => 10, 'url' => 'https://example.org/a.pdf'],
+		];
+		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
+		file_put_contents($upload, json_encode($document));
+
+		$calls = [];
+		$files = $this->createMock(\OCA\OpenRegister\Service\Import\BaseImportFiles::class);
+		$files->method('attach')->willReturnCallback(
+			static function (\OCA\OpenRegister\Service\Import\BaseTable $table, array $uuids, string $exportPath) use (&$calls): array {
+				$calls[] = [$table->name, $uuids, str_contains(basename($exportPath), 'openregister-base-import-')];
+				return ['files' => 1, 'bytes' => 10, 'skipped' => [['row' => '2', 'file' => 'groot.mp4', 'reason' => 'too-large', 'message' => 'too large']]];
+			}
+		);
+
+		$run = $this->baseRun(files: $files);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		unlink($upload);
+		$done = $run->run($run->runnable($job['id']), null);
+
+		$this->assertSame([['Projecten', ['1' => 'uuid-1-1', '2' => 'uuid-1-2'], true]], $calls);
+		$this->assertSame(['begroting.pdf'], $this->previews[0]['rows'][0]['bijlagen']);
+		$projecten = $done['report']['tables'][0];
+		$this->assertSame([1, 10, 1, 1], [$projecten['files'], $projecten['fileBytes'], $projecten['filesSkipped'], $projecten['filesTooLarge']]);
+		$this->assertArrayNotHasKey('files', $done['report']['tables'][1]);
 	}
 }

@@ -473,7 +473,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-the-audit-trail-page-browses-filters-and-exports-entries-req-ads-001
 	 */
 	private function pageFilters(): array {
@@ -533,7 +533,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The rows, newest first, and the cursor of the next page.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-instance-wide-audit-list-with-filters
 	 */
 	private function cursorPage(): JSONResponse {
 		$params = $this->request->getParams();
@@ -1366,7 +1366,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return JSONResponse The file, a 202 for a queued export, or a refusal.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function exportPage(string $format, bool $includeChanges): JSONResponse {
 		$filters = $this->pageFilters();

@@ -23,7 +23,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
 use OCA\OpenRegister\Db\Configuration;
@@ -48,6 +48,8 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress UnusedClass
  */
 class ConfigurationsController extends Controller {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Source types whose configurations are local (isLocal = true).
@@ -189,7 +191,7 @@ class ConfigurationsController extends Controller {
 		}
 
 		$data    = self::newConfigurationData(params: $this->request->getParams());
-		$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['title']);
+		$missing = $this->missingField(data: $data, fields: ['title']);
 		if ($missing !== null) {
 			return $missing;
 		}
@@ -200,7 +202,7 @@ class ConfigurationsController extends Controller {
 				statusCode: 201
 			);
 		} catch (Exception $e) {
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'create');
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
 	}//end create()
 
@@ -327,7 +329,7 @@ class ConfigurationsController extends Controller {
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'update');
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'update');
 		}
 	}//end update()
 
@@ -405,7 +407,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return ResourceWriteAnswers::failed(error: $e, noun: 'Configuration', verb: 'delete');
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'delete');
 		}
 	}//end destroy()
 
