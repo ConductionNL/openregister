@@ -32,3 +32,5 @@ PHASE 1 BUILD
 - 2026-12-05T16:23:07Z PHASE 3 TESTING (run 2): ConfigSetShareableConfigTypeTest 9/9 (red without the fix); live proofs on NC 34.0.6 + PG 16.14 recorded in #12212; whole-repo check:strict not rerun (recorded red on main by or-x2 15:49Z for reasons outside these changes)
 - 2026-12-05T16:23:07Z PHASE 4 ARCHIVE (run 2): nothing archivable: example-set-frankendesk waits on frankendesk#36 (base main, Ruben's), store-over-federated-config waits on 5.3 publish and 6.3
 DONE
+- 2026-12-05T16:23:17Z OVERFLOW run start
+- 2026-12-05T16:24:20Z START OVERFLOW openregister/tables-bulk-jobs-and-file-search 1.1/2.1-2.3/3.x (nc-vue index-bulk-edit-and-transitions is in 2.312.0-dev.21 now) branch app-lane/or-x4/tables-bulk-jobs-and-file-search
