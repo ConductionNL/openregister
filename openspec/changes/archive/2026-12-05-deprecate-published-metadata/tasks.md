@@ -87,10 +87,10 @@
   - Repurposed instead, as above: it writes `depublicationDate`.
 - [x] Delete or repurpose `src/components/PublishedIcon.vue` for RBAC-based visibility
   - Repurposed (checked 5 Dec 2026, or-05): it reads `isPublished` / `isDepublished` from `services/publicationStatus.js`, the object's own dates.
-- [ ] Remove `publishObject()`/`depublishObject()` from `src/store/modules/object.js`
-  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (queued for merge): they and their mass variants are removed (they posted to OpenRegister's removed `/publish` route); the object metadata rows read the object's dates. Full jest 2133 green.
-- [ ] Remove `published`/`depublished` from publication and attachment entities
-  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (queued for merge): the publication entity loses `published`. The attachment entity keeps its `published`: that is the file's own publication date (file-publication-window), not object metadata.
+- [x] Remove `publishObject()`/`depublishObject()` from `src/store/modules/object.js`
+  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (merged 5 Dec 2026): they and their mass variants are removed (they posted to OpenRegister's removed `/publish` route); the object metadata rows read the object's dates. Full jest 2133 green.
+- [x] Remove `published`/`depublished` from publication and attachment entities
+  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (merged 5 Dec 2026): the publication entity loses `published`. The attachment entity keeps its `published`: that is the file's own publication date (file-publication-window), not object metadata.
 
 ## Phase 7: Schema Migration Guide (OUT OF SCOPE - documentation change)
 
