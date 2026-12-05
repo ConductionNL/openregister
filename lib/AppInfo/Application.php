@@ -149,6 +149,16 @@ class Application extends App implements IBootstrap {
 
 		FeatureToggleRegistrar::register(context: $context);
 		AppHostRegistrar::register(context: $context);
+		// OpenRegister's own Marketplace page (manifest page `Store`) reads the
+		// engine store plane like any leaf app does, so it needs the same one
+		// binding: its `Controller\StoreController` aliased at the engine's
+		// GenericStoreController. Without it `/api/store/items` answered 404
+		// and the page said the store gave no answer.
+		\OCA\OpenRegister\AppHost\Bootstrap::aliasStoreController(
+			context: $context,
+			appId: 'openregister',
+			controllerNs: 'OCA\OpenRegister\Controller'
+		);
 		ServiceBootstrap::register(context: $context);
 		SearchRegistrar::register(context: $context);
 		FilesRegistrar::register(context: $context);
