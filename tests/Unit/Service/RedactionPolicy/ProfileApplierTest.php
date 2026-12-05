@@ -58,7 +58,7 @@ class ProfileApplierTest extends TestCase {
 			->apply(self::ENTITIES, ['profile' => 'finance']);
 
 		$this->assertSame(['NL91ABNA0417164300'], self::texts($applied));
-		$this->assertSame(['slug' => 'finance', 'name' => 'Finance', 'chosenBy' => 'named', 'method' => 'mask'], $applied['profile']);
+		$this->assertSame(['slug' => 'finance', 'name' => 'Finance', 'chosenBy' => 'named', 'method' => 'mask', 'maskForms' => []], $applied['profile']);
 	}
 
 	public function testAKeepListLeavesItsTypesVisible(): void {
@@ -89,7 +89,7 @@ class ProfileApplierTest extends TestCase {
 		$applied = $this->applier([])->apply(self::ENTITIES, []);
 
 		$this->assertSame(array_column(self::ENTITIES, 'text'), self::texts($applied));
-		$this->assertSame(['slug' => 'woo', 'name' => 'Woo', 'chosenBy' => 'woo', 'method' => 'placeholder'], $applied['profile']);
+		$this->assertSame(['slug' => 'woo', 'name' => 'Woo', 'chosenBy' => 'woo', 'method' => 'placeholder', 'maskForms' => []], $applied['profile']);
 	}
 
 	public function testTheOrganisationDefaultApplies(): void {
@@ -97,6 +97,14 @@ class ProfileApplierTest extends TestCase {
 
 		$this->assertSame(['Jan Jansen', 'NL91ABNA0417164300', '111222333'], self::texts($applied));
 		$this->assertSame('organisationDefault', $applied['profile']['chosenBy']);
+	}
+
+	public function testAMaskProfileCarriesItsFormsPerType(): void {
+		$forms   = ['iban' => 'last4', 'BSN' => 'last2', 'EMAIL' => ''];
+		$finance = $this->profile('finance', ['redact' => ['IBAN'], 'method' => 'mask', 'maskForms' => $forms]);
+		$applied = $this->applier([$finance])->apply(self::ENTITIES, ['profile' => 'finance']);
+
+		$this->assertSame(['IBAN' => 'last4', 'SSN' => 'last2'], $applied['profile']['maskForms']);
 	}
 
 	public function testAnUnknownProfileIsRefused(): void {

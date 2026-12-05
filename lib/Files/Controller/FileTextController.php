@@ -424,7 +424,8 @@ class FileTextController extends Controller {
 					entities: $entities,
 					scope: $this->requestedPlaceholderScope(),
 					fileKey: $this->requestedDossierKey(),
-					preserveStructure: $this->requestedPreserveStructure()
+					preserveStructure: $this->requestedPreserveStructure(),
+					profile: $profile
 				)
 			);
 
@@ -433,7 +434,7 @@ class FileTextController extends Controller {
 			$responseData     = ['success' => true, 'complete' => $isComplete, 'message' => $this->anonymizedMessage(isComplete: $isComplete)]
 				+ $this->anonymizedFileIds(fileId: $fileId, anonymizedFile: $anonymizedFile)
 				+ ['entities_replaced' => count($entities), 'residual_count' => count($residualEntities), 'residual_entities' => $residualEntities]
-				+ ['profile' => $profile];
+				+ ['profile' => self::profileSummary(profile: $profile)];
 
 			return $this->anonymizedFileResponse(responseData: $responseData);
 		} catch (ReviewRequiredException $e) {
@@ -519,7 +520,7 @@ class FileTextController extends Controller {
 	 *
 	 * @param array<int, array<string, mixed>> $entities The reviewed entities.
 	 *
-	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, string>|null}
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, mixed>|null}
 	 *
 	 * @throws InvalidArgumentException When the call names an unknown profile or two profiles bind its type.
 	 *
@@ -535,6 +536,23 @@ class FileTextController extends Controller {
 
 		return [$applied['entities'], $applied['profile']];
 	}//end underProfile()
+
+	/**
+	 * The profile as the answer names it: without its mask forms.
+	 *
+	 * @param array<string, mixed>|null $profile The profile the run was under.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function profileSummary(?array $profile): ?array {
+		if ($profile === null) {
+			return null;
+		}
+
+		unset($profile['maskForms']);
+
+		return $profile;
+	}//end profileSummary()
 
 	/**
 	 * The request's `policyContext`, as an object or as JSON; empty when absent or unreadable.

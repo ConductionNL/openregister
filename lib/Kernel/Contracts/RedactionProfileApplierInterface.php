@@ -35,7 +35,10 @@ interface RedactionProfileApplierInterface {
 	 * @param array<string, mixed>             $policyContext The caller's `policyContext` (`profile`, `documentType`).
 	 * @param string|null                      $documentType  The file's own document type, when its metadata names one.
 	 *
-	 * @return array{entities: array<int, array<string, mixed>>, profile: array{slug: string, name: string, chosenBy: string, method: string}}
+	 * @return array{
+	 *     entities: array<int, array<string, mixed>>,
+	 *     profile: array{slug: string, name: string, chosenBy: string, method: string, maskForms: array<string, string>}
+	 * }
 	 *
 	 * @throws \InvalidArgumentException When the call names a profile that does not exist or two profiles bind the type.
 	 *
