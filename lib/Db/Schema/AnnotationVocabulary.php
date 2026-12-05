@@ -341,6 +341,14 @@ final class AnnotationVocabulary {
 		// setConfiguration() would drop it and every take would be refused as
 		// undeclared while its author read a 200.
 		Schema::BREAK_GLASS_ANNOTATION,
+		// The verbs a party relationship type grants on the records of the
+		// party at the other end, and where the relationship record keeps its
+		// ends, type and period (REQ-GSR-002). Read by
+		// RelationshipGrantDeclaration, refused at save by
+		// AccessDeclarationChecks::checkRelationshipGrants(). Absent from this
+		// list setConfiguration() would drop it and no relationship would ever
+		// grant anything while its author read a 200.
+		Schema::RELATIONSHIP_GRANTS_ANNOTATION,
 		// Whether reading this schema's objects requires a verified second
 		// factor (REQ-IHC-003). Read by SecondFactorReadGate on the find and
 		// list paths. Absent from this list setConfiguration() would drop it
