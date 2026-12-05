@@ -72,6 +72,8 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 	 * @param array<int, int> $candidates  The schemas the index says can hold a hit.
 	 * @param bool            $withFileArm Whether the file arm is wired.
 	 * @param bool            $enabled     The index flag.
+	 *
+	 * @return ObjectsProvider The provider.
 	 */
 	private function provider(array $candidates, bool $withFileArm=true, bool $enabled=true): ObjectsProvider {
 		$objectService = $this->createMock(ObjectOperationsInterface::class);
@@ -125,6 +127,8 @@ class ObjectsProviderIndexNarrowingTest extends TestCase {
 	 * A query for the term.
 	 *
 	 * @param string $term The term.
+	 *
+	 * @return ISearchQuery The query.
 	 */
 	private function query(string $term): ISearchQuery {
 		$query = $this->createMock(ISearchQuery::class);
