@@ -924,7 +924,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return array<int|string, mixed> The stored list, empty when there is none.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function grantManageOf(object $organisation): array {
 		$list = ($organisation->getAuthorization()[OrganisationSpecialRightsInterface::GRANT_MANAGE] ?? []);

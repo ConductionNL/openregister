@@ -70,7 +70,7 @@ export const SPECIAL_RIGHTS = [
  *
  * @param {*} entry The entry as stored
  * @return {boolean} True for a narrowed entry
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function isNarrowedEntry(entry) {
 	return entry !== null && typeof entry === 'object' && !Array.isArray(entry)
@@ -82,7 +82,7 @@ export function isNarrowedEntry(entry) {
  *
  * @param {*} entries The stored list
  * @return {{plain: Array<string>, narrowed: Array<object>}} The split
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function splitEntries(entries) {
 	const list = Array.isArray(entries) ? entries : []
@@ -99,7 +99,7 @@ export function splitEntries(entries) {
  * @param {Array<object>} narrowed The narrowed entries kept
  * @param {Array<string>} groupIds The picked group ids
  * @return {Array<string|object>} The list to store
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function mergeEntries(narrowed, groupIds) {
 	return [...(Array.isArray(narrowed) ? narrowed : []), ...groupIds]
@@ -111,7 +111,7 @@ export function mergeEntries(narrowed, groupIds) {
  *
  * @param {{group?: string, register?: string, schemas?: Array<string>}} entry The entry
  * @return {string} The line
- * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+ * @spec openspec/specs/object-ownership/spec.md
  */
 export function narrowedEntryLabel(entry) {
 	const group = String(entry?.group ?? '')
