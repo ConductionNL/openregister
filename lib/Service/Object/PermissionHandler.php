@@ -1023,7 +1023,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	private function classificationRefuses(PermissionAsk $ask): bool {
 		if ($ask->object === null

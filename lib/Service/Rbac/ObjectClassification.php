@@ -29,7 +29,7 @@ use Psr\Log\LoggerInterface;
  * hidden from everyone below the top level. That is safe and also invisible,
  * which is why it is logged naming the object and the value.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
  */
 final class ObjectClassification {
 
@@ -52,7 +52,7 @@ final class ObjectClassification {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-an-unknown-label-is-most-restrictive-and-an-unresolvable-clearance-is-the-default
 	 */
 	public function rank(ClassificationScale $scale, string $objectId, array $data): int {
 		$label = ($data[$scale->property()] ?? null);
@@ -81,7 +81,7 @@ final class ObjectClassification {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
 	 */
 	public function readable(ClassificationScale $scale, string $clearance, string $objectId, array $data): bool {
 		return $this->rank(scale: $scale, objectId: $objectId, data: $data) < count($scale->admittedLabels(clearance: $clearance));

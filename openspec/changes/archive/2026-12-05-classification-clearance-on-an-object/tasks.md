@@ -88,7 +88,7 @@
 
 ## 6. Consuming apps
 
-- [ ] 6.1 dossiq: declare the eight ZGW levels and the clearance map on the
+- [x] 6.1 dossiq: declare the eight ZGW levels and the clearance map on the
       informatieobject schema, then delete
       `Service/InformatieobjectAccessGuard` and its call sites, including
       `filterDossierForUser()`.
@@ -99,6 +99,10 @@
       > live on NC 34 + PG 16: a page of 20 stays 20, `geheim` hidden from a reader without clearance). Left: deleting
       > `InformatieobjectAccessGuard` itself, which waits on its last call (`isClassificationAllowed()`) moving to
       > `validateObject()` (openregister#12027): open as dossiq#8290 (MERGE PLEASE queued by its lane).
+      > Done 5 Dec (dossiq-3, overflow): `isClassificationAllowed()` moved to `validateObject()` in dossiq#8337, and
+      > dossiq#8348 deletes `InformatieobjectAccessGuard`, its interface and its test; the level order is read from the
+      > schema's classification block. dossiq's change is archived in dossiq#8350. Full dossiq unit suite 20878 tests,
+      > 0 failures, 0 errors (OpenRegister main beside it).
 - [x] 6.2 Migrate `dossier_clearance_group_map` and
       `dossier_default_clearance` into the schema block on upgrade.
       > 5 Dec (dossiq-2, overflow): dossiq#8235. `DocumentClearanceProjector` writes the tenant's map and default into
