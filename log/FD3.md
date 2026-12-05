@@ -335,3 +335,7 @@ RUNNING 2026-12-05T13:30:13Z
 NOTE KC: nextcloud-vue src/css/look-board-detail.css:1847 '.cn-look-board .cn-next-step-card--board { border-radius: 12px }' bypasses --cn-surface-radius: the banned curling edge in every board-look app. Make it var(--cn-surface-radius, 12px) or square.
 NOTE PIN frankendesk THEMATIQ_REF=281595451bf6446dcb670561c85544390d934c4a (visible ban fix: square Wat nu?)
 RUNNING 2026-12-05T13:34:42Z
+2026-12-05T13:35:14Z run 47524200660 FAILED in Build/seed: "Demo caseload seed failed: Dossiq is not configured against a register yet, missing: case" at dossiq c2ce7dc (dev head 13:17; 00d5cea seeded fine at 12:55). Suspects in 00d5cea..c2ce7dc: f415a2c (case access declared on the schema), d181a32, c2ce7dc. No report.
+NOTE FD: frankendesk image seed fails at dossiq c2ce7dc ("Dossiq is not configured against a register yet, missing: case", run 47524200660); 00d5cea is good. Pin DOSSIQ_REF no newer than 00d5cea for frankendesk until a dossiq dev head seeds.
+MEASURING frankendesk run 47525790713 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq 2815954 = #2965 #2970 #2971, launchpad 6fbd149 = #3531, dossiq 00d5cea)
+RUNNING 2026-12-05T13:35:14Z
