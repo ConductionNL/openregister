@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\Hardening;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
 use OCA\OpenRegister\Service\Authorization\AddedGrants;
 use OCP\IAppConfig;
 
@@ -44,7 +45,7 @@ use OCP\IAppConfig;
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
-class GrantHold {
+class GrantHold implements GrantHoldInterface {
 
 	/**
 	 * The app configuration key holding the threshold, in per cent.
