@@ -9,3 +9,5 @@
 - 2026-12-05T12:23:07Z ARCHIVED openregister#11927: kvk-team-today-roster, show-refuses-an-object-of-another-schema, example-set-objects-in-the-set-organisation (all ticked, code on main)
 - 2026-12-05T12:24:48Z START clients-vault-event-flow-triggers (1.3 live) + calculation-pick-operator (archive) on app-lane/or-x2/archive-batch-3
 - 2026-12-05T12:24:48Z ARCHIVED openregister#11928: clients-vault-event-flow-triggers (Vault group live, 133 triggers), calculation-pick-operator
+- 2026-12-05T12:27:39Z START registry-subscriptions branch app-lane/or-x2/registry-subscriptions (4.2 e2e)
+- 2026-12-05T12:27:39Z MERGED registry-subscriptions openregister#11929 (api-direct e2e 6 passed on PG16, lens verified live); archive pending
