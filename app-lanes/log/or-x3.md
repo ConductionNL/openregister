@@ -7,3 +7,4 @@
 - 2026-12-05T17:56:43Z MERGED OVERFLOW openregister#12284 (6c2833df): unit-test-coverage batch 4, OdtTableBuilderTest (7 tests, 10/10 mutations caught)
 - 2026-12-05T17:58:07Z MERGED OVERFLOW openregister#12285 (7cabb115): unit-test-coverage batch 5, TablesEntityDescriptorsTest (4 tests, 9/9 mutations caught)
 - 2026-12-05T18:01:44Z MERGED OVERFLOW openregister#12289 (ddfe06f4): unit-test-coverage batch 6, SearchIndexSyncJobTest (11 tests, first test of the job; 13/14 mutations caught, survivor is a defensive guard)
+- 2026-12-05T18:03:32Z MERGED OVERFLOW openregister#12292 (7dfb001d): unit-test-coverage batch 7, ReadsRowsByIdTest (5 tests, 6/6 mutations caught; observed find(source,'') returns an id-less row, recorded not changed)
