@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -118,7 +118,7 @@ final class ObjectWriteMatchFilters {
 	 *
 	 * @throws RuntimeException When the property is neither a schema property nor metadata.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function add(string $property, mixed $value): void {
 		if (str_starts_with($property, self::SELF_PREFIX) === true) {

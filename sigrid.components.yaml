@@ -626,6 +626,7 @@ components:
       - ".*/lib/Service/Object/ExactMultipleOfKeyword[.]php"
       - ".*/lib/Service/Object/ExactMultipleOfKeywordParser[.]php"
       - ".*/lib/Service/Object/ExpiredDraftListRun[.]php"
+      - ".*/lib/Service/Object/ExpiredDraftLister[.]php"
       - ".*/lib/Service/Object/ExpiredDraftTally[.]php"
       - ".*/lib/Service/Object/ExtendDotRequest[.]php"
       - ".*/lib/Service/Object/ExtendDotRun[.]php"
