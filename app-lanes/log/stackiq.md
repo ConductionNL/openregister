@@ -5,3 +5,5 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON (done in the same pass: the only screens touched are the three admin tabs, all in #2420)
 PHASE 3 TESTING
 - 2026-12-05T09:45:45Z START testing-pass branch app-lane/stackiq/testing (npm run lint 22 pre-existing errors fixed at 2662490a; composer check:strict running)
+- 2026-12-05T09:50:59Z MERGED testing-pass stackiq#2421 (0acb228f): npm run lint 22->0 errors; test:unit 4562/0 failures/0 warnings (stale OR-main golden, two PHP warnings fixed); phpstan OK, phpcs 0 errors. Inherited, not touched: psalm 754 errors, phpmd ~100 unbaselined, test:all bootstrap stub collision with an installed OpenRegister. Live/manual tasks left: sharing-itsm-exchange ServiceNow run (external), shared-organisation 4.3/4.4 (DECISION + runbook).
+PHASE 4 ARCHIVE
