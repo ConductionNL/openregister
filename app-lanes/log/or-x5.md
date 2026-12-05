@@ -30,3 +30,5 @@
 - 2026-12-05T15:08:28Z PHASE 2 BOARD COMPARISON whole-base-import-matches-the-board: done in 5.1 (1440x1100 screenshots vs OrImport.dc.html panel; status badge contrast fixed)
 - 2026-12-05T15:08:28Z PHASE 3 TESTING whole-base-import-matches-the-board: Jest 160, PHPUnit Import 315, e2e import-base 3/3 on NC34+PG16; composer check:strict / full l10n parity not run (inherited reds on main, see or-11 notes)
 - 2026-12-05T15:08:28Z RUN 3 END or-x5. whole-base-import-matches-the-board NOT archivable: open 1.2 (token connection, blocked: no integriq Airtable/Baserow/NocoDB adapter, no product accounts), 2.1 attachment/history remarks + 2.2 attachments as files + 3.1 saved views (the three export readers drop attachment columns and views; next run). Lease released.
+- 2026-12-05T15:17:26Z RUN 4 START or-x5: a parallel copy of run 3 merged 4.2 as #12156 while this run built the same; duplicate dropped. MERGED openregister#12168 (4.2 spec scenarios)
+- 2026-12-05T15:18:34Z START whole-base-import-matches-the-board 3.1 saved views branch app-lane/or-x5/whole-base-import-matches-the-board-3
