@@ -284,3 +284,4 @@ NOTE PIN frankendesk THEMATIQ_REF=713c1529438cecaeb7b5f43aac1ba54fb147f296
 NOTE PIN frankendesk LAUNCHPAD_REF=423dae23797decaee4d1a53d36d1fa5ecc239bca
 Cancelled own superseded run 47500082408. MEASURING frankendesk run 47500469056 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 713c152 = #2926 #2927 #2930 #2931 #2933, launchpad 423dae2 = #3507 #3509 #3510, dossiq 917987d)
 2026-12-05T08:42:32Z Lease released. Next run: read run 47500469056 (LpToday pills 18px blue, Vandaag eerst per record, Nieuws rows; LpTeamLead bar rows + avatars, figures 32.5 line + orange, news rows; DqCases tabs 18 line -> expect 0 high / 1 explained medium). Then LpTeamLead Termijnen table (inset 33 vs 15, width 1186 vs 1214, action buttons outlined, Behandelaar avatar 26), Team vandaag status pills, LpToday Element card titleInsetTop, Mijn zaken structure; DqCase 13/9.
+RUNNING 2026-12-05T09:17:15Z
