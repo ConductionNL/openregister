@@ -139,11 +139,27 @@ class PersonalTokenGrantsEditorTest extends TestCase {
 			$this->tokens,
 			$this->gate,
 			$this->schemas,
-			$this->preview
+			$this->preview,
+			$this->ceilingAllowingEverything()
 		);
 
 		return new PersonalTokenGrantsController($request, $session, $services);
 	}//end controller()
+
+	/**
+	 * A grant ceiling that lets every grant through (the issuer is treated as an administrator).
+	 *
+	 * @return \OCA\OpenRegister\Service\Authorization\GrantCeiling
+	 */
+	private function ceilingAllowingEverything(): \OCA\OpenRegister\Service\Authorization\GrantCeiling {
+		$groups = $this->createMock(\OCP\IGroupManager::class);
+		$groups->method('isAdmin')->willReturn(true);
+
+		return new \OCA\OpenRegister\Service\Authorization\GrantCeiling(
+			groups: $groups,
+			permissions: $this->createMock(\OCA\OpenRegister\Service\Object\PermissionHandlerInterface::class)
+		);
+	}//end ceilingAllowingEverything()
 
 	private static function validGrant(): array {
 		return ['verbs' => ['read'], 'schemas' => ['case'], 'expiresAt' => (new \DateTimeImmutable('+30 days'))->format(DATE_ATOM)];

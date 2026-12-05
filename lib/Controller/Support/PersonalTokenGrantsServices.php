@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Authorization\GrantCeiling;
 use OCA\OpenRegister\Service\Rbac\AccessReviewGateInterface;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
@@ -50,6 +51,7 @@ final class PersonalTokenGrantsServices {
 	 * @param AccessReviewGateInterface|null $gate        Reads the object a preview is asked about, as the caller.
 	 * @param SchemaMapperInterface|null   $schemas   The schema of that object.
 	 * @param TokenGrantPreview|null       $preview   Answers the preview.
+	 * @param GrantCeiling|null            $ceiling   Refuses a grant beyond the issuer's own rights.
 	 */
 	public function __construct(
 		public readonly PersonalTokenGrantStore $store,
@@ -61,6 +63,7 @@ final class PersonalTokenGrantsServices {
 		public readonly ?AccessReviewGateInterface $gate = null,
 		public readonly ?SchemaMapperInterface $schemas = null,
 		public readonly ?TokenGrantPreview $preview = null,
+		public readonly ?GrantCeiling $ceiling = null,
 	) {
 	}//end __construct()
 }//end class
