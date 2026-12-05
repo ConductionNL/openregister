@@ -53,6 +53,17 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	private ?array $enabledSchemasCache = null;
 
 	/**
+	 * The principal's saved-view calendars, per principal (per-request).
+	 *
+	 * Nextcloud's CalDAV plugin lists a principal's calendars several times in
+	 * one request (getWrappedCalendars, hasCalendarInCalendarHome,
+	 * getCalendarInCalendarHome); each listing read the saved views again.
+	 *
+	 * @var array<string, array>
+	 */
+	private array $viewCalendarsCache = [];
+
+	/**
 	 * Constructor
 	 *
 	 * @param RegisterCalendarSources $sources       Schema/register/object lookup, transformer and logger
@@ -116,7 +127,8 @@ class RegisterCalendarProvider implements ICalendarProvider {
 			$calendars[] = $this->calendarFor(schemaData: $schemaData, principalUri: $principalUri);
 		}
 
-		foreach ($this->declaredDates->viewCalendars(principalUri: $principalUri) as $viewCalendar) {
+		$this->viewCalendarsCache[$principalUri] ??= $this->declaredDates->viewCalendars(principalUri: $principalUri);
+		foreach ($this->viewCalendarsCache[$principalUri] as $viewCalendar) {
 			if ($this->isRequested(calendarUri: $viewCalendar->getUri(), calendarUris: $calendarUris) === true) {
 				$calendars[] = $viewCalendar;
 			}

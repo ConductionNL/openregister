@@ -72,6 +72,26 @@ class RegisterCalendarProviderTest extends TestCase {
 		$this->assertInstanceOf(RegisterCalendar::class, $calendars[0]);
 	}
 
+	public function testRepeatedListingsReadTheSavedViewsOncePerPrincipal(): void {
+		$this->schemaMapper->method('findAllWithConfigurationKey')->willReturn([]);
+		$declared = $this->createMock(DeclaredDateCalendars::class);
+		$declared->expects($this->exactly(2))->method('viewCalendars')
+			->willReturnCallback(static fn (string $principalUri): array => []);
+		$provider = new RegisterCalendarProvider(
+			new RegisterCalendarSources(
+				new SchemaCatalog($this->registerMapper, $this->schemaMapper, $this->magicMapper),
+				$this->transformer,
+				$this->logger
+			),
+			$declared
+		);
+
+		$provider->getCalendars('principals/users/admin');
+		$provider->getCalendars('principals/users/admin', ['openregister-view-1']);
+		$provider->getCalendars('principals/users/admin');
+		$provider->getCalendars('principals/users/alice');
+	}
+
 	public function testGetCalendarsWithUriFilterReturnsOnlyMatchingCalendars(): void {
 		$schema1 = new Schema();
 		$schema1->setId(1);
