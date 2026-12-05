@@ -689,6 +689,20 @@ export default {
 		},
 
 		/**
+		 * Search inside attached files too, or stop doing so, and re-run the
+		 * search from the first page. A row found through a file carries
+		 * `@self.matchedFile`, which the table shows as "Found in {file}".
+		 *
+		 * @param {boolean} on Whether the "Also search inside files" switch is on
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/tasks.md#2.4
+		 * @return {void}
+		 */
+		handleContentSearch(on) {
+			objectStore.updateSearchParams({ _page: 1, _content_search: on === true ? 'true' : null })
+			objectStore.refetchSearchCollection()
+		},
+
+		/**
 		 * Apply a page change and re-run the search.
 		 *
 		 * @param {number} page The new page number.
@@ -1055,7 +1069,9 @@ export default {
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
 			showUnreadRows
+			searchInFiles
 			@add="handleAddObject"
+			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"
 			@refresh="handleRefresh"
 			@massDelete="handleMassDelete"
