@@ -133,7 +133,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return array<int, string>|null The values, without blanks.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function listParam(string $name): ?array {
 		$value = $this->request->getParam($name);

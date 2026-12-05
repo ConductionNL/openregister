@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * Narrows a far record to the properties a link type declares it exposes.
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 class LinkExposure implements LinkExposureInterface {
 
@@ -95,7 +95,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return bool True when the type declares a set.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function declaresExposure(array $relationType): bool {
 		return (array_key_exists(self::KEY, $relationType) === true && is_array($relationType[self::KEY]) === true);
@@ -109,7 +109,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return array<int, string> The visible properties.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function visibleProperties(array $relationType, array $readable): array {
 		if ($this->declaresExposure(relationType: $relationType) === false) {
@@ -139,7 +139,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return array<string, mixed> The projection, with withheld properties marked.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function project(array $farObject, array $visible): array {
 		$projection = [];
@@ -169,7 +169,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return array<string, mixed> The narrowed `@self`.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
 	 */
 	public function envelope(array $self, array $shown): array {
 		$identity = array_intersect_key($self, array_flip(self::IDENTITY));
@@ -192,7 +192,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function refusalFor(array $relationType, array $farProperties, string $typeName): ?string {
 		return $this->declarationRefusal(
@@ -207,7 +207,7 @@ class LinkExposure implements LinkExposureInterface {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function declarationRefusal(ExposureDeclaration $declaration): ?string {
 		if ($this->declaresExposure(relationType: $declaration->relationType) === false) {
