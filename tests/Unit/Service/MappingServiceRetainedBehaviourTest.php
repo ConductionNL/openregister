@@ -7,7 +7,7 @@
  * Until Integriq evaluated through OpenRegister (integriq#4365), a parity test
  * compared this engine with a recording of Integriq's copy, and every difference
  * had to match a decision in
- * openspec/changes/flow-parity-mapping-and-webhooks/consolidation.md (D-1 to D-6).
+ * openspec/changes/archive/2026-12-05-flow-parity-mapping-and-webhooks/consolidation.md (D-1 to D-6).
  * With one implementation left there is nothing to compare, so the answers it
  * agreed on are kept here as a fixture: fixtures/mapping-retained-behaviour.json,
  * over the cases of the two mapping goldens. A change in any answer fails, and
@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+ * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
  */
 
 declare(strict_types=1);
