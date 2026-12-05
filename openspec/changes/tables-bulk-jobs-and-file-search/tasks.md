@@ -23,7 +23,8 @@
 
 ## 3. Close
 
-- [ ] 3.1 `docs/`: "Change many records at once" and "Search inside files".
+- [x] 3.1 `docs/`: "Change many records at once" and "Search inside files".
+  > 5 Dec (or-x4): "Change many records at once" written beside "Search inside files" in `docs/features/search-and-faceting.md` (Change a field, Run a step, the preview, the background job, Select all matching).
   > 5 Dec (or-08): "Search inside files" is written (`docs/features/search-and-faceting.md`, "Search inside files on the Tables page"). "Change many records at once" waits on 2.1/2.2 (blocked on nextcloud-vue `index-bulk-edit-and-transitions`).
 - [ ] 3.2 `@spec` tags; `openspec validate tables-bulk-jobs-and-file-search --strict`.
 - [ ] 3.3 Set rows `rec-bulk` and `srch-file-content` to built once 2.3 and 2.4 pass.
