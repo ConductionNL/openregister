@@ -133,7 +133,12 @@ class BaseImportRun {
 		$job = $this->records->open(
 			[
 				'action'        => self::ACTION,
-				'parameters'    => ['format' => $plan['format'], 'overrides' => $overrides, 'policy' => ConflictPolicy::resolve(policy: $policy), 'trial' => $trial],
+				'parameters'    => [
+					'format'    => $plan['format'],
+					'overrides' => $overrides,
+					'policy'    => ConflictPolicy::resolve(policy: $policy),
+					'trial'     => $trial,
+				],
 				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
 				'selection'     => ['path' => $staged, 'tables' => $tables],
 				'state'         => RunRecordsInterface::STATE_RUNNING,

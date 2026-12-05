@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Susieti el. laiškai, kalendoriaus įvykiai, kontaktai ir Deck kortelės bus rodomi čia.",
     "Linked Objects" : "Susieti objektai",
     "Linked to {name}" : "Susieta su {name}",
-    "Links" : "Saitai",
     "Links between schemas" : "Saitai tarp schemų",
     "Links to" : "Susieta su",
     "list" : "sąrašas",

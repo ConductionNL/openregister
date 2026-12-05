@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Koblede e-poster, kalenderhendelser, kontakter og Deck-kort vil vises her.",
     "Linked Objects" : "Koblede objekter",
     "Linked to {name}" : "Koblet til {name}",
-    "Links" : "Links",
     "Links between schemas" : "Koblinger mellom skjemaer",
     "Links to" : "Lenker til",
     "list" : "liste",

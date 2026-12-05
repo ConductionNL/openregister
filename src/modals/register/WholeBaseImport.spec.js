@@ -112,7 +112,7 @@ describe('WholeBaseImport', () => {
 		expect(wrapper.find('[data-test="base-file"]').exists()).toBe(false)
 
 		await wrapper.find('[data-test="base-product-file"]').trigger('click')
-		expect(wrapper.emitted('pick-file')).toHaveLength(1)
+		expect(wrapper.emitted('chooseFile')).toHaveLength(1)
 	})
 
 	it('reads the base, shows what it becomes, imports it and follows the task per table', async () => {

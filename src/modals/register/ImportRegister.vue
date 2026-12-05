@@ -375,7 +375,7 @@ import {
 		<WholeBaseImport
 			v-if="isWholeBase && !success && !importResults"
 			@close="closeModal"
-			@pick-file="importMode = 'file'" />
+			@chooseFile="importMode = 'file'" />
 
 		<div v-if="!isWholeBase && !success && !importResults" class="formContainer">
 			<input

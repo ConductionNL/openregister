@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "L-emails, l-avvenimenti tal-kalendarju, il-kuntatti u l-karti tad-Deck illinkjati jidhru hawn.",
     "Linked Objects" : "Oġġetti Llinkjati",
     "Linked to {name}" : "Illinkjat ma' {name}",
-    "Links" : "Links",
     "Links between schemas" : "Links bejn l-iskemi",
     "Links to" : "Jorbot ma'",
     "list" : "lista",

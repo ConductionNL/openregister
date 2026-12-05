@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Bağlantılı e-postalar, takvim etkinlikleri, kişiler ve Deck kartları burada görünecek.",
     "Linked Objects" : "Bağlantılı Nesneler",
     "Linked to {name}" : "{name} öğesine bağlantılı",
-    "Links" : "Bağlantılar",
     "Links between schemas" : "Şemalar arasındaki bağlantılar",
     "Links to" : "Bağlandığı şema",
     "list" : "listele",

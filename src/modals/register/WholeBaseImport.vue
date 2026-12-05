@@ -26,7 +26,7 @@
 				class="wholeBaseTile"
 				:disabled="job !== null"
 				data-test="base-product-file"
-				@click="$emit('pick-file')">
+				@click="$emit('chooseFile')">
 				{{ t('openregister', 'File (CSV, Excel, JSON)') }}
 			</button>
 		</div>
@@ -206,6 +206,7 @@
 </template>
 
 <script>
+import { getCurrentUser } from '@nextcloud/auth'
 /**
  * The "Whole base" option of the import screen, as its board draws it: pick
  * the product, read the base, see what each table becomes, choose the
@@ -215,7 +216,6 @@
  * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
 import axios from '@nextcloud/axios'
-import { getCurrentUser } from '@nextcloud/auth'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcCheckboxRadioSwitch, NcNoteCard } from '@nextcloud/vue'
@@ -241,7 +241,7 @@ export default {
 		NcNoteCard,
 	},
 
-	emits: ['close', 'pick-file'],
+	emits: ['close', 'chooseFile'],
 
 	/**
 	 * Component data properties

@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Tengdir tölvupóstar, dagatalsviðburðir, tengiliðir og Deck kort munu birtast hér.",
     "Linked Objects" : "Tengdir hlutir",
     "Linked to {name}" : "Tengt við {name}",
-    "Links" : "Tenglar",
     "Links between schemas" : "Tengsl milli skema",
     "Links to" : "Tengist við",
     "list" : "listi",

@@ -1700,7 +1700,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Seotud e-kirjad, kalendrisündmused, kontaktid ja Deck-kaardid kuvatakse siin.",
     "Linked Objects" : "Seotud objektid",
     "Linked to {name}" : "Seotud objektiga {name}",
-    "Links" : "Lingid",
     "Links between schemas" : "Seosed skeemide vahel",
     "Links to" : "Viitab",
     "list" : "loend",
