@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @template-implements IEventListener<CalendarObjectUpdatedEvent|CalendarObjectDeletedEvent>
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
  */
 class TaskVtodoWriteBackListener implements IEventListener {
 
@@ -75,7 +75,7 @@ class TaskVtodoWriteBackListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof CalendarObjectUpdatedEvent) {
@@ -96,7 +96,7 @@ class TaskVtodoWriteBackListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function onUpdated(CalendarObjectUpdatedEvent $event): void {
 		$body = $this->bodyOf(event: $event);
@@ -114,7 +114,7 @@ class TaskVtodoWriteBackListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-unauthorized-write-back-is-undone-and-explained
 	 */
 	private function writeBack(string $body, string $taskUuid): void {
 		try {
@@ -144,7 +144,7 @@ class TaskVtodoWriteBackListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-truth-flows-one-way-and-the-one-path-back-is-a-gate
 	 */
 	private function onDeleted(CalendarObjectDeletedEvent $event): void {
 		$taskUuid = $this->projectedTaskOf(body: $this->bodyOf(event: $event));

@@ -17,4 +17,5 @@ The behaviour is built; these tasks tie the code to the requirements and add the
 
 ## 3. Matrix
 
-- [ ] 3.1 When the tasks are done, archive this change into `objects-crud` and `zoeken-filteren` and repoint `api-rest` and `rec-table` in `openspec/parity/capabilities.json` to the main spec requirement.
+- [x] 3.1 When the tasks are done, archive this change into `objects-crud` and `zoeken-filteren` and repoint `api-rest` and `rec-table` in `openspec/parity/capabilities.json` to the main spec requirement.
+      > 2026-12-05 (or-01): archived with the OpenSpec CLI (delta specs merged into `objects-crud` and `zoeken-filteren`), `api-rest` and `rec-table` repointed to `openspec/specs/...`.

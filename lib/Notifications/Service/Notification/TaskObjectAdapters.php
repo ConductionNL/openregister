@@ -40,7 +40,7 @@ final class TaskObjectAdapters {
 	 *
 	 * @return ObjectEntity
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public static function forTask(?TaskInterface $task = null, ?TaskAdapterOptions $options = null): ObjectEntity {
 		$options ??= new TaskAdapterOptions();

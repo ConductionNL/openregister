@@ -3349,7 +3349,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True when the set is a broadcast
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
 	 */
 	private function isBroadcastReadGroupSet(array $groupIds): bool {
 		return in_array('public', $groupIds, true)

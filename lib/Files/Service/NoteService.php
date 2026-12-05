@@ -379,7 +379,7 @@ class NoteService implements NoteServiceInterface {
 	 * @return array<string, mixed> The created note.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
