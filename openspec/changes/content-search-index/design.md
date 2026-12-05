@@ -15,14 +15,16 @@ The provider's OCS capability lists the scopes available to the user, so a
 consuming app renders scope chips from the capability, not from a copy. The
 `searchable` flag on a schema still decides exposure.
 
-## D-3: backend when present, database when not
+## D-3: the database path, and the backend named
 
-With a configured search backend (search-index) the query goes to the object
-collection and the file collection in one round trip. Without one, object
-data uses the existing database full-text path and file text uses the
+There is one search backend, the database: the external Solr/Elasticsearch tier
+was removed, and `SearchBackendHandler` reports `database` as the only one.
+Object data uses the existing database full-text path and file text uses the
 `openregister_file_chunks` table with a `LIKE` over chunk text bounded by the
-same page size. Same contract, different cost; the response names the
-backend so a slow instance is diagnosable.
+same page size. Every hit names the backend (`backend: database`), so a slow
+instance is diagnosable and a backend added later only has to answer the same
+shape. (Amended 5 Dec 2026: the earlier "with a configured search backend, one
+round trip to the object and file collections" path had no backend left to call.)
 
 ## D-4: PR 3528 stays the shape
 
