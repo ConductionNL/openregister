@@ -5418,3 +5418,4 @@ Service/Search/ContentSnippetFinder.php,,Service,,,,,Core
 Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
 Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
+Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
