@@ -16,3 +16,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:22:33Z archived 4 changes (filinq#2667). Left open, every remaining task blocked and named in its tasks.md: companion-knows-the-open-document, hermiq-ai-tooling 4.2, mcp-generation-tools 2.3/2.4 (Hermiq with a language model); edit-through-the-open-editor (Euro-Office private-IP filter); image-redaction 3.1/3.4/5.1/5.4 (openregister#11367, anonymiq); migrate-signing-to-or-tasks 5.1 (deferred write path); portal-signing-actions (portaliq walk); propose-grondslag-per-entity-type 7.x (OpenAnonymiser team); zgw-document-bridge 2.5 (OpenConnector + ZGW API). filinq development at b3756188.
 DONE
+- 2026-12-05T09:45:27Z OVERFLOW run start
+- 2026-12-05T09:45:27Z START OVERFLOW openregister/scoped-api-tokens (or-12 NOTE BUG 09:43:05Z: scoped token refuses default-open schemas; then 4.1/4.2b) branch app-lane/filinq/scoped-api-tokens
