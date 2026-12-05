@@ -14,7 +14,8 @@
   - `openregister/manifest.json`: counts, `objectsIncluded: false`, `secretsIncluded: false`.
 - [x] 1.6 An import that restores what the target can hold and reports the rest, creating no register or schema (D-3).
   - Views and watches whose registers and schemas resolve on the target by slug are restored (views private, owned by the importing user); the rest is named in the report on the command's output. Items added under 1.2 to 1.4 join the same report.
-- [ ] 2.1 `tests/e2e/ci/platform-user-migrator.spec.ts`: export a user with views and watches, import into a second instance, check both.
+- [x] 2.1 `tests/e2e/ci/platform-user-migrator.spec.ts`: export a user with views and watches, import into a second instance, check both.
+  - or-07, 5 Dec run 3: built and run live on two Nextcloud 34 instances (MariaDB, OpenRegister main, user_migration from its repository head): a fictitious caseworker saves a view and watches an object on the source; `occ user:export --types=openregister`; the target has the same register and schema slugs under other ids and the object under the same uuid; `occ user:import` reports `OpenRegister: restored 2, not restored 0.`; read as the imported user the view points at the target's ids and `@self.watching` is true. 1 passed, twice; skips with its reason without a second instance (`OR_TARGET_URL`, `OR_OCC`, `OR_TARGET_OCC`, `OR_MIGRATION_DIR`), so one CI instance does not run it.
 - [x] 2.2 Unit tests: the absence of objects and secrets in the export, the import report for an unrestorable view.
   - `tests/Unit/Service/UserMigration/` (PersonalStateMigratorTest, RegisterReferencesTest, PersonalStateReaderTest).
 - [x] 2.3 `openspec validate platform-user-migrator --strict`.

@@ -67,7 +67,7 @@
       `previous<Metric>` and its percentage `change` (null for the first). `GET /api/reports/compare` runs one metric
       over `period1.from/to` and `period2.from/to` and returns both with their labels (`Q1 2026`) and
       `change: {absolute, percentage}`. Pinned in `AggregationControllerReportTest` and `AggregateReportPeriodsTest`.
-- [ ] Implement: The system MUST support custom calculated metrics
+- [x] Implement: The system MUST support custom calculated metrics
       PARTLY DONE (5 Dec, or-06): a template section `type: metric` with an `expression` over aggregations of its
       source: numbers, `+ - * /`, brackets, `COUNT(*)`, `COUNT(field='value')`, `COUNT(field!='value')`, and
       `SUM`, `AVG`, `MIN`, `MAX` of a field (`ReportMetricExpression`, a parser for exactly that grammar, nothing
@@ -78,8 +78,15 @@
       before anything is read. `COUNT(status='afgehandeld') / COUNT(*) * 100` over 125 of 200 is 62.5; 85 with
       green >= 90, yellow >= 75 is yellow (`ReportMetricExpressionTest`, `ReportTemplateGeneratorTest`). The
       report-templates schema accepts the section (descriptor 1.1.0). Live on Nextcloud 34 + PostgreSQL 16: a
-      template with a metric section generated as html. Left: `DATEDIFF` (the average handling time scenario),
-      which needs a per-object date difference the aggregation runner does not compute.
+      template with a metric section generated as html. `DATEDIFF(<later>, <earlier>[, 'days'|'weeks'|'hours'|
+      'minutes'|'seconds'])` (5 Dec, or-06) is the average over the section's objects of the first date minus the
+      second (`ReportDateDifference`): the runner aggregates one column at a time and cannot subtract two per
+      object, so the objects are read through the object search with RBAC and multi-tenancy on, 500 at a time in
+      UUID order, filtered by the section's filters and period; an object missing either date does not count, a
+      date property the caller may not read refuses the metric (403), and above 50,000 objects it is a 400 rather
+      than a figure over part of them. Pinned in `ReportDateDifferenceTest` and `ReportMetricExpressionTest`. Live
+      on Nextcloud 34 + PostgreSQL 16: `DATEDIFF(@self.updated, @self.created, 'minutes')` over the three meldingen
+      `in behandeling` rendered 5.39, the average computed by hand from their timestamps.
 - [x] Implement: Reports and exports MUST enforce RBAC permissions
       DONE (verified 5 Dec, no new code): a cross-register report leaves out every register/schema pair the caller
       may not read, without an error or a name (`CrossRegisterReportTest`); an aggregation over a property the caller
@@ -89,12 +96,19 @@
       companion column, and add the `@self` metadata columns for administrators only
       (`ExportServiceTest::testExportToExcelSkipsRbacRestrictedProperties`, `testExportToCsvWithRbacRestrictions`,
       `testExportToExcelAddsMetadataColumnsForAdmin`, `testExportToExcelNoMetadataForNonAdmin`).
-- [ ] Implement: The system MUST support report caching for performance
+- [x] Implement: The system MUST support report caching for performance
       PARTLY DONE: the report, chart and ad-hoc aggregation responses now carry `X-Cache: HIT|MISS` beside the
       existing `X-OR-Cache`; results were already cached per caller and organisation by `AggregationCache` and evicted
-      on every object create, update, delete and transition by `AggregationCacheInvalidationListener`. Left: the spec's
-      5-minute default TTL (the cache keeps the 60 s the aggregations-backend-native spec set; changing it is a
-      decision for that spec) and caching template report files, which waits on report templates.
+      on every object create, update, delete and transition by `AggregationCacheInvalidationListener`. TTL: the delta
+      now says 60 s, the TTL the aggregations-backend-native capability requires (it said 5 minutes; with eviction
+      on every write the TTL only bounds staleness, and the capability spec is the one in force; DECISION or-06,
+      5 Dec). Scheduled report output: the scheduled job renders the file once and writes it into the owner's
+      Files (`ScheduledReportService`, verified live in run 2: `Reports/Sjablonen/...ods`), so every later download
+      is that stored file. Verified live 5 Dec on Nextcloud 34 + PostgreSQL 16 behind nginx + php-fpm with opcache
+      and APCu (sandbox reference stack): `/aggregate?groupBy=status` answered MISS then `X-Cache: HIT`, a HIT in
+      43.8 ms median end to end with an app password (a bare Nextcloud capabilities request: 41.8 ms), and a
+      create in between evicted it (MISS, the new count). Without a memory cache configured
+      (`memcache.local`) every request is a MISS, as the capability spec says.
 - [ ] Implement: The system MUST support WOO transparency reporting
 - [x] Implement: The system MUST support audit report generation
       DONE: `GET /api/reports/audit` (`AuditReportController`, administrators only through the in-body administrator check:
