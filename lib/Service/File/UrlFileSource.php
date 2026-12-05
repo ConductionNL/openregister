@@ -17,7 +17,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The URL side of creating a file: fetch, check, and record the provenance.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 class UrlFileSource {
 
@@ -95,7 +95,7 @@ class UrlFileSource {
 	 * @throws UrlFetchRefused With the reason when the fetch produced no bytes.
 	 * @throws \Exception      When the bytes fail an upload check.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function fetch(string $url, string $fileName): FetchedFile {
 		$bytes = $this->fetcher->fetch(url: $url, maxBytes: self::ceilingBytes());
@@ -121,7 +121,7 @@ class UrlFileSource {
 	 *
 	 * @return bool True when the metadata was stored.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function remember(int $fileId, FetchedFile $fetched): bool {
 		try {
@@ -146,7 +146,7 @@ class UrlFileSource {
 	 *
 	 * @return int The ceiling.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The size shorthand parser is shared with the capabilities report.
 	 */
