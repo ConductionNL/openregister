@@ -30,3 +30,4 @@
 - 2026-12-05T20:11:46Z RUN END or-x3 run 2: merged nextcloud-vue #2922 #2934 #2938 #2945 #2948; 12 changes archived; overdue edge colour fixed (#2934). No leases held.
 - 2026-12-05T20:14:32Z MERGED+ARCHIVED OVERFLOW nextcloud-vue#2955 (22c6c524): board-facts-columns-plain + board-ruled-list-card-start measured on DqContact and DqOrganisatie (facts 2.0px label-to-value, weight 400, no rule; Zaken first case 25.5px vs spec 25)
 - 2026-12-05T20:14:32Z RUN END or-x3 run 2 (final): merged nextcloud-vue #2922 #2934 #2938 #2945 #2948 #2955; 14 nextcloud-vue changes archived after live checks on a dossiq stack; overdue row edge colour fixed on NC 34 (#2934). Open: board-overdue-row-edge 1.3 (after next -dev), avatar-cell-group-fallback (needs a pooled task). No leases held.
+- 2026-12-05T20:16:01Z RUN CONTINUED: START OVERFLOW nextcloud-vue measurements board-person-chip-row-height, board-r31-chip-ink-notes-date, board-history-card-ruled-start, board-note-rows-tile-room
