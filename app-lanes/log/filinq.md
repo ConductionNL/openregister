@@ -6,3 +6,13 @@ PHASE 1 BUILD
 - 2026-12-05T09:03:35Z MERGED filinq#2665 document-editing-tools 3.3 measured (Euro-Office connector brokers no conversion; Collabora office_app). document-editing-tools now fully ticked.
 - NOTE Euro-Office DS refuses to fetch from Nextcloud's private docker address unless ALLOW_PRIVATE_IP_ADDRESS is set; this run's permissions refused that setting, so the in-editor Euro-Office checks (edit-through-the-open-editor) stay open.
 - 2026-12-05T09:13:39Z START edit-through-the-open-editor branch app-lane/filinq/edit-through-the-open-editor (live Collabora found two relay defects; fix pushed)
+- 2026-12-05T09:17:53Z MERGED filinq#2666 edit-through-the-open-editor: relay fixed for Collabora in the Files viewer (frame name, form-post origin, "unmodified" save); unsaved-changes test ticked; open-in-each-suite has Collabora done, Euro-Office connector half blocked (private-IP filter)
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:18:49Z no screen with a board was touched this run (docs, the editor relay script and its toast only); nothing to compare
+PHASE 3 TESTING
+- 2026-12-05T09:21:14Z MERGED filinq#2667 archived boot-skips-an-up-to-date-settings-import, dashboard-widgets-on-demand, competitor-parity-2026-09, document-editing-tools. npm run lint: 0 errors (136 warnings). composer check:strict running
+- 2026-12-05T09:21:47Z MERGED filinq#2668 blockers named for image-redaction 5.4 and the portaliq signing walk
+- 2026-12-05T09:22:33Z TESTING on filinq development: composer check:strict: lint, phpcs (0 errors), psalm, phpstan, PHPUnit 8798 tests OK (7 skipped) green; phpmd red on inherited debt in untouched files (no PHP changed this run). npm run lint 0 errors. Live: Collabora relay flow (filinq#2666), conversion on Euro-Office/Collabora (filinq#2665). No Playwright spec added or touched.
+PHASE 4 ARCHIVE
+- 2026-12-05T09:22:33Z archived 4 changes (filinq#2667). Left open, every remaining task blocked and named in its tasks.md: companion-knows-the-open-document, hermiq-ai-tooling 4.2, mcp-generation-tools 2.3/2.4 (Hermiq with a language model); edit-through-the-open-editor (Euro-Office private-IP filter); image-redaction 3.1/3.4/5.1/5.4 (openregister#11367, anonymiq); migrate-signing-to-or-tasks 5.1 (deferred write path); portal-signing-actions (portaliq walk); propose-grondslag-per-entity-type 7.x (OpenAnonymiser team); zgw-document-bridge 2.5 (OpenConnector + ZGW API). filinq development at b3756188.
+DONE

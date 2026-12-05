@@ -35,6 +35,14 @@ A run can be cut off without warning (token limit, account switch, sandbox recyc
 - A later run, on any account, resumes from the log: for a START line without a matching merge line, fetch that branch, read what is there, and continue it. Never start the same change over on a new branch.
 - The state branch is the only memory between runs: phase lines, START lines, merge lines, blockers.
 
+## Work that lives in another repo (Ruben, 5 Dec 09:15Z)
+
+A task whose code belongs in another fleet repo (dossiq, portaliq, pipelinq, integriq, filinq, nextcloud-vue, ...) is NOT blocked: build it there yourself. Attach the repo with mcp__Claude_Code_Remote__add_repo (access push), branch `app-lane/<lane-id>/<change>-<repo>`, PR on that repo's integration branch (development; OpenRegister main; nextcloud-vue development), verify it with that repo's diff check, merge it yourself with [skip ci] (Ruben authorised every app lane to merge its verified PRs into any fleet repo's integration branch). Take a lease `leases/xrepo-<repo>-<change>.lease` first so two lanes do not build the same thing. Only a block outside the fleet (a third-party specification, an account or system we do not have, Ruben's own call) stays open with its one-line reason. Never zaakafhandelapp or Softwarecatalogus.
+
+## After DONE
+
+When your log ends with DONE, later runs follow `app-lanes/OVERFLOW.md`: take unleased open changes from the busiest repos and run the same phases on them.
+
 ## Rules (all of FINISH-ORDER.md's top notes apply)
 
 - Every commit and every merge carries `[skip ci]`; never trigger, re-run or wait on a GitHub workflow.

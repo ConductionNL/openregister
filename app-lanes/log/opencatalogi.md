@@ -9,3 +9,4 @@ PHASE 2 BOARD COMPARISON
 PHASE 3 TESTING
 2026-12-05T08:44:08Z run 2 start (takes over from run 1, silent since 07:42); continuing PHASE 3 TESTING
 2026-12-05T09:00:36Z run 2 stack up: NC 34.0.6 + PostgreSQL 16.14 (embedded, :55432), OpenRegister main, opencatalogi development ef50fb1, ci-seed.sh green; npm lint/format/check:l10n/l10n-js/manifest/schema-l10n green on ef50fb1
+2026-12-05T09:16:36Z TESTING publications-reference-the-shared-organisation 6.4 ticked: check:strict static green, PHPUnit 7830 OK (in NC tree), npm checks green, shared-organisation.spec.ts 3 passed live after spec fix; opencatalogi#3527 merged. Live officer-keyboard/screen-reader/accessibility: 28 passed, 2 axe reds (target-size on /woo, /themes) under investigation

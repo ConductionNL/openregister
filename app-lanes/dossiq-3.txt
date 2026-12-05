@@ -1,0 +1,25 @@
+# dossiq-3 (5 Dec 09:15Z, the remaining changes, ~41 open tasks)
+competitor-parity-2026-09
+case-mail-through-the-mail-account-with-rfc-8058
+dossiq-delivers-nothing
+capability-rows-say-the-whole-capability
+tenancy-onto-openregister-organisation
+page-topology-cleanup
+migrate-committees-to-decidiq
+hermiq-ai-tooling
+e2e-citation-integrity
+a-request-form-opens-the-case-at-once
+voorbeeldzaken-nota-without-seeded-stages
+ui-facing-names-are-generic
+supervision-plan-page
+starting-documents-follow-the-house-style
+starter-content-and-templates
+retire-cmmn-caseplanstate
+inspection-checklists-onto-task
+frankendesk-onboarding-case-data
+frankendesk-my-cases-list
+frankendesk-case-list-rows
+dossiq-decisions-to-decidiq
+contacts-domain
+cases-are-archival-no-delete
+gate-23-exceptions-retired
