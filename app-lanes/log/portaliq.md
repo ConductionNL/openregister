@@ -5,3 +5,4 @@
 - 2026-12-05T12:10:28Z PHASE 3 TESTING: check:strict + npm run lint on development fd7253ea were red (psalm/phpstan 1, phpcs 13 errors in 8 files, phpunit 1 warning, eslint 8 errors); fixed and merged portaliq#3612 (37e4e7cc, [skip ci]): PHPUnit 7296 OK no warnings, psalm/phpstan clean, phpcs 0 errors on touched files, eslint 0 errors. phpmd structural debt (class size/complexity) left as is. No e2e or live task of the open changes runnable in the sandbox (all wait on demo hosts / :8090).
 - 2026-12-05T12:10:28Z PHASE 4 ARCHIVE: no change has all tasks ticked (cosign-waits-on-the-case T05, instance-loopback-self-calls T5, submit-creates-the-case-directly 4.3/5.5 open, external). Nothing archived.
 DONE
+- 2026-12-05T12:10:50Z OVERFLOW run start
