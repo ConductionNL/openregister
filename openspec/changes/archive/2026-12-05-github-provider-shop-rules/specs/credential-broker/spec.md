@@ -12,22 +12,7 @@ reviewed release) is unchanged — this delta is one such reviewed release.
 
 ### Requirement: GitHub shop allow-rules
 
-The provider catalogue's `github` entry SHALL permit, in addition to its existing
-repo-read, contents-write and git-data-write rules, exactly the following six
-allow-rules and no more: `GET /search/repositories` (repository search),
-`GET /user` (read the authenticated token's login), `POST /user/repos` (create a
-repository under the authenticated user), `POST /orgs/*/repos` (create a
-repository under an organisation), `PATCH /repos/*/git/refs/*` (advance an
-existing git ref when publishing — the existing `POST /repos/*/git/*` rule covers
-ref creation but not the update of an existing branch ref, which the Git Data API
-exposes only as `PATCH`), and `PUT /repos/*/topics` (set a repository's discovery
-topics when publishing — the existing `PUT /repos/*/contents/*` rule is anchored
-under `/contents/` and does not cover the topics endpoint). No rule for the
-`github` provider SHALL permit
-issues, pull-requests, workflows, webhooks, deletes, or any path outside this set,
-and the entry SHALL be mutable only through a reviewed release like every other
-catalogue entry. The pre-existing `github` rules and the `gitlab`/`doffin` entries
-SHALL remain unchanged.
+The provider catalogue's `github` entry SHALL add exactly six allow-rules: `GET /search/repositories`, `GET /user`, `POST /user/repos`, `POST /orgs/*/repos`, `PATCH /repos/*/git/refs/*` and `PUT /repos/*/topics`. None of the six SHALL permit issues, pull requests, workflows, webhooks or deletes. Other entries SHALL stay unchanged and change only through a reviewed release.
 
 #### Scenario: Repository search allowed with query parameters
 

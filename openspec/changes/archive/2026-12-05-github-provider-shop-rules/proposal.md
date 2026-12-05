@@ -95,3 +95,7 @@ contents/git rules would be redundant surface.
   permitted.
 - **Fail-closed unchanged**: any GitHub path outside the (now-widened) rule set
   still denies with the static 403; the surface grows only by the six named rules.
+
+## Why the two write rules
+
+The `PATCH` rule exists because the Git Data API updates an existing branch ref only by `PATCH`, which `POST /repos/*/git/*` does not cover. The topics rule exists because `PUT /repos/*/contents/*` is anchored under `/contents/`.

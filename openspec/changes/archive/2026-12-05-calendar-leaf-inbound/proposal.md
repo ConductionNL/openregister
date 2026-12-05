@@ -24,3 +24,7 @@ Leaf-first (ADR-022) only holds if the leaf is complete enough that apps never r
 - Writable virtual schema calendars (`RegisterCalendar` stays `PERMISSION_READ`).
 - Multi-calendar write targets — writes keep landing on the pinned `events_calendar_uri`.
 - VTIMEZONE authoring — UTC stays forced; a timezone pass is its own change.
+
+## Purpose of the delta
+
+The integration-calendar leaf gains its inbound half: Calendar-side changes to linked or `X-OPENREGISTER-*`-tagged VEVENTs flow back into the `openregister_calendar_links` table, linking becomes idempotent with a reverse lookup, the legacy backfill job becomes an active registered one-shot, and the leaf can author calendar-native reminders (VALARM) on the events it creates. Consumer apps keep a single rule: never touch CalDAV, the leaf is complete in both directions.
