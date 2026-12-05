@@ -25,10 +25,22 @@
 
 ## 2. Surfaces
 
-- [ ] 2.1 Detail surface: contact card plus the cases panel. (not run: the leaf surfaces are nextcloud-vue's (registerLeafIntegrations))
-- [ ] 2.2 Index surface: name search with a result list that opens the (not run: the leaf surfaces are nextcloud-vue's (registerLeafIntegrations))
-      detail surface.
-- [ ] 2.3 Register both as leaf surfaces so a manifest can place them. (not run: the leaf surfaces are nextcloud-vue's (registerLeafIntegrations))
+- [x] 2.1 Detail surface: contact card plus the cases panel.
+      The panel's endpoint is `GET /api/integrations/contacts/{contactUid}/cases`
+      (`ContactCasesReader`, openregister#11781): links from the caller's own address
+      books, groups headed by the schema's title, every object read with the caller's
+      rights, a refused read counted and never named (`ContactCasesReaderTest`). The
+      surface is nextcloud-vue's `CnContactCasesWidget` as widget type `contact-cases`
+      (nextcloud-vue#2845): the record's contact via `content.contactUidPath` or a fixed
+      `content.contactUid`. Live on Nextcloud 34 + PostgreSQL 16 (5 Dec): a vCard linked
+      to two objects answered both under their schema title with role and deep link.
+- [x] 2.2 Index surface: name search with a result list that opens the
+      detail surface. Widget type `contact-search` (nextcloud-vue#2845) over
+      `/api/integrations/contacts/search`, 2 characters or more, "Back to the results".
+- [x] 2.3 Register both as leaf surfaces so a manifest can place them.
+      Both keys self-register in the dashboard widget registry and are in
+      `libraryWidgetKeys`, so a manifest declares `{ "type": "contact-search" }` or
+      `{ "type": "contact-cases" }` and writes no code (`CnContactCasesWidget.spec.js`).
 
 ## 3. Tests
 
