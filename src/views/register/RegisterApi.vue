@@ -165,6 +165,11 @@ export function emptyPathValues(groups) {
 	return values
 }
 
+/**
+ * The API page of a register: try its operations as the signed-in user.
+ *
+ * @visual exclude {Covered by tests/e2e/ci/api-explorer.spec.ts, which drives the page against a live instance.}
+ */
 export default {
 	name: 'RegisterApi',
 
