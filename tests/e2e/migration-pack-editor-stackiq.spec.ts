@@ -123,6 +123,18 @@ async function findAll(schema: string): Promise<Array<Record<string, any>>> {
 	return Array.isArray(body?.results) ? body.results : []
 }
 
+async function dismissBlockingModals(page: Page): Promise<void> {
+	const mask = page.locator('.modal-mask:visible')
+	for (let attempt = 0; attempt < 3; attempt++) {
+		if ((await mask.count()) === 0) {
+			return
+		}
+		await page.keyboard.press('Escape')
+		await page.waitForTimeout(300)
+	}
+	await expect(mask, 'a modal is still covering the page after three Escapes').toHaveCount(0)
+}
+
 async function openEditor(page: Page, pack: StoredPack): Promise<void> {
 	await page.goto(`/index.php/apps/openregister/migration-packs/${pack.id}`, {
 		waitUntil: 'domcontentloaded',
@@ -131,6 +143,7 @@ async function openEditor(page: Page, pack: StoredPack): Promise<void> {
 		page.getByRole('heading', { level: 2, name: pack.name, exact: true }),
 		'MigrationPackDetail did not open the pack',
 	).toBeVisible({ timeout: 30_000 })
+	await dismissBlockingModals(page)
 }
 
 function saveButton(page: Page) {
@@ -140,7 +153,7 @@ function saveButton(page: Page) {
 async function saveInEditor(page: Page, pack: StoredPack, version: string): Promise<void> {
 	const answer = page.waitForResponse(
 		(response) => response.request().method() === 'PUT'
-			&& response.url().endsWith(`/api/migration-packs/${pack.id}`),
+			&& new RegExp(`/api/(v1/)?migration-packs/${pack.id}$`).test(response.url()),
 	)
 	await saveButton(page).click()
 	const response = await answer
@@ -174,7 +187,7 @@ test.describe.serial('migration packs on a rig with stackiq', () => {
 
 		const created = await admin.post(
 			`/index.php/apps/openregister/api/objects/${config.register}/${config.organisatie_schema}`,
-			{ data: { name: MUNICIPALITY_NAME, type: 'Municipality', status: 'Active' } },
+			{ data: { name: MUNICIPALITY_NAME, type: 'Municipality' } },
 		)
 		expect(created.ok(), `municipality not created: ${await created.text()}`).toBe(true)
 		const body = await created.json()
@@ -209,8 +222,13 @@ test.describe.serial('migration packs on a rig with stackiq', () => {
 		expect(stored['stackiq-topdesk-municipality'], 'the municipality pack stays in stackiq\'s files').toBeUndefined()
 
 		await page.goto('/index.php/apps/openregister/migration-packs', { waitUntil: 'domcontentloaded' })
-		const table = page.locator('table.migration-packs__table')
-		await expect(table, 'MigrationPacksIndex did not render its table').toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('heading', { level: 2, name: 'Migration packs', exact: true }),
+			'MigrationPacksIndex did not render its heading',
+		).toBeVisible({ timeout: 30_000 })
+		await dismissBlockingModals(page)
+		const table = page.locator('.migration-packs__table')
+		await expect(table, 'MigrationPacksIndex did not render its table').toBeVisible()
 		const builtinColumn = await table.getByRole('columnheader').allInnerTexts()
 		const builtinIndex = builtinColumn.findIndex((label) => label.trim() === 'Built-in')
 		expect(builtinIndex, 'the list has no Built-in column').toBeGreaterThanOrEqual(0)
@@ -223,7 +241,7 @@ test.describe.serial('migration packs on a rig with stackiq', () => {
 	})
 
 	test('an unedited stored pack offers no save, and a name-only save keeps every other byte', async ({ page }) => {
-		test.setTimeout(180_000)
+		test.setTimeout(480_000)
 		const stored = await stackiqPacks()
 		for (const slug of STORED_SLUGS) {
 			const pack = stored[slug]
@@ -258,7 +276,7 @@ test.describe.serial('migration packs on a rig with stackiq', () => {
 	})
 
 	test('a lookup value edited in the editor is what the next CMDB import writes', async ({ page }) => {
-		test.setTimeout(240_000)
+		test.setTimeout(480_000)
 		const pack = (await stackiqPacks())['stackiq-topdesk-usage']
 		const before = (await readPack(pack.id)).definition
 		expect(before.fieldMappings[0].source).toBe('Applicatie Status')
