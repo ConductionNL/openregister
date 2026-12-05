@@ -171,7 +171,7 @@ class FlowLifecycleGuard {
 	 */
 	public function refusePublishOnBlockingFindings(string $flowId, array $graph): void {
 		$flow     = ['nodes' => (array)($graph['nodes'] ?? []), 'edges' => (array)($graph['edges'] ?? [])];
-		$blocking = $this->preflight->inspect(flow: $flow)['blocking'];
+		$blocking = ($this->preflight->inspect(flow: $flow)['blocking'] ?? []);
 		if ($blocking === []) {
 			return;
 		}
