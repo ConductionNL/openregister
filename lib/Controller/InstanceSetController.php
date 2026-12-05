@@ -72,7 +72,13 @@ class InstanceSetController extends Controller {
 			return $this->forbidden();
 		}
 
-		return new JSONResponse(data: $this->jobs->queueSerialise(uid: $uid), statusCode: Http::STATUS_ACCEPTED);
+		try {
+			$job = $this->jobs->queueSerialise(uid: $uid, encryption: $this->encryptionBlock());
+		} catch (InvalidArgumentException $exception) {
+			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		return new JSONResponse(data: $job, statusCode: Http::STATUS_ACCEPTED);
 	}//end serialise()
 
 	/**
@@ -94,6 +100,14 @@ class InstanceSetController extends Controller {
 			$path = $this->jobs->setFileOf(id: $id);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_CONFLICT);
+		}
+
+		if (str_ends_with($path, '.'.InstanceSetJobs::ENCRYPTED_EXTENSION) === true) {
+			return new DataDownloadResponse(
+				data: (string)file_get_contents($path),
+				filename: 'instance-set-'.$id.'.'.InstanceSetJobs::ENCRYPTED_EXTENSION,
+				contentType: 'application/octet-stream'
+			);
 		}
 
 		return new DataDownloadResponse(
@@ -122,13 +136,27 @@ class InstanceSetController extends Controller {
 		}
 
 		try {
-			$job = $this->jobs->queueLoad(uid: $uid, filePath: (string)$uploaded['tmp_name']);
+			$job = $this->jobs->queueLoad(uid: $uid, filePath: (string)$uploaded['tmp_name'], encryption: $this->encryptionBlock());
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(data: $job, statusCode: Http::STATUS_ACCEPTED);
 	}//end load()
+
+	/**
+	 * The request's `encryption` block (exchange-encrypted-instance-export D-7), decoded when a form sent it as JSON text.
+	 *
+	 * @return mixed The block, or null when the request asks for none.
+	 */
+	private function encryptionBlock(): mixed {
+		$block = $this->request->getParam('encryption');
+		if (is_string($block) === true && $block !== '') {
+			return json_decode($block, true);
+		}
+
+		return $block;
+	}//end encryptionBlock()
 
 	/**
 	 * The caller's uid when they are an administrator, else null.
