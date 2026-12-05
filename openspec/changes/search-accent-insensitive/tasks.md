@@ -19,6 +19,7 @@
 ## 3. Tests and docs
 
 - [ ] 3.1 Add `tests/e2e/ci/search-accents.spec.ts`: seed objects named "Café de Flore" and "reünie", search the object API and the index page with `cafe` and `reunie`, and with `_accents=exact`.
+  - Written (or-02, 5 Dec): `tests/e2e/ci/search-accents.spec.ts` (API with `cafe`, `reunie`, `café`; `_accents=exact`; the Tables page with `q=`). Ticked in the testing phase once it ran green against a live NC 34 + PostgreSQL 16.
 - [x] 3.2 Document accent-insensitive search and the setting in `docs/features/`.
   - The "Accents (`_accents`)" section of `docs/features/search-and-faceting.md`.
 
