@@ -20,3 +20,7 @@ PHASE 1 BUILD
 - 2026-12-05T14:30:00Z MERGED dossiq#8302 case-access 4.2 live green (new case-access-declared.spec.ts matrix 5/5, deelzaken 6/6 none skipped, handling-team queue 1/1, card+sharing 7/7); case-access-declared-not-guarded fully ticked
 - 2026-12-05T14:30:00Z NOTE fresh install refused the case schema ('handle' undeclared) until dossiq#8282 (someone else's fix) declared it in x-openregister-action; verified on this stack after repair
 - 2026-12-05T14:31:31Z MERGED dossiq#8305 archive case-access-declared-not-guarded (new spec openspec/specs/case-access, @spec citations repointed)
+- 2026-12-05T14:32:40Z MERGED dossiq#8306 procedures T04-T12 each say what they wait on (hydra R2-R9 lane table); left open, DECISION in COORDINATOR-QUEUE
+PHASE 2 BOARD COMPARISON
+- 2026-12-05T14:32:40Z board comparison: none of this run's changes touched a screen (renames of register fragments, a test script, access declarations without UI, tasks docs). Nothing to compare.
+PHASE 3 TESTING

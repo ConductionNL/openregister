@@ -38,3 +38,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T14:02:21Z nothing archivable in scope: every remaining change keeps a task blocked on a person, a live-instance measurement, an external system, Mail upstream, a product decision or a later release (blockers are the one-line notes in each tasks.md).
 DONE
+- 2026-12-05T14:35:23Z OVERFLOW run start (session-20261205T143452-f5cbee23). Own scope DONE.
+- 2026-12-05T14:35:23Z START OVERFLOW dossiq/dossiq-duplication-to-abstractions 3.1 (write the advice-cluster change: advice onto Task) branch app-lane/dossiq-3/advice-onto-task (lease overflow-dossiq-dossiq-duplication-to-abstractions)
