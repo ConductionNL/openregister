@@ -383,7 +383,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return AuthorizationRuleEvaluator The evaluator.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function ruleEvaluator(): AuthorizationRuleEvaluator {
 		return new AuthorizationRuleEvaluator();
@@ -1350,7 +1350,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	private function anonymousVerdict(PermissionCheck $check): bool {
 		if ($this->appPrincipalGrantsCreate(check: $check) === true) {
@@ -1443,7 +1443,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-a-refusal-and-a-grant-must-both-be-observable
 	 */
 	private function recordAnonymousRefusal(AuthorizationRuleEvaluator $evaluator, PermissionCheck $check, bool $failClosedWrite): void {
 		$authorization = $check->authorization;
