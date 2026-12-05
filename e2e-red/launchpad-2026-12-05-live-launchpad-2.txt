@@ -5,3 +5,4 @@
   RIG STATE: footer-customization-render:172 (untouched instance answers footerEnabled=false): the instance has run the suite; green on a fresh instance (4 Dec, live-launchpad-2).
   SPEC RED (timing, APCu): admin-drawn-tabs:89 (old organisation menu address says where the menu went): 1/3 red alone. NC 34 AppConfig keeps app config in APCu for 3 s (LOCAL_CACHE_TTL) and the test's occ write cannot clear it, so the page read the empty record (410 dashboardUuid ""). Fix launchpad#3523: poll the former read until it returns the recorded dashboard; 25/25 green. MERGE PLEASE queued (merge refused here).
 # Result first half on 02ea67b: no app reds; one spec red fixed (#3523); one rig-state red.
+- Newman on 02ea67b: 185 requests, 256/256 assertions green.
