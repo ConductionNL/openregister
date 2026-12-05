@@ -2,3 +2,6 @@
 - 2026-12-05T08:59:51Z run 1 started; scope: every open change (credentials-certificate-pdf, notices-name-their-sender-and-link-their-action, own-conformance-record-passes-wcag-aa, wilgenboom-story-data)
 PHASE 1 BUILD
 - 2026-12-05T09:16:52Z START notices-name-their-sender-and-link-their-action branch app-lane/learniq/notices-name-their-sender-and-link-their-action
+- 2026-12-05T09:21:05Z MERGED learniq#3116 notices-name-their-sender-and-link-their-action T3 T4 T5 (T6 live check waits for TESTING)
+- 2026-12-05T09:21:05Z credentials-certificate-pdf: 1.2 and 5.2 wait for a stable release after 1.1 (latest stable v0.3.11, 8 Oct; only unstable pre-releases since), left open
+- 2026-12-05T09:21:05Z wilgenboom-story-data T3: block declaration in ParentSitePages/ParentRecordPage plus a portaliq card line (lane FIX-L), taking it in this run
