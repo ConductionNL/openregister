@@ -290,3 +290,7 @@ MEASURING frankendesk run 47503525821 (boards frankendesk-DqCases,-LpToday,-LpTe
 2026-12-05T09:24:04Z thematiq#2941 MERGED as 1718d8b2ea9dfdc99926a9a35fcd2c119590345f (by FD3): frankendesk set only, a launchpad card whose body holds an object table with a visible head: head padding-bottom 12, body padding 0 (LpTeamLead Termijnen table border to border, inset 15, width 1214). Full vitest 2856 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=1718d8b2ea9dfdc99926a9a35fcd2c119590345f
 RUNNING 2026-12-05T09:24:04Z
+2026-12-05T09:30:52Z launchpad#3514 MERGED as e6a02c16f705fc12eaf7dbd2dfe763775cb502aa (by FD3): frankendesk-boards "Deadlines at risk" with the kvk table's options (extend caseType + firstOf caseType.title, widths 240/auto/230/180/160, deadline marker dot, avatar picture false, nextAction bordered, rowTitle plain, showUnreadRows false, headerCount, sizeToContent, count/next-action/date-warning cssVars). JSON OK, nl overlay translates the rule labels; PHPUnit not run (composer).
+NOTE PIN frankendesk LAUNCHPAD_REF=e6a02c16f705fc12eaf7dbd2dfe763775cb502aa
+NOTE FD: LpTeamLead "Termijnen in gevaar" lists 1 case live (SLA-wijziging, vandaag); the board wants 4 open cases with a deadline within 7 days (Toegangsaudit 2 dagen te laat, Onboarding organisatie intake vandaag, Gedeelde werkplek wacht 12 dagen). Team vandaag live "0 van 8 aanwezig", board 6 van 8.
+RUNNING 2026-12-05T09:30:52Z
