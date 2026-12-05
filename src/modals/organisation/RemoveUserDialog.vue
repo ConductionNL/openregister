@@ -1,7 +1,7 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="show"
-		name="Remove User"
+		:name="t('openregister', 'Remove user')"
 		size="small"
 		:closable="!removing"
 		class="remove-user-dialog"
