@@ -2,8 +2,10 @@
 
 ## 1. Editor
 
-- [ ] 1.1 The flow editor shows a node with two or more incoming edges with a "Wait for all paths" toggle that writes `join: true`, and draws a joined node so it reads differently from a merging one. Verify: component test on the node config form and the node badge.
-- [ ] 1.2 The await-signal node is in the palette with its signal key and the routes it can continue on. Verify: component test that the palette offers it and the form saves its config.
+- [x] 1.1 The flow editor shows a node with two or more incoming edges with a "Wait for all paths" toggle that writes `join: true`, and draws a joined node so it reads differently from a merging one. Verify: component test on the node config form and the node badge.
+  - Built (5 Dec, or-11): nextcloud-vue#2832 (merged on development). `CnFlowNodeEditModal` offers "Wait for all paths" on a step with two or more incoming connections and commits `join: true` through `useFlowStore.setNodeJoin`; `CnFlowDetail` marks a joined step "Waits for all paths" with a double edge. `tests/dialogs/CnFlowJoinAndAwaitSignal.spec.js` 3 failed of 7 without the change, 7 of 7 with it.
+- [x] 1.2 The await-signal node is in the palette with its signal key and the routes it can continue on. Verify: component test that the palette offers it and the form saves its config.
+  - Built (5 Dec, or-11): the await-signal step is a catalogue entry, so the picker offers it and the generic form saves its `signal`; pinned by the same spec in nextcloud-vue#2832.
 - [ ] 1.3 A flow imported from BPMN opens on the canvas with its split, its join and its waits as nodes and edges, and saves through the same path as a drawn flow. Verify: e2e that imports a BPMN file with a parallel gateway pair, opens it, moves a node and saves.
       > 2026-11-13: the import half is built. A `parallelGateway` used to be refused and dropped, so a split/join model lost both paths' meeting point; it now imports as `openregister.merge`, with `join: true` where two or more flows enter (`FlowBpmnImporter::withJoins()`, `ParallelGatewayImportTest`). The e2e that opens, moves and saves it is still to write.
 
