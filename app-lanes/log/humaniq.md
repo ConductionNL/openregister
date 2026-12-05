@@ -27,3 +27,4 @@ DONE
 - 2026-12-05T14:22:30Z OVERFLOW run end: openregister#12087 (MERGE PLEASE). Scanned dossiq, or-12/or-11/or-10 tails, pipelinq, launchpad, portaliq: everything else is leased, held by an active lane, or waits on release-instance drains, external systems or decisions. No leases held.
 - 2026-12-05T14:26:30Z CLOSED own openregister#12087: superseded by #12053 (same 5.2 live pass, merged by another lane while this run worked; it ticks 5.2). Queue lines withdrawn.
 - 2026-12-05T14:50:07Z OVERFLOW run start
+- 2026-12-05T14:52:24Z START OVERFLOW integriq/zgw-catalogi-served, integriq/sources-sftp-adapter-watched-folder, integriq/connectors-graph-document-search-chat-threads (only the full-tree verification and done tasks left; one local check run on integriq development, then archive) branch app-lane/humaniq/integriq-verify-three
