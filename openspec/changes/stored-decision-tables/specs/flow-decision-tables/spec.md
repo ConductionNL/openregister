@@ -45,7 +45,13 @@ Saving a `decision-table` object MUST be refused with error code `decision-table
 
 ### Requirement: The flow step uses a stored table by reference (REQ-SDT-04)
 
-The `openregister.decision-table` step MUST accept `tableRef` as an alternative to `table`. A configuration with both, or neither, MUST be refused at save. A `tableRef` that names no executable table MUST be refused at save and MUST fail the step at run. The evaluation record MUST carry the stored table's key.
+The `openregister.decision-table` step MUST accept `tableRef` as an alternative to `table`. A configuration with both, or neither, MUST be refused at save. A `tableRef` that names no executable table MUST be refused when the flow is saved as an object, MUST be refused at publish (a draft through the flow API stays saveable), and MUST fail the step at run. The evaluation record MUST carry the stored table's key.
+
+#### Scenario: A draft with an unknown table reference cannot be published
+- **GIVEN** a draft flow with a step configured with `tableRef: nope`, and no stored table `nope`
+- **WHEN** the draft is published
+- **THEN** the publish MUST be refused with reason `blocking-findings`, naming the step
+- **AND** the draft MUST stay saved as it was
 
 #### Scenario: A flow decides with a stored table
 - **GIVEN** a stored table with key `parcel-carrier`
