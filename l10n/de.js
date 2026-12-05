@@ -12,7 +12,7 @@ OC.L10N.register(
     "(Dolphin required)" : "(Dolphin erforderlich)",
     "(no subject)" : "(kein Betreff)",
     "(no title)" : "(kein Titel)",
-    "(optional)" : "(nicht erforderlich)",
+    "(optional)" : "(optional)",
     "(unnamed)" : "(unbenannt)",
     "(untitled card)" : "(unbenannte Karte)",
     "({count} selected)" : "({count} ausgewählt)",
