@@ -50,3 +50,4 @@ DONE
 - 2026-12-05T17:36:13Z OVERFLOW run end (run 3, final): merged dossiq #8360 #8364 #8366 #8369, openregister #12262 #12265 #12266. Lease released
 - 2026-12-05T19:05:54Z OVERFLOW run start (run 4)
 - 2026-12-05T19:06:28Z START OVERFLOW openregister/object-actions-declared-and-run 5.3 (dossiq: finish/abort/archive as declared transitions, alwaysAvailableActs) branch app-lane/or-x4/object-actions-declared-and-run-dossiq
+- 2026-12-05T19:19:35Z NOTE branch renamed app-lane/or-x4/object-actions-declared-and-run-dossiq-endings (old name holds the merged earlier slices); finish/abort/archive node + declarations pushed, unit green, live next
