@@ -28,7 +28,7 @@ use RuntimeException;
  * The mail-sidebar reverse lookup also matches a mail by its RFC `Message-ID`, exactly, and only
  * names objects the caller may read (reply-threading-by-headers 2.2).
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 #[CoversClass(MailMessageIdReverseLookup::class)]
 #[UsesClass(ObjectEntity::class)]

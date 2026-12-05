@@ -35,3 +35,16 @@ disabled or unresolvable SHALL NOT be refused for this reason.
 - **WHEN** it is contributed
 - **THEN** it registers and is reported unusable
 - @e2e exclude {registration behaviour, covered by unit tests}
+
+### Requirement: A leaf descriptor takes the flat named arguments the apps are written against (REQ-LPR-021)
+
+`LeafDescriptor` SHALL accept, beside its identity, availability and rendering value objects, the flat named arguments `id`, `label`, `icon`, `kinds`, `requiredApp`, `group`, `surfaces`, `referenceType`, `requiresPermission`, `renderMode` and `loadStrategy`, and build the same descriptor from them. A value object, when given, SHALL win over the flat fields of its face. A descriptor with neither an identity nor an id, a label and an icon SHALL be refused with an `InvalidArgumentException`.
+
+Why: the apps' leaf listeners call `new LeafDescriptor(id: ..., label: ..., ...)`. When the constructor took only value objects, each call threw "Unknown named parameter", the apps caught and logged it, and their leaves silently never registered.
+
+#### Scenario: an app's leaf registers through the flat form
+
+- **GIVEN** hermiq's leaf listener builds its descriptor with `id`, `label`, `icon`, `kinds`, `requiredApp`, `group` and `surfaces`
+- **WHEN** OpenRegister collects the leaf providers
+- **THEN** the descriptor equals the one built from the value objects, and the leaf is registered
+- @e2e exclude {constructor shape, covered by LeafDescriptorFlatFormTest}

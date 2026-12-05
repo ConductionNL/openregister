@@ -49,6 +49,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
+use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCP\IDBConnection;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -90,9 +91,11 @@ class DedupCollidedSchemasCommand extends Command {
 	 * Constructor.
 	 *
 	 * @param IDBConnection $db Database connection.
+	 * @param ObjectIndexMapper|null $objectIndex Marked incomplete when a table is renamed.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
+		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {
 		parent::__construct();
 
@@ -332,6 +335,9 @@ class DedupCollidedSchemasCommand extends Command {
 			sprintf('UPDATE %s SET _schema = :new WHERE _schema = :old', $new),
 			['new' => (string)$newId, 'old' => (string)$schemaId]
 		);
+
+		// A renamed table holds its rows under a new name: the object index no longer says where they live.
+		$this->objectIndex?->markIncomplete(reason: 'table ' . $old . ' renamed to ' . $new);
 	}//end moveTable()
 
 	/**

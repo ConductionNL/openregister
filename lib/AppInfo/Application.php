@@ -273,6 +273,13 @@ class Application extends App implements IBootstrap {
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		$this->bootFederation(server: $server);
+		// The schema entity checks its authorization verbs without a container;
+		// give it the app-declared ones, read only when it meets an unknown name.
+		\OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs::useSource(
+			static fn (): array => \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::permissionCatalogue(
+				eventDispatcher: $server->get(\OCP\EventDispatcher\IEventDispatcher::class)
+			)->verbs()
+		);
 
 		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
 		// component can render submitter faces alongside the issues

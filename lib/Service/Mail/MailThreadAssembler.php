@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ class MailThreadAssembler {
 	 *
 	 * @return array<int, array<int, array<string, mixed>>> The threads, each a date-ordered list of nodes.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+	 * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
 	 */
 	public function assemble(array $messages): array {
 		$byId    = $this->dedupeByMessageId(messages: $messages);

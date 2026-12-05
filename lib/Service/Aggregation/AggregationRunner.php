@@ -5812,7 +5812,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @throws NotAuthorizedException When any of them is explicit-reveal.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function assertNoExplicitValues(Schema $schema, array $fields): void {
 		$withheld = [];
@@ -5845,7 +5845,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @throws NotAuthorizedException When the filter names such a property.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function assertNoExplicitFilter(Schema $schema, array $filter): void {
 		$this->assertNoExplicitValues(

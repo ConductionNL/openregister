@@ -494,7 +494,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|JSONResponse The parameters, or a 400 naming the field.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
 	 */
 	private function withClassificationFilter(array $params): array|JSONResponse {
 		$filters = ($params['filters'] ?? []);
@@ -529,7 +529,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> The schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
 	 */
 	private function forCaller(array $schema): array {
 		if ($this->isAnonymousRequest() === false) {
@@ -1513,7 +1513,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 400 naming the field, or null when the body is fine.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
 	 */
 	private static function validateCatalogue(array $data): ?JSONResponse {
 		$violation = SchemaCatalogue::violation(data: $data);

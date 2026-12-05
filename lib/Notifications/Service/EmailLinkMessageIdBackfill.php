@@ -32,7 +32,7 @@ use OCP\IDBConnection;
  * keeps null: its replies stay `unthreaded`, which a person sees. The walk is
  * by id with a cursor, so such a link is read once per run, not forever.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class EmailLinkMessageIdBackfill {
 
@@ -66,7 +66,7 @@ class EmailLinkMessageIdBackfill {
 	 *
 	 * @return array{read: int, recorded: int} How many links were read and how many got an id.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function run(): array {
 		$tally = ['read' => 0, 'recorded' => 0];

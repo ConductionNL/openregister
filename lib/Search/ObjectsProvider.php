@@ -30,6 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing;
 use OCP\IUser;
 use OCA\OpenRegister\Search\SearchScopes;
 use OCP\Search\FilterDefinition;
@@ -140,6 +141,8 @@ class ObjectsProvider implements IFilteringProvider {
 	 *                                                 file match answers its owning object as an object hit
 	 * @param SearchProviderIdentities|null $identities The provider identity per claiming app;
 	 *                                                 null reads them from the scope catalog's claims
+	 * @param SearchIndexNarrowing|null $indexNarrowing The per-object index that names the schemas a term can
+	 *                                                 hit; null opens every searchable schema
 	 *
 	 * @return void
 	 *
@@ -152,6 +155,7 @@ class ObjectsProvider implements IFilteringProvider {
 		?SearchScopeCatalog $scopeCatalog = null,
 		private readonly ?FileHitSearch $fileHits = null,
 		?SearchProviderIdentities $identities = null,
+		private readonly ?SearchIndexNarrowing $indexNarrowing = null,
 	) {
 		$this->scopeCatalog = ($scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->identities   = ($identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
@@ -261,7 +265,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md
 	 */
 	public function getCustomFilters(): array {
 		return [
@@ -684,13 +688,41 @@ class ObjectsProvider implements IFilteringProvider {
 		}
 
 		return $this->target(
-			chunks: array_chunk($searchableIds, self::SCHEMA_CHUNK_SIZE),
+			chunks: array_chunk($this->indexNarrowed(schemaIds: $searchableIds, query: $query), self::SCHEMA_CHUNK_SIZE),
 			schema: null,
 			schemaIds: array_values(array_map('intval', $searchableIds)),
 			query: $query,
 			scopes: $scopes
 		);
 	}//end resolveSchemaTarget()
+
+	/**
+	 * The searchable schemas the object arm opens: the ones the search index says can hold a hit.
+	 *
+	 * Only the object arm is narrowed; the file arm keeps every searchable
+	 * schema. Without the file arm a file match widens the object search,
+	 * which the index cannot see, so nothing is narrowed then.
+	 *
+	 * @param array<int, int|string> $schemaIds The searchable schema ids.
+	 * @param ISearchQuery           $query     The query, for its term.
+	 *
+	 * @return array<int, int> The schema ids to search.
+	 *
+	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 */
+	private function indexNarrowed(array $schemaIds, ISearchQuery $query): array {
+		$schemaIds = array_values(array_map('intval', $schemaIds));
+		if ($this->indexNarrowing === null || $this->fileHits === null) {
+			return $schemaIds;
+		}
+
+		$term = $query->getFilter('term')?->get();
+		if (is_string($term) === false) {
+			return $schemaIds;
+		}
+
+		return $this->indexNarrowing->narrow(schemaIds: $schemaIds, term: $term);
+	}//end indexNarrowed()
 
 	/**
 	 * The search target, with the schema ids the file arm searches narrowed by a register named by slug.
@@ -767,7 +799,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, int> The schema ids of the identity's pairs.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function narrowedToIdentity(array $schemaIds, mixed $identity): array {
 		if ($this->namesIdentity(identity: $identity) === false || empty($schemaIds) === true) {
@@ -789,7 +821,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return bool True when the schema is searched.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identityKeepsSchema(mixed $identity, ?int $schemaId): bool {
 		if ($this->namesIdentity(identity: $identity) === false || $schemaId === null) {
@@ -821,7 +853,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, int> The schema ids; empty when the id names no identity.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identitySchemaIds(string $identity): array {
 		$wanted = $this->identities->byId(id: $identity);
@@ -1071,7 +1103,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return int|null The timestamp, or null when the schema declares none or the row has none.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	private function declaredOrderDate(mixed $row): ?int {
 		if ($this->output->declarations === null) {

@@ -46,12 +46,12 @@
 
 ## 7. Cross-app note (frontend — NOT in this backend change)
 
-- [ ] 7.1 Frontend must pass the scope signal: `scope="document"` for single-document uploads, `scope="dossier"` + a stable `dossierKey` (folder id) for folder uploads. (Backend ready: params accepted + parent-folder fallback.)
-  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
-- [ ] 7.2 Frontend must add a HARD WARNING that a dossier (folder) result is published as ONE publication/dossier — files MUST NOT be split into separate publications (keeps the dossier the disclosure unit; required for the per-dossier carry-over to be legally defensible).
-  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
-- [ ] 7.3 Cross-app (DocuDesk grondslagen-summary): the summary renders/keys off the placeholder TYPE — it MUST display the SAME localized label and parse localized labels present in the redacted document, so the report legend matches the document. Track as a cross-app follow-up (the summary is rendered in DocuDesk's tree).
-  - blocked (or-12, 5 Dec): rendered in DocuDesk's tree; open for the DocuDesk lane.
+- [x] 7.1 Frontend must pass the scope signal: `scope="document"` for single-document uploads, `scope="dossier"` + a stable `dossierKey` (folder id) for folder uploads. (Backend ready: params accepted + parent-folder fallback.)
+  - Done in DocuDesk (filinq, read on its development branch, or-12 5 Dec): `src/store/modules/anonymization.js` sends `scope: 'document'` for a single document and `src/store/modules/folderAnonymization.js` sends `scope: 'dossier'` with `dossierKey` set to the folder id; `AnonymizeRequestService` passes both through `AnonymizeOptions::withScope()` to OpenRegister.
+- [x] 7.2 Frontend must add a HARD WARNING that a dossier (folder) result is published as ONE publication/dossier — files MUST NOT be split into separate publications (keeps the dossier the disclosure unit; required for the per-dossier carry-over to be legally defensible).
+  - Done in DocuDesk (filinq development): `src/views/anonymization/FolderAnonymizationView.vue` shows a warning card that the folder is anonymised as one dossier, keeps placeholder numbers across its files, and must be published as a single publication, not split.
+- [x] 7.3 Cross-app (DocuDesk grondslagen-summary): the summary renders/keys off the placeholder TYPE — it MUST display the SAME localized label and parse localized labels present in the redacted document, so the report legend matches the document. Track as a cross-app follow-up (the summary is rendered in DocuDesk's tree).
+  - Done in DocuDesk (filinq development): `LegalBasesSummaryService::localizeEntityType()` translates the placeholder type for the same `LOCALIZABLE_ENTITY_TYPES` set as OpenRegister's `DocumentProcessingHandler`, through the same l10n keys, so the summary legend reads as the labels in the redacted document.
 
 ## 8. Cherry-pick to project branch (follow-up, not part of the development PR)
 
@@ -71,6 +71,7 @@
 
 Follow `openspec/woo-build-rules.md`.
 
+- Open (or-12, 5 Dec): V.3 needs the full unit suite, which this sandbox cannot finish in a run (2,242 of 70,019 tests in about seven minutes, no failure), and `check:strict` on main is red for inherited reasons outside this change (flow-typed-principals 7.4 lists them). OpenRegister's integration branch is main, so `development` in V.1 and V.5 reads as main.
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
 - [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
