@@ -220,3 +220,4 @@ RUNNING 2026-12-05T11:33Z
 - 2026-12-05T12:44Z MEASURING ministry run 47521195309 (thematiq d918fe5, dossiq 5edfc61, other refs apps.env): rijkshuisstijl-LpToday, -DqNota, -Header, -LpTeamLead, -DqKamervragen, -DqDossier.
 - 2026-12-05T12:44Z run 23 end. Next run: read 47521195309 (judge #2966 on LpToday); next flags: LpToday "Mijn nota's in de route" (status chip row and pills vs the board's rows with a straight coloured bar), extra widgets under Directie Beleid (launchpad page config in the ministry seed), KPI tile 3 width/colour; DqNota head (type chip, route actions as case-type header actions, breadcrumb). Lease free.
 - RUNNING 2026-12-05T13:11Z
+- 2026-12-05T13:12Z MEASURED ministry 20261205-1311 reports/ministry/20261205-1311 (run 47521195309; thematiq d918fe5, dossiq 5edfc61): DqDossier 14/13, DqKamervragen 11/6, DqNota 16/10, Header 7/0, LpTeamLead 20/1, LpToday 21/3 (was 30/3: #2966 landed).
