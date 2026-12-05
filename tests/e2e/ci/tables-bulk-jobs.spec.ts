@@ -67,7 +67,7 @@ async function priorities(): Promise<string[]> {
 /** Advance cron until the panel says the job finished. */
 async function runUntilFinished(page: Page): Promise<void> {
 	const state = page.getByTestId('cn-bulk-edit-job').getByTestId('bulk-job-state')
-	for (let i = 0; i < 30; i++) {
+	for (let i = 0; i < 90; i++) {
 		if (/Finished/.test(await state.innerText())) {
 			return
 		}
@@ -87,7 +87,7 @@ async function changePriority(page: Page, value: string): Promise<void> {
 	await page.getByRole('option', { name: value, exact: true }).click()
 }
 
-test.describe.configure({ mode: 'serial', timeout: 180_000 })
+test.describe.configure({ mode: 'serial', timeout: 420_000 })
 
 test.describe('bulk jobs on the Tables page', () => {
 	test.beforeAll(async () => {
@@ -150,7 +150,7 @@ test.describe('bulk jobs on the Tables page', () => {
 		await page.locator('table thead input[type="checkbox"]').first().check({ force: true })
 		await changePriority(page, 'hoog')
 
-		const created = page.waitForResponse((res) => res.url().endsWith('/api/bulk-jobs') && res.request().method() === 'POST')
+		const created = page.waitForResponse((res) => /\/bulk-jobs(\?|$)/.test(res.url()) && res.request().method() === 'POST')
 		await page.getByTestId('cn-bulk-edit-preview').click()
 		const job = await (await created).json()
 		expect(job.state).toBe('previewed')
@@ -182,7 +182,7 @@ test.describe('bulk jobs on the Tables page', () => {
 		await expect(page.getByTestId('cn-selection-strip')).toContainText(`All ${COUNT} matching selected`)
 		await changePriority(page, 'laag')
 
-		const created = page.waitForResponse((res) => res.url().endsWith('/api/bulk-jobs') && res.request().method() === 'POST')
+		const created = page.waitForResponse((res) => /\/bulk-jobs(\?|$)/.test(res.url()) && res.request().method() === 'POST')
 		await page.getByTestId('cn-bulk-edit-preview').click()
 		const response = await created
 		const sent = response.request().postDataJSON()

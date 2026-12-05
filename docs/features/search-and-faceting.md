@@ -73,6 +73,26 @@ the page address (`contentSearch=1`), so a shared link opens with it on.
 A search inside files looks at the best 50 matching passages, so on a very large set a
 record whose file matches weakly may be missing; narrow the search to find it.
 
+#### Change many records at once
+
+On the Tables page, tick the records you want to change. Ticking the box in the header ticks
+the whole page. Choose **Change a field** in the bar that appears. Pick one field, give it a
+value (or choose **Clear this field on every selected item**) and press **Preview**.
+
+Nothing is written yet. The preview says how many records will change, and how many are
+skipped because they already carry that value. Records you may not write are listed apart.
+Open a count to see those records and the reason for each one. Press **Apply** to write. The
+job keeps running when you close the dialog.
+
+Once the whole page is ticked and more records match your search, the bar offers
+**Select all N matching**. The change then reaches every matching record, on every page,
+not only the ones you see. Changing the search or a filter empties that selection. One job
+holds at most the instance's ceiling (1,000 records by default); a larger selection is
+refused and nothing is written.
+
+**Change status** in the actions menu moves the selection through one lifecycle step the
+same way.
+
 ## Field-Level Filtering
 
 Any schema property can be used as a filter parameter with comparison operators:
