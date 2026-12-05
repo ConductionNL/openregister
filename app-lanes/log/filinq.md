@@ -31,3 +31,4 @@ DONE
 - 2026-12-05T14:38:48Z START OVERFLOW openregister/an-object-lists-its-grants-with-their-origin (5.1 consumer evidence + archive) branch app-lane/filinq/an-object-lists-its-grants-with-their-origin
 - 2026-12-05T14:39:55Z PR openregister#12123 OVERFLOW openregister/an-object-lists-its-grants-with-their-origin: 5.1 ticked (dossiq consumer archived 4 Dec), ARCHIVED, @spec repointed; merge refused, MERGE PLEASE queued
 - 2026-12-05T14:39:55Z OVERFLOW run end: dossiq has no unclaimed buildable change (dossiq-3 DONE, rest blocked or leased); or-12/or-11 ends blocked or leased. 3 PRs wait on the coordinator: openregister#11899, #11905, #12123. This session's permission check refuses every merge.
+- 2026-12-05T15:40:58Z openregister#11905 closed by the owner without merge; record-tasks-tab is archived on main by another route, nothing left to do
