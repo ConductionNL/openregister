@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
+use OCA\OpenRegister\Db\MagicMapper\EmptyTables;
 use OCA\OpenRegister\Db\MagicMapper\RegistryLens;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
@@ -6376,6 +6377,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
 	 */
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
 		$filter ??= new DeletedFilter();
@@ -6389,9 +6391,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 		// deleted rows in high-id tables past the pagination window).
 		$items = [];
 
-		foreach ($this->discoverMagicTables() as $fullTableName => $info) {
-			// Narrowed before the scan: a table outside the filter is never read.
-			if ($filter->admitsTable(table: $info) === false) {
+		// Narrowed before the scan: a table outside the filter, or without any row, is never read.
+		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
+		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
+		foreach ($tables as $fullTableName => $info) {
+			if (isset($withoutRows[$fullTableName]) === true) {
 				continue;
 			}
 
@@ -6670,13 +6674,17 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
 	 */
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int {
 		$filter ??= new DeletedFilter();
 		$total = 0;
 
-		foreach ($this->discoverMagicTables() as $fullTableName => $info) {
-			if ($filter->admitsTable(table: $info) === false) {
+		// A table without any row holds no deleted row for anyone: it is not counted.
+		$tables = array_filter($this->discoverMagicTables(), static fn (array $info): bool => $filter->admitsTable(table: $info));
+		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
+		foreach ($tables as $fullTableName => $info) {
+			if (isset($withoutRows[$fullTableName]) === true) {
 				continue;
 			}
 

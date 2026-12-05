@@ -122,21 +122,35 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(500, $result->getStatus());
 	}
 
-	public function testStatisticsSuccess(): void {
-		// All three come from the cross-table trash scan (BUG-1 fix): the total
-		// without a window, today and this week with a deletion window.
-		$calls = [];
-		$this->objectMapper->expects($this->never())->method('countAll');
+	/**
+	 * Count the calls of the cross-table trash count, answering per window.
+	 *
+	 * @param int                                                             $total The total without a window.
+	 * @param int                                                             $week  The last seven days.
+	 * @param int                                                             $today Today.
+	 * @param array<int, \OCA\OpenRegister\Db\MagicMapper\DeletedFilter|null> $calls Receives each call's filter.
+	 *
+	 * @return void
+	 */
+	private function trashCounts(int $total, int $week, int $today, array &$calls): void {
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (bool $_rbac = true, bool $_multitenancy = true, ?\OCA\OpenRegister\Db\MagicMapper\DeletedFilter $filter = null) use (&$calls): int {
+			static function (bool $_rbac = true, bool $_multitenancy = true, ?\OCA\OpenRegister\Db\MagicMapper\DeletedFilter $filter = null) use (&$calls, $total, $week, $today): int {
 				$calls[] = $filter;
-				return match (count($calls)) {
-					1 => 100,
-					2 => 5,
-					default => 20,
-				};
+				if ($filter === null) {
+					return $total;
+				}
+
+				return ($filter->deletedSince == new \DateTimeImmutable('today')) ? $today : $week;
 			}
 		);
+	}
+
+	public function testStatisticsSuccess(): void {
+		// All three come from the cross-table trash scan (BUG-1 fix): the total
+		// without a window, this week and today with a deletion window.
+		$calls = [];
+		$this->objectMapper->expects($this->never())->method('countAll');
+		$this->trashCounts(total: 100, week: 20, today: 5, calls: $calls);
 
 		$result = $this->controller->statistics();
 
@@ -146,12 +160,41 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(5, $data['deletedToday']);
 		$this->assertEquals(20, $data['deletedThisWeek']);
 
+		$this->assertCount(3, $calls);
 		$this->assertNull($calls[0]);
 		$today = new \DateTimeImmutable('today');
-		$this->assertEquals($today, $calls[1]->deletedSince);
-		$this->assertEquals($today->modify('-7 days'), $calls[2]->deletedSince);
+		$this->assertEquals($today->modify('-7 days'), $calls[1]->deletedSince);
+		$this->assertEquals($today, $calls[2]->deletedSince);
 		$this->assertNull($calls[1]->registerId);
 		$this->assertNull($calls[2]->schemaId);
+	}
+
+	/**
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
+	 */
+	public function testAnEmptyTrashIsCountedOnce(): void {
+		$calls = [];
+		$this->trashCounts(total: 0, week: 0, today: 0, calls: $calls);
+
+		$data = $this->controller->statistics()->getData();
+
+		$this->assertSame(['totalDeleted' => 0, 'deletedToday' => 0, 'deletedThisWeek' => 0, 'oldestDays' => 0], $data);
+		$this->assertSame([null], $calls);
+	}
+
+	/**
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
+	 */
+	public function testNothingDeletedThisWeekLeavesTodayUncounted(): void {
+		$calls = [];
+		$this->trashCounts(total: 7, week: 0, today: 0, calls: $calls);
+
+		$data = $this->controller->statistics()->getData();
+
+		$this->assertSame(7, $data['totalDeleted']);
+		$this->assertSame(0, $data['deletedThisWeek']);
+		$this->assertSame(0, $data['deletedToday']);
+		$this->assertCount(2, $calls);
 	}
 
 	public function testStatisticsException(): void {
