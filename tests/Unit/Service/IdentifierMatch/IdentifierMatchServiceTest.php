@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
@@ -381,6 +382,8 @@ class IdentifierMatchServiceTest extends TestCase {
 				return [self::row()];
 			}
 		);
+		$audit = $this->createMock(originalClassName: IdentifierMatchAudit::class);
+		$audit->expects($this->once())->method('record')->willReturn(true);
 		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 		$service = new IdentifierMatchService(
@@ -388,10 +391,11 @@ class IdentifierMatchServiceTest extends TestCase {
 			catalog: $catalog,
 			objectService: $this->objects,
 			logger: new NullLogger(),
-			explicitReveal: $reveal
+			explicitReveal: $reveal,
+			audit: $audit
 		);
 
-		$matches = $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]);
+		$matches = $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
 		$this->assertCount(expectedCount: 1, haystack: $matches);
 		$this->assertSame(expected: self::UUID, actual: $matches[0]['id']);
