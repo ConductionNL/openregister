@@ -11,7 +11,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/platform-cloud-federation-provider/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-platform-cloud-federation-provider/tasks.md
  */
 
 import type { APIRequestContext } from '@playwright/test'
