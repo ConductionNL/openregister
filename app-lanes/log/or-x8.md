@@ -12,3 +12,4 @@
 - 2026-12-05T23:30:21Z PR nextcloud-vue#3043 (archive batch of 4 finished changes); MERGE PLEASE queued (nextcloud-vue goes through the coordinator's merge queue).
 - 2026-12-05T23:31:14Z START OVERFLOW nextcloud-vue/dialog-shell 5.1 only (the two jest reds or-11 named: stale banner third-action test, 'Drop files here' still in the nl baseline; then full jest + build) branch app-lane/or-x8/dialog-shell-verify-reds
 - 2026-12-05T23:39:57Z PR nextcloud-vue#3044 (dialog-shell 5.1: two jest reds fixed, full jest 24717/24717, build, a11y 176/176; ticked). MERGE PLEASE queued.
+- 2026-12-05T23:46:09Z nextcloud-vue#3044 grew: dialog-shell 5.3 e2e (12/12 both looks) and a CnDialog fix it found (danger dialog did not return focus to the trigger). MERGE PLEASE updated.
