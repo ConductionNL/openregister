@@ -48,6 +48,8 @@ class ObjectTaskRecord {
 	 * @param string|null            $mandate        The authority a delegation relied on.
 	 * @param DateTimeImmutable|null $decidedAt      When it was finished.
 	 * @param DateTimeImmutable|null $createdAt      When it was created.
+	 * @param string|null            $kind           The kind of work, such as `advice`; null for an unkinded task.
+	 * @param DateTimeImmutable|null $dueAt          When it is due.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A record field, not a mode switch.
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) One field per published column.
@@ -67,6 +69,8 @@ class ObjectTaskRecord {
 		public readonly ?string $mandate=null,
 		public readonly ?DateTimeImmutable $decidedAt=null,
 		public readonly ?DateTimeImmutable $createdAt=null,
+		public readonly ?string $kind=null,
+		public readonly ?DateTimeImmutable $dueAt=null,
 	) {
 	}//end __construct()
 }//end class

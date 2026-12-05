@@ -149,7 +149,7 @@ describe('api token configuration', () => {
 		fields[0].vm.$emit('update:modelValue', 'ghp_typed')
 		const buttons = wrapper
 			.findAllComponents({ name: 'NcButton' })
-			.filter((button) => button.text().includes('Token'))
+			.filter((button) => button.text().includes('token'))
 		expect(buttons).toHaveLength(6)
 		buttons.slice(0, 3).forEach((button) => button.vm.$attrs.onClick())
 		fields[1].vm.$emit('update:modelValue', 'glpat_typed')
