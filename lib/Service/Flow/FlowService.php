@@ -180,7 +180,8 @@ class FlowService implements FlowServiceInterface {
 				app: $query->filters['app'] ?? null,
 				applicationSlug: $query->filters['applicationSlug'] ?? null,
 				organisation: $organisation,
-				enabled: $query->filters['enabled'] ?? null
+				enabled: $query->filters['enabled'] ?? null,
+				viewer: $this->runAuthorization()->viewer()
 			),
 			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
 		);
@@ -202,7 +203,7 @@ class FlowService implements FlowServiceInterface {
 			return 0;
 		}
 
-		$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation);
+		$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation, viewer: $this->runAuthorization()->viewer());
 		return $this->definitions->mapper->countFlows(selection: $selection);
 	}//end count()
 
@@ -228,8 +229,24 @@ class FlowService implements FlowServiceInterface {
 			throw new DoesNotExistException('No such flow');
 		}
 
+		// Owner, a share, or an administrator (shared-credentials-and-flows,
+		// group 6). Same exception again: an unshared flow is not an oracle.
+		$viewer = $this->runAuthorization()->viewer();
+		if ($viewer !== null && $viewer->sees(flow: $flow) === false) {
+			throw new DoesNotExistException('No such flow');
+		}
+
 		return $flow;
 	}//end find()
+
+	/**
+	 * The run decision, which also answers who may see a flow.
+	 *
+	 * @return FlowRunAuthorization
+	 */
+	private function runAuthorization(): FlowRunAuthorization {
+		return ($this->dispatch->runAuthorization ?? new FlowRunAuthorization());
+	}//end runAuthorization()
 
 	/**
 	 * Refuse unless this caller may run THIS flow.
@@ -252,7 +269,7 @@ class FlowService implements FlowServiceInterface {
 	 * @spec openspec/changes/flow-runs-honour-their-declaration/specs/flow-engine/spec.md
 	 */
 	public function assertRunnable(Flow $flow): void {
-		$authorization = ($this->dispatch->runAuthorization ?? new FlowRunAuthorization());
+		$authorization = $this->runAuthorization();
 
 		$verdict = $authorization->verdictFor(flow: $flow);
 		if ($verdict === FlowRunAuthorization::ALLOWED) {
