@@ -11,3 +11,4 @@
       `tryResolveMcpProviderCandidate()` and the discovery cache — follow-up,
       once the fleet has migrated.
       > blocked (or-12, 5 Dec): the apps named above have migrated, but others outside this change still register the `IMcpToolProvider::{appId}` alias (at least petstore, and portaliq per its README); removing the scan now would drop their tools. Remove it once a fleet search for `IMcpToolProvider::` finds no registration.
+      > hermiq lane (overflow), 5 Dec: fleet search over every app's `development` branch. Migrated to the event, PRs open on development (diff checks and unit suites green, merges queued): petstore#101, portaliq#3632, shillinq#3623, stackiq#2428 (portaliq, shillinq and stackiq keep the alias only when the event class is absent, as hermiq, buildiq and decidiq do). Still alias-only: launchpad (`lib/AppInfo/Application.php`), owned by the local launchpad lanes. The scan can go once those four merge and launchpad migrates.
