@@ -160,10 +160,10 @@ class RegisterCalendar implements ICalendar {
 		?int $limit = null,
 		?int $offset = null,
 	): array {
-		$shape = new VeventSearchShape();
-		if ($shape->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
+		$wrapper = new VeventComponents();
+		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
 			$results = $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
-			return $shape->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
+			return $wrapper->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
 		}
 
 		return $this->searchOrEmpty(
