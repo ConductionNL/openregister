@@ -7,7 +7,7 @@
 		@closing="$emit('close')">
 		<div class="dialog-content">
 			<p class="validate-description">
-				{{ t('openregister', 'Re-save objects to run validation and business logic again under the current rules and schemas.') }}
+				{{ t('openregister', 'Mass validation re-saves objects, so validation and business logic run again under the current rules and schemas.') }}
 			</p>
 
 			<!-- Loading State -->
