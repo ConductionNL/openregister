@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\EventDispatcher\Event;
  * Dispatched once per request, the first time a seed provider is looked up;
  * a leaf app's listener adds its provider.
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
  */
 class RegisterSeedActionProvidersEvent extends Event {
 

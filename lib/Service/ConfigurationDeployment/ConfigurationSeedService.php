@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class ConfigurationSeedService {
 	 *
 	 * @throws DeploymentRefusedException When the set cannot be opened.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function seed(?string $name = null): array {
 		$set = $this->drafts->openSet(
@@ -163,7 +163,7 @@ class ConfigurationSeedService {
 	 *
 	 * @throws DeploymentRefusedException 404 when no installed app offers that provider.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
 	 */
 	public function seedFrom(string $providerId, ?string $name=null): array {
 		$provider = $this->providers?->get(id: $providerId);
@@ -244,7 +244,7 @@ class ConfigurationSeedService {
 	 *
 	 * @return array<string, mixed>|null The default, or null when there is none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function defaultFor(string $getter, ?string $section): ?array {
 		try {
@@ -274,7 +274,7 @@ class ConfigurationSeedService {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function answer(ConfigurationDraftSet $set, array $seeded, array $skipped): array {
 		$message = sprintf(

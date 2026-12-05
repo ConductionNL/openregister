@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -195,7 +195,7 @@ class ConfigurationDeployment extends Entity implements JsonSerializable {
 	 *
 	 * @return boolean True when it names a deployment it restores.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function isRollback(): bool {
 		return $this->restoresUuid !== null;
@@ -207,7 +207,7 @@ class ConfigurationDeployment extends Entity implements JsonSerializable {
 	 *
 	 * @return array<int, array<string, mixed>> The changes.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function readChanges(): array {
 		return ($this->changes ?? []);

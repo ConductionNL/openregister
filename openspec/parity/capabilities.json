@@ -8754,7 +8754,7 @@
     "change": "configuration-as-a-deployment",
     "requirement": [
      "openspec/specs/environment-otap :: Configuration promotion MUST transfer settings between OTAP environments",
-     "openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md :: A deployment applies a draft set as one named unit, and a rollback is a deployment (REQ-CAD-002)"
+     "openspec/specs/configuration-deployment/spec.md :: A deployment applies a draft set as one named unit, and a rollback is a deployment (REQ-CAD-002)"
     ]
    },
    "reachedOn": "API only: /api/configuration/draft-sets",

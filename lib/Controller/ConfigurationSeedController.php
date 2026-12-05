@@ -32,7 +32,7 @@ use OCP\IRequest;
 /**
  * The seed action of the configuration lifecycle.
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 class ConfigurationSeedController extends Controller {
 
@@ -62,7 +62,7 @@ class ConfigurationSeedController extends Controller {
 	 *
 	 * @return JSONResponse The set, what was staged, and what was skipped.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function create(): JSONResponse {
 		$name = trim((string)($this->request->getParam(key: 'name') ?? ''));
@@ -92,7 +92,7 @@ class ConfigurationSeedController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the set, what was staged and what was skipped; 404 for an unknown provider.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
 	 */
 	public function createFor(string $provider): JSONResponse {
 		$name = trim((string)($this->request->getParam(key: 'name') ?? ''));
