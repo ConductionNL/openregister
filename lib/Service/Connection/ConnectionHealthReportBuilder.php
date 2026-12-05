@@ -562,7 +562,7 @@ class ConnectionHealthReportBuilder {
 	 * @return string The safe cell.
 	 */
 	private function formulaSafe(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 			return "'" . $value;
 		}
 
