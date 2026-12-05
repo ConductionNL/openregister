@@ -229,6 +229,7 @@
 
 Follow `openspec/woo-build-rules.md`.
 
+- Open (or-12, 5 Dec): V.3 needs the full unit suite, which this sandbox cannot finish in a run (2,242 of 70,019 tests in about seven minutes, no failure), and `check:strict` on main is red for inherited reasons outside this change (flow-typed-principals 7.4 lists them). OpenRegister's integration branch is main, so `development` in V.1 and V.5 reads as main.
 - [ ] V.1 Work in your own clone, branched with `git checkout --no-track -b <branch> origin/development`, with `TMPDIR` set to a sibling directory outside the clone. Verify: `git rev-parse --show-toplevel` runs in the same command as every `git add`.
 - [ ] V.2 Every test named above fails on `origin/development` and passes on the branch. Verify: run each new test file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body. A test that passes on today's code proves nothing and does not count.
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
