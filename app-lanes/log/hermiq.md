@@ -18,3 +18,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:25:16Z MERGED hermiq#2212 archived agents-sharing-and-catalog-columns and agent-data-migration. 14 changes left open, every open task blocked (COORDINATOR-QUEUE NOTE).
 DONE
+- 2026-12-05T09:49:55Z OVERFLOW run start
+- 2026-12-05T09:49:55Z START OVERFLOW openregister/or-mcp-registration-event (hermiq migration; dossiq's unleased changes all deferred/externally blocked) branch app-lane/hermiq/or-mcp-registration-event-hermiq
