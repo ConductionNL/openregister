@@ -15,18 +15,18 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Listener;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\Files\File;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * listener runs after files_versions has stored the version and records the
  * writer as the author, acting as the openregister account, which owns the file.
  *
+ * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
+ *
  * @template-implements IEventListener<NodeWrittenEvent>
  */
 final class ObjectFileVersionAuthorListener implements IEventListener {
@@ -51,6 +53,11 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 	private const VERSION_MANAGER = 'OCA\Files_Versions\Versions\IVersionManager';
 
 	/**
+	 * The account that owns every object's file (DocumentStore::ACCOUNT).
+	 */
+	private const ACCOUNT = 'openregister';
+
+	/**
 	 * The metadata key files_versions reads a version's author from.
 	 */
 	private const AUTHOR = 'author';
@@ -59,11 +66,13 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param IUserSession       $userSession The session that holds the writer.
-	 * @param ContainerInterface $container   Resolves the versions manager and the openregister account lazily.
+	 * @param IUserManager       $userManager Finds the openregister account.
+	 * @param ContainerInterface $container   Resolves the versions manager lazily.
 	 * @param LoggerInterface    $logger      Logs a version that could not be stamped.
 	 */
 	public function __construct(
 		private readonly IUserSession $userSession,
+		private readonly IUserManager $userManager,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -76,7 +85,7 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof NodeWrittenEvent) === false) {
@@ -85,23 +94,17 @@ final class ObjectFileVersionAuthorListener implements IEventListener {
 
 		$node   = $event->getNode();
 		$writer = $this->userSession->getUser();
-		if (($node instanceof File) === false || $writer === null) {
+		if (($node instanceof File) === false || $writer === null || $writer->getUID() === self::ACCOUNT) {
 			return;
 		}
 
-		try {
-			$account = $this->container->get(FileAccountInterface::class)->getUser();
-		} catch (\Throwable $e) {
+		if (str_starts_with($node->getPath(), '/' . self::ACCOUNT . '/files/') === false) {
 			return;
 		}
 
-		$owner = $account->getUID();
-		if ($writer->getUID() === $owner || str_starts_with($node->getPath(), '/' . $owner . '/files/') === false) {
-			return;
-		}
-
+		$account = $this->userManager->get(self::ACCOUNT);
 		$manager = $this->versionManager();
-		if ($manager === null) {
+		if ($account === null || $manager === null) {
 			return;
 		}
 

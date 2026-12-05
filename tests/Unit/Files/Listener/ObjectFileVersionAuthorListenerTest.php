@@ -12,14 +12,13 @@
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md#requirement-nextcloud-office-opens-an-objects-document-by-the-object-rule-req-ofoa-006
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Listener;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
 use OCP\EventDispatcher\Event;
 use OCP\Files\Events\Node\NodeWrittenEvent;
@@ -27,6 +26,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\IUser;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 use PHPUnit\Framework\TestCase;
@@ -65,6 +65,13 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 	private array $services = [];
 
 	/**
+	 * The openregister account, or null when it does not exist.
+	 *
+	 * @var IUser|null
+	 */
+	private ?IUser $account = null;
+
+	/**
 	 * Recorded log lines.
 	 *
 	 * @var list<string>
@@ -82,10 +89,8 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 			eval('namespace OCA\Files_Versions\Versions; interface IVersionManager {}');
 		}
 
-		$this->active = $this->user(uid: 'behandelaar');
-		$account      = $this->createMock(FileAccountInterface::class);
-		$account->method('getUser')->willReturn($this->user(uid: 'openregister'));
-		$this->services[FileAccountInterface::class] = $account;
+		$this->active  = $this->user(uid: 'behandelaar');
+		$this->account = $this->user(uid: 'openregister');
 	}//end setUp()
 
 	/**
@@ -194,7 +199,10 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 			}
 		};
 
-		return new ObjectFileVersionAuthorListener(userSession: $session, container: $container, logger: $logger);
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'openregister' ? $this->account : null);
+
+		return new ObjectFileVersionAuthorListener(userSession: $session, userManager: $users, container: $container, logger: $logger);
 	}//end listener()
 
 	/**
@@ -217,8 +225,8 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 
 	/**
 	 * Writes the listener leaves alone: another event, a folder, nobody signed
-	 * in, the openregister account itself, a file outside its home, and no
-	 * versions manager.
+	 * in, the openregister account itself, a file outside its home, no
+	 * versions manager, and no openregister account.
 	 *
 	 * @return void
 	 */
@@ -242,6 +250,10 @@ class ObjectFileVersionAuthorListenerTest extends TestCase {
 		$listener->handle(new NodeWrittenEvent($this->file(path: self::OBJECT_FILE)));
 
 		$this->services[self::MANAGER] = new \RuntimeException('files_versions is disabled');
+		$listener->handle(new NodeWrittenEvent($this->file(path: self::OBJECT_FILE)));
+
+		$this->services[self::MANAGER] = $manager;
+		$this->account = null;
 		$listener->handle(new NodeWrittenEvent($this->file(path: self::OBJECT_FILE)));
 
 		self::assertSame([], $manager->stamps);
