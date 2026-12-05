@@ -50,6 +50,7 @@
 		"Quota": "Romansh 'quota' is the Romance form, spelled identically; ca and fr keep it unchanged too",
 		"RBAC": "acronym for Role-Based Access Control, used untranslated as a term of art",
 		"Objects": "Romansh pluralises with +s, so 'objects' is identical",
+		"Objects: {count}": "the 'Objects' cognate above followed by a count; Romansh 'objects' is spelled identically",
 		"objects": "lowercase inline form, which is this bundle's capitalisation convention for this term",
 		"Parallel:": "Romansh 'parallel' is spelled identically; the bundle writes 'Modus parallel'",
 		"Port": "Romansh 'port' is spelled identically in the networking sense",
