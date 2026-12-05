@@ -22,9 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use Throwable;
 
 /**
@@ -43,12 +41,10 @@ class BaseImportHistory {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectOperationsInterface    $objects Reads the imported record.
-	 * @param ObjectAuditRecorderInterface $trail   Writes the entry.
+	 * @param ObjectActivityAuditInterface $trail Writes an entry on an object's audit trail, read in the system context.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
-		private readonly ObjectAuditRecorderInterface $trail,
+		private readonly ObjectActivityAuditInterface $trail,
 	) {
 	}//end __construct()
 
@@ -86,15 +82,17 @@ class BaseImportHistory {
 
 			unset($values[$entry['column']]);
 			try {
-				$object = $this->objects->findSilent(id: $uuid, _rbac: false, _multitenancy: false);
-				$this->trail->writeObjectEvent(
-					entry: new ObjectAuditEntry(
-						object: $object,
-						action: self::ACTION,
-						context: ['source' => $source, 'table' => $table->name, 'row' => (string) $rowId, 'values' => $values],
-						actorId: $actorId,
-						actorName: $actorName
-					)
+				$this->trail->record(
+					objectUuid: $uuid,
+					action: self::ACTION,
+					context: [
+						'source' => $source,
+						'table' => $table->name,
+						'row' => (string) $rowId,
+						'values' => $values,
+						'importedBy' => $actorId,
+						'importedByName' => $actorName,
+					]
 				);
 				$outcome['entries']++;
 			} catch (Throwable) {

@@ -25,10 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
@@ -42,7 +39,7 @@ use RuntimeException;
 final class BaseImportHistoryTest extends TestCase {
 
 	/**
-	 * @var list<ObjectAuditEntry>
+	 * @var list<array{uuid: string, action: string, context: array<string, mixed>}>
 	 */
 	private array $written = [];
 
@@ -57,14 +54,19 @@ final class BaseImportHistoryTest extends TestCase {
 		);
 
 		$this->assertSame(['table' => 'Statushistorie', 'parent' => 'Meldingen', 'entries' => 3, 'skipped' => 0], $outcome);
-		$uuids = array_map(static fn (ObjectAuditEntry $entry): string => $entry->object->getUuid(), $this->written);
-		$this->assertSame(['uuid-a', 'uuid-a', 'uuid-b'], $uuids);
+		$this->assertSame(['uuid-a', 'uuid-a', 'uuid-b'], array_column($this->written, 'uuid'));
 		$first = $this->written[0];
-		$this->assertSame(BaseImportHistory::ACTION, $first->action);
-		$this->assertSame(['beheer', 'Beheerder'], [$first->actorId, $first->actorName]);
+		$this->assertSame(BaseImportHistory::ACTION, $first['action']);
 		$this->assertSame(
-			['source' => 'nocodb', 'table' => 'Statushistorie', 'row' => '10', 'values' => ['Status' => 'Ontvangen', 'Datum' => '2026-11-02']],
-			$first->context
+			[
+				'source' => 'nocodb',
+				'table' => 'Statushistorie',
+				'row' => '10',
+				'values' => ['Status' => 'Ontvangen', 'Datum' => '2026-11-02'],
+				'importedBy' => 'beheer',
+				'importedByName' => 'Beheerder',
+			],
+			$first['context']
 		);
 	}
 
@@ -92,27 +94,18 @@ final class BaseImportHistoryTest extends TestCase {
 	}
 
 	private function history(string $failOn=''): BaseImportHistory {
-		$objects = $this->createMock(ObjectOperationsInterface::class);
-		$objects->method('findSilent')->willReturnCallback(
-			static function (string $id): ObjectEntity {
-				$object = new ObjectEntity();
-				$object->setUuid($id);
-				return $object;
-			}
-		);
-
-		$trail = $this->createMock(ObjectAuditRecorderInterface::class);
-		$trail->method('writeObjectEvent')->willReturnCallback(
-			function (ObjectAuditEntry $entry) use ($failOn): void {
-				if ($entry->object->getUuid() === $failOn) {
+		$trail = $this->createMock(ObjectActivityAuditInterface::class);
+		$trail->method('record')->willReturnCallback(
+			function (string $objectUuid, string $action, array $context) use ($failOn): void {
+				if ($objectUuid === $failOn) {
 					throw new RuntimeException('trail refused');
 				}
 
-				$this->written[] = $entry;
+				$this->written[] = ['uuid' => $objectUuid, 'action' => $action, 'context' => $context];
 			}
 		);
 
-		return new BaseImportHistory(objects: $objects, trail: $trail);
+		return new BaseImportHistory(trail: $trail);
 	}
 
 	private function table(): BaseTable {

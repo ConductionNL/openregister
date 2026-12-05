@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 
 /**
@@ -50,7 +49,6 @@ final class ComplianceMapperBindings {
 		ContentReportMapperInterface::class         => ContentReportMapper::class,
 		ErasurePreviewMapperInterface::class        => ErasurePreviewMapper::class,
 		GdprEntityMapperInterface::class            => GdprEntityMapper::class,
-		ObjectAuditRecorderInterface::class         => AuditTrailMapper::class,
 		ProcessingLogMapperInterface::class         => ProcessingLogMapper::class,
 		ProcessingPurposeMapperInterface::class     => ProcessingPurposeMapper::class,
 		QualityAuditMapperInterface::class          => QualityAuditMapper::class,
