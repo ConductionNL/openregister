@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Db
+ * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  * @author   Conduction Development Team <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.OpenRegister.app
@@ -20,9 +20,9 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
-use OCA\OpenRegister\Db\DeferredEventSnapshots;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -31,7 +31,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\DeferredEventSnapshots
+ * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
  */
 class DeferredEventSnapshotsTest extends TestCase {
 

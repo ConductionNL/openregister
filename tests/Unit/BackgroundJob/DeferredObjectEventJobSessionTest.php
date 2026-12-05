@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
-use OCA\OpenRegister\Db\DeferredEventSnapshots;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;

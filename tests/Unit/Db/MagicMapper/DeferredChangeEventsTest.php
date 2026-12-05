@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
-use OCA\OpenRegister\Db\DeferredEventSnapshots;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents;
 use OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral;
 use OCA\OpenRegister\Db\ObjectEntity;

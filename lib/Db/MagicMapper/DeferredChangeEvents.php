@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
 use OCA\OpenRegister\Db\AfterCommitQueue;
-use OCA\OpenRegister\Db\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCP\BackgroundJob\IJobList;
