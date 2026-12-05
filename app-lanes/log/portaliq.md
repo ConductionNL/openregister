@@ -6,3 +6,4 @@
 - 2026-12-05T12:10:28Z PHASE 4 ARCHIVE: no change has all tasks ticked (cosign-waits-on-the-case T05, instance-loopback-self-calls T5, submit-creates-the-case-directly 4.3/5.5 open, external). Nothing archived.
 DONE
 - 2026-12-05T12:10:50Z OVERFLOW run start
+- 2026-12-05T12:12:55Z START OVERFLOW dossiq/attention-reasons-in-the-readers-language branch app-lane/portaliq/attention-reasons-in-the-readers-language (all tasks ticked; archive + source-catalogue fix)
