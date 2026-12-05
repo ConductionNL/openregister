@@ -100,7 +100,7 @@ interface ScheduledReportInterface extends JsonSerializable {
 	 *
 	 * @return string The kind.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getKindOrDefault(): string;
 
@@ -109,7 +109,7 @@ interface ScheduledReportInterface extends JsonSerializable {
 	 *
 	 * @return array<string, mixed> The options.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	public function getOptionsArray(): array;
 

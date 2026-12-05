@@ -7,7 +7,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * CONNECTION REPORT — the daily connection report by e-mail, from the
  * Connections page.
  *
- * @spec openspec/changes/connections-daily-report-mail/tasks.md#task-5.2
+ * @spec openspec/changes/archive/2026-12-05-connections-daily-report-mail/tasks.md#task-5.2
  *
  * An administrator opens the Connections page, opens "Daily report by e-mail"
  * from the page actions, switches the report on for all administrators, saves,
