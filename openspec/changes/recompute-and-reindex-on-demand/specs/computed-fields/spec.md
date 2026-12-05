@@ -31,12 +31,12 @@ status: proposed
 
 ### Requirement: A parent's change re-derives the children that read it (REQ-RRD-002)
 
-On every object update, OpenRegister SHALL determine, from the declared calculations, which schemas read the updated object's schema through a relation, and which of the read properties changed between the old and the new object. When at least one changed, it SHALL queue one recorded recompute run over the children whose relation points at the updated object, deduplicated per parent while a run for it is pending, and the run SHALL be listed on the operations console with its counts. When none of the read properties changed, nothing SHALL be queued.
+On every object update, OpenRegister SHALL determine, from the declared calculations, which schemas read the updated object's schema through a relation, and which of the read properties changed between the old and the new object. When at least one changed, it SHALL re-derive the children whose relation points at the updated object: up to 200 within the save, and for a larger set it SHALL queue one recorded recompute run over all of them, deduplicated per parent while a run for it is pending, listed on the operations console with its counts. When none of the read properties changed, nothing SHALL be queued.
 
 #### Scenario: renaming a case type updates its cases' derived label
 - **GIVEN** cases with a calculation `typeLabel` reading `@ref.caseType.title`
 - **WHEN** an administrator renames the case type
-- **THEN** a recompute run for that case type's cases appears on the operations console, and after it ends every case's `typeLabel` holds the new name and is found by searching it
+- **THEN** every case's `typeLabel` holds the new name and is found by searching it: within the save for up to 200 cases, and above that after the recompute run that appears on the operations console ends
 
 #### Scenario: an unrelated change queues nothing
 <!-- @e2e exclude Covered by PHPUnit CalculationDependencyListenerTest::testAnUnreadPropertyChangeQueuesNothing with the real ObjectUpdatedEvent. -->
