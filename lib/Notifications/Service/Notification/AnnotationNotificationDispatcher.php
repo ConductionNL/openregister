@@ -547,6 +547,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function narrowToNoteReaders(RuleFiring $firing): void {
 		$uids     = $this->noteContext()->withoutAuthor(uids: $firing->recipients, context: $firing->context);
+		$uids     = $this->noteContext()->withinAudience(uids: $uids, context: $firing->context);
 		$readable = $this->audience->readable;
 		if ($readable === null) {
 			$this->logger->warning(sprintf('[AnnotationNotificationDispatcher] rule="%s" noteAdded without a read check reaches nobody', $firing->ruleId));

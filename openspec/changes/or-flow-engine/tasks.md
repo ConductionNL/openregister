@@ -42,10 +42,12 @@
       flow-engine-unification; tests/Unit/Service/Flow/FlowRunMarkingStoreDeltaTest.php)
 - [ ] 4.2 Relocate openconnector's `flow` schema + `FlowRunnerService`; resolve
       `order`-as-identity before a canvas can drive it
+      Blocked (or-02, 5 Dec): ConductionNL/openconnector, outside this lane's repositories.
 - [x] 4.3 Move openbuild's `DecisionTableEvaluator` to OR as the shared
       decision-table service (verified: lib/Service/Dmn/DecisionTableEvaluator.php,
       tests/Unit/Service/Dmn/DecisionTableEvaluatorTest.php)
 - [ ] 4.4 DMN/CMMN interchange (openregister#466) — driver unconfirmed
+      Blocked (or-02, 5 Dec): no driver confirmed (openregister#466).
 
 ## Item data channel
 

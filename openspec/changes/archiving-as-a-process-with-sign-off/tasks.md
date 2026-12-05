@@ -36,7 +36,8 @@
 
 ## 7. Hand over
 
-- [ ] 7.1 Hand the format half to the filinq lane (C-documents-9, C-documents-21, C-documents-33) and the resultaattype half to the dossiq lane, with ledger rows 11.22, 13.24, 7.7 and 8.1.
+- [x] 7.1 Hand the format half to the filinq lane (C-documents-9, C-documents-21, C-documents-33) and the resultaattype half to the dossiq lane, with ledger rows 11.22, 13.24, 7.7 and 8.1.
+  - Handed over (5 Dec, or-11): two HANDOFF lines in COORDINATOR-QUEUE.md on sig-pipeline/state, the format half to filinq (C-documents-9, -21, -33) and the resultaattype half to dossiq, both with ledger rows 11.22, 13.24, 7.7, 8.1.
 - [x] 7.2 Record C-integrations-24 as an audit to commission rather than code to write (proposal, "Out of scope").
 
 ## 8. The two declarations a consumer actually writes

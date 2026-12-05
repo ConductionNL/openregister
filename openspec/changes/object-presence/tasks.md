@@ -9,8 +9,10 @@
 
 ## 2. Client
 
-- [ ] 2.1 `presence(objectUuid)` in the live-updates plugin: heartbeat every 30 s, departure on unmount, reactive list from pushes. (not run: a nextcloud-vue change (live-updates plugin))
-- [ ] 2.2 A presence avatar component in the shared runtime. (not run: a nextcloud-vue change (shared runtime))
+- [x] 2.1 `presence(objectUuid)` in the live-updates plugin: heartbeat every 30 s, departure on unmount, reactive list from pushes. (not run: a nextcloud-vue change (live-updates plugin))
+  - Verified (5 Dec, or-11): nextcloud-vue development `src/composables/useObjectPresence.js` (beat paced by the server's `beatSeconds`, 30 s fallback; depart on scope dispose and `beforeunload`; list from beats and `presence` pushes); `src/composables/__tests__/useObjectPresence.spec.js` green.
+- [x] 2.2 A presence avatar component in the shared runtime. (not run: a nextcloud-vue change (shared runtime))
+  - Verified (5 Dec, or-11): nextcloud-vue development `CnPresenceAvatars` and `CnObjectPresenceWidget`; `tests/components/CnPresenceAvatars.spec.js` green (4 of 4).
 
 ## 3. Tests
 

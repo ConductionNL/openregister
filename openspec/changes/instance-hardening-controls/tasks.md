@@ -76,5 +76,7 @@
 > remains is named above, task by task, and none of it is half-written.
 
 
-- [ ] 7.1 Hand the statement and the second-factor scope to the dossiq lane, with the eighteen candidate ids.
-- [ ] 7.2 Tell the cluster 66 lane that C-configuration-72 is answered by REQ-IHC-002 and needs no second elevated session.
+- [x] 7.1 Hand the statement and the second-factor scope to the dossiq lane, with the eighteen candidate ids.
+  - Handed over (5 Dec, or-11): HANDOFF dossiq line in COORDINATOR-QUEUE.md on sig-pipeline/state, with the eighteen C-access-and-privacy ids.
+- [x] 7.2 Tell the cluster 66 lane that C-configuration-72 is answered by REQ-IHC-002 and needs no second elevated session.
+  - Told (5 Dec, or-11): NOTE for the cluster 66 lane in COORDINATOR-QUEUE.md on sig-pipeline/state.

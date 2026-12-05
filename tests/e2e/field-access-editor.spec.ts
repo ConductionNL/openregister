@@ -6,7 +6,7 @@
  *
  * modelling-field-access-editor tasks 2.1 and 2.3. An administrator opens the
  * property form of a schema, ticks Read and Change for one group only in the
- * section "Who may see and change this field", and saves. The stored property
+ * section "Field rights per role" (board OrProperty), and saves. The stored property
  * then carries the `authorization` block PropertyRbacHandler reads, and:
  *
  * - `salaris` (Read and Change for the run's own group) is gone from the object
@@ -109,7 +109,7 @@ test.describe('field access editor', () => {
 		}
 		await add.click()
 		const dialog = page.getByRole('dialog', { name: /Add Property to/ })
-		await expect(dialog.getByText('Who may see and change this field'), 'the form shows the field access section').toBeVisible({ timeout: 30_000 })
+		await expect(dialog.getByText('Field rights per role'), 'the form shows the field access section').toBeVisible({ timeout: 30_000 })
 
 		await dialog.getByLabel('Title*').fill(name)
 		await dialog.locator('.ASP-selectContainer').first().locator('.v-select').first().click()

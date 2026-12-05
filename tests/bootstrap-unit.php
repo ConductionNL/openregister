@@ -64,7 +64,7 @@ if ($hasRealNextcloud === true) {
 }
 
 // Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
-// After the Nextcloud bootstrap: they extend OCP\EventDispatcher\Event.
+// After the Nextcloud bootstrap: the stubs extend OCP's Event, which only exists once it ran.
 require_once __DIR__ . '/stubs/IntegriqStubs.php';
 
 // Register Test\ namespace for NC test classes.

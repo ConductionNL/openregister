@@ -8,4 +8,5 @@
   - Checked before the controller runs, against the stored object read through RBAC (`refusedChanges()`): a value re-sent unchanged is no change, PUT counts a dropped stored value as a change, a create may send only `edit` properties. 403 `portal-property-not-editable` with `properties`. Tests: PortalPropertyPolicyTest, PortalPropertyMiddlewareTest
 - [x] 2.1 PHPUnit for 1.1 to 1.3, and a Newman case per scenario.
   - `tests/integration/openregister-portal-property.postman_collection.json`, registered in `tests/newman/run-all.sh` as `portal-property`. Run 2026-11-25 on a sandbox Nextcloud 34.0.6 with MariaDB: 17 requests, 30 assertions, 0 failed
-- [ ] 3.1 Tell dossiq (competitor-parity 15.7) and portaliq that the key exists.
+- [x] 3.1 Tell dossiq (competitor-parity 15.7) and portaliq that the key exists.
+      Done (or-02, 5 Dec): NOTE to the dossiq and portaliq lanes in COORDINATOR-QUEUE.md, 07:46:06Z.

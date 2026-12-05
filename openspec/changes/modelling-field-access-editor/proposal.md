@@ -50,7 +50,7 @@ hand".
 
 ## What changes
 
-- The property editor gains a section "Who may see and change this field": a table of
+- The property editor gains a section "Field rights per role" (board OrProperty, "Veldrechten per rol"; first written as "Who may see and change this field"): a table of
   groups with a Read and a Change switch per group, plus `public` and
   `authenticated`, the same shape the schema-level `RbacTable.vue` uses for a whole
   schema.

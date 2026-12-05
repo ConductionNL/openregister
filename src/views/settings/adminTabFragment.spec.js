@@ -6,7 +6,7 @@ import path from 'path'
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
-import { ADMIN_TAB_IDS, moveSectionAnchorToTab, scrollToWhenDrawn, SECTION_TABS } from './adminTabFragment.js'
+import { ADMIN_TAB_IDS, linkedSectionAnchor, moveSectionAnchorToTab, scrollToWhenDrawn, SECTION_TABS } from './adminTabFragment.js'
 
 /**
  * A window stand-in whose address can be read and replaced.
@@ -52,6 +52,22 @@ describe('moveSectionAnchorToTab', () => {
 			expect(moveSectionAnchorToTab(win)).toBe('')
 			expect(win.history.replaceState).not.toHaveBeenCalled()
 		}
+	})
+
+	it('opens the tab of the section a deep link names, keeping the query', () => {
+		const link = `${PAGE}?section=calendars&calendar=nl-national&sla=2%3AbusinessDays`
+		const win = windowAt(link)
+		expect(moveSectionAnchorToTab(win)).toBe('working-calendars')
+		expect(win.location.href).toBe(`${link}#flows`)
+	})
+
+	it('lets a fragment win over the section a deep link names, and ignores an unknown section', () => {
+		const tabbed = windowAt(`${PAGE}?section=calendars#access`)
+		expect(moveSectionAnchorToTab(tabbed)).toBe('')
+		expect(tabbed.history.replaceState).not.toHaveBeenCalled()
+		const unknown = windowAt(`${PAGE}?section=nothing`)
+		expect(moveSectionAnchorToTab(unknown)).toBe('')
+		expect(linkedSectionAnchor('not a url')).toBe('')
 	})
 
 	it('does nothing without a window', () => {

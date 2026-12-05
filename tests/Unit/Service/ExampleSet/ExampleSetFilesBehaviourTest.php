@@ -151,6 +151,44 @@ class ExampleSetFilesBehaviourTest extends TestCase {
 		$this->assertFalse($result['files'][0]['shared']);
 	}
 
+	public function testADeclaredFileIsAddedWithItsTags(): void {
+		$this->keepsEveryFile();
+		$this->fileService->expects($this->once())->method('addFile')
+			->with(
+				$this->anything(),
+				$this->callback(fn (FileUpload $upload): bool => $upload->tags === ['portal:from-applicant'])
+			)
+			->willReturn($this->named(name: 'brief.txt', id: 3));
+
+		$result = $this->files()->attach(
+			$this->dir,
+			['files' => [['path' => 'docs/brief.txt', 'tags' => ['portal:from-applicant', 'portal:from-applicant']]]],
+			'obj-1'
+		);
+
+		$this->assertSame([], $result['errors']);
+	}
+
+	public function testAFileWithoutTagsIsAddedWithNone(): void {
+		$this->keepsEveryFile();
+		$this->fileService->expects($this->once())->method('addFile')
+			->with($this->anything(), $this->callback(fn (FileUpload $upload): bool => $upload->tags === []))
+			->willReturn($this->named(name: 'brief.txt', id: 3));
+
+		$this->files()->attach($this->dir, ['files' => [['path' => 'docs/brief.txt']]], 'obj-1');
+	}
+
+	public function testTagsThatAreNotAListOfNamesAreRefusedAndNotWritten(): void {
+		$this->fileService->expects($this->never())->method('addFile');
+		$bad = [['path' => 'docs/brief.txt', 'tags' => 'portal:from-applicant'], ['path' => 'docs/brief.txt', 'tags' => ['']], ['path' => 'docs/brief.txt', 'tags' => ['a' => 'x']]];
+
+		$this->assertSame(
+			array_fill(0, 3, 'file "docs/brief.txt": tags must be a list of non-empty names'),
+			$this->files()->refusals($this->dir, ['files' => $bad])
+		);
+		$this->assertCount(3, $this->files()->attach($this->dir, ['files' => $bad], 'obj-1')['errors']);
+	}
+
 	public function testAFileTheInstanceTookAwayAfterTheWriteIsRefusedWithItsReason(): void {
 		// files_antivirus without a scanner: the write returns a file, the read-back finds nothing.
 		$this->fileService->method('addFile')->willReturn($this->named(name: 'brief.txt', id: 7));

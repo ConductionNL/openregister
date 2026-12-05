@@ -212,7 +212,7 @@ class EntryMentionService {
 		foreach ($this->parse(text: $run->written->message) as $uid) {
 			// Naming yourself is not a mention. It notifies you of your
 			// own sentence and subscribes you to a case you are on.
-			if ($uid !== $run->author && $this->pullIn(run: $run, uid: $uid) === true) {
+			if ($uid !== $run->author && $this->inAudience(run: $run, uid: $uid) === true && $this->pullIn(run: $run, uid: $uid) === true) {
 				$this->notify(run: $run, uid: $uid);
 				$pulled[] = $uid;
 			}
@@ -220,6 +220,39 @@ class EntryMentionService {
 
 		return $pulled;
 	}//end pullInNamed()
+
+	/**
+	 * Whether a named principal is in one of the groups the entry is for.
+	 *
+	 * An entry for named groups notifies and subscribes its members only;
+	 * without the group manager nobody is (fails closed).
+	 *
+	 * @param MentionRun $run The entry.
+	 * @param string     $uid The named principal.
+	 *
+	 * @return boolean True for an entry without groups, or a member of one of them.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	private function inAudience(MentionRun $run, string $uid): bool {
+		$audience = $run->written->entry->audienceGroupList();
+		if ($audience === []) {
+			return true;
+		}
+
+		$groups = $this->principals->groups;
+		if ($groups === null) {
+			return false;
+		}
+
+		foreach ($audience as $group) {
+			if ($groups->isInGroup($uid, $group) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inAudience()
 
 	/**
 	 * Subscribe one named principal, when they may read the object.
