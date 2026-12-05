@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
+use InvalidArgumentException;
 
 /**
  * LockHandler
@@ -131,7 +132,7 @@ class LockHandler {
 	 */
 	public function claim(LockRequest $request, string $ownerId): bool {
 		if (trim($ownerId) === '') {
-			throw new \InvalidArgumentException('A lock claim needs an owner id.');
+			throw new InvalidArgumentException('A lock claim needs an owner id.');
 		}
 
 		try {

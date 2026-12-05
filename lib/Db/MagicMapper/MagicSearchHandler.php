@@ -303,7 +303,7 @@ class MagicSearchHandler {
 	 *
 	 * @var bool
 	 */
-	private bool $outsideOrganisationContext = false;
+	private bool $outsideOrgContext = false;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -893,11 +893,11 @@ class MagicSearchHandler {
 		$query['_multitenancy'] = false;
 		$query['_count']        = true;
 
-		$this->outsideOrganisationContext = true;
+		$this->outsideOrgContext = true;
 		try {
 			return (int) $this->searchTable(query: $query, tableSearch: $tableSearch);
 		} finally {
-			$this->outsideOrganisationContext = false;
+			$this->outsideOrgContext = false;
 		}
 	}//end countOrganisationless()
 
@@ -909,7 +909,7 @@ class MagicSearchHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationContextBounds(): bool {
-		return $this->outsideOrganisationContext === false && OrganisationContext::isActive() === true;
+		return $this->outsideOrgContext === false && OrganisationContext::isActive() === true;
 	}//end organisationContextBounds()
 
 	/**
@@ -1345,7 +1345,6 @@ class MagicSearchHandler {
 	private function applyContentFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
 		$query  = $run->query;
-		$schema = $run->schema();
 		// Extract and clean filters from the query.
 		$metadataFilters = $query['@self'] ?? [];
 		$objectFilters = array_filter(
@@ -4469,7 +4468,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function refuseEncryptedFieldFilters(array $filters, ?array $properties): void {
-		foreach ($filters as $field => $value) {
+		foreach (array_keys($filters) as $field) {
 			if (is_string($field) === true
 				&& ($properties[$field]['x-openregister-encrypted'] ?? false) === true
 			) {
@@ -5013,10 +5012,9 @@ class MagicSearchHandler {
 			$values = $value;
 		}
 
+		$colCast = "CAST(t.{$columnName} AS CHAR)";
 		if ($isPostgres === true) {
 			$colCast = "t.{$columnName}::text";
-		} else {
-			$colCast = "CAST(t.{$columnName} AS CHAR)";
 		}
 
 		if (count($values) === 1) {

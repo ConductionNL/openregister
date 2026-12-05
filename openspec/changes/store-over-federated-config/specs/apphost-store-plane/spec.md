@@ -92,13 +92,30 @@ report the refusal rather than installing part of the bundle.
 
 ### Requirement: A store descriptor MUST carry every per-app parameter
 
-The descriptor SHALL carry the app id, the remote schema slug, the default
-register and the card-field map, so that everything differing between apps is
-data and everything shared lives once in `GenericStoreService`.
+`StoreDescriptor` SHALL be an immutable value object holding the `appId` whose
+`IAppConfig` carries the registry connection (`registry_url`, `registry_token`,
+`registry_register`), the remote `schema` slug, the `defaultRegister` used when
+`registry_register` is unset or empty, and a `cardFields` map of card field name
+to remote object property. The default `cardFields` map SHALL be `slug`, `title`,
+`description`, `category`, `version`. No other per-app parameter may be read by
+the generic service.
 
 It SHALL additionally carry the declared shareable type ids. A descriptor with
 type ids selects federated discovery; a descriptor with none keeps the remote
 objects API, so an app that has not moved is unaffected.
+
+#### Scenario: Two apps reach two different remote schemas
+
+- **GIVEN** descriptors without shareable type ids for
+  `openbuild`/`application-template` and `openconnector`/`catalog_item`
+- **WHEN** each is passed to `GenericStoreService::search()`
+- **THEN** the outbound URL MUST be
+  `<base>/index.php/apps/openregister/api/objects/<register>/<schema>` with the
+  register and schema of that descriptor
+- **AND** the register segment MUST come from the app's `registry_register`
+  config, falling back to the descriptor's `defaultRegister` when that value is
+  absent or empty
+- **AND** both segments MUST be `rawurlencode`d
 
 #### Scenario: A descriptor names its types
 
