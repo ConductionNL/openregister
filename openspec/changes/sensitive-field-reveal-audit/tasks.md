@@ -41,6 +41,12 @@
 
 ## 3. Tests
 
-- [ ] 3.1 `tests/e2e/ci/reveal-audit.spec.ts`: waits on 2.1, since it filters
-      the audit page on reveals and that filter is not built.
+- [x] 3.1 `tests/e2e/ci/reveal-audit.spec.ts`: a schema whose `bsn` one group may
+      read with `audit: true`; a colleague outside the group reads the person without
+      the field and leaves no reveal; a handler in the group reads it and the trail holds
+      one `property.revealed` row naming the handler and `bsn`; the audit page's Actions
+      filter "Reveal" lists it. Green on Nextcloud 34 + PostgreSQL 16 (5 Dec, 1 passed).
+      The run also found that the audit list's `object` filter compared a UUID with the
+      integer `object` column (a 500 on PostgreSQL); it now reads `object_uuid` for a
+      UUID (`AuditTrailObjectFilterTest`).
 - [x] 3.2 Unit tests for the validator, the batch, the stripped case and the process entry.

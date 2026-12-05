@@ -802,7 +802,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
-        ['name' => 'contactSearch#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
+        ['name' => 'contacts#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
         // Search + bySender are app-global (no register/schema in path) and
@@ -1132,7 +1132,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // TimeManager uuid (not numeric), so it matches `[^/]+`.
         ['name' => 'timeTrackerLinks#available',    'url' => '/api/integrations/time-tracker/available',                    'verb' => 'GET'],
         ['name' => 'timeTrackerLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        // @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+        // @spec openspec/specs/integration-time-tracker/spec.md
         ['name' => 'timeTrackerLinks#captureTime',  'url' => '/api/objects/{register}/{schema}/{id}/time-tracker/time',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/time-tracker/new',      'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'timeTrackerLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/time-tracker',          'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],

@@ -202,7 +202,7 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 	 *
 	 * @return Schema|null The renamed schema, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	private function renamedSchemaWithin(array $registerSchemaIds, int|string $schemaRef): ?Schema {
 		if ($this->isUniqueIdentifier(ref: $schemaRef) === true) {

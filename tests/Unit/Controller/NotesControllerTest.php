@@ -366,7 +366,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testAPlainNoteKeepsItsOwnShape(): void {
 		$object = $this->createRealObjectEntity();
@@ -397,7 +397,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testANoteWrittenTheOldWayIsProjectedIntoARecord(): void {
 		$object = $this->createRealObjectEntity();
@@ -419,7 +419,7 @@ class NotesControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function testDeletingANoteForgetsWhatItPointedAt(): void {
 		$object = $this->createRealObjectEntity();

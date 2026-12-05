@@ -349,7 +349,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The created note.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function createEntryNote(NoteDraft $draft): array {
 		$author = new NoteAuthor(type: self::SYSTEM_ACTOR_TYPE, id: self::SYSTEM_ACTOR_ID);

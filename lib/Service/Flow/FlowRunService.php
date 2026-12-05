@@ -156,7 +156,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowPlaceClaims::newOwner() mints a pass token; no instance state.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function streamWalkFor(FlowRunPass $pass, ?FlowStreamAdvance $advance): ?FlowStreamWalk {
 		$streams = $this->stores->streams;
@@ -255,7 +255,7 @@ class FlowRunService implements FlowRunServiceInterface {
 	 *
 	 * @return FlowRun The run as it stands after the advance.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function advanceBranch(FlowRunPass $pass, FlowStreamAdvance $advance): FlowRun {
 		$run = $pass->run;

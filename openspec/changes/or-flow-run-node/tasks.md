@@ -54,5 +54,6 @@ Implementation below.
     `FlowNodeRunControllerTest::testAnAuthorizedCallerRunsTheNodeAndReceivesTheRun`
     asserts the config is passed.
 - [ ] 4. `composer check:strict` exits 0.
+      > 5 Dec 2026 (or-03, TESTING): blocked, `composer check:strict` is red on main for reasons outside this change (NC 34 + PG 16 sandbox: modularity baseline stale, phpcs errors in ~35 files, ~2000 phpmd findings past the baseline, psalm out of memory at 2G, a phpstan internal error on ScheduledReport, test:all fatal in tests/Unit/Db/ArrayCacheDouble against NC 34's ICache). None of them is in this change's files.
 - [x] 5. `@spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md`
   on every changed/added method.

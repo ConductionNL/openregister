@@ -46,7 +46,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class EntryMentionService {
 
@@ -99,7 +99,7 @@ class EntryMentionService {
 	 *
 	 * @return array<int,string> The uids named, each once, in the order written.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function parse(?string $text): array {
 		if (is_string($text) === false || trim($text) === '') {
@@ -192,7 +192,7 @@ class EntryMentionService {
 	 *
 	 * @return array<int,string> The uids notified and subscribed.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function apply(WrittenEntry $written, ?string $register = null, ?string $schema = null): array {
 		$author = $this->principals->userSession->getUser()?->getUID();
@@ -297,7 +297,7 @@ class EntryMentionService {
 	 *
 	 * @return boolean True when they may read it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayRead(ObjectEntity $object, string $userId): bool {
 		try {

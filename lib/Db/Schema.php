@@ -489,7 +489,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @var array|null The former slugs, or null when the schema was never renamed
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	protected ?array $formerSlugs = null;
 
@@ -1528,7 +1528,7 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	private function serialisedFormerSlugs(): array {
 		if ($this->formerSlugs === null || $this->formerSlugs === []) {

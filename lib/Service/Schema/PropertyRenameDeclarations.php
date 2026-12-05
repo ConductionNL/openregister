@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+ * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Service\Schema;
 /**
  * Pure helpers over a schema's `properties` and a migration plan.
  *
- * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+ * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
  */
 final class PropertyRenameDeclarations {
 
@@ -58,7 +58,7 @@ final class PropertyRenameDeclarations {
 	 * @return array{properties: array<int|string, mixed>, record: array{added: list<string>, retire: list<string>, before: array<string, mixed>}}
 	 *         The properties to save, and what was changed (empty lists when nothing was).
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
 	 */
 	public static function declare(array $properties, array $plan): array {
 		$record = ['added' => [], 'retire' => [], 'before' => []];

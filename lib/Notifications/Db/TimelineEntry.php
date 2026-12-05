@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -102,7 +102,7 @@ use OCP\AppFramework\Db\Entity;
  * mean a join per timeline row and a second place for the visibility flag to
  * disagree with the first.
  *
- * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineEntry extends Entity implements JsonSerializable {
 
@@ -348,7 +348,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The row as the API returns it.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function jsonSerialize(): array {
 		return [
@@ -424,7 +424,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array|\stdClass The fields, or an empty object.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private static function fieldsMap(?array $fields): array|\stdClass {
 		if ($fields === null || $fields === []) {

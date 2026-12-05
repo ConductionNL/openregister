@@ -20,7 +20,7 @@ use Psr\Container\ContainerInterface;
  * The on-demand search scopes capability builds SearchScopesCapability only
  * when the block is asked for, and answers exactly its block.
  *
- * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
  */
 class SearchScopesCapabilityOnDemandTest extends TestCase {
 

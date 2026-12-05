@@ -1058,7 +1058,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/content-search-index/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-accepts-scopes-and-advertises-them
 	 */
 	public function testAnAppScopeSearchesOnlyTheSchemasThatAppClaims(): void {
 		$schema = static function (int $id, string $slug): Schema {

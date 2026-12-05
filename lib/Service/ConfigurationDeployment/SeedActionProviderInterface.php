@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\ConfigurationDeployment;
  * write; values the instance already sets are skipped and named, and nothing
  * is live until the set is deployed.
  *
- * @spec openspec/changes/configuration-as-a-deployment/tasks.md#task-5.1
+ * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
  */
 interface SeedActionProviderInterface {
 

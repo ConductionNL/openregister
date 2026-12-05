@@ -33,7 +33,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+ * @spec openspec/specs/configuration-deployment/spec.md
  */
 
 declare(strict_types=1);
@@ -83,7 +83,7 @@ class ConfigurationExplainer {
 	 *                              subject's shipped baseline also `divergence`, what the
 	 *                              instance changed since the app shipped it.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 * @spec openspec/changes/local-changes-to-app-shipped-configuration/specs/schema-import/spec.md
 	 */
 	public function explain(string $configKey, ConfigurationScope $scope = new ConfigurationScope()): array {
@@ -208,7 +208,7 @@ class ConfigurationExplainer {
 	 *
 	 * @return array<int, ConfigurationSnapshot> The chain.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function chainFor(
 		string $configKey,
@@ -238,7 +238,7 @@ class ConfigurationExplainer {
 	 *
 	 * @return string|null The bundle name, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function boundBundle(?string $subject): ?string {
 		if ($subject === null || $this->bindings === null) {
@@ -281,7 +281,7 @@ class ConfigurationExplainer {
 	 *
 	 * @return array<string, mixed>|null The deployment, or null.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private function deploymentFor(?string $uuid): ?array {
 		if ($uuid === null) {
@@ -349,7 +349,7 @@ class ConfigurationExplainer {
 	 *
 	 * @return string The explanation.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	private static function explanationFor(string $setAt, ?array $deployment): string {
 		if ($deployment === null) {
