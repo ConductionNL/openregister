@@ -9,7 +9,8 @@
 - [x] Implement: Health Check Endpoint
 - [x] Implement: Readiness Endpoint
 - [ ] Implement: Structured Logging
-- [ ] Implement: BIO2 Audit Logging Compliance
+- [x] Implement: BIO2 Audit Logging Compliance
+  - Verified on main (5 Dec, or-11), scenario by scenario. Mutation: `AuditTrailMapper` sets `user`, `userName`, `action`, `object`, `register`, `schema`, `changed`, `session` (`session_id()`), `ipAddress` (`IRequest::getRemoteAddress()`) and `created` on every create/update/delete entry. Immutable: `AuditTrailController::update()`, `destroy()` and `destroyMultiple()` answer 405 (`AuditTrailControllerTest::testUpdateReturns405`, `testDestroyReturns405`); only the admin-only `clearAll()` removes rows. The delta scenario said 403 and `LogService.deleteLog()`, which neither exists nor matches the canonical `audit-trail-immutable` spec (405); the delta is amended to it. Export: `GET /api/audit-trails/export` through `LogService::exportLogs()` with the list filters, in csv, json, xml or txt. Retention: `MetricsService::cleanOldMetrics()` deletes from `openregister_metrics` only.
 - [ ] Implement: Database Connection Monitoring
 - [x] Implement: Alerting Threshold Configuration
 - [x] Implement: Metrics Storage Strategy
