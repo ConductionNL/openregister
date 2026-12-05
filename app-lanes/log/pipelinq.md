@@ -55,3 +55,4 @@
 - 2026-12-05T19:03:38Z OVERFLOW run end (flow-parity archived): merged integriq#4365 #4367, openregister#12370 #12374; live NC34+PG16 check of the delegation passed. No leases held. Next pick checked and blocked (each with its recorded blocker): dossiq start=0 changes (single tasks gated on others/releases), OR or-12..or-06 tails, integriq unleased changes (externals, human checks, OR transport design).
 - 2026-12-05T19:38:18Z OVERFLOW run start
 - 2026-12-05T19:38:18Z START OVERFLOW nextcloud-vue/tabs-widget-visible-if (Task 1: local visibleWhen field must exist on the page schema; then archive) branch app-lane/pipelinq/tabs-widget-visible-if
+- 2026-12-05T19:41:56Z MERGED OVERFLOW nextcloud-vue/tabs-widget-visible-if nextcloud-vue#2901 (58ed1f61): validateManifest(manifest, { schemas }) refuses a local tab visibleWhen naming a field the page schema lacks (names tab + field); jest 9 + 1002 schema/validator tests green, eslint clean. All tasks ticked; ARCHIVE next.
