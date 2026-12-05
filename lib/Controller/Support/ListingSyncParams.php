@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use InvalidArgumentException;
 /**
  * Rewrites the sync options of an object list into ordinary search parameters.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
  */
 final class ListingSyncParams {
 	/**
@@ -75,7 +75,7 @@ final class ListingSyncParams {
 	 *
 	 * @return bool True when `_cursor` is present, even empty for the first page.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function pagesByCursor(array $params): bool {
 		return array_key_exists(self::CURSOR, $params) === true;
@@ -88,7 +88,7 @@ final class ListingSyncParams {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function wantsJsonLines(array $params): bool {
 		return is_string(($params[self::FORMAT] ?? null)) === true && strtolower(trim($params[self::FORMAT])) === self::JSONL;
@@ -104,7 +104,7 @@ final class ListingSyncParams {
 	 *
 	 * @throws InvalidArgumentException When the cursor is malformed, or combined with an order or offset.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function rewrite(array $params, ?string $ifModifiedSince): array {
 		unset($params[self::FORMAT]);
@@ -146,7 +146,7 @@ final class ListingSyncParams {
 	 *
 	 * @return string|null The last row's UUID when the page is full.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function nextCursor(array $results, int $limit): ?string {
 		if ($limit < 1 || count($results) < $limit) {
@@ -163,7 +163,7 @@ final class ListingSyncParams {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	public static function uuidOf(mixed $row): ?string {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {

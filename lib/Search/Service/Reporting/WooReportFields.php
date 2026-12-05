@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use InvalidArgumentException;
 /**
  * The field names of a Woo report.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 final class WooReportFields {
 	/**
@@ -60,7 +60,7 @@ final class WooReportFields {
 	 *
 	 * @throws InvalidArgumentException When a name is not a property name or `@self.<column>`.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function fromParams(array $params): self {
 		$defaults = new self();
@@ -87,7 +87,7 @@ final class WooReportFields {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function read(): array {
 		return array_values(array_unique([$this->category, $this->published, $this->deadline, $this->title]));

@@ -648,7 +648,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
 	 */
 	private function validateTemplateReport(array $data): void {

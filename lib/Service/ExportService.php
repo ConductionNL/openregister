@@ -670,7 +670,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 *
 	 * @return string The HTML fragment, empty when there is nothing to summarise.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-export-in-csv-excel-pdf-and-ods-formats
 	 */
 	private function pdfSummary(ExportRequest $request, ExportTable $table): string {
 		$html = '';

@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use DateTimeImmutable;
 /**
  * Judges Woo publication timeliness and builds the Woo reports.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
  */
 class WooComplianceReport {
 	/**
@@ -95,7 +95,7 @@ class WooComplianceReport {
 	 *
 	 * @return array{register: string, schema: string, documents: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function documents(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
 		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
@@ -114,7 +114,7 @@ class WooComplianceReport {
 	 *
 	 * @return array<string, mixed> `{register, schema, year, categories: [...], totals, compliance}`.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function compliance(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
 		$set = $this->documents(registerRef: $registerRef, schemaRef: $schemaRef, year: $year, fields: $fields, today: $today);
@@ -141,7 +141,7 @@ class WooComplianceReport {
 	 *
 	 * @return ReportContent
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function annualContent(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): ReportContent {
 		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
@@ -183,7 +183,7 @@ class WooComplianceReport {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function publicationPackage(
 		string $registerRef,
@@ -238,7 +238,7 @@ class WooComplianceReport {
 	 *
 	 * @return array<string, mixed> `{identifier, title, categories, deadline, publicationDate, status, year}`; dates as Y-m-d.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function judge(array $row, WooReportFields $fields, DateTimeImmutable $today): array {
 		$deadline = self::day(value: ReportRowReader::valueOf(row: $row, field: $fields->deadline));
@@ -284,7 +284,7 @@ class WooComplianceReport {
 	 *
 	 * @return array{categories: list<array<string, mixed>>, totals: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public static function figures(array $documents, bool $allCategories): array {
 		$rows = [];
