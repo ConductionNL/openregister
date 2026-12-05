@@ -86,7 +86,8 @@ class ObjectTaskReader implements ObjectTaskReaderInterface {
 			decidedAt: self::moment(value: $task->getCompletedAt()),
 			createdAt: self::moment(value: $task->getCreated()),
 			kind: $task->getKind(),
-			dueAt: self::moment(value: $task->getDueAt())
+			dueAt: self::moment(value: $task->getDueAt()),
+			metadata: ($task->getMetadata() ?? [])
 		);
 	}//end record()
 

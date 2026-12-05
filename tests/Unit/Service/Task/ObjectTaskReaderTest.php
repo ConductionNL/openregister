@@ -150,6 +150,25 @@ class ObjectTaskReaderTest extends TestCase {
 	}//end testATaskCarriesItsKindAndDueDate()
 
 	/**
+	 * A task hands back the metadata its creator stored, so the app can find its own record again; none is an empty list.
+	 *
+	 * @return void
+	 */
+	public function testATaskHandsBackItsCreatorsMetadata(): void {
+		$this->mapper->method('findByObjectUuid')->willReturn(
+			[
+				self::task(fields: ['Uuid' => 't-7', 'Title' => 'Welstandsadvies', 'State' => 'available', 'IsTerminal' => false, 'Metadata' => ['legacyRef' => 'adviesAanvraag/a-1', 'externalParty' => 'Welstandscommissie']]),
+				self::task(fields: ['Uuid' => 't-8', 'Title' => 'Check the file', 'State' => 'available', 'IsTerminal' => false]),
+			]
+		);
+
+		[$advice, $plain] = $this->reader->tasksOnObject(objectUuid: 'case-8');
+
+		$this->assertSame(['legacyRef' => 'adviesAanvraag/a-1', 'externalParty' => 'Welstandscommissie'], $advice->metadata);
+		$this->assertSame([], $plain->metadata);
+	}//end testATaskHandsBackItsCreatorsMetadata()
+
+	/**
 	 * An object without tasks, or a blank uuid, answers an empty list; a blank uuid asks nothing.
 	 *
 	 * @return void

@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper port numarası (isteğe bağlı, varsayılan 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F KALICI SİLME UYARISI \\u26A0\\uFE0F\n\n\"{schema}\" şeması için TÜM nesneleri KALICI OLARAK silmek üzeresiniz:\n\n\\u2022 Etkin nesneler: {active}\n\\u2022 Geçici silinmiş nesneler: {deleted}\n\\u2022 Toplam: {total}\n\nBu nesneler veritabanından tamamen kaldırılacak ve KURTARILAMAZ.\n\nKesinlikle emin misiniz?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F KALICI SİLME UYARISI \\u26A0\\uFE0F\n\n\"{schema}\" şeması için {count} geçici silinmiş nesneyi KALICI OLARAK silmek üzeresiniz.\n\nBu nesneler veritabanından tamamen kaldırılacak ve KURTARILAMAZ.\n\nKesinlikle emin misiniz?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n kaydın henüz karması yok",
-            "%n kaydın henüz karması yok"
-        ],
         "across {count} registers": "{count} kayıt defteri genelinde",
         "and accessible to all users in selected groups (or all users if no groups selected).": "ve seçilen gruplardaki tüm kullanıcılara erişilebilir (grup seçilmezse tüm kullanıcılara).",
         "and add the files there.": "ve dosyaları oraya ekleyin.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Menüden Akışlar'ı açın",
         "Copied": "Kopyalandı",
         "Creating…": "Oluşturuluyor…",
-        "_object_::_objects_": [
-            "nesne",
-            "nesne"
-        ],
-        "_log_::_logs_": [
-            "günlük",
-            "günlük"
-        ],
-        "_file_::_files_": [
-            "dosya",
-            "dosya"
-        ],
-        "_register_::_registers_": [
-            "kayıt",
-            "kayıt"
-        ],
-        "_schema_::_schemas_": [
-            "şema",
-            "şema"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} şema",
-            "{count} şema"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n kayıt eksik",
-            "%n kayıt eksik"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n güncel değil",
-            "%n güncel değil"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "toplam %n bildirildi",
-            "toplam %n bildirildi"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-posta",
-            "{count} e-posta"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "{count} nesneyi sil",
-            "{count} nesneyi sil"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Nesne başarıyla silindi",
-            "Nesneler başarıyla silindi"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Veritabanından {count} nesneyi temizle",
-            "Veritabanından {count} nesneyi temizle"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "{count} nesneyi geri yükle",
-            "{count} nesneyi geri yükle"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} nesne başarıyla geri yüklendi",
-            "{count} nesne başarıyla geri yüklendi"
-        ],
         "A message identity the notification subsystem resolves.": "Bildirim sisteminin çözdüğü bir ileti kimliği.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Hesaplanan tatil günü kuralları. Tür fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Tür easter: {offset, name}, Paskalya pazarından gün olarak kaydırma. Tür observedShift: zorunlu aktarması olan sabit bir tarih.",
         "Date": "Tarih",
@@ -2904,10 +2840,6 @@
         "Open settings": "Ayarları aç",
         "Add integration": "Entegrasyon ekle",
         "Last checked": "Son kontrol",
-        "_%n day left_::_%n days left_": [
-            "%n gün kaldı",
-            "%n gün kaldı"
-        ],
         "A date every year": "Her yıl bir tarih",
         "Accept only the most specific value": "Yalnızca en belirli değeri kabul et",
         "Add a calendar": "Bir takvim ekle",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Bu anketin gönderilip gönderilmediği.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kimin yanıtladığı. Anonim bir ankette boş değil, tamamen yoktur.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Neden hiç gönderilmediği, sözcüklerle. Nedeni olmayan bir engellendi durumu, kimsenin açıklayamayacağı bir boşluktur.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n arka plan işi hiçbir sonuç kaydetmiyor, bu yüzden bu liste nasıl gittiğini gösteremiyor.",
-            "%n arka plan işi hiçbir sonuç kaydetmiyor, bu yüzden bu liste nasıl gittiğini gösteremiyor."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n tanesi incelenmeyi bekliyor.",
-            "%n tanesi incelenmeyi bekliyor."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platform olayının metni yok. Söyleyecek bir şeyi olmadan tetikleniyor.",
-            "%n platform olayının metni yok. Söyleyecek bir şeyi olmadan tetikleniyorlar."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Son %n saat içinde sayıldı.",
-            "Son %n saat içinde sayıldı."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Bağlantı, hesabı olmayan birine bu nesneye erişim verir. Seçilen tarihte sona erer ve her kullanım kaydedilir.",
         "Access links": "Erişim bağlantıları",
         "Comment": "Yorum",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "%1$s kayıt içeren denetim izi dışa aktarımınız %2$s%3$s konumuna kaydedildi.",
         "Open Files": "Dosyaları aç",
         "Its ancestor %1$s has appraisal %2$s": "Üst kaydı %1$s, %2$s değerlendirmesine sahip",
-        "Its ancestor %s could not be read": "Üst kaydı %s okunamadı"
+        "Its ancestor %s could not be read": "Üst kaydı %s okunamadı",
+        "OpenRegister operations": "OpenRegister işletimi",
+        "Only administrators see the OpenRegister operations figures.": "OpenRegister işletim rakamlarını yalnızca yöneticiler görür.",
+        "Server errors in the last %s minutes": "Son %s dakikadaki sunucu hataları",
+        "no requests": "istek yok",
+        "Average response time in the last %s minutes": "Son %s dakikadaki ortalama yanıt süresi",
+        "No OpenRegister figures are available yet.": "Henüz OpenRegister rakamı yok.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegister hata oranı uyarı eşiğinin üzerinde",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "Son %2$s dakikadaki isteklerin %%%1$s kadarı sunucu hatasıyla başarısız oldu; eşik %%%3$s.",
+        "OpenRegister response time is over its alert threshold": "OpenRegister yanıt süresi uyarı eşiğinin üzerinde",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Son %1$s dakikada 95. yüzdelik dilimdeki yanıt süresi %2$s ms idi; eşik %3$s ms.",
+        "This file changed after it was published and is not served": "Bu dosya yayımlandıktan sonra değiştirildi ve sunulmuyor",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "\"%1$s\" şeması, kullanımınızı bozabilecek şekilde değişti (sürüm %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "\"%1$s\" şemasında uyumsuz bir değişiklik %2$s sürümü olarak uygulandı. Bir sonraki çağrınızdan önce değişiklik günlüğünü kontrol edin.",
+        "Note from the administrator: %s": "Yöneticiden not: %s",
+        "Open changelog": "Değişiklik günlüğünü aç",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Kaydettiğiniz görünümler ve izlediğiniz nesneler. Nesnelerin kendisi kuruluşunuzda kalır.",
+        "Scheduled report \"%s\"": "Zamanlanmış rapor \"%s\"",
+        "all schemas": "tüm şemalar",
+        "Source: %1$s / %2$s.": "Kaynak: %1$s / %2$s.",
+        "Schedule: %s.": "Zamanlama: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Dışa aktarma (%1$s), %2$s MB e-posta eki sınırını aşıyor ve eklenmedi. Bunun yerine Nextcloud Dosyalarınızda %3$s%4$s konumuna kaydedildi.",
+        "LICENSE_PLATE": "PLAKA",
+        "New note on \"%1$s\"": "\"%1$s\" için yeni not",
+        "New note on \"%1$s\" in register \"%2$s\"": "\"%2$s\" kaydındaki \"%1$s\" için yeni not",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Zamanlanmış raporunuz \"%s\" çalıştı ve %n satır teslim etti.",
+            "Zamanlanmış raporunuz \"%s\" çalıştı ve %n satır teslim etti."
+        ],
+        "_%n record_::_%n records_": [
+            "%n kayıt",
+            "%n kayıt"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategori"
+        ],
+        "Awaiting approval": "Onay bekliyor",
+        "Awaiting second approval": "İkinci onay bekliyor",
+        "Destroyed": "İmha edildi",
+        "Transferring": "Aktarılıyor",
+        "Transferred": "Aktarıldı",
+        "Partly failed": "Kısmen başarısız",
+        "Stored": "Depolandı",
+        "Destruction list": "İmha listesi",
+        "Destruction list of %s": "%s imha listesi"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

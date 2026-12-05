@@ -40,7 +40,7 @@ use Throwable;
 
 /**
  * Composes and hands off a transactional email to a Nextcloud user.
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-009
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-009
  */
 class EmailSender implements EmailSenderInterface {
 

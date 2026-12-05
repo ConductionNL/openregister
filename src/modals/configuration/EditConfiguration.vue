@@ -60,7 +60,7 @@ import {
 							v-model="selectedType"
 							:title="t('openregister', 'Type')"
 							:hint="t('openregister', 'Configuration type (default, application, etc.)')"
-							inputLabel="Selected Type"
+							:inputLabel="t('openregister', 'Type')"
 							:options="typeOptions"
 							label="label"
 							trackBy="value"
@@ -105,7 +105,7 @@ import {
 							id="registers-select"
 							v-model="selectedRegisters"
 							:title="t('openregister', 'Registers')"
-							inputLabel="Selected Registers"
+							:inputLabel="t('openregister', 'Registers')"
 							:options="registerOptions"
 							:loading="loadingRegisters"
 							:multiple="true"
@@ -136,7 +136,7 @@ import {
 							id="schemas-select"
 							v-model="selectedSchemas"
 							:title="t('openregister', 'Schemas')"
-							inputLabel="Selected Schemas"
+							:inputLabel="t('openregister', 'Schemas')"
 							:options="schemaOptions"
 							:loading="loadingSchemas"
 							:multiple="true"
@@ -165,7 +165,7 @@ import {
 							id="objects-select"
 							v-model="selectedObjects"
 							:title="t('openregister', 'Objects')"
-							inputLabel="Selected Objects"
+							:inputLabel="t('openregister', 'Objects')"
 							:options="objectOptions"
 							:loading="loadingObjects"
 							:multiple="true"
@@ -217,7 +217,7 @@ import {
 							id="sources-select"
 							v-model="selectedSources"
 							:title="t('openregister', 'Data Sources')"
-							inputLabel="Selected Sources"
+							:inputLabel="t('openregister', 'Data Sources')"
 							:options="sourceOptions"
 							:loading="loadingSources"
 							:multiple="true"
@@ -248,7 +248,7 @@ import {
 							id="agents-select"
 							v-model="selectedAgents"
 							:title="t('openregister', 'Agents')"
-							inputLabel="Selected Agents"
+							:inputLabel="t('openregister', 'Agents')"
 							:options="agentOptions"
 							:loading="loadingAgents"
 							:multiple="true"
@@ -277,7 +277,7 @@ import {
 							id="views-select"
 							v-model="selectedViews"
 							:title="t('openregister', 'Views')"
-							inputLabel="Selected Views"
+							:inputLabel="t('openregister', 'Views')"
 							:options="viewOptions"
 							:loading="loadingViews"
 							:multiple="true"
@@ -302,7 +302,7 @@ import {
 							id="managed-applications-select"
 							v-model="selectedManagedApplications"
 							:title="t('openregister', 'Applications')"
-							inputLabel="Selected Managed Applications"
+							:inputLabel="t('openregister', 'Applications')"
 							:options="applicationOptions"
 							:loading="loadingApplications"
 							:multiple="true"
@@ -341,7 +341,7 @@ import {
 							id="source-type-select"
 							v-model="selectedSourceType"
 							:title="t('openregister', 'Source type *')"
-							inputLabel="Selected Source Type"
+							:inputLabel="t('openregister', 'Source type *')"
 							:options="sourceTypeOptions"
 							label="label"
 							trackBy="value"
@@ -360,7 +360,7 @@ import {
 								selectedSourceType
 								&& selectedSourceType.value !== 'local'
 							"
-							label="Source URL"
+							:label="t('openregister', 'Source URL')"
 							placeholder="https://raw.githubusercontent.com/..."
 							:modelValue="
 								configurationStore.configurationItem?.sourceUrl || ''
@@ -374,7 +374,7 @@ import {
 						</NcTextField>
 
 						<NcTextField
-							label="Version"
+							:label="t('openregister', 'Version')"
 							placeholder="1.0.0"
 							:modelValue="
 								configurationStore.configurationItem?.version || ''
@@ -389,7 +389,7 @@ import {
 							id="application-select"
 							v-model="selectedApplication"
 							:title="t('openregister', 'Owner application')"
-							inputLabel="Selected Application"
+							:inputLabel="t('openregister', 'Owner application')"
 							:options="applicationOptions"
 							label="name"
 							trackBy="id"
@@ -412,7 +412,7 @@ import {
 						</FormSelectField>
 
 						<NcTextField
-							label="Local Version"
+							:label="t('openregister', 'Local Version')"
 							placeholder="1.0.0"
 							:modelValue="
 								configurationStore.configurationItem?.localVersion
@@ -430,7 +430,7 @@ import {
 							v-if="
 								configurationStore.configurationItem?.remoteVersion
 							"
-							label="Remote Version (Read-only)"
+							:label="t('openregister', 'Remote Version')"
 							:modelValue="
 								configurationStore.configurationItem?.remoteVersion
 								|| '-'
@@ -455,7 +455,7 @@ import {
 							id="notification-groups-select"
 							v-model="selectedNotificationGroups"
 							:title="t('openregister', 'Notification groups')"
-							inputLabel="Selected Notification Groups"
+							:inputLabel="t('openregister', 'Notification groups')"
 							:options="notificationGroupOptions"
 							:multiple="true"
 							label="label"
@@ -485,7 +485,7 @@ import {
 							</NcNoteCard>
 
 							<NcTextField
-								label="GitHub Repository"
+								:label="t('openregister', 'Repository')"
 								placeholder="owner/repository"
 								:modelValue="
 									configurationStore.configurationItem?.githubRepo
@@ -498,7 +498,7 @@ import {
 							</NcTextField>
 
 							<NcTextField
-								label="GitHub Branch"
+								:label="t('openregister', 'Branch')"
 								placeholder="main"
 								:modelValue="
 									configurationStore.configurationItem?.githubBranch
@@ -511,7 +511,7 @@ import {
 							</NcTextField>
 
 							<NcTextField
-								label="GitHub Path"
+								:label="t('openregister', 'Path')"
 								placeholder="configs/configuration.json"
 								:modelValue="
 									configurationStore.configurationItem?.githubPath

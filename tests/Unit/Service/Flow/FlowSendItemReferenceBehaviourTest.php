@@ -33,4 +33,24 @@ class FlowSendItemReferenceBehaviourTest extends TestCase {
 		self::assertSame('i-1', (new FlowSendItem(json: ['id' => 'i-1'], uids: [], addresses: []))->objectReference()->getUuid());
 		self::assertNull((new FlowSendItem(json: ['uuid' => ''], uids: [], addresses: []))->objectReference()->getUuid());
 	}//end testTheReferenceCarriesTheUuidFallingBackToTheId()
+
+	public function testTheReferenceNamesTheRegisterAndSchemaFromTheEnvelope(): void {
+		$ref = (new FlowSendItem(
+			json: ['title' => 'Verlichting fietspad', '@self' => ['id' => 'c-1', 'register' => 12, 'schema' => '34']],
+			uids: [],
+			addresses: []
+		))->objectReference();
+
+		self::assertSame('c-1', $ref->getUuid());
+		self::assertSame('Verlichting fietspad', $ref->getName());
+		self::assertSame('12', $ref->getRegister());
+		self::assertSame('34', $ref->getSchema());
+	}//end testTheReferenceNamesTheRegisterAndSchemaFromTheEnvelope()
+
+	public function testAnItemWithoutAnEnvelopeNamesNoRegisterOrSchema(): void {
+		$ref = (new FlowSendItem(json: ['uuid' => 'u-1', '@self' => ['register' => '', 'schema' => null]], uids: [], addresses: []))->objectReference();
+
+		self::assertNull($ref->getRegister());
+		self::assertNull($ref->getSchema());
+	}//end testAnItemWithoutAnEnvelopeNamesNoRegisterOrSchema()
 }//end class

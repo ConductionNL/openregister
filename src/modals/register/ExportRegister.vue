@@ -30,7 +30,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<label>{{ t('openregister', 'Export Format:') }}</label>
 				<NcSelect
 					v-model="exportFormat"
-					inputLabel="Export Format"
+					:inputLabel="t('openregister', 'Export Format:')"
 					:options="exportFormats"
 					optionLabel="label"
 					optionValue="value"

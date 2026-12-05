@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`DeleteSchemaObjects object count counts the objects of the schema on mount 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
 <slot-default>Cancel</slot-default>
@@ -36,7 +36,7 @@ exports[`DeleteSchemaObjects object count counts the objects of the schema on mo
 `;
 
 exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
 <slot-default>Cancel</slot-default>

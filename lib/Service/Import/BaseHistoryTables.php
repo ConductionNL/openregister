@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Import;
  * another table of the base that is not itself history. Anything else is
  * imported as an ordinary type, so a false negative costs a type, never data.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 final class BaseHistoryTables {
 
@@ -47,7 +47,7 @@ final class BaseHistoryTables {
 	 *
 	 * @return array<string, array{parent: string, column: string}> Keyed by history table name.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function detect(BaseSet $set): array {
 		$history = [];
@@ -76,7 +76,7 @@ final class BaseHistoryTables {
 	 *
 	 * @return BaseSet
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function without(BaseSet $set, array $history): BaseSet {
 		if ($history === []) {
@@ -109,7 +109,7 @@ final class BaseHistoryTables {
 	 *
 	 * @return array<string, array{parent: string, rows: int}>
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function summary(BaseSet $set, array $history): array {
 		$summary = [];

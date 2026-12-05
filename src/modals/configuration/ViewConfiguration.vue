@@ -100,7 +100,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				</template>
 				{{ t('openregister', 'Delete Configuration') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
 	</NcDialog>
 </template>
