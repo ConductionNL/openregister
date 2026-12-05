@@ -94,7 +94,7 @@ class DocumentStore {
 	 *
 	 * @return bool True once the move has left no managed folder behind.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function movedIntoTheAccount(): bool {
 		return $this->appConfig->getValueBool('openregister', self::MOVE_DONE_KEY, false);
