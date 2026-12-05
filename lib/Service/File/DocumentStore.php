@@ -158,17 +158,16 @@ class DocumentStore {
 		$folder = $this->rootFolder();
 		$storage = $folder->getStorage();
 		$mount = $folder->getMountPoint();
+		$storageId = (string)$storage->getId();
+		$onObjectStore = str_starts_with($storageId, self::OBJECT_STORE_PREFIX);
 
 		return [
 			'root' => $this->root(),
-			'storageId' => (string)$storage->getId(),
-			'backend' => self::backend(
-				mountType: (string)$mount->getMountType(),
-				objectStore: str_starts_with((string)$storage->getId(), self::OBJECT_STORE_PREFIX)
-			),
+			'storageId' => $storageId,
+			'backend' => self::backend(mountType: (string)$mount->getMountType(), objectStore: $onObjectStore),
 			'backendName' => self::shortName(class: get_class($storage)),
 			'mountPoint' => (string)$mount->getMountPoint(),
-			'separate' => ((string)$storage->getId() !== (string)$this->home()->getStorage()->getId()),
+			'separate' => ($storageId !== (string)$this->home()->getStorage()->getId()),
 			'freeBytes' => self::freeBytes(node: $folder),
 		];
 	}//end describe()
