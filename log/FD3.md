@@ -194,3 +194,6 @@ NEEDS-COORDINATOR: merge thematiq#2911 squash with subject "fix(frankendesk): th
 2026-12-04T12:38:48Z thematiq#2911 MERGED as 84dfd5de6e9e94d6fc014943a0047a873e27b88d (by coordinator): frankendesk DqCases page head (flat page, trail above title, 36px title line). NEEDS-COORDINATOR for #2911 cleared.
 NOTE PIN frankendesk THEMATIQ_REF=84dfd5de6e9e94d6fc014943a0047a873e27b88d
 RUNNING 2026-12-05T03:17:10Z
+- 2026-12-05T03:17:47Z MEASURED frankendesk 20261204-1255 reports/frankendesk/20261204-1255 (run 47334928737; thematiq 52319e8, launchpad 20d7dc5, dossiq b72fe29; predates thematiq#2911): frankendesk-DqCase 13/9, frankendesk-DqCases 7/4 (medium 13->4), frankendesk-LpTeamLead 13/2, frankendesk-LpToday 15/1. DqCases left: page head (fixed by #2911, not in this build), Exporteren as a filled grey tertiary (board #f6f6f6 bg, primary ink, radius 0, 15px, no border), missing Kolommen button, tabs row and toolbar (Status/Sortering selects 36px bordered 14px 500), checkbox column inset 58 vs 74.
+MEASURING frankendesk run 47472424916 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 84dfd5d = #2911, launchpad 20d7dc5, dossiq 269019b)
+RUNNING 2026-12-05T03:17:47Z
