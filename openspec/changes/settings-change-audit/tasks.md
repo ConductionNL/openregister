@@ -75,7 +75,18 @@
 
 ## 2. Reader
 
-- [ ] 2.1 Kind filter `settings`, diff rendering and export column on the audit leaf.
+- [x] 2.1 Kind filter `settings`, diff rendering and export column on the audit leaf.
+      Done on OpenRegister's own audit page (`AuditTrailIndex.vue`): a third
+      choice "Settings changes" beside "Record history" and "Administrative
+      changes" lists the administrative rows whose action is `settings.*`, with
+      a Setting column (app and key) and a Change column (old -> new, a secret
+      as its mask, an absent side as "not set", an import as the keys it
+      overwrote). The export sends the list's own filters, so the file holds
+      the same rows; `pageFilters()` reads `category` and an `action` ending
+      in `.*` (as `actionPrefix`), and the export gains `setting` and `diff`
+      columns whenever it holds a settings row. Proven by
+      `AuditTrailIndex.settings.spec.js`, `auditTrail.category.spec.js`,
+      `LogExportFormatterSettingsTest` and two `AuditTrailControllerTest` cases.
 
 ## 3. Tests
 
