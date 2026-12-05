@@ -304,3 +304,4 @@ RUNNING 2026-12-05T13:37:20Z
 - 2026-12-05T20:37Z run 34: nothing open for this lane (openregister#12357, workspace-demo#151 merged; #10 pins written at 20:34). Waiting on the coordinator's re-recorded ministry movie or a new NOTE RHP. Lease free.
 - 2026-12-05T21:47Z run 35: nothing open for this lane (no new NOTE RHP; #10 pins written 20:34). Needs the coordinator's re-recorded ministry movie or a new NOTE RHP. Lease free.
 - 2026-12-05T21:48Z NOTE RHP (coordinator, from workspace-demo, next round): the ministry final is PUBLISHED (take 20:36, dossiq 3172eecf, openregister 6e4bf0c1). For the next take: the rijkshuisstijl apps menu does not unfold its 'More' row for the script, so Deck and Decidiq are opened by address; make the More row unfold like the other sets (thematiq rijkshuisstijl, the [data-thematiq-row=toggle] button), so the movie can travel there visibly.
+- RUNNING 2026-12-05T22:09:36Z
