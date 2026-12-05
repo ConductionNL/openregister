@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+ * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\FederatedShare;
  * made, never silently narrowed, so the sender sees what they asked for or an
  * error.
  *
- * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+ * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
  */
 final class ShareCrosses {
 
@@ -94,7 +94,7 @@ final class ShareCrosses {
 	 *
 	 * @throws InvalidArgumentException When it is not a list of known parts.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public static function declared(mixed $requested): array {
 		if ($requested === null || $requested === [] || $requested === '') {
@@ -124,7 +124,7 @@ final class ShareCrosses {
 	 *
 	 * @return list<string> The parts.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public static function of(FederatedShare $share): array {
 		$stored = $share->getCrosses();
@@ -147,7 +147,7 @@ final class ShareCrosses {
 	 *
 	 * @return array<string, mixed> The object, narrowed.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public static function shape(array $rendered, array $crosses): array {
 		$self = $rendered['@self'] ?? null;

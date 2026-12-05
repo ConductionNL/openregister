@@ -41,7 +41,12 @@
       query share of a schema that does not declare it, and a whole-register share unless every
       schema in the register declares it (`ShareTargets::registerSchemas()`; a register or schema
       that does not resolve is refused too). Existing shares keep serving.
-- [ ] 2.1 `tests/e2e/ci/platform-federation.spec.ts`: share to a second instance, accept, open, revoke, fail to open.
+- [x] 2.1 `tests/e2e/ci/platform-federation.spec.ts`: share to a second instance, accept, open, revoke, fail to open.
+      > 5 Dec (or-06, run 4): green against two live instances (NC 34.0.6 on PostgreSQL 16, OpenRegister main
+      > e72c38d4, :8080 sharing and :8081 receiving, `OR_REMOTE_URL`): the share goes out pending, the remote accepts
+      > it and the accept shows on the sharing side, a `federated` shadow schema on the remote lists the object,
+      > revoking withdraws it there, the shadow lists nothing and the token answers 403. A local http pair needs
+      > `allow_local_remote_servers` and a cloud id with `http://`, because OCM discovery tries https first.
 - [x] 2.2 Unit tests: the payload for each declaration, the undeclared schema refusal, an unchanged inbound path. —
       the undeclared schema refusal (`ShareGrantorTest`, `ShareCreationRightsChainTest`,
       `FederationShareServiceTest`); the payload for each declaration (`ShareCrossesTest`,
@@ -51,4 +56,7 @@
       evaluator), `FederationControllerRemoteRecipientTest` (2).
 - [x] 2.3 `openspec validate platform-cloud-federation-provider --strict`.
       > 2026-11-25: `Change 'platform-cloud-federation-provider' is valid` (strict), on main 50949d88a4b.
-- [ ] 3.1 Hand over to the dossiq lane: declare the federatable schemas and the default payload, register no provider.
+- [x] 3.1 Hand over to the dossiq lane: declare the federatable schemas and the default payload, register no provider.
+      > 5 Dec: dossiq `case-share-federatable` (archived 2026-12-05) declares `caseFederatedShare` federatable with
+      > `crosses: ["data"]` and registers no provider; dossiq#8260 (or-06) adds `casetransfer`, the record a
+      > cross-instance transfer shares, which this change's refusal would otherwise turn away.
