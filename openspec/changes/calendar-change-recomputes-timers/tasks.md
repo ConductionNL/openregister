@@ -76,8 +76,10 @@
       unresolvable calendar counted rather than skipped, one failing timer not
       abandoning the batch, and the projection being the engine's own formula.
       Two mutation checks.
-- [ ] 3.1b Fired rungs not repeated, and resume after a killed pass: both are (live pass, decision 139)
+- [x] 3.1b Fired rungs not repeated, and resume after a killed pass: both are (live pass, decision 139)
       properties of `FlowTimerService::supersede()` and of the job's cursor
       against a real database, so they want the live-DB suite rather than a
       double.
+  - or-12, 5 Dec: `tests/Integration/Flow/CalendarRecomputeLiveTest.php`, run on Nextcloud 34 + PostgreSQL 16.16 against the real timer tables: 2 tests, 27 assertions, OK (twice; it removes its timers, fires, ledger rows and the done mark). (1) A timer on `nl-national` whose `nl-termijn-default` rungs already fired, with its stored moment one day off the projection (what an older calendar leaves behind): the job supersedes it once, the successor carries the projected moment and the fired rungs as inherited rows, `fireRungs()` on the successor fires nothing now or an hour later, the ledger reason is `calendar-changed: nl-national version <v>` and the pass is marked done. (2) Three such timers; the job's recompute reaches the first and stops without the mark (the killed pass); the job then runs: every original has exactly one successor, none superseded twice, mark written.
+  - mutation checks: dropping the fire inheritance in `reanchor()` fails (1); making `CalendarRecompute` supersede a timer whose moment already matches fails (2).
 - [ ] 3.2 `tests/e2e/ci/calendar-recompute.spec.ts`: add an exception on the admin page, run the job, read the superseded timer's history. (live pass, decision 139)
