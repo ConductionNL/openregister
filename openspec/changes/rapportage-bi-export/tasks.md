@@ -137,4 +137,18 @@
       page with nextLink, the spec's filter plus `bedrag ge 100` gave 43, `$select`/`$orderby`/`$top` honoured;
       a `medewerkers` user saw `zaken/meldingen` but not `zaken/geheim` (404, absent from `$metadata`) and no `bsn`
       (admin-only property), with the same 228 total as the REST list.
-- [ ] Implement: The system MUST support API access for external BI tools beyond OData
+- [x] Implement: The system MUST support API access for external BI tools beyond OData
+      DONE (5 Dec, or-06): on `GET /api/objects/{register}/{schema}` (`ListingSyncParams`, wired in
+      `ObjectsController::index()`): `_cursor` pages by UUID (empty for the first page, then the response's
+      `_nextCursor`, null on the last page); it orders by `@self.uuid` and starts after the cursor, so a full sync
+      neither skips nor repeats an object, and is a 400 with `_order`, `_page` or `_offset` or a malformed cursor.
+      `If-Modified-Since` narrows to objects updated after it (a create sets `updated`), keeping any `@self[updated]`
+      bound the caller sent; an unreadable date is ignored (RFC 9110); with `_includeDeleted=true` soft-deleted
+      objects come along. `_format=jsonl` answers `application/x-ndjson`, one object per line, read and written 500
+      rows at a time through the same cursor, so the set is never held in memory; `_limit` caps the lines. Every
+      option runs through the ordinary listing, so RBAC, multi-tenancy, property rules and doelbinding are unchanged.
+      `_fields` existed. Pinned in `ListingSyncParamsTest`; the ObjectsController unit tests (1067) stay green. Live
+      on Nextcloud 34 + PostgreSQL 16 (5 Dec): 228 objects synced in 5 cursor pages of 50, every UUID once and in
+      order; `If-Modified-Since` after updating 3 and creating 1 returned exactly those 4, after a delete it returned
+      the deleted one only with `_includeDeleted=true`; `_format=jsonl` streamed 228 lines, and a user without
+      the admin-only `bsn` property got none of it.
