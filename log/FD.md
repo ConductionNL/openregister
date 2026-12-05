@@ -367,3 +367,4 @@ RUNNING 2026-12-05T14:22:29Z
 MEASURING frankendesk run 47530338066 (dispatched by FD 2026-12-05T14:24:30Z on workspace-demo branch fd/bell-two = #138 head c53e920, other refs = apps.env pins, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Expect Header 1->0, AppMenu 1->0, Sidebar 1 (Mijn zaken 6 vs 5, decided). Event needed: that run completes; next FD run publishes it and merges #138 if the bell reads 2. Lease released.
 RUNNING 2026-12-05T14:27:04Z
 2026-12-05T14:27:15Z Run 47530338066 (fd/bell-two, #138) still in progress (started 14:24Z); FD has nothing else open: Sidebar's Mijn zaken 6 vs 5 is decided, bell is #138. Event needed: that run completes; next FD run publishes it and merges #138 if the bell reads 2. Lease released.
+RUNNING 2026-12-05T14:39:18Z
