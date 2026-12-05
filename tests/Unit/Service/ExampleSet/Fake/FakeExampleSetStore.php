@@ -228,7 +228,14 @@ class FakeExampleSetStore extends ExampleSetStore {
 		return $this->withLenses(type: $ref->register.' '.$ref->schema, row: ($this->rows[$ref->register.' '.$ref->schema][$ref->id] ?? null));
 	}
 
+	/** @var array<int, string> Types ("register schema") whose every read fails, as a schema whose rows cannot be rendered. */
+	public array $unreadableTypes = [];
+
 	public function readRow(ObjectRef $ref): array {
+		if (in_array($ref->register.' '.$ref->schema, $this->unreadableTypes, true) === true) {
+			return ['row' => null, 'error' => 'the row cannot be rendered'];
+		}
+
 		if (in_array($ref->id, $this->unreadable, true) === true) {
 			return ['row' => null, 'error' => 'database is gone'];
 		}
