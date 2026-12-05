@@ -261,3 +261,8 @@ RUNNING 2026-12-05T08:17:08Z
 2026-12-05T08:22:10Z thematiq#2926 MERGED as 7b7bc940648a4692c6dff0ed06ad176394f68143 (by FD3): frankendesk set only, status pills inside a .cn-status-list (LpToday "Mijn zaken") 12px 500, 2px 10px, radius 9, 18px tall; purple tone = soft blue/link blue, error = accent tint/text, neutral = chip grey. Full vitest 2844 OK, stylelint/eslint clean.
 NOTE PIN frankendesk THEMATIQ_REF=7b7bc940648a4692c6dff0ed06ad176394f68143
 RUNNING 2026-12-05T08:22:10Z
+2026-12-05T08:25:06Z thematiq#2927 MERGED as 6c602c7d8cc96803bc8d9e55054d8ae0c390d314 (by FD3): frankendesk set only, a launchpad bar list as board LpTeamLead .f-bar (rows 8px 0 under 1px rules, first rule = head line, 180px/1fr/56px, 10px square track on field grey, value 500, no norm mark, avatar soft blue). Full vitest 2845 OK, stylelint/eslint clean.
+2026-12-05T08:25:06Z launchpad#3507 MERGED as eb4c3d7c7b0436ef2a995ad811ab6619293e8d86 (by FD3): frankendesk-boards My team "Workload per adviser" barListAvatars true. JSON parses; PHPUnit not run (composer).
+NOTE PIN frankendesk THEMATIQ_REF=6c602c7d8cc96803bc8d9e55054d8ae0c390d314
+NOTE PIN frankendesk LAUNCHPAD_REF=eb4c3d7c7b0436ef2a995ad811ab6619293e8d86
+RUNNING 2026-12-05T08:25:06Z
