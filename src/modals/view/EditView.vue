@@ -268,7 +268,7 @@ export default {
 		 * only.
 		 *
 		 * @return {object|null} The schema with its `properties`.
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		viewSchema() {
 			return objectStore.searchSchema || null
@@ -311,7 +311,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		onPresentationInput(presentation) {
 			this.viewData.presentation = presentation
