@@ -23,3 +23,4 @@ PHASE 2 BOARD COMPARISON
 2026-12-05T07:40:09Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (active, log write 07:35Z); ignore the 07:39Z run 2 start line
 PHASE 2 BOARD COMPARISON
 2026-12-05T08:38:21Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (expires 15:19Z)
+2026-12-05T09:38:24Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (expires 15:19Z)
