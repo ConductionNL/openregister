@@ -39,6 +39,8 @@ use OCA\OpenRegister\Controller\Support\ConflictTrail;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\EmptyValueStripper;
 use OCA\OpenRegister\Controller\Support\SyncWatermark;
+use OCA\OpenRegister\Controller\Support\ListingSyncParams;
+use OCA\OpenRegister\Controller\Support\StreamedTextResponse;
 use OCA\OpenRegister\Controller\Support\ObjectCountScope;
 use OCA\OpenRegister\Controller\Support\ObjectDeleteRoute;
 use OCA\OpenRegister\Controller\Support\ObjectGovernanceServices;
@@ -1315,7 +1317,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @PublicPage
 	 *
-	 * @psalm-return JSONResponse<200|404, array<string, mixed>, array<never, never>>
+	 * @psalm-return JSONResponse<200|400|404, array<string, mixed>, array<never, never>>|StreamedTextResponse
 	 *
 	 * @SuppressWarnings(PHPMD.NPathComplexity)       Complex request parameter handling for flexible API
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Existing suppression, kept.
@@ -1324,10 +1326,15 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
-	public function index(string $register, string $schema, ObjectOperationsInterface $objectService): JSONResponse {
+	public function index(
+		string $register,
+		string $schema,
+		ObjectOperationsInterface $objectService
+	): JSONResponse|StreamedTextResponse {
 		// Read paths were unmeasured: WritePhaseProbe::flush() is only reached
 		// from the write path, so search and single-read reported no
 		// per-request counts at all. Stamp + flush here so the same in-PHP
@@ -1365,12 +1372,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return $refusal;
 		}
 
-		$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		// Sync and BI options (rapportage-bi-export): _cursor, If-Modified-Since, _format=jsonl.
+		try {
+			$listing = $this->buildListingScope(urlPath: $urlPath, resolved: $resolved);
+		} catch (\InvalidArgumentException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
+		}
 
-		if ($this->isServedFromMagicTable(resolved: $resolved) === true) {
-			$response = $watermark->stamp(response: $this->indexFromMagicTable(listing: $listing, objectService: $objectService));
-		} else {
-			$response = $watermark->stamp(response: $this->indexFromObjectService(listing: $listing, objectService: $objectService));
+		if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+			return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+		}
+
+		$response = $watermark->stamp(response: $this->listingPage(listing: $listing, objectService: $objectService));
+		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
+			$response = $this->withNextCursor(response: $response);
 		}
 
 		// A schema named by a slug it has since given up still answers, and says where to go.
@@ -1447,6 +1462,109 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	}//end crossTableTargets()
 
 	/**
+	 * One page of a single-schema listing, from the magic table or the object service.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
+		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
+			return $this->indexFromMagicTable(listing: $listing, objectService: $objectService);
+		}
+
+		return $this->indexFromObjectService(listing: $listing, objectService: $objectService);
+	}//end listingPage()
+
+	/**
+	 * Add `_nextCursor` to a cursor-paged listing: the last row's UUID when the page is full, else null.
+	 *
+	 * @param JSONResponse $response The listing.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function withNextCursor(JSONResponse $response): JSONResponse {
+		$data = $response->getData();
+		if (is_array($data) === false || is_array(($data['results'] ?? null)) === false) {
+			return $response;
+		}
+
+		$limit = (int)($data['limit'] ?? ($this->request->getParam('_limit') ?? 20));
+		$data['_nextCursor'] = ListingSyncParams::nextCursor(results: $data['results'], limit: $limit);
+		$response->setData($data);
+
+		return $response;
+	}//end withNextCursor()
+
+	/**
+	 * The listing as JSON Lines, read and written one cursor page at a time.
+	 *
+	 * `_limit` caps the number of lines (no cap without it); each page reads
+	 * at most 500 rows, so the whole set is never held in memory. A page that
+	 * does not answer 200 ends the stream with one `{"error": ...}` line.
+	 *
+	 * @param array                     $listing       The listing scope.
+	 * @param ObjectOperationsInterface $objectService The object service.
+	 *
+	 * @psalm-param array<string, mixed> $listing
+	 *
+	 * @return StreamedTextResponse
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 */
+	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
+		$cap = (int)($listing['params']['_limit'] ?? 0);
+		$base = array_diff_key($listing['params'], ['_order' => true, '_limit' => true, '_page' => true, '_offset' => true]);
+		unset($base['@self']['uuid']['gt']);
+		if (($base['@self']['uuid'] ?? null) === []) {
+			unset($base['@self']['uuid']);
+		}
+
+		$start = (string)($this->request->getParam(ListingSyncParams::CURSOR) ?? '');
+		$pages = function () use ($listing, $objectService, $cap, $base, $start): \Generator {
+			$written = 0;
+			$cursor = $start;
+			do {
+				$size = 500;
+				if ($cap > 0) {
+					$size = min(500, ($cap - $written));
+				}
+
+				$page = $listing;
+				$page['params'] = $base;
+				$page['params']['_order'] = ['@self.uuid' => 'ASC'];
+				$page['params']['_limit'] = $size;
+				if ($cursor !== '') {
+					$page['params']['@self']['uuid']['gt'] = $cursor;
+				}
+
+				$response = $this->listingPage(listing: $page, objectService: $objectService);
+				$data = $response->getData();
+				if ($response->getStatus() !== 200 || is_array(($data['results'] ?? null)) === false) {
+					yield json_encode(['error' => ($data['error'] ?? $data['message'] ?? 'listing failed')])."\n";
+					return;
+				}
+
+				foreach ($data['results'] as $row) {
+					yield json_encode($row, (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))."\n";
+				}
+
+				$written += count($data['results']);
+				$cursor = (string)ListingSyncParams::nextCursor(results: $data['results'], limit: $size);
+			} while ($cursor !== '' && ($cap === 0 || $written < $cap));
+		};
+
+		return new StreamedTextResponse(chunks: $pages(), headers: ['Content-Type' => ListingSyncParams::JSONL_MEDIA_TYPE]);
+	}//end jsonLinesListing()
+
+	/**
 	 * Collect what both listing paths need to know about the request.
 	 *
 	 * SEC-CTRL-1: RBAC and multitenancy posture MUST be derived from the
@@ -1465,7 +1583,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function buildListingScope(array $urlPath, array $resolved): array {
-		$params = $this->request->getParams();
+		$params = ListingSyncParams::rewrite(
+			params: $this->request->getParams(),
+			ifModifiedSince: $this->request->getHeader('If-Modified-Since')
+		);
 		$isAdmin = $this->isCurrentUserAdmin();
 
 		return [
@@ -1604,7 +1725,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key($this->request->getParams(), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->listingWithheldParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);

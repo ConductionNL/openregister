@@ -764,7 +764,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return JSONResponse The affected set.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -801,7 +801,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @throws InvalidArgumentException When `types` is present but empty.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function affectedQuery(): AffectedSetQuery {
 		$query = new AffectedSetQuery(types: $this->params->listParam(name: 'types'), prune: ($this->params->listParam(name: 'prune') ?? []));
@@ -837,7 +837,7 @@ class ObjectRelationsController extends Controller {
 	 *
 	 * @return array<string, mixed> The graph.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function graphWithinPurpose(ObjectEntity $object): array {
 		return $this->purposeScope->narrow(

@@ -12,6 +12,7 @@ import {
 import { translate as t } from '@nextcloud/l10n'
 import { NcActionButton, NcActions, NcAppContent, NcButton } from '@nextcloud/vue'
 import { toRaw } from 'vue'
+import Calculator from 'vue-material-design-icons/Calculator.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import DatabaseExport from 'vue-material-design-icons/DatabaseExport.vue'
@@ -21,6 +22,7 @@ import Pencil from 'vue-material-design-icons/Pencil.vue'
 import SwapHorizontal from 'vue-material-design-icons/SwapHorizontal.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
+import BulkRecomputeDialog from '../../modals/object/BulkRecomputeDialog.vue'
 import BulkTransitionDialog from '../../modals/object/BulkTransitionDialog.vue'
 import MapView from '../object/MapView.vue'
 import RecordsTreeView from './RecordsTreeView.vue'
@@ -128,8 +130,10 @@ export default {
 		Merge,
 		Pencil,
 		SwapHorizontal,
+		Calculator,
 		TrashCanOutline,
 		EditableCell,
+		BulkRecomputeDialog,
 		BulkTransitionDialog,
 		MapView,
 		NcButton,
@@ -143,6 +147,8 @@ export default {
 			viewsStore,
 			// The selection the bulk transition dialog is open for (records-bulk-transition).
 			bulkTransition: null,
+			// The selection the recompute dialog is open for (recompute-and-reindex-on-demand).
+			bulkRecompute: null,
 			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
 			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
@@ -946,6 +952,27 @@ export default {
 		},
 
 		/**
+		 * Open the recompute dialog for the selected rows, addressed like the
+		 * bulk transition: the first row's register and schema.
+		 *
+		 * @param {Array} ids The selected row ids.
+		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @return {void}
+		 */
+		handleMassRecompute(ids) {
+			const rows = this.normalizedObjects.filter((r) => ids.includes(String(r.id)))
+			const self = rows[0]?.['@self'] || {}
+			if (rows.length === 0 || !self.register || !self.schema) {
+				return
+			}
+			this.bulkRecompute = {
+				register: self.register,
+				schema: self.schema,
+				ids: rows.map((r) => String(r['@self']?.id ?? r.id)),
+			}
+		},
+
+		/**
 		 * The bulk transition finished: reload the rows.
 		 *
 		 * @spec exclude UI plumbing — refetches the search after a bulk job
@@ -1215,6 +1242,16 @@ export default {
 				<NcActionButton
 					:disabled="count === 0"
 					closeAfterClick
+					data-testid="mass-recompute"
+					@click="handleMassRecompute(selectedIds)">
+					<template #icon>
+						<Calculator :size="20" />
+					</template>
+					{{ t('openregister', 'Calculate') }}
+				</NcActionButton>
+				<NcActionButton
+					:disabled="count === 0"
+					closeAfterClick
 					@click="handleMassValidate(selectedIds)">
 					<template #icon>
 						<CheckCircle :size="20" />
@@ -1380,6 +1417,13 @@ export default {
 			:ids="bulkTransition.ids"
 			@done="handleMassTransitionDone"
 			@close="bulkTransition = null" />
+		<BulkRecomputeDialog
+			v-if="bulkRecompute !== null"
+			:register="bulkRecompute.register"
+			:schema="bulkRecompute.schema"
+			:ids="bulkRecompute.ids"
+			@done="handleMassTransitionDone"
+			@close="bulkRecompute = null" />
 	</NcAppContent>
 </template>
 
