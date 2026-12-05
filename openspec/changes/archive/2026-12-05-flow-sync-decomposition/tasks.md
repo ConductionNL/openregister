@@ -407,7 +407,8 @@ Mapping table.
       why the hash-based skip did not trigger" open question the classic
       path's own live-test transcript left unresolved.
       > 5 Dec (or-x5): second decomposed run: the 97 notices still on the two pages skipped (contracts and objects untouched), the 3 new publications created, nothing duplicated.
-- [ ] 9.6 Run `composer check:strict` in openregister and openconnector.
+- [x] 9.6 Run `composer check:strict` in openregister and openconnector.
+      > 5 Dec (or-x5): integriq: full `composer check:strict` on development after #4344 was red only on two phpmd findings this change introduced in `ContractMatchNode` (phpcs 0 errors, psalm and phpstan clean, test:all 11593 tests OK, 8 skipped); fixed in integriq#4346, phpmd/phpcs/phpstan clean on the files after it. openregister: this change touches only docs here; DECISION (or-x5): `check:strict` on main is red for code outside it (or-03/or-11 notes), so it is not re-run for a docs-only change.
 
 ## Acceptance criteria
 
