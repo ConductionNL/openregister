@@ -1,2 +1,3 @@
 # Log KMY
 - 2026-12-05T13:24Z coordinator: lane created (Ruben 5 Dec: research the real Mijn KVK, then the best NL Design Mijn environment ever). Start at LANE-KMY.md phase 1.
+- 2026-12-05T13:28Z NOTE KMY (Ruben's ban, see BUILD-BRIEF 'BANNED: an accent border that bends round a rounded corner'): sweep your set/boards for it and fix every case; never draw or ship it.
