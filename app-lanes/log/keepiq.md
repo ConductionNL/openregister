@@ -6,3 +6,5 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T09:27:30Z MERGED board KqCxpTransfer keepiq#2037 (a28313fd): CXP dialog intro plain, receive/send segmented tabs, primary action in footer beside Cancel; vitest dialogs 608/608, cxp-file-transfer e2e green live. Other scope screens: KqMobileApp (phone only, no live), extension (browser extension, no board diff checkable here), partner changes (FederationPartnersSection, no board).
 PHASE 3 TESTING
+- 2026-12-05T09:34:11Z TESTING: composer check:strict on development: lint/phpcs(0 errors)/phpmd/psalm/phpstan clean, PHPUnit 6182 with 1 failure = golden from #2036, fixed in keepiq#2038 (merged 508e2f79). npm run lint 0 errors (184 warnings). Vitest full 533 files/7584 tests green. e2e: cxp-file-transfer green live (NC34+PG16); export-choice red 4/4 (archived change, NcEllipsisedOption selectors; queued NOTE). No other live task in scope is runnable here (phones, macOS, stores, registries).
+PHASE 4 ARCHIVE
