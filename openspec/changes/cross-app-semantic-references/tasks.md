@@ -44,13 +44,14 @@
 
 ## 5. Form degradation (nextcloud-vue)
 
-- [ ] 5.1 Surface `referenceSemanticType` + `referenceSemanticApp` onto the field
+- [x] 5.1 Surface `referenceSemanticType` + `referenceSemanticApp` onto the field
   descriptor in `fieldsFromSchema` (next to `referenceType`).
-- [ ] 5.2 Add the `CnFormDialog` branch: resolved → `$ref`-style searchable
+- [x] 5.2 Add the `CnFormDialog` branch: resolved → `$ref`-style searchable
   object dropdown bound to the provider `{register, schema}`, stores UUID;
   unresolved → **disabled** field + tooltip from the availability reason-codes.
-- [ ] 5.3 Component tests: resolved renders a working picker; unresolved renders
+- [x] 5.3 Component tests: resolved renders a working picker; unresolved renders
   disabled + tooltip; absent keyword renders the normal field (backward compat).
+  > Built in nextcloud-vue (development, #2779): `fieldsFromSchema` carries `referenceSemanticType` / `referenceSemanticApp` on the descriptor; `CnFormDialog` asks `resolve-by-implements` once per URI per page, renders a resolved field as the `$ref` picker over the provider's register and schema (stores the uuid), and an unresolved one disabled with a sentence naming the app. `tests/components/CnFormDialogSemanticReference.spec.js` 13 passed on development 7503451b (or-02, 5 Dec): resolved picker, uuid stored, unresolved disabled + tooltip, 404 degrades, rest of the form saveable, field without the keyword unchanged.
 
 ## 6. First adopter + docs
 
