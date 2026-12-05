@@ -142,7 +142,6 @@ export default [
 			'src/modals/configuration/ImportConfiguration.vue',
 			'src/modals/object/ViewObject.vue',
 			'src/modals/objectAuditTrail/ViewObjectAuditTrail.vue',
-			'src/modals/organisation/DeleteOrganisation.vue',
 			'src/modals/register/ImportRegister.vue',
 			'src/modals/schema/DeleteSchemaObjects.vue',
 			'src/modals/schema/ExploreSchema.vue',
