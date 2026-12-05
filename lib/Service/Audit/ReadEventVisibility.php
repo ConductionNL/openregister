@@ -146,7 +146,7 @@ class ReadEventVisibility {
 	 * @return bool True for a read event or a property reveal.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function isReadAction(mixed $action): bool {
 		if (is_string($action) === false) {

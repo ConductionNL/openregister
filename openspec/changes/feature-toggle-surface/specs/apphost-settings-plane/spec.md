@@ -29,7 +29,7 @@ the declaration.
 
 `FeatureToggleService::isEnabled(app, key)` SHALL answer the merged value,
 cached per request and invalidated on `update`; the merged map SHALL reach
-the client through initial state; and a manifest entry with
+the client as `runtime.features` of the app's manifest (`GET /api/manifest/{appId}`); and a manifest entry with
 `visibleIf: {feature: key}` SHALL be hidden when the toggle is off.
 
 #### Scenario: a page disappears when its feature is off

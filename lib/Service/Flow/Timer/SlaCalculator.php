@@ -97,7 +97,7 @@ final class SlaCalculator implements SlaCalculatorInterface {
 	 *
 	 * @param ServiceHoursClock|null $hoursClock The service-hours walk, or null for the default.
 	 *
-	 * @spec openspec/changes/service-hours-and-repeating-reminders/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	public function __construct(?ServiceHoursClock $hoursClock = null) {
 		$this->hoursClock = ($hoursClock ?? new ServiceHoursClock());

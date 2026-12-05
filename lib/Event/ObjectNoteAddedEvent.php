@@ -118,7 +118,7 @@ class ObjectNoteAddedEvent extends Event {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function getAudienceGroups(): array {
 		return $this->audienceGroups;

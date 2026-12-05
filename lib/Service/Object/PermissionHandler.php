@@ -87,6 +87,7 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 use OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
@@ -1628,6 +1629,13 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
+		// A grant from a current party relationship (REQ-GSR-002): the caller
+		// acts for a party related to the record's party, for the relationship's
+		// period only. Asked after the slot: it only ever adds an answer.
+		if ($this->relationshipGrants(check: $check) === true) {
+			return true;
+		}
+
 		// Emergency access taken with a reason (REQ-GSR-004): only the verbs the
 		// schema declares, only while the take holds, every use audited. Asked
 		// after the slot for the same reason: it only ever adds an answer.
@@ -1746,6 +1754,58 @@ class PermissionHandler implements PermissionHandlerInterface {
 			verb: $check->action
 		) === true);
 	}//end breakGlassGrants()
+
+	/**
+	 * Whether a current party relationship grants the action to the caller on this object.
+	 *
+	 * Fail closed: no object, no caller, a token ceiling that refuses, or an
+	 * unavailable resolver all answer no. Runs after the deny pass and the
+	 * private scope, so a deny beats it and it never reopens a private object.
+	 *
+	 * @param PermissionCheck $check The check.
+	 *
+	 * @return bool True when a relationship current today carries the action.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	private function relationshipGrants(PermissionCheck $check): bool {
+		if ($check->object === null || $check->userId === null || $check->userId === '') {
+			return false;
+		}
+
+		$request = (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->forGroup(groupId: '', userGroup: null)
+			->forUser(userId: $check->userId, objectOwner: $check->objectOwner)
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+		if ($this->tokenCeilingRefuses(request: $request) === true) {
+			return false;
+		}
+
+		return $this->relationshipGrantResolver()?->grantFor(userId: $check->userId, object: $check->object, verb: $check->action) !== null;
+	}//end relationshipGrants()
+
+	/**
+	 * The relationship grant resolver, from the bundle or the container; null when unavailable.
+	 *
+	 * @return PartyRelationshipGrantResolver|null The resolver.
+	 */
+	private function relationshipGrantResolver(): ?PartyRelationshipGrantResolver {
+		if ($this->rules->relationshipGrants !== null) {
+			return $this->rules->relationshipGrants;
+		}
+
+		try {
+			$resolved = $this->data->container->get(PartyRelationshipGrantResolver::class);
+			if (($resolved instanceof PartyRelationshipGrantResolver) === true) {
+				return $resolved;
+			}
+
+			return null;
+		} catch (\Throwable $e) {
+			// Fail CLOSED: a relationship that cannot be read admits nobody.
+			return null;
+		}
+	}//end relationshipGrantResolver()
 
 	/**
 	 * The break-glass service, from the bundle or the container; null when unavailable.
@@ -2013,9 +2073,22 @@ class PermissionHandler implements PermissionHandlerInterface {
 			$heldSlots = $this->slotsHeldBy(userId: $userId, object: $request->object);
 		}
 
+		// The relationships granting a verb on this object, so the answer names
+		// the relationship as the source where nothing else granted it (REQ-GSR-002).
+		$relationships = [];
+		if ($request->object !== null) {
+			$relationships = ($this->relationshipGrantResolver()?->grantsFor(userId: $userId, object: $request->object, actions: $request->actions) ?? []);
+		}
+
 		return $resolver->forActions(
 			actions: $request->actions,
-			options: new ProvenanceOptions(blocks: $blocks, denials: $denials, enforced: $enforced, heldSlots: $heldSlots)
+			options: new ProvenanceOptions(
+				blocks: $blocks,
+				denials: $denials,
+				enforced: $enforced,
+				heldSlots: $heldSlots,
+				relationships: $relationships
+			)
 		);
 	}//end provenanceFor()
 

@@ -40,7 +40,7 @@ interface ObjectActivityAuditInterface {
 	 *
 	 * @throws \Throwable When the object cannot be read or the entry cannot be written.
 	 *
-	 * @spec openspec/changes/send-at-on-the-messaging-leaf/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function record(string $objectUuid, string $action, array $context = []): void;
 }//end interface

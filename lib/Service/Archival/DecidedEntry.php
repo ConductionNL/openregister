@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Archival;
 /**
  * The entry, the answer as the reviewer gave it, and the answer as the list records it.
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/retention-management/spec.md
+ * @spec openspec/specs/retention-management/spec.md
  */
 final class DecidedEntry {
 	/**

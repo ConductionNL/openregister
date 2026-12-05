@@ -209,3 +209,40 @@ Opening OpenRegister SHALL show a dashboard at the app's root route. It SHALL sh
 - **WHEN** the user picks the last 30 days
 - **THEN** the activity chart shows events of the last 30 days
 - @e2e exclude {task 2.2}
+
+### Requirement: The orphaned-items walk reads the registers' schemas in one query
+
+Before the Orphaned Items walk finds each register's linked schemas, the
+dashboard SHALL load all of them (each numeric id once) in one query, whatever
+register or schema the answer is scoped to. When that read fails each schema
+SHALL be read on its own, as before. The answers SHALL be the same as before.
+
+#### Scenario: a register-scoped totals read on a fleet install
+- **GIVEN** 31 registers linking 386 schemas
+- **WHEN** an administrator reads `GET /api/dashboard?_totals=1&registerId=28`
+- **THEN** the linked schemas SHALL be read in one query, not one per schema
+- @e2e exclude {query count has no screen; covered by DashboardServiceOrphanWalkPreloadTest and the live comparison}
+
+<!-- Added by change dashboard-counts-skip-empty-tables (archived 2026-12-05). -->
+
+### Requirement: A dashboard table without rows is counted without its filters
+
+Before counting the tables of a totals or chart walk with their filters, the
+dashboard SHALL count the rows of the tables the database catalogue estimates at
+no rows (all of them when there is no estimate) without filters, in one statement
+per 100 tables. A table without any row SHALL count 0 without a filtered count. Every other table SHALL be counted
+as before. When that statement fails, every table SHALL be counted as before.
+The answers SHALL be the same as before.
+
+#### Scenario: a fleet install with many empty tables
+- **GIVEN** 383 register/schema tables of which 310 hold no row
+- **WHEN** an administrator reads `GET /api/dashboard?_totals=1` or `GET /api/dashboard/panels`
+- **THEN** filtered count queries SHALL be built only for the 73 tables with rows
+- **AND** every total and chart figure SHALL equal the per-table filtered counts
+- @e2e exclude {query building has no screen; covered by MagicStatisticsHandlerEmptyTablesTest and the live byte comparison}
+
+#### Scenario: the probe fails
+- **GIVEN** the unfiltered count statement fails
+- **WHEN** the walk counts its tables
+- **THEN** every table SHALL be counted with its filters, as before
+- @e2e exclude {covered by EmptyTablesTest and MagicStatisticsHandlerEmptyTablesTest}

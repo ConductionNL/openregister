@@ -354,7 +354,7 @@ class DeleteObject {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md
+	 * @spec openspec/specs/incremental-sync/spec.md
 	 */
 	private function softDelete(DeletionTarget $target, ?array $cascadeContext): void {
 		$objectEntity = $target->object;

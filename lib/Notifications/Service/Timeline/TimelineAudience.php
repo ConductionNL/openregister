@@ -14,7 +14,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use OCP\IUserSession;
  * caller with no session (a listener, a job) reads no restricted entry
  * through a reader-facing path.
  *
- * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+ * @spec openspec/specs/object-interactions/spec.md
  */
 class TimelineAudience {
 
@@ -63,7 +63,7 @@ class TimelineAudience {
 	 *
 	 * @return array<int, string> The group ids.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function readerGroups(): array {
 		$user = $this->userSession->getUser();
@@ -81,7 +81,7 @@ class TimelineAudience {
 	 *
 	 * @return boolean True for an entry without groups, or a reader in one of its groups.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayRead(TimelineEntry $entry): bool {
 		return $this->mayReadGroups(audience: $entry->audienceGroupList());
@@ -98,7 +98,7 @@ class TimelineAudience {
 	 *
 	 * @return boolean True for no groups, or a reader in one of them.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function mayReadGroups(array $audience): bool {
 		if ($audience === []) {
@@ -127,7 +127,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the value is not such a list.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function fromPayload(mixed $value): array {
 		if ($value === null || $value === []) {
@@ -164,7 +164,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the groups are malformed or named on a public entry.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function writeOnto(TimelineEntry $entry, mixed $value, string $public): void {
 		$groups = $this->fromPayload(value: $value);
@@ -187,7 +187,7 @@ class TimelineAudience {
 	 *
 	 * @throws TimelineValidationException When the groups are malformed, named on a public entry, or cannot be kept.
 	 *
-	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function writeRequested(TimelineEntry $entry, array $data): void {
 		$requested = ($data['audienceGroups'] ?? []);

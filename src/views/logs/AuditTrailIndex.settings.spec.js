@@ -2,7 +2,7 @@
  * The audit page's settings view: the settings changes, each with the setting
  * it names and what changed, and an export of the same rows.
  *
- * @spec openspec/changes/settings-change-audit/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

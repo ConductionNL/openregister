@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Kernel\Contracts\FeatureTogglesInterface;
 use OCA\OpenRegister\Service\ManifestServiceInterface;
 use OCP\App\IAppManager;
 use Psr\Log\LoggerInterface;
@@ -38,6 +39,7 @@ final class ManifestControllerServices {
 	 * @param ManifestServiceInterface $manifestService Service that enriches manifests.
 	 * @param IAppManager $appManager Nextcloud app manager (path resolution).
 	 * @param LoggerInterface $logger PSR logger.
+	 * @param FeatureTogglesInterface|null $features The app's feature toggles, for `runtime.features`.
 	 *
 	 * @spec openspec/specs/openregister-app-manifest/spec.md#req-or-man-012
 	 */
@@ -45,6 +47,7 @@ final class ManifestControllerServices {
 		public readonly ManifestServiceInterface $manifestService,
 		public readonly IAppManager $appManager,
 		public readonly LoggerInterface $logger,
+		public readonly ?FeatureTogglesInterface $features = null,
 	) {
 	}//end __construct()
 }//end class

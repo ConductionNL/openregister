@@ -177,7 +177,7 @@ test.describe.serial('follow a record and catch up on it (record-star-follow-and
 	test('Mark as unread brings it back', async ({ page }) => {
 		await openRecord(page)
 
-		await page.locator('.object-details__header, .detail-header, header').getByRole('button', { name: /Actions|Acties/ }).first().click()
+		await page.locator('.detailContainer .head').getByRole('button', { name: /Actions|Acties/ }).first().click()
 		const unread = page.waitForResponse(
 			(response) => response.request().method() === 'DELETE' && /\/read-state$/.test(new URL(response.url()).pathname),
 		)

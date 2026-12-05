@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "x-openregister": {
     "type": "core",
@@ -118,11 +118,12 @@
                 "type": {
                   "type": "string",
                   "title": "Type",
-                  "description": "total, grouped or series.",
+                  "description": "total, grouped, series or metric.",
                   "enum": [
                     "total",
                     "grouped",
-                    "series"
+                    "series",
+                    "metric"
                   ]
                 },
                 "register": {
@@ -191,6 +192,45 @@
                   "type": "boolean",
                   "title": "Compare with the previous year",
                   "description": "Add the same section over the period one year earlier."
+                },
+                "expression": {
+                  "type": "string",
+                  "title": "Expression",
+                  "description": "A metric section's calculation over aggregations of the source, e.g. COUNT(status='afgehandeld') / COUNT(*) * 100. Functions: COUNT(*), COUNT(field='value'), COUNT(field!='value'), SUM, AVG, MIN and MAX of a field; numbers, + - * / and brackets."
+                },
+                "decimals": {
+                  "type": "integer",
+                  "title": "Decimals",
+                  "description": "How many decimals a metric section rounds to; 1 when empty.",
+                  "minimum": 0,
+                  "maximum": 6
+                },
+                "unit": {
+                  "type": "string",
+                  "title": "Unit",
+                  "description": "The unit a metric section's value is read in, e.g. %."
+                },
+                "thresholds": {
+                  "type": "array",
+                  "title": "Thresholds",
+                  "description": "A metric section's levels: the first whose min the value reaches, an entry without min as the floor.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "level"
+                    ],
+                    "properties": {
+                      "min": {
+                        "type": "number",
+                        "title": "Minimum"
+                      },
+                      "level": {
+                        "type": "string",
+                        "title": "Level",
+                        "description": "green, yellow, red or any name the reader knows."
+                      }
+                    }
+                  }
                 }
               }
             }

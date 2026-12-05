@@ -32,12 +32,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadScanUnavailable;
-use OCA\OpenRegister\Service\File\FileUpload;
-use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
@@ -96,7 +95,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 *
 	 * @param ObjectOperationsInterface   $objects      Finds the object and runs as the acting user.
 	 * @param ObjectUpdateRightsInterface $rights       Whether the acting user may change the object.
-	 * @param FileServiceInterface        $files        Writes the file.
+	 * @param ObjectFileWriterInterface   $files        Writes the file.
 	 * @param IUserManager                $userManager  Resolves the acting user.
 	 * @param FlowNodePresentation        $presentation Localiser and URL generator.
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans the bytes before the write; without it nothing is written.
@@ -106,7 +105,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectUpdateRightsInterface $rights,
-		private readonly FileServiceInterface $files,
+		private readonly ObjectFileWriterInterface $files,
 		private readonly IUserManager $userManager,
 		FlowNodePresentation $presentation,
 		private readonly ?UploadMalwareCheckInterface $malwareCheck=null,
@@ -368,10 +367,7 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 		$verdict = $this->scanned(write: $write);
 		try {
 			$object = $this->objects->findSilent(id: $write['uuid']);
-			$file = $this->files->saveFile(
-				objectEntity: $object,
-				upload: new FileUpload(fileName: $write['name'], content: $write['content'], share: $share)
-			);
+			$file = $this->files->writeObjectFile(object: $object, fileName: $write['name'], content: $write['content'], share: $share);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
 				$this->l10n->t('The file "%s" could not be written on object %s: %s', [$write['name'], $write['uuid'], $e->getMessage()]),

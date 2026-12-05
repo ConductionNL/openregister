@@ -374,7 +374,7 @@ describe('EditOrganisation special rights', () => {
 	})
 
 	/**
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	it('keeps a grant_manage entry narrowed to a register when the picked groups change', async () => {
 		const narrowed = { group: 'records-service', register: 'records', schemas: ['private-note'] }

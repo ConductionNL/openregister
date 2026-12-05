@@ -924,7 +924,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return array<int|string, mixed> The stored list, empty when there is none.
 	 *
-	 * @spec openspec/changes/special-right-to-manage-grants/specs/object-ownership/spec.md
+	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	private function grantManageOf(object $organisation): array {
 		$list = ($organisation->getAuthorization()[OrganisationSpecialRightsInterface::GRANT_MANAGE] ?? []);
@@ -1623,7 +1623,7 @@ class OrganisationController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the landed set, 400 against the OTAP order or without a target, 403, 404 or 409.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
 	 */
 	public function promote(string $uuid, ?string $targetOrganisation = null): JSONResponse {
 		if ($this->isCurrentUserAdmin() === false) {

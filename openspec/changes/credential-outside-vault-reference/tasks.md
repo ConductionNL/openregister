@@ -18,6 +18,7 @@
 - [x] 3.2 Hydra PR adding the outside-reference paragraph to ADR-064; link it here.
   - https://github.com/ConductionNL/hydra/pull/818 (decision #9; merge queued as MERGE PLEASE for the coordinator, 5 Dec 2026).
 - [ ] 3.3 Add `tests/e2e/ci/credential-outside-vault.spec.ts` against an OpenBao container in CI: create a connection and an outside credential, call a source through the proxy, and assert the call used the vault's value.
+      > 5 Dec 2026 (or-03, TESTING): blocked, needs an OpenBao server; running the downloaded OpenBao binary in this sandbox was refused. Runs where an OpenBao container is available (CI or a rig with docker images allowed).
 - [x] 3.4 Document the setup in `docs/`, including the vault policy the AppRole needs.
 
 Acceptance:

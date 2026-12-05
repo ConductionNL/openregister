@@ -68,6 +68,18 @@
       over `period1.from/to` and `period2.from/to` and returns both with their labels (`Q1 2026`) and
       `change: {absolute, percentage}`. Pinned in `AggregationControllerReportTest` and `AggregateReportPeriodsTest`.
 - [ ] Implement: The system MUST support custom calculated metrics
+      PARTLY DONE (5 Dec, or-06): a template section `type: metric` with an `expression` over aggregations of its
+      source: numbers, `+ - * /`, brackets, `COUNT(*)`, `COUNT(field='value')`, `COUNT(field!='value')`, and
+      `SUM`, `AVG`, `MIN`, `MAX` of a field (`ReportMetricExpression`, a parser for exactly that grammar, nothing
+      else is evaluated). Every call is one aggregation with the caller's rights over the section's source and
+      period. The value is rounded to `decimals` (1 by default), carries its `unit`, and `thresholds`
+      (`[{min, level}]`, the floor without `min`) give its `level`, returned with the thresholds as `metric` beside
+      the section's `groups`; a division by zero has no value and no level. A bad expression or threshold is a 400
+      before anything is read. `COUNT(status='afgehandeld') / COUNT(*) * 100` over 125 of 200 is 62.5; 85 with
+      green >= 90, yellow >= 75 is yellow (`ReportMetricExpressionTest`, `ReportTemplateGeneratorTest`). The
+      report-templates schema accepts the section (descriptor 1.1.0). Live on Nextcloud 34 + PostgreSQL 16: a
+      template with a metric section generated as html. Left: `DATEDIFF` (the average handling time scenario),
+      which needs a per-object date difference the aggregation runner does not compute.
 - [x] Implement: Reports and exports MUST enforce RBAC permissions
       DONE (verified 5 Dec, no new code): a cross-register report leaves out every register/schema pair the caller
       may not read, without an error or a name (`CrossRegisterReportTest`); an aggregation over a property the caller
@@ -96,6 +108,16 @@
       `DashboardService`'s statistics do not take. `AuditReportFile` writes an "Audit trail" and a "Summary" sheet
       (CSV carries the entries only), and keeps a value that starts like a formula as text. Pinned in
       `AuditReportTest`, `AuditReportFileTest` and `AuditReportControllerTest`.
-- [ ] Implement: The system MUST enforce multi-tenant reporting isolation
+- [x] Implement: The system MUST enforce multi-tenant reporting isolation
+      DONE (verified live 5 Dec, or-06, no new code): reports, charts, template sections and cross-register reports
+      all count through the aggregation runner, which applies the same organisation scope as the list
+      (`AggregationRunner::nativeOrganisationScope()` over `MagicOrganizationHandler`). On Nextcloud 34 +
+      PostgreSQL 16 with three organisations (Default, Utrecht, Amsterdam), each with one person in the same
+      schema: `/aggregate?groupBy=naam` answered Utrecht's user Utrecht's row plus the Default Organisation's
+      (shipped configuration, REQ-OTS-004), Amsterdam's user Amsterdam's plus Default's, a Default-only user only
+      Default's, and an instance administrator all three. `_multi=false` widened nothing for the non-administrators;
+      administrators read across tenants (here through `adminOverride`, on by default). A scheduled report runs as
+      its owner (`ScheduledReportService::runOne()` puts the owner in the session), so it counts in the owner's
+      organisation; exports pass `_multitenancy` as before.
 - [ ] Implement: The system MUST provide an OData v4 endpoint for external BI tool integration
 - [ ] Implement: The system MUST support API access for external BI tools beyond OData

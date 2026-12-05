@@ -655,7 +655,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @throws InvalidArgumentException When a `created` bound uses an unsupported operator.
 	 *
-	 * @spec openspec/changes/audit-trail-list-counts-in-the-database/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-audit-trail-list-counts-in-the-database/tasks.md#task-1.1
 	 */
 	public function countTrail(array $filters): int {
 		$qb = $this->db->getQueryBuilder();
@@ -787,7 +787,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		);
 
 		foreach ($filters as $field => $value) {
-			$field = (self::FILTER_ALIASES[$field] ?? $field);
+			$field = self::filterColumn(field: (self::FILTER_ALIASES[$field] ?? $field), value: $value);
 			if (in_array(
 				$field,
 				self::QUERY_COLUMNS
@@ -809,6 +809,25 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$qb->andWhere($this->scalarFilterExpression(qb: $qb, term: new AuditTrailFilterTerm(field: $field, value: $value)));
 		}
 	}//end applyFindFilters()
+
+	/**
+	 * The column a filter reads: `object` holds the object's numeric id, so an
+	 * `object` filter that is not a number (a UUID, as the audit page's object
+	 * field sends) reads `object_uuid`. Compared with the integer column it
+	 * matched nothing on MySQL and failed the whole list on PostgreSQL.
+	 *
+	 * @param string $field The filter's column.
+	 * @param mixed  $value The filter's value.
+	 *
+	 * @return string The column to read.
+	 */
+	private static function filterColumn(string $field, mixed $value): string {
+		if ($field === 'object' && is_scalar($value) === true && ctype_digit((string)$value) === false) {
+			return 'object_uuid';
+		}
+
+		return $field;
+	}//end filterColumn()
 
 	/**
 	 * Bound the creation time: `created` as `['gte' => ..., 'lte' => ..., 'lt' => ...]`,
@@ -2860,7 +2879,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return array<int, AuditTrail> The matching destruction entries, oldest first.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function findDestructions(DestructionQuery $query): array {
 		$qb = $this->db->getQueryBuilder();
@@ -2886,7 +2905,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return int The number of matching destruction entries.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function countDestructions(DestructionQuery $query): int {
 		$qb = $this->db->getQueryBuilder();
@@ -2907,7 +2926,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return DateTimeImmutable|null The oldest destruction entry's `created`.
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	public function oldestDestruction(): ?DateTimeImmutable {
 		$qb = $this->db->getQueryBuilder();
@@ -2941,7 +2960,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
+	 * @spec openspec/specs/incremental-sync/spec.md#requirement-destroyed-objects-are-reported-as-tombstones-req-sync-003
 	 */
 	private function whereDestruction(IQueryBuilder $qb, DestructionQuery $query): void {
 		$since = DateTime::createFromImmutable($query->since)->setTimezone(new DateTimeZone('UTC'));

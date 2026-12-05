@@ -44,6 +44,7 @@ final class FlowRunAuthorizationUndecidableGoldenTest extends TestCase {
 		$flow = new Flow();
 		$flow->setUuid('flow-1');
 		$flow->setOwner('anja');
+		$flow->applyShares([['type' => 'group', 'id' => 'redactie', 'permission' => 'run']]);
 
 		return $flow;
 	}//end flow()
@@ -51,7 +52,7 @@ final class FlowRunAuthorizationUndecidableGoldenTest extends TestCase {
 	/**
 	 * Access for bert, throwing at the named point.
 	 *
-	 * @param string $throws Which call throws: user, admin or right.
+	 * @param string $throws Which call throws: user, admin or groups.
 	 *
 	 * @return FlowAccess The access double.
 	 */
@@ -72,22 +73,22 @@ final class FlowRunAuthorizationUndecidableGoldenTest extends TestCase {
 			$access->method('callerIsAdmin')->willReturn(false);
 		}
 
-		if ($throws === 'right') {
-			$access->method('may')->willThrowException(new RuntimeException('rights'));
+		if ($throws === 'groups') {
+			$access->method('groupIdsOf')->willThrowException(new RuntimeException('groups'));
 		} else {
-			$access->method('may')->willReturn(true);
+			$access->method('groupIdsOf')->willReturn(['redactie']);
 		}
 
 		return $access;
 	}//end access()
 
 	/**
-	 * A throwing session, admin check or right check refuses as undecidable.
+	 * A throwing session, admin check or group lookup refuses as undecidable.
 	 *
 	 * @return void
 	 */
 	public function testAThrowingCollaboratorIsUndecidable(): void {
-		foreach (['user', 'admin', 'right'] as $throws) {
+		foreach (['user', 'admin', 'groups'] as $throws) {
 			$this->assertSame(
 				FlowRunAuthorization::UNDECIDABLE,
 				(new FlowRunAuthorization(access: $this->access($throws)))->verdictFor(flow: $this->flow()),
@@ -97,14 +98,14 @@ final class FlowRunAuthorizationUndecidableGoldenTest extends TestCase {
 	}//end testAThrowingCollaboratorIsUndecidable()
 
 	/**
-	 * The control: with nothing throwing, the right lets bert run anja's flow.
+	 * The control: with nothing throwing, the group share lets bert run anja's flow.
 	 *
 	 * @return void
 	 */
-	public function testWithNothingThrowingTheRightAllows(): void {
+	public function testWithNothingThrowingTheShareAllows(): void {
 		$this->assertSame(
 			FlowRunAuthorization::ALLOWED,
 			(new FlowRunAuthorization(access: $this->access('none')))->verdictFor(flow: $this->flow())
 		);
-	}//end testWithNothingThrowingTheRightAllows()
+	}//end testWithNothingThrowingTheShareAllows()
 }//end class
