@@ -62,7 +62,8 @@ class EndpointLogMapperFindByEndpointsTest extends TestCase {
 	}
 
 	public function testAPageWithinVisibleEndpointsCoversAllOfThem(): void {
-		$this->queuedRows = [[['id' => 4]], [['id' => 4], ['id' => 5]]];
+		// The page, then the total counted in the database.
+		$this->queuedRows = [[['id' => 4]], [['count' => 2]]];
 
 		[$logs, $total] = $this->mapper()->findPageWithin(new EndpointLogScope([3, 7]), new ListQuery(5, 10));
 

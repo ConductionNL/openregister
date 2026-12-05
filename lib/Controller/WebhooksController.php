@@ -1513,13 +1513,20 @@ class WebhooksController extends Controller {
 	 * @param WebhookLogQuery $query The query.
 	 *
 	 * @return array{results: array, total: int} The page.
+	 *
+	 * @spec openspec/changes/log-lists-count-in-the-database/tasks.md#task-1.2
 	 */
 	private function logPage(WebhookLogQuery $query): array {
-		$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
-		$total = count($this->webhookLogMapper->findAll(limit: null, offset: null));
+		$logs  = [];
+		$total = 0;
 		if ($query->webhookId !== null) {
 			$logs  = $this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: new ListQuery(limit: $query->limit, offset: $query->offset));
-			$total = count($this->webhookLogMapper->findByWebhook(webhookId: $query->webhookId, page: ListQuery::unbounded()));
+			$total = $this->webhookLogMapper->countByWebhook(webhookId: $query->webhookId);
+		}
+
+		if ($query->webhookId === null) {
+			$logs  = $this->webhookLogMapper->findAll(limit: $query->limit, offset: $query->offset);
+			$total = $this->webhookLogMapper->countAll();
 		}
 
 		if ($query->success !== null) {
