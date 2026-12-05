@@ -16,3 +16,4 @@ DONE
 - 2026-12-05T09:53:13Z START OVERFLOW openregister/tasks-delegation-and-substitution 4.2 (task page shows the audit, then the screenshot) branch app-lane/humaniq/tasks-delegation-and-substitution
 - 2026-12-05T13:52:36Z OVERFLOW run start
 - 2026-12-05T13:52:36Z SUPERSEDED OVERFLOW openregister/tasks-delegation-and-substitution: or-12 built 4.2 (#11953) and archived it (#12005) while this lane's run was cut off; branch app-lane/humaniq/tasks-delegation-and-substitution left unmerged, no PR. Lease left to expire 13:52Z.
+- 2026-12-05T13:53:46Z START OVERFLOW openregister/classification-clearance-on-an-object 6.1-6.2 (dossiq half: clearance declared on the informatieobject schema, guard retired, settings migrated) branch app-lane/humaniq/classification-clearance-on-an-object-dossiq
