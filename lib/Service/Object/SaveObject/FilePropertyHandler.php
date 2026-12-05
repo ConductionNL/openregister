@@ -756,7 +756,7 @@ class FilePropertyHandler {
 	 * @throws Exception                If the URL cannot be fetched.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
-	 * @spec openspec/changes/files-create-from-url/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function fetchFileFromUrl(string $url): string {
 		if ($this->urlFetcher === null) {
