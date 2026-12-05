@@ -15,3 +15,5 @@
 - 2026-12-05T13:20:41Z START semantic-object-handoff-engine branch app-lane/or-x6/semantic-object-handoff-engine (6.2 Newman + e2e)
 - 2026-12-05T13:23:49Z MERGED openregister#11996 semantic-object-handoff-engine 6.2 Newman half (40/40 live). Playwright half stays open: no screen offers a handoff action (no board for it either; NOTE queued).
 - 2026-12-05T13:23:49Z TESTING: npm run lint on main + this run's changes: 0 errors, 828 warnings (pre-existing). composer check:strict not rerun: main red outside these changes (or-main-red owns it). Run end; leases released. Next run: continue PHASE 3/overflow (candidates: register-card-header-actions-on-demand 2.2 perf, detection-knows-the-person 2.3, timeline-entry-visibility 2.2 in nc-vue).
+- 2026-12-05T14:09:55Z ARCHIVED openregister#12067 flow-runs-subject-scope (OVERFLOW openregister, all tasks ticked)
+- 2026-12-05T14:09:55Z START detection-knows-the-person branch app-lane/or-x6/detection-knows-the-person (2.3 e2e capacity-confirmation live; lease overflow-openregister-detection-knows-the-person)

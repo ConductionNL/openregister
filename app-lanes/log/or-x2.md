@@ -31,3 +31,5 @@
 - 2026-12-05T13:29:52Z ARCHIVED openregister#11997: a-rule-that-reaches-nobody-says-so
 - 2026-12-05T13:29:52Z MERGED nextcloud-vue#2866 (CnNotesCard/CnActivityTab read OR's canSetVisibility; jest 48 green) + ARCHIVED openregister#12007: timeline-entry-visibility
 - 2026-12-05T13:30:26Z RUN SUMMARY or-x2 run 2: merged openregister #11985 (sync flows on object events were broken on every save; fixed) #11994 #11995 #11997 #12007, nextcloud-vue #2866; archived search-over-history-and-an-administered-dictionary, a-rule-that-reaches-nobody-says-so, timeline-entry-visibility. Open with blockers: or-flow-object-write-node 4.2 (strict red on main; opencatalogi harvest flows need external sources), example-set-read-back-names-its-error 4 (workspace-demo build). Next: lifecycle-guards-see-the-stored-object 2.1 (guard moves in humaniq/learniq/buildiq/shillinq) is free and sizeable.
+- 2026-12-05T14:09:47Z run 3 start (overflow)
+- 2026-12-05T14:09:47Z START OVERFLOW openregister/lifecycle-guards-see-the-stored-object 2.1 branches app-lane/or-x2/lifecycle-guards-see-the-stored-object-<repo> in buildiq, shillinq, humaniq, learniq
