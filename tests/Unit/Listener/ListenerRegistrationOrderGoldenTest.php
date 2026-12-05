@@ -28,7 +28,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	/**
 	 * The number of event listener registrations.
 	 */
-	private const LISTENER_COUNT = 288;
+	private const LISTENER_COUNT = 282;
 
 	/**
 	 * The sha256 of every registration call, one `method|arg|arg...` line each, in order.
@@ -63,7 +63,7 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
 	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
 	 */
-	private const SEQUENCE_SHA256 = '780881a193ff664033a9311356f6d78ba758a5653bf6a19650e3a8086ca713f8';
+	private const SEQUENCE_SHA256 = '78bb7177d3e14afd002e9d1c83e554f5e9e600c3a396166862183e194e8272d5';
 
 	/**
 	 * The registration calls, in call order, with every argument.

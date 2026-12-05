@@ -200,5 +200,7 @@ export default {
 	gap: 8px;
 	align-items: center;
 	padding: 8px 16px 0;
+	/* Clear Nextcloud's navigation toggle, which sits over the content's top-left corner. */
+	padding-inline-start: calc(var(--default-clickable-area, 34px) + 16px);
 }
 </style>

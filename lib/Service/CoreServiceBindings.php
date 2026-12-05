@@ -39,6 +39,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
+use OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
@@ -483,6 +485,7 @@ final class CoreServiceBindings {
 		ObjectReadAccessInterface::class => ObjectReadAccess::class,
 		ObjectReadCheckInterface::class => ObjectReadAccess::class,
 		ObjectUpdateRightsInterface::class => ObjectUpdateRights::class,
+		CalculationRecomputeQueueInterface::class => CalculationRecomputeQueue::class,
 		ObjectReadersInterface::class => PermissionHandler::class,
 		ObjectSlugBackfillServiceInterface::class => ObjectSlugBackfillService::class,
 		ObjectValidatorInterface::class => ValidateObject::class,

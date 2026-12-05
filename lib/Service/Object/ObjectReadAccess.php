@@ -188,7 +188,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function schemaById(string|int|null $schemaId): ?Schema {
 		if ($schemaId === null || $schemaId === '') {

@@ -23,3 +23,4 @@
 ## 5. Fleet
 
 - [ ] 5.1 One marker PR per app with an intended crossing, stacked on this change.
+  BLOCKED on each app's own decision which read rules are meant to cross (handed over 5 Dec 08:37Z); buildiq done (buildiq#2084), the repair step marks the stored rules meanwhile.

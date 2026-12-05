@@ -132,11 +132,11 @@ final class BaserowBaseReaderTest extends TestCase {
 	public function testTheFacadeReadsByFormatAndRefusesAnUnknownOneNamingTheKnownOnes(): void {
 		$reader = new BaseSetReader(new BaserowBaseReader());
 
-		$this->assertSame(['baserow'], $reader->formats());
+		$this->assertSame(['baserow', 'airtable', 'nocodb'], $reader->formats());
 		$this->assertSame('Projectbeheer', $reader->read(' Baserow ', self::FIXTURE)->name);
 
 		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('format "grist" cannot be read; readable formats: baserow.');
+		$this->expectExceptionMessage('format "grist" cannot be read; readable formats: baserow, airtable, nocodb.');
 		$reader->read('grist', self::FIXTURE);
 	}
 
