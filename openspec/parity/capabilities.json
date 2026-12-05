@@ -2930,7 +2930,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Service/Object/RelationHandler.php:985-988 resolves label/inverseLabel via RelationTypeResolver.php:192 on the uses/used rows (routes.php:1186-1187); shown as subname in ObjectDetails.vue:209 relationLabel; typed rows also via objectRelations routes.php:1211",
     "change": "relation-types-with-inverses",
-    "requirement": "openspec/changes/relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides"
+    "requirement": "openspec/changes/archive/2026-12-05-relation-types-with-inverses/specs/referential-integrity :: A reference property declares how it reads from both sides"
    },
    "reachedOn": "/objects/:register/:schema/:id (Uses / Used by tabs)",
    "provider": "openregister",
@@ -10224,7 +10224,7 @@
     "spec": "openspec/specs/flow-business-timers",
     "requirement": [
      "openspec/specs/flow-business-timers :: The calendar knows when the working day opens, and the calculator can measure elapsed working time",
-     "openspec/changes/working-calendar-admin/specs/flow-business-timers :: The objects API is the public API of the calendar"
+     "openspec/changes/archive/2026-12-05-working-calendar-admin/specs/flow-business-timers :: The objects API is the public API of the calendar"
     ],
     "plan": [
      "calendar-time-zone",

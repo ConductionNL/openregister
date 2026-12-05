@@ -58,6 +58,38 @@ own; every one of those belongs to `flow-tasks`.
 - @e2e exclude engine-internal suspend rule — covered by UserTaskNode unit
   tests
 
+### Requirement: An assignee read from the item falls back to the declared fallback
+
+When a step's `assignee` is read from the item (it carries a `{{ … }}`
+placeholder) and the item names nobody, the step SHALL take its
+`routingFallback` as the assignee, provided the step configures no candidate
+pool. An unassigned step is open to anyone who can see the run, so leaving
+the assignee empty would widen who may answer beyond what the author wrote;
+the fallback is who the author named for exactly this case.
+
+A literal empty assignee, an item that does name somebody, and a step with a
+candidate pool SHALL keep their behaviour: the fallback applies only where
+the item's field was the author's only way of naming the performer.
+
+The task row SHALL store a typed `routingFallback` as its `type:id` string,
+never as the cast of an array.
+
+#### Scenario: A case without a handler goes to the declared group
+
+- **GIVEN** a step with `assignee: {type: user, id: "{{ assignee }}"}` and
+  `routingFallback: {type: group, id: behandelaars}`
+- **WHEN** the run reaches it with a case that has no `assignee`
+- **THEN** the task MUST be assigned to the group `behandelaars`
+- **AND** only members of `behandelaars` MUST be able to answer it
+- @e2e exclude covered by UserTaskItemPerformers unit tests
+
+#### Scenario: A case with a handler goes to the handler
+
+- **GIVEN** the same step
+- **WHEN** the run reaches it with a case whose `assignee` is `sanne`
+- **THEN** the task MUST be assigned to `sanne`
+- @e2e exclude covered by UserTaskItemPerformers unit tests
+
 ### Requirement: The run continues on task TERMINALITY, never on a nudge
 
 A suspended user-task node SHALL continue the run only when its task has

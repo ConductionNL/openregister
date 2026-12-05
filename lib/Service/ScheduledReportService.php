@@ -649,7 +649,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -676,7 +677,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
@@ -1394,7 +1396,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {

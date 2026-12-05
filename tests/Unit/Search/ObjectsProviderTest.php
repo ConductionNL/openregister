@@ -1314,7 +1314,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testTheIndexNarrowsTheSchemasSearchedAndKeepsRbac(): void {
 		$asked    = [];
@@ -1330,7 +1330,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testANoMatchTermOpensNoTable(): void {
 		$asked    = [];
@@ -1347,7 +1347,7 @@ class ObjectsProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testFallsBackToEverySchema(): void {
 		$asked = [];

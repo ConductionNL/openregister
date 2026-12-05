@@ -155,3 +155,84 @@ test.describe('a whole base becomes a register in one job', () => {
 		expect(taskBySource.get('3')?.project ?? null).toBeNull()
 	})
 })
+
+/*
+ * THE SCREEN, as the board `screens-src/zuiddrecht/OrImport.dc.html` draws its
+ * "Een hele base uit een ander product" panel (REQ-WBB-001): product tiles,
+ * step 2 as one table, the options, and the import task per table. The
+ * import is a trial import, so the run stays small; what it wrote is removed.
+ */
+test.describe('the whole-base screen follows its board', () => {
+	test.use({ storageState: join(__dirname, '..', '.auth', 'admin.json'), viewport: { width: 1440, height: 1100 } })
+
+	let admin: APIRequestContext
+	let written: { register: number | null, schemas: Record<string, number> } = { register: null, schemas: {} }
+
+	test.beforeAll(async () => {
+		admin = await contextFor(ADMIN, ADMIN_PASS)
+	})
+
+	test.afterAll(async () => {
+		for (const schemaId of Object.values(written.schemas)) {
+			if (written.register === null) {
+				continue
+			}
+			const listing = await admin.get(`${API}/objects/${written.register}/${schemaId}?_limit=200`)
+			if (listing.ok()) {
+				for (const object of ((await listing.json()).results ?? []) as Array<Record<string, any>>) {
+					const uuid = String(object['@self']?.id ?? object.id)
+					await admin.delete(`${API}/objects/${written.register}/${schemaId}/${uuid}`)
+					await admin.delete(`${API}/deleted/${uuid}?force=true`)
+				}
+			}
+			await admin.delete(`${API}/schemas/${schemaId}`)
+		}
+		if (written.register !== null) {
+			await admin.delete(`${API}/registers/${written.register}`)
+		}
+		await admin.dispose()
+	})
+
+	test('tiles, what is created, the options and the task per table', async ({ page }) => {
+		test.setTimeout(180_000)
+		await page.goto('/index.php/apps/openregister/registers', { waitUntil: 'domcontentloaded' })
+		await page.getByRole('button', { name: /^Actions$/ }).first().click()
+		await page.getByRole('menuitem', { name: 'Import' }).click()
+		await page.getByText('Import a whole base', { exact: true }).click()
+
+		const tiles = page.locator('.wholeBaseTile')
+		await expect(tiles).toHaveText(['Airtable', 'Baserow', 'NocoDB', 'Nextcloud Tables', 'Microsoft Lists', 'File (CSV, Excel, JSON)'])
+
+		await page.locator('[data-test="base-product-baserow"]').click()
+		await page.locator('[data-test="base-file"]').setInputFiles({ name: 'projectbeheer.json', mimeType: 'application/json', buffer: FIXTURE })
+		await page.locator('[data-test="base-read"]').click()
+
+		await expect(page.locator('[data-test="base-summary"]')).toContainText('Tables: 2, rows: 5, link fields: 1')
+		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('Taken (new)')
+		await expect(page.locator('[data-test="base-table-Taken"]')).toContainText('link field Project becomes a relation')
+		await expect(page.locator('[data-test="base-proposal"]')).not.toContainText('upsert')
+		await page.screenshot({ path: test.info().outputPath('whole-base-step-2.png') })
+
+		await page.getByText('First a trial import of 100 rows', { exact: true }).click()
+		const confirmed = page.waitForResponse((response) => response.url().includes('/import-previews/base/confirm'))
+		await page.locator('[data-test="base-confirm"]').click()
+		const job = await (await confirmed).json()
+		expect(job.parameters.trial).toBe(true)
+		await expect(page.locator('[data-test="base-outcome"]')).toContainText('Import task: base')
+
+		// The job runs on cron; advance it until the panel says the task finished.
+		const deadline = Date.now() + 120_000
+		while (Date.now() < deadline && !(await page.locator('[data-test="base-progress"]').innerText()).includes('Completed')) {
+			await admin.get('/cron.php')
+			await page.waitForTimeout(2_000)
+		}
+		await expect(page.locator('[data-test="base-progress"]')).toContainText('Completed')
+		await expect(page.locator('[data-test="base-progress"]')).toContainText('Tables: 2 of 2. Rows: 5 of 5.')
+		await expect(page.locator('[data-test="base-outcome-Projecten"]')).toContainText('2 records')
+		await expect(page.locator('[data-test="base-outcome-Taken"]')).toContainText('3 records')
+		await page.screenshot({ path: test.info().outputPath('whole-base-task.png') })
+
+		const done = await (await admin.get(`${API}/bulk-jobs/${job.id}`)).json()
+		written = { register: done.report.register, schemas: done.report.schemas }
+	})
+})

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\Schema;
  * The schema API (Core) asks; the form dependents check (Processes) answers
  * and is bound to this contract in its own registrar.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
  */
 interface SchemaFormDependentsInterface {
 	/**
@@ -44,7 +44,7 @@ interface SchemaFormDependentsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function claim(int $schemaId): void;
 
@@ -57,7 +57,7 @@ interface SchemaFormDependentsInterface {
 	 *
 	 * @psalm-return array{refused: bool, schema: string, affected: list<array<string, mixed>>}
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function assess(Schema $schema): array;
 
@@ -68,7 +68,7 @@ interface SchemaFormDependentsInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Each affected form (id, app, title, outcome, findings), for the save response.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function apply(array $assessment): array;
 }//end interface

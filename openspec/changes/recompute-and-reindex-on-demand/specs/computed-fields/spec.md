@@ -12,12 +12,10 @@ status: proposed
 
 #### Scenario: an officer recomputes the deadlines of a filtered set
 - **GIVEN** 40 cases of one case type whose deadline calculation changed, among 300 cases
-- **WHEN** an officer filters the case list on that type and chooses "Recompute calculated fields"
+- **WHEN** an officer filters the case list on that type and chooses "Calculate" in the actions menu
 - **THEN** the result says 40 touched, 0 unchanged, 0 failed, and the other 260 are untouched
 
 #### Scenario: a dry run writes nothing
-<!-- @e2e exclude Covered by PHPUnit RecomputeEndpointTest::testADryRunWritesNothing. -->
-
 - **GIVEN** a selection whose values would change
 - **WHEN** it is posted with `dryRun`
 - **THEN** the counts are returned and no object's `updated` moves

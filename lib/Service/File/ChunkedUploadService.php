@@ -287,7 +287,10 @@ class ChunkedUploadService {
 			);
 			$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 		} finally {
-			fclose($assembled['stream']);
+			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
+			if (is_resource($assembled['stream']) === true) {
+				fclose($assembled['stream']);
+			}
 		}
 
 		$this->discard(session: $session);
