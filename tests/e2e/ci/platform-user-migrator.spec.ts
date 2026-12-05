@@ -9,7 +9,7 @@ import type { APIRequestContext } from '@playwright/test'
  * `occ user:import`).
  *
  * @e2e platform-user-migration::a-caseworker-s-habits-move-with-them
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md
+ * @spec openspec/specs/platform-user-migration/spec.md
  *
  * What it proves: on the source a fictitious caseworker saves a view and
  * watches an object; the export carries both by slug and uuid, never the
