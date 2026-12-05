@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Lehoty, ktoré už bežia, si ponechajú dátumy, ktoré im boli pridelené. Zmena tu sa vzťahuje na lehoty spustené po uložení.",
     "Decided at" : "Rozhodnuté dňa",
     "Decided by" : "Rozhodol(a)",
+    "Decided by another reviewer" : "Rozhodol iný posudzovateľ",
     "Decision" : "Rozhodnutie",
     "Decision Table" : "Rozhodovacia tabuľka",
     "Decisions" : "Rozhodnutia",

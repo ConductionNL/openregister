@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Jau notiekošie termiņi saglabā tiem piešķirtos datumus. Izmaiņas šeit attiecas uz termiņiem, kas sākti pēc saglabāšanas.",
     "Decided at" : "Lēmuma laiks",
     "Decided by" : "Lēmumu pieņēma",
+    "Decided by another reviewer" : "Lēmumu pieņēma cits pārskatītājs",
     "Decision" : "Lēmums",
     "Decision Table" : "Lēmumu tabula",
     "Decisions" : "Lēmumi",

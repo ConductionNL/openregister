@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Delaien, déi schonn lafen, behalen d'Datumen, déi si kritt hunn. Eng Ännerung hei gëllt fir Delaien, déi no der Späicherung ugefaang goufen.",
     "Decided at" : "Entscheed de",
     "Decided by" : "Entscheed vun",
+    "Decided by another reviewer" : "Vun engem anere Préifer entscheed",
     "Decision" : "Entscheedung",
     "Decision Table" : "Entscheedungstabell",
     "Decisions" : "Entscheedungen",

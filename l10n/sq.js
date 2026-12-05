@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Afatet që tashmë po rrjedhin ruajnë datat që u janë dhënë. Një ndryshim këtu vlen për afatet e nisura pas ruajtjes.",
     "Decided at" : "Vendosur më",
     "Decided by" : "Vendosur nga",
+    "Decided by another reviewer" : "Vendosur nga një shqyrtues tjetër",
     "Decision" : "Vendimi",
     "Decision Table" : "Tabelë vendimesh",
     "Decisions" : "Vendimet",

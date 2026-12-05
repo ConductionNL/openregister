@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Coinníonn spriocdhátaí atá ar siúl cheana na dátaí a tugadh dóibh. Baineann athrú anseo le spriocdhátaí a thosaítear tar éis duit sábháil.",
     "Decided at" : "Cinneadh ar",
     "Decided by" : "Cinneadh ag",
+    "Decided by another reviewer" : "Cinneadh ag léirmheastóir eile",
     "Decision" : "Cinneadh",
     "Decision Table" : "Tábla cinntí",
     "Decisions" : "Cinntí",

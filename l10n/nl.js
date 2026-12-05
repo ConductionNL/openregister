@@ -876,6 +876,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Termijnen die al lopen behouden de data die ze hebben gekregen. Een wijziging hier geldt voor termijnen die na het opslaan zijn gestart.",
     "Decided at" : "Besloten op",
     "Decided by" : "Besloten door",
+    "Decided by another reviewer" : "Besloten door een andere beoordelaar",
     "Decision" : "Besluit",
     "Decision Table" : "Beslistabel",
     "Decisions" : "Besluiten",

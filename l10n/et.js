@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Juba käimasolevad tähtajad säilitavad neile antud kuupäevad. Siin tehtud muudatus kehtib pärast salvestamist alustatud tähtaegadele.",
     "Decided at" : "Otsustatud",
     "Decided by" : "Otsustaja",
+    "Decided by another reviewer" : "Otsustas teine ülevaataja",
     "Decision" : "Otsus",
     "Decision Table" : "Otsustustabel",
     "Decisions" : "Otsused",

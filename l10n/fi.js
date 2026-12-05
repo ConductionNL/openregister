@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Jo käynnissä olevat määräajat säilyttävät niille annetut päivämäärät. Täällä tehty muutos koskee tallennuksen jälkeen aloitettuja määräaikoja.",
     "Decided at" : "Päätetty",
     "Decided by" : "Päättäjä",
+    "Decided by another reviewer" : "Toisen tarkastajan päättämä",
     "Decision" : "Päätös",
     "Decision Table" : "Päätöstaulukko",
     "Decisions" : "Päätökset",

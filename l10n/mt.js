@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "L-iskadenzi li diġà għaddejjin iżommu d-dati li ngħataw. Bidla hawn tapplika għall-iskadenzi mibdija wara li tissejvja.",
     "Decided at" : "Deċiż fi",
     "Decided by" : "Deċiż minn",
+    "Decided by another reviewer" : "Deċiż minn reviżur ieħor",
     "Decision" : "Deċiżjoni",
     "Decision Table" : "Tabella tad-deċiżjonijiet",
     "Decisions" : "Deċiżjonijiet",

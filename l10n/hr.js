@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Rokovi koji već teku zadržavaju datume koji su im dodijeljeni. Promjena ovdje primjenjuje se na rokove započete nakon spremanja.",
     "Decided at" : "Odlučeno",
     "Decided by" : "Odluku donio/la",
+    "Decided by another reviewer" : "Odluku donio drugi pregledavatelj",
     "Decision" : "Odluka",
     "Decision Table" : "Tablica odluka",
     "Decisions" : "Odluke",

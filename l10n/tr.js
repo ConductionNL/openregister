@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Halihazırda işleyen son tarihler, kendilerine verilen tarihleri korur. Buradaki bir değişiklik, kaydettikten sonra başlatılan son tarihler için geçerlidir.",
     "Decided at" : "Karar zamanı",
     "Decided by" : "Karar veren",
+    "Decided by another reviewer" : "Başka bir inceleyen karar verdi",
     "Decision" : "Karar",
     "Decision Table" : "Karar tablosu",
     "Decisions" : "Kararlar",

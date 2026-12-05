@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "A már futó határidők megtartják a nekik adott dátumokat. Az itt végzett módosítás a mentés után indított határidőkre vonatkozik.",
     "Decided at" : "Döntés ideje",
     "Decided by" : "Döntött",
+    "Decided by another reviewer" : "Egy másik felülvizsgáló döntött",
     "Decision" : "Döntés",
     "Decision Table" : "Döntési táblázat",
     "Decisions" : "Döntések",

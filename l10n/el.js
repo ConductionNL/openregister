@@ -800,6 +800,7 @@ OC.L10N.register(
     "Deadlines that are already running keep the dates they were given. A change here applies to deadlines started after you save." : "Οι προθεσμίες που ήδη τρέχουν διατηρούν τις ημερομηνίες που τους δόθηκαν. Μια αλλαγή εδώ ισχύει για προθεσμίες που ξεκίνησαν μετά την αποθήκευση.",
     "Decided at" : "Αποφασίστηκε στις",
     "Decided by" : "Αποφασίστηκε από",
+    "Decided by another reviewer" : "Αποφασίστηκε από άλλον αναθεωρητή",
     "Decision" : "Απόφαση",
     "Decision Table" : "Πίνακας αποφάσεων",
     "Decisions" : "Αποφάσεις",
