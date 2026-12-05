@@ -24,3 +24,4 @@ DONE
 - 2026-12-05T10:01:57Z PR openregister#11905 OVERFLOW openregister/record-tasks-tab 3.2 ticked + ARCHIVED (validate --strict valid); merge refused, MERGE PLEASE queued
 - 2026-12-05T10:01:57Z OVERFLOW run end: 2 PRs open for the coordinator (openregister#11899, #11905); both leases released. dossiq had nothing unleased and buildable (all remaining tasks blocked/deferred or in dossiq-N lanes).
 - 2026-12-05T13:37:31Z OVERFLOW run start
+- 2026-12-05T13:38:49Z resuming own open PRs openregister#11899 #11905 (both conflict with main; leases adopted and renewed)
