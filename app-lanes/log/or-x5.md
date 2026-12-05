@@ -10,3 +10,4 @@
 - 2026-12-05T12:35:48Z START identifier-match-seam branch app-lane/or-x5/identifier-match-seam-dossiq (3.1 live; dossiq's brpPerson BSN carries no identifier annotation)
 - 2026-12-05T12:46:21Z MERGED identifier-match-seam pipelinq#4645 (KvK elsewhere matches live; pipelinq container has() false for the seam) + openregister#11944 (3.1 state). 3.1 open: BSN waits on the privacy question; drafts openregister#11942 + dossiq#8258 hold the code
 - 2026-12-05T12:47:23Z START a-portal-task-names-the-app-that-completes-it (2.1 live with dossiq)
+- 2026-12-05T12:49:22Z MERGED a-portal-task-names-the-app-that-completes-it openregister#11949 (2.1 ticked live with dossiq; all tasks ticked; archive waits on flow-portal-task, its capability spec is not on main)
