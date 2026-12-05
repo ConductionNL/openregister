@@ -6,3 +6,4 @@ PHASE 1 BUILD
 - 2026-12-05T13:39:28Z MERGED relation-types-with-inverses dossiq#8279 + openregister#12018 (all tasks ticked; ready for ARCHIVE)
 - 2026-12-05T13:54:41Z START working-calendar-admin branch app-lane/or-x1/working-calendar-admin (C67.8 humaniq + dossiq)
 - 2026-12-05T13:54:41Z MERGED working-calendar-admin humaniq#1431 + dossiq#8288 + openregister#12041 (all tasks ticked; ready for ARCHIVE). dossiq#8288 also fixes ServiceCatchReturnsNullTest that #8279 tripped.
+- 2026-12-05T14:07:45Z START object-files-follow-object-access branch app-lane/or-x1/object-files-follow-object-access (open: 2.5 narrow managed path; 5.4 Collabora save)
