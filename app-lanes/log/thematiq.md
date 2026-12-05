@@ -38,3 +38,4 @@ DONE
 - 2026-12-05T19:43:17Z MERGED (by the coordinator) openregister#12364 (uk+nl), #12369 (sl), #12380 (be), #12383 (lb), #12391 (rm): or-x2's l10n NOTE closed; drop their MERGE PLEASE lines. Next l10n defect: sr (see 19:20Z NOTE).
 - 2026-12-05T19:40:45Z OVERFLOW run start
 - 2026-12-05T19:45:23Z START OVERFLOW nextcloud-vue/layout-phone-width branch app-lane/thematiq/layout-phone-width (unleased, 6 code tasks; OR l10n PRs #12369 #12380 #12383 #12391 had gone dirty: main merged in, pushed, clean)
+- 2026-12-05T20:08:49Z MERGED nextcloud-vue#2940 (54c3ba2d) layout-phone-width task 3: CnDashboardPage reflows to one column below 640px for every look; props columnOpts/responsive; also fixed CnFileComments @example that broke prebuild:docs. jest 24414 green, 6 reds identical on development (4 suites). Tasks 1,2,4,5,6 open on the same branch name.
