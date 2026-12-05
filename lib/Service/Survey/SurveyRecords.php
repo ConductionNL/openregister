@@ -90,6 +90,17 @@ class SurveyRecords {
 	public const INVITATION_CAP = 1000;
 
 	/**
+	 * The scope of a sibling read: no RBAC, no tenant narrowing.
+	 *
+	 * These reads serve a respondent who holds no account (the link is their
+	 * proof), a fatigue count that must see every invitation in the instance, and
+	 * results the controllers gate on the survey's reader roles themselves. A
+	 * caller-scoped read returned no questions on the public door, so a form
+	 * rendered empty and no required question was ever enforced.
+	 */
+	private const SYSTEM_SCOPE = ['_rbac' => false, '_multitenancy' => false];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaCatalogInterface $catalog The registers, schemas and object tables.
@@ -234,7 +245,7 @@ class SurveyRecords {
 			return [];
 		}
 
-		return $this->rowsWhere(within: $within, slug: $slug, filters: ['object->survey' => $surveyUuid], limit: $limit);
+		return $this->rowsWhere(within: $within, slug: $slug, filters: ['survey' => $surveyUuid], limit: $limit);
 	}//end rowsOf()
 
 	/**
@@ -259,7 +270,7 @@ class SurveyRecords {
 		return $this->rowsWhere(
 			within: $within,
 			slug: self::INVITATION,
-			filters: ['object->respondent' => $respondent],
+			filters: ['respondent' => $respondent],
 			limit: self::INVITATION_CAP
 		);
 	}//end invitationsTo()
@@ -297,7 +308,7 @@ class SurveyRecords {
 		return $this->catalog->tables()->findAllListed(
 			request: new MagicListRequest(
 				table: $table,
-				query: new ListQuery(limit: $limit, filters: $filters)
+				query: new ListQuery(limit: $limit, filters: array_merge($filters, self::SYSTEM_SCOPE))
 			)
 		);
 	}//end rowsWhere()
