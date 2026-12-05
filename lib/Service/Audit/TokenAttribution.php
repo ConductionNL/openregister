@@ -158,7 +158,7 @@ class TokenAttribution implements TokenAttributionInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function applyActingHuman(AuditTrail $auditTrail): void {
 		$context = (new AuditRowAttribution())->requestContext(container: $this->container, class: ActingHumanRecordInterface::class);
