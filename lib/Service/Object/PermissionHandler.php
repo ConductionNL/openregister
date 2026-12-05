@@ -3285,7 +3285,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool False for a missing schema, an owner-only read and an unresolvable authorization.
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function readsAreOpen(ObjectEntity $object): bool {
 		$schema = $this->schemaForReaders(object: $object);

@@ -522,7 +522,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-live-updates/specs/realtime-updates/spec.md
+	 * @spec openspec/specs/realtime-updates/spec.md
 	 */
 	public function testReadsAreOpenOnlyForAnUnrestrictedSchema(): void {
 		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
