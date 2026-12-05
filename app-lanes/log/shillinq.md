@@ -7,3 +7,5 @@ PHASE 1 BUILD
 - 2026-12-05T09:03:39Z MERGED hours-to-humaniq shillinq#3609 (820556af): 5.3 delta specs. Open: 2.2/2.3/4.4/4.5 need runs on reachable installs (live in TESTING), 4.4 also the WBSO-tag decision
 - 2026-12-05T09:03:39Z BUILD notes: tax-cbcr 4.4 (computed GLoBETax) blocked: needs a per-entity GloBE computation data model (FANIL, adjustments, deferred tax per entity) the records lack, a design change; leges-at-intake 2.2 blocked (ADR-085 payment step kind in portaliq); competitor-parity 1.2 waits on leges-at-intake; mcp/platform-help-agent chat halves need hermiq + an LLM; receivables 4.1 needs Mollie's network
 PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:04:01Z BOARD COMPARISON: touched screens = minimum tax return detail (one new field, Accounting standard); no board on design-system main covers that page (zuiddrecht ShTaxes is the taxes overview, unchanged); hours-to-humaniq was docs-only. Nothing to fix.
+PHASE 3 TESTING
