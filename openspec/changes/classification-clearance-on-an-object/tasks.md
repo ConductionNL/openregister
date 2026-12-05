@@ -79,5 +79,7 @@
       informatieobject schema, then delete
       `Service/InformatieobjectAccessGuard` and its call sites, including
       `filterDossierForUser()`.
+      > blocked (or-12, 5 Dec): a dossiq change (schema declaration and deleting its guard); this lane cannot reach dossiq. Queued for the dossiq lane.
 - [ ] 6.2 Migrate `dossier_clearance_group_map` and
       `dossier_default_clearance` into the schema block on upgrade.
+      > blocked (or-12, 5 Dec): dossiq's repair step, with 6.1; queued for the dossiq lane.
