@@ -45,7 +45,7 @@ final class AppPrincipalContext {
 	/**
 	 * A Nextcloud app id: lower case letters, digits and underscores, starting with a letter.
 	 */
-	private const APP_ID_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/';
+	private const APP_ID_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/D';
 
 	/**
 	 * The app ids, innermost last.
