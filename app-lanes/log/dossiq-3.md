@@ -58,3 +58,4 @@ DONE
 - 2026-12-05T17:28:36Z START OVERFLOW portaliq/a-resident-opts-in-to-news (every task ticked: verify + ARCHIVE) branch app-lane/dossiq-3/a-resident-opts-in-to-news (lease overflow-portaliq-a-resident-opts-in-to-news)
 - 2026-12-05T17:39:16Z OVERFLOW portaliq/a-resident-opts-in-to-news: PR portaliq#3661 (archive, REQ-NAP-014 synced, tests + check:specs green); merge refused by the permission check, MERGE PLEASE queued. BOARD: no screen touched.
 - 2026-12-05T17:39:54Z START OVERFLOW portaliq/portal-start-measures 2 (measure kvk-PtStart again now #3654 merged) branch app-lane/dossiq-3/portal-start-measures (lease overflow-portaliq-portal-start-measures)
+- 2026-12-05T17:49:04Z portaliq#3654 + #3655 MERGED (by the coordinator, 17:36Z); portal-start-page-blocks archived. Follow-up portaliq#3663 removes the rules duplicated by #3647 (MERGE PLEASE queued). CI phpcs/phpmd red on #3654 is development's lib/ debt, commented on the PR.
