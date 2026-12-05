@@ -16,3 +16,6 @@
 - 2026-12-05T12:36:04Z START reimport-real-register-configuration branch app-lane/or-x2/reimport-real-register-configuration
 - 2026-12-05T12:36:04Z ARCHIVED openregister#11936: reimport-real-register-configuration (4.2 live with portaliq; 3.3 DECISION conservative), registry-subscriptions
 - 2026-12-05T12:37:56Z TEST npm run lint on main 5010e041: 0 errors, 828 warnings (pre-existing). composer check:strict running (phpmd stage). Skipped as too deep for this run: external-register-view-leaf 3.1 (needs integriq + source + stub), calendar-change-recomputes-timers 3.2 (no timer-history read API)
+- 2026-12-05T12:52:59Z TEST composer check:strict on main: exit 1 (none from my changes; breakdown in openregister#11954)
+- 2026-12-05T12:52:59Z ARCHIVED openregister#11954: draft-creation-side-effects (5.1 strict recorded)
+- 2026-12-05T12:52:59Z RUN SUMMARY or-x2: merged #11925 #11926 #11927 #11928 #11929 #11932 #11936 #11954; 14 changes archived; open with blockers: platform-caldav-backend 2.1 (CalDAV shape, NOTE queued). Next run: continue with free changes from the ends of or-12..or-01 (OVERFLOW-style).
