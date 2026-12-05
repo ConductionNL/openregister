@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
-use OCA\OpenRegister\Service\RegisterService;
+use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
@@ -118,7 +118,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$session = $this->createMock(originalClassName: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$registers = $this->createMock(originalClassName: RegisterService::class);
+		$registers = $this->createMock(originalClassName: RegisterServiceInterface::class);
 		$registers->method('find')->willReturnCallback(fn (): Register => $this->register());
 		$registers->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Register {
