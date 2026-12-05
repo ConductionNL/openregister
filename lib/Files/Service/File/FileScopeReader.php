@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 /**
  * The files of an object or a folder, and the caller's read right on one.
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 final class FileScopeReader implements FileScopeInterface {
 
@@ -60,7 +60,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @return array<string, int[]> Uuid => its file ids; an empty list when it has none.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function fileIdsOfObjects(array $uuids): array {
 		return $this->files->getFileIdsForObjects(uuids: $uuids);
@@ -73,7 +73,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @return list<int> The file ids, in file-cache order.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function fileIdsInFolder(int $folderId): array {
 		$ids = [];
@@ -93,7 +93,7 @@ final class FileScopeReader implements FileScopeInterface {
 	 *
 	 * @return bool True when the caller may read it.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function mayReadFile(int $fileId): bool {
 		return $this->readScope->mayReadFile(fileId: $fileId);
