@@ -62,16 +62,6 @@ class NlPatternSet implements JurisdictionPatternSet {
 	public const CHANGED_AT = '2026-11-13';
 
 	/**
-	 * The entity types these patterns report, for the base layer's report.
-	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
-	 */
-	public const ENTITY_TYPES = [
-		EntityRecognitionHandler::ENTITY_TYPE_SSN,
-		EntityRecognitionHandler::ENTITY_TYPE_LICENSE_PLATE,
-	];
-
-	/**
 	 * A BSN candidate: nine digits, plain or grouped 4-2-3 or 3-2-4, standing
 	 * alone as a token. Not preceded by a letter, digit, dot or hyphen, and not
 	 * followed by a letter, digit or hyphen, or by a dot or comma and a digit,

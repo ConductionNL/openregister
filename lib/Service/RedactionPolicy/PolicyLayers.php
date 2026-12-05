@@ -22,16 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\RedactionPolicy;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\DetectionPatternsVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 
 /**
  * Says what the detection policy is built from: the shipped base layer and the
  * organisation's own layer.
  *
- * The base layer is the shipped pattern set ({@see NlPatternSet}, with its
- * version and change day) plus the `base` term rules and patterns the repair
- * step writes. The local layer is what the organisation added, and the base
+ * The base layer is the shipped pattern set (NlPatternSet, with its version
+ * and change day, through {@see BasePatternSetInterface}) plus the `base`
+ * term rules and patterns the repair step writes. The local layer is what the organisation added, and the base
  * rules its overrides switch off.
  *
  * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
@@ -43,14 +42,14 @@ final class PolicyLayers {
 	 *
 	 * @param TermRuleSourceInterface         $termRules  The termRule objects.
 	 * @param DetectionPatternSourceInterface $patterns   The detectionPattern objects.
-	 * @param DetectionPatternsVersionInterface $patternSet The shipped pattern set's version.
+	 * @param BasePatternSetInterface         $patternSet The shipped pattern set.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly TermRuleSourceInterface $termRules,
 		private readonly DetectionPatternSourceInterface $patterns,
-		private readonly DetectionPatternsVersionInterface $patternSet,
+		private readonly BasePatternSetInterface $patternSet,
 	) {
 	}//end __construct()
 
@@ -67,12 +66,7 @@ final class PolicyLayers {
 
 		return [
 			'base'  => [
-				'patternSet' => [
-					'name'        => 'NlPatternSet',
-					'version'     => $this->patternSet->patternsVersion(),
-					'changedAt'   => $this->patternSet->patternsChangedAt(),
-					'entityTypes' => NlPatternSet::ENTITY_TYPES,
-				],
+				'patternSet' => $this->patternSet->basePatternSet(),
 				'termRules'  => count($rules['base']),
 				'patterns'   => count($patterns['base']),
 			],

@@ -32,6 +32,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers
  * @covers \OCA\OpenRegister\Controller\RedactionPolicyLayersController
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion
+ * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet
  */
 class PolicyLayersTest extends TestCase {
 
@@ -55,6 +56,13 @@ class PolicyLayersTest extends TestCase {
 		$this->assertSame(NlPatternSet::VERSION, $report['base']['patternSet']['version']);
 		$this->assertSame(NlPatternSet::CHANGED_AT, $report['base']['patternSet']['changedAt']);
 		$this->assertSame(['SSN', 'LICENSE_PLATE'], $report['base']['patternSet']['entityTypes']);
+	}
+
+	public function testTheReportedTypesAreTheOnesThePatternSetDetects(): void {
+		$found = array_column((new NlPatternSet())->detect('BSN 111222333, kenteken 12-ABC-3.'), 'type');
+
+		$this->assertNotSame([], $found);
+		$this->assertSame([], array_diff($found, $this->layers([], [])->report()['base']['patternSet']['entityTypes']));
 	}
 
 	public function testBaseAndLocalObjectsAreCountedApart(): void {
