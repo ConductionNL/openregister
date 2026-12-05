@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
-
 use OCA\OpenRegister\Formats\BsnFormat;
 use OCA\OpenRegister\Formats\CronFormat;
 use OCA\OpenRegister\Formats\EmailFormat;

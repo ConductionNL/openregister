@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
-
 use DateTimeImmutable;
 use OCA\OpenRegister\Formats\FormattedProperty;
 use OCA\OpenRegister\Formats\RecurrenceWindow;
