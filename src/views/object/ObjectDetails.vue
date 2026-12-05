@@ -396,7 +396,7 @@
 									:size="64"
 									class="loadingIcon"
 									appearance="dark"
-									name="Bijlagen aan het laden" />
+									:name="t('openregister', 'Loading attachments…')" />
 							</div>
 						</AppTab>
 						<AppTab :title="t('openregister', 'Syncs')">

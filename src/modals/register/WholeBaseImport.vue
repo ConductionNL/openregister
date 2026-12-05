@@ -114,13 +114,21 @@
 				<tbody>
 					<tr v-for="row in rows" :key="row.table" :data-test="'base-table-' + row.table">
 						<td>{{ row.table }}</td>
-						<td>{{ row.isNew ? t('openregister', '{type} (new)', { type: row.type }) : row.type }}</td>
+						<td v-if="row.historyOf">
+							{{ t('openregister', 'skipped') }}
+						</td>
+						<td v-else>
+							{{ row.isNew ? t('openregister', '{type} (new)', { type: row.type }) : row.type }}
+						</td>
 						<td class="wholeBaseNumber">
 							{{ row.rows.toLocaleString() }}
 						</td>
 						<td>
 							<span v-for="field in row.links" :key="field" class="wholeBaseRemark">
 								{{ t('openregister', 'link field {field} becomes a relation', { field }) }}
+							</span>
+							<span v-if="row.historyOf" class="wholeBaseRemark" :data-test="'base-history-' + row.table">
+								{{ t('openregister', 'becomes audit trail on {type}', { type: row.historyOf }) }}
 							</span>
 							<span v-if="row.attachments.count > 0" class="wholeBaseRemark" :data-test="'base-attachments-' + row.table">
 								{{ t('openregister', 'attachments become files ({size})', { size: readableSize(row.attachments.bytes) }) }}
@@ -216,6 +224,9 @@ v-if="viewCount > 0"
 							<span class="wholeBaseBadge" :class="'wholeBaseBadge--' + row.status">{{ statusLabel(row.status) }}</span>
 							<template v-if="row.status === 'done'">
 								{{ n('openregister', '%n record', '%n records', row.records) }}
+								<template v-if="row.historyOf">
+									· {{ t('openregister', 'becomes audit trail on {type}', { type: row.historyOf }) }}
+								</template>
 								<template v-if="row.files > 0">
 									· {{ n('openregister', '%n file', '%n files', row.files) }}
 								</template>
@@ -302,7 +313,7 @@ import { getCurrentUser } from '@nextcloud/auth'
  * options and follow the import task per table.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'

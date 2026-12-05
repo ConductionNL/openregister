@@ -83,6 +83,20 @@ final class BaseImportPass {
 	}//end remember()
 
 	/**
+	 * The uuid a row of a table was imported as, or null when it was not.
+	 *
+	 * @param string $table The source table.
+	 * @param string $rowId The source row id.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	public function uuidOf(string $table, string $rowId): ?string {
+		return ($this->uuids[$table][$rowId] ?? null);
+	}//end uuidOf()
+
+	/**
 	 * The tables that need a second pass for the links their first pass left out.
 	 *
 	 * @return list<string>
