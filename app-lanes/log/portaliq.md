@@ -8,3 +8,4 @@ DONE
 - 2026-12-05T12:10:50Z OVERFLOW run start
 - 2026-12-05T12:12:55Z START OVERFLOW dossiq/attention-reasons-in-the-readers-language branch app-lane/portaliq/attention-reasons-in-the-readers-language (all tasks ticked; archive + source-catalogue fix)
 - 2026-12-05T12:13:26Z PR dossiq#8244 OVERFLOW attention-reasons-in-the-readers-language archived + source catalogue fix; merge refused, MERGE PLEASE queued
+- 2026-12-05T12:13:58Z OVERFLOW run end: dossiq#8244 waits on MERGE PLEASE (merge refused by the sandbox permission check; portaliq merges went through). Unleased dossiq changes left are all in dossiq-1..3's lists; the next unleased OR changes from the end of or-12 (records-bulk-transition 2.2, notification-links 6.4, flow-runs-subject-scope 5.3, flow-runs-honour-their-declaration 5.1) are blocked or live-only per their notes. Next run: recompute-and-reindex-on-demand (or-12, 12 open) or object-files-follow-object-access (4 open).
