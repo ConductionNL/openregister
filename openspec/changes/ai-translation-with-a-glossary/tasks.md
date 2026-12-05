@@ -19,6 +19,7 @@
 
 - [x] 4.1 Document enabling AI translation, the glossary and style guide, the draft-on-miss rule and the encrypted-field rule in `docs/i18n.md`. Verify: `npm run build` in `docs/` succeeds.
 - [ ] 4.2 Add `tests/e2e/ci/ai-translation-glossary.spec.ts`: with Nextcloud's `testing` app enabled in the CI instance for its fake `FakeTranslateProvider` and `FakeTextToTextProvider`, an administrator enables AI translation, translates a record from `nl` to `en` from the object page, and sees the fields filled and the glossary term present (the fake text2text provider echoes its prompt, which carries the term). The draft-on-miss rule cannot be produced by the fake provider and is proven by the unit tests of 2.1 and 2.2. Verify: the spec runs green in the Playwright CI project.
+  - Blocked in the lane sandbox (5 Dec 2026, or-05): the Nextcloud 34 release tarball ships no `testing` app, and the sandbox proxy refuses fetching it from GitHub; runs on a stack that installs it.
 
 ## Acceptance
 
