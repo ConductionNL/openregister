@@ -20,6 +20,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectDateEventsSourceInterface;
+use Psr\Container\ContainerInterface;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\NamedUserScope;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Calendar\CalendarEventTransformer;
 use OCA\OpenRegister\Calendar\DeclaredDateCalendars;
@@ -113,8 +117,8 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 		$this->provider = new RegisterCalendarProvider(
 			$this->sources,
 			new DeclaredDateCalendars(
-				$this->feed,
-				$this->objects,
+				$this->containerWith($this->feed),
+				$this->userScope(),
 				$this->views,
 				$users,
 				new VeventSearchShape(),
@@ -226,4 +230,26 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 
 		$this->assertSame([], $this->provider->getCalendars('principals/groups/admin'));
 	}
+	/**
+	 * A container that answers the feed, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventsSourceInterface $feed The feed.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(ObjectDateEventsSourceInterface $feed): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventsSourceInterface::class)->willReturn($feed);
+		return $container;
+	}//end containerWith()
+
+	/**
+	 * The named-user scope over a session double.
+	 *
+	 * @return NamedUserScope The scope.
+	 */
+	private function userScope(): NamedUserScope {
+		$session = $this->createMock(IUserSession::class);
+		return new NamedUserScope($session);
+	}//end userScope()
 }

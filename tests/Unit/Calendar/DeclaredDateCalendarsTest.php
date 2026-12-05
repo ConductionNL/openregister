@@ -20,6 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Calendar;
 
+use Psr\Container\ContainerInterface;
+use OCP\IUserSession;
+use OCA\OpenRegister\Service\NamedUserScope;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -180,7 +183,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			$this->createMock(LoggerInterface::class)
 		);
 
-		$this->calendars = new DeclaredDateCalendars($this->feed, $this->objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->calendars = new DeclaredDateCalendars($this->containerWith($this->feed), $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 	}
 
 	private function deadlineSchema(): Schema {
@@ -312,6 +315,25 @@ class DeclaredDateCalendarsTest extends TestCase {
 		}
 	}
 
+	public function testListingCalendarsNeverBuildsTheFeed(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$calendarView = new View();
+		$calendarView->setId(5);
+		$calendarView->setName('Termijnen');
+		$calendarView->setPresentation(['viewType' => 'calendar']);
+		$this->views->method('findAll')->willReturn([$calendarView]);
+
+		$calendars = new DeclaredDateCalendars($container, $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$schema    = $this->deadlineSchema();
+		$config    = (array)$schema->getCalendarProviderConfig();
+
+		$this->assertTrue($calendars->declaresDates($schema, $config));
+		$this->assertFalse($calendars->declaresDates($schema, ['enabled' => true, 'dtstart' => 'datum']));
+		$this->assertSame('openregister-schema-9', $calendars->schemaCalendar($schema, $config, 'principals/users/alice')->getKey());
+		$this->assertSame(['openregister-view-5'], array_map(static fn ($calendar): string => $calendar->getKey(), $calendars->viewCalendars('principals/users/alice')));
+	}
+
 	public function testADeniedReadAnswersNoEvents(): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation) => $operation());
@@ -330,7 +352,7 @@ class DeclaredDateCalendarsTest extends TestCase {
 			),
 			$this->createMock(LoggerInterface::class)
 		);
-		$calendars = new DeclaredDateCalendars($feed, $objects, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$calendars = new DeclaredDateCalendars($this->containerWith($feed), $this->userScope(), $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
 
 		$schema = $this->deadlineSchema();
 		$calendar = $calendars->schemaCalendar($schema, (array)$schema->getCalendarProviderConfig(), 'principals/users/alice');
@@ -451,8 +473,8 @@ class DeclaredDateCalendarsTest extends TestCase {
 			->willReturn(null);
 
 		$calendars = new DeclaredDateCalendars(
-			$feed,
-			$this->objects,
+			$this->containerWith($feed),
+			$this->userScope(),
 			$this->views,
 			$this->userManager,
 			new VeventSearchShape(),
@@ -470,4 +492,31 @@ class DeclaredDateCalendarsTest extends TestCase {
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
 	}
+	/**
+	 * A container that answers the feed, as the DI container does on first use.
+	 *
+	 * @param ObjectDateEventsSourceInterface $feed The feed.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(ObjectDateEventsSourceInterface $feed): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectDateEventsSourceInterface::class)->willReturn($feed);
+		return $container;
+	}//end containerWith()
+
+	/**
+	 * The named-user scope over a session double that records the acting user.
+	 *
+	 * @return NamedUserScope The scope.
+	 */
+	private function userScope(): NamedUserScope {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('setVolatileActiveUser')->willReturnCallback(
+			function (?IUser $user): void {
+				$this->currentUser = $user?->getUID();
+			}
+		);
+		return new NamedUserScope($session);
+	}//end userScope()
 }

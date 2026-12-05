@@ -25,9 +25,11 @@ use OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskConflictException;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use Sabre\DAV\Exception\Forbidden;
 use Sabre\DAV\ICollection;
@@ -67,7 +69,7 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 	}
 
 	private function plugin(?string $principal = 'principals/users/EXAMPLE_APPROVER_USER'): TaskVtodoWriteBackPlugin {
-		$plugin = new TaskVtodoWriteBackPlugin($this->gate, new NullLogger());
+		$plugin = new TaskVtodoWriteBackPlugin($this->containerWith($this->gate), new NullLogger());
 		$auth = null;
 		if ($principal !== null) {
 			$auth = new class($principal) {
@@ -212,4 +214,16 @@ class TaskVtodoWriteBackPluginTest extends TestCase {
 		$this->expectException(Forbidden::class);
 		$this->plugin(null)->beforeWriteContent('calendars/a/p/x.ics', $this->createMock(INode::class), $data, $modified);
 	}
+	/**
+	 * A container that answers the gate, as the DI container does on first use.
+	 *
+	 * @param TaskVtodoWriteBackGateInterface $gate The gate.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(TaskVtodoWriteBackGateInterface $gate): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(TaskVtodoWriteBackGateInterface::class)->willReturn($gate);
+		return $container;
+	}//end containerWith()
 }
