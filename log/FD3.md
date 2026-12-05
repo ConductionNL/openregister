@@ -240,3 +240,4 @@ RUNNING 2026-12-05T07:17:18Z
 NOTE FD: frankendesk seed broke on dossiq#8192 (resident cases); fixed in workspace-demo#117 (packages burgerzaken woo-verzoek, openregister main pin).
 MEASURING frankendesk run 47493445284 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq a673d72, launchpad 41ab07a, dossiq 3774e63, openregister 3d8046a, seed a0ccfcf). RUNNING 2026-12-05T07:19:38Z
 2026-12-05T07:20:25Z progress: building nextcloud-vue filterSelects kinds 'quickFilters' (a Status select that picks the state tab) and 'sort' (a Sortering select) for DqCases toolbar 5 vs 7. RUNNING 2026-12-05T07:20:25Z
+2026-12-05T07:22:28Z progress: nc-vue feat/filter-select-quick-filters-and-sort built, its jest spec 7/7; running CnIndexPage*/schema suites. RUNNING 2026-12-05T07:22:28Z
