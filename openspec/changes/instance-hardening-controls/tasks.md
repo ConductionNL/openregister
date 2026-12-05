@@ -69,7 +69,13 @@
       (the two cases that emptied a manage rule now record the refusal).
 - [ ] 5.2 A grant over the administered share is held for a second administrator, both attempt and outcome recorded (D-5).
 - [x] 5.3 An expression resolves only allowlisted environment variables; anything else is absent and logged (D-7).
-- [ ] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
+- [x] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
+      `PrincipalBars` (app config `hardening_principal_bars`, one bar per account with reason, by and
+      time; `principal.barred` / `principal.lifted` on the audit trail), `PrincipalBarMiddleware`
+      refusing every non-read request by a barred account with 403 and the reason, and
+      `GET|PUT|DELETE /api/hardening/bars[/{userId}]` (administrator-only, writes need elevation).
+      Nothing is deleted or re-attributed. Tests: `PrincipalBarsTest`, `PrincipalBarMiddlewareTest`,
+      `HardeningBarControllerTest`.
 - [ ] 5.5 A credential value resolvable from an external secret manager through the broker, with custody unchanged.
 
 ## 6. Tests
