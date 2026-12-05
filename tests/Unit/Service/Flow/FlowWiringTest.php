@@ -103,6 +103,8 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode;
+use OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\SurveyInviteNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\TagObjectNodeInterface;
@@ -498,7 +500,7 @@ final class FlowWiringTest extends TestCase {
 				CodeNodeInterface::class                   => CodeNode::class,
 				CodeRunnerClientInterface::class           => CodeRunnerClient::class,
 				TagObjectNodeInterface::class              => TagObjectNode::class,
-				\OCA\OpenRegister\Service\Flow\Nodes\WriteFileNodeInterface::class => \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode::class,
+				WriteFileNodeInterface::class              => WriteFileNode::class,
 				SurveyInviteNodeInterface::class           => SurveyInviteNode::class,
 				AuditTrailNodeInterface::class             => AuditTrailNode::class,
 				ExtendInputNodeInterface::class            => ExtendInputNode::class,

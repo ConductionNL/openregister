@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Files\Controller;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Exception\ManualEntityException;
@@ -155,7 +156,8 @@ class FileTextController extends Controller {
 		$this->fileAccess = new CallerFileAccess(
 			fileReadScope: $services->domain->fileReadScope,
 			userSession: $services->session->userSession,
-			rootFolder: $services->platform->rootFolder
+			rootFolder: $services->platform->rootFolder,
+			fileChangeScope: $services->domain->fileChangeScope
 		);
 	}//end __construct()
 
@@ -395,6 +397,12 @@ class FileTextController extends Controller {
 				return $refusal;
 			}
 
+			// The anonymised copy is a new file in the original's folder, so an
+			// object's file needs the object's addFiles right, not only read.
+			if ($this->fileAccess->objectAllowsAddingBeside(fileId: $fileId) === false) {
+				return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
+			}
+
 			$entities = $this->anonymizationEntities(fileId: $fileId);
 			if ($entities === []) {
 				return $this->anonymizeFailure(
@@ -532,7 +540,7 @@ class FileTextController extends Controller {
 			return [$entities, null];
 		}
 
-		$applied = $profiles->apply(entities: $entities, policyContext: $this->requestedPolicyContext());
+		$applied = $profiles->apply(entities: $entities, policyContext: (new PolicyContextParam())->from(request: $this->request));
 
 		return [$applied['entities'], $applied['profile']];
 	}//end underProfile()
@@ -553,24 +561,6 @@ class FileTextController extends Controller {
 
 		return $profile;
 	}//end profileSummary()
-
-	/**
-	 * The request's `policyContext`, as an object or as JSON; empty when absent or unreadable.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function requestedPolicyContext(): array {
-		$context = $this->request->getParam('policyContext', []);
-		if (is_string($context) === true) {
-			$context = json_decode($context, true);
-		}
-
-		if (is_array($context) === false) {
-			return [];
-		}
-
-		return $context;
-	}//end requestedPolicyContext()
 
 	/**
 	 * The detected entities of a file, one per distinct value, in the shape anonymizeDocument expects.

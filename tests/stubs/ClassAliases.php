@@ -148,6 +148,7 @@ namespace {
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\TimelineEntriesController', 'OCA\\OpenRegister\\Controller\\TimelineEntriesController');
 	class_alias('OCA\\OpenRegister\\Search\\Controller\\ViewsController', 'OCA\\OpenRegister\\Controller\\ViewsController');
 	class_alias('OCA\\OpenRegister\\Notifications\\Controller\\WebPushController', 'OCA\\OpenRegister\\Controller\\WebPushController');
+	class_alias('OCA\\OpenRegister\\Search\\Controller\\WooReportController', 'OCA\\OpenRegister\\Controller\\WooReportController');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\Agent', 'OCA\\OpenRegister\\Db\\Agent');
 	class_alias('OCA\\OpenRegister\\Mcp\\Db\\AgentMapper', 'OCA\\OpenRegister\\Db\\AgentMapper');
 	class_alias('OCA\\OpenRegister\\Files\\Db\\AnonymisationLog', 'OCA\\OpenRegister\\Db\\AnonymisationLog');

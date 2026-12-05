@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Register slug, schema slug and uuid of the object whose feed is read.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 final class ActivityFeedObject {
 	/**

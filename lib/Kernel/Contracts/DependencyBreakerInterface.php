@@ -48,10 +48,10 @@ interface DependencyBreakerInterface {
 	/**
 	 * Make one call through the key's breaker and count its outcome.
 	 *
-	 * @template T
-	 *
 	 * @param string          $key  The breaker key.
 	 * @param callable(): T   $call Makes the call.
+	 *
+	 * @template T
 	 *
 	 * @return T What the call returned.
 	 *

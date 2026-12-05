@@ -73,6 +73,13 @@ class BaseImportRun {
 	private const FILE_PREFIX = 'openregister-base-import-';
 
 	/**
+	 * How many rows per table a trial import writes.
+	 *
+	 * @var int
+	 */
+	public const TRIAL_ROWS = 100;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRecordsInterface             $records        The bulk job records.
@@ -102,15 +109,22 @@ class BaseImportRun {
 	 * @param string               $filePath  The uploaded export's temp path.
 	 * @param array<string, mixed> $overrides Changes to the proposal: `register` {title, slug}, `schemas` {table: {title, slug}}.
 	 * @param string|null          $policy    The conflict policy; upsert when null.
+	 * @param bool                 $trial     Whether only the first TRIAL_ROWS rows of each table are imported.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
 	 * @throws InvalidArgumentException When the export cannot be read or staged.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
-	public function queue(string $uid, string $format, string $filePath, array $overrides, ?string $policy): array {
+	public function queue(string $uid, string $format, string $filePath, array $overrides, ?string $policy, bool $trial=false): array {
 		$plan   = $this->planner->plan(format: $format, filePath: $filePath);
+		$tables = $plan['tables'];
+		if ($trial === true) {
+			$tables = array_map(static fn (int $rows): int => min($rows, self::TRIAL_ROWS), $tables);
+		}
+
 		$staged = rtrim(sys_get_temp_dir(), '/').'/'.self::FILE_PREFIX.bin2hex(random_bytes(8));
 		if (@copy($filePath, $staged) === false) {
 			throw new InvalidArgumentException('The base export could not be staged for the import.');
@@ -119,11 +133,16 @@ class BaseImportRun {
 		$job = $this->records->open(
 			[
 				'action'        => self::ACTION,
-				'parameters'    => ['format' => $plan['format'], 'overrides' => $overrides, 'policy' => ConflictPolicy::resolve(policy: $policy)],
+				'parameters'    => [
+					'format'    => $plan['format'],
+					'overrides' => $overrides,
+					'policy'    => ConflictPolicy::resolve(policy: $policy),
+					'trial'     => $trial,
+				],
 				'selectionType' => RunRecordsInterface::SELECTION_FILE_ROWS,
-				'selection'     => ['path' => $staged, 'tables' => $plan['tables']],
+				'selection'     => ['path' => $staged, 'tables' => $tables],
 				'state'         => RunRecordsInterface::STATE_RUNNING,
-				'total'         => array_sum($plan['tables']),
+				'total'         => array_sum($tables),
 				'startedBy'     => $uid,
 			]
 		);
@@ -195,6 +214,10 @@ class BaseImportRun {
 	private function import(array $job, string $path, ?IUser $user): array {
 		$parameters = (array) ($job['parameters'] ?? []);
 		$set        = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
+		if (($parameters['trial'] ?? false) === true) {
+			$set = $set->firstRows(limit: self::TRIAL_ROWS);
+		}
+
 		$proposal   = self::withOverrides(
 			proposal: $this->planner->proposer()->propose(set: $set),
 			overrides: (array) ($parameters['overrides'] ?? [])

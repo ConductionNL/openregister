@@ -45,7 +45,9 @@ section is one mergeable build (design D-11).
 - [ ] 5.3 dossiq change: `publish`, `withdraw-publication`, case acts, claim/release, task effects to steps (design D-9).
   - Blocked: dossiq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
 - [ ] 5.4 pipelinq change: `hand-over`, `assign-to-me`, article `publish`, remove `contracts/{id}/transition`.
-  - Blocked: pipelinq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
+  - 5 Dec 2026 (or-x2), pipelinq#4653 merged: the ticket schema declares `assign-to-me` (`selfAssign` of `assignee`, granted to the staff), TicketDetail offers it through `actionsFrom`, My Work's "Take it on" runs it through OpenRegister, and `/api/tickets/{id}/assign-to-me` stays one release with a `Deprecation` header. Live on Nextcloud 34 + PostgreSQL 16: one colleague's run 200, the second's 409 `action-precondition-unmet` and listed disabled with the reason; the header menu item posts to the action route. The live import also showed that an action needs `name` and `description` before `authorization` may grant it; `docs/features/object-actions.md` said `label` and is corrected.
+  - Article `publish`: nothing to declare in pipelinq; marketing articles moved to portaliq (`marketing-articles-move-to-portaliq`), and the pipelinq `article` schema is the legacy copy.
+  - Still open: `hand-over` (convert-to-case, send-to-invoicing, ticket woo-request as `openregister.link-object` + `openregister.transition`), and removing `contracts/{id}/transition`, which is deprecated but stays: the successor draft on `renewed` still runs only in that route, so it moves to the salesContract lifecycle first.
 - [ ] 5.5 learniq change: `publish` (store), `sign` (issue credential), matrix rules as `action:learniq.*`.
   - Blocked: learniq's own lane (its repository); queued in COORDINATOR-QUEUE.md.
 

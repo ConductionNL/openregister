@@ -2756,7 +2756,11 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$unauthorizedProps = $this->propertyRbacHandler->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(schema: $call->schema, request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate), incoming: $call->data)
+			write: new PropertyWriteCheck(
+				schema: $call->schema,
+				request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate),
+				incoming: $call->data
+			)
 		);
 
 		if (empty($unauthorizedProps) === false) {
@@ -4145,7 +4149,11 @@ class SaveObject implements SaveObjectInterface {
 			array_unique(
 				array_merge(
 					$omittedWriteOnly,
-					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(schema: $schema, incoming: $data, stored: $storedRecord))
+					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(
+						schema: $schema,
+						incoming: $data,
+						stored: $storedRecord
+					))
 				)
 			)
 		);
@@ -5350,7 +5358,7 @@ class SaveObject implements SaveObjectInterface {
 
 		try {
 			return $retentionService->recalculateActionDate(
-				new RecordUpdate($preparedObject, $run->schema, $run->oldObject->getObject())
+				new RecordUpdate(object: $preparedObject, schema: $run->schema, previousData: $run->oldObject->getObject())
 			);
 		} catch (\Throwable $e) {
 			$this->logger->debug('[SaveObject] Skipping archive action date recalculation: ' . $e->getMessage());
@@ -5548,7 +5556,8 @@ class SaveObject implements SaveObjectInterface {
 			$this->auditTrailMapper->recordChange(change: new AuditedChange(old: $change->old, new: $change->new, action: $change->action));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid()) . ' could not be recorded: ' . $e->getMessage(),
+				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid())
+					.' could not be recorded: ' . $e->getMessage(),
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}

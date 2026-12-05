@@ -246,7 +246,12 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	public function previewUpdateFromSource(SourceUpdate $update): array {
 		$fresh = $this->freshImport(importSource: $update->importSource);
 		$baseline = $this->baselineOf(importSource: $update->importSource);
-		$merge = new MergeInstruction(baseline: $baseline, current: $update->currentProperties, incoming: $fresh->properties, resolved: $update->resolvedConflicts);
+		$merge = new MergeInstruction(
+			baseline: $baseline,
+			current: $update->currentProperties,
+			incoming: $fresh->properties,
+			resolved: $update->resolvedConflicts
+		);
 		return $this->merge->compute($merge) + ['incomingSource' => $fresh->importSource, 'jsonld' => $fresh->jsonld];
 	}//end previewUpdateFromSource()
 
