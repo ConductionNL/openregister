@@ -23,3 +23,6 @@
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/search-over-history-and-an-administered-dictionary (all ticked, archive only) branch app-lane/or-x2/archive-batch-4
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/or-flow-object-write-node (4.1 live via flow UI, 4.2) branch app-lane/or-x2/or-flow-object-write-node
 - 2026-12-05T13:15:08Z MERGED openregister#11985: every sync flow on an object event failed (claim inside the save's write transaction since object-write-sub-500ms); inline run now deferred to after commit. Unit + live PG16 proof.
+- 2026-12-05T13:22:54Z MERGED openregister#11994 or-flow-object-write-node 4.1 (flow-object-write.spec.ts 3 passed twice on NC34+PG16, all three seed flows drawn in the UI); 4.2 open: strict red on main (#11954), opencatalogi harvest flows need external sources
+- 2026-12-05T13:22:54Z ARCHIVED openregister#11995: search-over-history-and-an-administered-dictionary
+- 2026-12-05T13:22:54Z BLOCKED example-set-read-back-names-its-error 4 (reading the workspace-demo ministry build's proof is a workspace-demo CI run; lanes never trigger workflows)
