@@ -33,8 +33,8 @@ class UploadSessionReceivedTest extends TestCase {
 		$session = new UploadSession();
 		$session->setReceived('[]');
 
-		$this->assertArrayHasKey('received', $session->getUpdatedFields());
-		$this->assertSame('[]', $session->getReceived());
+		$this->assertArrayHasKey(key: 'received', array: $session->getUpdatedFields());
+		$this->assertSame(expected: '[]', actual: $session->getReceived());
 	}//end testTheEmptyListOfANewSessionReachesTheInsert()
 
 	/**
@@ -43,9 +43,9 @@ class UploadSessionReceivedTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowWithoutAReceivedListReadsAsNoParts(): void {
-		$session = UploadSession::fromRow(['upload_id' => 'u-1', 'received' => null]);
+		$session = UploadSession::fromRow(row: ['upload_id' => 'u-1', 'received' => null]);
 
-		$this->assertSame([], $session->receivedParts());
+		$this->assertSame(expected: [], actual: $session->receivedParts());
 	}//end testARowWithoutAReceivedListReadsAsNoParts()
 
 	/**
@@ -54,8 +54,8 @@ class UploadSessionReceivedTest extends TestCase {
 	 * @return void
 	 */
 	public function testMarkedPartsReadBackAscending(): void {
-		$session = UploadSession::fromRow(['upload_id' => 'u-2', 'received' => '[3,1,3]']);
+		$session = UploadSession::fromRow(row: ['upload_id' => 'u-2', 'received' => '[3,1,3]']);
 
-		$this->assertSame([1, 3], $session->receivedParts());
+		$this->assertSame(expected: [1, 3], actual: $session->receivedParts());
 	}//end testMarkedPartsReadBackAscending()
 }//end class
