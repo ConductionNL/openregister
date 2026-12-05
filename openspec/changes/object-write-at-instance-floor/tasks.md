@@ -342,7 +342,7 @@ survives even where the priority moved.
       > initial-state block when `requestRendersPage()` says the path is an API, OCS, DAV,
       > webhook or asset route. No openregister code is involved.
 
-- [ ] **Task 12 — openconnector: move the repair-step fallback to cron.**
+- [x] **Task 12 — openconnector: move the repair-step fallback to cron.**
       `ensureRegisterBootstrapped()` invokes a repair step from `boot()`. It is
       gated *and* persists `register_bootstrapped_version` (verified populated at
       `0.3.3`), so it costs nothing today — and per ADR-076 rule 4 a
@@ -350,6 +350,7 @@ survives even where the priority moved.
       where the cost is bounded. One cleared config key is currently the
       difference between free and a repair step per request.
       > blocked (or-x1, 5 Dec): openconnector code; this lane's session can read ConductionNL/openconnector but pushes are refused (the Claude GitHub App is not installed there). NOTE in COORDINATOR-QUEUE.md.
+      > Done (or-12, 5 Dec, overflow): openconnector is now ConductionNL/integriq. On integriq development (eb8e138) `Application::boot()` no longer calls a repair step (no `ensureRegisterBootstrapped`, no `InitializeRegister` run in `lib/AppInfo/Application.php`); the fallback is `lib/BackgroundJob/RegisterBootstrapJob.php`, an hourly `TimedJob` registered in `appinfo/info.xml` `<background-jobs>`, gated on `register_bootstrapped_version` against `installed_version`, and `Repair/RemoveRetiredCronJobs` drops the old `Cron\RegisterBootstrapJob` class. Its unit tests ran this run: `RegisterBootstrapJobTest` 4 tests/9 assertions and `RegisterBootstrapJobOutputTest` 1 test/7 assertions, OK.
 
 - [x] **Task 13 — justify the cron intervals.**
       31 registered jobs, 8 at 60 s. An idle instance does 18 schema sequential
@@ -414,9 +415,10 @@ survives even where the priority moved.
       Codeberg outage and is already fixed (`7ac9c92f6`).
       > 5 Dec 2026 (or-x1, overflow): nothing left to repoint: main has no `.gitmodules` and no gitlink (`git ls-files -s | awk '$1==160000'` prints nothing); `.github` is no longer a submodule of this repository.
 
-- [ ] **Task 19 — land the JIT change.**
+- [x] **Task 19 — land the JIT change.**
       `Conduction/.github#75` disables `opcache.jit` in the dev container:
       median 1,065 ms → 922 ms on a boot-only request, ~140 ms on **every**
       request. mod_php under prefork gives each worker its own JIT buffer, and
       8 MB is too small for 92 apps. Takes effect on the next compose recreate.
       > blocked (or-x1, 5 Dec): `Conduction/.github#75` is on Codeberg, outside this lane's repositories; the dev container config does not live in openregister.
+      > Done (or-12, 5 Dec, overflow): the change is on ConductionNL/.github main (277d26b): `docker/php/zz-conduction-opcache.ini` sets `opcache.jit=disable` with the measurement in its header (jit=1255 median 1065 ms, disabled 922 ms), and `docker-compose.yml` mounts it read-only as `conf.d/zz-conduction-opcache.ini` on the nextcloud service, so it sorts after the image's opcache-recommended.ini. It takes effect on the next compose recreate, as the task says.
