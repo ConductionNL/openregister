@@ -18,3 +18,4 @@
 - 2026-12-05T19:47:21Z RUN START or-x3 run 2. Rescan: every unleased OR, dossiq, integriq, pipelinq, launchpad and portaliq change is blocked (operator, drain, external, deferred) or leased; unit-test-coverage held by or-x6.
 - 2026-12-05T19:47:21Z START OVERFLOW nextcloud-vue/board-side-lead-gaps 1.3/1.4 branch app-lane/or-x3/board-side-lead-gaps (lease overflow-nextcloud-vue-board-side-lead-gaps)
 - 2026-12-05T19:57:35Z MERGED+ARCHIVED OVERFLOW nextcloud-vue/board-side-lead-gaps nextcloud-vue#2922 (63535289): 1.3 found in dossiq development, 1.4 measured live (NC 34 + PG 16, dossiq locking dev.19): Open cases 10.0px (board 10.0), main contact 14.5px (board 15.5)
+- 2026-12-05T19:59:11Z START OVERFLOW nextcloud-vue live checks on dossiq (header-meta-plural, board-overdue-row-edge, due-text-today-near-done, tasks-source-sorts-on-server, avatar-cell-user-display-name, avatar-cell-group-fallback, board-index-wrap-cell) branch app-lane/or-x3/dossiq-live-checks
