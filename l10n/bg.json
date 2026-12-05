@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Вашият експорт на одитната следа с %1$s записа е запазен в %2$s%3$s.",
         "Open Files": "Отвори Файлове",
         "Its ancestor %1$s has appraisal %2$s": "Неговият предшественик %1$s има оценка %2$s",
-        "Its ancestor %s could not be read": "Неговият предшественик %s не можа да бъде прочетен"
+        "Its ancestor %s could not be read": "Неговият предшественик %s не можа да бъде прочетен",
+        "OpenRegister operations": "Работа на OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Само администраторите виждат показателите за работата на OpenRegister.",
+        "Server errors in the last %s minutes": "Грешки на сървъра през последните %s минути",
+        "no requests": "няма заявки",
+        "Average response time in the last %s minutes": "Средно време за отговор през последните %s минути",
+        "No OpenRegister figures are available yet.": "Все още няма налични показатели от OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "Делът на грешките в OpenRegister надвишава прага за тревога",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% от заявките през последните %2$s минути са завършили с грешка на сървъра; прагът е %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Времето за отговор на OpenRegister надвишава прага за тревога",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Времето за отговор при 95-ия процентил през последните %1$s минути беше %2$s ms; прагът е %3$s ms.",
+        "This file changed after it was published and is not served": "Този файл е променен след публикуването му и не се предоставя",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Схемата „%1$s“ е променена по начин, който може да наруши използването ѝ от Вас (версия %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Несъвместима промяна в схемата „%1$s“ е приложена като версия %2$s. Проверете дневника на промените преди следващото си извикване.",
+        "Note from the administrator: %s": "Бележка от администратора: %s",
+        "Open changelog": "Отваряне на дневника на промените",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Вашите запазени изгледи и обектите, които следите. Самите обекти остават във Вашата организация.",
+        "Scheduled report \"%s\"": "Планиран отчет „%s“",
+        "all schemas": "всички схеми",
+        "Source: %1$s / %2$s.": "Източник: %1$s / %2$s.",
+        "Schedule: %s.": "График: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Експортът (%1$s) надвишава ограничението от %2$s MB за прикачени файлове към имейл и не беше прикачен. Вместо това е запазен във Вашите файлове в Nextcloud в %3$s%4$s.",
+        "LICENSE_PLATE": "РЕГИСТРАЦИОНЕН НОМЕР",
+        "New note on \"%1$s\"": "Нова бележка към „%1$s“",
+        "New note on \"%1$s\" in register \"%2$s\"": "Нова бележка към „%1$s“ в регистъра „%2$s“",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Вашият планиран отчет „%s“ беше изпълнен и върна %n ред.",
+            "Вашият планиран отчет „%s“ беше изпълнен и върна %n реда."
+        ],
+        "_%n record_::_%n records_": [
+            "%n запис",
+            "%n записа"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n категория",
+            "%n категории"
+        ],
+        "Awaiting approval": "Очаква одобрение",
+        "Awaiting second approval": "Очаква второ одобрение",
+        "Destroyed": "Унищожено",
+        "Transferring": "Прехвърляне",
+        "Transferred": "Прехвърлено",
+        "Partly failed": "Частично неуспешно",
+        "Stored": "Съхранено",
+        "Destruction list": "Списък за унищожаване",
+        "Destruction list of %s": "Списък за унищожаване от %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
