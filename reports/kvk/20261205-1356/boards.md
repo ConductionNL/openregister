@@ -1,0 +1,6 @@
+# Per board
+
+| board | paired | flagged | missing on live | extra on live | not measured | worst components (flagged deltas) |
+|---|---|---|---|---|---|---|
+| kvk-PtSignIn | 3 | 3 | 13 | 3 | 0 | **card: Met je KVK-account** (rect.w 724→1168, props.borderRadius 0→8, header.fontSize 22→24, header.color rgb(0, 82, 110)→rgb(52, 52, 52), header.fontFamily Ciutadella→Roboto)<br>**card: Contact** (header.fontSize 17→18, header.titleInsetLeft 566→588, header.titleInsetTop 54→62, content.firstRowInsetLeft 114→588, content.minInsetLeft 114→136)<br>**pageHeader: Inloggen bij Mijn KVK** (header.fontSize 44→36, header.lineHeight 52→45, header.color rgb(0, 82, 110)→rgb(52, 52, 52), header.fontFamily Ciutadella→Roboto, header.titleX 114→136) |
+| kvk-PtStart | 4 | 8 | 10 | 2 | 0 | **card: Inloggen bij Mijn KVK ~ Inloggen** (rect.w 1440→320, props.border.top 0→1, props.border.right 0→1, props.border.bottom 0→1, props.border.left 0→1)<br>**card: Mijn KVK** (rect.w 440→384, props.border.top 1→0, props.border.right 1→0, props.border.bottom 1→0, props.border.left 1→0)<br>**element button: button "Bedrijf inschrijven"** (h 44→65, paddingLeft 20→0, paddingRight 20→0, border 1→0, color rgb(170, 65, 140)→rgb(52, 52, 52)) |
