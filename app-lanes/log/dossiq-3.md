@@ -73,3 +73,7 @@ DONE
 - 2026-12-05T18:34:59Z MERGED openregister#12331 (ARCHIVED an-object-lists-its-grants-with-their-origin: rebuilt stackiq's #12197 on main, rbac-scopes requirement re-placed, @spec repointed, comment-only PHP diff php -l clean). BOARD: no screen touched.
 - 2026-12-05T18:36:38Z START OVERFLOW openregister/stored-decision-tables 1.5 publish refusal: rebuild stackiq's #11901 (MERGE PLEASE since 10:00Z, its lane cannot merge into main) on main as branch app-lane/dossiq-3/stored-decision-tables-publish
 - 2026-12-05T18:36:51Z OVERFLOW openregister/stored-decision-tables 1.5 left untouched: or-11 holds the lease since 18:30Z (taken after this lane released it). No branch pushed.
+- 2026-12-05T18:38:20Z MERGED portaliq#3661 (archive a-resident-opts-in-to-news) and portaliq#3664 (archive portal-start-measures), merged by the coordinator from the MERGE PLEASE queue. Still queued: thematiq#3007 then portaliq#3713.
+- 2026-12-05T18:38:49Z MERGED portaliq#3713 (sign-in card reads the title line and gap tokens; falls back to today's values until thematiq#3007 lands). Still queued: thematiq#3007.
+- 2026-12-05T18:42:46Z LIVE: own NC34+PG16.16 (:54329) up; confirmed the occ NOTE is gone on development cfa720a5 (queue ANSWER).
+- 2026-12-05T18:45:13Z START OVERFLOW dossiq/ask-person-onto-the-user-task-node 5.1 (regulier on the Zuiddrecht set) branch app-lane/dossiq-3/ask-person-onto-the-user-task-node (lease overflow-dossiq-ask-person-onto-the-user-task-node)
