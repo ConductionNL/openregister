@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
  * A response-declaring webhook flow must run synchronously, and its declaration
  * is checked when the flow is saved.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
  */
 class FlowWebhookResponseTest extends TestCase {
 

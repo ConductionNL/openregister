@@ -86,6 +86,18 @@
 							{{ t('openregister', 'Export {name}', { name: 'PDF' }) }}
 						</NcActionButton>
 						<NcActionButton
+							v-for="handoff in offeredHandoffs"
+							:key="'handoff-' + handoff.id"
+							closeAfterClick
+							:disabled="handoff.disabled || handoffBusy"
+							:data-testid="'object-handoff-' + handoff.id"
+							@click="executeHandoff(handoff)">
+							<template #icon>
+								<SendOutline :size="20" />
+							</template>
+							{{ handoffLabel(handoff) }}
+						</NcActionButton>
+						<NcActionButton
 							v-if="followToggle"
 							closeAfterClick
 							@click="markUnread">
@@ -681,7 +693,7 @@ import {
 import CnTasksTab from '@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnTasksTab.vue.js'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
@@ -705,6 +717,7 @@ import LockOpenOutline from 'vue-material-design-icons/LockOpenOutline.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
 import OpenInNew from 'vue-material-design-icons/OpenInNew.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
+import SendOutline from 'vue-material-design-icons/SendOutline.vue'
 import TimelineQuestionOutline from 'vue-material-design-icons/TimelineQuestionOutline.vue'
 import Translate from 'vue-material-design-icons/Translate.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
@@ -723,6 +736,7 @@ import ObjectRelationItem from './ObjectRelationItem.vue'
 import * as nextcloudFiles from '../../composables/nextcloudFiles.js'
 import { navigationStore, objectStore, registerStore, schemaStore } from '../../store/store.js'
 import { flowRunsOf } from './objectFlowRuns.js'
+import { handoffsPath, offeredHandoffs } from './objectHandoffs.js'
 import { canTranslate, registerLanguages, sameRecord, translatableProperties, withTranslations } from './objectTranslation.js'
 import {
 	fetchRecordCan,
@@ -824,6 +838,7 @@ export default {
 		DotsHorizontal,
 		EmailMarkAsUnread,
 		Pencil,
+		SendOutline,
 		Translate,
 		TrashCanOutline,
 		TimelineQuestionOutline,
@@ -901,6 +916,8 @@ export default {
 			openTaskCount: null,
 			// The register's languages and the schema's translatable properties, for the Translate action.
 			translation: { key: '', languages: [], translatable: [] },
+			handoffs: { key: '', items: [] },
+			handoffBusy: false,
 		}
 	},
 
@@ -914,6 +931,30 @@ export default {
 		translationKey() {
 			const ctx = this.relationContext
 			return ctx ? `${ctx.register}-${ctx.schema}` : ''
+		},
+
+		/**
+		 * The record the handoff list belongs to: register, schema and id.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffKey() {
+			const ctx = this.relationContext
+			return ctx ? `${ctx.register}-${ctx.schema}-${ctx.id}` : ''
+		},
+
+		/**
+		 * The handoff entries of the actions menu, for the shown record only.
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		offeredHandoffs() {
+			if (this.handoffs.key === '' || this.handoffs.key !== this.handoffKey) {
+				return []
+			}
+			return offeredHandoffs(this.handoffs.items)
 		},
 
 		/**
@@ -1056,6 +1097,20 @@ export default {
 	},
 
 	watch: {
+		handoffKey: {
+			/**
+			 * Read the record's handoffs when another record is shown.
+			 *
+			 * @spec openspec/specs/semantic-object-handoff/spec.md
+			 * @return {void}
+			 */
+			handler() {
+				this.loadHandoffs()
+			},
+
+			immediate: true,
+		},
+
 		translationKey: {
 			/**
 			 * Read the register's languages and the schema's properties when the
@@ -1157,6 +1212,96 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * Read the handoffs the record's schema declares. A failed read (or a
+		 * schema that declares none) leaves the menu without handoff entries.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async loadHandoffs() {
+			const key = this.handoffKey
+			const ctx = this.relationContext
+			this.handoffs = { key: '', items: [] }
+			if (!ctx) {
+				return
+			}
+			try {
+				const { data } = await axios.get(generateUrl(handoffsPath(ctx)))
+				if (this.handoffKey === key) {
+					this.handoffs = { key, items: Array.isArray(data?.handoffs) ? data.handoffs : [] }
+				}
+			} catch {
+				this.handoffs = { key: '', items: [] }
+			}
+		},
+
+		/**
+		 * The menu label of one handoff entry: the receiving app's schema when
+		 * one is installed, otherwise why it waits.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @return {string}
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 */
+		handoffLabel(handoff) {
+			if (handoff.state === 'available') {
+				return t('openregister', 'Hand over to {provider}', { provider: handoff.provider || handoff.kind })
+			}
+			if (handoff.state === 'queued') {
+				return t('openregister', 'Waiting for an app that can receive {kind}', { kind: handoff.kind })
+			}
+			return t('openregister', 'Queue for an app that can receive {kind}', { kind: handoff.kind })
+		},
+
+		/**
+		 * Run one handoff, then show the record again with its new relation.
+		 *
+		 * @param {object} handoff An entry of offeredHandoffs
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async executeHandoff(handoff) {
+			const ctx = this.relationContext
+			if (!ctx || handoff.disabled || this.handoffBusy) {
+				return
+			}
+			this.handoffBusy = true
+			try {
+				const { data } = await axios.post(generateUrl(handoffsPath(ctx, handoff.id)))
+				if (data?.status === 'parked') {
+					showSuccess(t('openregister', 'Queued until an app that can receive {kind} is installed.', { kind: handoff.kind }))
+				} else {
+					showSuccess(t('openregister', 'Handed over to {provider}.', { provider: handoff.provider || handoff.kind }))
+				}
+				await this.reloadAfterHandoff()
+			} catch (error) {
+				showError(t('openregister', 'Failed: {error}', { error: error?.response?.data?.message || error?.message || '' }))
+				await this.loadHandoffs()
+			} finally {
+				this.handoffBusy = false
+			}
+		},
+
+		/**
+		 * Show the handed-over record fresh: its status, its relations and
+		 * what it can still hand over.
+		 *
+		 * @spec openspec/specs/semantic-object-handoff/spec.md
+		 * @return {Promise<void>}
+		 */
+		async reloadAfterHandoff() {
+			const target = this.liveTarget()
+			if (target) {
+				const { data } = await axios.get(generateUrl(`/apps/openregister/api/objects/${encodeURIComponent(target.ctx.register)}/${encodeURIComponent(target.ctx.schema)}/${encodeURIComponent(target.uuid)}`))
+				if (data && this.liveTarget()?.key === target.key) {
+					objectStore.setObjectItem(data)
+				}
+			}
+			this.getRelations()
+			await this.loadHandoffs()
+		},
+
 		/**
 		 * Release the lock on the open record, and show it released.
 		 *

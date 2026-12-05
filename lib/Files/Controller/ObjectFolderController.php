@@ -356,7 +356,7 @@ class ObjectFolderController extends Controller {
 	 * @throws ObjectFileAccessDeniedException With 404 without read, 403 with read but without update.
 	 * @throws ObjectStateWriteException        When the object is frozen or archived (answered 409, REQ-OAS-007).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	private function ensureChangeable(ObjectRef $ref): ObjectEntity {
 		$object = $this->objectFileAccess->changeable(ref: $ref);

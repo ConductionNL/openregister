@@ -18,17 +18,21 @@ behavioural change that is no longer being made.
 
 ## 1. openbuild fix (the actual unblock)
 
-- [ ] 1.1 Add `"read": ["authenticated"]` to the authorization block of all six (live pass, decision 139)
+- [x] 1.1 Add `"read": ["authenticated"]` to the authorization block of all six (live pass, decision 139)
       schemas in `openbuild/lib/Settings/openbuild_register.json`.
       Anonymous callers stay excluded — `authenticated` requires `$userId !== null`
       (`MagicRbacHandler.php:414`).
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)
+      Done in buildiq, openbuild's successor in the fleet: all six schemas in
+      `buildiq/lib/Settings/openbuild_register.json` carry `"read": ["authenticated"]` (Application,
+      ApplicationTemplate, BuiltAppRoute, HelloMessage, ApplicationVersion, exportJob).
+- [x] 1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)
       applying the change.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)
+      (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): a fresh install imports the register as shipped; the stored Application schema
+      (register `buildiq`) reads `read: ["authenticated", ...]` through `/api/schemas`.
+- [x] 1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)
       session lists the applications, and an anonymous request still does not.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): `GET /api/objects/{buildiq}/{Application}` as two non-admins (no app role) answers
+      200 with the one application; the same request without a session answers total 0.
 
 ## 2. openbuild test follow-through
 
@@ -36,9 +40,12 @@ behavioural change that is no longer being made.
       scenarios; add the viewer-gating assertion omitted from `save-as-template`.
       Fixtures are already in `tests/e2e/support/appRoles.ts`; RBAC users and
       per-role sessions come from `globalSetup`.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Partly done (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): `versionRouting` 9.2 is un-skipped in buildiq and green live (4/4, with 9.1/9.3
+      and `non-admin-access` 3/3: 9 passed). Still open: the three `schema-access-scopes-rbac` scenarios wait on
+      a draft-version schema fixture (the spec header: the version chain carries no `-staging-` schema copy),
+      and the `save-as-template` viewer assertion is tracked in buildiq#178. Neither waits on OpenRegister.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Open (or-08, 5 Dec): runs after 2.1's fixture; not run in this pass.
 
 ## 3. OpenRegister cleanup (no behavioural change)
 
