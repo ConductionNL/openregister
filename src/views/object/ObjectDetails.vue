@@ -135,7 +135,7 @@
 					:published="objectStore.objectItem" />
 
 				<span
-					><b>{{ t('openregister', 'URI:') }}</b>
+					><b>{{ t('openregister', 'Object URI:') }}</b>
 					{{
 						objectStore.objectItem['@self']?.uri
 						|| objectStore.objectItem.uri
