@@ -45,3 +45,4 @@
 - 2026-12-05T23:49:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12537 (a1ce290e): FlowRunCommit::normaliseMarking direct (11 tests, 4/4 mutations).
 - 2026-12-05T23:50:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12538 (7072ba04): RecomputeSelection direct (10 tests, 4/4 mutations).
 - 2026-12-05T23:51:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12540 (31041091): ActivityRowFilter::fromFilters direct (7 tests, 2/3 mutations + 1 equivalent).
+- 2026-12-05T23:52:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12542 (b47c33d5): OcrWords::box direct (14 tests, 6/6 mutations).
