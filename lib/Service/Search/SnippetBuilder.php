@@ -223,7 +223,7 @@ final class SnippetBuilder {
 	}//end passage()
 
 	/**
-	 * The window around the first match only the stemmer finds, marked by ts_headline; null without one.
+	 * The passage around the first match only the stemmer finds, from the headline; null without one.
 	 *
 	 * @param string $text   The text, whitespace already collapsed.
 	 * @param string $search The search as typed.
@@ -235,71 +235,8 @@ final class SnippetBuilder {
 			return null;
 		}
 
-		$marked = $this->headline->marked(text: $text, search: $search);
-		$first  = null;
-		if ($marked !== null) {
-			$first = mb_strpos($marked, StemmedHeadline::START);
-		}
-
-		if ($marked === null || $first === false) {
-			return null;
-		}
-
-		$length = mb_strlen($marked);
-		if ($length <= self::MAX_LENGTH) {
-			return $this->escapeMarked(marked: $marked);
-		}
-
-		$size   = (self::MAX_LENGTH - 2);
-		$start  = max(0, min($first - intdiv($size, 3), $length - $size));
-		$prefix = '';
-		if ($start > 0) {
-			$prefix = '…';
-		}
-
-		$suffix = '';
-		if ($start + $size < $length) {
-			$suffix = '…';
-		}
-
-		return $prefix . $this->escapeMarked(marked: $this->balanced(window: mb_substr($marked, $start, $size))) . $suffix;
+		return $this->headline->passage(text: $text, search: $search, maxLength: self::MAX_LENGTH);
 	}//end stemmedPassage()
-
-	/**
-	 * A window whose cut ends keep every mark closed: an orphan stop gets its start, an open start its stop.
-	 *
-	 * @param string $window The cut window.
-	 *
-	 * @return string The window with balanced marks.
-	 */
-	private function balanced(string $window): string {
-		$stop  = strpos($window, StemmedHeadline::STOP);
-		$start = strpos($window, StemmedHeadline::START);
-		if ($stop !== false && ($start === false || $stop < $start)) {
-			$window = StemmedHeadline::START . $window;
-		}
-
-		if (substr_count($window, StemmedHeadline::START) > substr_count($window, StemmedHeadline::STOP)) {
-			$window .= StemmedHeadline::STOP;
-		}
-
-		return $window;
-	}//end balanced()
-
-	/**
-	 * Escape a ts_headline answer and turn its match delimiters into `<mark>`.
-	 *
-	 * @param string $marked The text with START and STOP around each match.
-	 *
-	 * @return string The escaped passage.
-	 */
-	private function escapeMarked(string $marked): string {
-		return str_replace(
-			[StemmedHeadline::START, StemmedHeadline::STOP],
-			['<mark>', '</mark>'],
-			htmlspecialchars($marked, (ENT_QUOTES | ENT_HTML5), 'UTF-8')
-		);
-	}//end escapeMarked()
 
 	/**
 	 * Escape a text and wrap every occurrence of a term in `<mark>`.

@@ -107,4 +107,83 @@ class StemmedHeadline {
 
 		return $marked;
 	}//end marked()
+
+	/**
+	 * The escaped window, at most $maxLength characters, around the first stemmed match; null without one.
+	 *
+	 * @param string $text      The text, whitespace already collapsed.
+	 * @param string $search    The search term.
+	 * @param int    $maxLength The longest passage before escaping and marking.
+	 *
+	 * @return string|null The passage with `<mark>` around each match, or null.
+	 *
+	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
+	public function passage(string $text, string $search, int $maxLength): ?string {
+		$marked = $this->marked(text: $text, search: $search);
+		$first  = false;
+		if ($marked !== null) {
+			$first = mb_strpos($marked, self::START);
+		}
+
+		if ($marked === null || $first === false) {
+			return null;
+		}
+
+		$length = mb_strlen($marked);
+		if ($length <= $maxLength) {
+			return self::escapeMarked(marked: $marked);
+		}
+
+		// Room for an ellipsis on both sides keeps the quoted text within the bound.
+		$size   = ($maxLength - 2);
+		$start  = max(0, min($first - intdiv($size, 3), $length - $size));
+		$prefix = '';
+		if ($start > 0) {
+			$prefix = '…';
+		}
+
+		$suffix = '';
+		if ($start + $size < $length) {
+			$suffix = '…';
+		}
+
+		return $prefix . self::escapeMarked(marked: self::balanced(window: mb_substr($marked, $start, $size))) . $suffix;
+	}//end passage()
+
+	/**
+	 * A window whose cut ends keep every mark closed: an orphan stop gets its start, an open start its stop.
+	 *
+	 * @param string $window The cut window.
+	 *
+	 * @return string The window with balanced marks.
+	 */
+	private static function balanced(string $window): string {
+		$stop  = strpos($window, self::STOP);
+		$start = strpos($window, self::START);
+		if ($stop !== false && ($start === false || $stop < $start)) {
+			$window = self::START . $window;
+		}
+
+		if (substr_count($window, self::START) > substr_count($window, self::STOP)) {
+			$window .= self::STOP;
+		}
+
+		return $window;
+	}//end balanced()
+
+	/**
+	 * Escape a ts_headline answer and turn its match delimiters into `<mark>`.
+	 *
+	 * @param string $marked The text with START and STOP around each match.
+	 *
+	 * @return string The escaped passage.
+	 */
+	private static function escapeMarked(string $marked): string {
+		return str_replace(
+			[self::START, self::STOP],
+			['<mark>', '</mark>'],
+			htmlspecialchars($marked, (ENT_QUOTES | ENT_HTML5), 'UTF-8')
+		);
+	}//end escapeMarked()
 }//end class
