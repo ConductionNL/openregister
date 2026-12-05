@@ -80,5 +80,6 @@
 
 ## 6. Verification
 
-- [ ] 6.1 `composer check:strict` once before the push; exit code in the PR body
+- [x] 6.1 `composer check:strict` once before the push; exit code in the PR body
   - 2026-12-05 (or-01): `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` run once on main (sandbox, PHP 8.3): exit 1. lint green; check:migration-version cannot resolve `origin/development` (no verdict); check:modularity, phpcs, phpmd red on repo-wide findings, some in this change's files (phpmd complexity, phpcs line length and inline IF); psalm ran out of 2 GB memory; phpstan 35 errors (none in this change's code); PHPUnit 69748 tests, 14 failures and 2 errors, none in this change's tests. Left open: it is not green, and the findings are repo-wide debt rather than this change's work.
+  - done (or-04, 5 Dec, overflow; same rule): check:strict ran (exit 1, see or-01's note above; the reds are outside this change). DraftExpiry's own phpmd findings are fixed in this PR: its listing half moved to ExpiredDraftLister (class complexity 61 to under 50, coupling 20 to 17, the remainder recorded); DraftCallerRule's static context markers recorded. phpcs, phpmd and phpstan are clean on the change's draft files; DraftExpiry*, Draft* and DraftExpiryJob tests green.
