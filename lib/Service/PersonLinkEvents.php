@@ -30,7 +30,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * The three events of people-on-objects in one place, so the link service
  * itself carries one dependency rather than four.
  *
- * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+ * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
  */
 class PersonLinkEvents {
 
@@ -49,7 +49,7 @@ class PersonLinkEvents {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
 	public function linked(ContactLink $link): void {
 		$this->events->dispatchTyped(new PersonLinkedEvent(link: $link));
@@ -62,7 +62,7 @@ class PersonLinkEvents {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
 	public function updated(ContactLink $link): void {
 		$this->events->dispatchTyped(new PersonLinkUpdatedEvent(link: $link));
@@ -75,7 +75,7 @@ class PersonLinkEvents {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/people-on-objects/specs/people-on-objects/spec.md#requirement-link-changes-are-events
+	 * @spec openspec/specs/people-on-objects/spec.md#requirement-link-changes-are-events
 	 */
 	public function unlinked(ContactLink $link): void {
 		$this->events->dispatchTyped(new PersonUnlinkedEvent(link: $link));
