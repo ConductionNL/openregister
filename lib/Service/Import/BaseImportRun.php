@@ -101,6 +101,7 @@ class BaseImportRun {
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
 	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
 	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
+	 * @param BaseImportHistory|null          $history        Writes history tables onto the audit trail, or null where a test built the run without it.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -112,6 +113,7 @@ class BaseImportRun {
 		private readonly ImportPreviewRowMapperInterface $rows,
 		private readonly ?BaseImportViews $views=null,
 		private readonly ?BaseImportFiles $files=null,
+		private readonly ?BaseImportHistory $history=null,
 	) {
 	}//end __construct()
 
@@ -238,10 +240,13 @@ class BaseImportRun {
 	 */
 	private function import(array $job, string $path, ?IUser $user): array {
 		$parameters = (array) ($job['parameters'] ?? []);
-		$set        = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
+		$read       = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
 		if (($parameters['trial'] ?? false) === true) {
-			$set = $set->firstRows(limit: self::TRIAL_ROWS);
+			$read = $read->firstRows(limit: self::TRIAL_ROWS);
 		}
+
+		$history = BaseHistoryTables::detect(set: $read);
+		$set     = BaseHistoryTables::without(set: $read, history: $history);
 
 		$proposal   = self::withOverrides(
 			proposal: $this->planner->proposer()->propose(set: $set),
@@ -276,6 +281,10 @@ class BaseImportRun {
 			'tables'   => $tables,
 			'links'    => $proposal['outcomes'],
 		];
+		if ($history !== [] && $this->history !== null) {
+			$report['history'] = $this->writeHistory(read: $read, history: $history, pass: $pass, user: $user);
+		}
+
 		if (($parameters['views'] ?? false) === true && $this->views !== null) {
 			$report['views'] = $this->views->save(
 				set: $set,
@@ -287,6 +296,37 @@ class BaseImportRun {
 
 		return $report;
 	}//end import()
+
+	/**
+	 * Write each history table's rows onto the audit trail of the records they describe.
+	 *
+	 * @param BaseSet                                              $read    The base as read, history tables included.
+	 * @param array<string, array{parent: string, column: string}> $history The history tables found.
+	 * @param BaseImportPass                                       $pass    The pass that imported the parents.
+	 * @param IUser|null                                           $user    The importing user.
+	 *
+	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
+	 */
+	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass, ?IUser $user): array {
+		$outcomes = [];
+		foreach ($history as $name => $entry) {
+			$table = $read->table(name: (string) $name);
+			if ($table === null || $this->history === null) {
+				continue;
+			}
+
+			$outcomes[] = $this->history->write(
+				table: $table,
+				entry: $entry,
+				pass: $pass,
+				source: $read->source,
+				actorId: $user?->getUID(),
+				actorName: $user?->getDisplayName()
+			);
+		}
+
+		return $outcomes;
+	}//end writeHistory()
 
 	/**
 	 * The proposal with the administrator's changes to register and schema titles and slugs.

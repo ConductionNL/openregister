@@ -52,3 +52,14 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - AND the record's attachment property holds the file names
 - AND an attachment larger than 100 MB, one the scan refuses, or one that cannot be read is skipped and named in the task, while the rest of the table is imported
 - AND the task names per table how many files were stored and how many attachments were too large
+
+#### Scenario: a history table becomes the audit trail of the records it describes
+
+- GIVEN an administrator has read a base whose table "Statushistorie" has exactly one link field, to the table "Meldingen"
+- WHEN step 2 is shown
+- THEN "Statushistorie" is listed with its rows, the type "skipped" and the remark that it becomes the audit trail on "Meldingen"
+- AND no type is proposed for it, and a link field "Meldingen" has back to it is left out
+- WHEN the administrator imports the base
+- THEN every history row becomes one audit trail entry on the imported record it links to, carrying the row's values and its source table
+- AND a history row whose record was not imported is counted as skipped, and the task names per history table how many entries were written
+

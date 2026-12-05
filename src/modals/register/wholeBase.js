@@ -64,7 +64,16 @@ export function planRows(plan) {
 		links[table] = [...(links[table] || []), column]
 	}
 	const order = plan?.order || Object.keys(schemas)
-	return order.map((table) => ({
+	const history = Object.entries(plan?.history || {}).map(([table, entry]) => ({
+		table,
+		type: '',
+		isNew: false,
+		rows: entry.rows || 0,
+		links: [],
+		attachments: { count: 0, bytes: 0 },
+		historyOf: schemas[entry.parent]?.title || entry.parent,
+	}))
+	return [...order.map((table) => ({
 		table,
 		type: schemas[table]?.title || table,
 		isNew: true,
@@ -74,7 +83,7 @@ export function planRows(plan) {
 			count: plan?.attachments?.[table]?.count || 0,
 			bytes: plan?.attachments?.[table]?.bytes || 0,
 		},
-	}))
+	})), ...history]
 }
 
 /**
@@ -110,6 +119,30 @@ export function jobTables(plan, job) {
 		const status = runningGiven ? 'waiting' : 'running'
 		runningGiven = true
 		return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
+	}).concat(historyOutcomes(plan, job, runningGiven))
+}
+
+/**
+ * The outcome of each history table: its rows become audit trail entries on the parent's records.
+ *
+ * @param {object|null} plan The plan.
+ * @param {object|null} job The job.
+ * @param {boolean} anyRunning Whether a table before it is still running.
+ * @return {Array<object>} One row per history table
+ */
+function historyOutcomes(plan, job, anyRunning) {
+	const schemas = plan?.proposal?.schemas || {}
+	const written = {}
+	for (const row of job?.report?.history || []) {
+		written[row.table] = row
+	}
+	return Object.entries(plan?.history || {}).map(([table, entry]) => {
+		const row = written[table]
+		const historyOf = schemas[entry.parent]?.title || entry.parent
+		if (row === undefined) {
+			return { table, status: isFinished(job) || anyRunning ? 'waiting' : 'running', records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
+		}
+		return { table, status: 'done', records: row.entries ?? 0, failed: row.skipped ?? 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
 	})
 }
 
