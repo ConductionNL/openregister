@@ -34,6 +34,7 @@
 	<NcAppSettingsSection id="credentials" :name="t('nextcloud-vue', 'Credentials')">
 		<CnCredentials
 			scope="personal"
+			appName="Open Register"
 			:appCredentials="(manifest && manifest.credentials) || []" />
 	</NcAppSettingsSection>
 
