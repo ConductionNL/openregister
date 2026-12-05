@@ -31,7 +31,7 @@
             "form": {
                 "slug": "form",
                 "title": "Form",
-                "version": "1.0.0",
+                "version": "1.1.0",
                 "published": "2026-01-01T00:00:00+00:00",
                 "summary": "A form as its own object: its page config, its audience and where its answers are written.",
                 "description": "The config is a manifest-v2 `type: form` page config, validated by the same manifest validator an app manifest is, so a form body and a manifest form page cannot drift. Its writes, or its destination and mapping, name where a submit lands; the mapping is judged against the destination schema when the form is saved.",
@@ -74,6 +74,11 @@
                         ],
                         "default": "public",
                         "facetable": true
+                    },
+                    "indexable": {
+                        "type": "boolean",
+                        "title": "May be indexed",
+                        "description": "Whether search engines may index the public page of this form. Not set or false keeps the page out of search engines; true lets them index it."
                     },
                     "config": {
                         "type": "object",
