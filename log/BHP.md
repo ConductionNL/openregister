@@ -167,3 +167,4 @@
 - MEASURING zuiddrecht-baarn run 47499649916 or 47499649898 (dispatched together with another lane; mine has LAUNCHPAD_REF=6c6b1c67 THEMATIQ_REF=b0441145 in refs.txt, boards=LpToday)
 - FOR workspace-demo: baarn THEMATIQ_REF=b0441145 LAUNCHPAD_REF=6c6b1c67 DOSSIQ_REF=1d5e846e WORKSPACE_DEMO_REF=61cd102f; zuiddrecht LAUNCHPAD_REF=6c6b1c67 (Today's announcement card in the frame, same board)
 - 2026-12-05T08:32Z run 17 end (lease released). Next run: read the measuring run's refs.txt and LpToday report, publish to reports/zuiddrecht-baarn/; then the LpToday seed rows (Zuiddrecht names in Baarn texts, birthdays/colleagues structure) and the other boards (LpStart 12/2, LpDepartment 9/7).
+RUNNING 2026-12-05T08:42Z
