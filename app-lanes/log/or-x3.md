@@ -9,3 +9,4 @@
 - 2026-12-05T18:01:44Z MERGED OVERFLOW openregister#12289 (ddfe06f4): unit-test-coverage batch 6, SearchIndexSyncJobTest (11 tests, first test of the job; 13/14 mutations caught, survivor is a defensive guard)
 - 2026-12-05T18:03:32Z MERGED OVERFLOW openregister#12292 (7dfb001d): unit-test-coverage batch 7, ReadsRowsByIdTest (5 tests, 6/6 mutations caught; observed find(source,'') returns an id-less row, recorded not changed)
 - 2026-12-05T18:04:53Z MERGED OVERFLOW openregister#12295 (5dbc8e7e): unit-test-coverage batch 8, UniqueUuidIndexCommandTest (5 tests, first test of the command; 7/7 mutations caught)
+- 2026-12-05T18:10:33Z MERGED OVERFLOW openregister#12304 (4c2d0ef8): unit-test-coverage batch 9, HeldGrantAnswerTest (3 tests, first test of the class; 4/4 mutations caught)
