@@ -270,7 +270,10 @@ class OpenProjectLinksController extends Controller {
 	private function createWorkPackage(ObjectEntity $object, string $projectId, string $subject): OpenProjectLink {
 		$type = (string)$this->request->getParam('type', '');
 
-		return $this->linkService->createAndLinkDraft($this->linkTargetOf(object: $object), new WorkPackageDraft($projectId, $subject, $type));
+		return $this->linkService->createAndLinkDraft(
+			$this->linkTargetOf(object: $object),
+			new WorkPackageDraft(projectId: $projectId, subject: $subject, type: $type)
+		);
 	}//end createWorkPackage()
 
 	/**

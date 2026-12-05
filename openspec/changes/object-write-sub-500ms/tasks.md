@@ -412,3 +412,7 @@ that number is read, so "done" is a measurement rather than an opinion.
       with an explicit `WHERE source = '/objects/com.nextcloud.openregister
       .object.created'` predicate — SELECT and eyeball the count before
       deleting anything.
+      BLOCKED (5 Dec, or-10): the 46,227 rows live in openconnector's event
+      store on the instance the measurement was taken on, which the sandbox
+      cannot reach, and a purge deletes production data, so it is Ruben's
+      call. DECISION (lane) in COORDINATOR-QUEUE.md: not purged from here.

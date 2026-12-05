@@ -36,7 +36,7 @@ use RuntimeException;
 /**
  * Upsert on create and update, remove on delete, nothing while the index is off.
  *
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class SearchIndexListenerTest extends TestCase {
 
@@ -75,7 +75,7 @@ class SearchIndexListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testCreateAndUpdateUpsertTheRow(): void {
 		$this->store->expects($this->exactly(2))->method('upsert')
@@ -97,7 +97,7 @@ class SearchIndexListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testDeleteRemovesTheRow(): void {
 		$this->store->expects($this->once())->method('remove')->with('0b7c6a2e-0000-4000-8000-000000000001');
@@ -111,7 +111,7 @@ class SearchIndexListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testNothingWhileOff(): void {
 		$this->store->expects($this->never())->method('upsert');
@@ -125,7 +125,7 @@ class SearchIndexListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testACutTextMarksItsSchema(): void {
 		$this->state->expects($this->once())->method('markCut')->with(12);
@@ -139,7 +139,7 @@ class SearchIndexListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testAFailingWriteNeverFailsTheSave(): void {
 		$this->store->method('upsert')->willThrowException(new RuntimeException('deadlock'));

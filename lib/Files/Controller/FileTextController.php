@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Files\Controller;
 use OCA\OpenRegister\Files\Service\File\CallerFileAccess;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\PolicyContextParam;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Exception\ManualEntityException;
@@ -424,7 +425,8 @@ class FileTextController extends Controller {
 					entities: $entities,
 					scope: $this->requestedPlaceholderScope(),
 					fileKey: $this->requestedDossierKey(),
-					preserveStructure: $this->requestedPreserveStructure()
+					preserveStructure: $this->requestedPreserveStructure(),
+					profile: $profile
 				)
 			);
 
@@ -433,7 +435,7 @@ class FileTextController extends Controller {
 			$responseData     = ['success' => true, 'complete' => $isComplete, 'message' => $this->anonymizedMessage(isComplete: $isComplete)]
 				+ $this->anonymizedFileIds(fileId: $fileId, anonymizedFile: $anonymizedFile)
 				+ ['entities_replaced' => count($entities), 'residual_count' => count($residualEntities), 'residual_entities' => $residualEntities]
-				+ ['profile' => $profile];
+				+ ['profile' => self::profileSummary(profile: $profile)];
 
 			return $this->anonymizedFileResponse(responseData: $responseData);
 		} catch (ReviewRequiredException $e) {
@@ -519,7 +521,7 @@ class FileTextController extends Controller {
 	 *
 	 * @param array<int, array<string, mixed>> $entities The reviewed entities.
 	 *
-	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, string>|null}
+	 * @return array{0: array<int, array<string, mixed>>, 1: array<string, mixed>|null}
 	 *
 	 * @throws InvalidArgumentException When the call names an unknown profile or two profiles bind its type.
 	 *
@@ -531,28 +533,27 @@ class FileTextController extends Controller {
 			return [$entities, null];
 		}
 
-		$applied = $profiles->apply(entities: $entities, policyContext: $this->requestedPolicyContext());
+		$applied = $profiles->apply(entities: $entities, policyContext: (new PolicyContextParam())->from(request: $this->request));
 
 		return [$applied['entities'], $applied['profile']];
 	}//end underProfile()
 
 	/**
-	 * The request's `policyContext`, as an object or as JSON; empty when absent or unreadable.
+	 * The profile as the answer names it: without its mask forms.
 	 *
-	 * @return array<string, mixed>
+	 * @param array<string, mixed>|null $profile The profile the run was under.
+	 *
+	 * @return array<string, mixed>|null
 	 */
-	private function requestedPolicyContext(): array {
-		$context = $this->request->getParam('policyContext', []);
-		if (is_string($context) === true) {
-			$context = json_decode($context, true);
+	private static function profileSummary(?array $profile): ?array {
+		if ($profile === null) {
+			return null;
 		}
 
-		if (is_array($context) === false) {
-			return [];
-		}
+		unset($profile['maskForms']);
 
-		return $context;
-	}//end requestedPolicyContext()
+		return $profile;
+	}//end profileSummary()
 
 	/**
 	 * The detected entities of a file, one per distinct value, in the shape anonymizeDocument expects.

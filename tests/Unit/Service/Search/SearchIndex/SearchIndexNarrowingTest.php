@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * The index narrows; every doubt keeps the schema.
  *
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class SearchIndexNarrowingTest extends TestCase {
 
@@ -63,7 +63,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testKeepsCandidatesAndUncoveredSchemasInOrder(): void {
 		$this->store->expects($this->once())->method('candidateSchemas')
@@ -78,7 +78,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testANoMatchTermOpensNoCoveredSchema(): void {
 		$this->store->method('candidateSchemas')->willReturn([]);
@@ -91,7 +91,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testASchemaWithACutTextIsKept(): void {
 		$state = $this->createMock(SearchIndexState::class);
@@ -110,7 +110,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testFallsBackWithoutAskingTheIndex(): void {
 		$this->store->expects($this->never())->method('candidateSchemas');
@@ -136,7 +136,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testAFailingIndexQueryKeepsEverySchema(): void {
 		$this->store->method('candidateSchemas')->willThrowException(new RuntimeException('relation does not exist'));
@@ -150,7 +150,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testASynonymTermIsNotNarrowed(): void {
 		$dictionary = $this->createMock(SearchDictionaryProvider::class);
@@ -175,7 +175,7 @@ class SearchIndexNarrowingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function testAnEmptyOrUnreadableDictionary(): void {
 		$empty = $this->createMock(SearchDictionaryProvider::class);

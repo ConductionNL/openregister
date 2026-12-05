@@ -184,7 +184,13 @@ final class ReadRuleResolver implements ReadRuleResolverInterface {
 	 *
 	 * @return bool True when the entry admits the caller.
 	 */
-	private function entryAdmits(GroupRuleEntries $matcher, array|string $entry, array $authorization, ObjectEntityInterface $object, ReadRuleCaller $caller): bool {
+	private function entryAdmits(
+		GroupRuleEntries $matcher,
+		array|string $entry,
+		array $authorization,
+		ObjectEntityInterface $object,
+		ReadRuleCaller $caller
+	): bool {
 		foreach ($caller->principals() as $principal) {
 			$request = (new GroupRuleRequest(authorization: $authorization, action: self::ACTION))
 				->forGroup(groupId: $principal, userGroup: null)
