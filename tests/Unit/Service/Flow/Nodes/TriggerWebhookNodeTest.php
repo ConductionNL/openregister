@@ -44,7 +44,7 @@ class TriggerWebhookNodeTest extends TestCase {
 
 	public function testItIsTheWebhookTriggerType(): void {
 		$this->assertSame('openregister.trigger-webhook', $this->node()->getId());
-		$this->assertSame(['runAs', 'token', 'rotateSecret', 'authentication'], $this->node()->configKeys());
+		$this->assertSame(['runAs', 'token', 'rotateSecret', 'authentication', 'response'], $this->node()->configKeys());
 	}//end testItIsTheWebhookTriggerType()
 
 	public function testAnExistingActingIdentityIsAccepted(): void {
@@ -92,4 +92,11 @@ class TriggerWebhookNodeTest extends TestCase {
 		$this->assertSame('signature', TriggerWebhookNode::authenticationOf(config: ['authentication' => '']));
 		$this->assertSame('none', TriggerWebhookNode::authenticationOf(config: ['authentication' => 'none']));
 	}//end testNoDeclarationMeansTheSignatureNeverNone()
+
+	public function testAMalformedResponseIsRefusedAtSave(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"status" must be a whole number');
+
+		$this->node()->validateConfig(['runAs' => 'betalingen', 'response' => ['status' => '200 OK']]);
+	}//end testAMalformedResponseIsRefusedAtSave()
 }//end class

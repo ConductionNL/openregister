@@ -33,9 +33,12 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Controller\Support\IncomingRequestParts;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookRequest;
+use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
 use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 use OCP\AppFramework\Controller;
@@ -108,6 +111,7 @@ class FlowWebhookController extends Controller {
 	 * @param ICacheFactory           $caches   Remembers delivery ids.
 	 * @param LoggerInterface         $logger   Logs a refused run.
 	 * @param IncomingRequestParts    $parts    Reads the call's headers and query; null reads the server globals.
+	 * @param FlowRunAdvancerInterface $advancer Runs a call inline when its trigger declares a response.
 	 */
 	public function __construct(
 		string $appName,
@@ -119,6 +123,7 @@ class FlowWebhookController extends Controller {
 		private readonly ICacheFactory $caches,
 		private readonly LoggerInterface $logger,
 		private readonly ?IncomingRequestParts $parts=null,
+		private readonly ?FlowRunAdvancerInterface $advancer=null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()
@@ -172,7 +177,17 @@ class FlowWebhookController extends Controller {
 			body: $input
 		);
 
-		return $this->queue(trigger: $trigger, token: $token, input: $input, bound: $bound);
+		$queued = $this->queue(trigger: $trigger, token: $token, input: $input, bound: $bound);
+		if (($queued instanceof FlowRun) === false) {
+			return $queued;
+		}
+
+		$response = FlowWebhookResponse::declared(config: (array)($node['config'] ?? []));
+		if ($response === null) {
+			return self::accepted(run: $queued);
+		}
+
+		return $this->answer(response: $response, run: $queued);
 	}//end receive()
 
 	/**
@@ -183,9 +198,9 @@ class FlowWebhookController extends Controller {
 	 * @param mixed                                             $input   The parsed body.
 	 * @param array<string, mixed>                              $bound   The call, as `context.request` carries it.
 	 *
-	 * @return JSONResponse
+	 * @return JSONResponse|FlowRun The queued run, or the answer when nothing new was queued.
 	 */
-	private function queue(array $trigger, string $token, mixed $input, array $bound): JSONResponse {
+	private function queue(array $trigger, string $token, mixed $input, array $bound): JSONResponse|FlowRun {
 		$cache = $this->caches->createDistributed('openregister-flow-hooks');
 		$delivery = trim((string)$this->request->getHeader(self::DELIVERY_HEADER));
 		$deliveryKey = md5($token . '|' . $delivery);
@@ -217,13 +232,57 @@ class FlowWebhookController extends Controller {
 			return self::notFound();
 		}
 
-		$runId = (string)$run->getUuid();
 		if ($delivery !== '') {
-			$cache->set($deliveryKey, $runId, self::DELIVERY_TTL);
+			$cache->set($deliveryKey, (string)$run->getUuid(), self::DELIVERY_TTL);
 		}
 
-		return new JSONResponse(['runId' => $runId], Http::STATUS_ACCEPTED);
+		return $run;
 	}//end queue()
+
+	/**
+	 * The 202 for a queued run.
+	 *
+	 * @param FlowRun $run The queued run.
+	 *
+	 * @return JSONResponse
+	 */
+	private static function accepted(FlowRun $run): JSONResponse {
+		return new JSONResponse(['runId' => (string)$run->getUuid()], Http::STATUS_ACCEPTED);
+	}//end accepted()
+
+	/**
+	 * Run a queued call inline and answer with the trigger's declared response.
+	 *
+	 * A run that throws or does not complete answers 500 with its id, never a
+	 * success with an empty body.
+	 *
+	 * @param array<string, mixed> $response The declared response.
+	 * @param FlowRun              $run      The queued run.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 */
+	private function answer(array $response, FlowRun $run): JSONResponse {
+		$answer = FlowWebhookResponse::failed(run: $run);
+		if ($this->advancer !== null) {
+			try {
+				$answer = FlowWebhookResponse::render(response: $response, run: $this->advancer->advance(run: $run, rethrow: true));
+			} catch (Throwable $e) {
+				$this->logger->warning(
+					message: '[FlowWebhookController] A call that expects an answer failed: ' . $e->getMessage(),
+					context: ['file' => __FILE__, 'line' => __LINE__, 'run' => $run->getUuid()]
+				);
+			}
+		}
+
+		$json = new JSONResponse($answer['body'], $answer['status']);
+		foreach ($answer['headers'] as $name => $value) {
+			$json->addHeader($name, $value);
+		}
+
+		return $json;
+	}//end answer()
 
 	/**
 	 * Whether the flow is enabled and still carries this trigger with this token.

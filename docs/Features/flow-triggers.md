@@ -94,6 +94,23 @@ The run context carries the call under `request`:
 
 A condition or template reads them like any context value, for example `{"var": "context.request.segments.1"}` for the id in the path. A run started by hand with the same `context.request` walks the same way: nothing in a flow reads the HTTP request any other way.
 
+### Answering the caller
+
+By default a call is queued and answered `202` with the run id. To answer with a result instead, give the trigger a `response` and set the flow's execution mode to `sync` (a flow that declares a response and runs asynchronously is refused when you save it):
+
+```json
+{
+  "authentication": "signature",
+  "response": {
+    "status": 200,
+    "headers": { "X-Order": "A-1042" },
+    "body": { "var": "json" }
+  }
+}
+```
+
+The run then executes inside the call. `body` is a JSONLogic expression over `json` (the first item where the run ended), `items` (every item) and `context`; left out, the body is the first item. `status` is 200 to 599, and `Content-Length`, `Transfer-Encoding`, `Connection` and `Set-Cookie` cannot be set. A run that fails or does not finish answers `500` with `{"error", "runId", "status"}`, never a success with an empty body.
+
 ### Signing example
 
 ```bash

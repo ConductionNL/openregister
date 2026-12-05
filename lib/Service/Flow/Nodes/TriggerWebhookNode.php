@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Flow\FlowWebhookResponse;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
 use OCP\IUserManager;
 
@@ -134,7 +135,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function configKeys(): array {
-		return ['runAs', 'token', 'rotateSecret', 'authentication'];
+		return ['runAs', 'token', 'rotateSecret', 'authentication', FlowWebhookResponse::KEY];
 	}//end configKeys()
 
 	/**
@@ -200,7 +201,7 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When it names no existing acting identity, or an unknown authentication method.
+	 * @throws InvalidArgumentException When it names no existing acting identity, an unknown authentication method or a malformed response.
 	 *
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/specs/flow-engine/spec.md#requirement-an-incoming-webhook-trigger-starts-a-flow-from-a-signed-call-by-another-system
 	 */
@@ -227,6 +228,11 @@ class TriggerWebhookNode extends TriggerNodeBase implements TriggerWebhookNodeIn
 					implode(', ', self::AUTH_METHODS)
 				)
 			);
+		}
+
+		$response = FlowWebhookResponse::declared(config: $config);
+		if ($response !== null) {
+			FlowWebhookResponse::check(response: $response);
 		}
 
 		if ($this->userManager->get($runAs) === null) {

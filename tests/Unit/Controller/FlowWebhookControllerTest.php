@@ -15,6 +15,7 @@ use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Service\Flow\FlowRunAdvancerInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowWebhookSecrets;
@@ -81,6 +82,11 @@ class FlowWebhookControllerTest extends TestCase {
 	 */
 	private string $secret = self::SECRET;
 
+	/**
+	 * @var FlowRunAdvancerInterface&MockObject
+	 */
+	private FlowRunAdvancerInterface&MockObject $advancer;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->headers = [];
@@ -89,6 +95,7 @@ class FlowWebhookControllerTest extends TestCase {
 		$this->config = [];
 		$this->secret = self::SECRET;
 		$this->runs = $this->createMock(FlowRunServiceInterface::class);
+		$this->advancer = $this->createMock(FlowRunAdvancerInterface::class);
 	}//end setUp()
 
 	/**
@@ -136,7 +143,7 @@ class FlowWebhookControllerTest extends TestCase {
 			fn (): array => (array_change_key_case($this->headers, CASE_LOWER) + ['content-type' => 'application/json'])
 		);
 
-		return new FlowWebhookController('openregister', $request, $raw, $secrets, $flows, $this->runs, $caches, new NullLogger(), $parts);
+		return new FlowWebhookController('openregister', $request, $raw, $secrets, $flows, $this->runs, $caches, new NullLogger(), $parts, $this->advancer);
 	}//end controller()
 
 	/**
@@ -320,4 +327,78 @@ class FlowWebhookControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller()->receive(token: self::TOKEN)->getStatus());
 	}//end testAnEmptyDeclarationIsTheSignatureNotNone()
+
+	/**
+	 * The run as the inline advance leaves it.
+	 *
+	 * @param string                    $status Its status.
+	 * @param list<array<string, mixed>> $jsons  The items' json.
+	 *
+	 * @return FlowRun
+	 */
+	private static function ended(string $status, array $jsons=[]): FlowRun {
+		$run = self::queued(uuid: 'R1');
+		$run->setStatus($status);
+		$run->setItems(array_map(static fn (array $json): array => ['json' => $json], $jsons));
+		$run->setContext([]);
+
+		return $run;
+	}//end ended()
+
+	public function testADeclaredResponseAnswersWithTheLookedUpObject(): void {
+		$this->config = ['response' => ['status' => 200, 'headers' => ['X-Order' => 'A-1042'], 'body' => ['var' => 'json']]];
+		$this->sign();
+		$this->runs->expects($this->once())->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->expects($this->once())->method('advance')->willReturn(
+			self::ended(status: FlowRun::STATUS_COMPLETED, jsons: [['order' => 'A-1042', 'amount' => 125]])
+		);
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['order' => 'A-1042', 'amount' => 125], $response->getData());
+		$this->assertSame('A-1042', $response->getHeaders()['X-Order']);
+	}//end testADeclaredResponseAnswersWithTheLookedUpObject()
+
+	public function testWithoutABodyExpressionTheFirstItemIsTheBody(): void {
+		$this->config = ['response' => ['status' => 201]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_COMPLETED, jsons: [['id' => 7], ['id' => 8]]));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['id' => 7], $response->getData());
+	}//end testWithoutABodyExpressionTheFirstItemIsTheBody()
+
+	public function testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willReturn(self::ended(status: FlowRun::STATUS_FAILED));
+
+		$response = $this->controller()->receive(token: self::TOKEN);
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame('R1', $response->getData()['runId']);
+		$this->assertNotEmpty($response->getData()['error']);
+	}//end testAFailedRunAnswersAnErrorStatusNotAnEmptySuccess()
+
+	public function testARunThatThrowsAnswersAnErrorStatus(): void {
+		$this->config = ['response' => ['status' => 200]];
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->method('advance')->willThrowException(new RuntimeException('node failed'));
+
+		$this->assertSame(500, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testARunThatThrowsAnswersAnErrorStatus()
+
+	public function testWithoutADeclaredResponseTheCallIsOnlyQueued(): void {
+		$this->sign();
+		$this->runs->method('queueRun')->willReturn(self::queued(uuid: 'R1'));
+		$this->advancer->expects($this->never())->method('advance');
+
+		$this->assertSame(Http::STATUS_ACCEPTED, $this->controller()->receive(token: self::TOKEN)->getStatus());
+	}//end testWithoutADeclaredResponseTheCallIsOnlyQueued()
 }//end class
