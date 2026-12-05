@@ -30,3 +30,4 @@ DONE
 - 2026-12-05T18:56:06Z PR openregister#12369 OVERFLOW l10n-sl (429 Croatian values now Slovenian); merge not attempted after #12364's refusal by the same permission check, MERGE PLEASE queued
 - 2026-12-05T18:56:39Z START OVERFLOW openregister/l10n-be (be values identical to ru.js, 1409 keys; or-x2 NOTE) branch app-lane/thematiq/or-l10n-be
 - 2026-12-05T19:06:44Z PR openregister#12380 OVERFLOW l10n-be (2008 Russian / Russian-mixed values now Belarusian), MERGE PLEASE queued (OR main merges refused by this session's permission check)
+- 2026-12-05T19:07:24Z START OVERFLOW openregister/l10n-lb (775 lb values identical to nl.js; or-x2 NOTE) branch app-lane/thematiq/or-l10n-lb
