@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWriteAnswers;
 use OCA\OpenRegister\Kernel\Contracts\Value\AgentAudience;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Exception;
@@ -269,7 +270,13 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 	 */
 	public function create(): JSONResponse {
 		try {
-			$agent = $this->agentMapper->createFromArray($this->newAgentData());
+			$data    = $this->newAgentData();
+			$missing = ResourceWriteAnswers::missingField(data: $data, fields: ['name']);
+			if ($missing !== null) {
+				return $missing;
+			}
+
+			$agent = $this->agentMapper->createFromArray($data);
 			$this->logger->info(
 				message: '[AgentsController] Agent created successfully',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $agent->getId(),
@@ -280,7 +287,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()];
 			$this->logFailure(message: 'Failed to create agent', context: $context);
-			return $this->error(error: 'Failed to create agent: '.$e->getMessage(), statusCode: Http::STATUS_BAD_REQUEST);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Agent', verb: 'create');
 		}
 	}//end create()
 
@@ -330,7 +337,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to update agent', context: $context);
-			return $this->error(error: 'Failed to update agent: '.$e->getMessage(), statusCode: Http::STATUS_BAD_REQUEST);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Agent', verb: 'update');
 		}
 	}//end update()
 
@@ -405,7 +412,7 @@ class AgentsController extends Controller implements ChatFamilyControllerInterfa
 		} catch (Exception $e) {
 			$context = ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()];
 			$this->logFailure(message: 'Failed to delete agent', context: $context);
-			return $this->error(error: 'Failed to delete agent', statusCode: Http::STATUS_BAD_REQUEST);
+			return ResourceWriteAnswers::failed(error: $e, noun: 'Agent', verb: 'delete', withDetail: false);
 		}
 	}//end destroy()
 
