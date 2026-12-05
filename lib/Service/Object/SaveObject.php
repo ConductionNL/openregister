@@ -2742,7 +2742,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws PropertyWriteNotAuthorizedException When the incoming data touches a property the caller may not modify.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
 		$isCreate = ($call->uuid === null);

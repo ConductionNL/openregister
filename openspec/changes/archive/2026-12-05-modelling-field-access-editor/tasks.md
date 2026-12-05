@@ -16,7 +16,8 @@
 
 ## 3. Consumers and docs
 
-- [ ] 3.1 buildiq issue to embed the component in its field editor (buildiq change, linked here).
+- [x] 3.1 buildiq issue to embed the component in its field editor (buildiq change, linked here).
+  - 5 Dec 2026 (or-08, overflow): written as the buildiq change `field-access-in-the-field-editor` (buildiq#2090, merged on buildiq development): buildiq's `FieldEditor.vue` embeds `CnPropertyAccessEditor`. Building it is that change's work in buildiq.
 - [x] 3.2 `docs/` section on field access with a salary example.
   - `docs/features/organisation-roles.md` (Level 3: Property Authorization): "Example: a salary field" (read for `hr` and `payroll`, update for `payroll`, a table of what each reader sees, is told and may write, and why both actions must be declared) and "What the client is told" (`@self.readOnlyProperties`, the 403 body naming the properties).
 
