@@ -6,3 +6,4 @@
 - first-time-setup.spec.ts:648 (zuiddrecht favicon reaches Nextcloud): SANDBOX. No Imagick SVG on this rig, so core refuses the SVG favicon (ThemingService leaves it, by design). With php8.3-imagick + libmagickcore extra: 7/7 green.
 - performance budget Theming settings: SANDBOX (php -S, sqlite); reference-stack numbers stand.
 - Merges of #2943 #2944 refused in this session: MERGE PLEASE queued.
+- Newman (tests/integration/run-newman.sh) on the same rig: 85 requests, 181/181 assertions green.
