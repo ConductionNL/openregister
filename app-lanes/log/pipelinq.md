@@ -56,3 +56,4 @@
 - 2026-12-05T19:38:18Z OVERFLOW run start
 - 2026-12-05T19:38:18Z START OVERFLOW nextcloud-vue/tabs-widget-visible-if (Task 1: local visibleWhen field must exist on the page schema; then archive) branch app-lane/pipelinq/tabs-widget-visible-if
 - 2026-12-05T19:41:56Z MERGED OVERFLOW nextcloud-vue/tabs-widget-visible-if nextcloud-vue#2901 (58ed1f61): validateManifest(manifest, { schemas }) refuses a local tab visibleWhen naming a field the page schema lacks (names tab + field); jest 9 + 1002 schema/validator tests green, eslint clean. All tasks ticked; ARCHIVE next.
+- 2026-12-05T19:43:18Z ARCHIVED OVERFLOW nextcloud-vue/tabs-widget-visible-if: nextcloud-vue#2902 (66001f8c) new living spec openspec/specs/tabs-widget, @spec refs repointed. Lease released.
