@@ -391,10 +391,11 @@ survives even where the priority moved.
       global counters. Ship the table in the completion note.
       > 5 Dec 2026 (or-x1, overflow): measured under `object-write-sub-500ms` task 11 on Nextcloud 34.0.6 + PostgreSQL 16.16: the 18-cell table (create/update/delete x no relations/typed/untyped x warm/cold) with schema scans and commits per cell is in that change's tasks.md; every cell under 500 ms p95.
 
-- [ ] **Task 16 — verify through the UI.**
+- [x] **Task 16 — verify through the UI.**
       An API-green measurement is not a UI-green measurement. Confirm in a fresh
       browser session that a create through the real form lands inside budget.
       > 5 Dec 2026 (or-x1): a browser create was measured under `object-write-sub-500ms` task 12 (median 269 ms, p95 330 ms on an idle host) against that change's absolute budget; against this change's floor-relative budget it needs the floor from the same run, so it stays open.
+      > 5 Dec 2026 (opencatalogi, overflow): measured with the floor from the same run. Nextcloud 34.0.6 + PostgreSQL 16.16 (php -S, load ~0.9), OpenRegister at this change's branch with the front end built: a fresh Playwright context logs in, opens register Perf budget, Schema Actions > View objects, and creates objects through Add Perf budget plain (fill `name` in the properties table, press Create), 2 warm-up + 20 measured, each timed from request start to the end of the `POST /api/v1/objects/29/44` response; after each create the same browser session fetches `/ocs/v2.php/cloud/capabilities` (the harness's floor request) and the floor is their mean. Deferral off: all 201, median 113 ms, p95 134 ms, floor 192 ms, p95 minus floor 0 ms. `defer_object_events=1`: all 201, median 100 ms, p95 122 ms, floor 196 ms, p95 minus floor 0 ms. Inside the 50 ms floor-relative budget either way.
 
 - [ ] **Task 17 — purge the accumulated CloudEvents.**
       ~46,000 rows, 99.3 % of them generated *from other events* by the
