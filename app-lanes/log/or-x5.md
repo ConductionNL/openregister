@@ -21,3 +21,4 @@
 - 2026-12-05T13:07:12Z MERGED configset-install-tracks-a-configuration + federated-store-api-base openregister#11971 (2.1 = larpinq store e2e, green live today per larpinq#1235; both ARCHIVED, start living spec federated-config-sharing)
 - 2026-12-05T13:08:24Z MERGED openregister#11973: ARCHIVED a-consuming-app-reads-what-a-notification-and-a-lifecycle-action-did, property-code-list-from-concept-scheme (all tasks were ticked). Left flow-node-config-forms to or-08 (its own 'ready to archive')
 - 2026-12-05T13:09:09Z START mcp-reach-annotation branch app-lane/or-x5/mcp-reach-annotation-pipelinq (1.4 pipelinq declares reach on derived entries)
+- 2026-12-05T13:18:22Z MERGED mcp-reach-annotation pipelinq#4646 (25 derived entries declare reach) + openregister#11990 (1.4 ticked, ARCHIVED)
