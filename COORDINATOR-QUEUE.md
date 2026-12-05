@@ -6428,3 +6428,4 @@ MERGE PLEASE openregister#12448 (filinq lane, overflow): flow-typed-principals 7
 - 2026-12-05T21:51:11Z coordinator relayed HANDBACK app-buildiq nextcloud-vue@de to the setups session via this state branch (no movie screen changed) [skip ci]
 - 2026-12-05T21:51:11Z coordinator relayed HANDBACK app-buildiq nextcloud-vue@eedf6fda to the setups session via this state branch (no movie screen changed) [skip ci]
 - 2026-12-05T21:51:11Z coordinator relayed HANDBACK app-filinq filinq@d96aea57 to the setups session via this state branch (no movie screen changed) [skip ci]
+- 2026-12-05T22:00:36Z b-dossiq MERGE PLEASE openregister#12492 (base main, squash; builder lane leaves OR main to the integrator): UuidFormat refuses a trailing newline (D modifier; or-x6 NOTE 20:31Z, the gap #12456 left). tests/Unit/Formats 303 green, 11 fail without D; full unit 71616 with the 2 failures main has too; phpstan/phpcs/phpmd clean on the class; psalm needs PHP 8.3.16 (sandbox 8.3.6).
