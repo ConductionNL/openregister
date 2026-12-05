@@ -135,3 +135,18 @@ test.describe('shared configuration trust, admin settings (federated-config-shar
 			.toContain('ConductionNL')
 	})
 })
+
+test.describe('store kind chips (federated-config-sharing)', () => {
+	test('each offered kind chip reads its type name, not its id', async ({ page, request }) => {
+		const served = await (await request.get(`${API}/store/items`)).json()
+		await page.goto('/index.php/apps/openregister/store', { waitUntil: 'domcontentloaded' })
+		const store = page.locator('[data-testid="store-page"]')
+		await expect(store).toBeVisible({ timeout: 30_000 })
+		for (const kind of served.kinds as string[]) {
+			const name = served.kindNames?.[kind]
+			expect(name, `the engine names ${kind}`).toBeTruthy()
+			await expect(store.getByText(name, { exact: true }).first()).toBeVisible()
+			await expect(store.getByText(kind, { exact: true })).toHaveCount(0)
+		}
+	})
+})

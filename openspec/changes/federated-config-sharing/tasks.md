@@ -71,6 +71,10 @@
       only the declared types `FederatedStoreCatalog::ownedTypes()` finds in the registry, for
       both the filter kinds and the searched types. Unit-tested on the controller and the
       catalogue; the live Store-page check with thematiq on and off is not done here.
+      Live (or-11, 5 Dec 2026, NC34 + PostgreSQL 16, thematiq development): with thematiq on,
+      `GET /api/store/items` offers `nldesign.theme`; off, it is absent. The chips read raw ids
+      while nothing was published, so the search now also serves `kindNames`
+      (openregister#12373, nextcloud-vue#2888) and the chip reads "NL Design theme".
 - [x] Org source-allowlist / trusted-keys **admin** UI (config keys exist; no UI yet).
       Done: `FederatedTrustConfiguration` section in the admin settings — allowed sources,
       trusted publisher keys, the unsigned-bundle switch, publish/install groups and this
