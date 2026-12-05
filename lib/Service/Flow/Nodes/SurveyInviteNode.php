@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  */
 
 declare(strict_types=1);
@@ -50,7 +50,7 @@ use UnexpectedValueException;
  * The invitation link is minted for the run's owner (`context.triggeredBy`); a
  * run without one mints nothing, and the item says why.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  */
 class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
 
@@ -94,7 +94,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getId(): string {
 		return self::TYPE;
@@ -105,7 +105,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Invite to a survey');
@@ -116,7 +116,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t(
@@ -130,7 +130,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string The icon url.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/mail.svg');
@@ -141,7 +141,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return array<int, string> The keys.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function configKeys(): array {
 		return ['register', 'survey', 'respondent', 'subject', 'expiresIn', 'delay'];
@@ -152,7 +152,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return array<int, array<string, string>> The fields.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function configForm(): array {
 		return [
@@ -204,7 +204,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @throws UnexpectedValueException When the config cannot work.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function validateConfig(array $config): void {
 		foreach (self::REQUIRED as $key) {
@@ -230,7 +230,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @throws FlowSuspension While the delay runs.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function execute(FlowNodeCall $call): array {
 		if ($call->items === []) {
@@ -253,7 +253,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string A send task.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SEND_TASK;
@@ -264,7 +264,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 *
 	 * @return string Messaging.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function getCategory(): string {
 		return IFlowNodeTaxonomy::CATEGORY_MESSAGING;

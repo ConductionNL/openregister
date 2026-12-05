@@ -980,7 +980,7 @@ const MEBIBYTE = 1048576
  *
  * @param {object} settings The stored file settings.
  * @return {number} The ceiling in MB
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingMegabytes(settings) {
 	const maxBytes = Number(settings?.textExtraction?.maxBytes)
@@ -996,7 +996,7 @@ function ceilingMegabytes(settings) {
  *
  * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
  * @return {object} The `textExtraction` settings
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingField(megabytes) {
 	const value = Number(megabytes)

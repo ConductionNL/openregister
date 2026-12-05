@@ -12,12 +12,11 @@ import { objectName } from './objectName.js'
 		noClose>
 		<div v-if="success === null">
 			<p>
-				Create a copy of
-				<b>{{ objectName(objectStore.objectItem) }}</b>
+				{{ t('openregister', 'Create a copy of {name}', { name: objectName(objectStore.objectItem) }) }}
 			</p>
 
 			<div class="form-group">
-				<label for="copyName">Name for the copy:</label>
+				<label for="copyName">{{ t('openregister', 'Name for the copy:') }}</label>
 				<NcTextField
 					id="copyName"
 					v-model="copyName"
@@ -28,7 +27,7 @@ import { objectName } from './objectName.js'
 		</div>
 
 		<NcNoteCard v-if="success" type="success">
-			<p>Object successfully copied as "{{ copyName }}"</p>
+			<p>{{ t('openregister', 'Object successfully copied as "{name}"', { name: copyName }) }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -45,7 +44,7 @@ import { objectName } from './objectName.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<ContentCopy v-if="!loading" :size="20" />
 				</template>
-				Copy
+				{{ t('openregister', 'Copy') }}
 			</NcButton>
 		</template>
 	</NcDialog>

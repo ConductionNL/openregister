@@ -353,7 +353,7 @@ class DraftStatusPolicy {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ServerFilledProperty::isServerFilled() reads a schema property; there is no instance to inject.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function serverFilledExcusals(Schema $schema, array $object): array {
 		$excused = [];
@@ -383,7 +383,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return int|null The days, or null when the schema keeps its drafts.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-lifetime-must-default-to-thirty-days-and-a-schema-must-be-able-to-change-it-or-opt-out
 	 */
 	public function draftLifetimeDays(Schema $schema): ?int {
 		$days = (($schema->getConfiguration() ?? [])[self::LIFETIME_KEY] ?? null);
@@ -423,7 +423,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool True when the caller may not touch it.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 */
 	public function keptFrom(DraftSubject $subject, ?string $userId): bool {
 		return $subject->object->isDraft() === true
@@ -443,7 +443,7 @@ class DraftStatusPolicy {
 	 *
 	 * @return bool False when the schema keeps the caller's own drafts out of its lists.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
 	 */
 	public function ownDraftsListed(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])['draftsListed'] ?? true) !== false;
