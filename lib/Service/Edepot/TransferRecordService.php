@@ -106,13 +106,17 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 		$uuid = (string)($transferList['uuid'] ?? '');
 
 		// The list's own uuid IS the object uuid — keep them aligned so
-		// subsequent status writes update the same durable object.
+		// subsequent status writes update the same durable object. System-register
+		// writes skip RBAC like the destruction sweep does: TransferExecutionJob
+		// runs with no user, and the routes reaching this are admin-only.
 		$saved = $this->objectService->saveObject(
 			object: self::alignedWith(transferList: $transferList, uuid: $uuid),
 			options: new ObjectSaveOptions(
 				target: new ObjectFindTarget(register: self::REGISTER_SLUG, schema: self::TRANSFER_SCHEMA_SLUG),
 				uuid: self::uuidOrNull(uuid: $uuid)
-			)
+			),
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return self::rendered(object: $saved);
@@ -185,7 +189,9 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 		}
 
 		$saved = $this->objectService->createObject(
-			data: self::dated(proof: $proof) + ['@self' => ['register' => self::REGISTER_SLUG, 'schema' => self::PROOF_SCHEMA_SLUG]]
+			data: self::dated(proof: $proof) + ['@self' => ['register' => self::REGISTER_SLUG, 'schema' => self::PROOF_SCHEMA_SLUG]],
+			_rbac: false,
+			_multitenancy: false
 		);
 
 		return self::rendered(object: $saved);
@@ -306,7 +312,7 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 		// unrendered rows made every list read and proof lookup come back empty.
 		return array_map(
 			static fn (mixed $row): mixed => ($row instanceof ObjectEntity) ? self::rendered(object: $row) : $row,
-			$this->objectService->findAll(config: ['filters' => $filters])
+			$this->objectService->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false)
 		);
 	}//end rows()
 

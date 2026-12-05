@@ -8,8 +8,8 @@
                     "schema": "edepotTransfer"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [
@@ -36,8 +36,8 @@
                     "schema": "edepotTransfer"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [
