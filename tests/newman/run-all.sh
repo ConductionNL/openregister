@@ -115,6 +115,7 @@ DOMAIN_ORDER=(
     "search-filtering"
     "concurrency"
     "files"
+    "file-text-anonymisation"
     "file-text-read"
     "frozen-files"
     "referential-integrity"
@@ -174,6 +175,9 @@ declare -A DOMAIN_COLLECTIONS=(
     [search-filtering]="$REPO_ROOT/tests/integration/openregister-search-filtering.postman_collection.json"
     [concurrency]="$REPO_ROOT/tests/integration/openregister-concurrency.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
+    # Extraction, file text, manual entities and anonymisation on an object's file;
+    # a reader without update or addFiles is refused (needs files_antivirus).
+    [file-text-anonymisation]="$REPO_ROOT/tests/integration/openregister-file-text-anonymisation.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
     # reads it (200), a stranger gets the same 404 as for an id that does not
     # exist (search-file-text-and-vector-facade 4.1).
