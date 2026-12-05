@@ -6,7 +6,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 
 <template>
 	<NcDialog
-		name="Analyze Schema Properties"
+		:name="t('openregister', 'Analyze schema properties')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
