@@ -14,3 +14,11 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T09:53:13Z OVERFLOW run start
 - 2026-12-05T09:53:13Z START OVERFLOW openregister/tasks-delegation-and-substitution 4.2 (task page shows the audit, then the screenshot) branch app-lane/humaniq/tasks-delegation-and-substitution
+- 2026-12-05T13:52:36Z OVERFLOW run start
+- 2026-12-05T13:52:36Z SUPERSEDED OVERFLOW openregister/tasks-delegation-and-substitution: or-12 built 4.2 (#11953) and archived it (#12005) while this lane's run was cut off; branch app-lane/humaniq/tasks-delegation-and-substitution left unmerged, no PR. Lease left to expire 13:52Z.
+- 2026-12-05T13:53:46Z START OVERFLOW openregister/classification-clearance-on-an-object 6.1-6.2 (dossiq half: clearance declared on the informatieobject schema, guard retired, settings migrated) branch app-lane/humaniq/classification-clearance-on-an-object-dossiq
+- 2026-12-05T13:54:19Z RELEASED OVERFLOW openregister/classification-clearance-on-an-object untouched: its dossiq half is dossiq's document-clearance-declared-on-the-schema, held by app-thematiq (lease to 17:45Z).
+- 2026-12-05T13:55:08Z START OVERFLOW launchpad/title-kind-text (archive: every task ticked) branch app-lane/humaniq/title-kind-text
+- 2026-12-05T13:55:47Z PR launchpad#3541 ARCHIVE title-kind-text (REQ-TTL-017 synced); merge refused by the sandbox permission check, MERGE PLEASE queued.
+- 2026-12-05T13:56:22Z CLOSED own launchpad#3541: done-launchpad's #3535 (MERGE PLEASE 13:33Z) already archives title-kind-text with a seed fix. launchpad is held by done-launchpad (lease to 15:45Z); its LpDepartment measurements are that lane's.
+- 2026-12-05T13:57:10Z START OVERFLOW openregister/archival-transfer-hardening 5.2 (Newman transfer collection + Playwright archival-transfer-hardening on NC34+PG16) branch app-lane/humaniq/archival-transfer-hardening
