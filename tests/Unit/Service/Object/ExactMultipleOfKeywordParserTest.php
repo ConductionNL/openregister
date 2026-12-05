@@ -46,10 +46,10 @@ class ExactMultipleOfKeywordParserTest extends TestCase {
 
 		$swapped = ExactMultipleOfKeywordParser::swapInto(parsers: $parsers);
 
-		$this->assertSame(['a', 'b', 'c'], array_keys($swapped));
-		$this->assertSame($minimum, $swapped['a']);
-		$this->assertInstanceOf(ExactMultipleOfKeywordParser::class, $swapped['b']);
-		$this->assertSame('not a parser', $swapped['c']);
+		$this->assertSame(expected: ['a', 'b', 'c'], actual: array_keys($swapped));
+		$this->assertSame(expected: $minimum, actual: $swapped['a']);
+		$this->assertInstanceOf(expected: ExactMultipleOfKeywordParser::class, actual: $swapped['b']);
+		$this->assertSame(expected: 'not a parser', actual: $swapped['c']);
 	}//end testSwapIntoReplacesOnlyTheMultipleOfParser()
 
 	/**
@@ -60,7 +60,7 @@ class ExactMultipleOfKeywordParserTest extends TestCase {
 	public function testSwapIntoLeavesAListWithoutMultipleOfAlone(): void {
 		$minimum = new MinimumKeywordParser(keyword: 'minimum');
 
-		$this->assertSame([$minimum], ExactMultipleOfKeywordParser::swapInto(parsers: [$minimum]));
+		$this->assertSame(expected: [$minimum], actual: ExactMultipleOfKeywordParser::swapInto(parsers: [$minimum]));
 	}//end testSwapIntoLeavesAListWithoutMultipleOfAlone()
 
 	/**
@@ -87,10 +87,10 @@ class ExactMultipleOfKeywordParserTest extends TestCase {
 	#[DataProvider('drafts')]
 	public function testEveryDraftChecksCentsExactly(string $draft): void {
 		$validator = new Validator();
-		$validator->loader()->setParser(new ExactDecimalSchemaParser());
+		$validator->setParser(new ExactDecimalSchemaParser());
 		$schema = json_decode(json_encode(['$schema' => $draft, 'type' => 'number', 'multipleOf' => 0.01]));
 
-		$this->assertTrue($validator->validate(1234.56, $schema)->isValid(), 'cents');
-		$this->assertFalse($validator->validate(1234.565, $schema)->isValid(), 'half a cent');
+		$this->assertTrue(condition: $validator->validate(1234.56, $schema)->isValid(), message: 'cents');
+		$this->assertFalse(condition: $validator->validate(1234.565, $schema)->isValid(), message: 'half a cent');
 	}//end testEveryDraftChecksCentsExactly()
 }//end class
