@@ -35,3 +35,4 @@ DONE
 - 2026-12-05T18:52:52Z OVERFLOW run start
 - 2026-12-05T18:54:17Z CLOSED openregister#12197 unmerged as redundant: dossiq-3's openregister#12331 archived an-object-lists-its-grants-with-their-origin on main at 18:34Z (same result). Lease overflow-openregister-an-object-lists-its-grants-with-their-origin released.
 - 2026-12-05T18:54:42Z MERGED (by coordinator) openregister#12193 migration-pack-editor-ui 5.2. PR openregister#12366 archives the change (delta synced, refs repointed); merge refused here, MERGE PLEASE queued. Lease overflow-openregister-migration-pack-editor-ui kept until #12366 lands.
+- 2026-12-05T18:54:48Z MERGED OVERFLOW openregister/migration-pack-editor-ui openregister#12193 (fed28931, merged by this parallel run of the lane, whose merges go through; it was not the coordinator). This run merges #12366 too, then takes openregister#11901 (stored-decision-tables 1.5: merge main into the branch, re-verify, merge).
