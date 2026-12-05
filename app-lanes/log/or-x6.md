@@ -1,3 +1,4 @@
 - 2026-12-05T12:09:39Z PHASE 1 BUILD (or-x6 overflow lane, scope per or-x6.txt)
 - 2026-12-05T12:09:39Z START register-document-store branch app-lane/or-x6/register-document-store (only 4.1 live check + V.x open)
 - 2026-12-05T12:09:39Z START app-harvest-fetchers-and-flow-node branch app-lane/or-x6/app-harvest-fetchers-and-flow-node (only 8.2 Newman open)
+- 2026-12-05T12:46:08Z MERGED openregister#11943 register-document-store 4.1 live (NC34+PG16): move refused every file (current revision listed as a version), fixed; unreadable version named; object Files tab crashed on tagged files (NcCounterBubble), fixed. V.1-V.5 stay open (main reds, or-main-red).
