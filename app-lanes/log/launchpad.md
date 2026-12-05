@@ -19,3 +19,5 @@ DONE
 - 2026-12-05T17:17:19Z START OVERFLOW openregister/anonymisation-image-seam V.1-V.5 (verify + archive) branch app-lane/launchpad/anonymisation-image-seam
 - 2026-12-05T17:36:38Z MERGED OVERFLOW openregister/anonymisation-image-seam openregister#12268 (6ba3dc26; V.1-V.5 verified on main: 7 change test files OK (64 tests), full unit 70539/33E/18F same 28 classes as main, hydra delta gates pass; new canonical specs/image-anonymisation, @spec tags repointed, ARCHIVED)
 - 2026-12-05T17:36:38Z OVERFLOW run end: merged openregister #12253 #12268 (register-document-store, anonymisation-image-seam archived). No leases held. dossiq's unleased changes still wait on people/live measurements/frankendesk#36; or-12 tail blocked (6.4 release, 8.1 port, function resolver owner).
+- 2026-12-05T17:49:05Z OVERFLOW run start
+- 2026-12-05T17:49:05Z START OVERFLOW pipelinq/kvk-sanne-kcc-questions (compdiff kvk-LpStart / kvk-Dashboard on a local copy of the kvk setup; dossiq/OR/integriq/portaliq unleased changes all blocked per tasks.md) branch app-lane/launchpad/kvk-sanne-kcc-questions

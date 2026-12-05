@@ -1,0 +1,7 @@
+# live-launchpad-1 (second session), 5 Dec 2026 16:15Z-. Own rig: NC 34.0.6 (/opt/nextcloud-34) + PostgreSQL 16 + APCu, php -S :8080 (measures) and :8097 (e2e; 8 workers, pcov off, router, upload/post 1G), language en, default_locale en_GB; OR main ef3df330, launchpad development d4bb507f (after #3549 #3552 #3555 #3557 #3558 #3560 #3562), dossiq development 6b704215 and opencatalogi development installed (zuiddrecht example set, partial), thematiq DISABLED for e2e. Seeds: launchpad:demo:load --seed zuiddrecht-boards, tests/e2e/seed.sh + tests/integration/seed.sh. Playwright 1.65.1 (PLAYWRIGHT_BROWSERS_PATH symlinks onto /opt/pw-browsers 1243/1011).
+# Scope: the e2e files the merges since the 13:08Z done-cloud-b sweep touch: announcement*, announcements*, dashboard-title-widget, title-date-line-parts, menu-widget*, files-widget*, demo-seed-boards (121 tests).
+- pass 1 --workers=1 (13.3 min): 115 passed, 1 red, 5 not run. The red: files-widget-actions:210 (50 MB upload) = RIG (php -S upload_max_filesize 2M on my first :8097 start).
+- pass 2 files-widget-actions.spec.ts alone on :8097 with upload/post 1G: 8/8 green.
+- Newman on d4bb507f: 185 requests, 256/256 assertions green.
+# Result: no app reds on development d4bb507f for the touched specs.
+# RIG NOTE: dossiq development 6b704215 logs 'Interface OCA\OpenRegister\Lifecycle\LifecycleGuardInterface not found' during app registration on OpenRegister main ef3df330 (dossiq needs an OR change main does not have yet); launchpad unaffected.
