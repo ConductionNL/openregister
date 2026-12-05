@@ -29,3 +29,4 @@ DONE
 - 2026-12-05T15:43:39Z OVERFLOW run end (OR merges #11901 #12076 #12193 all wait on MERGE PLEASE)
 - 2026-12-05T15:52:27Z OVERFLOW run start (OR merge of #12076 refused again in this session; MERGE PLEASE stands for #11901 #12076 #12193)
 - 2026-12-05T15:53:50Z START OVERFLOW openregister/an-object-lists-its-grants-with-their-origin 5.1 (dossiq built it: case-access-card-lists-team-and-group-grants archived 2026-12-04) then archive, branch app-lane/stackiq/an-object-lists-its-grants-with-their-origin
+- 2026-12-05T15:55:07Z PR OVERFLOW openregister#12197 archive an-object-lists-its-grants-with-their-origin (5.1 ticked from dossiq's archived case-access-card change; delta into rbac-scopes; @spec refs repointed); merge refused, MERGE PLEASE queued. Lease kept until it lands.
