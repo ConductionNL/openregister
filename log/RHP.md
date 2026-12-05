@@ -319,3 +319,4 @@ RUNNING 2026-12-05T13:37:20Z
 - 2026-12-05T23:05Z MEASURING ministry run 47579459814 (branch feat/ministry-deck-decidiq-behind-more 400d5148, movie=ministry). Next run: read record.log: no "opened by url" for Deck or Decidiq; if green, merge workspace-demo#155 (squash, [skip ci]) and write FOR workspace-demo: #10 pins THEMATIQ_REF=7875f20591d5fd526911669b87feefcf1b89b30f OPENREGISTER_REF=6e4bf0c195c9dad1fcd7528f19b92409a955b9a3 DOSSIQ_REF=3172eecf9e2a28ff3c5dfe15f1366b6286f3f1a3. Lease free.
 - RUNNING 2026-12-05T23:29:29Z
 - 2026-12-05T23:30Z run 39 end. Run 47579459814 still in its Movie step. Next run: read its record.log (no "opened by url" for Deck or Decidiq); if green, merge workspace-demo#155 (squash, [skip ci]) and write FOR workspace-demo: #10 pins THEMATIQ_REF=7875f20591d5fd526911669b87feefcf1b89b30f OPENREGISTER_REF=6e4bf0c195c9dad1fcd7528f19b92409a955b9a3 DOSSIQ_REF=3172eecf9e2a28ff3c5dfe15f1366b6286f3f1a3. Lease free.
+- RUNNING 2026-12-05T23:37:13Z
