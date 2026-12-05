@@ -1866,7 +1866,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
 		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {

@@ -70,6 +70,7 @@ use OCP\IUserSession;
  */
 class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	use SelectByColumnTrait;
+	use ColumnFiltersTrait;
 	use MultiTenancyTrait;
 
 	/**
@@ -295,7 +296,7 @@ class ApplicationMapper extends QBMapper implements ApplicationMapperInterface {
 	 * @return void
 	 */
 	private function applyEqualityFilters(IQueryBuilder $qb, array $filters): void {
-		foreach ($filters as $key => $value) {
+		foreach ($this->knownColumnFilters(filters: $filters) as $key => $value) {
 			$qb->andWhere(
 				$qb->expr()->eq(
 					$key,

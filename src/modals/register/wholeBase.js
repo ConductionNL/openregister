@@ -169,3 +169,13 @@ export function tableOutcomes(job) {
 export function isFinished(job) {
 	return FINISHED_STATES.includes(job?.state)
 }
+
+/**
+ * How many record views a read base holds, over all its tables.
+ *
+ * @param {object|null} plan The plan /api/import-previews/base answers
+ * @return {number} The count
+ */
+export function viewCount(plan) {
+	return Object.values(plan?.views || {}).reduce((sum, names) => sum + (Array.isArray(names) ? names.length : 0), 0)
+}

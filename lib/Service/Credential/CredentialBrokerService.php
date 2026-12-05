@@ -1427,7 +1427,7 @@ class CredentialBrokerService {
 	 * @throws CredentialAccessDeniedException When the provider is unknown or not admitted.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/credential-broker/spec.md
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function resolveProvider(array $data, string $credentialId): array {
 		$providerId = (string)($data['provider'] ?? '');
@@ -1459,7 +1459,7 @@ class CredentialBrokerService {
 	 *
 	 * @throws CredentialAccessDeniedException When the declaration is not admitted or the credential is shared wider.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function admittedDeclaredProvider(DeclaredProviderResolver $declared, array $data, string $credentialId): array {
 		$providerId = (string)($data['provider'] ?? '');

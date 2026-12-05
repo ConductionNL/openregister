@@ -115,9 +115,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 * @param int|null $limit            The page size.
 	 * @param int|null $offset           The page offset.
 	 *
-	 * @return array The VEVENT search results.
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
+	 * @return array The VEVENT search results; VEVENT components for Nextcloud's CalDAV wrapper.
 	 *
 	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
@@ -128,6 +126,15 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 		?int $limit = null,
 		?int $offset = null,
 	): array {
+		$wrapper = new VeventComponents();
+		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
+			$results = $this->source->searchResults(
+				scope: $this->scope,
+				query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null)
+			);
+			return $wrapper->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
+		}
+
 		return $this->source->searchResults(
 			scope: $this->scope,
 			query: new CalendarSearchQuery(pattern: $pattern, options: $options, limit: $limit, offset: $offset)
