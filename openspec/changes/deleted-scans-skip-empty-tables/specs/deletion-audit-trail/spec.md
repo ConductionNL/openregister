@@ -21,3 +21,15 @@ they answered without the probe.
 - **GIVEN** the row probe cannot run
 - **WHEN** the deleted listing is asked
 - **THEN** every table is read as before
+
+### Requirement: Trash statistics count a window only when the wider one holds rows
+
+`GET /api/deleted/statistics` SHALL count the last seven days only when the
+total is above 0, and today only when the last seven days are above 0;
+otherwise that number SHALL be 0 without a cross-table walk.
+
+#### Scenario: An empty trash
+
+- **GIVEN** the caller's trash holds no row
+- **WHEN** the statistics are asked
+- **THEN** all three numbers are 0 and the tables are walked once

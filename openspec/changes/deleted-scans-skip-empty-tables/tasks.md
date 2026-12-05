@@ -5,3 +5,9 @@
 - **files**: `lib/Db/MagicMapper/EmptyTables.php`, `lib/Db/MagicMapper.php`, `tests/Unit/Db/MagicMapper/EmptyTablesTest.php`, `tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php`
 - [x] Implement
 - [x] Test
+
+### Task 2: A window inside an empty window is 0 without a walk
+- **spec_ref**: `openspec/changes/deleted-scans-skip-empty-tables/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows`
+- **files**: `lib/Controller/DeletedController.php`, `tests/Unit/Controller/DeletedControllerTest.php`
+- [x] Implement
+- [x] Test
