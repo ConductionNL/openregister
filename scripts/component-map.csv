@@ -4630,6 +4630,7 @@ Repair/RepairSharedPrincipalLists.php,,Repair,,,,,Core
 Capabilities/AuthorizationCapability.php,,Capabilities,,,,,Platform
 Service/Authorization/AuthorizationBlock.php,,Service,,,,,Core
 Service/RedactionPolicy/ObjectTermRuleSource.php,,Service,,,,,Configuration
+Service/RedactionPolicy/DetectionPatternSourceInterface.php,,Service,,,,,Configuration
 Listener/RedactionPolicyCacheListener.php,,Listener,,,,,Configuration
 Listener/SchemaDeclarationChecksListener.php,53,Listener,,,0,,Processes
 Exception/UnknownMaskFormException.php,30,Exception,Exception,Exception/UnknownMaskFormException.php,0,,Kernel
