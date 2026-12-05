@@ -10867,7 +10867,7 @@
     "readOn": "2026-11-12",
     "requirement": [
      "openspec/changes/object-actions-declared-and-run/specs/object-actions :: The actions a user may run on an object are listed in one place",
-     "openspec/changes/records-bulk-transition/specs/object-lifecycle :: A bulk job can move selected records through one lifecycle action",
+     "openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle :: A bulk job can move selected records through one lifecycle action",
      "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Running an action validates inputs, checks the right and the precondition, then executes its body",
      "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Selections run per object, and large selections become a bulk job"
     ],

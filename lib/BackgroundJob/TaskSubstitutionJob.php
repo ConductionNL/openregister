@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * watermark). At most {@see self::BATCH} tasks per run; when a full page was
  * read the job queues itself again from the last id.
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
  */
 class TaskSubstitutionJob extends QueuedJob {
 
@@ -74,7 +74,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 * @param IJobList        $jobs   Requeues the job with its watermark.
 	 * @param LoggerInterface $logger Where a task that failed is recorded.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -93,7 +93,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	protected function run($argument): void {
 		$this->process(argument: $argument);
@@ -106,7 +106,7 @@ class TaskSubstitutionJob extends QueuedJob {
 	 *
 	 * @return int The number of tasks read.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
 	 */
 	public function process(mixed $argument): int {
 		$args = $this->arguments(argument: $argument);

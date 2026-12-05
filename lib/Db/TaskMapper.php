@@ -515,7 +515,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @return array<int, Task> The open tasks, ascending by id.
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function findOpenAssignedTo(string $uid, int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
