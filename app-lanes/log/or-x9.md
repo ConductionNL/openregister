@@ -1,3 +1,4 @@
 # or-x9: OpenRegister overflow lane (second account)
 - 2026-12-05T22:30:15Z run start (or-x9, or-x9-20261205T222956-30228e02); scope or-x9.txt. Scan: 44 open OR changes, every remaining task blocked or leased (or-x8 22:23Z found the same). Taking verified-but-unmerged OR PRs first: migration-pack-editor-ui archive #12366 (lease overflow-openregister-migration-pack-editor-ui taken over, stackiq run silent since 19:05Z).
 - 2026-12-05T22:32:55Z START OVERFLOW nextcloud-vue/dashboard-resize-keeps-row-order + widget-content-kept-between-renders (all tasks ticked, archive) branch app-lane/or-x9/archive-dashboard-ticked (leases overflow-nextcloud-vue-<change>)
+- 2026-12-05T22:36:39Z PR OVERFLOW nextcloud-vue#3042 (archive dashboard-resize-keeps-row-order + widget-content-kept-between-renders; stray requirements in 3 main specs moved into ## Requirements; validate 1118/0). MERGE PLEASE queued (nc-vue merge queue).
