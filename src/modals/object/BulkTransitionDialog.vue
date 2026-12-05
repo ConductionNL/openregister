@@ -45,7 +45,6 @@
 		<CnBulkJobProgress
 			v-else
 			:job="job"
-			data-testid="bulk-transition-job"
 			@update:job="job = $event"
 			@finished="finished" />
 
@@ -233,7 +232,7 @@ export default {
 	display: flex;
 	flex-direction: column;
 	gap: 16px;
-	padding-bottom: 8px;
+	padding: 8px 0;
 }
 
 .bulkTransition__error {

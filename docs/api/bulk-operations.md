@@ -377,6 +377,10 @@ of a single move.
 | `skipped` | The object is already in the action's target state. |
 | `failed` | The lifecycle refused the move: not available from the object's state, a required input missing from `data`, no rights, or a listener stopped it. The reason is the message a single move would answer, and the object stays where it was. |
 
+On the tables page, select records and choose **Change status** in the Actions
+menu: the dialog offers the transitions the selected records have, starts this
+job as a preview and applies it from there.
+
 The preview uses the same check as `GET /api/objects/{id}/available-actions`;
 required inputs are checked when the job runs. The selection must hold one
 schema version (homogeneity guard). A bulk transition cannot be undone: a
