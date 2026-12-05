@@ -233,3 +233,6 @@ Every lane: sweep your own set and screens (thematiq set CSS, nextcloud-vue comp
 
 ## design-system merges with [skip ci] do not deploy identity.conduction.nl (5 Dec)
 The `pages` workflow only runs on a push without [skip ci], or by hand. After merging boards into design-system main with [skip ci], start the deploy yourself: `gh workflow run pages -R ConductionNL/design-system --ref main`, and say so in your log. Ruben reviews on identity.conduction.nl/screens, so a board that is merged but not deployed is not done.
+
+## nextcloud-vue development goes through a merge queue (Ruben, 5 Dec 21:45Z)
+Do not merge into nextcloud-vue development yourself, and do not ask the coordinator to. Write `NEEDS-COORDINATOR MERGE PLEASE nextcloud-vue#<n>` in your log: the coordinator hands it to the app-lanes merge queue, which merges a batch and dispatches Release straight after, so the -dev package is actually published.
