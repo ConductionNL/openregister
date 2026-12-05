@@ -46,3 +46,5 @@ DONE
 - 2026-12-05T19:30:07Z MERGED openregister#12382 (by Ruben, at ad16ca5c: every leaf-mount task ticked). The archive commit missed it; it is now openregister#12405 (MERGE PLEASE queued).
 - 2026-12-05T19:38:36Z MERGED integriq#4370 (synced-from leaf icon CloudSyncOutline), merged from MERGE PLEASE.
 - 2026-12-05T19:45:00Z ARCHIVED OVERFLOW openregister/leaf-mount-render-escape-hatch: openregister#12405 merged from MERGE PLEASE (new spec leaf-mount-render). Lease released.
+- 2026-12-05T19:52:15Z OVERFLOW run start
+- 2026-12-05T19:52:15Z START OVERFLOW nextcloud-vue/form-conditions-from-schema (filed 19:50Z, unleased; OR/dossiq tails all blocked per 19:2x surveys) branch app-lane/hermiq/form-conditions-from-schema
