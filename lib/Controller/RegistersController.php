@@ -69,6 +69,7 @@ use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
+use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -789,6 +790,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$refusal = $this->grantCeilingRefusal(existing: $existingRegister, document: $update->data);
 		if ($refusal !== null) {
 			return $refusal;
+		}
+
+		$lastAdministrator = LastAdministratorGuard::refusal(
+			kind: 'register',
+			name: (string) ($existingRegister->getTitle() ?? $existingRegister->getSlug() ?? $id),
+			stored: $existingRegister->getAuthorization(),
+			document: $update->data
+		);
+		if ($lastAdministrator !== null) {
+			return new JSONResponse(data: $lastAdministrator, statusCode: 409);
 		}
 
 		return $this->updateResponse(update: $update, existing: $existingRegister);
