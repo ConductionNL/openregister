@@ -112,6 +112,13 @@ class BulkJob extends Entity implements JsonSerializable {
 	public const SELECTION_QUERY = 'query';
 
 	/**
+	 * The selection is the rows of an import file; the import walks them, not the executor.
+	 *
+	 * @var string
+	 */
+	public const SELECTION_FILE_ROWS = 'file-rows';
+
+	/**
 	 * Job state constants.
 	 *
 	 * @var string

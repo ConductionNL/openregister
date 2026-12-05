@@ -421,6 +421,15 @@ class BulkJobService implements BulkJobServiceInterface {
 			);
 		}
 
+		// An import walks its own file rows; nothing would resume it.
+		if ($job->getSelectionType() === BulkJob::SELECTION_FILE_ROWS) {
+			throw new BulkJobRefusedException(
+				message: 'An import job cannot be paused. Cancel it and run the import again.',
+				reason: 'not-pausable',
+				details: ['state' => $job->getState()]
+			);
+		}
+
 		$job->setState(BulkJob::STATE_PAUSED);
 
 		return $this->store->jobMapper->save($job);

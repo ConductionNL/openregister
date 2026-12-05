@@ -7,7 +7,9 @@
  * writing belongs in an HTTP request that a browser will time out of (D-6).
  * This queued job advances one {@see \OCA\OpenRegister\Db\ImportPreview}
  * through whichever phase it was enqueued for, while the preview record's own
- * counters report progress to anyone polling it.
+ * counters report progress to anyone polling it. Each phase also runs as a
+ * `bulk-action-jobs` record ({@see ImportJobTracker}), so it shows in the
+ * operations console with its progress and outcome and can be cancelled there.
  *
  * @category BackgroundJob
  * @package  OCA\OpenRegister\BackgroundJob
@@ -32,6 +34,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Service\Import\ImportCommit;
+use OCA\OpenRegister\Service\Import\ImportJobTracker;
 use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -68,12 +71,14 @@ class ImportPreviewRunner extends QueuedJob {
 	 * @param ImportPreviewFinderInterface  $previewMapper Preview persistence.
 	 * @param ImportPreviewServiceInterface $service       The preview lifecycle.
 	 * @param LoggerInterface               $logger        Logger.
+	 * @param ImportJobTracker|null         $tracker       The bulk job each phase runs as.
 	 */
 	public function __construct(
 		ITimeFactory $time,
 		private readonly ImportPreviewFinderInterface $previewMapper,
 		private readonly ImportPreviewServiceInterface $service,
 		private readonly LoggerInterface $logger,
+		private readonly ?ImportJobTracker $tracker=null,
 	) {
 		parent::__construct(time: $time);
 
@@ -96,9 +101,13 @@ class ImportPreviewRunner extends QueuedJob {
 			return;
 		}
 
+		$this->tracker?->open(preview: $preview, commit: $this->phase(argument: $argument) === self::PHASE_COMMIT);
+
 		try {
 			$this->runPhase(preview: $preview, argument: $argument);
+			$this->tracker?->close(preview: $preview);
 		} catch (Throwable $exception) {
+			$this->tracker?->close(preview: $preview, failure: $exception);
 			$this->logFailure(argument: $argument, exception: $exception);
 		}
 	}//end run()
