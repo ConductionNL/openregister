@@ -15,3 +15,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T09:50:08Z MERGED learniq#3120 archived notices-name-their-sender-and-link-their-action. Left open with blockers in tasks.md and COORDINATOR-QUEUE: credentials-certificate-pdf (stable release), own-conformance-record-passes-wcag-aa (human WCAG pass), wilgenboom-story-data T3 (portaliq next-lesson status)
 DONE
+- 2026-12-05T09:59:49Z OVERFLOW run start
+- 2026-12-05T09:59:49Z START OVERFLOW openregister/platform-search-provider 2.1 (dossiq claims landed: dossiq#8224 #8227) branch app-lane/learniq/platform-search-provider
