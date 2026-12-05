@@ -415,6 +415,7 @@ final class CoreServiceBindings {
 		DeclaredGroupInventoryInterface::class => DeclaredGroupInventoryService::class,
 		GrantableRightsIndexInterface::class => GrantableRightsIndex::class,
 		\OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanGuard::class,
+		\OCA\OpenRegister\Service\Authorization\AppPasswordIssuerInterface::class => \OCA\OpenRegister\Service\Authorization\NextcloudAppPasswordIssuer::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActingHumanRecordInterface::class => \OCA\OpenRegister\Service\Authorization\ActingHumanContext::class,
 		GroupReconcilerInterface::class => GroupReconciler::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class => GroupReconciler::class,
