@@ -133,7 +133,7 @@ test.describe('a change held for approval', () => {
 		const task = ((await tasks.json()).results ?? [])[0]
 		expect(task, 'the approver sees the approval task').toBeTruthy()
 		await approver.post(`${API}/flow-tasks/${task.uuid}/claim`, { data: {} })
-		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approve' } })
+		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
 		expect(approved.status(), await approved.text()).toBe(200)
 
 		const read = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)
@@ -167,11 +167,11 @@ test.describe('a change held for approval', () => {
 		const tasks = await approver.get(`${API}/flow-tasks?objectUuid=${uuid}&isTerminal=false&scope=all`)
 		const task = ((await tasks.json()).results ?? [])[0]
 		expect(task, 'the approver sees the approval task').toBeTruthy()
-		const own = await submitter.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approve' } })
+		const own = await submitter.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
 		expect(own.status(), 'separation of duties refuses the submitter').toBe(403)
 
 		await approver.post(`${API}/flow-tasks/${task.uuid}/claim`, { data: {} })
-		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approve' } })
+		const approved = await approver.post(`${API}/flow-tasks/${task.uuid}/complete`, { data: { outcome: 'approved' } })
 		expect(approved.status(), await approved.text()).toBe(200)
 
 		const applied = await admin.get(`${API}/objects/${registerId}/${schemaId}/${uuid}`)

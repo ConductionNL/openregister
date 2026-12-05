@@ -60,6 +60,6 @@ The submitter can never approve their own change, even when they are in the appr
 | The pending changes of a record | `GET /api/objects/{register}/{schema}/{id}/versions` (keys starting with `pending-`) |
 | One pending change merged on the record | `GET /api/objects/{register}/{schema}/{id}/versions/{key}` |
 | The open approval tasks of a record | `GET /api/flow-tasks?objectUuid={id}&isTerminal=false` |
-| Decide a task | `POST /api/flow-tasks/{uuid}/complete` with `{ "outcome": "approve" }` or `{ "outcome": "reject" }` |
+| Decide a task | `POST /api/flow-tasks/{uuid}/complete` with `{ "outcome": "approved" }` or `{ "outcome": "rejected" }` |
 
 Spec: `openspec/changes/records-change-held-for-approval`.
