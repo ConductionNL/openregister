@@ -21,6 +21,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -187,7 +189,7 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 			$urlGenerator,
 			$l10n,
 			new ObjectPreviewSources(
-				objectService: $objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $objectService),
 				deepLinkRegistry: $deepLinks,
 				schemaMapper: $schemaMapper,
 				registerMapper: $registerMapper

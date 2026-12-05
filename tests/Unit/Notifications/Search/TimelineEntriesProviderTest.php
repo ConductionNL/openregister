@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Search;
 
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Search\TimelineEntriesProvider;
@@ -72,8 +73,27 @@ final class TimelineEntriesProviderTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new TimelineEntriesProvider($l10n, $this->entries, new ObjectDeepLinks(urls: $this->urls, resolver: $resolver));
+		return new TimelineEntriesProvider($l10n, new OneServiceContainer(TimelineEntrySearchService::class, $this->entries), new ObjectDeepLinks(urls: $this->urls, resolver: $resolver));
 	}//end provider()
+
+	/**
+	 * Nextcloud builds this provider for unified-search requests that ask for
+	 * other providers and to build their filter lists: that never builds the search.
+	 *
+	 * @return void
+	 */
+	public function testItsIdentityAndFiltersNeverBuildTheSearch(): void {
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+		$provider = new TimelineEntriesProvider($l10n, $container, new ObjectDeepLinks(urls: $this->urls));
+
+		$this->assertSame('openregister_timeline_entries', $provider->getId());
+		$this->assertSame('Timeline entries', $provider->getName());
+		$this->assertSame(['term', 'kind'], $provider->getSupportedFilters());
+		$this->assertSame([], $provider->getAlternateIds());
+	}//end testItsIdentityAndFiltersNeverBuildTheSearch()
 
 	/**
 	 * A query with these filter values.

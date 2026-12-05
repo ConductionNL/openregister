@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Reference;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -153,7 +155,7 @@ class ObjectReferenceProviderTest extends TestCase {
 			$this->urlGenerator,
 			$this->l10n,
 			new ObjectPreviewSources(
-				objectService: $this->objectService,
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 				deepLinkRegistry: $this->deepLinkRegistry,
 				schemaMapper: $this->schemaMapper,
 				registerMapper: $this->registerMapper
