@@ -19,3 +19,4 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T12:38:21Z MERGED dossiq#8254 archive starting-documents-follow-the-house-style (only change in scope with every task ticked)
 DONE
+- 2026-12-05T12:46:57Z MERGED nextcloud-vue#2861 (party picker shows an exact lookup's notice), dossiq#8259 capability-rows 1.11 (KvK + BSN exact lookups ask OpenRegister's KvK/BRP leaves, take over, notice when no registry). integriq not needed (OpenRegister already carries the lookups). capability-rows left open: 1.13 Office add-ins (integriq), 1.21 eIDAS (integriq); lockfile moves with next nextcloud-vue -dev.N.
