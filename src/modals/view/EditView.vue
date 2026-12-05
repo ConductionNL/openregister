@@ -127,7 +127,7 @@
 									</template>
 									<template #no-options>
 										<span v-if="loadingUsers">{{
-											t('openregister', 'Loading users...')
+											t('openregister', 'Loading users…')
 										}}</span>
 										<span v-else>{{
 											t(
@@ -168,7 +168,7 @@
 					</template>
 					{{
 						loading
-							? t('openregister', 'Saving...')
+							? t('openregister', 'Saving…')
 							: t('openregister', 'Save')
 					}}
 				</NcButton>

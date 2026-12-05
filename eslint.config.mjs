@@ -465,10 +465,13 @@ export default [
 		// empty key is one of the inputs it has to survive (an empty slug in the
 		// slug/id lookup, an empty CSV header in the row import). The rule
 		// guards hand-written JSON; here the "" key is the test, not a typo.
+		// The same holds for PHP_INT_MAX (an offset past every page): PHP reads
+		// it exactly, and only a JavaScript reader would round it.
 		name: 'conduction/golden-fixtures-empty-keys',
 		files: ['tests/**/fixtures/*.json'],
 		rules: {
 			'json/no-empty-keys': 'off',
+			'json/no-unsafe-values': 'off',
 		},
 	},
 ]
