@@ -45,7 +45,6 @@ use OCA\OpenRegister\Db\SchemaRunEntry;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
  * Population revalidation orchestrator.
@@ -90,13 +89,6 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object read/save pipeline.
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SchemaPopulationRuns     $runs           The run ledger, the schema lookup and the object population.
@@ -109,7 +101,6 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 		$this->runMapper      = $runs->runMapper;
 		$this->runEntryMapper = $runs->runEntryMapper;
 		$this->schemaMapper   = $runs->schemaMapper;
-		$this->objectService  = $runs->objectService;
 	}//end __construct()
 
 	/**
