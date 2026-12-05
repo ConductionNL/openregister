@@ -27,4 +27,5 @@ DONE
 - 2026-12-05T14:35:45Z PR openregister#12114 or-main-red bindings (5 reds), MERGE PLEASE queued. or-main-red PRs: #12092 #12096 #12108 #12114 cover 16 of the unit reds; ComponentDependencyRules (41 edges) left to feature owners (NOTE)
 - 2026-12-05T14:37:44Z PR openregister#12119 or-main-red DateTimeNormalizer goldens (3 reds), MERGE PLEASE queued; full unit suite running on main + the five PRs combined (local only)
 - 2026-12-05T14:59:04Z PR openregister#12142 or-main-red (11 reds: listener order, move-done, booted-NC parsing/mocks), MERGE PLEASE queued. Six or-main-red PRs open: #12092 #12096 #12108 #12114 #12119 #12142 (35 reds); lease or-main-red kept for the next run to land/follow up
-- 2026-12-05T14:59:27Z OVERFLOW run start (dossiq unheld changes all release/live-gated; a parallel learniq session holds or-main-red; leaving it to that session)
+- 2026-12-05T14:59:44Z OVERFLOW run end: lease or-main-red released (supersedes 'kept' above) so any lane can land or follow up the six PRs; all branches pushed; nothing else held
+- 2026-12-05T14:59:27Z OVERFLOW run start (dossiq unheld changes all release/live-gated; or-main-red: six PRs await MERGE PLEASE, my merge call refused again)
