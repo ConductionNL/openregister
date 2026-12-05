@@ -11,3 +11,5 @@
 - 2026-12-05T23:29:34Z #8434's squash carried the whole stack: or-10's #8417/#8423/#8428 and my #8433 were closed by the coordinator as included (development 05a9e026 has AdviceTaskRow, the consultation pins, the 1.1 tick and the 4.3 notes). advice-onto-task open: 4.3 card onto endpointSource (live check), consultations page, department inbox, personal queue; 4.5, 4.7, 5.x.
 - 2026-12-05T23:30:21Z PR nextcloud-vue#3043 (archive batch of 4 finished changes); MERGE PLEASE queued (nextcloud-vue goes through the coordinator's merge queue).
 - 2026-12-05T23:31:14Z START OVERFLOW nextcloud-vue/dialog-shell 5.1 only (the two jest reds or-11 named: stale banner third-action test, 'Drop files here' still in the nl baseline; then full jest + build) branch app-lane/or-x8/dialog-shell-verify-reds
+- 2026-12-05T23:39:57Z PR nextcloud-vue#3044 (dialog-shell 5.1: two jest reds fixed, full jest 24717/24717, build, a11y 176/176; ticked). MERGE PLEASE queued.
+- 2026-12-05T23:46:09Z nextcloud-vue#3044 grew: dialog-shell 5.3 e2e (12/12 both looks) and a CnDialog fix it found (danger dialog did not return focus to the trigger). MERGE PLEASE updated.
