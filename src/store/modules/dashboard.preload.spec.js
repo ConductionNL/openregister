@@ -20,7 +20,7 @@ jest.mock('@nextcloud/router', () => ({
 	generateUrl: jest.fn((path) => path),
 }))
 jest.mock('./register.js', () => ({ __esModule: true, useRegisterStore: jest.fn(() => ({})) }))
-jest.mock('./schema.js', () => ({ __esModule: true, useSchemaStore: jest.fn(() => ({})) }))
+jest.mock('./schema.js', () => ({ __esModule: true, useSchemaStore: jest.fn(() => ({ schemaList: [], refreshSchemaList: async () => ({ data: [] }) })) }))
 
 /**
  * Count the requests per path.
