@@ -33,3 +33,4 @@ DONE
 - 2026-12-05T18:54:41Z OVERFLOW run end: waiting on MERGE PLEASE: openregister#12042, integriq#4368. No leases held. Survey: dossiq unleased changes blocked/umbrellas; OR or-12..or-08 tails leased or blocked; integriq tails external (credentials, CI-green, drains).
 - 2026-12-05T19:34:10Z OVERFLOW run start
 - 2026-12-05T19:38:33Z START OVERFLOW nextcloud-vue/secret-address-card last task (learniq: calendar feed in the user settings dialog, hall screen address as an open-modal action, on CnSecretAddressCard) branch app-lane/keepiq/secret-address-card-learniq (leases overflow-nextcloud-vue-secret-address-card, xrepo-learniq-secret-address-card)
+- 2026-12-05T19:40:01Z MERGED OVERFLOW integriq#4368 (ae3c1ff1, by the coordinator from MERGE PLEASE): case-system delivery seed reads filinq's caseSystemDelivery as written. connectors-case-system-document-delivery stays open on task 4 e2e (filinq + Open Zaak).
