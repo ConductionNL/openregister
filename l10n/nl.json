@@ -3779,7 +3779,17 @@
         "all schemas": "alle schema's",
         "Source: %1$s / %2$s.": "Bron: %1$s / %2$s.",
         "Schedule: %s.": "Planning: %s.",
-        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "De export (%1$s) is groter dan de bijlagelimiet van %2$sMB voor e-mail en is niet bijgevoegd. Hij staat in plaats daarvan in je Nextcloud Bestanden op %3$s%4$s."
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "De export (%1$s) is groter dan de bijlagelimiet van %2$sMB voor e-mail en is niet bijgevoegd. Hij staat in plaats daarvan in je Nextcloud Bestanden op %3$s%4$s.",
+        "A transfer list waits for your approval": "Een overbrengingslijst wacht op je goedkeuring",
+        "A transfer to the e-Depot failed": "Een overbrenging naar het e-Depot is mislukt",
+        "_%n record is ready to be transferred to the e-Depot. Approve or reject the list._::_%n records are ready to be transferred to the e-Depot. Approve or reject the list._": [
+            "%n stuk staat klaar om naar het e-Depot te gaan. Keur de lijst goed of wijs hem af.",
+            "%n stukken staan klaar om naar het e-Depot te gaan. Keur de lijst goed of wijs hem af."
+        ],
+        "_The e-Depot could not be reached after %n attempt. Nothing is retried until you start the transfer again._::_The e-Depot could not be reached after %n attempts. Nothing is retried until you start the transfer again._": [
+            "Het e-Depot was na %n poging niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start.",
+            "Het e-Depot was na %n pogingen niet bereikbaar. Er wordt niets meer geprobeerd tot je de overbrenging opnieuw start."
+        ]
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

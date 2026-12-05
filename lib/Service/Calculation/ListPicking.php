@@ -67,7 +67,9 @@ trait ListPicking {
 				continue;
 			}
 
-			if ($this->normaliseForCompare(v: $item[$args['where']]) == $wanted) {
+			// Loose on purpose, like the evaluator's own `eq`: 1 and "1" are the same answer.
+			$matches = ($this->normaliseForCompare(v: $item[$args['where']]) == $wanted);
+			if ($matches === true) {
 				return $this->pickedValue(item: $item, take: ($args['take'] ?? null));
 			}
 		}

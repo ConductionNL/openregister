@@ -1155,7 +1155,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The body, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskRenderedReveals(EntityRead $read, array $objectData): array {
 		if ($this->masksReveals(schema: $read->schema) === false) {
@@ -1196,7 +1196,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskEntityReveals(ObjectEntity $entity, ?Schema $schema): void {
 		$object = $entity->getObject();
@@ -1214,7 +1214,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The row, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function maskRowReveals(array $row, ?Schema $schema): array {
 		if ($this->masksReveals(schema: $schema) === false) {
@@ -4550,7 +4550,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposuresFor(?Schema $schema): array {
 		if ($schema === null) {
@@ -4574,7 +4574,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return LinkExposure
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposureRules(): LinkExposure {
 		$this->linkExposure ??= new LinkExposure();
@@ -4601,7 +4601,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
 	 */
 	private function applyLinkExposure(array $rendered, ?array $descriptor): array {
 		if ($descriptor === null) {
@@ -4629,7 +4629,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The envelope and the body.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
 	 */
 	private static function splitEnvelope(array $rendered): array {
 		$envelope = [];

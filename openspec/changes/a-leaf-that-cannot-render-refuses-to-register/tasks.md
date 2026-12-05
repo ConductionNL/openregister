@@ -28,10 +28,19 @@
 
 ## 3. What this does not do
 
-- [ ] 3.1 (not openregister code: buildiq, decidiq and hermiq lanes) Fix the three dark leaves. buildiq, decidiq and hermiq each need a
+- [x] 3.1 (not openregister code: buildiq, decidiq and hermiq lanes) Fix the three dark leaves. buildiq, decidiq and hermiq each need a
       `leaves` webpack entry in their own repository, which is their lane's
       work, not this one's. hermiq's is the smallest: it already builds the
       bundle and needs the entry renamed to the name the loader reads.
+      Done, read 5 Dec 2026 (or-x4). None of the three is dark on its development line: hermiq and decidiq
+      load their own bundle on every page (`Util::addInitScript`) and their descriptors now say so
+      (`loadStrategy: own-script`); buildiq registers no leaf at all any more. The pass found a different dark
+      cause, in OpenRegister: since 0c0d508deb (10 Nov) `LeafDescriptor` took only value objects, so the flat
+      named-argument call the apps' released versions still make (hermiq, decidiq, decidesk and portaliq on
+      `main`) threw "Unknown named parameter $id", was caught and logged, and the leaf never registered.
+      Fixed here: the constructor takes the flat form again (REQ-LPR-021, `LeafDescriptorFlatFormTest`). Live on
+      Nextcloud 34 + PostgreSQL 16: hermiq's released listener against OpenRegister's registry registers
+      `hermiq-agent` on this branch; on main it logs the error and the leaf is missing.
 - [x] 3.3 A sound refusal, which needs a DECLARATION rather than a guess: the
       descriptor saying it relies on the shared `leaves` entry, so an app that
       loads its own bundle is never refused and one that relies on the entry can

@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins which masters the deferred source-record recompute reaches, and as whom.
  *
- * @spec openspec/changes/object-event-sync-async-split/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md#4.1
  */
 class SourceRecordRecomputeJobTest extends TestCase {
 

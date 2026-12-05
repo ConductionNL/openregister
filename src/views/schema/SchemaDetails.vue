@@ -453,7 +453,7 @@ export default {
 		/**
 		 * The schema's catalogue description as label and value rows (OrSchema board).
 		 *
-		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
 		 */
 		catalogueRowsOf: catalogueRows,
 

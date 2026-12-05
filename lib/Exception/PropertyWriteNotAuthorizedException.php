@@ -55,9 +55,9 @@ class PropertyWriteNotAuthorizedException extends Exception {
 		?Throwable $previous = null,
 	) {
 		parent::__construct(
-			'You are not authorized to modify the following properties: ' . implode(', ', $properties),
-			0,
-			$previous
+			message: 'You are not authorized to modify the following properties: ' . implode(', ', $properties),
+			code: 0,
+			previous: $previous
 		);
 	}//end __construct()
 

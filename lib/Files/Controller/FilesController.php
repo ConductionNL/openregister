@@ -1447,7 +1447,11 @@ class FilesController extends Controller {
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
 
-		return $this->scannedUpload(file: $file, formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched), verdict: $verdict);
+		return $this->scannedUpload(
+			file: $file,
+			formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched),
+			verdict: $verdict
+		);
 	}//end addFetchedFile()
 
 	/**

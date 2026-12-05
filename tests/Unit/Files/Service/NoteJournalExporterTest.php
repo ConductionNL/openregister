@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
@@ -171,7 +171,7 @@ class NoteJournalExporterTest extends TestCase {
 	 * stored as, with raw HTML escaped: the heading stays its text and a
 	 * script tag is text, never markup.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-notes-accept-a-bounded-markdown-subset-rendered-sanitised
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-notes-accept-a-bounded-markdown-subset-rendered-sanitised
 	 */
 	public function testAScriptInANoteIsEscapedOnThePdfJournalSheet(): void {
 		$notes = [

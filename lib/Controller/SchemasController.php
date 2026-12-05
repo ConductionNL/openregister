@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
 use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
+use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
@@ -106,6 +107,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\DB\Exception as DBException;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -494,7 +496,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|JSONResponse The parameters, or a 400 naming the field.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
 	 */
 	private function withClassificationFilter(array $params): array|JSONResponse {
 		$filters = ($params['filters'] ?? []);
@@ -529,7 +531,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> The schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
 	 */
 	private function forCaller(array $schema): array {
 		if ($this->isAnonymousRequest() === false) {
@@ -1513,7 +1515,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 400 naming the field, or null when the body is fine.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
 	 */
 	private static function validateCatalogue(array $data): ?JSONResponse {
 		$violation = SchemaCatalogue::violation(data: $data);
@@ -1783,7 +1785,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|null The assessment (refused, schema, affected), or null when the definition is unchanged.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	private function assessDependentForms(Schema $existing, array $data): ?array {
 		if (isset($data['properties']) === false && isset($data['required']) === false) {
@@ -1940,7 +1942,13 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			?? $this->validateSchemaBody(data: $data)
 			?? $this->crossOrganisationRefusal(old: $existing->getAuthorization(), document: $data)
 			?? $this->grantCeilingRefusal(existing: $existing, document: $data)
-			?? $this->lastAdministratorRefusal(existing: $existing, document: $data));
+			?? $this->lastAdministratorRefusal(existing: $existing, document: $data)
+			?? HeldGrantAnswer::for(
+				container: $this->container,
+				target: $existing,
+				document: $data,
+				requestedBy: ($this->container->get(IUserSession::class)?->getUser()?->getUID() ?? '')
+			));
 	}//end updateBodyRefusal()
 
 	/**

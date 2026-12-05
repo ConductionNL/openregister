@@ -14,9 +14,11 @@ Adoption of hydra `admin-settings-tabs` (hydra#797), row 8 (openregister): split
 ## 2. Verify
 
 - [x] 2.1 e2e `tests/e2e/ci/admin-settings-tabs.spec.ts`: `#access` opens Access; picking a tab writes the fragment; `#section-llm` lands on `#search` with the section in view; the existing specs that open the admin page go to the tab of their section (archival-retention, service-hours-admin, working-calendar-admin, flow-node-rights, permission-matrix, redaction-review-gate, document-store-status; connections-page follows each section link on a fresh load). Written; the live run is 2.2.
-- [ ] 2.2 Playwright run of 2.1 on a live instance, axe on `#access` (live lane).
+- [x] 2.2 Playwright run of 2.1 on a live instance, axe on `#access` (live lane).
+  - done (5 Dec, or-04): `tests/e2e/ci/admin-settings-tabs.spec.ts` on a live Nextcloud 34 + PostgreSQL 16: 4 passed. The first run failed 'an older section link opens the tab that holds the section': the tab opened, but `#section-llm` was scrolled to before the Text extraction card above it finished loading and was pushed out of view; `scrollToWhenDrawn()` now keeps the section in place for a settle window until the reader scrolls, types or clicks (`adminTabFragment.spec.js` +1). axe-core 4.10 (WCAG 2.0/2.1 A and AA) on `#access`, scoped to the page's `#settings`: 0 violations.
 
 ## 3. Board and speed
 
-- [ ] 3.1 Boards OrBeheerinstellingen and OrAiInstellingen amended with the strip (design-system); pixel pass against them.
+- [x] 3.1 Boards OrBeheerinstellingen and OrAiInstellingen amended with the strip (design-system); pixel pass against them.
+  - done (5 Dec, or-04): design-system#1383 draws the underline strip on OrAdminSettings (Toegang open) and OrAiSettings (Zoeken en tekst open) with the tabs as shipped, the breadcrumb on the open tab and no buildiq square. Pixel pass at 1440 against them: the live strip drew as filled buttons with no open tab, because the admin template did not link the library stylesheet (`css/nextcloud-vue.css`, which only the app page linked); `templates/settings/admin.php` now links it and the strip draws as on the board (plain labels on the rule, the open tab bold with a 3px primary underline; probe: open tab `border-bottom: 3px solid` primary, others transparent). Left as it is, outside this change: the shell's heading 'Open Register Settings' with a description where the board has 'Open Register' with a breadcrumb.
 - [ ] 3.2 The settings-floor speed check on the reference stack.

@@ -53,7 +53,7 @@ use ReflectionNamedType;
  *
  * @coversNothing
  *
- * @spec openspec/changes/flow-node-config-forms/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-flow-node-config-forms/tasks.md
  * @spec openspec/specs/flow-engine/spec.md#requirement-a-node-type-declares-its-own-form-and-its-own-run-log-actions
  */
 class FlowNodeFormSweepTest extends TestCase {

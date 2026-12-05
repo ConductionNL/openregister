@@ -117,6 +117,9 @@ class RecomputeController extends Controller {
 	 *
 	 * @return RecomputeSelection|null The selection, or null when it is ambiguous.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function selection(string $actor): ?RecomputeSelection {

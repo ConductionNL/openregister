@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * absent from the recipient's files and from shared with you (measured live,
  * 5 Dec 2026). This applies the same rule after the grant is created.
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class GrantAcceptance {
 	/**
@@ -63,7 +63,7 @@ final class GrantAcceptance {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function acceptFor(IShare $share): void {
 		foreach ($this->recipients(share: $share) as $recipient) {

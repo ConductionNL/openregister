@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -75,7 +75,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * markedProperties() are pure reads of a schema property's `x-openregister` block;
  * DraftStatusPolicy's promotion allowance is request-scoped state shared with the save path.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 class FormSubmitService implements FormSubmitServiceInterface {
 
@@ -170,7 +170,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 422 refused payload, 403 not allowed, 404 no destination, 409 key taken or in use, 503 try again later.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-writing-several-objects-must-commit-all-or-none
 	 */
 	public function submit(FormSubmission $submission, ?string $idempotencyKey = null): array {
 		return $this->submitKeyed(submission: $submission, key: trim((string)$idempotencyKey));
@@ -187,7 +187,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 401 anonymous, 404 unknown draft, 422 type-invalid, 503.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function saveDraft(FormSubmission $submission): array {
 		$owner = DraftOwner::resolve(subject: $submission->subject, owner: $submission->owner);
@@ -393,7 +393,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @return bool True when it is the subject's own draft; false without a draft id.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isOwnerOfDraft(array $destination, FormSubmitter $submitter): bool {
 		$pair = $this->destinationOrNull(destination: $destination);
@@ -447,7 +447,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @throws FormSubmitRefusedException 404 no draft id, unknown or not the owner's draft, 404 unknown destination.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function readDraft(array $destination, FormSubmitter $submitter): array {
 		$register = $this->register(reference: $destination['register'] ?? null);
@@ -477,7 +477,7 @@ class FormSubmitService implements FormSubmitServiceInterface {
 	 *
 	 * @return array{id: string, status: string, data: array<string, mixed>, updatedAt: string}|null The draft, or null.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function findDraft(array $destination, FormSubmitter $submitter, array $match = []): ?array {
 		$owner = DraftOwner::resolve(subject: $submitter->subject, owner: $submitter->owner);

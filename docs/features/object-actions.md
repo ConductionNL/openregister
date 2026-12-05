@@ -28,8 +28,9 @@ the `authorization` block grants.
 ```json
 "x-openregister-action": {
   "publish": {
-    "label": { "nl": "Publiceren", "en": "Publish" },
+    "name": "Publish",
     "description": "Make the decision public from a date.",
+    "label": { "nl": "Publiceren", "en": "Publish" },
     "icon": "publish",
     "surfaces": ["header", "row", "bulk"],
     "inputs": {
@@ -45,7 +46,7 @@ the `authorization` block grants.
     "mode": "sync",
     "next": "stay",
     "steps": [
-      { "id": "date", "type": "openregister.set-fields", "config": { "fields": { "publicatiedatum": "{{inputs.from}}" } } }
+      { "id": "date", "type": "openregister.set-fields", "config": { "set": { "publicatiedatum": "{{inputs.from}}" } } }
     ]
   }
 }
@@ -53,7 +54,8 @@ the `authorization` block grants.
 
 | Key | Meaning |
 |---|---|
-| `label` | Shown to people; a string or a locale map. Defaults to the key. |
+| `name`, `description` | Required for the key to count as a declared verb. Without both, the schema's `authorization` block may not name the key, and a save or import that grants it is refused with "Invalid authorization action". |
+| `label` | Shown to people; a string or a locale map. Defaults to `name`, then the key. |
 | `surfaces` | Where a host offers it: `header`, `row`, `bulk`, `detail-menu`. Default `["header", "row"]`. |
 | `inputs` | A JSON Schema object, validated like an object. Defaults `@now`, `@user` and `@object.<path>` resolve at run time. |
 | `when` / `whenMessage` | JSONLogic over `{object, user, inputs}`, and the reason given when it does not hold. |

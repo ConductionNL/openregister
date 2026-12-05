@@ -75,6 +75,9 @@ class SearchSettingsController extends Controller {
 	/**
 	 * Save the configuration; a name `pg_ts_config` does not list is refused with 400.
 	 *
+	 * Sending back the configuration as it stands changes nothing and is answered 200 on
+	 * every database, so a settings form saved unchanged does not fail on MySQL or MariaDB.
+	 *
 	 * @param string $textSearchConfig The configuration name.
 	 *
 	 * @return JSONResponse
@@ -83,6 +86,10 @@ class SearchSettingsController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function update(string $textSearchConfig=''): JSONResponse {
+		if ($textSearchConfig === $this->textSearch->configured()) {
+			return new JSONResponse(data: $this->settings());
+		}
+
 		try {
 			$this->textSearch->save(name: $textSearchConfig);
 		} catch (InvalidArgumentException $e) {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Files\Service;
  * the lines this exporter writes itself (title, author, lock) are flattened to
  * one line so a name cannot open a heading or a list.
  *
- * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 class NoteJournalExporter {
 
@@ -42,7 +42,7 @@ class NoteJournalExporter {
 	 *
 	 * @return string The Markdown document.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function markdown(string $title, array $notes): string {
 		$lines = ['# Journal: ' . $this->inline(value: $title), ''];
@@ -78,9 +78,10 @@ class NoteJournalExporter {
 	 * @param string                           $title The object's title for the heading.
 	 * @param array<int, array<string, mixed>> $notes The notes as NoteService lists them.
 	 *
-	 * @return array{title: string, columns: array<string, string>, rows: array<int, array<string, string>>, wholeCells: bool} The sheet's table, as the PDF table renderer takes it.
+	 * @return array{title: string, columns: array<string, string>, rows: array<int, array<string, string>>, wholeCells: bool} The sheet's table,
+	 *                      as the PDF table renderer takes it.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function table(string $title, array $notes): array {
 		$rows = [];

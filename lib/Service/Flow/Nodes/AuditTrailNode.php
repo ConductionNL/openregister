@@ -57,7 +57,13 @@ use UnexpectedValueException;
 /**
  * Puts an object's audit trail, or one entry of it, on each item.
  */
-class AuditTrailNode extends ObjectNodeBase implements IFlowNode, AuditTrailNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class AuditTrailNode extends ObjectNodeBase implements
+	IFlowNode,
+	AuditTrailNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy
+{
 
 	/**
 	 * The step type.
