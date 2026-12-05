@@ -287,3 +287,6 @@ Cancelled own superseded run 47500082408. MEASURING frankendesk run 47500469056 
 RUNNING 2026-12-05T09:17:15Z
 2026-12-05T09:18:08Z run 47500469056 measured 0 boards: my dispatch passed short names (DqCases) where the spec rows are frankendesk-DqCases. No report.
 MEASURING frankendesk run 47503525821 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq 93f5bba dev head, launchpad 423dae2, dossiq b60760c dev head). RUNNING 2026-12-05T09:18:08Z
+2026-12-05T09:24:04Z thematiq#2941 MERGED as 1718d8b2ea9dfdc99926a9a35fcd2c119590345f (by FD3): frankendesk set only, a launchpad card whose body holds an object table with a visible head: head padding-bottom 12, body padding 0 (LpTeamLead Termijnen table border to border, inset 15, width 1214). Full vitest 2856 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=1718d8b2ea9dfdc99926a9a35fcd2c119590345f
+RUNNING 2026-12-05T09:24:04Z
