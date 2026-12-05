@@ -48,3 +48,4 @@ PHASE 4 ARCHIVE
 - 2026-12-05T18:25:17Z MERGED zgw-service-split-by-concern part 18 dossiq#8378 (a5b47ca6): ZrcStatusEffects and ZrcUsageRights take LoggerInterface from the container (9 getLogger calls gone, 53 left)
 - 2026-12-05T18:26:57Z MERGED zgw-service-split-by-concern part 19 dossiq#8379 (0d8c9416): ZgwResourceList, ZgwResourceWrite, ZgwWriteStore take the logger from ZgwResourceParts (49 getLogger calls left)
 - 2026-12-05T18:28:27Z MERGED zgw-service-split-by-concern part 20 dossiq#8380 (32d76306): BrcController takes the logger, hands it to BrcCrossRegisterSync and BrcDecisionDeletion (41 getLogger calls left)
+- 2026-12-05T18:30:22Z MERGED zgw-service-split-by-concern part 21 dossiq#8381 (91bf6275): DrcController/DrcFileController take the logger, DrcDocumentActs hands it to the seven document helpers (28 getLogger calls left: ZRC helpers 16, AcController 3, MapsZgwRows 2, Ztc 2, ZgwService 2, interface 1)
