@@ -83,11 +83,18 @@
       `Class "OCP\AppFramework\Db\QBMapper" not found` failure. Expected to
       run green under `code-quality.yml`, which boots inside a real
       Nextcloud container.
-- [ ] 4.2 `tests/e2e/api-direct/registry-subscriptions.spec.ts`: request a
+- [x] 4.2 `tests/e2e/api-direct/registry-subscriptions.spec.ts`: request a
       subscription, post an inbound update, read the changed property and
-      the audit actor. NOT written in this change — it needs a running
-      instance with a schema carrying `x-openregister-registry` and a way
-      to authenticate as a "connector", neither of which exists in fixture
-      form yet. Left for the change that adds the annotation to a real
-      consumer schema (dossiq's `brpPerson`/`kvkCompany`, tracked in
-      dossiq's `contacts-domain` task 4.3).
+      the audit actor.
+      - 2026-12-05, sandbox Nextcloud 34 on PostgreSQL 16, main 49b2d993: 6 passed.
+        A fixture `person` schema declares the annotation in its configuration
+        (registry, identity `bsn`, owned `address` and `name`); the admin account
+        stands in for the connector's app-password account (design D-3). A new
+        person reads `none`, a request makes it `requested`, the connector's
+        confirmation makes it `active`, a move changes `address` only, with
+        `lastUpdateSource` set and an audit row `registry.update` by
+        `registry:<id>`; touching `notes` is 422 naming it and writes nothing;
+        `_registry[state]=active` lists the person and `none` lists nothing on
+        PostgreSQL, which the lens unit tests could not show; ending makes it
+        `ended` and a later update answers 404. Run it with a config that does
+        not ignore `api-direct/` (the regression project skips that folder).
