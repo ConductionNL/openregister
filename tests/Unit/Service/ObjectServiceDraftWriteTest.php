@@ -26,7 +26,7 @@ declare(strict_types=1);
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */

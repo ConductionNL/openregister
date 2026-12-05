@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Contract\ObjectEntityInterface;
  * rather than inventing a second token scheme, and reaches it through this
  * contract rather than through the sharing service itself.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 interface ObjectAccessLinksInterface {
 
@@ -58,7 +58,7 @@ interface ObjectAccessLinksInterface {
 	 *
 	 * @throws InvalidArgumentException When the link cannot be minted.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function mintObjectLink(string $minter, string $objectUuid, string $expiresAt, string $label): array;
 
@@ -69,7 +69,7 @@ interface ObjectAccessLinksInterface {
 	 *
 	 * @return AccessLinkInterface|null The link, or null when it is unknown, revoked, disabled, expired or not over an object.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function liveObjectLink(string $anchor): ?AccessLinkInterface;
 
@@ -84,7 +84,7 @@ interface ObjectAccessLinksInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function recordObjectUse(
 		AccessLinkInterface $link,

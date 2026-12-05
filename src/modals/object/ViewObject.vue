@@ -2980,7 +2980,7 @@ export default {
 		 *
 		 * @param {string} key The property
 		 * @return {boolean} True when the reader may not change it
-		 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+		 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 		 */
 		isReadOnlyForReader(key) {
 			const readOnly = objectStore?.objectItem?.['@self']?.readOnlyProperties

@@ -119,6 +119,11 @@ final class BaseImportPass {
 			foreach ($source->columns as $column) {
 				$property = (string) ($names[$column->name] ?? $column->name);
 				$value    = ($values[$column->name] ?? null);
+				if ($column->type === BaseColumn::TYPE_FILE) {
+					$row[$property] = BaseAttachments::names(cell: $value);
+					continue;
+				}
+
 				if ($column->isLink() === false) {
 					$row[$property] = $value;
 					continue;

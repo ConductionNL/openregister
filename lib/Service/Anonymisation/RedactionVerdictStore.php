@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
  */
 
 declare(strict_types=1);
@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Anonymisation;
 
 use OCA\OpenRegister\Exception\RedactionNotPublishableException;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
 use OCP\Files\File;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use Psr\Log\LoggerInterface;
@@ -41,7 +42,7 @@ use Throwable;
  * Only the public form is kept: verdict, output mode, routes and a count per
  * route, never a redacted value.
  */
-class RedactionVerdictStore {
+class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 
 	/**
 	 * The file metadata key the verdict is kept under.
@@ -68,7 +69,7 @@ class RedactionVerdictStore {
 	 * @return array{verdict: string, mayBePublished: bool, outputMode: string, routesChecked: list<string>,
 	 *     findings: list<array{route: string, count: int}>}
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public static function publicForm(array $verification): array {
 		$findings = [];
@@ -102,7 +103,7 @@ class RedactionVerdictStore {
 	 *
 	 * @return bool True when the verdict was kept.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function record(int $fileId, array $verification): bool {
 		$encoded = json_encode(self::publicForm(verification: $verification));
@@ -125,6 +126,31 @@ class RedactionVerdictStore {
 	}//end record()
 
 	/**
+	 * The verdict word kept on a copy, or null when it has none or its metadata cannot be read.
+	 *
+	 * @param int $fileId The copy.
+	 *
+	 * @return string|null The verdict, or null.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 */
+	public function verdictOf(int $fileId): ?string {
+		if ($fileId <= 0) {
+			return null;
+		}
+
+		try {
+			return ($this->read(fileId: $fileId)['verdict'] ?? null);
+		} catch (Throwable $error) {
+			$this->logger->debug(
+				message: '[RedactionVerdictStore] Could not read the verdict of a file',
+				context: ['fileId' => $fileId, 'error' => $error->getMessage()]
+			);
+			return null;
+		}
+	}//end verdictOf()
+
+	/**
 	 * The verdict kept on a copy, or null when it has none.
 	 *
 	 * @param int $fileId The copy.
@@ -133,7 +159,7 @@ class RedactionVerdictStore {
 	 *
 	 * @throws Throwable When the file's metadata cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	public function read(int $fileId): ?array {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
@@ -163,7 +189,7 @@ class RedactionVerdictStore {
 	 *
 	 * @throws RedactionNotPublishableException When the copy is leaking, unverifiable, or its verdict cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	public function assertMayBePublished(File $file): void {
 		if (str_contains((string)$file->getName(), '_anonymized') === false) {

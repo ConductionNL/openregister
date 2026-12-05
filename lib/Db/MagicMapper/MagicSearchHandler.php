@@ -165,7 +165,7 @@ class MagicSearchHandler {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private const ROW_METADATA_KINDS = [
 		'uuid'               => 'scalar',
@@ -1757,7 +1757,7 @@ class MagicSearchHandler {
 	 * @return string|null The predicate, without a leading AND.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
 	 */
 	private function draftConditionSql(LifecycleColumns $columns, DraftListRequest $request): ?string {
 		$lens = new DraftListLens();
@@ -2289,7 +2289,7 @@ class MagicSearchHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
 		$config = $leaf->scope->stemming;
@@ -2319,7 +2319,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
@@ -2456,7 +2456,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar::likeEscape() is a pure function over a
 	 *                                      string, shared so a declared match type escapes a
@@ -5319,7 +5319,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
 		$param  = $qb->createNamedParameter($uuid);
@@ -5356,7 +5356,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern, `%/<uuid>`.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private static function uriSuffixPattern(string $uuid): string {
 		return '%/'.addcslashes($uuid, '\\%_');
@@ -5634,7 +5634,7 @@ class MagicSearchHandler {
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
@@ -5740,7 +5740,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IParameter|string The bound pattern for this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
 		if ($this->searchProfile === null) {
@@ -5846,7 +5846,7 @@ class MagicSearchHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
 		$config = $run->scope->stemming;
@@ -6390,7 +6390,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function addMetadataOrder(IQueryBuilder $qb, string $column, string $direction): void {
 		$qb->addOrderBy($this->metadataSortExpression(qb: $qb, column: $column), $direction);
@@ -6410,7 +6410,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function isTextProperty(mixed $propertyConfig): bool {
 		return is_array($propertyConfig) === true

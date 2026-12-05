@@ -2,7 +2,7 @@
  * The field access section of EditSchemaProperty: the editor's block lands on
  * the property, an empty answer drops the key, and the groups are loaded.
  *
- * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

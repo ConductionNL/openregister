@@ -268,7 +268,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
 	 *                                    `position_start` and `redaction_decision`.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function findDetectionsForReview(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
@@ -991,7 +991,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws CustomValidationException When the decision is unknown or contradicts the skip flag.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function assertDecisionShape(array $fields): void {
 		if (array_key_exists('decision', $fields) === false) {
@@ -1052,7 +1052,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function stampDecider(EntityRelation $relation, ?IUser $actingUser): void {
 		if ($relation->getRedactionDecision() === EntityRelation::DECISION_UNDECIDED) {

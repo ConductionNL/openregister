@@ -154,7 +154,7 @@ class PersonalTokenGrantsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testATokenGrantBeyondTheIssuersRightsIsRefused(): void {
 		$grant    = ['verbs' => ['read', 'delete']] + self::validGrant();

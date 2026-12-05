@@ -56,7 +56,7 @@ import {
 						<template #icon>
 							<Restore :size="20" />
 						</template>
-						Restore
+						{{ t('openregister', 'Restore') }}
 					</NcActionButton>
 					<NcActionButton
 						:disabled="selectedItems.length === 0"
@@ -65,7 +65,7 @@ import {
 						<template #icon>
 							<Delete :size="20" />
 						</template>
-						Purge
+						{{ t('openregister', 'Purge') }}
 					</NcActionButton>
 				</NcActions>
 			</ListActionsBar>

@@ -2715,7 +2715,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ValidationException When the label ranks below the floor.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
@@ -2742,7 +2742,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws PropertyWriteNotAuthorizedException When the incoming data touches a property the caller may not modify.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
 		$isCreate = ($call->uuid === null);

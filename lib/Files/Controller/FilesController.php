@@ -809,7 +809,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws DocumentStoreMoving When the object's register is being moved.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function writableObject(string $id): ObjectEntity {
 		$object = $this->routedObject(id: $id);
@@ -824,7 +824,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws MalwareScanRefusal With 503 when no check is wired: an upload is never accepted unscanned.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function malwareCheck(): UploadMalwareCheck {
 		return ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
@@ -839,7 +839,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The file.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function scannedUpload(File $file, array $formatted, array $verdict): JSONResponse {
 		$check = $this->malwareCheck();
@@ -999,7 +999,7 @@ class FilesController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
 	private function withOfficeUrls(FileObjectRoute $route, ?ObjectEntity $object, array $page): array {
 		if ($this->officeSessionService === null || is_array(($page['results'] ?? null)) === false) {

@@ -63,6 +63,14 @@ final class MappingTwigSandbox {
 	 * policy already denies every method and property, so this widens nothing
 	 * an attacker can reach.
 	 *
+	 * `filter`, `map`, `reduce`, `sort`, `column` and `url_encode` are used by
+	 * twelve of Integriq's shipped connector sets (flow-parity 1.5), whose
+	 * mappings move onto this engine. They are value transforms. The four that
+	 * take a callable accept only an arrow function in sandbox mode (Twig
+	 * refuses a string callable such as `"system"` there), and an arrow body
+	 * runs under this same policy, so it can reach nothing the template could
+	 * not reach already.
+	 *
 	 * @var array<int, string>
 	 */
 	private const FILTERS = [
@@ -70,6 +78,7 @@ final class MappingTwigSandbox {
 		'number_format', 'round', 'abs', 'split', 'join', 'slice', 'first', 'last',
 		'replace', 'format', 'merge', 'keys', 'escape', 'raw', 'b64enc', 'b64dec',
 		'json_decode', 'json_encode', 'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
+		'filter', 'map', 'reduce', 'sort', 'column', 'url_encode',
 	];
 
 	/**
@@ -82,12 +91,16 @@ final class MappingTwigSandbox {
 	 * mapping is authored data — renaming a function silently breaks stored
 	 * templates.
 	 *
+	 * `attribute` reads a key whose name is computed (five Integriq connector
+	 * sets). On an array it is a lookup; on an object it goes through this
+	 * policy's method and property check, which allows none.
+	 *
 	 * @var array<int, string>
 	 */
 	private const FUNCTIONS = [
 		'max', 'min', 'range', 'executeMapping', 'generateUuid', 'json_decode', 'jsonDecode',
 		'createSlug', 'getFileContents', 'getFiles', 'b64enc', 'b64dec',
-		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid',
+		'zgwEnum', 'zgwEnumReverse', 'zgwExtractUuid', 'attribute',
 	];
 
 	/**

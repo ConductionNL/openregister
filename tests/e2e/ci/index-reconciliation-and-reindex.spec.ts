@@ -6,7 +6,7 @@ import type { APIRequestContext } from '@playwright/test'
  *
  * THE SEARCH INDEX ON THE OPERATIONS CONSOLE: find an orphan, repair it, reindex three.
  *
- * openspec/changes/search-quality-operators-and-facets task 8.4. A file is
+ * openspec/changes/archive/2026-12-05-search-quality-operators-and-facets task 8.4. A file is
  * extracted into the index, then deleted and purged from the trash over
  * WebDAV, which leaves its chunks behind (a file still in the trash counts as
  * present). On the console the administrator runs the probes,

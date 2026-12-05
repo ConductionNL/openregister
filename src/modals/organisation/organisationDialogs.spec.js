@@ -132,7 +132,7 @@ describe('RemoveUserDialog', () => {
 		const wrapper = dialog({ show: true, userId: 'bram' })
 		const frame = wrapper.findComponent(ConfirmDialogFrame)
 
-		expect(wrapper.find('strong').text()).toBe('bram')
+		expect(wrapper.text()).toContain('t:Remove bram from this organisation?')
 		expect(frame.props()).toMatchObject({ name: 'Remove User', closable: true, loading: false, cancelDisabled: false, confirmLabel: 'Remove User' })
 		frame.vm.$emit('confirm')
 		frame.vm.$emit('cancel')

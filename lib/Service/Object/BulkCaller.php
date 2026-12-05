@@ -83,7 +83,7 @@ final class BulkCaller {
 	 *
 	 * @return bool True when the object is left out
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 */
 	public function keptFromDraft(ObjectEntity $object, Schema $schema): bool {
 		return (new DraftCallerRule())->keptFromCaller(

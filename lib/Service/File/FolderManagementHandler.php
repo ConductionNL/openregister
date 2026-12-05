@@ -122,7 +122,7 @@ class FolderManagementHandler {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {
@@ -1492,7 +1492,7 @@ class FolderManagementHandler {
 	 *
 	 * @return bool True when the path is inside a managed tree.
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function isManagedFolderPath(string $path): bool {
 		$home = '[^/]+';
