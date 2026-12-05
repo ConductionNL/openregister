@@ -85,7 +85,8 @@
 		"Objects to be validated": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
 		"No objects found": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
 		"Invalid": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
-		"Validation failed": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026)."
+		"Validation failed": "Was Russian, not Belarusian (ValidateSchema dialog pass, 5 Dec 2026).",
+		"Loading cache statistics…": "Was Russian ('загрузка статистики кэша...'), lower-case too; now Belarusian."
 	},
 	"spellAllowNote": "Reviewed against the be-official hunspell dictionary, which predates this app's IT vocabulary. Everything listed is either a domain coinage the bundle uses consistently, an ordinary Belarusian word the dictionary lacks, or an abbreviation. What the report DID catch is recorded in corrections and in the commit message: a wrong 2pl imperative (спашлецеся for спашліцеся), a term split against the file's own word (пераазначэнне for перавызначэнне), and two coinages replaced with the bundle's established vocabulary.",
 	"spellAllow": [

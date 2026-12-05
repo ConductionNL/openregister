@@ -131,6 +131,7 @@
 		"{sealed} of {total} entries sealed": "carried 'endataziuns sigillads' with a masculine participle on the feminine noun 'endataziun'. Corrected to 'sigilladas'",
 		"Objects already stored under this schema may no longer match it. Save anyway?": "lowercase 'quest schema', the only genuine outlier against Schema capitalised 34:0 mid-sentence (see capitalisationNote)",
 		"_%n entry has no hash yet_::_%n entries have no hash yet_": "form 0 carried a bare singular noun AND a singular verb ('%n endataziun n'ha anc nagin hash'), and since the library selects form 0 at every count for rm (see pluralNote) it rendered '5 endataziun n'ha' — wrong in both the noun and the verb at every count but 1. Rewritten verblessly as '%n endataziun(s) anc senza hash', which is correct at every count; form 1 keeps the true plural even though it is unreachable",
-		"Loading organisations...": "carried 'Chargiar organisaziuns…' with a U+2026 ellipsis and no article, against 20 sibling Loading... values that all use '...' and the definite article. Normalised to 'Chargiar las organisaziuns...'"
+		"Loading organisations...": "carried 'Chargiar organisaziuns…' with a U+2026 ellipsis and no article, against 20 sibling Loading... values that all use '...' and the definite article. Normalised to 'Chargiar las organisaziuns...'",
+		"Loading cache statistics…": "Was Portuguese ('A carregar estatísticas da cache...'); now Romansh."
 	}
 }

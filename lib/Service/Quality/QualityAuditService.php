@@ -260,6 +260,8 @@ class QualityAuditService {
 	 * @return string The CSV: `record,rules`, one row per failing record.
 	 *
 	 * @spec openspec/specs/data-quality-scoring/spec.md#requirement-a-quality-audit-run-is-kept-with-its-failures-and-the-tolerance-it-was-judged-against-req-rcn-004
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function failuresCsv(QualityAuditRun $run): string {
 		$handle = fopen('php://temp', 'r+');
@@ -375,6 +377,8 @@ class QualityAuditService {
 	 * @param QualityAudit $audit The audit.
 	 *
 	 * @return Generator<int, mixed> The members.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function population(QualityAudit $audit): Generator {
 		$filters = array_merge(
