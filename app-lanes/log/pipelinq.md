@@ -18,3 +18,4 @@
 - 2026-12-05T13:36:21Z OVERFLOW run start (continuing openregister/recompute-and-reindex-on-demand: live stack, 1.4, 2.3)
 - 2026-12-05T14:01:15Z MERGED OVERFLOW openregister/recompute-and-reindex-on-demand live: openregister#12052 (803ac367) 1.4 Newman (21 requests, 31 assertions, 0 failed), 2.3 integration (OK 2 tests/12 assertions; pre-#12004 refresher fails 1) + e2e parent-change-recomputes-children (1 passed: run completed touched 200, visible in Run history). Live NC34+PG16. Open: 1.3 (bulk action on the object list), V.* process.
 - 2026-12-05T14:08:17Z MERGED OVERFLOW openregister/recompute-and-reindex-on-demand 1.3: openregister#12065 (21bd841b) Calculate mass action + BulkRecomputeDialog (jest 6, e2e recompute-selection 1 passed live), docs fixed. Left: V.* process tasks.
+- 2026-12-05T14:12:18Z MERGED OVERFLOW openregister/recompute-and-reindex-on-demand V.4 phpmd: openregister#12072 (7f9e9dd7). Gates per PR and unit shards running.
