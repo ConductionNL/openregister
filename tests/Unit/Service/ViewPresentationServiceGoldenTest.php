@@ -179,7 +179,7 @@ class ViewPresentationServiceGoldenTest extends TestCase {
 			$this->log[] = ['error' => [(string) $message, $context]];
 		});
 
-		return new ViewPresentationService($schemaMapper, $objectService, $logger);
+		return new ViewPresentationService($schemaMapper, new \OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class, $objectService), $logger);
 	}
 
 	/**
