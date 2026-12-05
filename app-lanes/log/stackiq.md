@@ -8,3 +8,5 @@ PHASE 3 TESTING
 - 2026-12-05T09:50:59Z MERGED testing-pass stackiq#2421 (0acb228f): npm run lint 22->0 errors; test:unit 4562/0 failures/0 warnings (stale OR-main golden, two PHP warnings fixed); phpstan OK, phpcs 0 errors. Inherited, not touched: psalm 754 errors, phpmd ~100 unbaselined, test:all bootstrap stub collision with an installed OpenRegister. Live/manual tasks left: sharing-itsm-exchange ServiceNow run (external), shared-organisation 4.3/4.4 (DECISION + runbook).
 PHASE 4 ARCHIVE
 - 2026-12-05T09:52:29Z START archive branch app-lane/stackiq/archive (admin-settings-tabs 2.2; sharing-itsm-exchange and stackiq-uses-the-shared-organisation stay open, blocked)
+- 2026-12-05T09:53:23Z MERGED archive stackiq#2422 (dc7fab7e): admin-settings-tabs archived to archive/2026-12-05-admin-settings-tabs, REQ-FE-311..314 synced into fe-settings-ui, REQ-ART-005 into archimate-round-trip-check. Left open (blocked, NOTEs in COORDINATOR-QUEUE 08:55:53Z): sharing-itsm-exchange (Ruben's ServiceNow instance), stackiq-uses-the-shared-organisation 4.3 (DECISION: waits on an OR public-read capability) and 4.4 (admin-run runbook).
+DONE
