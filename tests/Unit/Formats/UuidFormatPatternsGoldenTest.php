@@ -122,7 +122,7 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 	 * @return bool
 	 */
 	private static function endsInOneNewline(string $value): bool {
-		return str_ends_with($value, "\n") === true && str_ends_with($value, "\n\n") === false;
+		return str_ends_with(haystack: $value, needle: "\n") === true && str_ends_with(haystack: $value, needle: "\n\n") === false;
 	}//end endsInOneNewline()
 
 	/**
@@ -139,7 +139,7 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 		foreach (self::corpus() as $value) {
 			$inline = (preg_match($pattern, $value) === 1);
 			if (self::endsInOneNewline(value: $value) === true) {
-				$this->assertFalse(UuidFormat::$method(value: $value), json_encode($value, JSON_INVALID_UTF8_SUBSTITUTE));
+				$this->assertFalse(condition: UuidFormat::$method(value: $value), message: json_encode(value: $value, flags: JSON_INVALID_UTF8_SUBSTITUTE));
 				continue;
 			}
 
@@ -161,16 +161,19 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 	 */
 	#[DataProvider('replacedPatterns')]
 	public function testATrailingNewlinePassedTheInlinePatternAndFailsUuidFormat(string $pattern, string $method): void {
-		$valid = array_values(array_filter(
-			self::corpus(),
-			static fn (string $value): bool => preg_match($pattern, $value) === 1 && self::endsInOneNewline(value: $value) === false
-		));
-		$this->assertNotSame([], $valid);
+		$valid = array_values(
+			array: array_filter(
+				array: self::corpus(),
+				callback: static fn (string $value): bool => preg_match(pattern: $pattern, subject: $value) === 1
+					&& self::endsInOneNewline(value: $value) === false
+			)
+		);
+		$this->assertNotSame(expected: [], actual: $valid);
 
 		$withNewline = $valid[0] . "\n";
-		$this->assertSame(1, preg_match($pattern, $withNewline));
-		$this->assertTrue(UuidFormat::$method(value: $valid[0]));
-		$this->assertFalse(UuidFormat::$method(value: $withNewline));
+		$this->assertSame(expected: 1, actual: preg_match(pattern: $pattern, subject: $withNewline));
+		$this->assertTrue(condition: UuidFormat::$method(value: $valid[0]));
+		$this->assertFalse(condition: UuidFormat::$method(value: $withNewline));
 	}//end testATrailingNewlinePassedTheInlinePatternAndFailsUuidFormat()
 
 	/**
