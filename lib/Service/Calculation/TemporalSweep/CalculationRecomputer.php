@@ -104,10 +104,31 @@ final class CalculationRecomputer {
 			return;
 		}
 
-		$run->changed = ($run->changed || ($run->payload[$run->name] ?? null) !== $value);
+		$run->changed = ($run->changed || self::same(stored: ($run->payload[$run->name] ?? null), computed: $value) === false);
 		// Later calculations may reference this one's fresh value.
 		$run->payload[$run->name] = $value;
 	}//end recompute()
+
+	/**
+	 * Whether a stored value equals a recomputed one. A number read back from a
+	 * numeric column is a float (`4.0`) where the calculation yields an int (`4`);
+	 * those are the same value, and treating them as a change rewrote every open
+	 * object on every sweep and re-sent a boundary notification (live, 5 Dec).
+	 *
+	 * @param mixed $stored   The value the object holds.
+	 * @param mixed $computed The recomputed value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/dsar-escalation-and-dpia/tasks.md#1-temporal-re-evaluation-sweep-deadline-escalation
+	 */
+	private static function same(mixed $stored, mixed $computed): bool {
+		if ((is_int($stored) === true || is_float($stored) === true) && (is_int($computed) === true || is_float($computed) === true)) {
+			return (float)$stored === (float)$computed;
+		}
+
+		return $stored === $computed;
+	}//end same()
 
 	/**
 	 * Log a failing calculation; it never fails the sweep.
