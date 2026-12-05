@@ -188,3 +188,15 @@ About 150 of the call sites never see a slug. They pass a stored id or uuid: `$o
 ### The request cache (Decision 4)
 
 `findBySlugInIds()` and `findInIds()` neither read nor write `SchemaMapper::$findCache`, so a scoped lookup cannot be answered from a global one, or seed it. `tests/Unit/Db/SchemaMapperScopedSlugTest.php` runs both orders in one mapper instance.
+
+## Recorded collisions (task 1.3)
+
+Measured 5 Dec 2026 by lane or-04 on its sandbox instance (Nextcloud 34, PostgreSQL 16, OpenRegister main with only its own shipped configurations plus test fixtures):
+
+```
+SELECT LOWER(slug), COUNT(*) FROM oc_openregister_schemas GROUP BY 1 HAVING COUNT(*) > 1;
+-- 56 schemas, 0 rows
+```
+
+OpenRegister alone ships no colliding schema slug. Collisions arise only between apps that ship schemas under the same slug in different registers; the one known case is hermiq's agent-core sizing workaround (above). The same query on an instance with the fleet apps installed is the blast radius for that instance; register-scoped resolution makes the answer independent of it.
+
