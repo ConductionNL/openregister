@@ -46,3 +46,5 @@ DONE
 - 2026-12-05T17:30:20Z PHASE 4 ARCHIVE (run 3): not archivable (5.3 partial, 6.1). Lease xrepo-dossiq-object-actions-declared-and-run released
 - 2026-12-05T17:32:58Z MERGED dossiq#8366 + openregister#12265 (5.3 slice: record-incompleteness via app node dossiq.case-incompleteness; live record 200, clear 200, bad input 422, colleague 404). 5.3 still open: Woo publish/withdraw, approvals/alwaysAvailableActs, finish/abort/archive transitions, task effects
 - 2026-12-05T17:32:58Z OVERFLOW run end (run 3): merged dossiq #8360 #8364 #8366, openregister #12262 #12265. Lease xrepo-dossiq-object-actions-declared-and-run released
+- 2026-12-05T17:36:13Z MERGED dossiq#8369 + openregister#12266 (5.3 slice: request-approval via app node dossiq.case-approval; live no act 422, ungated 422 with the route's sentence, colleague 404; a successful raise needs decidiq, unit only). 5.3 still open: Woo publish/withdraw, alwaysAvailableActs, finish/abort/archive transitions, task effects
+- 2026-12-05T17:36:13Z OVERFLOW run end (run 3, final): merged dossiq #8360 #8364 #8366 #8369, openregister #12262 #12265 #12266. Lease released
