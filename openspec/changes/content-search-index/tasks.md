@@ -9,7 +9,12 @@
 
 ## 2. Storage paths
 
-- [ ] 2.1 Backend path: query object and file collections in one round trip.
+- [x] 2.1 Backend path: query object and file collections in one round trip.
+      DROPPED (or-09 lane decision, 5 Dec 2026): there is no backend to query. The external
+      Solr/Elasticsearch tier was removed and `SearchBackendHandler` reports `database` as the
+      only backend (`active` and `available`). Every hit already names its backend (`backend:
+      database`, 2.2), so a backend added later answers the same shape; building a path for a
+      tier that does not exist would be code nobody can run. design.md D-3 is amended.
 - [x] 2.2 Database path: file-chunk `LIKE` bounded by page size; name the
       backend in the response.
 

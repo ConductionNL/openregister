@@ -22,6 +22,7 @@ import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
 import EditableCell from '../../components/tables/EditableCell.vue'
 import MapView from '../object/MapView.vue'
 import RecordsTreeView from './RecordsTreeView.vue'
+import ViewPresentationSwitch from './ViewPresentationSwitch.vue'
 import {
 	recordOfCard as cardRecord,
 	cardSize,
@@ -43,6 +44,18 @@ import {
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
+
+/**
+ * The presentation a page shows: a reader's switch for this page only, else
+ * the open view's own (REQ-VIEW-PRES-07).
+ *
+ * @param {object} vm The page
+ * @return {object|null}
+ * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+ */
+function shownPresentation(vm) {
+	return vm.sessionPresentation || vm.activeView?.presentation || null
+}
 
 /**
  * Normalize list so each row has top-level id for CnIndexPage rowKey.
@@ -97,6 +110,7 @@ function extendSearch(key) {
 export default {
 	name: 'SearchIndex',
 	components: {
+		ViewPresentationSwitch,
 		NcAppContent,
 		NcActions,
 		NcActionButton,
@@ -126,6 +140,9 @@ export default {
 			// Following, Recent and Unread quick filters (record-star-follow-and-unread-on-screen).
 			personalLenses: TABLE_LENSES,
 			isAddingNewObject: false,
+			// A reader's switch of the open view's presentation, for this page
+			// only (REQ-VIEW-PRES-07); null shows the view's own presentation.
+			sessionPresentation: null,
 			// Kanban board state (REQ-VIEW-KANBAN-02): the pre-built `columns`
 			// shape from GET /api/views/{id}/kanban, refetched wholesale on
 			// "load more" (see fetchKanbanBoard/handleKanbanLoadMore) since the
@@ -309,6 +326,17 @@ export default {
 		},
 
 		/**
+		 * The presentation the page shows: a reader's switch for this page,
+		 * else the open view's own.
+		 *
+		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+		 * @return {object|null}
+		 */
+		effectivePresentation() {
+			return shownPresentation(this)
+		},
+
+		/**
 		 * The active view's presentation type. A view with no `presentation`
 		 * (legacy view, or none selected) renders as `table` — unchanged from
 		 * before this dispatch existed (REQ-VIEW-PRES-01 scenario: legacy view
@@ -321,7 +349,7 @@ export default {
 			if (this.mapOpen && this.geoProperty !== null) {
 				return 'map'
 			}
-			return this.activeView?.presentation?.viewType || 'table'
+			return shownPresentation(this)?.viewType || 'table'
 		},
 
 		/**
@@ -352,7 +380,7 @@ export default {
 		 * @return {object}
 		 */
 		kanbanConfig() {
-			return this.activeView?.presentation?.kanban || {}
+			return shownPresentation(this)?.kanban || {}
 		},
 
 		/**
@@ -362,7 +390,7 @@ export default {
 		 * @return {object}
 		 */
 		calendarConfig() {
-			return this.activeView?.presentation?.calendar || {}
+			return shownPresentation(this)?.calendar || {}
 		},
 
 		/**
@@ -372,7 +400,7 @@ export default {
 		 * @return {object}
 		 */
 		treeConfig() {
-			return this.activeView?.presentation?.tree || {}
+			return shownPresentation(this)?.tree || {}
 		},
 
 		/**
@@ -393,7 +421,7 @@ export default {
 		 * @return {object}
 		 */
 		galleryConfig() {
-			return this.activeView?.presentation?.gallery || {}
+			return shownPresentation(this)?.gallery || {}
 		},
 
 		/**
@@ -494,6 +522,7 @@ export default {
 		 * @spec openspec/specs/saved-search-views/spec.md#requirement-presentation-components-are-shared-and-wired-not-owned-by-or-req-view-pres-05
 		 */
 		activeViewId(newVal) {
+			this.sessionPresentation = null
 			this.kanbanBoard = null
 			this.loadingColumns = []
 			this.calendarObjects = []
@@ -667,7 +696,7 @@ export default {
 		 * @param {object} root0 The sort event payload.
 		 * @param {string} root0.key The sort column key.
 		 * @param {string} root0.order The sort order.
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @return {void}
 		 */
 		handleSort({ key, order }) {
@@ -686,6 +715,24 @@ export default {
 		handleLensChange(index) {
 			objectStore.updateSearchParams(lensSearchParams(index, this.personalLenses))
 			objectStore.refetchSearchCollection()
+		},
+
+		/**
+		 * Show the open view in a presentation for this page only (a reader's
+		 * switch), or back in its own after a save. The board or calendar of
+		 * the new presentation is fetched again.
+		 *
+		 * @param {object|null} presentation The session presentation, or null
+		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.3
+		 * @return {void}
+		 */
+		handleSessionPresentation(presentation) {
+			this.sessionPresentation = presentation
+			this.kanbanBoard = null
+			this.calendarObjects = []
+			if (this.presentationType === 'kanban') {
+				this.fetchKanbanBoard()
+			}
 		},
 
 		/**
@@ -788,7 +835,7 @@ export default {
 		 * Open the save-as-template dialog for a row.
 		 *
 		 * @param {object} row The object row to keep as a template.
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 		 * @return {void}
 		 */
 		handleSaveAsTemplateRow(row) {
@@ -895,7 +942,7 @@ export default {
 			try {
 				this.kanbanBoard = await viewsStore.fetchKanbanBoard(
 					this.activeViewId,
-					params,
+					{ ...params, _presentation: this.sessionPresentation },
 				)
 			} catch (e) {
 				console.error('[SearchIndex] Error fetching kanban board:', e)
@@ -926,6 +973,7 @@ export default {
 				const nextLimit = Math.max(offset, currentLimit) + currentLimit
 				const board = await viewsStore.fetchKanbanBoard(this.activeViewId, {
 					_limit: nextLimit,
+					_presentation: this.sessionPresentation,
 				})
 				const updatedColumn = board?.columns?.find((c) => c.value === value)
 				if (updatedColumn && this.kanbanBoard) {
@@ -1009,6 +1057,7 @@ export default {
 					this.activeViewId,
 					rangeStart,
 					rangeEnd,
+					this.sessionPresentation || null,
 				)
 				this.calendarObjects = result?.objects || []
 			} catch (e) {
@@ -1031,6 +1080,12 @@ export default {
 			OpenRegister only wires props/events, it does not re-implement
 			rendering locally.
 		-->
+		<ViewPresentationSwitch
+			v-if="activeView"
+			:view="activeView"
+			:presentation="effectivePresentation || { viewType: 'table' }"
+			:sessionOnly="sessionPresentation !== null"
+			@session="handleSessionPresentation" />
 		<CnIndexPage
 			v-if="presentationType === 'table'"
 			ref="indexPage"
@@ -1068,6 +1123,7 @@ export default {
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
+			showFollowColumn
 			showUnreadRows
 			searchInFiles
 			@add="handleAddObject"

@@ -121,7 +121,7 @@ class FlowTimerFiredEvent extends Event {
 	 *
 	 * @return string|null `preBreach`, `slaBreached` or `postBreach`; null for an expiry or when unknown.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function getRungTrigger(): ?string {
 		return $this->firing->rungTrigger;

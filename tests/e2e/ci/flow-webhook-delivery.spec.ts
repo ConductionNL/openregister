@@ -15,8 +15,8 @@
  */
 import type { APIRequestContext } from '@playwright/test'
 
-import { createHmac } from 'node:crypto'
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { createHmac } from 'node:crypto'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()

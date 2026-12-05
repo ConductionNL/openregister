@@ -793,6 +793,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'contacts#match', 'url' => '/api/contacts/match', 'verb' => 'GET'],
         // Contacts leaf: name search over the user's readable address books.
         ['name' => 'contactSearch#search', 'url' => '/api/integrations/contacts/search', 'verb' => 'GET'],
+        ['name' => 'contactSearch#cases', 'url' => '/api/integrations/contacts/{contactUid}/cases', 'verb' => 'GET', 'requirements' => ['contactUid' => '[^/]+']],
 
         // Mail sidebar — reverse lookup of OR objects linked to an email.
         // Search + bySender are app-global (no register/schema in path) and
@@ -2225,6 +2226,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 		['name' => 'user#me', 'url' => '/api/user/me', 'verb' => 'GET'],
 		// Scoped API tokens: the calling principal and the grant its token carries.
 		['name' => 'whoami#show', 'url' => '/api/whoami', 'verb' => 'GET'],
+		// Machine credentials: service accounts an administrator provisions, lists and revokes (REQ-SAT-007).
+		['name' => 'machineCredentials#index', 'url' => '/api/admin/machine-credentials', 'verb' => 'GET'],
+		['name' => 'machineCredentials#create', 'url' => '/api/admin/machine-credentials', 'verb' => 'POST'],
+		['name' => 'machineCredentials#destroy', 'url' => '/api/admin/machine-credentials/{id}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
 		// Scoped API tokens: the grant on the caller's own personal tokens (app passwords).
 		// The grant editor on the account page: the caller's granted tokens, naming an app password, and the preview on one object.
 		['name' => 'personalTokenGrants#index', 'url' => '/api/tokens/grants', 'verb' => 'GET'],

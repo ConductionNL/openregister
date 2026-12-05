@@ -578,9 +578,11 @@ a file on an object; a file with the same name is replaced. Keys: `fileName`
 `{{ document.data }}`, default the item's `content` field), `encoding` (`text` or
 `base64`), `uuid` (default: the item's object, as for tag-object), `share`. The
 step acts as `runAs`, else whoever triggered the run, and needs the right to
-update the object. Each item gets `writtenFile: {id, name}`. A missing object,
-an empty name or content, invalid base64, a missing right or a refused write
-fails the step; all items are checked before the first file is written.
+update the object. Like every upload, the bytes are scanned by files_antivirus
+first and the verdict is stored on the file; without a working scanner nothing
+is written. Each item gets `writtenFile: {id, name}`. A missing object, an empty
+name or content, invalid base64, a missing right, a refused scan or a refused
+write fails the step; all items are checked before the first file is written.
 
 ```json
 { "fileName": "receipt-{{ order }}.pdf", "content": "{{ pdf }}", "encoding": "base64" }

@@ -378,6 +378,7 @@ describe('SearchIndex — presentation dispatch (REQ-VIEW-PRES-05)', () => {
 				'v2',
 				'2026-07-01',
 				'2026-07-31',
+				null,
 			)
 			expect(ctx.calendarObjects).toEqual([
 				{ id: 'o1', dueDate: '2026-07-10' },

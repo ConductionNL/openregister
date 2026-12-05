@@ -6,7 +6,7 @@
  *
  * The read check for a named user asks the permission handler for `read` with the owner and RBAC on.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
  */
 
 declare(strict_types=1);

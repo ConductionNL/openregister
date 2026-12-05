@@ -8,7 +8,7 @@
  * TRANSITION on interpret, and a refusal for a status that names no legal
  * transition.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+ * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
  */
 
 declare(strict_types=1);

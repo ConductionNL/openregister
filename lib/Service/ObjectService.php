@@ -6062,7 +6062,22 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             provider: $this->objectSourceRegistry->get($source['provider'])
         );
 
-        return (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+        $page = (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
+
+        // An explicit `_extend` is honoured on a sourced list as on a native one:
+        // the rows go through the same render pass, which resolves a `$ref` to
+        // another sourced schema through that schema's provider. Without it the
+        // list answered the raw keys while a single read answered the objects.
+        $extend = ($query['_extend'] ?? []);
+        if (empty($extend) === false) {
+            $page['results'] = $this->renderHandler->renderEntities(
+                entities: $page['results'],
+                _extend: $extend,
+                _rbac: $_rbac
+            );
+        }
+
+        return $page;
     }//end paginateObjectSource()
 
     /**

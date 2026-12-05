@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Notifications\Service\PrincipalDirectory;
 /**
  * `kind: expression` resolver for the candidate pool.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
  */
 class TaskPoolRecipientResolver implements RecipientResolverInterface {
 
@@ -68,7 +68,7 @@ class TaskPoolRecipientResolver implements RecipientResolverInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface passes context; the pool is payload.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	public function resolve(ObjectEntity $object, array $context): array {
 		$payload = ($object->getObject() ?? []);
@@ -88,7 +88,7 @@ class TaskPoolRecipientResolver implements RecipientResolverInterface {
 	 *
 	 * @return array<int, string> Member uids.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	private function groupMembers(array $groupIds): array {
 		$uids = [];
@@ -146,7 +146,7 @@ class TaskPoolRecipientResolver implements RecipientResolverInterface {
 	 *
 	 * @return array<int, string> Existing uids.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-task-lifecycle-delivery-is-automatic-and-declarative
 	 */
 	private function existingUsers(array $uids): array {
 		$existing = [];

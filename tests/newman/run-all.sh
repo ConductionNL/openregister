@@ -110,6 +110,7 @@ DOMAIN_ORDER=(
     "error-matrix"
     "files"
     "file-text-read"
+    "frozen-files"
     "referential-integrity"
     "schema-migration"
     "flow-engine"
@@ -159,6 +160,10 @@ declare -A DOMAIN_COLLECTIONS=(
     # reads it (200), a stranger gets the same 404 as for an id that does not
     # exist (search-file-text-and-vector-facade 4.1).
     [file-text-read]="$REPO_ROOT/tests/integration/openregister-file-text-read.postman_collection.json"
+    # A frozen object refuses an upload with 409 and the marker, its files stay
+    # readable, and after an unfreeze the upload goes through (object-archive-state W.4).
+    # Needs files_antivirus with a working scanner, as every upload does.
+    [frozen-files]="$REPO_ROOT/tests/integration/openregister-frozen-files.postman_collection.json"
     [agent-cms]="$REPO_ROOT/tests/newman/agent-cms-testing.postman_collection.json"
     [federation]="$REPO_ROOT/tests/federation/federation-tests.postman_collection.json"
     [schema-migration]="$REPO_ROOT/tests/integration/openregister-schema-migration.postman_collection.json"

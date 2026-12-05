@@ -1,0 +1,38 @@
+<?php
+
+/**
+ * SPDX-FileCopyrightText: 2026 Open Register Contributors
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Test fixture: a leaf app that claims one register and schema pair, the way
+ * a fleet app does, so the comments e2e has an app collection to post to.
+ */
+
+declare(strict_types=1);
+
+namespace OCA\CommentsClaimStandIn\AppInfo;
+
+use OCA\CommentsClaimStandIn\DeepLinks;
+use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
+use OCP\AppFramework\App;
+use OCP\AppFramework\Bootstrap\IBootContext;
+use OCP\AppFramework\Bootstrap\IBootstrap;
+use OCP\AppFramework\Bootstrap\IRegistrationContext;
+
+/**
+ * Registers OpenRegister's generic deep-link listener for this app's manifest.
+ */
+class Application extends App implements IBootstrap {
+	public const APP_ID = 'comments_claim_stand_in';
+
+	public function __construct() {
+		parent::__construct(self::APP_ID);
+	}
+
+	public function register(IRegistrationContext $context): void {
+		$context->registerEventListener(DeepLinkRegistrationEvent::class, DeepLinks::class);
+	}
+
+	public function boot(IBootContext $context): void {
+	}
+}
