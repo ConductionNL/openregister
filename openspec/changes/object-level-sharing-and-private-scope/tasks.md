@@ -463,6 +463,13 @@
       `tests/e2e/ci/object-shares-tab.spec.ts`: it asserts the tab renders the live surface (not
       an empty panel, and not its error branch), and every UI action is verified by a direct API
       call as the OTHER user. The WIDGET half waits on 6.3.
+      5 Dec 2026 (or-07, overflow; 6.3 landed as #12076): the data the widget reads is proven
+      live. `tests/e2e/ci/object-sharing.spec.ts` now asserts, as the invitee, that a grant
+      lists the object in `GET /api/shared-with-me/objects` with its register, schema and
+      permission bits, and that a revoke takes it out again: 4 of 4 green on Nextcloud 34 +
+      PostgreSQL 16 (php -S), OpenRegister main 664c8559. Still open: the widget's own render.
+      OpenRegister's dashboard has a fixed layout with no user-addable tiles, so the widget
+      has no host page here; it renders on a consumer's user-addable dashboard.
 - [x] 10.6 Assert on rendered SVGs and measured content, not on the manifest. Every grant row's
       icon is asserted from the DOM class the icon component emits — `.account-icon`,
       `.account-group-icon`, `.email-icon`, `.link-variant-icon` — for all four grant types.
