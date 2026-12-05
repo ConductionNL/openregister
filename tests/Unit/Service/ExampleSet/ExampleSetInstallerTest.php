@@ -394,6 +394,16 @@ class ExampleSetInstallerTest extends ExampleSetTestCase {
 		$this->assertStringContainsString('BSN 123456789 fails the eleven test', implode("\n", $result['refusals']));
 	}
 
+	public function testAnObjectThatCannotBeReadBackIsNamedWithTheReadsError(): void {
+		// Written, but every read of the type fails: the report says why, not just "not there".
+		$this->store->unreadableTypes = ['brp person'];
+
+		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
+
+		$this->assertFalse($report['ok']);
+		$this->assertSame(['brp person openregister/brp-sanne (the read failed: the row cannot be rendered)'], $report['missing']);
+	}
+
 	public function testAKeyTheSchemaDoesNotKeepIsNamedAsLost(): void {
 		$this->store->droppedFields['brp person'] = ['number'];
 

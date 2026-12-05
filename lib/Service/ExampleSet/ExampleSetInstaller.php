@@ -1231,7 +1231,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 	 * Read the instance back and fill in what is missing and what was not kept.
 	 *
 	 * An object from an earlier run is counted, not compared: somebody may have
-	 * changed it since, and that is not a loss.
+	 * changed it since, and that is not a loss. An object whose read fails is
+	 * reported missing with the read's error, not as simply absent.
 	 *
 	 * @param ExampleSetInstallRun $run The install: the report so far, the record as written and what this run sent.
 	 *
@@ -1241,9 +1242,11 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$report = $run->report;
 		foreach ($run->record['objects'] as $name => $held) {
 			$type   = $held['register'].' '.$held['schema'];
-			$stored = $this->objects->store->row(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
+			$read   = $this->objects->store->readRow(ref: new ObjectRef(register: $held['register'], schema: $held['schema'], id: $held['id']));
+			$stored = $read['row'];
 			if ($stored === null) {
-				$report['missing'][] = $type.' '.$name;
+				// A read that failed is not "not there": name why, so the cause can be found.
+				$report['missing'][] = $type.' '.$name.($read['error'] !== '' ? ' (the read failed: '.$read['error'].')' : '');
 				continue;
 			}
 
