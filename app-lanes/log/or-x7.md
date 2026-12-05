@@ -43,3 +43,4 @@
 - 2026-12-05T23:46:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12534 (deb99ae8): HardeningPolicy::parseOrigins (7 tests) + DeleteRowRules::isTransferred/appendOnlyRefusal (10 tests) direct; 6/7 mutations, 1 equivalent.
 - 2026-12-05T23:48:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12535 (6ebc26df): FIX PropertyValidatorHandler LANGUAGE_TAG_PATTERN lacked D ('title:nl\n' was a known key); LocalisedKeyTest (16 tests, 5/5 mutations).
 - 2026-12-05T23:49:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12537 (a1ce290e): FlowRunCommit::normaliseMarking direct (11 tests, 4/4 mutations).
+- 2026-12-05T23:50:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12538 (7072ba04): RecomputeSelection direct (10 tests, 4/4 mutations).
