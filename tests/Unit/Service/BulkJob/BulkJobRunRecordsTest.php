@@ -74,7 +74,8 @@ final class BulkJobRunRecordsTest extends TestCase {
 		$this->assertNull($records->find(6));
 	}
 
-	public function testTheBulkJobKnowsTheFileRowsSelection(): void {
+	public function testTheBulkJobKnowsTheSelectionsItNeverWalks(): void {
 		$this->assertSame(RunRecordsInterface::SELECTION_FILE_ROWS, BulkJob::SELECTION_FILE_ROWS);
+		$this->assertSame(RunRecordsInterface::SELECTION_INSTANCE_SET, BulkJob::SELECTION_INSTANCE_SET);
 	}
 }
