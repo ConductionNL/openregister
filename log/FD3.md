@@ -275,3 +275,6 @@ RUNNING 2026-12-05T08:35:16Z
 NOTE PIN frankendesk THEMATIQ_REF=651683087af84c56cd65383d257023e6c78bc227
 MEASURING frankendesk run 47500082408 (boards DqCases,LpToday,LpTeamLead,DqCase; thematiq 6516830 = #2926+#2927+#2930, launchpad 2b1ec51 = #3507+#3509, dossiq 917987d)
 RUNNING 2026-12-05T08:37:55Z
+2026-12-05T08:39:59Z thematiq#2931 MERGED as 95ff67deff92fae7eaa27798ebca193746bbd25d (by FD3): frankendesk set only, greeting figure values on a 1.25 line (32.5) and a warning figure in the set orange (--nldesign-color-warning #b34000). Full vitest 2847 OK, stylelint/eslint clean.
+NOTE PIN frankendesk THEMATIQ_REF=95ff67deff92fae7eaa27798ebca193746bbd25d
+RUNNING 2026-12-05T08:39:59Z
