@@ -43,3 +43,4 @@ DONE
 - 2026-12-05T19:19:44Z MERGED openregister#12372 (by the coordinator): rbac-cross-organisation-is-explicit 5.1 stackiq marked.
 - 2026-12-05T19:36:05Z MERGED dossiq#8402 (by the coordinator): noticeTemplate schema digest, SchemaVersionFloorTest green on development.
 - 2026-12-05T19:52:55Z OVERFLOW run start
+- 2026-12-05T19:54:54Z START OVERFLOW nextcloud-vue/manifest-delta-merge-and-flex-columns (sections 1-2: widget id in the v2 schema, reserved delta keys refused, mergeManifestDelta/diffManifest/resolveSlotColumns) branch app-lane/stackiq/manifest-delta-merge-and-flex-columns
