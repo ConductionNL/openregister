@@ -68,6 +68,18 @@
       over `period1.from/to` and `period2.from/to` and returns both with their labels (`Q1 2026`) and
       `change: {absolute, percentage}`. Pinned in `AggregationControllerReportTest` and `AggregateReportPeriodsTest`.
 - [ ] Implement: The system MUST support custom calculated metrics
+      PARTLY DONE (5 Dec, or-06): a template section `type: metric` with an `expression` over aggregations of its
+      source: numbers, `+ - * /`, brackets, `COUNT(*)`, `COUNT(field='value')`, `COUNT(field!='value')`, and
+      `SUM`, `AVG`, `MIN`, `MAX` of a field (`ReportMetricExpression`, a parser for exactly that grammar, nothing
+      else is evaluated). Every call is one aggregation with the caller's rights over the section's source and
+      period. The value is rounded to `decimals` (1 by default), carries its `unit`, and `thresholds`
+      (`[{min, level}]`, the floor without `min`) give its `level`, returned with the thresholds as `metric` beside
+      the section's `groups`; a division by zero has no value and no level. A bad expression or threshold is a 400
+      before anything is read. `COUNT(status='afgehandeld') / COUNT(*) * 100` over 125 of 200 is 62.5; 85 with
+      green >= 90, yellow >= 75 is yellow (`ReportMetricExpressionTest`, `ReportTemplateGeneratorTest`). The
+      report-templates schema accepts the section (descriptor 1.1.0). Live on Nextcloud 34 + PostgreSQL 16: a
+      template with a metric section generated as html. Left: `DATEDIFF` (the average handling time scenario),
+      which needs a per-object date difference the aggregation runner does not compute.
 - [x] Implement: Reports and exports MUST enforce RBAC permissions
       DONE (verified 5 Dec, no new code): a cross-register report leaves out every register/schema pair the caller
       may not read, without an error or a name (`CrossRegisterReportTest`); an aggregation over a property the caller
