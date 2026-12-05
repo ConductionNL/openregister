@@ -73,3 +73,4 @@
 - 2026-12-05T21:03:42Z ARCHIVED OVERFLOW nextcloud-vue/screens-index-stat-row + screens-table-rows-parity + screens-index-table-fit-parity: nextcloud-vue#3036 (fd24c47d) browser tasks ticked live (NC34+PG16, dev.22), requirements synced into specs/index-page, index-list-board-look, new index-table-fit. Leases released.
 - 2026-12-05T21:04:26Z START OVERFLOW nextcloud-vue/screens-stat-tile-parity + screens-dashboard-greeting-header (DqDashboard, DqMijnWerk browser tasks on the same stack) branch app-lane/pipelinq/screens-dq-dashboard-checks
 - 2026-12-05T21:07:36Z ARCHIVED OVERFLOW nextcloud-vue/screens-stat-tile-parity + screens-dashboard-greeting-header: nextcloud-vue#3040 (0000d555) DqDashboard tiles and DqMijnWerk header verified live, requirements synced into specs/dashboard-page. Leases released.
+- 2026-12-05T23:59:51Z OVERFLOW run start
