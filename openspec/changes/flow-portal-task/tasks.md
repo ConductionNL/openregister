@@ -91,10 +91,16 @@
 
 ## 9. Follow-up (not in this change)
 
-- [ ] 9.1 portaliq: a follow-up change IN PORTALIQ'S REPO contributes the
+- [x] 9.1 portaliq: a follow-up change IN PORTALIQ'S REPO contributes the
       portal-task collection and completion action (rendering the task,
       the upload form and the inbox message) against the seam of section
       4. One canonical home per spec; nothing of it is specified here.
+      (Done in portaliq: change `portal-task-delivery`, archived 2026-09-28,
+      spec `openspec/specs/portal-task-delivery/spec.md` on portaliq
+      development: the task proxy to `/apps/openregister/api/portal-tasks`,
+      "Mijn taken" lists, details and completes the party's open tasks with
+      the upload form, the delivery worker and the inbox message that
+      deep-links to the task.)
 
 ## 10. Tests
 

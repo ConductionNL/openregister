@@ -2270,7 +2270,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return array|null The denial, or null when the verb is not denied.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	public function remoteRecipientDenial(SchemaInterface $schema, ObjectEntityInterface $object, array $principals, string $action): ?array {
 		if ($schema instanceof Schema === false || $object instanceof ObjectEntity === false) {

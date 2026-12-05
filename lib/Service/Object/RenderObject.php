@@ -3936,7 +3936,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return bool True when the reader may manage the object.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 */
 	private function mayManage(ObjectEntity $entity, ?string $owner): bool {
 		try {

@@ -1,9 +1,11 @@
 # Tasks: API Integration Test Coverage to 100%
 
 - [ ] Implement: Newman collection per API resource group with full CRUD lifecycle (live pass, decision 139)
-- [ ] Implement: Error response testing for all HTTP error codes (400, 401, 403, 404, 409, 422, 500) (live pass, decision 139)
+- [x] Implement: Error response testing for all HTTP error codes (400, 401, 403, 404, 409, 422, 500) (live pass, decision 139)
+  - or-07, 5 Dec run 3: `openregister-error-matrix` now sets up its own register, schema and regular user and covers 400 (non-object body, missing required property, upsert on a non-constraint), 401 (admin route without a session), 403 (regular user on an admin route and on settings), 404, 409 (`_failIfExists` on an existing id), 422 (duplicate on a `refuse` constraint, machine credential without a grant, geo). 500 has no deterministic trigger by design; the collection asserts malformed paging and invalid JSON stay below 500. Live on Nextcloud 34, MariaDB, OpenRegister main: 23 requests, 36 assertions, 0 failed, twice in a row.
 - [ ] Implement: Pagination, sorting, and filtering tests on all list endpoints
-- [ ] Implement: Authentication matrix testing (admin, regular user, public, no-auth) (live pass, decision 139)
+- [x] Implement: Authentication matrix testing (admin, regular user, public, no-auth) (live pass, decision 139)
+  - or-07, 5 Dec run 3: `openregister-auth-matrix` adds a regular user (lists registers, reads and creates objects of an open schema, 403 on settings and machine credentials), anonymous on non-public data (empty listing, create refused, settings 401) and a wrong password (401). The collection clears the cookie jar before every request: Nextcloud prefers a session cookie over Basic auth, so without it one identity leaks into the next. Live: 24 requests, 28 assertions, 0 failed.
 - [x] Implement: GraphQL endpoint integration testing (live pass, decision 139)
   - or-07, 5 Dec: `tests/integration/openregister-graphql-tests.postman_collection.json` run live (Nextcloud 34, PostgreSQL 16, OpenRegister main): 15 requests, 50 assertions, 0 failed.
 - [x] Implement: MCP endpoint integration testing

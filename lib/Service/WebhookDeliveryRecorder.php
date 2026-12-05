@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service;
 use Closure;
 use DateTime;
 use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
@@ -187,14 +188,17 @@ final class WebhookDeliveryRecorder {
 	/**
 	 * Record a request that Guzzle failed (connection error, timeout or error response).
 	 *
+	 * A refused or unresolvable connection is a Guzzle `ConnectException`, which is not a
+	 * `RequestException` in Guzzle 7; it is a failed delivery all the same and is retried.
+	 *
 	 * @param WebhookDeliveryAttempt $delivery  The delivery
-	 * @param RequestException       $exception The Guzzle failure
+	 * @param TransferException      $exception The Guzzle failure
 	 *
 	 * @return bool Always false
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
-	public function recordRequestFailure(WebhookDeliveryAttempt $delivery, RequestException $exception): bool {
+	public function recordRequestFailure(WebhookDeliveryAttempt $delivery, TransferException $exception): bool {
 		$errorDetails = $this->requestErrorDetails(delivery: $delivery, exception: $exception);
 		// The request body is stored only on failure, for the retry.
 		$delivery->log->setRequestBody($delivery->log->getPayload());
@@ -213,12 +217,12 @@ final class WebhookDeliveryRecorder {
 	/**
 	 * Append the exception class, code and trace to a log context.
 	 *
-	 * @param array            $context   The log context so far
-	 * @param RequestException $exception The Guzzle failure
+	 * @param array             $context   The log context so far
+	 * @param TransferException $exception The Guzzle failure
 	 *
 	 * @return array The context with `exception_class`, `exception_code` and `trace`
 	 */
-	private function withException(array $context, RequestException $exception): array {
+	private function withException(array $context, TransferException $exception): array {
 		$context['exception_class'] = get_class($exception);
 		$context['exception_code'] = $exception->getCode();
 		$context['trace'] = $exception->getTraceAsString();
@@ -230,14 +234,14 @@ final class WebhookDeliveryRecorder {
 	 * The error details of a failed request; sets the error message, status and body on the log.
 	 *
 	 * @param WebhookDeliveryAttempt $delivery  The delivery
-	 * @param RequestException       $exception The Guzzle failure
+	 * @param TransferException      $exception The Guzzle failure
 	 *
 	 * @return array Connection or response details, then the request url, method and timeout
 	 */
-	private function requestErrorDetails(WebhookDeliveryAttempt $delivery, RequestException $exception): array {
+	private function requestErrorDetails(WebhookDeliveryAttempt $delivery, TransferException $exception): array {
 		$delivery->log->setErrorMessage($exception->getMessage());
 		$errorDetails = $this->connectionErrorDetails(exception: $exception);
-		if ($exception->hasResponse() === true) {
+		if ($exception instanceof RequestException && $exception->hasResponse() === true) {
 			$errorDetails = $this->responseErrorDetails(delivery: $delivery, exception: $exception);
 		}
 
@@ -251,11 +255,11 @@ final class WebhookDeliveryRecorder {
 	/**
 	 * The error details of a request that got no response.
 	 *
-	 * @param RequestException $exception The Guzzle failure
+	 * @param TransferException $exception The Guzzle failure
 	 *
 	 * @return array `connection_error`, plus `error_code` when the failure carries one
 	 */
-	private function connectionErrorDetails(RequestException $exception): array {
+	private function connectionErrorDetails(TransferException $exception): array {
 		$errorDetails = ['connection_error' => true];
 		if ($exception->getCode() !== 0) {
 			$errorDetails['error_code'] = $exception->getCode();
