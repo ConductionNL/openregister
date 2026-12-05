@@ -48,6 +48,7 @@ import {
 import { inheritedProperties } from './inheritedProperties.js'
 import { lensSearchParams, TABLE_LENSES } from './personalLensQuery.js'
 import { headerSortOf, orderParams } from './searchSort.js'
+import { tableBulkEdit, tableListQuery } from './tableBulkEdit.js'
 
 /**
  * The presentation a page shows: a reader's switch for this page only, else
@@ -310,6 +311,26 @@ export default {
 			// Own properties take precedence over inherited; normalize order values
 			const rawProperties = { ...inheritedProperties(schema), ...schema.properties }
 			return { ...schema, properties: withNumericOrder(rawProperties) }
+		},
+
+		/**
+		 * Change a field on the selection strip: the selected schema's writable scalar properties.
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @return {{fields: Array<string>}|null}
+		 */
+		bulkEditConfig() {
+			return tableBulkEdit(this.normalizedSchema)
+		},
+
+		/**
+		 * The list's own query, so Select all N matching hands it to the bulk job.
+		 *
+		 * @spec openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+		 * @return {object}
+		 */
+		bulkListQuery() {
+			return tableListQuery(objectStore.searchParams)
 		},
 
 		/**
@@ -1191,6 +1212,9 @@ export default {
 			showFollowColumn
 			showUnreadRows
 			searchInFiles
+			:bulkEdit="bulkEditConfig"
+			:listQuery="bulkListQuery"
+			@bulkEditDone="handleMassTransitionDone"
 			@add="handleAddObject"
 			@contentSearch="handleContentSearch"
 			@quickFilterChange="handleLensChange"
