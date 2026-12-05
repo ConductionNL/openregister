@@ -69,6 +69,11 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The dialog title: a new grant or the named token.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		title() {
 			if (this.token === null) return t('openregister', 'Scope an app password')
 			return this.token.name || `${t('openregister', 'App password')} ${this.token.tokenId}`
@@ -81,7 +86,7 @@ export default {
 		 * Resolve the pasted app password to the caller's token; the password is
 		 * dropped from memory as soon as the answer arrives.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async find() {
@@ -101,7 +106,7 @@ export default {
 		/**
 		 * Store the grant on the token.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 		 * @param {object} grant - the grant from the editor
 		 * @return {Promise<void>}
 		 */
@@ -115,7 +120,7 @@ export default {
 		/**
 		 * Take the grant off the token.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async remove() {
@@ -128,7 +133,7 @@ export default {
 		/**
 		 * Ask what the grant would let the token do on one object.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @param {{grant: object, register: string, schema: string, object: string}} question - the grant and the object
 		 * @return {Promise<void>}
 		 */

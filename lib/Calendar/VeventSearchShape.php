@@ -400,7 +400,7 @@ class VeventSearchShape {
 	 * @return string The text.
 	 */
 	private function unescape(string $text): string {
-		// strtr() replaces the longest match first and never rescans, so `\\n` stays a backslash and an n.
+		// The strtr() call replaces the longest match first and never rescans, so `\\n` stays a backslash and an n.
 		return strtr($text, ['\\\\' => '\\', '\\;' => ';', '\\,' => ',', '\\n' => "\n", '\\N' => "\n"]);
 	}//end unescape()
 }//end class

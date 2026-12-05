@@ -12,7 +12,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://OpenRegister.app
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * sync is complete. A run that hits its time budget leaves a cursor and the
  * next run continues the same table (unified-search-index-table 1.3).
  *
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class SearchIndexSyncJob extends TimedJob {
 

@@ -7,7 +7,8 @@
 
 ## 2. Cross-app
 
-- [ ] 2.1 OpenCatalogi listens and stamps the publisher's RSIN (`opencatalogi/publications-name-their-responsible-organisation` task 2.2d), after this has merged.
+- [x] 2.1 OpenCatalogi listens and stamps the publisher's RSIN (`opencatalogi/publications-name-their-responsible-organisation` task 2.2d), after this has merged.
+  - Built in opencatalogi (`lib/Listener/PublisherStampListener.php`, registered on `FileAddedEvent` by class name; archived change `2026-11-29-publications-name-their-responsible-organisation`, task 2.2d). Verified live 2026-12-05 (or-11 overflow): Nextcloud 34 + PostgreSQL 16, OpenRegister main 2.2.0-dev.71, opencatalogi development e38a84c, files_antivirus 6.5.1 against a clamd stand-in. A publication in the configured publication register/schema names an organisation with RSIN 002220647 and a TOOI. A file added through `files#createMultipart` and one through `files#create` (plain uploads, no Woo batch) both read back with `rsin: 002220647`, `publisherName: Gemeente Voorbeeldstad` and `publisherTooi: …/gemeente/gm0363`, and the publication then holds `publisherRsin: 002220647`. A publication whose organisation has no RSIN gets `rsinStatus: missing`, `rsinReason: The organisation has no RSIN.` and no `publisherRsin`. A file added to a catalog object (same register, other schema) carries no publisher fields.
 
 ## V. Verification
 

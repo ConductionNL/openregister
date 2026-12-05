@@ -495,7 +495,11 @@ class PortalTaskService implements PortalTaskServiceInterface {
 		$scanned = [];
 		foreach ($files as $file) {
 			$content = $this->contentOf(file: $file);
-			$scanned[] = ['name' => (string)$file['name'], 'content' => $content, 'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)];
+			$scanned[] = [
+				'name' => (string)$file['name'],
+				'content' => $content,
+				'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)
+			];
 		}
 
 		$references = [];

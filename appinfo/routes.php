@@ -505,6 +505,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'hardeningBar#index', 'url' => '/api/hardening/bars', 'verb' => 'GET'],
         ['name' => 'hardeningBar#bar', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'PUT'],
         ['name' => 'hardeningBar#lift', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'DELETE'],
+        // Grants held for a second administrator (REQ-IHC-005, D-5), administrator-only.
+        ['name' => 'hardeningHeldGrant#index', 'url' => '/api/hardening/held-grants', 'verb' => 'GET'],
+        ['name' => 'hardeningHeldGrant#confirm', 'url' => '/api/hardening/held-grants/{id}/confirm', 'verb' => 'POST'],
+        ['name' => 'hardeningHeldGrant#reject', 'url' => '/api/hardening/held-grants/{id}/reject', 'verb' => 'POST'],
         // The statement (REQ-IHC-001). The two reads and the acceptance are the
         // only hardening routes an ordinary account may call, and each answers
         // about the SESSION's account: no user id is read from the request.

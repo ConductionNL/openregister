@@ -879,7 +879,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: an owning app set to refuse blocks a schema change that breaks its published form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -904,7 +904,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: a save that breaks a published form goes ahead, and the response lists the unpublished form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateListsTheFormsItUnpublished(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -927,7 +927,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A dependent-form check that cannot be built is logged, not read as "no forms affected".
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testAFailingDependentFormCheckIsLogged(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

@@ -12,7 +12,7 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link https://OpenRegister.app
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCP\IAppConfig;
  * A schema counts as covered only once every object table of it has been synced in full;
  * unified search keeps searching an uncovered schema the old way.
  *
- * @spec openspec/changes/unified-search-index-table/specs/unified-search-provider/spec.md
+ * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
 class SearchIndexState {
 

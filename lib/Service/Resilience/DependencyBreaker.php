@@ -46,49 +46,77 @@ final class DependencyBreaker implements DependencyBreakerInterface {
 	}//end __construct()
 
 	/**
-	 * @inheritDoc
+	 * Let a call through the key's breaker, or refuse it while the breaker is open.
+	 *
+	 * @param string $key The breaker key.
+	 *
+	 * @return void
 	 */
 	public function allow(string $key): void {
 		$this->breakers->breaker()->allow(key: $key);
 	}//end allow()
 
 	/**
-	 * @inheritDoc
+	 * Make one call through the key's breaker and count its outcome.
+	 *
+	 * @param string   $key  The breaker key.
+	 * @param callable $call Makes the call.
+	 *
+	 * @return mixed What the call returned.
 	 */
 	public function call(string $key, callable $call): mixed {
 		return $this->breakers->breaker()->call(key: $key, call: $call);
 	}//end call()
 
 	/**
-	 * @inheritDoc
+	 * Count a successful call for the key.
+	 *
+	 * @param string $key The breaker key.
+	 *
+	 * @return void
 	 */
 	public function recordSuccess(string $key): void {
 		$this->breakers->breaker()->recordSuccess(key: $key);
 	}//end recordSuccess()
 
 	/**
-	 * @inheritDoc
+	 * Count a failed call for the key.
+	 *
+	 * @param string   $key        The breaker key.
+	 * @param int|null $retryAfter Seconds the dependency asked us to wait, when it said.
+	 *
+	 * @return void
 	 */
 	public function recordFailure(string $key, ?int $retryAfter = null): void {
 		$this->breakers->breaker()->recordFailure(key: $key, retryAfter: $retryAfter);
 	}//end recordFailure()
 
 	/**
-	 * @inheritDoc
+	 * The breaker key of the language model dependency.
+	 *
+	 * @return string The key.
 	 */
 	public function llmKey(): string {
 		return BreakerRegistry::llmKey();
 	}//end llmKey()
 
 	/**
-	 * @inheritDoc
+	 * The breaker key of one webhook host.
+	 *
+	 * @param string $host The host.
+	 *
+	 * @return string The key.
 	 */
 	public function webhookKey(string $host): string {
 		return BreakerRegistry::webhookKey(host: $host);
 	}//end webhookKey()
 
 	/**
-	 * @inheritDoc
+	 * The breaker key of one source.
+	 *
+	 * @param string|int $sourceId The source id.
+	 *
+	 * @return string The key.
 	 */
 	public function sourceKey(string|int $sourceId): string {
 		return BreakerRegistry::sourceKey(sourceId: $sourceId);
