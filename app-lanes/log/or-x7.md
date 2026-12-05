@@ -14,3 +14,4 @@
 - 2026-12-05T22:44:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12506 (357070f2): Mcp\ToolDocblock lines/cleanLine/summary/params (13 tests, 5/5 mutations).
 - 2026-12-05T22:46:03Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12507 (c9cd817a): ExplicitReveal maskChanges/isExplicitRules on history diffs (4 tests, 4/4 mutations) + tasks.md progress for #12503..#12507.
 - 2026-12-05T22:47:08Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12508 (d7208ebb): SchemaSlugRename isSlugRename/problems/rewriteReferences/formerSlugsAfter (13 tests, 5/5 mutations).
+- 2026-12-05T22:48:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12509 (f042b8a9): AggregationQueryRules every rule accepted/refused with message (32 tests, 6/6 mutations).
