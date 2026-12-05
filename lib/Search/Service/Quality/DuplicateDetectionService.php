@@ -136,7 +136,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When the threshold lies outside 0.5 to 1.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function findTextGroups(array $fileIds, ?float $threshold=null): array {
 		return $this->textGroups->find(fileIds: $fileIds, threshold: $threshold);
@@ -591,7 +591,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @return array<string, list<list<int>>>|null Uuid => signatures; null when no rule compares text or it cannot be scored.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textSignaturesFor(DedupRun $run): ?array {
 		if ($this->objectTexts === null || $this->textRules(rules: $run->getRules()) === []) {
@@ -679,7 +679,7 @@ class DuplicateDetectionService implements DuplicateDetectionServiceInterface {
 	 *
 	 * @return list<array{field: string, method: string, weight: float, similarity: float}>
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	private function textScores(array $pair, array $rules, ?array $texts): array {
 		if ($texts === null || $this->objectTexts === null) {

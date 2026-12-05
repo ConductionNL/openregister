@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public static function isTextRule(mixed $rule): bool {
 		return is_array($rule) === true && ($rule['method'] ?? null) === self::METHOD;
@@ -82,7 +82,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return array<string, list<list<int>>> Uuid => the signatures of its files.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function signaturesOf(array $uuids): array {
 		$uuids = array_values(array_unique(array_filter($uuids, static fn (string $uuid): bool => $uuid !== '')));
@@ -123,7 +123,7 @@ final class ObjectTextSimilarity {
 	 *
 	 * @return float 0 to 1; 0 when either object has no signed file.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function similarity(array $first, array $second): float {
 		$best = 0.0;

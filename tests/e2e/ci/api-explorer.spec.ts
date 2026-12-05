@@ -12,7 +12,7 @@
  * schema's list operation as the signed-in user, shows the seeded object in
  * the response, and shows the curl sample for that same call.
  *
- * @e2e openspec/changes/api-explorer-in-the-app/specs
+ * @e2e openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
