@@ -1490,7 +1490,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 * @throws TaskConflictException When the task is terminal, or was closed concurrently.
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such task exists.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-task-nearing-its-deadline-warns-its-assignee-once
 	 */
 	public function recordAction(TaskAuditEntry $entry): Task {
 		$task = $this->services->tables->tasks->findByUuid(uuid: $entry->uuid);
@@ -2193,7 +2193,7 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-delivery-failure-never-fails-the-task
 	 */
 	private function announce(Task $task): void {
 		$pending = $this->pending;

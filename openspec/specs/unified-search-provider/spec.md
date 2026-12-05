@@ -181,7 +181,7 @@ The provider MUST resolve each entry URL through
 `DeepLinkRegistryService::resolveUrl()` using the object's `@self`
 data; when no registration exists for the (register, schema) pair, the
 URL MUST fall back to
-`IURLGenerator::linkToRoute('openregister.objects.show', ...)`. Apps
+`IURLGenerator::linkToRoute('openregister.ui.objectDetail', ...)`. Apps
 declare their detail-route pattern exclusively via the existing
 boot-time `DeepLinkRegistrationEvent`; this capability introduces no
 second declaration mechanism.
@@ -194,7 +194,7 @@ second declaration mechanism.
 #### Scenario: Unclaimed result links to OpenRegister's object view
 - GIVEN no registration exists for the matched object's (register, schema) pair
 - WHEN the entry is built
-- THEN its URL is the `openregister.objects.show` route for that register, schema, and UUID
+- THEN its URL is the `openregister.ui.objectDetail` route for that register, schema, and UUID
 
 ### Requirement: A deep-link template may name an object property
 

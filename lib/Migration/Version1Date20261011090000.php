@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
 /**
  * Creates `openregister_record_templates`.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class Version1Date20261011090000 extends TargetedMigrationStep {
 
@@ -56,7 +56,7 @@ class Version1Date20261011090000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

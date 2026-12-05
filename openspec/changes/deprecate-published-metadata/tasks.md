@@ -89,9 +89,12 @@
 
 ## Phase 7: Schema Migration Guide (OUT OF SCOPE - documentation change)
 
-- [ ] Create migration guide documentation
+- [x] Create migration guide documentation
+  - 5 Dec 2026 (or-05): `docs/technical/published-metadata-to-rbac.md`: what was removed, keeping the dates as schema properties, the `$now` rules for a start date and for a window (two rules, `$exists: false` for an open end), a Woo publication example, `inheritFromPublic`, sorting and filtering on the property instead of `@self.published`, and a check. Every rule in it checked live (NC 34 + PostgreSQL 16, main be4168a3): a schema with the window rules and four objects; anonymous reads 'verleden' and 'open venster', admin reads all four; `_order[publicatiedatum]=desc` and `publicatiedatum[lte]=` work as written.
 - [ ] Update existing WOO publication schemas in OpenCatalogi to use RBAC rules
+  - Blocked: OpenCatalogi repository, its own lane; the rule to apply is in `docs/technical/published-metadata-to-rbac.md` (A Woo publication schema). Queued in COORDINATOR-QUEUE.md.
 - [ ] Test WOO publication visibility with RBAC `$now` rules end-to-end
+  - OpenRegister side checked live on 5 Dec 2026 (see the migration guide's entry above): the `$now` start and window rules admit exactly the objects in their window to an anonymous caller. Blocked for the rest: the Woo publication schemas are OpenCatalogi's (its lane), queued in COORDINATOR-QUEUE.md.
 
 ## Phase 8: Testing (COMPLETED for OpenRegister scope)
 
@@ -99,4 +102,6 @@
 - [x] Test that ImportService $publish parameter is deprecated (#1133)
 - [x] Test migration idempotency (#1133)
 - [ ] Test OpenCatalogi WOO publication schemas with RBAC `$now` rules (separate repo)
+  - Blocked: OpenCatalogi repository (its lane), queued in COORDINATOR-QUEUE.md.
 - [ ] Test Softwarecatalogus date-based queries (separate repo)
+  - Not for an app lane: Softwarecatalogus is off limits to the lanes (FINISH-ORDER.md).

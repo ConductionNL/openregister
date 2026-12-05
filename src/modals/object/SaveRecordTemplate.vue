@@ -131,7 +131,7 @@ function recordScope(record, key) {
  * the ticked values through `POST /api/record-templates`. The server checks
  * that the user may create in the schema.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+ * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
  */
 export default {
 	name: 'SaveRecordTemplate',
@@ -168,7 +168,7 @@ export default {
 		 * Whether the form can be sent: a name, at least one field, and a
 		 * group when the template is shared with one.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+		 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 		 * @return {boolean}
 		 */
 		canSave() {
@@ -228,7 +228,7 @@ export default {
 		/**
 		 * Store the template with the ticked fields.
 		 *
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 		 * @return {Promise<void>}
 		 */
 		async save() {

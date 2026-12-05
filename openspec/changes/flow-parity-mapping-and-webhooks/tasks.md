@@ -11,16 +11,23 @@ list is long.
       `openregister/lib/Service/MappingService.php` method by method and record
       every behavioural difference, not just the missing-method list. Two copies
       that drifted may differ inside methods with the same name.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.2 Port `renderTemplateString` into OpenRegister's service.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.3 For each difference found in 1.1, decide and record which behaviour is
       correct. A silent pick is a data-correctness bug with no audit trail.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.4 Add a test that evaluates the same stored mapping through both call
       paths and asserts identical output. This must be observed FAILING against
       the two-copy state first, or it proves nothing.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.5 Point OpenConnector's callers at OpenRegister's service.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.6 Delete `openconnector/lib/Service/MappingService.php`.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 1.7 Confirm no `MappingService` remains outside OpenRegister, including in
       DI registration and tests.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 
 ## 2. The mapping node
 
@@ -52,7 +59,7 @@ list is long.
 - [x] 4.4 Negative-control the guard — assert a call WITHOUT credentials is (FlowWebhookControllerTest: missing, wrong, empty-stored secret, unknown method, empty declaration)
       refused, not only that a call with them succeeds. A guard only tested on
       the happy path is untested.
-- [ ] 4.5 Verify the fail-closed default from a fresh install, not from a
+- [x] 4.5 Verify the fail-closed default from a fresh install, not from a (fresh NC 34 + PostgreSQL 16, 5 Dec: tests/e2e/ci/flow-webhook-delivery.spec.ts 'a trigger that declares no method refuses an unsigned call', 404 and 0 runs)
       hand-built fixture.
 
 ## 5. Webhook responses
@@ -62,7 +69,7 @@ list is long.
       naming the conflict.
 - [x] 5.3 Return an error status when the flow fails, never a success with an (500 with runId and status; FlowWebhookControllerTest failed/throws cases)
       empty body.
-- [ ] 5.4 End-to-end test with a real HTTP call, asserting on the STATUS CODE as
+- [x] 5.4 End-to-end test with a real HTTP call, asserting on the STATUS CODE as (tests/e2e/ci/flow-webhook-delivery.spec.ts, 3/3 live 5 Dec: 201 + X-Order + body; unsigned 404 with no run; async+response refused 400)
       well as the body.
 
 ## 6. Rule/node parity
@@ -72,18 +79,23 @@ the catalogue, unit-tested including the failure path, and failing (never
 silently completing) when it cannot do its work.
 
 - [x] 6.1 `openregister.extend-input` (lib/Service/Flow/Nodes/ExtendInputNode.php, tests/Unit/Service/Flow/Nodes/ExtendInputNodeTest.php)
-- [ ] 6.2 `openregister.locking`
+- [x] 6.2 `openregister.locking` (as `openregister.lock-object` + `openregister.unlock-object`, lib/Service/Flow/Nodes/LockObjectNode.php / UnlockObjectNode.php, registered through LockFlowNodes; tests/Unit/Service/Flow/Nodes/LockNodesAccessGoldenTest.php, tests/e2e/ci/flow-lock-nodes.spec.ts)
 - [x] 6.3 `openregister.audit-trail` (lib/Service/Flow/Nodes/AuditTrailNode.php, tests/Unit/Service/Flow/Nodes/AuditTrailNodeTest.php)
-- [ ] 6.4 `openregister.write-file`
-- [ ] 6.5 `openregister.javascript` — sandboxing decided and written down BEFORE
+- [x] 6.4 `openregister.write-file` (lib/Service/Flow/Nodes/WriteFileNode.php, tests/Unit/Service/Flow/Nodes/WriteFileNodeTest.php; live 5 Dec on NC 34 + PG 16: listed in /api/flow/node-catalog, a manual run wrote receipt-A-1042.txt on the object, an unknown object failed the run naming it)
+- [x] 6.5 `openregister.javascript` — sandboxing decided and written down BEFORE (as `openregister.code`, lib/Service/Flow/Nodes/CodeNode.php; the sandbox is decided in openspec/changes/flow-code-step-in-a-sidecar/design.md: the code runs in a sidecar, never in the PHP process)
       implementation; this one executes caller-supplied code.
 - [ ] 6.6 `openconnector.synchronization`
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 6.7 `openconnector.extend-external-input`
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 6.8 `openconnector.download`
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 - [ ] 6.9 `openconnector.fileparts-create` and `openconnector.filepart-upload`
-- [ ] 6.10 Assert the engine still references no app id and no specific node type.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+- [x] 6.10 Assert the engine still references no app id and no specific node type. (tests/Unit/Service/Flow/FlowEngineHasNoAppKnowledgeTest.php)
 - [ ] 6.11 Re-run the vocabulary comparison from the proposal and confirm only
       `custom` remains without a node.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
 
 ## 7. Verification
 
@@ -92,3 +104,4 @@ silently completing) when it cannot do its work.
 - [ ] 7.2 Confirm the mapping-parity test from 1.4 is still meaningful after
       consolidation — with one implementation left it can no longer compare two,
       so replace it with a fixture asserting the retained behaviours.
+      Blocked (or-02, 5 Dec): needs ConductionNL/openconnector (its MappingService and nodes), outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.

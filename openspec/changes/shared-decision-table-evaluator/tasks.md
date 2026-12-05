@@ -26,5 +26,4 @@
 - **spec_ref**: deferred
 - **acceptance_criteria**:
   - Deliberately out of scope. openbuild and dossiq each adopt this in their own change, with parity tests over their own shipped tables — openbuild's `any` tables in particular change shape. Deleting a working evaluator on the strength of a new one that has not yet run its data would be the same mistake in the other direction.
-- [ ] Implement
-- [ ] Test
+- Not a task of this change: openbuild and dossiq each adopt the evaluator in a change in their own repository (handed off through the coordinator queue, 5 Dec 2026).

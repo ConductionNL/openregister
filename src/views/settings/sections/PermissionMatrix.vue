@@ -276,8 +276,8 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
-import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { generateUrl } from '@nextcloud/router'
+import { NcButton, NcCheckboxRadioSwitch, NcSelect } from '@nextcloud/vue'
 import { mapStores } from 'pinia'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import { useRegisterStore } from '../../../store/modules/register.js'

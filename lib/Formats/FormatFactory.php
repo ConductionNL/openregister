@@ -39,7 +39,8 @@ final class FormatFactory {
 	 * The custom string formats ValidateObject registers on its opis validator.
 	 *
 	 * `date-time` accepts ISO 8601 input (optional seconds/timezone), overriding the
-	 * opis built-in format whose regex mandates seconds.
+	 * opis built-in format whose regex mandates seconds. `email` overrides the
+	 * built-in too, with the check the form clients make (see EmailFormat).
 	 *
 	 * @param IUserManager $userManager Resolves the `user` format's uids.
 	 * @param Closure      $planned     Whether a uid is planned in the same save (fn (string $uid): bool).
@@ -58,6 +59,7 @@ final class FormatFactory {
 			'date-time' => new Iso8601DateTimeFormat(),
 			'website'   => new WebsiteFormat(),
 			'nl-phone'  => new NlPhoneFormat(),
+			'email'     => new EmailFormat(),
 		];
 	}//end customStringFormats()
 

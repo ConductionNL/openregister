@@ -7,4 +7,4 @@
 
 ## 2. Consumers
 
-- [ ] 2.1 nextcloud-vue `CnStorePage` reads `installed` and shows "Installed in" per card with the target labels (larpinq admin-configuration-store 1.3).
+- [x] 2.1 nextcloud-vue `CnStorePage` reads `installed` and shows "Installed in" per card with the target labels (larpinq admin-configuration-store 1.3). (Verified 5 Dec 2026 in nextcloud-vue development: `CnStorePage` reads the search response's `installed` map (`installedMap()`) and each card shows `cardInstalledIn()` with the target labels; `tests/components/CnStorePageInstalledIn.spec.js`.)

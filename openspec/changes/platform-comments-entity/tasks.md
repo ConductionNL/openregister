@@ -9,4 +9,4 @@
 - [x] 2.2 Unit tests: the per-collection closure, the legacy collection, the visibility check.
 - [x] 2.3 `openspec validate platform-comments-entity --strict`.
       > 2026-11-25: `Change 'platform-comments-entity' is valid` (strict), on main 50949d88a4b.
-- [ ] 3.1 Hand over to the dossiq lane: claim the pairs, register no listener.
+- [x] 3.1 Hand over to the dossiq lane: claim the pairs, register no listener. (Handed over 5 Dec 2026 through the coordinator queue: dossiq's existing deep-link claims already give it a `dossiq` collection through `CommentsCollectionCatalog`; nothing to build there.)

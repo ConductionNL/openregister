@@ -84,13 +84,38 @@ class TimelineAudience {
 	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
 	 */
 	public function mayRead(TimelineEntry $entry): bool {
-		$audience = $entry->audienceGroupList();
+		return $this->mayReadGroups(audience: $entry->audienceGroupList());
+	}//end mayRead()
+
+	/**
+	 * Whether the current reader may read something restricted to these groups.
+	 *
+	 * The same rule for a timeline entry and for a note: no groups is
+	 * everyone's, otherwise the reader must be in one of them (admin is not
+	 * membership).
+	 *
+	 * @param array<int, string> $audience The groups named, empty for none.
+	 *
+	 * @return boolean True for no groups, or a reader in one of them.
+	 *
+	 * @spec openspec/changes/a-timeline-entry-for-named-groups-only/specs/object-interactions/spec.md
+	 */
+	public function mayReadGroups(array $audience): bool {
 		if ($audience === []) {
 			return true;
 		}
 
 		return array_intersect($audience, $this->readerGroups()) !== [];
-	}//end mayRead()
+	}//end mayReadGroups()
+
+	/**
+	 * Whether this instance can restrict something to groups at all.
+	 *
+	 * @return boolean False without a group manager.
+	 */
+	public function canRestrict(): bool {
+		return $this->groups !== null;
+	}//end canRestrict()
 
 	/**
 	 * The groups a payload names, checked: a list of group ids, each a
