@@ -20,3 +20,5 @@ PHASE 4 ARCHIVE
 - 2026-12-05T12:38:21Z MERGED dossiq#8254 archive starting-documents-follow-the-house-style (only change in scope with every task ticked)
 DONE
 - 2026-12-05T12:46:57Z MERGED nextcloud-vue#2861 (party picker shows an exact lookup's notice), dossiq#8259 capability-rows 1.11 (KvK + BSN exact lookups ask OpenRegister's KvK/BRP leaves, take over, notice when no registry). integriq not needed (OpenRegister already carries the lookups). capability-rows left open: 1.13 Office add-ins (integriq), 1.21 eIDAS (integriq); lockfile moves with next nextcloud-vue -dev.N.
+- 2026-12-05T12:48:58Z MERGED dossiq#8261 (capability-rows 1.21 provided by integriq+portaliq; 1.13 waits on integriq's Office pane decision). BUILD done: every other open task in scope is blocked, live-only (TESTING) or archive-time.
+PHASE 2 BOARD COMPARISON
