@@ -4,8 +4,9 @@
 
 ## 1. Cross-repo prerequisite
 
-- [ ] 1.1 nextcloud-vue builds `index-bulk-edit-and-transitions` and `index-export-follows-the-page`, plus the query selection and the `searchInFiles` option of design D-1. Bump `@conduction/nextcloud-vue` to that release.
+- [x] 1.1 nextcloud-vue builds `index-bulk-edit-and-transitions` and `index-export-follows-the-page`, plus the query selection and the `searchInFiles` option of design D-1. Bump `@conduction/nextcloud-vue` to that release.
   > BLOCKED 5 Dec (or-08): `index-search-in-files` and `index-export-follows-the-page` are in nextcloud-vue, but `index-bulk-edit-and-transitions` is not built there (0 of 14 tasks on development), so 2.1 and 2.2 wait on it. Queued in COORDINATOR-QUEUE.md.
+  > 5 Dec 2026 (learniq): `index-bulk-edit-and-transitions` is built and archived in nextcloud-vue (#2877), plus `listQuery` for this host-managed page (#2878) and the catalogue read after mount (#2880). `index-export-follows-the-page` and `searchInFiles` were already in. `@conduction/nextcloud-vue` is bumped to 2.312.0-dev.21 (gitHead 32a352d7, which contains all three).
 
 ## 2. Tables page (`src/views/search/SearchIndex.vue`)
 
