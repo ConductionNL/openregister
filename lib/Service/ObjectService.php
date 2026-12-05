@@ -963,7 +963,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws InvalidArgumentException When the organisation does not exist or is not active.
      *
-     * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     public function runForOrganisation(string $organisationUuid, callable $operation)
     {
