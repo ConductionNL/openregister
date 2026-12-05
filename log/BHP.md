@@ -186,3 +186,4 @@ RUNNING 2026-12-05T08:42Z
   (1) One of the cards in the Baarn movie still says "Zuiddrecht". Find which card (watch the movie or the Baarn seed: launchpad/dossiq/openregister data under the baarn style) and make the style switch rename it, or seed it per style.
   (2) The Dossiq screens in the Baarn movie seem to have ROUNDED corners. Check against the Baarn boards on identity.conduction.nl/screens (the boards are canon). If the boards are square, make Baarn's Dossiq corners square in the baarn style. If the boards are rounded, say so in this log and change nothing.
   Both are visibly wrong in the movie, so they lift the pin freeze: write FOR workspace-demo: #11 with pins once they are merged.
+- RUNNING 2026-12-05T11:31Z
