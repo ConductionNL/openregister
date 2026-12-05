@@ -57,6 +57,7 @@
       case. Tests: `PartyNotificationServiceTest::testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead`,
       `testAVerifiedAddressGetsTheMessage`.
 - [ ] 4.2 Remote references in an inbound message are held until the reader allows them, per message, recorded.
+      Blocked (5 Dec, or-11): no fleet surface renders an inbound message's HTML. OpenRegister files a mail as an `.eml` whose body is read as text (`EmlBody`) and the Files sidebar mail tab shows headers only; dossiq renders no message body. The one reader that renders it is Nextcloud Mail, which already holds remote content per message; recording the choice is Mail's, outside the fleet.
 - [x] 4.3 A published surface declares whether it may be indexed, and the robots answer follows.
       A form, the published surface OpenRegister serves itself, declares `indexable` (forms register
       1.2.0). Nextcloud owns `/robots.txt` and answers `X-Robots-Tag: noindex, nofollow` on every page,
@@ -74,6 +75,7 @@
       update path clears. Tests: `LastAdministratorGuardTest`, `RegistersControllerWritesGoldenTest`
       (the two cases that emptied a manage rule now record the refusal).
 - [ ] 5.2 A grant over the administered share is held for a second administrator, both attempt and outcome recorded (D-5).
+      Open (5 Dec, or-11): the spec does not say what a grant's share of a register is measured in (objects, schemas, or members of the granted group). A group rule on a schema reaches every object of it, so every unconditional grant would be 100 per cent. Queued as a DECISION in COORDINATOR-QUEUE.md; built once the measure is named.
 - [x] 5.3 An expression resolves only allowlisted environment variables; anything else is absent and logged (D-7).
 - [x] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
       `PrincipalBars` (app config `hardening_principal_bars`, one bar per account with reason, by and
