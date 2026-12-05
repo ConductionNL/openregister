@@ -953,7 +953,7 @@ export default {
 		 * The Follow toggle's props from the record's `@self`, or null when
 		 * the record has no address (design D-1, D-6).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {object|null}
 		 */
 		followToggle() {
@@ -966,7 +966,7 @@ export default {
 		 * The unread count per tab from the record's `@self.unreadCounts`,
 		 * shown as a badge on the tab (task 2.3).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
 		 * @return {{[key: string]: number}}
 		 */
 		unreadBadges() {
@@ -1264,7 +1264,7 @@ export default {
 		 * record (design D-3). A page without a record (a failed load) sends
 		 * nothing.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markReadAfterRender() {
@@ -1303,7 +1303,7 @@ export default {
 		 * record reached from a list read without it, `@self.can` (D-6). A
 		 * failure keeps the toggle's defaults: notifying, no picker.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async loadFollowContext() {
@@ -1330,7 +1330,7 @@ export default {
 		 * The record's schema: the one the schema store holds when it is that
 		 * schema, else read from the API; null when it cannot be read.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} reference The record's `@self.schema`
 		 * @return {Promise<object|null>}
 		 */
@@ -1351,7 +1351,7 @@ export default {
 		 * so the list the user returns to shows the record unread (design D-3).
 		 * When the server refuses, the user stays on the record.
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async markUnread() {
@@ -1372,7 +1372,7 @@ export default {
 		 * Show the server's message when a Follow change failed; the toggle
 		 * has flipped itself back already (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @param {string} message The server's message
 		 * @return {void}
 		 */
@@ -1383,7 +1383,7 @@ export default {
 		/**
 		 * The record went away or access was withdrawn: reload the page (design D-2).
 		 *
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		onRecordGone() {
