@@ -59,5 +59,8 @@
 
 - [ ] 7.1 Give the pipelinq lane the object shape `customer-satisfaction-closed-loop` runs its campaign on, and agree what pipelinq owns of the reminder schedule.
 - [ ] 7.2 Give the dossiq lane the one declaration it needs: which case types fire a survey on closure. Row 6.16 records the rest as a deliberate no.
-- [ ] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+- [x] 7.3 Give the portaliq lane the rendering half, under decision D5, and check it against cluster 51.
+  - portaliq#3620: `/enquete/{anchor}` on the portal site reads and answers through `/api/public/surveys/{anchor}` without a session, in the intake forms' field language (field shell, choice cards, error summary, "(niet verplicht)"; cluster 51); capability spec `site-survey-answer` REQ-SSA-001..003. Verified live 5 Dec on NC 34 + PG 16: anonymous open, the required scale question named before sending, an anonymous answer set with all three answers, the invitation marked answered, a second visit refused as already answered, an unknown anchor not found.
+  - The live run found the sibling reads (`SurveyRecords`) filtering on the legacy `object->survey` / `object->respondent` keys, which magic tables do not read, in the caller's RBAC scope: the public door served no questions and enforced no required answer, and the fatigue count saw nothing. Fixed here: filter by property, read in system scope.
+  - Open, not this task: the flow outcome's `url` is the JSON door; a mail template that sends the respondent to the portal builds `<portal>/apps/portaliq/site?route=/enquete/<anchor>` from it. The `surveyQuestion` schema does not declare `slug` (it is dropped with a warning and lives on `@self.slug`, which `questions()` reads), so answers key on the object slug.
 - [ ] 7.4 Add this change to the openregister umbrella index and tick it there when it archives.
