@@ -6,3 +6,5 @@ PHASE 3 TESTING
 - 2026-12-05T09:08Z PHASE 2 BOARD COMPARISON skipped for this lane: every screen these changes touch is being board-fixed live by a local agent (rubenvdlinde, #2924-#2937 this morning) and its measure tasks need the workspace-demo setups (zuiddrecht STYLE=baarn, ministry, frankendesk, kvk compdiff); a parallel pass would collide.
 - 2026-12-05T09:08Z MERGED thematiq#2939 TESTING: npm run lint green; vitest 2855/2855; composer check:strict: cs:check fixed (5 files), phpcs/phpmd/psalm green; PHPUnit in a NC34 tree 3378 tests, only the root-sandbox unwritable-dir test red (stale goldens, baarn dark variant, baarn token docs, logo count 69 fixed). phpstan cannot run: phpstan/phpstan missing from require-dev (composer cannot fetch dists here).
 PHASE 4 ARCHIVE
+- 2026-12-05T09:20Z MERGED thematiq#2940 ARCHIVE: 13 changes archived (12 frankendesk-* into frankendesk-token-set, pin-row-drawn-width into workplace-layout). 24 changes remain open with only demo measure tasks (NOTE in COORDINATOR-QUEUE.md).
+DONE
