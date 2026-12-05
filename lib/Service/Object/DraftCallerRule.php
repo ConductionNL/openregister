@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\SystemOperationContext;
  * save, single and bulk delete, permission check, related-objects list) asks
  * here, so none of them can answer differently.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
  */
 class DraftCallerRule {
 
@@ -52,7 +52,7 @@ class DraftCallerRule {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Both contexts are ambient static markers by design.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
 	 */
 	public function keptFromCaller(DraftSubject $subject, DraftCaller $caller): bool {
 		// Open to the caller: not a draft kept from them, or the caller is an admin.
@@ -77,7 +77,9 @@ class DraftCallerRule {
 	 *
 	 * @return bool True when the draft is kept from the caller
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext and SystemOperationContext are the request-scoped markers every guard reads.
 	 */
 	private static function keptFromNoUser(?bool $commandLine): bool {
 		if (AnonymousEvaluationContext::isActive() === true) {

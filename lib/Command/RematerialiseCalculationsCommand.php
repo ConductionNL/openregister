@@ -92,6 +92,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rematerialise-calculations')
 			->setDescription(
@@ -110,10 +111,12 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);

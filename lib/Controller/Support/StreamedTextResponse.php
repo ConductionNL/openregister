@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\AppFramework\Http\Response;
  * Nextcloud 33 ships StreamTraversableResponse for this; the app still runs on
  * 32, so it carries its own.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 class StreamedTextResponse extends Response implements ICallbackResponse {
 
@@ -44,7 +44,7 @@ class StreamedTextResponse extends Response implements ICallbackResponse {
 	 * @param iterable<string>      $chunks  The body, chunk by chunk.
 	 * @param array<string, string> $headers The headers.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function __construct(
 		private readonly iterable $chunks,
@@ -52,7 +52,7 @@ class StreamedTextResponse extends Response implements ICallbackResponse {
 	) {
 		parent::__construct();
 		foreach ($headers as $name => $value) {
-			$this->addHeader($name, $value);
+			$this->addHeader(name: $name, value: $value);
 		}
 	}//end __construct()
 
@@ -63,7 +63,7 @@ class StreamedTextResponse extends Response implements ICallbackResponse {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function callback(IOutput $output): void {
 		foreach ($this->chunks as $chunk) {

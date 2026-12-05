@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -48,11 +48,12 @@ use OCP\IL10N;
 /**
  * The one validator for a form's mapping against its destination.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The complexity IS the finding list:
- * every branch is one named reason a field cannot produce what its property holds. Split,
- * the codes and the rules that raise them would sit in files that must agree.
+ * The destination, value and required families of findings live in
+ * FormDestinationAccessFindings, FormFieldValueFindings and
+ * FormRequiredFindings; the codes stay
+ * here, so every family raises the same constants.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 class FormDestinationValidator implements FormDestinationValidatorInterface {
 
@@ -106,6 +107,27 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	public const MARKER_REFERENCE = 'reference';
 
 	/**
+	 * The destination family of findings: staging, or closed to the audience.
+	 *
+	 * @var FormDestinationAccessFindings
+	 */
+	private readonly FormDestinationAccessFindings $access;
+
+	/**
+	 * The value family of findings for a field whose type fits: format, enum, constraints.
+	 *
+	 * @var FormFieldValueFindings
+	 */
+	private readonly FormFieldValueFindings $values;
+
+	/**
+	 * The required family of findings: required properties nothing fills.
+	 *
+	 * @var FormRequiredFindings
+	 */
+	private readonly FormRequiredFindings $required;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IL10N          $l10n  Translations, for findings an author reads.
@@ -115,6 +137,9 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 		private readonly IL10N $l10n,
 		private readonly FormFieldRules $rules,
 	) {
+		$this->access = new FormDestinationAccessFindings(l10n: $l10n);
+		$this->values = new FormFieldValueFindings(l10n: $l10n, rules: $rules);
+		$this->required = new FormRequiredFindings(l10n: $l10n);
 
 	}//end __construct()
 
@@ -126,19 +151,19 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return array<int, array{field?: string, property: string, code: string, message: string}> The findings; empty when valid.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function validate(array $mapping, FormDestination $destination): array {
 		$schema = $destination->schema;
 		$fields = $this->fieldsOf(mapping: $mapping);
 		$fixed = $this->fixedOf(mapping: $mapping);
 		$findings = array_merge(
-			$this->destinationFindings(schema: $schema, audience: (string)($destination->audience ?? '')),
+			$this->access->findings(schema: $schema, audience: (string)($destination->audience ?? '')),
 			$this->allFieldFindings(fields: $fields, schema: $schema),
 			$this->allFixedFindings(fixed: $fixed, schema: $schema)
 		);
 
-		return array_merge($findings, $this->requiredFindings(schema: $schema, sourced: $this->sourcedBy(fields: $fields, fixed: $fixed)));
+		return array_merge($findings, $this->required->findings(schema: $schema, sourced: $this->sourcedBy(fields: $fields, fixed: $fixed)));
 	}//end validate()
 
 	/**
@@ -204,7 +229,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return string|null The reason, translated, or null when renderable.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public function unrenderableReason(Schema $schema, string $field): ?string {
 		$properties = $schema->getProperties();
@@ -235,7 +260,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return bool True when marked.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+	 * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
 	 */
 	public static function marker(array $property, string $name): bool {
 		$block = ($property[self::DIALECT] ?? null);
@@ -254,7 +279,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return array<int, string> The property names.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public static function markedProperties(Schema $schema, string $name): array {
 		$marked = [];
@@ -266,131 +291,6 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 
 		return $marked;
 	}//end markedProperties()
-
-	/**
-	 * Findings about the destination itself: staging, or closed to the form's audience.
-	 *
-	 * A `portal-system` audience skips the create check: the portal writes for
-	 * the organisation, so the schema's create rule is not what admits it.
-	 *
-	 * @param Schema $schema   The destination schema.
-	 * @param string $audience `public`, `authenticated`, `portal-system`, or empty for an internal form.
-	 *
-	 * @return array<int, array{property: string, code: string, message: string}>
-	 */
-	private function destinationFindings(Schema $schema, string $audience): array {
-		$findings = [];
-		if (($schema->getConfiguration()['staging'] ?? false) === true) {
-			$findings[] = $this->stagingFinding(slug: (string)$schema->getSlug());
-		}
-
-		if ($audience === '' || $audience === self::AUDIENCE_PORTAL_SYSTEM) {
-			return $findings;
-		}
-
-		if ($this->grantsCreateTo(schema: $schema, audience: $audience) === false) {
-			$findings[] = $this->closedFinding(slug: (string)$schema->getSlug(), audience: $audience);
-		}
-
-		return $findings;
-	}//end destinationFindings()
-
-	/**
-	 * The finding for a staging schema used as a destination.
-	 *
-	 * @param string $slug The schema's slug.
-	 *
-	 * @return array{property: string, code: string, message: string}
-	 */
-	private function stagingFinding(string $slug): array {
-		return (new FormFinding(
-			property: '',
-			code: self::DESTINATION_IS_STAGING,
-			message: $this->l10n->t(
-				'Schema "%1$s" is marked as a staging object. A form submits into the object a person works on, not into a layer before it.',
-				[$slug]
-			)
-		))->toArray();
-	}//end stagingFinding()
-
-	/**
-	 * The finding for a destination that does not let the form's audience create.
-	 *
-	 * @param string $slug     The schema's slug.
-	 * @param string $audience `public` or `authenticated`.
-	 *
-	 * @return array{property: string, code: string, message: string}
-	 */
-	private function closedFinding(string $slug, string $audience): array {
-		return (new FormFinding(
-			property: '',
-			code: self::DESTINATION_NOT_PUBLIC,
-			message: $this->l10n->t('Schema "%1$s" does not let a %2$s visitor create objects, so this form could never be submitted.', [$slug, $audience])
-		))->toArray();
-	}//end closedFinding()
-
-	/**
-	 * Whether the schema lets the audience create objects.
-	 *
-	 * An empty authorization block is open to everyone; a non-empty one is
-	 * default-deny per action, the same rule the save path applies.
-	 *
-	 * @param Schema $schema   The destination schema.
-	 * @param string $audience `public` or `authenticated`.
-	 *
-	 * @return bool True when granted.
-	 */
-	private function grantsCreateTo(Schema $schema, string $audience): bool {
-		$authorization = ($schema->getAuthorization() ?? []);
-		if ($authorization === []) {
-			return true;
-		}
-
-		$accepted = $this->acceptedGroups(audience: $audience);
-		foreach ((array)($authorization['create'] ?? []) as $entry) {
-			if (in_array($this->groupOf(entry: $entry), $accepted, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end grantsCreateTo()
-
-	/**
-	 * The create grants that serve an audience: `public`, and for an authenticated audience also `authenticated`.
-	 *
-	 * @param string $audience `public` or `authenticated`.
-	 *
-	 * @return array<int, string> The groups.
-	 */
-	private function acceptedGroups(string $audience): array {
-		$accepted = ['public'];
-		if ($audience === 'authenticated') {
-			$accepted[] = 'authenticated';
-		}
-
-		return $accepted;
-	}//end acceptedGroups()
-
-	/**
-	 * The group a create grant names: the entry itself, or its `group`; null when that is not a string.
-	 *
-	 * @param mixed $entry The grant entry.
-	 *
-	 * @return string|null The group.
-	 */
-	private function groupOf(mixed $entry): ?string {
-		$group = $entry;
-		if (is_array($entry) === true) {
-			$group = ($entry['group'] ?? null);
-		}
-
-		if (is_string($group) === true) {
-			return $group;
-		}
-
-		return null;
-	}//end groupOf()
 
 	/**
 	 * Findings for one mapped field.
@@ -450,11 +350,7 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 			return [$blocking];
 		}
 
-		return array_merge(
-			$this->formatFindings(mapped: $mapped),
-			$this->enumFindings(mapped: $mapped),
-			$this->constraintFindings(mapped: $mapped)
-		);
+		return $this->values->findings(mapped: $mapped);
 	}//end knownPropertyFindings()
 
 	/**
@@ -495,102 +391,6 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 
 		return $mapped->finding(code: self::TYPE_MISMATCH, message: $message);
 	}//end typeMismatchFinding()
-
-	/**
-	 * Format findings for one field whose type fits.
-	 *
-	 * @param MappedField $mapped The field and its property.
-	 *
-	 * @return array<int, array{field?: string, property: string, code: string, message: string}>
-	 */
-	private function formatFindings(MappedField $mapped): array {
-		if ($this->rules->formatFits(field: $mapped->field, property: $mapped->property) === true) {
-			return [];
-		}
-
-		$message = $this->l10n->t(
-			'Field "%1$s" does not produce the %2$s format that "%3$s" demands.',
-			[$mapped->name, $mapped->format(), $mapped->propertyName]
-		);
-
-		return [$mapped->finding(code: self::FORMAT_MISMATCH, message: $message)];
-	}//end formatFindings()
-
-	/**
-	 * Enum findings for one field: free text into an enum, or options outside it.
-	 *
-	 * @param MappedField $mapped The field and its property.
-	 *
-	 * @return array<int, array{field?: string, property: string, code: string, message: string}>
-	 */
-	private function enumFindings(MappedField $mapped): array {
-		$enum = $this->rules->enumOf(property: $mapped->property);
-		if ($enum === null) {
-			return [];
-		}
-
-		$options = $this->rules->optionsOf(field: $mapped->field);
-		if ($options === null) {
-			return [$this->unconstrainedFinding(mapped: $mapped, enum: $enum)];
-		}
-
-		$outside = array_filter($options, static fn (mixed $option): bool => in_array($option, $enum, true) === false);
-		return array_map(fn (mixed $option): array => $this->unknownOptionFinding(mapped: $mapped, option: $option), array_values($outside));
-	}//end enumFindings()
-
-	/**
-	 * The finding for a free field that writes into an enum.
-	 *
-	 * @param MappedField       $mapped The field and its property.
-	 * @param array<int, mixed> $enum   The values the property accepts.
-	 *
-	 * @return array{field: string, property: string, code: string, message: string}
-	 */
-	private function unconstrainedFinding(MappedField $mapped, array $enum): array {
-		$message = $this->l10n->t(
-			'Field "%1$s" lets anything be typed, but "%2$s" accepts only: %3$s.',
-			[$mapped->name, $mapped->propertyName, $this->listOf(values: $enum)]
-		);
-
-		return $mapped->finding(code: self::ENUM_UNCONSTRAINED, message: $message);
-	}//end unconstrainedFinding()
-
-	/**
-	 * The finding for one offered option the property's enum does not accept.
-	 *
-	 * @param MappedField $mapped The field and its property.
-	 * @param mixed       $option The offered value.
-	 *
-	 * @return array{field: string, property: string, code: string, message: string}
-	 */
-	private function unknownOptionFinding(MappedField $mapped, mixed $option): array {
-		$message = $this->l10n->t(
-			'Field "%1$s" offers "%2$s", which "%3$s" does not accept.',
-			[$mapped->name, $this->scalarLabel(value: $option), $mapped->propertyName]
-		);
-
-		return $mapped->finding(code: self::ENUM_VALUE_UNKNOWN, message: $message);
-	}//end unknownOptionFinding()
-
-	/**
-	 * Constraint findings for one field: one per bound the field leaves looser.
-	 *
-	 * @param MappedField $mapped The field and its property.
-	 *
-	 * @return array<int, array{field?: string, property: string, code: string, message: string}>
-	 */
-	private function constraintFindings(MappedField $mapped): array {
-		$findings = [];
-		foreach ($this->rules->looserConstraints(field: $mapped->field, property: $mapped->property) as $constraint) {
-			$message = $this->l10n->t(
-				'Field "%1$s" allows more than "%2$s" does: set %3$s to %4$s or tighter.',
-				[$mapped->name, $mapped->propertyName, $constraint, $this->scalarLabel(value: $mapped->property[$constraint])]
-			);
-			$findings[] = $mapped->finding(code: self::CONSTRAINT_LOOSER, message: $message);
-		}
-
-		return $findings;
-	}//end constraintFindings()
 
 	/**
 	 * Findings for one fixed value.
@@ -639,50 +439,6 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	}//end unknownFixedFindings()
 
 	/**
-	 * Findings for required properties no field, fixed value or server default fills.
-	 *
-	 * @param Schema             $schema  The destination schema.
-	 * @param array<int, string> $sourced The properties the mapping fills.
-	 *
-	 * @return array<int, array{property: string, code: string, message: string}>
-	 */
-	private function requiredFindings(Schema $schema, array $sourced): array {
-		$properties = $schema->getProperties();
-		$findings = [];
-		foreach ($this->requiredOf(schema: $schema) as $name) {
-			if (in_array($name, $sourced, true) === true || self::isServerFilled(property: (array)($properties[$name] ?? [])) === true) {
-				continue;
-			}
-
-			$findings[] = (new FormFinding(
-				property: $name,
-				code: self::REQUIRED_UNMAPPED,
-				message: $this->l10n->t('"%1$s" is required, and no field, fixed value or server default fills it.', [$name])
-			))->toArray();
-		}
-
-		return $findings;
-	}//end requiredFindings()
-
-	/**
-	 * The required properties of a schema: its `required` list, then each property flagged `required: true`, once each.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array<int, string> The property names.
-	 */
-	private function requiredOf(Schema $schema): array {
-		$required = $schema->getRequired();
-		foreach ($schema->getProperties() as $name => $property) {
-			if (is_array($property) === true && ($property['required'] ?? false) === true) {
-				$required[] = (string)$name;
-			}
-		}
-
-		return array_values(array_unique(array_map('strval', $required)));
-	}//end requiredOf()
-
-	/**
 	 * Whether the server fills a property: a default, a computation, a generated identifier, or the serverSet marker.
 	 *
 	 * The one definition of "no field needs to" lives in the save path's
@@ -694,7 +450,9 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 	 *
 	 * @return bool True when no field needs to.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ServerFilledProperty::isServerFilled() reads a schema property; there is no instance to inject.
 	 */
 	public static function isServerFilled(array $property): bool {
 		return ServerFilledProperty::isServerFilled(property: $property);
@@ -752,29 +510,4 @@ class FormDestinationValidator implements FormDestinationValidatorInterface {
 		return $fixed;
 	}//end fixedOf()
 
-	/**
-	 * A list of values, for a message.
-	 *
-	 * @param array<int, mixed> $values The values.
-	 *
-	 * @return string The values joined.
-	 */
-	private function listOf(array $values): string {
-		return implode(', ', array_map(fn ($value): string => $this->scalarLabel(value: $value), $values));
-	}//end listOf()
-
-	/**
-	 * A value, for a message.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The printable form.
-	 */
-	private function scalarLabel(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return (string)json_encode($value);
-	}//end scalarLabel()
 }//end class

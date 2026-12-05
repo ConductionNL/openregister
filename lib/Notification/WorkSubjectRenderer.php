@@ -194,7 +194,7 @@ class WorkSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	private function formUnpublished(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

@@ -165,7 +165,7 @@ class MagicSearchHandler {
 	 *
 	 * @var array<string, string>
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	private const ROW_METADATA_KINDS = [
 		'uuid'               => 'scalar',
@@ -1638,7 +1638,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The quoted user id.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function quotedDraftOwner(): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();
@@ -1757,7 +1757,7 @@ class MagicSearchHandler {
 	 * @return string|null The predicate, without a leading AND.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-schema-must-be-able-to-keep-the-callers-own-drafts-out-of-its-lists
 	 */
 	private function draftConditionSql(LifecycleColumns $columns, DraftListRequest $request): ?string {
 		$lens = new DraftListLens();
@@ -2456,7 +2456,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern to compare this column against.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) SearchGrammar::likeEscape() is a pure function over a
 	 *                                      string, shared so a declared match type escapes a
@@ -3697,7 +3697,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-table-that-cannot-be-healed-degrades-quietly-req-mth-002
 	 */
 	private function applyBasicFilters(TableFilterRun $run): void {
@@ -3776,7 +3776,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function applyDraftFilter(TableFilterRun $run, LifecycleColumns $columns): void {
 		$qb     = $run->qb;
@@ -3816,7 +3816,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The parameter placeholder.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function boundDraftOwner(IQueryBuilder $qb): ?string {
 		$userId = $this->rbacHandler->getCurrentUserId();
@@ -5634,7 +5634,7 @@ class MagicSearchHandler {
 	 * @return list<string|\Stringable> The predicates, in property order
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function propertySearchPredicates(SearchTermRun $run, IParameter|string $pattern): array {
 		$qb         = $run->qb();
@@ -5740,7 +5740,7 @@ class MagicSearchHandler {
 	 *
 	 * @return IParameter|string The bound pattern for this column.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function substringColumnPattern(SearchTermRun $run, array $propertyConfig, IParameter|string $pattern): IParameter|string {
 		if ($this->searchProfile === null) {

@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -82,7 +82,7 @@ class RecomputeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function recompute(string $register, string $schema): JSONResponse {
 		$user = $this->userSession->getUser();
@@ -117,7 +117,8 @@ class RecomputeController extends Controller {
 	 *
 	 * @return RecomputeSelection|null The selection, or null when it is ambiguous.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */

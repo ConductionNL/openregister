@@ -3929,6 +3929,45 @@ Without the flag, every row SHALL be checked as an ordinary create.
 - **THEN** the answer is 403 and nothing is imported
 - @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAHistoricImportIsRefusedForSomebodyWhoIsNotAnAdmin`}
 
+### Requirement: A consuming app asks which moves an object may make
+
+OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId)` as a kernel contract, answered by the engine behind the transitions endpoint, so an app can refuse a move by the schema's declared lifecycle before a side effect it cannot take back, without a copy of the transition table.
+
+#### Scenario: An app reads the moves of a declared lifecycle
+
+- **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
+- **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
+- **THEN** the answer SHALL hold one action whose `to` is `sent`
+- @e2e exclude {asserted in tests/Unit/Kernel/LifecycleActionsBindingTest.php; the answer is TransitionEngine::availableActions, covered with the transitions endpoint}
+
+### Requirement: A refused write rule names its property and rule
+
+An update refused because it changes a `readOnly` or an `immutable` property SHALL be raised as a `WriteRuleRefusedException`, a `ValidationException` that carries, per offending property, the property name, the rule it broke (`readOnly` or `immutable`) and the message, so an app can answer the refusal without parsing text. The object API's answer SHALL be unchanged.
+
+#### Scenario: An app reads which property broke which rule
+
+- **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
+- **WHEN** an update changes `caseNumber`
+- **THEN** the refusal SHALL be a `WriteRuleRefusedException` whose violations hold `{property: caseNumber, rule: immutable}`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceReadOnlySystemOperationTest.php::testTheRefusalNamesEachPropertyAndItsRule}
+
+### Requirement: A lifecycle state may refuse delete
+
+`x-openregister-lifecycle.states.<state>` MAY declare `refusesDelete: true` and an optional `refusesDeleteMessage`. Deleting an object whose lifecycle field holds that state SHALL be refused with 409 and code `state-refuses-delete`, for every caller including a system operation, whether the delete is permanent or soft, and a move of the object out of its schema SHALL be refused the same way. Only the retention machinery's destruction at the end of the record's term SHALL go through. A block with `enabled: false` SHALL declare nothing. Schema validation SHALL refuse a `refusesDelete` that is not a boolean and a `refusesDeleteMessage` that is not text.
+
+#### Scenario: A signed decision cannot be deleted
+
+- **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
+- **WHEN** an administrator deletes an object in state `signed`, soft or permanently
+- **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+
+#### Scenario: Another state deletes as before
+
+- **GIVEN** the same schema
+- **WHEN** an object in state `draft` is deleted
+- **THEN** the delete SHALL succeed
+- @e2e exclude {asserted in tests/Unit/Listener/StateDeleteGuardListenerTest.php; live in the change's tasks.md}
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

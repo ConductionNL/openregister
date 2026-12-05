@@ -249,6 +249,34 @@ GET  /api/audit/verify                                 Verify hash chain integri
 GET  /api/audit/export                                 Export audit trail (CSV/JSON)
 ```
 
+## The instance-wide audit log on your own page
+
+Administrators read the whole instance's trail at `GET /api/audit-trails?cursor=`. The list pages by cursor (newest first, the table is never counted) and filters on `actor`, `from` / `to`, `action`, `register`, `schema`, `object` and `search`. A bad date answers 400. `GET /api/audit-trails/export?cursor=&format=csv|json` exports the same filtered list with `hash` and `previousHash` on every row, so the file can be checked against the chain offline. Past 10,000 rows the export runs in the background and lands under "Audit exports" in your Files, with a notification.
+
+A fleet app places this list with one manifest page and writes no list code. nextcloud-vue's `CnLogsPage` (`type: "logs"`) reads the URL, sends its filters, pages by cursor and draws the export buttons:
+
+```json
+{
+  "id": "audit-log", "route": "/audit", "type": "logs", "title": "Audit log",
+  "config": {
+    "source": "/apps/openregister/api/audit-trails",
+    "sourceFilters": true,
+    "cursorPagination": true,
+    "pagination": { "limit": 50 },
+    "exportUrl": "/apps/openregister/api/audit-trails/export",
+    "exportFormats": ["csv", "json"],
+    "columns": ["created", "user", "action", "object", "hash"],
+    "filterControls": [
+      { "key": "actor", "label": "Actor", "type": "text" },
+      { "key": "created", "label": "Period", "type": "dateRange", "range": { "fromParam": "from", "toParam": "to", "defaultDays": 30 } },
+      { "key": "search", "label": "Search", "type": "text" }
+    ]
+  }
+}
+```
+
+The list answers administrators only. A non-administrator reads the narrower `GET /api/audit-trails/readable`, which holds the entries of objects they may read.
+
 ## Standards
 
 | Standard | Role |

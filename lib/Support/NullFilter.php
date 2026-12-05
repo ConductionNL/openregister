@@ -166,7 +166,11 @@ final class NullFilter {
 				return $build($criterion);
 			}
 
-			return $criterion === [] ? [] : self::admitNull(conditions: $build($criterion), column: $column);
+			if ($criterion === []) {
+				return [];
+			}
+
+			return self::admitNull(conditions: $build($criterion), column: $column);
 		}
 
 		$conditions = [];

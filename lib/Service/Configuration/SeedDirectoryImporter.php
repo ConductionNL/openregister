@@ -274,7 +274,8 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	 *
 	 * @return array<string, mixed> The file entry of the report.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) SeedReport's named constructors and WriteCause::runAs, the static cause-frame helper every caused write uses.
+	 * @SuppressWarnings(PHPMD.StaticAccess) SeedReport's named constructors and WriteCause::runAs, the static cause-frame helper every caused
+	 *                                                    write uses.
 	 */
 	private function importEntry(array $entry, string $digest): array {
 		if ($entry['refused'] !== null) {

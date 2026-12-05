@@ -7,6 +7,7 @@
 - [ ] Implement: Use Data Providers for Parameterized Scenarios
 - [ ] Implement: Verify Side Effects with Mock Expectations
 - [ ] Implement: Test All Service Classes with Full Branch Coverage (~175 source files)
+  - Progress 5 Dec (integriq-2): `Credential\DeclarationNarrowing` (27 tests: catalogue refusals and pattern inclusion incl. traversal and glob syntax) and `Credential\DeclarationDigest` (5 tests: canonical key order, list order, value and float changes); break-checked (dropping the `..` guard or the `ksort` fails 3).
   - Progress 5 Dec (or-08): `Search\Service\Aggregation\TimeseriesDateRangeFilter` (17 tests, from draft #11132, break-checked there; green on main 5 Dec).
   - Progress (not complete): direct tests for `DependentValuePairCheck`, `RuleFlag`, `ValidationVerdict`, `Dmn\RuleMatch`, `DeploymentOrigin`, `Flow\Nodes\DecisionTablePlan`, `ShippedBaseline\LeafReset`, `AnnotatedProperties`, `Aggregation\JoinedColumnProjection`, `File\FolderAccessDenial`, `Integration\Providers\EmailListPaging` (37 tests, each file break-checked).
   - Progress (not complete): `Notifications\NotificationDigestValidator`, `Mcp\Chat\RetrievedSource`, `Integration\PropertyReferenceValidationTrait`, `Files\File\ChunkMatchRun`, `Notifications\Controller\Support\QueryText`, `Import\MappingErrorRow`, `Archival\RetentionScanCriteria`, `RegisterSlugProbe`, `ObjectSource\DefensiveGetters`, `Notifications\Controller\Support\NotificationRequestTrait` (38 tests, each file break-checked).

@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/record-tasks-tab/specs/flow-tasks/spec.md
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-each-task-row-says-which-verbs-the-caller-may-run-on-it
  */
 
 declare(strict_types=1);

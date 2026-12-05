@@ -7,5 +7,6 @@
     "gdprEntityMapper": "gdprEntityMapper",
     "logger": "logger",
     "matcher": "matcher",
+    "personCapacity": "personCapacity",
     "rootFolder": "rootFolder"
 }

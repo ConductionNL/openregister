@@ -68,7 +68,12 @@ use Throwable;
  *
  * @spec openspec/changes/archive-members-are-searchable/specs
  */
-class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSettingsInterface, UploadSettingsReaderInterface, CapacityPolicyReaderInterface {
+class FileSettingsHandler implements
+	FileSettingsReaderInterface,
+	RedactionSettingsInterface,
+	UploadSettingsReaderInterface,
+	CapacityPolicyReaderInterface
+{
 
 	/**
 	 * App config key holding the OpenAnonymiser password.
@@ -277,7 +282,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
 	public static function withCeiling(array $fileSettings, array $source): array {
 		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
@@ -300,7 +305,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return array{partSizeBytes: int, sessionTtl: string}
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
@@ -346,7 +351,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @throws UploadPartSizeOutOfRangeException When the part size is outside the bounds.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	private static function submittedUpload(mixed $submitted): array {
 		if (is_array($submitted) === true
@@ -601,7 +606,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return bool True when review is required.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function requireReview(): bool {
 		return (($this->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
@@ -613,7 +618,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return bool True when a colleague must anonymise what someone checked.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function fourEyes(): bool {
 		return (($this->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
@@ -626,7 +631,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return string The retention.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function originalRetention(): string {
 		return self::normaliseRetention(value: ($this->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null));
@@ -640,7 +645,7 @@ class FileSettingsHandler implements FileSettingsReaderInterface, RedactionSetti
 	 *
 	 * @return string `keep` or the duration.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function normaliseRetention(mixed $value): string {
 		if (is_string($value) === false || preg_match('/^P(?!$)(\d+Y)?(\d+M)?(\d+W)?(\d+D)?(T(?=\d)(\d+H)?(\d+M)?(\d+S)?)?$/', $value) !== 1) {

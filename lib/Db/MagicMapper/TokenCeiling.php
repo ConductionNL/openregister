@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
  * carries, the same marker the PHP ceiling reads, so the two verdicts read
  * one condition from one place.
  *
- * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+ * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
  */
 final class TokenCeiling {
 
@@ -72,7 +72,7 @@ final class TokenCeiling {
 	 *
 	 * @return string|null The predicate, or null when the grant puts none on the rows.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	public function predicate(RbacAccessCall $call): ?string {
 		if (is_array(($call->authorization[TokenGrantNarrower::MARKER] ?? null)) === false) {
@@ -109,7 +109,7 @@ final class TokenCeiling {
 	 *
 	 * @return bool True when refused.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	public function refuses(?array $authorization, string $action, ?array $objectData): bool {
 		if (is_array(($authorization[TokenGrantNarrower::MARKER] ?? null)) === false
@@ -139,7 +139,7 @@ final class TokenCeiling {
 	 *
 	 * @return array{bypass: bool, conditions: array<int, string>} The result under the ceiling.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1c
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1c
 	 */
 	public static function under(array $result, string $ceiling): array {
 		if (($result['bypass'] ?? false) === true) {

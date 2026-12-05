@@ -45,6 +45,7 @@ use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Service\Anonymisation\PersonCapacity;
 use OCP\Files\File as NcFile;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
@@ -129,6 +130,13 @@ class ManualEntityService {
 	private readonly IDBConnection $db;
 
 	/**
+	 * The object an object's file belongs to, and that object's file rules.
+	 *
+	 * @var ManualEntityRecording
+	 */
+	private readonly ManualEntityRecording $recording;
+
+	/**
 	 * Structured log sink for write-access failures and forensic context on rollback paths.
 	 *
 	 * @var LoggerInterface
@@ -142,12 +150,14 @@ class ManualEntityService {
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
 	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
 	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
 		LoggerInterface $logger,
 		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?PersonCapacity $personCapacity = null,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
 		$this->entityRelationMapper = $catalogue->entityRelationMapper;
@@ -156,6 +166,7 @@ class ManualEntityService {
 		$this->auditTrailMapper = $recording->auditTrailMapper;
 		$this->rootFolder = $recording->rootFolder;
 		$this->db = $recording->db;
+		$this->recording = $recording;
 		$this->logger = $logger;
 	}//end __construct()
 
@@ -338,11 +349,45 @@ class ManualEntityService {
 	}//end transactionFailure()
 
 	/**
+	 * Whether the file belongs to an object the actor may read and update.
+	 *
+	 * @param ManualEntityRequest $request The manual-entity input.
+	 *
+	 * @return bool True when the object's rules let the actor change it.
+	 *
+	 * @throws ManualEntityException When the object may be read but not updated.
+	 */
+	private function objectFileWritable(ManualEntityRequest $request): bool {
+		$owners = $this->recording->fileOwners;
+		$access = $this->recording->objectFileAccess;
+		if ($owners === null || $access === null) {
+			return false;
+		}
+
+		try {
+			$object = $owners->objectOwningFile(fileId: $request->fileId);
+		} catch (Throwable $e) {
+			throw $this->lookupFailure(request: $request, error: $e);
+		}
+
+		if ($object === null || $access->mayRead(object: $object) === false) {
+			return false;
+		}
+
+		if ($access->mayUpdate(object: $object) === false) {
+			throw $this->writeDenied(request: $request, node: null);
+		}
+
+		return true;
+	}//end objectFileWritable()
+
+	/**
 	 * Verify the acting user can write the target file.
 	 *
 	 * Mirrors `EntityRelationsController::canWriteFile`: the file MUST
 	 * be reachable in the actor's user-folder and `isUpdateable()`
-	 * MUST return true. Denial is reported as a 403 by the controller.
+	 * MUST return true, or belong to an object the actor may update.
+	 * Denial is reported as a 403 by the controller.
 	 *
 	 * @param ManualEntityRequest $request The manual-entity input: the Nextcloud file id and the acting user.
 	 *
@@ -352,6 +397,12 @@ class ManualEntityService {
 	 */
 	private function assertFileWriteAccess(ManualEntityRequest $request): void {
 		$nodes = $this->actorNodes(request: $request);
+
+		// An object's file sits in the openregister account's home, never in
+		// the actor's tree: the object's read and update rules decide it.
+		if (empty($nodes) === true && $this->objectFileWritable(request: $request) === true) {
+			return;
+		}
 
 		if (empty($nodes) === true) {
 			// No node visible to the actor. Per the spec a write-blocked
@@ -542,6 +593,7 @@ class ManualEntityService {
 		$fileId = $placement->fileId;
 		$rowsToInsert = [];
 		$matchesSkipped = 0;
+		$suggest = $this->capacitySuggester(entity: $placement->entity);
 
 		foreach ($matches as $match) {
 			$mention = EntityMention::atMatch(entityId: $placement->entityId(), match: $match);
@@ -564,11 +616,31 @@ class ManualEntityService {
 				'skipAnonymization' => false,
 				'createdAt' => new DateTime(),
 			];
+			if ($suggest !== null) {
+				$rowsToInsert[array_key_last($rowsToInsert)] += $suggest((string) $placement->entity->getValue(), (string) $match['context']);
+			}
 		}//end foreach
 
 		$inserted = $this->entityRelationMapper->insertBatch(rows: $rowsToInsert);
 		return [$inserted, $matchesSkipped];
 	}//end createRelationsForMatches()
+
+	/**
+	 * The capacity suggester for a marked PERSON, as detection gives one (REQ-DKP-001); null for any other type.
+	 *
+	 * @param GdprEntity $entity The marked entity.
+	 *
+	 * @return callable|null The suggester, or null.
+	 *
+	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 */
+	private function capacitySuggester(GdprEntity $entity): ?callable {
+		if ($this->personCapacity === null || $entity->getType() !== EntityRecognitionHandler::ENTITY_TYPE_PERSON) {
+			return null;
+		}
+
+		return $this->personCapacity->forBatch();
+	}//end capacitySuggester()
 
 	/**
 	 * Write the per-operation audit-trail rows.

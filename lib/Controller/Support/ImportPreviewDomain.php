@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
+use OCA\OpenRegister\Service\Import\BaseImportRollback;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
 
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
@@ -41,6 +42,7 @@ final class ImportPreviewDomain {
 	 * @param SourceRowReaderInterface      $reader  The file reader, for hashing and staging.
 	 * @param BaseImportPlanner|null $basePlanner Plans the import of a whole base export.
 	 * @param BaseImportRun|null     $baseRun     Queues a confirmed whole-base import.
+	 * @param BaseImportRollback|null $baseRollback Rolls a whole-base import back.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
@@ -49,6 +51,7 @@ final class ImportPreviewDomain {
 		public readonly SourceRowReaderInterface $reader,
 		public readonly ?BaseImportPlanner $basePlanner = null,
 		public readonly ?BaseImportRun $baseRun = null,
+		public readonly ?BaseImportRollback $baseRollback = null,
 	) {
 	}//end __construct()
 }//end class

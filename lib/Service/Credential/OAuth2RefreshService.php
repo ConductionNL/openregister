@@ -346,7 +346,10 @@ class OAuth2RefreshService implements OAuth2CredentialSweepInterface {
 	private function rotate(OAuth2RefreshTarget $target, OAuth2TokenSet $current): OAuth2TokenSet {
 		$refreshToken = $this->refreshTokenOf(target: $target, current: $current);
 		$response = $this->redeemOrRelink(target: $target, refreshToken: $refreshToken);
-		$rotated = OAuth2TokenSet::fromResponse(response: $response, options: new TokenResponseOptions(requestedScopes: $current->getScopes(), previous: $current));
+		$rotated = OAuth2TokenSet::fromResponse(
+			response: $response,
+			options: new TokenResponseOptions(requestedScopes: $current->getScopes(), previous: $current)
+		);
 		$this->persist(address: new TokenSetAddress(credentialId: $target->credentialId, scope: $target->scope), set: $rotated);
 
 		return $rotated;

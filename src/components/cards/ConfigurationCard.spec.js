@@ -11,7 +11,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import ConfigurationCard from './ConfigurationCard.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn() } }))
 jest.mock('@nextcloud/dialogs', () => ({ showError: jest.fn(), showSuccess: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
@@ -104,7 +104,7 @@ describe('ConfigurationCard imported', () => {
 			remoteVersion: '1.1',
 		})
 		expect(wrapper.classes()).toContain('configurationCard--local')
-		expect(badges(wrapper)).toEqual(['Local', 'myapp', 'Update Available', 'Published'])
+		expect(badges(wrapper)).toEqual(['Local', 'myapp', 'Update available', 'Published'])
 		expect(meta(wrapper)).toEqual(['me/repo', 'v1.0', 'v1.1 available'])
 		expect(wrapper.find('.metaLink').attributes('href')).toBe('https://github.com/me/repo')
 		expect(Object.keys(actions(wrapper))).toEqual([

@@ -393,7 +393,26 @@ class PersonalStateMigrator implements IMigrator {
 	 * A calendar feed token's details, without its value (D-4): what it was
 	 * called, what it showed and when it was made, used, expires or was revoked.
 	 *
-	 * @param array{label: string|null, scopeType: string|null, scopeId: string|null, createdAt: DateTimeInterface|null, expiresAt: DateTimeInterface|null, revokedAt: DateTimeInterface|null, lastReadAt: DateTimeInterface|null} $token The token's details, as the reader gives them.
+	 * @param array $token The token's details, as the reader gives them.
+	 *
+	 * @psalm-param array{
+	 *     label: string|null,
+	 *     scopeType: string|null,
+	 *     scopeId: string|null,
+	 *     createdAt: DateTimeInterface|null,
+	 *     expiresAt: DateTimeInterface|null,
+	 *     revokedAt: DateTimeInterface|null,
+	 *     lastReadAt: DateTimeInterface|null
+	 * } $token
+	 * @phpstan-param array{
+	 *     label: string|null,
+	 *     scopeType: string|null,
+	 *     scopeId: string|null,
+	 *     createdAt: DateTimeInterface|null,
+	 *     expiresAt: DateTimeInterface|null,
+	 *     revokedAt: DateTimeInterface|null,
+	 *     lastReadAt: DateTimeInterface|null
+	 * } $token
 	 *
 	 * @return array<string, string|null>
 	 *
@@ -419,7 +438,26 @@ class PersonalStateMigrator implements IMigrator {
 	/**
 	 * A timeline entry the user wrote, as an archive line: what, where and when.
 	 *
-	 * @param array{objectUuid: string|null, register: string|null, schema: string|null, kind: string|null, visibility: string, message: string|null, created: DateTimeInterface|null} $entry The entry, as the reader gives it.
+	 * @param array $entry The entry, as the reader gives it.
+	 *
+	 * @psalm-param array{
+	 *     objectUuid: string|null,
+	 *     register: string|null,
+	 *     schema: string|null,
+	 *     kind: string|null,
+	 *     visibility: string,
+	 *     message: string|null,
+	 *     created: DateTimeInterface|null
+	 * } $entry
+	 * @phpstan-param array{
+	 *     objectUuid: string|null,
+	 *     register: string|null,
+	 *     schema: string|null,
+	 *     kind: string|null,
+	 *     visibility: string,
+	 *     message: string|null,
+	 *     created: DateTimeInterface|null
+	 * } $entry
 	 *
 	 * @return array<string, string|null>
 	 *

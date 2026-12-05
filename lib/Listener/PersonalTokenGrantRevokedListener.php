@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  *
  * @template-implements IEventListener<TokenInvalidatedEvent>
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class PersonalTokenGrantRevokedListener implements IEventListener {
 
@@ -65,7 +65,7 @@ class PersonalTokenGrantRevokedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof TokenInvalidatedEvent) === false) {

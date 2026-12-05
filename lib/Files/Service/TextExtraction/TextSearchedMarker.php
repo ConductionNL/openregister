@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * was read; a hit on the metadata chunk is read from its own text. Any other
  * hit (a vector hit without its chunk) is looked up once per file.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 class TextSearchedMarker {
 
@@ -66,7 +66,7 @@ class TextSearchedMarker {
 	 *
 	 * @return array<int, mixed>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
 	 */
 	public function mark(array $results): array {
 		foreach ($results as $index => $hit) {
@@ -87,7 +87,7 @@ class TextSearchedMarker {
 	 *
 	 * @return int|null The ceiling in bytes, or null.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
 	 */
 	public static function skippedCeiling(array $chunks): ?int {
 		foreach ($chunks as $chunk) {
