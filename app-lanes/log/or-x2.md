@@ -15,3 +15,4 @@
 - 2026-12-05T12:33:35Z MERGED openregister#11932: calendar feed + platform calendar were empty on magic tables, fixed; 2.1 stays open (NC AppCalendar reads search() rows as Sabre components, ours returns Manager rows)
 - 2026-12-05T12:36:04Z START reimport-real-register-configuration branch app-lane/or-x2/reimport-real-register-configuration
 - 2026-12-05T12:36:04Z ARCHIVED openregister#11936: reimport-real-register-configuration (4.2 live with portaliq; 3.3 DECISION conservative), registry-subscriptions
+- 2026-12-05T12:37:56Z TEST npm run lint on main 5010e041: 0 errors, 828 warnings (pre-existing). composer check:strict running (phpmd stage). Skipped as too deep for this run: external-register-view-leaf 3.1 (needs integriq + source + stub), calendar-change-recomputes-timers 3.2 (no timer-history read API)
