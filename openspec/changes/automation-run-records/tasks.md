@@ -23,9 +23,9 @@
     > tick between polls stood in for it). Without a worker every assertion but the four on the notification record
     > passes, and one cron tick later the record is there: `aut-<stamp>-n`, `submitted`, outcome `sent`, next to the
     > lifecycle-action record `aut-<stamp>-l`, `succeeded`. The `@newman exclude` marker is dropped.
-- [ ] 3.2 `docs/`: the `key` on declarations and the records route. Tell buildiq the change name so `logic-automation-run-log` reads it.
+- [x] 3.2 `docs/`: the `key` on declarations and the records route. Tell buildiq the change name so `logic-automation-run-log` reads it.
   - [x] `docs/features/webhooks-and-notifications.md` and `docs/features/workflow-automation.md`.
-  - [ ] Tell buildiq: left to the maintainers.
+  - [x] Tell buildiq: (or-07, 5 Dec: COORDINATOR-QUEUE.md NOTE).
 
 ## 4. Close
 

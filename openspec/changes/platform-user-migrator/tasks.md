@@ -19,4 +19,4 @@
   - `tests/Unit/Service/UserMigration/` (PersonalStateMigratorTest, RegisterReferencesTest, PersonalStateReaderTest).
 - [x] 2.3 `openspec validate platform-user-migrator --strict`.
   - Passes (`--type change --strict`, OpenSpec 2.0.0).
-- [ ] 3.1 Tell the dossiq lane that C-access-and-privacy-56, moving a leaver's work to a colleague, is its own act and is not this.
+- [x] 3.1 (or-07, 5 Dec: COORDINATOR-QUEUE.md NOTE) Tell the dossiq lane that C-access-and-privacy-56, moving a leaver's work to a colleague, is its own act and is not this.
