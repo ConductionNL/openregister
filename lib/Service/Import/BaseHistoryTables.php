@@ -30,6 +30,8 @@ namespace OCA\OpenRegister\Service\Import;
  * wijziging, logboek, log) AND it has exactly one link column, pointing at
  * another table of the base that is not itself history. Anything else is
  * imported as an ordinary type, so a false negative costs a type, never data.
+ *
+ * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
 final class BaseHistoryTables {
 
@@ -44,6 +46,8 @@ final class BaseHistoryTables {
 	 * @param BaseSet $set The read base.
 	 *
 	 * @return array<string, array{parent: string, column: string}> Keyed by history table name.
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
 	public static function detect(BaseSet $set): array {
 		$history = [];
@@ -71,6 +75,8 @@ final class BaseHistoryTables {
 	 * @param array<string, array{parent: string, column: string}> $history What detect() found.
 	 *
 	 * @return BaseSet
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
 	public static function without(BaseSet $set, array $history): BaseSet {
 		if ($history === []) {
@@ -102,6 +108,8 @@ final class BaseHistoryTables {
 	 * @param array<string, array{parent: string, column: string}> $history What detect() found.
 	 *
 	 * @return array<string, array{parent: string, rows: int}>
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
 	public static function summary(BaseSet $set, array $history): array {
 		$summary = [];

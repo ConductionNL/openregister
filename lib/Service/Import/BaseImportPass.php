@@ -89,6 +89,8 @@ final class BaseImportPass {
 	 * @param string $rowId The source row id.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
 	public function uuidOf(string $table, string $rowId): ?string {
 		return ($this->uuids[$table][$rowId] ?? null);

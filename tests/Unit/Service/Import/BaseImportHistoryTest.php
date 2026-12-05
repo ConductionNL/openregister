@@ -57,7 +57,8 @@ final class BaseImportHistoryTest extends TestCase {
 		);
 
 		$this->assertSame(['table' => 'Statushistorie', 'parent' => 'Meldingen', 'entries' => 3, 'skipped' => 0], $outcome);
-		$this->assertSame(['uuid-a', 'uuid-a', 'uuid-b'], array_map(static fn (ObjectAuditEntry $entry): string => $entry->object->getUuid(), $this->written));
+		$uuids = array_map(static fn (ObjectAuditEntry $entry): string => $entry->object->getUuid(), $this->written);
+		$this->assertSame(['uuid-a', 'uuid-a', 'uuid-b'], $uuids);
 		$first = $this->written[0];
 		$this->assertSame(BaseImportHistory::ACTION, $first->action);
 		$this->assertSame(['beheer', 'Beheerder'], [$first->actorId, $first->actorName]);

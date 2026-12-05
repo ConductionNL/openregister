@@ -101,6 +101,7 @@ class BaseImportRun {
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
 	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
 	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
+	 * @param BaseImportHistory|null          $history        Writes history tables onto the audit trail, or null where a test built the run without it.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,

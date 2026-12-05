@@ -33,6 +33,8 @@ use Throwable;
  * Entries are stamped at import time: the trail is hash-chained and cannot be
  * backdated, so the row's own date stays in the context with its other values.
  * A rollback leaves them, as the trail is append-only.
+ *
+ * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
  */
 class BaseImportHistory {
 
@@ -61,6 +63,8 @@ class BaseImportHistory {
 	 * @param string|null               $actorName The importing user's display name.
 	 *
 	 * @return array{table: string, parent: string, entries: int, skipped: int}
+	 *
+	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
 	 */
 	public function write(
 		BaseTable $table,
