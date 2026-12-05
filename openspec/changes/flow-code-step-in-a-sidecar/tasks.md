@@ -19,6 +19,7 @@
 ## 3. Proof and docs
 
 - [ ] 3.1 Add `tests/e2e/ci/flow-code-step.spec.ts` on a stack with the runner: a flow with a code step that upper-cases a field, run it, and read the trace. (live pass, decision 139)
+  > Open 5 Dec (or-06): needs AppAPI with a Docker daemon and the `flow-code-runner` ExApp registered (image from `make flow-code-runner`); not set up in this run.
 - [x] 3.2 Document the node, the runner install and the limits in `docs/`. (`docs/features/flows.md`, `openregister.code`.)
 
 Acceptance:

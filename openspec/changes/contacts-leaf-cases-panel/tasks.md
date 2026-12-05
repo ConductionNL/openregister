@@ -52,3 +52,4 @@
       narrow further and widen never; its own tests cover it.
 - [ ] 3.2 `tests/e2e/ci/contacts-leaf-cases-panel.spec.ts`: link a contact (not run: e2e waits on the surfaces and needs a browser)
       to two objects, open the detail surface, see both under their schema.
+  > Open 5 Dec (or-06): OpenRegister places neither widget on a page of its own; the surfaces are placed by dossiq (DqContact, DqOrganisatie). The component is covered by nextcloud-vue `CnContactCasesWidget.spec.js` and the endpoint live; this e2e runs once a page declares `contact-search` or `contact-cases`.
