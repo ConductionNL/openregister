@@ -6,3 +6,5 @@ PHASE 1 BUILD
 - 2026-12-05T13:05:55Z MERGED dossiq#8266 case-access-declared-not-guarded 0.1-4.1 (handle verb + onUndecidable closed declared, CaseAccessQuestion asks OpenRegister, CaseAccessGuard/CaseAccessPolicy deleted). Open: 4.2 Playwright + team + deelzaak live; 4.3 done in openregister#11967 (tick pending in dossiq tasks.md)
 - 2026-12-05T13:05:55Z MERGED openregister#11967 (declares-object-access 6.1 ticked)
 - 2026-12-05T13:07:44Z START procedures-are-configuration-dossiq branch app-lane/dossiq-2/procedures-are-configuration-dossiq (T14 tick)
+- 2026-12-05T13:08:27Z MERGED dossiq#8268 procedures-are-configuration-dossiq T14 ticked (baseline .procedure-code-baseline.json 103->61). Left T02-T13: each an R-section of several PRs (packages installer, integriq/filinq moves, DMN, decidiq mandate registry); T13 code halves done, left: fragment filenames 45-deelzaak-seed.json / 70-document-zaakdossier.json (gate-119 count unmeasured without hydra) and schema-level names
+- 2026-12-05T13:08:27Z NOTE stack: NC 34 + PG16 (embedded-postgres as user pgu, /srv/pgdata port 54329), OR at #11962 branch, dossiq at case-access branch; seeded demo + users alice/tom/mallory
