@@ -325,3 +325,4 @@ NEEDS-COORDINATOR: merge design-system#1376 (squash, commit title "fix(compdiff)
 - 2026-12-05T09:33Z coordinator: design-system#1376 MERGED abede88ab86c2b00261a1543ad3ff3dfc622cb58 [skip ci]; NEEDS-COORDINATOR cleared.
 2026-12-05T09:34:00Z design-system#1376 MERGED (abede88): compdiff measures a ground's ::before glyph; NEEDS-COORDINATOR for #1376 cleared.
 MEASURING frankendesk run 47504873658 (dispatched by FD 09:33Z at workspace-demo main pins, compdiff at design-system abede88 = #1376, boards frankendesk-Header,frankendesk-AppMenu,frankendesk-Sidebar). Expect AppMenu 16 -> about 4. Next: Header search width 380 vs 394. Event needed: that run completes; next FD run publishes it. Lease released.
+RUNNING 2026-12-05T11:28:24Z
