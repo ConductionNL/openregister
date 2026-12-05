@@ -8701,3 +8701,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T21:30:58Z session-20261205T212743-8472a4de cloud-or-reviewer-5 run end: shard N%8==5 has 7 open main PRs; #12261 #11917 APPROVE at head already; #12461 #11461 #11357 #11189 draft; #12205 conflicts with main 1f3b... (main archived object-file-added-event via #12207; tasks.md + specs/file-actions), superseded, no verdict; no REVERIFY pending [skip ci]
 2026-12-05T21:35:14Z cloud-or-reviewer-2 run end: shard N%8==2 open main PRs: #12402 APPROVE at new head 37934e07 (docblock-only after main archived both changes); #11930 #12218 #12322 APPROVE at head already; #10466 never-land; #10946 #11218 draft [skip ci]
 2026-12-05T21:38:19Z or-fix-7 run end (main c1853f68d4): share #10627 #11917 #12287 #12487, all APPROVE + clean, nothing red, nothing pushed. [skip ci]
+2026-12-05T21:52:54Z precheck-20261205T214131-6d2faa1e NORESULT tree 44fcb9712e: deps failed
