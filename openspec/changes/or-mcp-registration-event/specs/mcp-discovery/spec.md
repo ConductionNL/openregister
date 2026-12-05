@@ -14,22 +14,29 @@ The event SHALL be dispatched once, when the tool catalogue is built.
 - **WHEN** the MCP tool service is built
 - **THEN** that provider's tools are in the catalogue
 
-### Requirement: Both discovery paths coexist during migration (REQ-MCP-D-002)
+### Requirement: AppHost leaves are collected after announced providers (REQ-MCP-D-002)
 
-The announced path SHALL be collected FIRST, and the legacy container-alias
-scan SHALL still run afterwards for one release.
+The announced path SHALL be collected FIRST. A provider class a leaf app names
+through AppHost's `Bootstrap::register()` (`mcpProvider`) SHALL be collected
+after it, resolved from that leaf's own container.
 
-A provider whose `appId` is already present SHALL be skipped, so an app that
-has migrated is never collected twice.
+A provider whose `appId` is already present SHALL be skipped, so an app is never
+collected twice.
 
-Removing the alias scan in the same change would break every app that has not
-yet migrated.
+OpenRegister SHALL NOT scan installed apps for a container alias
+(`IMcpToolProvider::<appId>`): the alias scan and its cache are removed.
 
-#### Scenario: A migrated app is collected once
+#### Scenario: An app is collected once
 
-- **GIVEN** an app that both announces a provider and registers the legacy alias
+- **GIVEN** an AppHost leaf that names a provider and also announces it
 - **WHEN** discovery runs
 - **THEN** exactly one provider for that app is in the catalogue
+
+#### Scenario: An alias alone is not discovered
+
+- **GIVEN** an app that only registers `OCA\OpenRegister\Mcp\IMcpToolProvider::<appId>` in its container
+- **WHEN** discovery runs
+- **THEN** no provider for that app is in the catalogue
 
 ### Requirement: Discovery never takes the container down (REQ-MCP-D-003)
 

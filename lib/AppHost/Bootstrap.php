@@ -209,7 +209,7 @@ class Bootstrap {
 	}//end registerPlanes()
 
 	/**
-	 * Register the dashboard widgets and the MCP provider alias one leaf named.
+	 * Register the dashboard widgets and declare the MCP provider one leaf named.
 	 *
 	 * @param IRegistrationContext $context  Leaf registration context.
 	 * @param LeafAdoption         $adoption The leaf's app id and overrides.
@@ -225,7 +225,7 @@ class Bootstrap {
 
 		$mcpProvider = $adoption->mcpProvider();
 		if ($mcpProvider !== null) {
-			$context->registerServiceAlias('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . $adoption->appId, $mcpProvider);
+			LeafMcpProviders::declare(appId: $adoption->appId, providerClass: $mcpProvider);
 		}
 	}//end registerExtras()
 

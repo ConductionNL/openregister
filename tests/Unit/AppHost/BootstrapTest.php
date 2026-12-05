@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCA\OpenRegister\AppHost\LeafAdoption;
+use OCA\OpenRegister\AppHost\LeafMcpProviders;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/RecordingRegistrationContext.php';
@@ -60,7 +61,8 @@ class BootstrapTest extends TestCase {
 
 		// Widget + MCP passthrough.
 		$this->assertSame(['OCA\\PetStoreFixture\\Dashboard\\ExampleWidget'], $context->widgets);
-		$this->assertSame('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::petstore', $context->aliases[0]['alias']);
+		$this->assertSame(['petstore' => 'OCA\\PetStoreFixture\\Mcp\\ExampleToolProvider'], array_intersect_key(LeafMcpProviders::all(), ['petstore' => true]));
+		$this->assertSame([], array_filter($context->aliases, static fn (array $alias): bool => str_contains($alias['alias'], 'IMcpToolProvider')));
 	}//end testRegistersLeafControllerServiceNames()
 
 	/**
