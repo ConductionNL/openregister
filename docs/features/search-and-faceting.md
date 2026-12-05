@@ -61,6 +61,18 @@ GET /api/objects/meldingen-register/meldingen?_search=geluidsoverlast&_content_s
 - The response envelope never leaks chunk-shaped fields (`chunk_id`, `text_content`, `score`, etc.) — every row is a normal object row.
 - On PostgreSQL, chunk matches are `ts_rank`-scored. On backends without a `tsvector` index (e.g. MariaDB), chunk matches are found via an unranked substring scan — the match set is the same, but ordering may differ.
 
+#### Search inside files on the Tables page
+
+On the Tables page, switch on **Also search inside files** next to the search box. The
+search then also finds records whose attached files contain your words, and a record
+found that way shows **Found in** with the file's name under its title. Only the name is
+shown: no text from the file appears in the list, and you only see records you may
+read. Switch it off to search the records' own fields again. The switch is remembered in
+the page address (`contentSearch=1`), so a shared link opens with it on.
+
+A search inside files looks at the best 50 matching passages, so on a very large set a
+record whose file matches weakly may be missing; narrow the search to find it.
+
 ## Field-Level Filtering
 
 Any schema property can be used as a filter parameter with comparison operators:
