@@ -34,8 +34,11 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Live-verify the three seed flows from design.md end to end through the flow UI, not the API — the composite-match `upsert` into a cache register, the guarded `delete` eviction, and the `update` recording a triage verdict
+- [x] 4.1 Live-verify the three seed flows from design.md end to end through the flow UI, not the API — the composite-match `upsert` into a cache register, the guarded `delete` eviction, and the `update` recording a triage verdict
+  - 2026-12-05 (or-x2), Nextcloud 34 + PostgreSQL 16, OpenRegister main: `tests/e2e/ci/flow-object-write.spec.ts` 3 passed (twice). Each flow is drawn on the canvas (object trigger, "Write an object" with its config in the step's JSON pane, End), set to run immediately in the flow's settings, enabled and published in the UI. Upsert: a created source record gives one cache entry, changing it updates that entry (total stays 1). Delete: a retirement item soft-deletes the matching entry (read answers 404); a second retirement of the same id completes (`onNoMatch: skip`). Update: the verdict and rationale land on the finding and its unnamed `title` survives. The triage flow takes its verdict from a verdict record instead of an agent step (no agent app in the sandbox).
+  - This run found every sync flow on an object event failing (`FlowPlaceClaims::claim() must not run inside a transaction`) since saves open a write transaction; fixed in openregister#11985 before this test could pass.
 - [ ] 4.2 Run `composer check:strict`; regression-check existing `patchObject()` / `deleteObject()` callers and confirm opencatalogi and softwarecatalog flows still run unchanged
+  - 2026-12-05 (or-x2): regression check of the callers done: 598 unit tests over the `patchObject()` / `deleteObject()` callers and the object-write node green. Still open: `composer check:strict` is red on main for reasons outside this change (breakdown in openregister#11954), and opencatalogi's harvest flows (`lib/Settings/register.d/*-harvest.json`) need GitHub and council sources the sandbox cannot reach; softwarecatalog is outside the lanes' reach.
 
 ## Acceptance criteria
 

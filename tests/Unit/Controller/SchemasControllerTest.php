@@ -551,6 +551,30 @@ class SchemasControllerTest extends TestCase {
 	}//end testASchemaBlockBeyondTheEditorsRightsIsRefused()
 
 	/**
+	 * Adding a group to a role in the schema's role matrix grants the actions the register defines for that role.
+	 *
+	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
+		$this->currentUserIsAdmin = false;
+		$this->heldActions = ['read', 'update'];
+		$schema = $this->managedSchema(read: ['redactie']);
+		$schema->setSlug('publicatie');
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setConfiguration(['roles' => [['name' => 'editor', 'actions' => ['read', 'update', 'delete']]]]);
+		$this->registerMapper->method('getFirstRegisterWithSchema')->willReturn(9);
+		$this->registerMapper->method('find')->willReturn($register);
+		$this->request->method('getParams')->willReturn(['authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]]]);
+		$this->schemaMapper->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused()
+
+	/**
 	 * A manager who is not an administrator cannot hand on manage.
 	 *
 	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002

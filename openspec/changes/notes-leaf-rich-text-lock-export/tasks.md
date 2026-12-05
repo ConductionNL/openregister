@@ -27,6 +27,6 @@
   - Done 5 Dec 2026 (or-05): the leaf's sanitised render is pinned in nextcloud-vue `tests/components/CnNoteBodyMarkdown.spec.js` ('renders a heading as a heading and a script tag as text', an unsafe link stays text), beside the lock guard and export-order tests listed below.
   - Export order: `NoteJournalExporterTest`, `NotesControllerJournalTest`, `NotesControllerJournalPdfTest`, `RowsPdfSectionTest`. The lock guard was covered with 2.x.
   - Sanitising where this repository renders a note: `NoteJournalExporterTest::testAScriptInANoteIsEscapedOnThePdfJournalSheet` (a heading stays its text, a script tag is escaped). The leaf's own sanitised render waits on 1.1 in `@conduction/nextcloud-vue`.
-- [ ] 4.2 `tests/e2e/ci/notes-leaf-lock.spec.ts`: write a note with a
+- [x] 4.2 `tests/e2e/ci/notes-leaf-lock.spec.ts`: write a note with a
       heading, lock it, see the edit control gone and the lock badge.
-  - Waiting (5 Dec 2026, or-05): the lock action and badge in the notes tab landed in nextcloud-vue#2850; the spec runs once a -dev build with it is out and OpenRegister takes it.
+  - Done 5 Dec 2026 (or-05): green against a live Nextcloud 34 + PostgreSQL 16 with OpenRegister main (nextcloud-vue 2.312.0-dev.15, which carries #2850). The record opens on the integrations surface; the note's `# Besluit` renders as a heading, the Lock note action locks it, the lock line shows, the API reads `locked: true`, and edit, delete and lock are gone from the note's menu.
