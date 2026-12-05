@@ -60,7 +60,7 @@ rather than a model to add.
 
 ## 5. Seeding
 
-- [~] 5.1 The repair-time seed available as an administered action on a running
+- [x] 5.1 The repair-time seed available as an administered action on a running
   instance, writing drafts. Done: `POST /api/configuration/seed` (admin only,
   `ConfigurationSeedController`) opens a draft set and stages the defaults the
   settings getters answer, so the defaults live in one place; keys the instance
@@ -68,6 +68,7 @@ rather than a model to add.
   `SeedActionProvider` interface so a leaf app can expose the payload its repair
   seeder writes (dossiq's `lib/Repair/Seed.php` first), behind
   `POST /api/configuration/seed/{provider}`.
+  Built 5 Dec 2026 (or-05): `SeedActionProviderInterface` (`getId`, `getLabel`, `seedEntries`: layer, layerRef, configKey, value), collected through `RegisterSeedActionProvidersEvent` by `SeedActionProviderRegistry`; `ConfigurationSeedService::seedFrom()` stages a provider's entries in a new draft set, skipping and naming what the instance already sets and any entry without a valid address; `POST /api/configuration/seed/{provider}` (administrator only) answers 201, or 404 for a provider no installed app offers. Docs: `docs/technical/seed-action-providers.md`. Tests: `ConfigurationSeedServiceTest` (3 new), `ConfigurationSeedControllerTest` (2 new). Live (NC 34 + PostgreSQL 16): admin 404 naming the unknown provider, a plain user 403. dossiq's `lib/Repair/Seed.php` adopting it is dossiq's lane.
 
 ## 6. Tests
 
