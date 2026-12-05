@@ -65,13 +65,13 @@ class ManualEntityServiceConstructorGoldenTest extends TestCase {
 	private function argumentsFor(string $class): array {
 		$arguments = [];
 		foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
-			$type = (string)$parameter->getType();
+			$type = ltrim((string)$parameter->getType(), '?');
 			if (class_exists($type) === true && (new ReflectionClass($type))->isFinal() === true) {
 				$arguments[] = new $type(...$this->argumentsFor($type));
 				continue;
 			}
 
-			$double = $this->createMock(ltrim($type, '?'));
+			$double = $this->createMock($type);
 			$this->doubles[$parameter->getName()] = $double;
 			$arguments[] = $double;
 		}

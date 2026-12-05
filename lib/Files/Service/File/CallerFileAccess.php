@@ -77,29 +77,23 @@ final class CallerFileAccess {
 	}//end mayOpen()
 
 	/**
-	 * Whether the caller may write a new file next to the given file.
+	 * Whether an object's rules let the caller write a new file next to the given file.
 	 *
-	 * An object's file is answered by the object's addFiles rule; any other
-	 * file by whether its folder in the caller's tree accepts new files.
+	 * An object's file is answered by the object's read and addFiles rules.
+	 * A file that belongs to no object keeps the caller's own file access,
+	 * which mayOpen() already decided.
 	 *
 	 * @param int $fileId Nextcloud file ID.
 	 *
-	 * @return bool True when the caller may add a file to the file's folder.
+	 * @return bool False only when the file belongs to an object whose rules refuse.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
-	public function mayAddBeside(int $fileId): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
+	public function objectAllowsAddingBeside(int $fileId): bool {
+		if ($this->userSession->getUser() === null) {
 			return false;
 		}
 
-		$verdict = $this->fileChangeScope?->mayAddBeside(fileId: $fileId);
-		if ($verdict !== null) {
-			return $verdict;
-		}
-
-		$node = $this->rootFolder->getUserFolder($user->getUID())->getFirstNodeById($fileId);
-		return $node !== null && $node->getParent()->isCreatable() === true;
-	}//end mayAddBeside()
+		return $this->fileChangeScope?->mayAddBeside(fileId: $fileId) ?? true;
+	}//end objectAllowsAddingBeside()
 }//end class

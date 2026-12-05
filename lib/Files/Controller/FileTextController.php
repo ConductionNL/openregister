@@ -374,12 +374,6 @@ class FileTextController extends Controller {
 			);
 		}
 
-		// The anonymised copy is a new file in the original's folder, so the
-		// caller needs the right to add a file there, not only to read.
-		if ($this->fileAccess->mayAddBeside(fileId: $fileId) === false) {
-			return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
-		}
-
 		try {
 			$this->logger->info(
 				message: '[FileTextController] Anonymizing file',
@@ -390,6 +384,12 @@ class FileTextController extends Controller {
 			$refusal  = $this->anonymizeRefusal(fileNode: $fileNode);
 			if ($refusal !== null) {
 				return $refusal;
+			}
+
+			// The anonymised copy is a new file in the original's folder, so an
+			// object's file needs the object's addFiles right, not only read.
+			if ($this->fileAccess->objectAllowsAddingBeside(fileId: $fileId) === false) {
+				return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
 			}
 
 			$entities = $this->anonymizationEntities(fileId: $fileId);
