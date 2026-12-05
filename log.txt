@@ -8703,3 +8703,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T21:38:19Z or-fix-7 run end (main c1853f68d4): share #10627 #11917 #12287 #12487, all APPROVE + clean, nothing red, nothing pushed. [skip ci]
 2026-12-05T21:52:54Z precheck-20261205T214131-6d2faa1e NORESULT tree 44fcb9712e: deps failed
 2026-12-05T22:03:42Z precheck-20261205T214131-6d2faa1e GREEN tree 000477f9dc on dev c1853f68d4 prs 1 front=skip: Tests: 71610, Assertions: 260556, Failures: 1, Warnings: 2, Deprecations: 4, PHPUnit Deprecations: 1, Notices: 1, Skipped: 39.
+2026-12-05T22:07:38Z precheck-20261205T214131-6d2faa1e RED tree b52d57f1ad prs 1 front=red: Tests: 71609, Assertions: 260554, Failures: 1, Warnings: 3, Deprecations: 4, PHPUnit Depre; first failures: FAIL exapps/flow-code-runner/test/run.test.js;FAIL exapps/flow-code-runner/test/server.test.js;FAIL src/entities/entityConstructors.golden.spec.js
