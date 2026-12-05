@@ -24,7 +24,8 @@ Built: `Version1Date20261121170000` adds `client` and rebuilds `idx_or_apicall_u
 ## 4. Docs and end-to-end test
 
 - [ ] 4.1 Add `docs/api/client-libraries.md`: install, authenticate, the version rule in design D-3, typed generation, and the `openapi-generator` recipe for Java, C# and PHP. Verify: `npm run build` in `docs/` succeeds; the Java recipe is run in the TypeScript repository's CI and compiles.
-- [ ] 4.2 Add `tests/e2e/ci/api-client-libraries.spec.ts`: a call with the TypeScript client's `User-Agent` shows its client name and version in the caller record read by an administrator, and a deprecated contract answers with `Deprecation`. Verify: the spec runs green in the Playwright CI project.
+- [x] 4.2 Add `tests/e2e/ci/api-client-libraries.spec.ts`: a call with the TypeScript client's `User-Agent` shows its client name and version in the caller record read by an administrator, and a deprecated contract answers with `Deprecation`. Verify: the spec runs green in the Playwright CI project.
+      > 5 Dec 2026 (hermiq, overflow): added. Three cases against a live instance (Nextcloud 34.0.6, OpenRegister main 92d95e2c, SQLite: the sandbox refused a PostgreSQL start; the spec reads API answers only), 3/3 green: a call with `User-Agent: openregister-client-ts/1.2.<run-unique patch>` is a row of its own in `GET /api/callers` with the principal, route and count; a browser `User-Agent` never becomes a client value (every row's `client` is empty or an official library with its version); with contract 1 declared deprecated (sunset 2027-06-30, successor 2) a library call answers 200 with `Deprecation`, `Sunset` and the successor `Link`, and the caller record shows the library on version 1. The declaration is put back in a `finally`. The library itself is not installed: the server reads only the `User-Agent`, so the string is the request. The library-side warn-once stays with 2.1.
 
 ## Acceptance
 

@@ -110,7 +110,7 @@ test.describe.serial('The client libraries, seen from the instance', () => {
 		}
 	})
 
-	test('a developer is warned before the sunset', async ({ request }) => {
+	test('a library call on a deprecated contract learns its sunset and successor', async ({ request }) => {
 		const before = await request.get(DECLARATION)
 		test.skip(
 			before.status() === 403,
@@ -126,7 +126,7 @@ test.describe.serial('The client libraries, seen from the instance', () => {
 						id: '1',
 						status: 'deprecated',
 						deprecatedOn: '2026-09-01',
-						sunset: '2027-03-01',
+						sunset: '2027-06-30',
 						successor: '2',
 					},
 					{ id: '2', status: 'supported' },
@@ -147,7 +147,10 @@ test.describe.serial('The client libraries, seen from the instance', () => {
 				response.headers().deprecation,
 				'the library reads the deprecation from the call it made',
 			).toBe('Tue, 01 Sep 2026 00:00:00 GMT')
-			expect(response.headers().sunset).toBe('Mon, 01 Mar 2027 00:00:00 GMT')
+			expect(response.headers().sunset).toBe('Wed, 30 Jun 2027 00:00:00 GMT')
+			expect(response.headers().link, 'and where to go next').toContain(
+				'rel="successor-version"',
+			)
 
 			const rows = (await callerRows(request)).filter(
 				(row) => row.client === client,
