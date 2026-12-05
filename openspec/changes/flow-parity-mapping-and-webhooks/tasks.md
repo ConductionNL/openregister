@@ -101,6 +101,7 @@ silently completing) when it cannot do its work.
 
 - [ ] 7.1 Playwright e2e over the flow surface, each assertion observed failing (live pass, decision 139)
       before it passes.
+      Webhook part done (or-02, 5 Dec): tests/e2e/ci/flow-webhook-delivery.spec.ts 4/4 on NC 34 + PG 16; against the controller, trigger node, validator and routes from before #11707 three of the four fail (400 expected, 201 got; 201 expected, 404 got; 401 expected, 404 got), the fourth guards the signature default that already held. Open: the map node and write-file node over HTTP (write-file needs files_antivirus on the e2e instance).
 - [ ] 7.2 Confirm the mapping-parity test from 1.4 is still meaningful after
       consolidation — with one implementation left it can no longer compare two,
       so replace it with a fixture asserting the retained behaviours.
