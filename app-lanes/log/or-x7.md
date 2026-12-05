@@ -32,3 +32,4 @@
 - 2026-12-05T23:31:29Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12520 (9900d2a0): FIX ChunkedUploadService::open sha256 pattern lacked D (a 'hash\n' session failed only at complete); refusal cases added, 19 upload tests green.
 - 2026-12-05T23:32:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12521 (a16e9745): MdtoBestandGenerator::missingInputs direct (21 tests, 7/7 mutations; was only mocked).
 - 2026-12-05T23:33:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12522 (c4179220): FIX working-calendar exceptions and working-pattern absences accepted 'Y-m-d\n' (silently ignored holiday/absence); refusal case each, 470 timer tests green.
+- 2026-12-05T23:34:48Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12523 (177e4049): FIX ImportValueCaster::dateTime (3 patterns) + ObjectDateValues::dateOnly lacked D (import mangled 'Y-m-d\n', save kept the newline); 495 import/date tests green.
