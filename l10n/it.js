@@ -2992,7 +2992,7 @@ OC.L10N.register(
     "Recommended: 5 sources" : "Consigliato: 5 origini",
     "Recomputes every hash and compares it with the one stored. This reads the whole audit trail, so it is run on request rather than each time this page opens." : "Ricalcola ogni hash e lo confronta con quello memorizzato. Questo legge l'intero registro di audit, perciò viene eseguito su richiesta e non a ogni apertura di questa pagina.",
     "Reconnect" : "Ricollega",
-    "Record" : "Nome del record",
+    "Record" : "Record",
     "Record a field-level redaction on this case. The redaction and its ground are logged in the case audit trail." : "Registra un oscuramento a livello di campo su questo caso. L'oscuramento e il relativo motivo vengono registrati nella traccia di audit del caso.",
     "Record a proposed denial ground for this request. Drafting does not require a regulator reference; finalising the denial does." : "Registra un motivo di rifiuto proposto per questa richiesta. La stesura non richiede un riferimento dell'autorità di controllo; la finalizzazione del rifiuto sì.",
     "Record a regulator reference" : "Registra un riferimento dell'autorità di controllo",
