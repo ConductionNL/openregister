@@ -26,3 +26,5 @@
 - 2026-12-05T13:22:54Z MERGED openregister#11994 or-flow-object-write-node 4.1 (flow-object-write.spec.ts 3 passed twice on NC34+PG16, all three seed flows drawn in the UI); 4.2 open: strict red on main (#11954), opencatalogi harvest flows need external sources
 - 2026-12-05T13:22:54Z ARCHIVED openregister#11995: search-over-history-and-an-administered-dictionary
 - 2026-12-05T13:22:54Z BLOCKED example-set-read-back-names-its-error 4 (reading the workspace-demo ministry build's proof is a workspace-demo CI run; lanes never trigger workflows)
+- 2026-12-05T13:23:37Z START OVERFLOW openregister/a-rule-that-reaches-nobody-says-so (all ticked, archive) branch app-lane/or-x2/archive-batch-5
+- 2026-12-05T13:23:37Z START OVERFLOW openregister/timeline-entry-visibility (2.2 in nextcloud-vue) branch app-lane/or-x2/timeline-entry-visibility-nextcloud-vue
