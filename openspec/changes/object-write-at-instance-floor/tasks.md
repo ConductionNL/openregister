@@ -286,6 +286,7 @@ survives even where the priority moved.
       no-op** — the first implementation ran clean, logged nothing, and produced
       zero CloudEvents where inline produced one. Verified fix: 1 event,
       matching inline.
+      > blocked (or-x1, 5 Dec): deferring `ObjectUpdatedEvent` needs the old object to reach the job, and `DeferredObjectEventJob` re-reads by uuid, which only gives the new state; a background job argument is capped at 4,000 bytes by Nextcloud, so the old snapshot cannot ride along. Needs a design (a snapshot table or a diff the listeners accept) before it is built. NOTE in COORDINATOR-QUEUE.md.
 
 - [x] **Task 8 — decide whether deferral becomes the default.**
       It is opt-in because a flow declaring `executionMode: sync` exists
@@ -307,7 +308,7 @@ survives even where the priority moved.
       good fix and a thin one: any future caller that legitimately has no
       register still reaches a 690 KB statement whose cost is 86 % planning.
       With the index, delete the 2,728-branch `UNION` rather than optimise it.
-      > 5 Dec 2026 (or-x1, overflow): the table, its maintenance on every magic-table write, the backfill (repair step, job, `occ openregister:object-index:rebuild`) and the single-identifier read landed under `object-write-sub-500ms` task 6 (openregister#12037). This change adds the batch read: `findMultipleAcrossAllMagicTables()` (extend preloads, relations, the audit lister, permission checks) now asks `ObjectIndexMapper::locateUuids()` once per 500 uuids and reads only the tables it names, instead of one `UNION ALL` arm per magic table; while the index is incomplete, switched off or the probe fails, it scans as before. Tests: `MagicMapperFindMultipleThroughObjectIndexTest` (6; 3 fail against main's mapper), `ObjectIndexMapperTest` (+3). The `UNION ALL` itself stays as the fallback, per or-10's DECISION under `object-write-sub-500ms` task 6.
+      > 5 Dec 2026 (or-x1, overflow): the table, its maintenance on every magic-table write, the backfill (repair step, job, `occ openregister:object-index:rebuild`) and the single-identifier read landed under `object-write-sub-500ms` task 6 (openregister#12037). This change adds the batch read: `findMultipleAcrossAllMagicTables()` (extend preloads, relations, the audit lister, permission checks) now asks `ObjectIndexMapper::locateUuids()` once per 500 uuids and reads only the tables it names, instead of one `UNION ALL` arm per magic table; while the index is incomplete, switched off or the probe fails, it scans as before. Tests: `MagicMapperFindMultipleThroughObjectIndexTest` (6; 3 fail against main's mapper), `ObjectIndexMapperTest` (+3). The `UNION ALL` itself stays as the fallback, per or-10's DECISION under `object-write-sub-500ms` task 6. Live (Nextcloud 34.0.6 + PostgreSQL 16.9, index rebuilt: 49 objects in 32 tables): one batch of 50 uuids returns the same 49 objects (identical sha1 of the sorted uuids) with index reads on and off, and the PostgreSQL statement log shows 2 index probes and no magic-table `UNION ALL` with the index on, against 2 `UNION ALL` scans with `object_index_reads=0`; a register-scoped batch returns 24 either way.
 
 - [x] **Task 10 — resolve typed relations against their declared schema.**
       The work originally specified as task 5 of `object-write-sub-500ms` and
@@ -346,6 +347,7 @@ survives even where the priority moved.
       "the repair step might not have run" fallback belongs in a `TimedJob`,
       where the cost is bounded. One cleared config key is currently the
       difference between free and a repair step per request.
+      > blocked (or-x1, 5 Dec): openconnector code; this lane's session can read ConductionNL/openconnector but pushes are refused (the Claude GitHub App is not installed there). NOTE in COORDINATOR-QUEUE.md.
 
 - [x] **Task 13 — justify the cron intervals.**
       31 registered jobs, 8 at 60 s. An idle instance does 18 schema sequential
@@ -378,21 +380,25 @@ survives even where the priority moved.
       > `tests/perf/lib/summarise.awk`, pinned by `tests/perf/summarise.test.sh` (no instance
       > needed). Still open: running it in CI on write-path changes needs a live Nextcloud
       > with PostgreSQL in the job, so the box stays unticked.
+      > 5 Dec 2026 (or-x1): CI now gates the absolute create budget (`object-write-budget.yml`, `object-write-sub-500ms` task 10, p95 500 ms). The floor-relative gate this task asks for (wall minus same-run floor under 50 ms) is in the script but not wired into a workflow; left open.
 
-- [ ] **Task 15 — re-measure the full matrix.**
+- [x] **Task 15 — re-measure the full matrix.**
       create/update/delete × (no relations, typed relations, untyped references)
       × (cold worker, warm worker), with the statement-log method rather than
       global counters. Ship the table in the completion note.
+      > 5 Dec 2026 (or-x1, overflow): measured under `object-write-sub-500ms` task 11 on Nextcloud 34.0.6 + PostgreSQL 16.16: the 18-cell table (create/update/delete x no relations/typed/untyped x warm/cold) with schema scans and commits per cell is in that change's tasks.md; every cell under 500 ms p95.
 
 - [ ] **Task 16 — verify through the UI.**
       An API-green measurement is not a UI-green measurement. Confirm in a fresh
       browser session that a create through the real form lands inside budget.
+      > 5 Dec 2026 (or-x1): a browser create was measured under `object-write-sub-500ms` task 12 (median 269 ms, p95 330 ms on an idle host) against that change's absolute budget; against this change's floor-relative budget it needs the floor from the same run, so it stays open.
 
 - [ ] **Task 17 — purge the accumulated CloudEvents.**
       ~46,000 rows, 99.3 % of them generated *from other events* by the
       recursion defect fixed in openconnector#1086. Junk, not history. `SELECT`
       and eyeball the count before deleting anything, and scope the delete with
       an explicit `source` predicate.
+      > blocked (or-x1, 5 Dec): the same rows as `object-write-sub-500ms` task 13; or-10's DECISION stands: production data on an instance the sandbox cannot reach, not purged from a lane.
 
 ## Housekeeping surfaced by this work
 
@@ -409,3 +415,4 @@ survives even where the priority moved.
       median 1,065 ms → 922 ms on a boot-only request, ~140 ms on **every**
       request. mod_php under prefork gives each worker its own JIT buffer, and
       8 MB is too small for 92 apps. Takes effect on the next compose recreate.
+      > blocked (or-x1, 5 Dec): `Conduction/.github#75` is on Codeberg, outside this lane's repositories; the dev container config does not live in openregister.
