@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\Credential;
 /**
  * Validates app-declared provider entries and computes their digest.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
  */
 class DeclarationValidator {
 
@@ -93,7 +93,7 @@ class DeclarationValidator {
 	 *
 	 * @return array{valid: bool, reason: string, lane: string} The outcome; `reason` is secret-free.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
 	 */
 	public function validate(string $appId, string $key, mixed $entry, array $catalogue): array {
 		if (is_array($entry) === false) {
@@ -127,7 +127,7 @@ class DeclarationValidator {
 	 *
 	 * @return string `sha256:` followed by the hex digest.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
 	 */
 	public function digest(array $entry): string {
 		$canonical = json_encode(
@@ -151,7 +151,7 @@ class DeclarationValidator {
 	 *
 	 * @return bool True only when the inclusion is shown.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
 	 */
 	public function covers(string $basePattern, string $declaredPattern): bool {
 		if ($this->isProvablePattern(pattern: $declaredPattern) === false || $basePattern === '') {

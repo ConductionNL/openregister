@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Read-only discovery of the provider declarations installed apps ship.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
  */
 class DeclaredProviderLoader {
 
@@ -85,7 +85,7 @@ class DeclaredProviderLoader {
 	 *
 	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
 	 */
 	public function all(): array {
 		if ($this->cache !== null) {
@@ -113,7 +113,7 @@ class DeclaredProviderLoader {
 	 *
 	 * @return array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}|null
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declared-providers-fail-closed-on-disable-uninstall-and-revocation
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declared-providers-fail-closed-on-disable-uninstall-and-revocation
 	 */
 	public function get(string $identifier): ?array {
 		return ($this->all()[$identifier] ?? null);
