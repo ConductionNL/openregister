@@ -138,3 +138,4 @@
 - FOR workspace-demo: baarn THEMATIQ_REF=7be1e5b3 LAUNCHPAD_REF=<squash of #3504 once merged, else 8151b3ab> WORKSPACE_DEMO_REF=e93d1690; zuiddrecht LAUNCHPAD_REF=<same> (same LpToday card)
 - 2026-12-05T07:31Z run 14 end (lease released). Next run: read run 47494320388 and publish; then the arms logo before the page title (LpToday), then the Zuiddrecht names left in the Baarn seed texts (work packages "Gemeente Zuiddrecht", birthdays emails).
 - 2026-12-05T07:30Z coordinator: launchpad#3504 MERGED 06f42acf8e422eecd8ddaa85f56d7e5ab79e30ed [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-05T07:31Z launchpad#3504 MERGED 06f42acf [skip ci] (coordinator); NEEDS-COORDINATOR cleared. FOR workspace-demo: baarn THEMATIQ_REF=7be1e5b3 LAUNCHPAD_REF=06f42acf WORKSPACE_DEMO_REF=e93d1690; zuiddrecht LAUNCHPAD_REF=06f42acf (Today's announcement card). Measuring run 47494320388 is on the #3504 head (same tree).
