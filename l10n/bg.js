@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Изтегляне като SVG",
     "Download CSV" : "Изтегляне на CSV",
     "Download JSON" : "Изтегляне на JSON",
+    "Download permission matrix (CSV)" : "Изтегляне на матрицата с разрешения (CSV)",
     "Draft" : "Чернова",
     "Draft denial" : "Проект на отказ",
     "Draft saved. Records are still checked against the published schema." : "Черновата е запазена. Записите все още се проверяват спрямо публикуваната схема.",

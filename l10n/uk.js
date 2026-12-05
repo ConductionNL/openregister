@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Завантажити як SVG",
     "Download CSV" : "Завантажити CSV",
     "Download JSON" : "Завантажити JSON",
+    "Download permission matrix (CSV)" : "Завантажити матрицю дозволів (CSV)",
     "Draft" : "Чернетка",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Чернетку збережено. Записи й надалі перевіряються за опублікованою схемою.",

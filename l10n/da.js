@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Hent som SVG",
     "Download CSV" : "Hent CSV",
     "Download JSON" : "Hent JSON",
+    "Download permission matrix (CSV)" : "Download tilladelsesmatrix (CSV)",
     "Draft" : "Kladde",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Kladde gemt. Poster kontrolleres stadig mod det publicerede skema.",

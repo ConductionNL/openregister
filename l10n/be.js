@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Спампаваць як SVG",
     "Download CSV" : "Спампаваць CSV",
     "Download JSON" : "Спампаваць JSON",
+    "Download permission matrix (CSV)" : "Спампаваць матрыцу дазволаў (CSV)",
     "Draft" : "Чарнавік",
     "Draft denial" : "Праект адмовы",
     "Draft saved. Records are still checked against the published schema." : "Чарнавік захаваны. Запісы па-ранейшаму правяраюцца па апублікаванай схеме.",

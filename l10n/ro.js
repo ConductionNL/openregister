@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Descărcați ca SVG",
     "Download CSV" : "Descărcați CSV",
     "Download JSON" : "Descărcați JSON",
+    "Download permission matrix (CSV)" : "Descarcă matricea de permisiuni (CSV)",
     "Draft" : "Ciornă",
     "Draft denial" : "Ciornă de refuz",
     "Draft saved. Records are still checked against the published schema." : "Ciorna a fost salvată. Înregistrările sunt încă verificate după schema publicată.",

@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Prenesi kot SVG",
     "Download CSV" : "Prenesi CSV",
     "Download JSON" : "Prenesi JSON",
+    "Download permission matrix (CSV)" : "Prenesi matriko dovoljenj (CSV)",
     "Draft" : "Osnutek",
     "Draft denial" : "Osnuj zavrnitev",
     "Draft saved. Records are still checked against the published schema." : "Osnutek je shranjen. Zapisi se še vedno preverjajo glede na objavljeno shemo.",

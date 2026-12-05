@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Lataa SVG-tiedostona",
     "Download CSV" : "Lataa CSV",
     "Download JSON" : "Lataa JSON",
+    "Download permission matrix (CSV)" : "Lataa käyttöoikeusmatriisi (CSV)",
     "Draft" : "Luonnos",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Luonnos tallennettu. Tietueet tarkistetaan yhä julkaistua skeemaa vasten.",

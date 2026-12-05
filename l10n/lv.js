@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Lejupielādēt kā SVG",
     "Download CSV" : "Lejupielādēt CSV",
     "Download JSON" : "Lejupielādēt JSON",
+    "Download permission matrix (CSV)" : "Lejupielādēt atļauju matricu (CSV)",
     "Draft" : "Melnraksts",
     "Draft denial" : "Atteikuma melnraksts",
     "Draft saved. Records are still checked against the published schema." : "Melnraksts saglabāts. Ieraksti joprojām tiek pārbaudīti pret publicēto shēmu.",

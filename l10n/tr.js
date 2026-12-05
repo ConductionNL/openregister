@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "SVG olarak indir",
     "Download CSV" : "CSV indir",
     "Download JSON" : "JSON indir",
+    "Download permission matrix (CSV)" : "İzin matrisini indir (CSV)",
     "Draft" : "Taslak",
     "Draft denial" : "Ret taslağı",
     "Draft saved. Records are still checked against the published schema." : "Taslak kaydedildi. Kayıtlar hâlâ yayımlanan şemaya göre denetleniyor.",

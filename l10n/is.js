@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Sækja sem SVG",
     "Download CSV" : "Sækja CSV",
     "Download JSON" : "Sækja JSON",
+    "Download permission matrix (CSV)" : "Sækja heimildatöflu (CSV)",
     "Draft" : "Drög",
     "Draft denial" : "Drög að synjun",
     "Draft saved. Records are still checked against the published schema." : "Drög vistuð. Færslur eru enn prófaðar gegn útgefnu skemanu.",

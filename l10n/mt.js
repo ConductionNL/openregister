@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Niżżel bħala SVG",
     "Download CSV" : "Niżżel CSV",
     "Download JSON" : "Niżżel JSON",
+    "Download permission matrix (CSV)" : "Niżżel il-matriċi tal-permessi (CSV)",
     "Draft" : "Abbozz",
     "Draft denial" : "Abbozza ċ-ċaħda",
     "Draft saved. Records are still checked against the published schema." : "L-abbozz ġie ssejvjat. Ir-rekords għadhom jiġu ċċekkjati skont l-iskema ppubblikata.",

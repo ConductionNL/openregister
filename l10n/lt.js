@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Atsisiųsti kaip SVG",
     "Download CSV" : "Atsisiųsti CSV",
     "Download JSON" : "Atsisiųsti JSON",
+    "Download permission matrix (CSV)" : "Atsisiųsti leidimų matricą (CSV)",
     "Draft" : "Juodraštis",
     "Draft denial" : "Atsisakymo juodraštis",
     "Draft saved. Records are still checked against the published schema." : "Juodraštis įrašytas. Įrašai vis dar tikrinami pagal paskelbtą schemą.",

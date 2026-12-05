@@ -1013,6 +1013,7 @@ OC.L10N.register(
     "Download CSV" : "CSV downloaden",
     "Download failed rows" : "Mislukte rijen downloaden",
     "Download JSON" : "JSON downloaden",
+    "Download permission matrix (CSV)" : "Machtigingsmatrix downloaden (CSV)",
     "Draft" : "Concept",
     "Draft denial" : "Concept-weigering",
     "Draft saved. Records are still checked against the published schema." : "Concept opgeslagen. Records worden nog gecontroleerd tegen het gepubliceerde schema.",

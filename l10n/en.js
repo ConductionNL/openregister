@@ -984,6 +984,7 @@ OC.L10N.register(
     "Download CSV" : "Download CSV",
     "Download failed rows" : "Download failed rows",
     "Download JSON" : "Download JSON",
+    "Download permission matrix (CSV)" : "Download permission matrix (CSV)",
     "Draft" : "Draft",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Draft saved. Records are still checked against the published schema.",

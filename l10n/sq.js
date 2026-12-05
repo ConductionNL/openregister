@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Shkarko si SVG",
     "Download CSV" : "Shkarko CSV",
     "Download JSON" : "Shkarko JSON",
+    "Download permission matrix (CSV)" : "Shkarko matricën e lejeve (CSV)",
     "Draft" : "Skicë",
     "Draft denial" : "Skico refuzimin",
     "Draft saved. Records are still checked against the published schema." : "Drafti u ruajt. Regjistrimet kontrollohen ende sipas skemës së publikuar.",

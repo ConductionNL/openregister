@@ -935,6 +935,7 @@ OC.L10N.register(
     "Download as SVG" : "Als SVG herunterladen",
     "Download CSV" : "CSV herunterladen",
     "Download JSON" : "JSON herunterladen",
+    "Download permission matrix (CSV)" : "Berechtigungsmatrix herunterladen (CSV)",
     "Draft" : "Entwurf",
     "Draft denial" : "Ablehnungsentwurf",
     "Draft saved. Records are still checked against the published schema." : "Entwurf gespeichert. Datensätze werden weiterhin gegen das veröffentlichte Schema geprüft.",

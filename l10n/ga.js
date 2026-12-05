@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Íoslódáil mar SVG",
     "Download CSV" : "Íoslódáil CSV",
     "Download JSON" : "Íoslódáil JSON",
+    "Download permission matrix (CSV)" : "Íoslódáil an maitrís ceadanna (CSV)",
     "Draft" : "Dréacht",
     "Draft denial" : "Dréachtaigh diúltú",
     "Draft saved. Records are still checked against the published schema." : "Sábháladh an dréacht. Seiceáiltear taifid fós i gcoinne na scéimre foilsithe.",
