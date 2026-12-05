@@ -56,3 +56,4 @@ DONE
 - 2026-12-05T18:32:55Z OVERFLOW run start (opencatalogi-20261205T183255-d82cc572)
 - 2026-12-05T18:32:55Z START OVERFLOW opencatalogi/harvest-feed-drafts (e2e red from the 18:04Z NOTE: three datasets become three drafts, 0 drafts on Run now) branch app-lane/opencatalogi/harvest-feed-drafts
 - 2026-12-05T18:43:15Z OVERFLOW run start (opencatalogi-20261205T184315-7d8927a4); harvest-feed-drafts lease held by live run d82cc572 (started 18:32Z), left to it
+- 2026-12-05T18:50:06Z harvest-feed-drafts: stack up (NC 34.0.6 + PG 16.16 :55432, OR main b8357eee, opencatalogi dev 779883d, ci-seed green); harvest-feed.spec.ts 4/4 green alone x3 and behind council/cms/conflict harvest specs (10 passed); now running the 18 spec files in suite order up to it
