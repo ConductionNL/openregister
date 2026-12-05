@@ -1,0 +1,8 @@
+{
+ "boards": {
+  "kvk-PtHome": {
+   "high": 18,
+   "medium": 7
+  }
+ }
+}

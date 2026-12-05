@@ -1,0 +1,20 @@
+forms on page 1
+form action /login
+hidden redirect_url /apps/portaliq/portal/api/session/nextcloud?portal=mijn-kvk&returnTo=%2Fapps%2Fportaliq%2Fsite%3Fportal%3Dmijn-kvk%26route%3D%252Fmijn
+cookies before [["occx3bkt92ie","/","Lax",true],["oc_sessionPassphrase","/","Lax",true],["nc_sameSiteCookielax","/","Lax",true],["nc_sameSiteCookiestrict","/","Strict",true]]
+REQ GET http://localhost:8750/login fetch cookies=occx3bkt92ie,oc_sessionPassphrase,nc_sameSiteCookielax,nc_sameSiteCookiestrict origin= sec-fetch-site=same-origin 
+RES 200 http://localhost:8750/login location= set-cookie=
+REQ POST http://localhost:8750/login document cookies=occx3bkt92ie,oc_sessionPassphrase,nc_sameSiteCookielax,nc_sameSiteCookiestrict origin=null sec-fetch-site=same-origin body=user=fenna.roelofs%40degoudenkorst.example&password=***&requesttoken=RqPlW1xXNYEi…&redirect_url=%2Fapps%2Fportaliq%2Fportal%2Fapi%2Fsession%2Fnextcloud%3Fportal%3Dmijn-kvk%26returnTo%3D%252Fapps%252Fportaliq%252Fsite%253Fportal%253Dmijn-kvk%2526route%253D%25252Fmijn&timezone=Europe%2FAmsterdam&timezone_offset=1
+RES 303 http://localhost:8750/login location=/login?redirect_url=/apps/portaliq/portal/api/session/nextcloud?portal%3Dmijn-kvk%26returnTo%3D%2Fapps%2Fportaliq%2Fsite%253Fportal%253Dmijn-kvk%2526route%253D%25252Fmijn&direct=1&user=fenna.roelofs@degoudenkorst.example set-cookie=nc_username,nc_token,nc_session_id,nc_username,nc_token,nc_session_id,occx3bkt92ie,occx3bkt92ie
+REQ GET http://localhost:8750/login?redirect_url=/apps/portaliq/portal/api/session/nextcloud?portal%3Dmijn-kvk%26returnTo%3D%2Fapps%2Fportaliq%2Fsite%253Fportal%253Dmijn-kvk%2526route%253D%25252Fmijn&direct=1&user=fenna.roelofs@degoudenkorst.example document cookies=oc_sessionPassphrase,nc_sameSiteCookielax,nc_sameSiteCookiestrict,occx3bkt92ie origin= sec-fetch-site=same-origin 
+RES 200 http://localhost:8750/login?redirect_url=/apps/portaliq/portal/api/session/nextcloud?portal%3Dmijn-kvk%26returnTo%3D%2Fapps%2Fportaliq%2Fsite%253Fportal%253Dmijn-kvk%2526route%253D%25252Fmijn&direct=1&user=fenna.roelofs@degoudenkorst.example location= set-cookie=
+REQ GET http://localhost:8750/custom_apps/thematiq/js/login-copy.js?v=d1eff805-9 script cookies=oc_sessionPassphrase,nc_sameSiteCookielax,nc_sameSiteCookiestrict,occx3bkt92ie origin= sec-fetch-site=same-origin 
+RES 200 http://localhost:8750/custom_apps/thematiq/js/login-copy.js?v=d1eff805-9 location= set-cookie=
+REQ GET http://localhost:8750/custom_apps/thematiq/js/vendor/loginGrid.js?v=d1eff805-9 script cookies=oc_sessionPassphrase,nc_sameSiteCookielax,nc_sameSiteCookiestrict,occx3bkt92ie origin= sec-fetch-site=same-origin 
+RES 200 http://localhost:8750/custom_apps/thematiq/js/vendor/loginGrid.js?v=d1eff805-9 location= set-cookie=
+landed http://localhost:8750/login?redirect_url=/apps/portaliq/portal/api/session/nextcloud?portal%3Dmijn-kvk%26returnTo%3D%2Fapps%2Fportaliq%2Fsite%253Fportal%253Dmijn-kvk%2526route%253D%25252Fmijn&direct=1&user=fenna.roelofs@degoudenkorst.example
+cookies after [["oc_sessionPassphrase","/","Lax"],["nc_sameSiteCookielax","/","Lax"],["nc_sameSiteCookiestrict","/","Strict"],["occx3bkt92ie","/","Lax"]]
+core-loginErrors ["invalidOrigin"]
+core-loginMessages []
+core-loginUsername "fenna.roelofs@degoudenkorst.example"
+error text 
