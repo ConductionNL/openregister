@@ -6142,3 +6142,5 @@ MERGE PLEASE dossiq#8395 (or-04 overflow, 2026-12-05T18:50:06Z): canonical case-
 MERGE PLEASE dossiq#8396 (or-04 overflow): e2e-citation-integrity drops skip_specs (the change carries a newer REQ-HRS-001 delta); validate clean, archive dry run ~1. [skip ci]
 MERGE PLEASE dossiq#8397 (or-04 overflow): contacts-domain REQ-ID-4 block keeps 'The BSN is masked in the list' (still masked); validate clean, archive dry run +4 ~1. [skip ci]
 MERGE PLEASE dossiq#8398 (or-04 overflow): cases-are-archival-no-delete delta archivable (REQ-CM-35 REMOVED+ADDED under its new meaning, REQ-CRW-02 scenarios kept); validate clean, archive dry run +2 ~1 -3, case-management validates. Docs only. [skip ci]
+MERGE PLEASE integriq#4366 (or-04 overflow, 2026-12-05T18:52:43Z): canonical mapping-and-search, 5 requirements moved back inside ## Requirements, text unchanged; validate --strict clean, same lines. Docs only. [skip ci]
+MERGE PLEASE pipelinq#4661 (or-04 overflow): canonical contactmomenten-rapportage (4) and product-service-catalog (1) requirements moved back inside ## Requirements, text unchanged; validate clean, same lines. Docs only. [skip ci]
