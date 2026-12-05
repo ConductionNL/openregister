@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyLayers;
 use OCP\AppFramework\Controller;
+use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -64,6 +66,7 @@ class RedactionPolicyLayersController extends Controller {
 	 *
 	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
 	 */
+	#[AuthorizedAdminSetting(settings: AdminSettingDelegation::OPEN_REGISTER_ADMIN)]
 	public function index(): JSONResponse {
 		try {
 			return new JSONResponse(data: $this->layers->report());

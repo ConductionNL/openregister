@@ -134,6 +134,7 @@ final class BaseImportRunTest extends TestCase {
 				foreach ($created[$previewId] as $data) {
 					$row = new ImportPreviewRow();
 					$row->setTargetUuid('uuid-'.$previewId.'-'.$data['sourceRowId']);
+					$row->setDecision(ImportPreviewRow::DECISION_CREATE);
 					$row->setPayload($data);
 					$rows[] = $row;
 				}
@@ -241,6 +242,14 @@ final class BaseImportRunTest extends TestCase {
 		$this->assertNull($tasks[2]['project']);
 		$this->assertSame(['rows', 'rows'], array_column($done['report']['tables'], 'pass'));
 		$this->assertFileDoesNotExist($this->previews[0]['params']['filePath']);
+	}
+
+	public function testTheReportRecordsWhatWasCreatedAndWhenTheImportFinished(): void {
+		$done = $this->queueAndRun();
+
+		$this->assertSame(['uuid-1-1', 'uuid-1-2'], $done['report']['tables'][0]['createdUuids']);
+		$this->assertSame(['uuid-2-1', 'uuid-2-2', 'uuid-2-3'], $done['report']['tables'][1]['createdUuids']);
+		$this->assertNotFalse(\DateTimeImmutable::createFromFormat(\DateTimeInterface::ATOM, $done['report']['finishedAt']));
 	}
 
 	public function testALinkToARowOutsideTheExportIsNamedInTheOutcome(): void {

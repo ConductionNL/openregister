@@ -29,8 +29,8 @@ Board: `screens-src/zuiddrecht/OrImport.dc.html` (design-system main), panel "Ee
 
 - [x] 4.1 The job report carries progress per table while running; the panel shows base, starter, start time, tables and rows done, and a status and outcome per table.
   - 5 Dec (or-x5): the report already gains each table as it finishes (`BaseImportRun::progress`); the panel names the base, the starter and start time, tables and rows done of their totals, and per table Klaar with its records, Bezig or Wacht. Live: "Started 14:37 by admin. Tables: 2 of 2. Rows: 5 of 5." Rows within the running table are not counted until it finishes.
-- [ ] 4.2 Rolling back a base import within 7 days.
-  - Open (5 Dec, or-x5): next run; the bulk-job reversal window (`BulkJob::reversalWindow`) is the place to hook it.
+- [x] 4.2 Rolling back a base import within 7 days.
+  - 5 Dec (or-x5): the job report records the uuids each table created and `finishedAt`; `POST /api/import-previews/base/{id}/rollback` (administrators, `BaseImportRollback`) deletes those objects through the normal delete path (trash, referential rules), once, until 7 days after the end. Updated objects, the register and its types stay (DECISION or-x5: they may hold objects that did not come from this import). The panel offers "Terugdraaien" with a confirmation. BaseImportRollbackTest 4 green; live on Nextcloud 34 + PostgreSQL 16: rolled back 5 of 5 created objects, both schemas empty afterwards, a second rollback answers 400.
 
 ## 5. Tests
 

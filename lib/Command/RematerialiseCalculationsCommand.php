@@ -92,6 +92,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rematerialise-calculations')
 			->setDescription(
@@ -115,6 +116,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);
