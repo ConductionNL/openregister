@@ -24,3 +24,4 @@ DONE
 - 2026-12-05T13:59:48Z START OVERFLOW openregister/or-main-red (coordinator 10:07Z: fix main's inherited unit reds per cause, one PR each; blocks every OR V.3) branches app-lane/learniq/or-main-red-<cause>
 - 2026-12-05T14:24:44Z PR openregister#12092 or-main-red Flow goldens (6 reds), merge refused, MERGE PLEASE queued
 - 2026-12-05T14:26:08Z PR openregister#12096 or-main-red store-route alias (2 reds), MERGE PLEASE queued
+- 2026-12-05T14:35:45Z PR openregister#12114 or-main-red bindings (5 reds), MERGE PLEASE queued. or-main-red PRs: #12092 #12096 #12108 #12114 cover 16 of the unit reds; ComponentDependencyRules (41 edges) left to feature owners (NOTE)
