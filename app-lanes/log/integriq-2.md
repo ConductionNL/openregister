@@ -2,3 +2,20 @@
 2026-12-05T07:19:53Z run 1 start
 PHASE 1 BUILD
 platform-connector-set-sharing: tasks 1-2 built, integriq#4321 merged; task 3 peer share blocked on OpenRegister transport design
+berichtenbox-client: no code task open; 0.2/5.1/6.x need Logius answers and preproductie DigiD accounts (external)
+class-roster-import-target: 3b needs Magister/Somtoday institution onboarding (external)
+connectors-digipoort-sbr-filing: preproduction certificate + shillinq confirmation (external)
+connectors-inavigator-case-types: blocked, no i-Navigator interface
+connectors-webshop-orders: live WooCommerce test shop (external)
+dso-activity-mapping-table: 1.1/1.2 need a real STAM verzoekbericht or XSD (external); 6.2 in TESTING
+flow-native-synchronization: 3.4 page removal waits on reviewed live syncs (runbook)
+messaging-intake-routing-rules: Task 6 Outlook pane waits on a product decision; not built (conservative)
+messaging-payment-command-settlements-and-point-of-sale: Mollie test key + shillinq confirmation (external); check:strict in TESTING
+objecten-api-facade: register row lives on an unmerged market-intelligence branch (other lane)
+opt-outs-in-an-app-table-and-routing-rules-read-as-config: 4.1 follow-up after the copy ran on every instance (runbook)
+peppol-readable-payloads-and-scoped-consumer: seed import + shillinq run in TESTING
+registry-bindings-speak-the-registry-api: needs Haal Centraal/KvK test credentials (external)
+retire-integriq-flow-schema: tasks 3.2/3.4/4/5.4 are the schema runbook per the 29 Nov decision (no schema prune by a lane)
+sources-route-distance-and-rdw-lookup: needs an OpenRouteService key (external)
+gateway-declared-data-feeds, connectors-graph-document-search-chat-threads, sources-sftp-adapter-watched-folder, zgw-catalogi-served: only gate/CI tasks left, TESTING
+PHASE 2 BOARD COMPARISON
