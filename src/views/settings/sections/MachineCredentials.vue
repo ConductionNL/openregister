@@ -5,9 +5,9 @@
 		:description="t('openregister', 'Accounts another system uses to call the API. Each one belongs to a group, names a contact and can only do what its grant allows.')">
 		<form class="machine-credentials__form" data-test="machine-credential-form" @submit.prevent="create">
 			<NcTextField v-model="form.name" :label="t('openregister', 'Name')" data-test="mc-name" />
-			<NcTextField v-model="form.ownerGroup" :label="t('openregister', 'Owner group')" data-test="mc-owner-group" />
+			<NcTextField v-model="form.ownerGroup" :label="t('openregister', 'Group')" data-test="mc-owner-group" />
 			<NcTextField v-model="form.contactName" :label="t('openregister', 'Contact name')" data-test="mc-contact-name" />
-			<NcTextField v-model="form.contactEmail" type="email" :label="t('openregister', 'Contact email')" data-test="mc-contact-email" />
+			<NcTextField v-model="form.contactEmail" type="email" :label="t('openregister', 'Email')" data-test="mc-contact-email" />
 			<NcTextField v-model="form.purpose" :label="t('openregister', 'Purpose')" data-test="mc-purpose" />
 			<NcTextField v-model="form.schemas" :label="t('openregister', 'Schemas')" data-test="mc-schemas" />
 			<NcTextField v-model="form.expiresAt" type="date" :label="t('openregister', 'Expires')" data-test="mc-expires" />
@@ -22,7 +22,7 @@ v-for="verb in verbs"
 				</NcCheckboxRadioSwitch>
 			</div>
 			<NcButton variant="primary" type="submit" :disabled="saving" data-test="mc-create">
-				{{ t('openregister', 'Create credential') }}
+				{{ t('openregister', 'Create') }}
 			</NcButton>
 		</form>
 
@@ -31,7 +31,7 @@ v-for="verb in verbs"
 		</p>
 
 		<NcNoteCard v-if="issuedToken" type="warning" data-test="mc-token-once">
-			<p>{{ t('openregister', 'This token is shown only once. Copy it now.') }}</p>
+			<p>{{ t('openregister', 'This token will only be shown once. Copy it now.') }}</p>
 			<code class="machine-credentials__token" data-test="mc-token">{{ issuedToken }}</code>
 		</NcNoteCard>
 
@@ -48,7 +48,7 @@ v-for="verb in verbs"
 			<thead>
 				<tr>
 					<th>{{ t('openregister', 'Name') }}</th>
-					<th>{{ t('openregister', 'Owner group') }}</th>
+					<th>{{ t('openregister', 'Group') }}</th>
 					<th>{{ t('openregister', 'Contact name') }}</th>
 					<th>{{ t('openregister', 'Grant') }}</th>
 					<th>{{ t('openregister', 'Expires') }}</th>
