@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Listener
- * @package  OCA\OpenRegister\Listener\Support
+ * @package  OCA\OpenRegister\Listener
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Listener\Support;
+namespace OCA\OpenRegister\Listener;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IDBConnection;

@@ -5413,5 +5413,5 @@ Service/Search/SearchIndex/SearchIndexNarrowing.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexState.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexStore.php,,Service,,,,,Core
 Service/Search/SearchIndex/SearchIndexText.php,,Service,,,,,Core
-Listener/Support/CollectionHint.php,,Listener,,,,,Processes
-Listener/Support/RecentlyActiveUsers.php,,Listener,,,,,Processes
+Listener/CollectionHint.php,,Listener,,,,,Platform
+Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform

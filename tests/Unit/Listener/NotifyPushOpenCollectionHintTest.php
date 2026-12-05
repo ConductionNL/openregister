@@ -32,10 +32,10 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
 use OCA\OpenRegister\Listener\NotifyPushListener;
-use OCA\OpenRegister\Listener\Support\CollectionHint;
+use OCA\OpenRegister\Listener\CollectionHint;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
 use OCA\OpenRegister\Listener\Support\PushSlugResolver;
-use OCA\OpenRegister\Listener\Support\RecentlyActiveUsers;
+use OCA\OpenRegister\Listener\RecentlyActiveUsers;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -153,11 +153,11 @@ class NotifyPushOpenCollectionHintTest extends TestCase {
 			new NotifyPushPlatform(
 				$this->createMock(LoggerInterface::class),
 				$container,
-				$this->createMock(IAppConfig::class),
-				new CollectionHint($audience)
+				$this->createMock(IAppConfig::class)
 			),
 			$permissions,
-			new PushSlugResolver($registerMapper, $schemaMapper)
+			new PushSlugResolver($registerMapper, $schemaMapper),
+			new CollectionHint($audience)
 		);
 	}//end listener()
 
