@@ -33,3 +33,4 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T15:17:50Z OVERFLOW run start (session_01D6npeTfMETcqte2WUuTijP). Own scope DONE.
 - 2026-12-05T15:17:50Z START OVERFLOW openregister/classification-clearance-on-an-object 6.1/6.2 (dossiq built them: tick with evidence) branch app-lane/dossiq-2/classification-clearance-on-an-object
+- 2026-12-05T15:19:00Z MERGED openregister#12170 (classification-clearance 6.2 ticked from dossiq#8235 + live 2.2; 6.1 annotated: declaration #8235 and filterDossierForUser removal #8280 merged, guard deletion waits on dossiq#8290 of the thematiq lane)
