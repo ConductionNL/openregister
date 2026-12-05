@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
+ * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;

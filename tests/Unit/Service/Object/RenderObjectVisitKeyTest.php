@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+ * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
  */
 
 declare(strict_types=1);

@@ -80,4 +80,5 @@
 
 ## 6. Verification
 
-- [ ] 6.1 `composer check:strict` once before the push; exit code in the PR body
+- [x] 6.1 `composer check:strict` once before the push; exit code in the PR body
+  - Run 5 Dec (or-01, TESTING) on main: exit 1, all on repo-wide debt outside this change (phpcs in ~120 other files, the modularity baseline, Psalm out of memory at 2G, MissingOverrideAttribute across the codebase). No phpcs, phpmd or phpstan finding in DraftActivation, UserDraftActivation, DraftActivationSignals, DraftStatusPolicy, ObjectDraftController or DraftActivationRefusedException.

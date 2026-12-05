@@ -46,6 +46,13 @@ The system SHALL introspect a connected database via the DBAL schema manager and
 #### Scenario: Re-introspection updates rather than duplicates
 - **WHEN** an administrator introspects the same source twice
 - **THEN** the second run updates the existing schemas in place and does not create duplicate schemas
+
+#### Scenario: An administrator picks the tables to include
+- **GIVEN** a saved database source over the permits fixture
+- **WHEN** the administrator shows its tables, picks `permits` and `applicants` and introspects
+- **THEN** only the schemas `permits` and `applicants` are produced, stored as `authConfig.tables`, and `permits.permit_type_id` gets no relation because `permit_types` was left out
+- **AND** with nothing picked every table and view is introspected, as before
+- **AND** listing the tables (`GET /api/sources/{id}/tables`) answers names only, never rows or the password, and only to an administrator
 - @e2e exclude no external database exists in the Playwright e2e stack; covered by DatabaseIntrospectionServiceTest idempotency assertions
 
 ### Requirement: Scheduled re-introspection detects schema drift
