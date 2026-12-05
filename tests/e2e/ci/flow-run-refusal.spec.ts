@@ -116,7 +116,7 @@ test.describe('flow-runs-honour-their-declaration + flow-invitation-path: who ma
 		return ctx.put(`${API}/flows/${flowId}/shares`, { data: { sharedWith } })
 	}
 
-	test('uninvited, the colleague is refused and told why, holding flow.update; owner and administrator run', async () => {
+	test('uninvited, the colleague is refused even holding flow.update; owner and administrator run', async () => {
 		await grantRightTo([GRANTEES])
 
 		const ownerRun = await run(owner)

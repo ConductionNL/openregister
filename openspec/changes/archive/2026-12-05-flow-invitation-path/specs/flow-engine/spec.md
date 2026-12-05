@@ -19,7 +19,8 @@ An owner or an administrator SHALL be able to invite a user or a group to run on
 #### Scenario: A withdrawn invitation refuses again
 - **GIVEN** the second colleague's invitation is taken back
 - **WHEN** the second colleague runs the flow
-- **THEN** the run SHALL be refused, saying the flow is not theirs and is not shared with them to run
+- **THEN** the run SHALL be refused and no run row SHALL be created
+- **AND** a caller who can still see the flow (a `read` share) SHALL be told it is not shared with them to run; one who cannot see it SHALL get the same answer as for a flow that does not exist
 
 #### Scenario: Only the owner or an administrator invites
 - **GIVEN** a flow and a colleague who does not own it
