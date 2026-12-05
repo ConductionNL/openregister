@@ -9,3 +9,9 @@
 - 2026-12-05T12:55:20Z MERGED openregister#11956 archive-members-are-searchable 3.2 e2e (3/3 live) + unified file hit now names the zip member (REQ-AMS-002). V.1-V.5 stay open (main reds).
 - 2026-12-05T13:11:47Z MERGED openregister#11977 object-organisation-from-a-property 1.3 (Newman 32/32, e2e form 1 passed x2). V.1-V.5 stay open (main reds).
 - 2026-12-05T13:12:16Z START ai-translation-with-a-glossary branch app-lane/or-x6/ai-translation-with-a-glossary (4.2 e2e; testing app via sparse git checkout of nextcloud/server stable34)
+- 2026-12-05T13:17:06Z MERGED openregister#11987 ai-translation-with-a-glossary 4.2 e2e (1 passed x2, testing app live); ARCHIVED openregister#11988
+- 2026-12-05T13:18:16Z PHASE 2 BOARD COMPARISON: touched screens are the object Files tab (label chip, badges) and no others; design-system zuiddrecht/OrObject.dc.html is the full record-page redesign and shows no file-tag chip, so nothing to compare for these changes. Other work: APIs, Newman, e2e (no screen).
+- 2026-12-05T13:18:16Z PHASE 3 TESTING
+- 2026-12-05T13:20:41Z START semantic-object-handoff-engine branch app-lane/or-x6/semantic-object-handoff-engine (6.2 Newman + e2e)
+- 2026-12-05T13:23:49Z MERGED openregister#11996 semantic-object-handoff-engine 6.2 Newman half (40/40 live). Playwright half stays open: no screen offers a handoff action (no board for it either; NOTE queued).
+- 2026-12-05T13:23:49Z TESTING: npm run lint on main + this run's changes: 0 errors, 828 warnings (pre-existing). composer check:strict not rerun: main red outside these changes (or-main-red owns it). Run end; leases released. Next run: continue PHASE 3/overflow (candidates: register-card-header-actions-on-demand 2.2 perf, detection-knows-the-person 2.3, timeline-entry-visibility 2.2 in nc-vue).

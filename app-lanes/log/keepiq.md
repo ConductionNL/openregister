@@ -11,3 +11,5 @@ PHASE 4 ARCHIVE
 - 2026-12-05T09:35:35Z MERGED archive keepiq#2039 (fd88a8eb): partner-share-temporary-refusals and partner-root-renewal-announcement archived, deltas synced, 4.2 checks verified on the merged spec.
 - 2026-12-05T09:35:35Z ARCHIVE: 6 changes stay open, every open task blocked outside the sandbox: clients-mobile-apps (phones, macOS/Apple, stores, F-Droid post, product owner; 2.3 emulator half waits on PR #2022 + a KVM runner), mobile-login-totp-passkeys 5.1 (after clients-mobile-apps), extension-passkey-enrolment 0.2/4.2 (store listings, human test), clients-extension-firefox-and-safari-builds 1.2 (macOS runner), apps-terraform-provider-publish (org admin repo/keys, registries), portability-cxp-cross-provider-transfer 1.1/3.2 (CXP has no published vectors).
 DONE
+- 2026-12-05T13:34:51Z OVERFLOW run start
+- 2026-12-05T13:34:51Z START OVERFLOW openregister/opt-in-files-extend (7.1-7.4 opencatalogi docs, 8.2-8.4 live smoke on OR+opencatalogi) branch app-lane/keepiq/opt-in-files-extend (leases overflow-openregister-opt-in-files-extend, xrepo-opencatalogi-opt-in-files-extend)

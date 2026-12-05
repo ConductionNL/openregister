@@ -23,3 +23,11 @@
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/search-over-history-and-an-administered-dictionary (all ticked, archive only) branch app-lane/or-x2/archive-batch-4
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/or-flow-object-write-node (4.1 live via flow UI, 4.2) branch app-lane/or-x2/or-flow-object-write-node
 - 2026-12-05T13:15:08Z MERGED openregister#11985: every sync flow on an object event failed (claim inside the save's write transaction since object-write-sub-500ms); inline run now deferred to after commit. Unit + live PG16 proof.
+- 2026-12-05T13:22:54Z MERGED openregister#11994 or-flow-object-write-node 4.1 (flow-object-write.spec.ts 3 passed twice on NC34+PG16, all three seed flows drawn in the UI); 4.2 open: strict red on main (#11954), opencatalogi harvest flows need external sources
+- 2026-12-05T13:22:54Z ARCHIVED openregister#11995: search-over-history-and-an-administered-dictionary
+- 2026-12-05T13:22:54Z BLOCKED example-set-read-back-names-its-error 4 (reading the workspace-demo ministry build's proof is a workspace-demo CI run; lanes never trigger workflows)
+- 2026-12-05T13:23:37Z START OVERFLOW openregister/a-rule-that-reaches-nobody-says-so (all ticked, archive) branch app-lane/or-x2/archive-batch-5
+- 2026-12-05T13:23:37Z START OVERFLOW openregister/timeline-entry-visibility (2.2 in nextcloud-vue) branch app-lane/or-x2/timeline-entry-visibility-nextcloud-vue
+- 2026-12-05T13:29:52Z ARCHIVED openregister#11997: a-rule-that-reaches-nobody-says-so
+- 2026-12-05T13:29:52Z MERGED nextcloud-vue#2866 (CnNotesCard/CnActivityTab read OR's canSetVisibility; jest 48 green) + ARCHIVED openregister#12007: timeline-entry-visibility
+- 2026-12-05T13:30:26Z RUN SUMMARY or-x2 run 2: merged openregister #11985 (sync flows on object events were broken on every save; fixed) #11994 #11995 #11997 #12007, nextcloud-vue #2866; archived search-over-history-and-an-administered-dictionary, a-rule-that-reaches-nobody-says-so, timeline-entry-visibility. Open with blockers: or-flow-object-write-node 4.2 (strict red on main; opencatalogi harvest flows need external sources), example-set-read-back-names-its-error 4 (workspace-demo build). Next: lifecycle-guards-see-the-stored-object 2.1 (guard moves in humaniq/learniq/buildiq/shillinq) is free and sizeable.

@@ -23,3 +23,7 @@ DONE
 - 2026-12-05T10:00:34Z START OVERFLOW openregister/record-tasks-tab (3.2, then archive) branch app-lane/filinq/record-tasks-tab
 - 2026-12-05T10:01:57Z PR openregister#11905 OVERFLOW openregister/record-tasks-tab 3.2 ticked + ARCHIVED (validate --strict valid); merge refused, MERGE PLEASE queued
 - 2026-12-05T10:01:57Z OVERFLOW run end: 2 PRs open for the coordinator (openregister#11899, #11905); both leases released. dossiq had nothing unleased and buildable (all remaining tasks blocked/deferred or in dossiq-N lanes).
+- 2026-12-05T13:37:31Z OVERFLOW run start
+- 2026-12-05T13:38:49Z resuming own open PRs openregister#11899 #11905 (both conflict with main; leases adopted and renewed)
+- 2026-12-05T13:49:15Z openregister#11905 and #11899: main merged in, conflicts resolved, re-verified (unit 9073 OK); merge refused again, MERGE PLEASE queued for both. Leases kept until they land.
+- 2026-12-05T13:50:17Z OVERFLOW run end: openregister#11899 (scoped token on a default-open schema) and #11905 (archive record-tasks-tab) brought up to main and re-verified; merges refused by this session's permission check, MERGE PLEASE queued; both leases released. Next run: or-mcp-registration-event alias removal (migrate portaliq + petstore onto RegisterMcpToolProvidersEvent first) or the end of or-11.
