@@ -40,3 +40,6 @@ PHASE 3 TESTING
 - 2026-12-05T16:10:23Z MERGED integriq#4341 (1394ae6) testing: check:strict 0, lint 0, coverage guard 93.68%, Newman 5 collections green, Playwright 4/4, docs build green (lockfile resync); all tasks ticked: graph, sftp, zgw, peppol
 PHASE 3 TESTING done; still open (external): gateway Power BI, dso 1.1/1.2 STAM sample, payment Mollie key + shillinq confirmation, plus the BUILD-phase blockers
 PHASE 4 ARCHIVE
+- 2026-12-05T16:11:53Z MERGED integriq#4342 (729aaa4) archive: connectors-graph-document-search-chat-threads, peppol-readable-payloads-and-scoped-consumer, sources-sftp-adapter-watched-folder, zgw-catalogi-served
+PHASE 4 ARCHIVE done; 16 changes stay open on external or decided blockers (each has its one-line reason in tasks.md and the BUILD lines above)
+DONE
