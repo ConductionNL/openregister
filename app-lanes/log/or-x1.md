@@ -29,3 +29,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T15:31:17Z ARCHIVE: nothing to archive; object-files-follow-object-access (5.4 Collabora) and apphost-settings-plane (3.1 DECISION, 4.2 check:strict inherited red, 4.4 human ADR) keep blocked tasks; leases released
 DONE
+- 2026-12-05T15:57:34Z OVERFLOW run start (or-x1-overflow-20261205T155721). Released stale own lease overflow-openregister-rbac-cross-organisation-is-explicit (run 1 ended; 5.1 DECISION).
+- 2026-12-05T15:57:34Z START OVERFLOW openregister/whole-base-import-matches-the-board 2.2 (attachments as files) + 2.1 remarks, branch app-lane/or-x1/whole-base-import-matches-the-board (lease overflow-openregister-whole-base-import-matches-the-board; or-x5 released it 15:33Z)
