@@ -628,7 +628,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	/**
 	 * @var string A PCRE matching the part after the colon.
 	 */
-	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/';
+	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/D';
 
 	/**
 	 * Keys that are stored and handed on, but not enforced here.
