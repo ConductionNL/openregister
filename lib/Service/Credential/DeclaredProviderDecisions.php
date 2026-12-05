@@ -35,9 +35,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -199,7 +196,7 @@ class DeclaredProviderDecisions {
 			'declarationDigest'  => $this->validator->digest(entry: $entry),
 			'status'             => $decision,
 			'decidedBy'          => $decidedBy,
-			'decidedAt'          => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM),
+			'decidedAt'          => gmdate(DATE_ATOM),
 			'decisionNote'       => trim($note),
 			'baseUrl'            => (string)$entry['baseUrl'],
 			'allowRulesSnapshot' => array_map(

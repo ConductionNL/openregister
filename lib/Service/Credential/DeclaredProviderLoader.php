@@ -155,6 +155,17 @@ class DeclaredProviderLoader {
 		}
 
 		$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" admits nothing: ' . $fileError);
+		return $this->poisoned(declarations: $declarations);
+	}//end loadApp()
+
+	/**
+	 * The declarations of a file with an invalid entry: none of them admits.
+	 *
+	 * @param array<string, array<string, mixed>> $declarations The file's declarations.
+	 *
+	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
+	 */
+	private function poisoned(array $declarations): array {
 		foreach (array_keys($declarations) as $identifier) {
 			$declarations[$identifier]['valid'] = false;
 			$declarations[$identifier]['lane'] = '';
@@ -164,7 +175,7 @@ class DeclaredProviderLoader {
 		}
 
 		return $declarations;
-	}//end loadApp()
+	}//end poisoned()
 
 	/**
 	 * The `providers` map an app declares, or null when it declares nothing readable.
