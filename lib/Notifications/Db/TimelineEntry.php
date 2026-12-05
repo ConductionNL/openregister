@@ -440,7 +440,7 @@ class TimelineEntry extends Entity implements JsonSerializable {
 	 *
 	 * @return array{by: string|null, at: string, reason: string|null}|null
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function withdrawal(): ?array {
 		if ($this->withdrawnAt === null) {
