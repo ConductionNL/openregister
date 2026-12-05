@@ -313,7 +313,7 @@ import { getCurrentUser } from '@nextcloud/auth'
  * options and follow the import task per table.
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
