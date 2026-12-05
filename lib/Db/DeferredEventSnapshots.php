@@ -82,6 +82,8 @@ class DeferredEventSnapshots {
 	 * Forget the cached table check (tests, and after the migration created it).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
 	 */
 	public static function resetAvailability(): void {
 		self::$available = null;

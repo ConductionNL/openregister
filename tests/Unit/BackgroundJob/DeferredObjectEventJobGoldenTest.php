@@ -158,7 +158,7 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 					return;
 				}
 
-				$this->calls[] = ['dispatch', $event::class, $event->getObject() === $this->object];
+				$this->calls[] = ['dispatch', $event::class, method_exists($event, 'getObject') === true && $event->getObject() === $this->object];
 			}
 		);
 
@@ -312,7 +312,7 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 				['take', 12],
 				['findRegister', 4, [true, true]],
 				['findSchema', 7, [[], true, true]],
-				['findObject', 'u-1', 4, 7, false, false, false],
+				['findObject', 'u-1', 4, 7, true, false, false],
 				['dispatch', ObjectUpdatedEvent::class, true, 'u-1-old'],
 				['setUser', null],
 			],
@@ -328,7 +328,11 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 				['getUser', 'alice'],
 				['setUser', 'alice'],
 				['take', 99],
-				['warning', '[DeferredObjectEventJob] Could not dispatch deferred event for u-1: the state before the update is not kept (snapshot 99)', ['uuid' => 'u-1']],
+				[
+					'warning',
+					'[DeferredObjectEventJob] Could not dispatch deferred event for u-1: the state before the update is not kept (snapshot 99)',
+					['uuid' => 'u-1'],
+				],
 				['setUser', null],
 			],
 			$this->calls

@@ -115,6 +115,8 @@ final class DeferredChangeEvents {
 	 * @param callable       $inline The inline dispatch, for a queueing failure after the commit.
 	 *
 	 * @return bool True when handed off.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is the write transaction's ambient queue; a static call is how every writer reaches it.
 	 */
 	private function handOff(string $action, ObjectEntity $kept, string $uuid, RegisterSchema $table, callable $inline): bool {
 		if ($uuid === '' || $this->jobList === null || $this->deferral->defers() === false) {

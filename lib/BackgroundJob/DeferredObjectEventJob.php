@@ -150,6 +150,21 @@ class DeferredObjectEventJob extends QueuedJob {
 	}//end logUndispatched()
 
 	/**
+	 * Log a deferred update or delete whose kept state is missing; nothing is dispatched.
+	 *
+	 * @param string $uuid The object's UUID.
+	 * @param string $why  What is missing.
+	 *
+	 * @return void
+	 */
+	private function logUnkept(string $uuid, string $why): void {
+		$this->platform->logger->warning(
+			message: '[DeferredObjectEventJob] Could not dispatch deferred event for ' . $uuid . ': ' . $why,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+	}//end logUnkept()
+
+	/**
 	 * Restore the acting user for the dispatch.
 	 *
 	 * A background job has no session, and OpenRegister reads are
@@ -231,10 +246,12 @@ class DeferredObjectEventJob extends QueuedJob {
 	private function dispatchUpdated(ObjectRef $ref, int $snapshotId): void {
 		$old = $this->snapshots->take(snapshotId: $snapshotId);
 		if ($old === null) {
-			throw new \RuntimeException('the state before the update is not kept (snapshot ' . $snapshotId . ')');
+			$this->logUnkept(uuid: $ref->id, why: 'the state before the update is not kept (snapshot ' . $snapshotId . ')');
+			return;
 		}
 
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->updated(new: $this->reRead(ref: $ref), old: $old);
+		// A soft delete is an update too; its new state is the deleted row.
+		(new ObjectEventGate(events: $this->platform->eventDispatcher))->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
 	}//end dispatchUpdated()
 
 	/**
@@ -250,7 +267,8 @@ class DeferredObjectEventJob extends QueuedJob {
 	private function dispatchDeleted(ObjectRef $ref, int $snapshotId): void {
 		$deleted = $this->snapshots->take(snapshotId: $snapshotId);
 		if ($deleted === null) {
-			throw new \RuntimeException('the deleted object is not kept (snapshot ' . $snapshotId . ', ' . $ref->id . ')');
+			$this->logUnkept(uuid: $ref->id, why: 'the deleted object is not kept (snapshot ' . $snapshotId . ')');
+			return;
 		}
 
 		(new ObjectEventGate(events: $this->platform->eventDispatcher))->deleted(object: $deleted);
@@ -266,24 +284,25 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref));
+		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));
 	}//end dispatchCreated()
 
 	/**
 	 * The object as it is now, read scoped to its register and schema.
 	 *
-	 * @param ObjectRef $ref The object's reference.
+	 * @param ObjectRef $ref            The object's reference.
+	 * @param bool      $includeDeleted Whether a soft-deleted row is found too.
 	 *
 	 * @return ObjectEntity
 	 */
-	private function reRead(ObjectRef $ref): ObjectEntity {
+	private function reRead(ObjectRef $ref, bool $includeDeleted): ObjectEntity {
 		// Scoped read: the register and schema are known, so this never
 		// reaches the cross-table fan-out.
 		return $this->lookup->objectMapper->find(
 			identifier: $ref->id,
 			register: $this->registerOf(ref: $ref),
 			schema: $this->schemaOf(ref: $ref),
-			includeDeleted: false,
+			includeDeleted: $includeDeleted,
 			_rbac: false,
 			_multitenancy: false
 		);
