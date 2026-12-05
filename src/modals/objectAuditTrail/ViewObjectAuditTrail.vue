@@ -114,7 +114,7 @@ import {
 				</div>
 			</div>
 
-			<CloseCancelButton label="Close" @click="closeDialog" />
+			<CloseCancelButton :label="t('openregister', 'Close')" @click="closeDialog" />
 		</div>
 	</NcModal>
 </template>
