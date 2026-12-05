@@ -259,7 +259,7 @@ Aggregation query results and generated report files MUST be cached to avoid red
 
 #### Scenario: Cache aggregation query results
 - **GIVEN** an aggregation query on schema `meldingen` with 50,000 objects takes 2 seconds
-- **WHEN** the same query is repeated within the cache TTL (default: 5 minutes)
+- **WHEN** the same query is repeated within the cache TTL (60 seconds, the aggregation cache's TTL set by the aggregations-backend-native capability; every create, update, delete and transition evicts sooner)
 - **THEN** the cached result MUST be returned in under 50ms
 - **AND** the response MUST include a `X-Cache: HIT` header
 

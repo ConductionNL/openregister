@@ -96,12 +96,19 @@
       companion column, and add the `@self` metadata columns for administrators only
       (`ExportServiceTest::testExportToExcelSkipsRbacRestrictedProperties`, `testExportToCsvWithRbacRestrictions`,
       `testExportToExcelAddsMetadataColumnsForAdmin`, `testExportToExcelNoMetadataForNonAdmin`).
-- [ ] Implement: The system MUST support report caching for performance
+- [x] Implement: The system MUST support report caching for performance
       PARTLY DONE: the report, chart and ad-hoc aggregation responses now carry `X-Cache: HIT|MISS` beside the
       existing `X-OR-Cache`; results were already cached per caller and organisation by `AggregationCache` and evicted
-      on every object create, update, delete and transition by `AggregationCacheInvalidationListener`. Left: the spec's
-      5-minute default TTL (the cache keeps the 60 s the aggregations-backend-native spec set; changing it is a
-      decision for that spec) and caching template report files, which waits on report templates.
+      on every object create, update, delete and transition by `AggregationCacheInvalidationListener`. TTL: the delta
+      now says 60 s, the TTL the aggregations-backend-native capability requires (it said 5 minutes; with eviction
+      on every write the TTL only bounds staleness, and the capability spec is the one in force; DECISION or-06,
+      5 Dec). Scheduled report output: the scheduled job renders the file once and writes it into the owner's
+      Files (`ScheduledReportService`, verified live in run 2: `Reports/Sjablonen/...ods`), so every later download
+      is that stored file. Verified live 5 Dec on Nextcloud 34 + PostgreSQL 16 behind nginx + php-fpm with opcache
+      and APCu (sandbox reference stack): `/aggregate?groupBy=status` answered MISS then `X-Cache: HIT`, a HIT in
+      43.8 ms median end to end with an app password (a bare Nextcloud capabilities request: 41.8 ms), and a
+      create in between evicted it (MISS, the new count). Without a memory cache configured
+      (`memcache.local`) every request is a MISS, as the capability spec says.
 - [ ] Implement: The system MUST support WOO transparency reporting
 - [x] Implement: The system MUST support audit report generation
       DONE: `GET /api/reports/audit` (`AuditReportController`, administrators only through the in-body administrator check:
