@@ -130,22 +130,16 @@ export default [
 	{
 		// The baseline: the components that held bare strings when the rule
 		// landed (77 files, 705 findings, 5 Dec 2026), mostly admin settings
-		// views; 38 left after the first wrapping pass (632 findings).
+		// views; 38 left after the first wrapping pass (632 findings), 29 after
+		// the second, 27 after the third.
 		// A RATCHET, not an exemption list to grow: a file leaves this list when
 		// its strings are wrapped and translated in every locale, and no file
 		// is ever added. A new component is held to the rule from its first line.
 		files: [
 			'src/components/RbacTable.vue',
-			'src/components/cards/ConfigurationCard.vue',
 			'src/components/cards/RegisterSchemaCard.vue',
-			'src/components/object-relations/RelatedObjectsTable.vue',
-			'src/dialogs/settings/ClearCacheDialog.vue',
 			'src/modals/configuration/EditConfiguration.vue',
-			'src/modals/configuration/ExportConfiguration.vue',
 			'src/modals/configuration/ImportConfiguration.vue',
-			'src/modals/object/CopyObject.vue',
-			'src/modals/object/LockObject.vue',
-			'src/modals/object/UploadObject.vue',
 			'src/modals/object/ViewObject.vue',
 			'src/modals/objectAuditTrail/ViewObjectAuditTrail.vue',
 			'src/modals/organisation/DeleteOrganisation.vue',
@@ -153,18 +147,14 @@ export default [
 			'src/modals/register/ImportRegister.vue',
 			'src/modals/schema/DeleteSchema.vue',
 			'src/modals/schema/DeleteSchemaObjects.vue',
-			'src/modals/schema/DeleteSchemaProperty.vue',
-			'src/modals/schema/EditSchemaProperty.vue',
 			'src/modals/schema/ExploreSchema.vue',
 			'src/modals/schema/ValidateSchema.vue',
 			'src/modals/settings/LLMConfigModal.vue',
 			'src/modals/settings/MassValidateModal.vue',
-			'src/modals/source/ViewSource.vue',
 			'src/views/Endpoint/EndpointDetails.vue',
 			'src/views/integration/IntegrationsView.vue',
 			'src/views/object/ObjectDetails.vue',
 			'src/views/object/ObjectsList.vue',
-			'src/views/schema/SchemaDetails.vue',
 			'src/views/settings/sections/ApiTokenConfiguration.vue',
 			'src/views/settings/sections/CacheManagement.vue',
 			'src/views/settings/sections/FileConfiguration.vue',
