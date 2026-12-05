@@ -14,3 +14,4 @@ DONE
 - 2026-12-05T12:38:41Z MERGED OVERFLOW openregister/record-star-follow-and-unread-on-screen openregister#11938 (9d1ca44c; follow column on /tables, e2e 5 passed live, rec-favourites/rec-follow/rec-unread built, ARCHIVED)
 - 2026-12-05T12:39:03Z OVERFLOW run end: the rest of or-12/or-11's tails is blocked (outside the fleet, an unbuilt UI, another release) or held by the active or-11 lane; dossiq leftovers wait on releases or frankendesk lane FD
 - 2026-12-05T16:46:30Z OVERFLOW run start
+- 2026-12-05T16:48:32Z START OVERFLOW openregister/register-document-store V.1-V.5 (verify + archive) branch app-lane/launchpad/register-document-store
