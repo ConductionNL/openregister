@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,6 +67,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 * @param ObjectOperationsInterface  $objectService Reads the matching rows.
 	 * @param LoggerInterface            $logger        Logs a failed read.
 	 * @param DeepLinkResolverInterface|null $deepLinks The owning apps' own pages, for a match's `url`.
+	 * @param ExplicitRevealInterface|null   $explicitReveal Lets the read filter on a reveal-only identifier.
 	 */
 	public function __construct(
 		private readonly SemanticProvidersInterface $providers,
@@ -73,6 +75,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
 		private readonly ?DeepLinkResolverInterface $deepLinks=null,
+		private readonly ?ExplicitRevealInterface $explicitReveal=null,
 	) {
 	}//end __construct()
 
@@ -213,7 +216,15 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			'limit'   => self::ROWS_PER_PROPERTY,
 		];
 
-		$rows = $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: true);
+		$read = fn (): array => $this->objectService->findAll(config: $config, _rbac: false, _multitenancy: true);
+		// An identifier shown only on request (dossiq's BSN) refuses a filter
+		// from ordinary readers; the seam matches on it and never hands it out,
+		// so it reads as trusted server code.
+		if ($this->explicitReveal === null) {
+			$rows = $read();
+		} else {
+			$rows = $this->explicitReveal->trustedDuring(operation: $read);
+		}
 
 		return array_values(
 			array_filter(
