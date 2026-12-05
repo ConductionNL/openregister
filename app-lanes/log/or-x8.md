@@ -7,3 +7,4 @@
 - 2026-12-05T23:16:51Z MERGED dossiq#8432 (by coordinator): advice-onto-task 1.1 card pin.
 - 2026-12-05T23:26:43Z run start (or-x8 run 2, session-20261205T232622-53ee6376): advice-onto-task now leased by another session (help-dossiq-advice-onto-task, 23:03Z), left to it. Re-checked dossiq and OpenRegister: every open change blocked (people, drains, live operators, other repos' decisions) or leased. Going down OVERFLOW to integriq/pipelinq.
 - 2026-12-05T23:28:24Z START OVERFLOW nextcloud-vue/archive-batch (dashboard-resize-keeps-row-order, widget-content-kept-between-renders: every task ticked; link-cards-settings-action, link-cards-status-and-panel: no tasks.md, check built then archive) branch app-lane/or-x8/archive-batch-nextcloud-vue
+- 2026-12-05T23:29:18Z MERGED dossiq#8434 (by coordinator): advice-onto-task 4.3 endpoint newest first + withdrawn pill.
