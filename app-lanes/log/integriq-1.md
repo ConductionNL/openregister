@@ -29,3 +29,4 @@ DONE
 - 2026-12-05T15:51:09Z OVERFLOW run end: nothing startable. dossiq: every open change unleased is a deferred tail (live measurement, lane FD pins, dossiq 1.0) or another lane's (dossiq-2 duplication). openregister or-12/or-11 tail: leased by other overflow runs or blocked externally. Next firing continues overflow at integriq/pipelinq/launchpad/portaliq.
 - 2026-12-05T16:33:33Z OVERFLOW run start (integriq-1-20261205T163321-2bd4a3ed)
 2026-12-05T17:28:20Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T163321-2bd4a3ed (expires 18:03Z; overflow leases digipoort-sbr-filing + messaging-payment-command held to 18:34Z, no branch or log write since 16:34Z; next firing after 18:03Z may take over)
+- 2026-12-05T18:28:44Z TAKEOVER expired lease app-integriq-1 (holder integriq-1-20261205T163321-2bd4a3ed expired 18:03Z); OVERFLOW run start (integriq-1-20261205T182826-3faaa2db)
