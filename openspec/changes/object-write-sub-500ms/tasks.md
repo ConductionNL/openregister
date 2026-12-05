@@ -226,12 +226,27 @@ that number is read, so "done" is a measurement rather than an opinion.
 
 ## Transaction and post-write work
 
-- [ ] **Task 7 — one transaction per write.**
+- [x] **Task 7 — one transaction per write.**
       Wrap the create/update path in a single `beginTransaction()` /
       `commit()`. Target: `xact_commit` delta of 1, down from 12,541.
       Note the failure mode already hit once in this codebase: a partially
       committed multi-step write left orphaned schema rows behind when a later
       step failed (fixed in the schema-dedup command by the same means).
+
+      (Done 5 Dec: every persisting `SaveObject::saveObject()` to an app table
+      now runs in `NestedSaveTransaction` (until now only saves with nested
+      objects or inside a system operation did); its own table is healed
+      before the transaction opens; an object-source save and a dry run open
+      none; `object_write_transaction=0` restores the old rule. New
+      `Db\AfterCommitQueue`: the deferred object-event job is added only after
+      the outermost commit and dropped on rollback (inline dispatch if the add
+      fails then). The claimed-row INSERT runs in a savepoint inside a
+      transaction, so a lost `_uuid` race still updates on PostgreSQL. Tests:
+      `SaveObjectWriteTransactionTest` (4), `MagicMapperWriteTransactionTest`
+      (6), `AfterCommitQueueTest` (8), `NestedSaveTransactionTest` (+3).
+      Not covered: `ObjectService`'s own pre-persist cascade writes, which run
+      as separate saves before this one. The commit-count delta is a live
+      measurement, task 11.)
 
 - [x] **Task 8 — move post-write work behind the commit.**
       CloudEvent fan-out, audit-trail hash sealing, notification history and
