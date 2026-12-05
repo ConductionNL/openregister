@@ -564,7 +564,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				continue;
 			}
 
-			$lines[] = $key . ': ' . $value;
+			$lines[] = $key . ': ' . (string) $value;
 		}
 
 		return implode(PHP_EOL, $lines);

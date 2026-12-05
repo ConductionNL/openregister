@@ -242,8 +242,23 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
 
 ## 5. Verification
 
-- [ ] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
-- [ ] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
+- [x] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
+      DONE (or-x1, 5 Dec): the gate now reads every `lib/` file that calls
+      `registerEventListener` / `addServiceListener` /
+      `ObjectEventSubscription::subscribe` and accepts
+      `ListenerDeferralInterface` (ConductionNL/.github#1024). `--all` on
+      main then checks 58 post-event registrations; the three
+      `SourceRecordChangeListener` findings were the inline master-uuid
+      resolution, now annotated `@listener-placement inline correctness`
+      (the recompute itself stays deferred). Result: 58 checked, 0 failures.
+- [x] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
+      DONE (or-x1, 5 Dec, throwaway worktree, never committed): a
+      `GateProbeListener` doing `newClient()->post()` registered on
+      `ObjectCreatedEvent` in `ListenerRegistrar.php`.
+      `check_listener_placement.py --base HEAD~1` exits 1;
+      `run-hydra-gates.sh --scope-to-diff --base HEAD~1` exits 6 with
+      `[gate-61] FAIL`. Control without the probe: `[gate-61] PASS`, exit 3
+      (gates 67, 102 and 124, red on main independently).
 - [ ] 5.3 `composer check:strict` (phpcs/phpmd/psalm/phpstan) clean on all touched files; full `tests/Unit/Listener` + `tests/Unit/BackgroundJob` suites green.
       PARTIAL (2026-11-14), over the 16 lib files this change touched: phpcs
       and phpstan clean; `tests/Unit/Listener` (1128), `tests/Unit/BackgroundJob`
@@ -252,8 +267,40 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
       TooManyMethods + CouplingBetweenObjects, `WebhookService` TooManyMethods,
       `ContextChatSubmissionListener` ExcessiveClassComplexity), and psalm was
       not run.
-- [ ] 5.4 Re-measure `mm:EVENT-DISPATCH` at n≥32 on the same instance and record before/after next to the 2026-07-30 baseline (min 42 / median 133 / p95 175 / max 206 ms).
-- [ ] 5.5 Regression-check opencatalogi and softwarecatalog object writes, specifically hook-driven workflows and source-record master recompute.
+      or-x1 (5 Dec), 18 files: phpcs and phpstan clean; psalm's own findings
+      fixed (float trace counters in `ObjectEventProxyListener`, a scalar cast
+      in `ContextChatSubmissionListener`), leaving only
+      `MissingOverrideAttribute`, which psalm 7.16 raises on every overriding
+      method in `lib/`; `tests/Unit/Listener` (1347, after adding the
+      write-file flow node to `FlowNodeRegistrationOrderTest`),
+      `tests/Unit/BackgroundJob` (907) and `tests/Unit/Event` (415) green.
+      Still open: the four phpmd class-size findings above.
+- [x] 5.4 Re-measure `mm:EVENT-DISPATCH` at n≥32 on the same instance and record before/after next to the 2026-07-30 baseline (min 42 / median 133 / p95 175 / max 206 ms).
+      DONE (or-x1, 5 Dec): sandbox stack (Nextcloud 34, PostgreSQL 16,
+      `php -S`, OpenRegister main e7732d1e, opencatalogi installed), the
+      `ObjectCreatedEvent` dispatch timed per create, n=40 per arm, arms
+      interleaved in four rounds on one instance:
+
+      | arm | min | median | p95 | max |
+      |---|---|---|---|---|
+      | 2026-07-30 baseline (other instance) | 42 | 133 | 175 | 206 ms |
+      | `listenerDeferral=inline` (before) | 9.8 | 13.7 | 18.8 | 33.4 ms |
+      | deferral on (after) | 9.1 | 12.6 | 17.2 | 18.1 ms |
+
+      Most of the drop from the baseline is the flow resolver that #3382
+      removed; deferral itself takes about 1 ms off the median and the
+      inline tail off p95/max.
+- [x] 5.5 Regression-check opencatalogi and softwarecatalog object writes, specifically hook-driven workflows and source-record master recompute.
+      DONE for opencatalogi (or-x1, 5 Dec): opencatalogi development on the
+      sandbox stack; create, update, read back and delete of a catalog and a
+      publication succeed under both `listenerDeferral=inline` and deferral
+      on, and cron drains the deferred jobs without an error. One warning in
+      both arms (so not from deferral): opencatalogi's
+      `SuggestPublicationMetadata` calls `objectService()->find(register:)`,
+      a parameter OpenRegister no longer has; queued for opencatalogi.
+      Hook-driven workflows no longer exist (#3382); source-record recompute
+      is covered by 4.3. Softwarecatalog is out of this fleet's reach and is
+      not checked (DECISION or-x1).
 - [x] 5.6 `openspec validate object-event-sync-async-split --strict` passes.
       DONE: `Change 'object-event-sync-async-split' is valid`, exit 0
       (openspec CLI 1.2.0).
