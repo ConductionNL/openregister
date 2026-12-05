@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Laadi alla SVG-na",
     "Download CSV" : "Laadi alla CSV",
     "Download JSON" : "Laadi alla JSON",
+    "Download permission matrix (CSV)" : "Laadi alla õiguste maatriks (CSV)",
     "Draft" : "Mustand",
     "Draft denial" : "Keeldumise mustand",
     "Draft saved. Records are still checked against the published schema." : "Mustand salvestatud. Kirjeid kontrollitakse endiselt avaldatud skeemi järgi.",

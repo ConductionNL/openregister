@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Stáhnout jako SVG",
     "Download CSV" : "Stáhnout CSV",
     "Download JSON" : "Stáhnout JSON",
+    "Download permission matrix (CSV)" : "Stáhnout matici oprávnění (CSV)",
     "Draft" : "Koncept",
     "Draft denial" : "Návrh zamítnutí",
     "Draft saved. Records are still checked against the published schema." : "Koncept uložen. Záznamy se stále kontrolují podle zveřejněného schématu.",

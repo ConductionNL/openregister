@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Télécharger en SVG",
     "Download CSV" : "Télécharger en CSV",
     "Download JSON" : "Télécharger en JSON",
+    "Download permission matrix (CSV)" : "Télécharger la matrice des permissions (CSV)",
     "Draft" : "Brouillon",
     "Draft denial" : "Projet de refus",
     "Draft saved. Records are still checked against the published schema." : "Brouillon enregistré. Les enregistrements sont toujours vérifiés selon le schéma publié.",

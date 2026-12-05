@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Pobierz jako SVG",
     "Download CSV" : "Pobierz CSV",
     "Download JSON" : "Pobierz JSON",
+    "Download permission matrix (CSV)" : "Pobierz macierz uprawnień (CSV)",
     "Draft" : "Szkic",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Wersja robocza zapisana. Rekordy są nadal sprawdzane według opublikowanego schematu.",

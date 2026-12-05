@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Скачать как SVG",
     "Download CSV" : "Скачать CSV",
     "Download JSON" : "Скачать JSON",
+    "Download permission matrix (CSV)" : "Скачать матрицу разрешений (CSV)",
     "Draft" : "Черновик",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Черновик сохранён. Записи по-прежнему проверяются по опубликованной схеме.",

@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Als SVG eroflueden",
     "Download CSV" : "CSV eroflueden",
     "Download JSON" : "JSON eroflueden",
+    "Download permission matrix (CSV)" : "Berechtegungsmatrix eroflueden (CSV)",
     "Draft" : "Entworf",
     "Draft denial" : "Refusentworf",
     "Draft saved. Records are still checked against the published schema." : "Entworf gespäichert. D'Datesätz ginn nach ëmmer géint dat publizéiert Schema gepréift.",

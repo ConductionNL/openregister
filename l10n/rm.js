@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Telechargiar sco SVG",
     "Download CSV" : "Telechargiar CSV",
     "Download JSON" : "Telechargiar JSON",
+    "Download permission matrix (CSV)" : "Telechargiar la matrix da permissiuns (CSV)",
     "Draft" : "Sboz",
     "Draft denial" : "Sboz dal refus",
     "Draft saved. Records are still checked against the published schema." : "Sboz memorisà. Las datas vegnan anc adina controlladas tenor la schema publitgada.",

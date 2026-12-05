@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Ladda ner som SVG",
     "Download CSV" : "Ladda ner CSV",
     "Download JSON" : "Ladda ner JSON",
+    "Download permission matrix (CSV)" : "Ladda ner behörighetsmatrisen (CSV)",
     "Draft" : "Utkast",
     "Draft denial" : "Utkast till avslag",
     "Draft saved. Records are still checked against the published schema." : "Utkastet sparat. Poster kontrolleras fortfarande mot det publicerade schemat.",

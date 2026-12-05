@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Baixa com a SVG",
     "Download CSV" : "Baixa el CSV",
     "Download JSON" : "Baixa el JSON",
+    "Download permission matrix (CSV)" : "Baixa la matriu de permisos (CSV)",
     "Draft" : "Esborrany",
     "Draft denial" : "Esborrany de denegació",
     "Draft saved. Records are still checked against the published schema." : "Esborrany desat. Els registres encara es comproven amb l'esquema publicat.",

@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Letöltés SVG-ként",
     "Download CSV" : "CSV letöltése",
     "Download JSON" : "JSON letöltése",
+    "Download permission matrix (CSV)" : "Jogosultsági mátrix letöltése (CSV)",
     "Draft" : "Piszkozat",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "A piszkozat mentve. A rekordokat továbbra is a közzétett séma alapján ellenőrizzük.",

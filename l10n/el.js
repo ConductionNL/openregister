@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Λήψη ως SVG",
     "Download CSV" : "Λήψη CSV",
     "Download JSON" : "Λήψη JSON",
+    "Download permission matrix (CSV)" : "Λήψη του πίνακα δικαιωμάτων (CSV)",
     "Draft" : "Πρόχειρο",
     "Draft denial" : "Draft denial",
     "Draft saved. Records are still checked against the published schema." : "Το πρόχειρο αποθηκεύτηκε. Οι εγγραφές ελέγχονται ακόμη με βάση το δημοσιευμένο σχήμα.",

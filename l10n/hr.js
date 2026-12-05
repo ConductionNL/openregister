@@ -925,6 +925,7 @@ OC.L10N.register(
     "Download as SVG" : "Preuzmi kao SVG",
     "Download CSV" : "Preuzmi CSV",
     "Download JSON" : "Preuzmi JSON",
+    "Download permission matrix (CSV)" : "Preuzmi matricu dozvola (CSV)",
     "Draft" : "Skica",
     "Draft denial" : "Nacrt odbijanja",
     "Draft saved. Records are still checked against the published schema." : "Nacrt je spremljen. Zapisi se i dalje provjeravaju prema objavljenoj shemi.",
