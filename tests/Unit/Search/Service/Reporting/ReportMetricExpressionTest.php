@@ -7,7 +7,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -89,6 +89,9 @@ final class ReportMetricExpressionTest extends TestCase {
 			'trailing'          => ['COUNT(*) 100'],
 			'condition no value' => ['COUNT(status =)'],
 			'stray character'   => ['COUNT(*) ; 1'],
+			'datediff one date' => ['DATEDIFF(@self.updated)'],
+			'datediff bad unit' => ["DATEDIFF(@self.updated, @self.created, 'fortnights')"],
+			'datediff bare unit' => ['DATEDIFF(@self.updated, @self.created, days)'],
 		];
 	}//end badExpressions()
 
@@ -98,6 +101,25 @@ final class ReportMetricExpressionTest extends TestCase {
 
 		new ReportMetricExpression($expression);
 	}//end testAnExpressionOutsideTheGrammarIsRefused()
+
+	public function testDateDiffHandsItsTwoFieldsAndUnitToTheAggregator(): void {
+		$asked = [];
+		$value = (new ReportMetricExpression("DATEDIFF(@self.updated, @self.created, 'days') + DATEDIFF(afgehandeld_op, gemeld)"))->evaluate(
+			static function (string $metric, ?string $field, array $filter, array $dates) use (&$asked): float {
+				$asked[] = [$metric, $field, $filter, $dates];
+				return 2.5;
+			}
+		);
+
+		$this->assertSame(5.0, $value);
+		$this->assertSame(
+			[
+				['datediff', null, [], ['later' => '@self.updated', 'earlier' => '@self.created', 'unit' => 'days']],
+				['datediff', null, [], ['later' => 'afgehandeld_op', 'earlier' => 'gemeld', 'unit' => 'days']],
+			],
+			$asked
+		);
+	}//end testDateDiffHandsItsTwoFieldsAndUnitToTheAggregator()
 
 	public function testEightyFivePercentIsYellow(): void {
 		$thresholds = ReportMetricLevel::thresholds([['level' => 'red'], ['min' => 75, 'level' => 'yellow'], ['min' => 90, 'level' => 'green']]);

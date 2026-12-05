@@ -29,7 +29,7 @@ use RuntimeException;
  * The audit report lists the trail newest first with the spec's columns and a summary counted from
  * the same rows (rapportage-bi-export, audit report generation).
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 #[CoversClass(AuditReport::class)]
 #[UsesClass(AuditTrail::class)]

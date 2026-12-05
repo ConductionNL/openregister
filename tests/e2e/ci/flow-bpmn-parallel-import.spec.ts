@@ -19,7 +19,7 @@
  *
  * HERMETIC BY CONSTRUCTION: it deletes the flow it imported.
  *
- * @spec openspec/changes/flow-designer-parallel-paths-and-waits/tasks.md#1.3
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'

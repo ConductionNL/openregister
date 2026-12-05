@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The header-driven thread resolution.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class ReplyThreadResolverTest extends TestCase {
 

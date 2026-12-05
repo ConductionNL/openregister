@@ -3,7 +3,7 @@
   "info": {
     "title": "e-Depot Transfers",
     "description": "System register for durable e-Depot (Archiefwet overbrenging) transfer records: the transfer list itself (status machine, approvals, exclusions, append-only delivery attempts) and the immutable per-object proof-of-transfer records (ingest confirmation, SIP identity, per-file checksums). Making the transfer API's placeholder comments true (archival-transfer-hardening, OR-AD-2/OR-AD-3). Proof records are write-once and live here — not in the transferred object's register — so destruction of the source object after handover never cascades to the proof (the Archiefwet accountability point).",
-    "version": "1.0.0"
+    "version": "1.0.1"
   },
   "x-openregister": {
     "type": "core",
@@ -131,9 +131,10 @@
       "edepotTransferProof": {
         "slug": "edepotTransferProof",
         "title": "e-Depot Proof of Transfer",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "published": "2026-01-01T00:00:00+00:00",
         "immutable": true,
+        "appendOnly": true,
         "summary": "An immutable proof-of-transfer record for one object confirmed ingested by an e-Depot.",
         "description": "The durable, write-once ingest-confirmation artefact an archivist or auditor can produce years later (Archiefwet accountability). Created per confirmed object when the transfer completes; captures the e-Depot ingest reference/archivId + raw transport receipt, the SIP package identity (id, format, manifest SHA-256), and the per-file checksums as sent. Immutable (schema-level + service-level refusal); lives in this system register so destruction of the source object after handover never cascades to it. procest's retired archiefBewijs records migrate 1:1 onto this schema.",
         "required": [

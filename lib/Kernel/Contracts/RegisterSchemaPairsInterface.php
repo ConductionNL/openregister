@@ -32,7 +32,7 @@ interface RegisterSchemaPairsInterface {
 	 *
 	 * @return array<array{registerId: int, schemaId: int}> Array of register/schema ID pairs
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public function getAllRegisterSchemaPairs(): array;
 }//end interface

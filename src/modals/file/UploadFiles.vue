@@ -700,6 +700,11 @@ export default {
 					this.objectId,
 					this.uploadForm(file),
 				)
+				// The store answers a refused upload (a malware finding, say) with null and keeps the reason in filesError.
+				if (responseJson === null) {
+					file.status = 'failed'
+					return [false, objectStore.filesError]
+				}
 				file.status = 'uploaded'
 				return [true, responseJson]
 			} catch (error) {

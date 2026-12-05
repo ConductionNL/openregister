@@ -265,7 +265,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 * @phpstan-return list<\OCP\Search\FilterDefinition>
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md
 	 */
 	public function getCustomFilters(): array {
 		return [
@@ -799,7 +799,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, int> The schema ids of the identity's pairs.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function narrowedToIdentity(array $schemaIds, mixed $identity): array {
 		if ($this->namesIdentity(identity: $identity) === false || empty($schemaIds) === true) {
@@ -821,7 +821,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return bool True when the schema is searched.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identityKeepsSchema(mixed $identity, ?int $schemaId): bool {
 		if ($this->namesIdentity(identity: $identity) === false || $schemaId === null) {
@@ -853,7 +853,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return array<int, int> The schema ids; empty when the id names no identity.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-claiming-app-has-its-own-search-provider-identity-req-psp-001
 	 */
 	private function identitySchemaIds(string $identity): array {
 		$wanted = $this->identities->byId(id: $identity);
@@ -1103,7 +1103,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *
 	 * @return int|null The timestamp, or null when the schema declares none or the row has none.
 	 *
-	 * @spec openspec/changes/platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
+	 * @spec openspec/changes/archive/2026-12-05-platform-search-provider/specs/unified-search-provider/spec.md#requirement-a-schema-declares-its-result-title-subline-and-ordering-date-req-psp-002
 	 */
 	private function declaredOrderDate(mixed $row): ?int {
 		if ($this->output->declarations === null) {
