@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, and never throws: a table that cannot be altered is logged and
  * the sweep continues, because one table must not abort an app upgrade.
+ *
+ * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
  */
 class AddObjectStateColumns implements IRepairStep {
 

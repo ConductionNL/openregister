@@ -53,6 +53,10 @@ use OCP\IUserSession;
  * to the same state cannot disagree about who may open them.
  *
  * @psalm-suppress UnusedClass
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four state routes share one handler and translate its refusals.
+ *
+ * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
  */
 class ObjectStateController extends Controller {
 

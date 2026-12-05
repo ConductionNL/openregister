@@ -55,6 +55,10 @@ use OCP\IUserSession;
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Object
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four verbs write marker, audit entry and event in one place.
+ *
+ * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
  */
 class ArchiveHandler implements ArchiveHandlerInterface {
 
