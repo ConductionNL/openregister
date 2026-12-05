@@ -29,3 +29,5 @@ PHASE 3 TESTING
 - 2026-12-05T14:42:03Z TESTING: e2e of touched specs green this run (#8302); T03 read-back green (#8294)
 PHASE 4 ARCHIVE
 - 2026-12-05T14:42:03Z ARCHIVE: case-access-declared-not-guarded archived (#8305). procedures-are-configuration-dossiq (T04-T12 open) and dossiq-duplication-to-abstractions (umbrella, 3.x-5.x track dossiq-3 changes) not archivable.
+- 2026-12-05T14:42:20Z run 2 end: merged dossiq #8271 #8276 #8277 #8294 #8302 #8305 #8306; leases released; next runs follow app-lanes/OVERFLOW.md
+DONE
