@@ -5427,4 +5427,8 @@ Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
 Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform
+Search/Service/OData/ODataQueryTranslator.php,,Search,,,,,Search
+Search/Service/OData/ODataRefusal.php,,Search,,,,,Search
+Search/Service/OData/ODataService.php,,Search,,,,,Search
+Service/Object/ClassificationFloorCheck.php,,Service,,,,,Core
 Files/Listener/ObjectFileVersionAuthorListener.php,146,Files,Files,Files/Listener/ObjectFileVersionAuthorListener.php,0,,Files
