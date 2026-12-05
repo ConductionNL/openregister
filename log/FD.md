@@ -303,3 +303,4 @@ RUNNING 2026-12-05T07:22:07Z
 2026-12-05T08:22:10Z Nothing new for FD since 07:22 (no decision on the missing Docs/Euro-Office/Element/OpenProject/XWiki apps, no new boards; FD3 owns the page boards). Event needed: that decision or new frankendesk chrome boards.
 2026-12-05T08:27:12Z Nothing new for FD since 08:22 (design-system screens-src/frankendesk unchanged since 07:00Z; no decision on the missing Docs/Euro-Office/Element/OpenProject/XWiki apps; FD3 owns the page boards). Event needed: that decision or new frankendesk chrome boards.
 RUNNING 2026-12-05T08:27:57Z
+2026-12-05T08:28:51Z workspace-demo#123 MERGED (a911018, squash, [skip ci]): demos/frankendesk/apps.env THEMATIQ_REF=6c602c7 (thematiq#2921-#2927), LAUNCHPAD_REF=eb4c3d7 (launchpad#3505, #3507), DOSSIQ_REF=917987d (dossiq#8209), carrying FD3's NOTE PIN lines of 08:06 and 08:25; coordinator need not. Lease released.
