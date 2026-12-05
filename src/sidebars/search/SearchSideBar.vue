@@ -799,7 +799,7 @@ export default {
 		 * @return {string} Current search string
 		 */
 		searchValueForSidebar() {
-			return objectStore.searchParams.search || ''
+			return objectStore.searchParams._search || ''
 		},
 
 		/**
@@ -1098,7 +1098,7 @@ export default {
 		 */
 		onSearchInput(value) {
 			const search = value || ''
-			objectStore.updateSearchParams({ search })
+			objectStore.updateSearchParams({ _search: search })
 			this.searchTerms = search
 				? search.trim().split(/\s+/).filter(Boolean)
 				: []
@@ -1364,7 +1364,8 @@ export default {
 			objectStore.setSearchParams({
 				register: registerId,
 				schema: schemaId,
-				search,
+				// Underscored: the objects API reads a bare `search` as a filter on a property of that name.
+				_search: search,
 				filters,
 				// The reader's update right per row, which decides where the
 				// records list offers an in-place editor (REQ-RFCE-002).
@@ -2213,7 +2214,7 @@ export default {
 				}
 			})
 			objectStore.updateSearchParams({
-				search:
+				_search:
 					this.searchTerms.length > 0 ? this.searchTerms.join(' ') : '',
 				filters: activeFilters,
 			})

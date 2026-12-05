@@ -696,7 +696,7 @@ export default {
 		 * @return {void}
 		 */
 		handlePageChanged(page) {
-			objectStore.updateSearchParams({ page })
+			objectStore.updateSearchParams({ _page: page })
 			objectStore.refetchSearchCollection()
 		},
 
@@ -708,7 +708,7 @@ export default {
 		 * @return {void}
 		 */
 		handlePageSizeChanged(limit) {
-			objectStore.updateSearchParams({ page: 1, limit })
+			objectStore.updateSearchParams({ _page: 1, _limit: limit })
 			objectStore.refetchSearchCollection()
 		},
 

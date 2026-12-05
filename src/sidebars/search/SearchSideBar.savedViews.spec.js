@@ -319,7 +319,7 @@ describe('SearchSideBar facet filters', () => {
 	it('writes the non-empty filters as plain values with the joined terms', () => {
 		const vm = sidebar({ searchTerms: ['x', 'y'], facetFilters: { a: [{ value: 'v1' }, 'raw'], empty: [], none: null } })
 		vm.applyFiltersToObjectStore()
-		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ search: 'x y', filters: { a: ['v1', 'raw'] } })
+		expect(objectStore.updateSearchParams).toHaveBeenCalledWith({ _search: 'x y', filters: { a: ['v1', 'raw'] } })
 	})
 
 	it('marks the store loading while the filtered search runs, also when it fails', async () => {

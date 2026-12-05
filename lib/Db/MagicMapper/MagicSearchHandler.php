@@ -1544,7 +1544,7 @@ class MagicSearchHandler {
 			$scope->connection = $connection;
 			$scope->existingColumns = $request->existingColumns;
 			$scope->folding = $this->searchFolding(query: $query);
-			$scope->stemming = $this->stemmingConfiguration(isPostgres: $isPostgres);
+			$scope->stemming = $this->stemmingConfiguration(isPostgres: $isPostgres, query: $query);
 			$conditions[] = $this->buildSearchConditionSql(search: trim($search), scope: $scope);
 		}
 
@@ -2310,14 +2310,24 @@ class MagicSearchHandler {
 	/**
 	 * The configuration this search stems with: the saved one on PostgreSQL, unless it is `simple`.
 	 *
-	 * @param bool $isPostgres Whether the platform is PostgreSQL.
+	 * None for `_accents=exact`: a language's stemmer strips accents itself
+	 * (Dutch folds é to e before stemming), so the stemmed match would still
+	 * find "Café" for `cafe` where the request asked to compare accents.
+	 *
+	 * @param bool                 $isPostgres Whether the platform is PostgreSQL.
+	 * @param array<string, mixed> $query      The search query.
 	 *
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
 	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
-	private function stemmingConfiguration(bool $isPostgres): ?string {
+	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
 		if ($isPostgres === false || $this->textSearch === null) {
+			return null;
+		}
+
+		if (SearchFolding::requestsExact(value: ($query['_accents'] ?? null)) === true) {
 			return null;
 		}
 
@@ -5540,7 +5550,7 @@ class MagicSearchHandler {
 		$scope  = new SearchLeafScope(schema: $run->schema(), isPostgres: $this->isPostgresPlatform());
 		$scope->fuzzyEnabled = $fuzzyEnabled;
 		$scope->folding      = $this->searchFolding(query: $run->query);
-		$scope->stemming     = $this->stemmingConfiguration(isPostgres: $scope->isPostgres);
+		$scope->stemming     = $this->stemmingConfiguration(isPostgres: $scope->isPostgres, query: $run->query);
 		$searchRun           = new SearchTermRun(filter: $run, scope: $scope);
 
 		// A term carrying AND/OR/NOT, brackets, a quoted phrase or a wildcard is
