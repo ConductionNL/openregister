@@ -375,3 +375,7 @@ NOTE PIN frankendesk LAUNCHPAD_REF=cc19e35c271529d6b76dfe30cec33291ef1751b1
 NOTE PIN frankendesk THEMATIQ_REF=d3f4b39a66e6cf50bcb14179c489be3bf527fd00
 RUNNING 2026-12-05T14:45:34Z
 MEASURING frankendesk run 47532344437 (boards frankendesk-DqCases,-LpToday,-LpTeamLead,-DqCase; thematiq d3f4b39 = #2982 #2986, launchpad cc19e35 = #3548, dossiq 00d5cea). RUNNING 2026-12-05T14:45:56Z
+2026-12-05T14:52:06Z launchpad#3549 MERGED as 51dc58a1719d3545e47ccf968e52367f2e2ed84e (by FD3): generic AnnouncementsWidget content.cardCategory "chip" (default) | "meta" (no chip, meta "category · day[ · author]"), OpenSpec announcement-card-category-in-meta; frankendesk-boards Today news sets cardCategory meta + cardMetaAuthor false (Nieuws firstRowInsetLeft 31 vs 21, gap 25.7 vs 22: the chip was the first row). Full vitest 5097 OK, eslint clean; PHPUnit not run.
+NOTE PIN frankendesk LAUNCHPAD_REF=51dc58a1719d3545e47ccf968e52367f2e2ed84e
+NOTE FD: frankendesk-boards announcements differ from board LpToday's text (board: "Element vervangt de oude chat op 15 december" / Beheer werkplekken, "Nieuwe huisstijl voor de werkplek" / Communicatie; seed: travel policy / Policy, staff assembly / Joint Office). Not flagged, text only.
+RUNNING 2026-12-05T14:52:06Z
