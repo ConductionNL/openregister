@@ -38,5 +38,7 @@
 - [ ] 6.1 Retire opencatalogi's `document` schema: attachments become files on
       the publication, classified with labels. Revert the schema widening in
       opencatalogi PR #1391 once nothing needs it.
-- [ ] 6.2 Decide whether an expired share needs a sweep, or whether Nextcloud's
+  - Blocked: OpenCatalogi repository, its own lane (queued in COORDINATOR-QUEUE.md).
+- [x] 6.2 Decide whether an expired share needs a sweep, or whether Nextcloud's
       own expiration handling is sufficient on every deployment.
+  - Decided 5 Dec 2026 (or-05): no sweep. Nextcloud 34's share manager deletes an expired share the moment anything reads it (`OC\Share20\Manager::checkShare()`: `isExpired()` leads to `deleteShare()` and "share does not exist anymore"), on every read path (`getShareByToken`, `getSharesBy`, `getSharedWith`), and `files_sharing` registers `ExpireSharesJob` to delete the rest daily. OpenRegister reads shares only through `IManager::getSharesBy()` (`ShareLinkService`, `SharesProvider`, `ObjectShareReader`, `SharerFolderAccess`, `DocumentStoreMove`; no query on the share table), so an expired share is never served and never counted, cron or not. A deployment without cron keeps the row until the next read, which serves nothing.
