@@ -696,7 +696,7 @@ export default {
 		 * @param {object} root0 The sort event payload.
 		 * @param {string} root0.key The sort column key.
 		 * @param {string} root0.order The sort order.
-		 * @spec openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md#REQ-RAT-002
+		 * @spec openspec/specs/zoeken-filteren/spec.md#REQ-RAT-002
 		 * @return {void}
 		 */
 		handleSort({ key, order }) {
@@ -835,7 +835,7 @@ export default {
 		 * Open the save-as-template dialog for a row.
 		 *
 		 * @param {object} row The object row to keep as a template.
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
+		 * @spec openspec/specs/record-templates/spec.md#scenario-a-caseworker-saves-a-melding-as-a-template
 		 * @return {void}
 		 */
 		handleSaveAsTemplateRow(row) {
@@ -1123,6 +1123,7 @@ export default {
 			massActionNameField="title"
 			emptyText="No objects found. Select registers and schemas in the sidebar, then search."
 			:personalLenses="personalLenses"
+			showFollowColumn
 			showUnreadRows
 			searchInFiles
 			@add="handleAddObject"

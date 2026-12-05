@@ -78,7 +78,8 @@ exports[`file configuration settings load golden loads empty 1`] = `
  "openAnonymiserUsername": "",
  "openAnonymiserPasswordSet": false,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {
@@ -281,7 +282,8 @@ exports[`file configuration settings load golden loads known objects 1`] = `
  "openAnonymiserUsername": "",
  "openAnonymiserPasswordSet": false,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {
@@ -478,7 +480,8 @@ exports[`file configuration settings load golden loads none 1`] = `
  "openAnonymiserUsername": "",
  "openAnonymiserPasswordSet": false,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {
@@ -681,7 +684,8 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
  "openAnonymiserUsername": "",
  "openAnonymiserPasswordSet": false,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {
@@ -878,7 +882,8 @@ exports[`file configuration settings load golden loads rejected 1`] = `
  "openAnonymiserUsername": "",
  "openAnonymiserPasswordSet": false,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {
@@ -1086,7 +1091,8 @@ exports[`file configuration settings load golden loads strings 1`] = `
  "openAnonymiserUsername": "u",
  "openAnonymiserPasswordSet": true,
  "entityPatternSets": null,
- "requireReview": null
+ "requireReview": null,
+ "maskForms": null
 }",
   "fileTypes": [
     {

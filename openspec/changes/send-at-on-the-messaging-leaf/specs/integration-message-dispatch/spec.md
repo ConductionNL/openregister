@@ -17,14 +17,13 @@ cancelling and failing SHALL write an audit entry on the bound object.
 - **GIVEN** a case and a handler on Friday
 - **WHEN** the handler sends an e-mail with `sendAt` Monday 08:00 bound to the case
 - **THEN** the case lists one `scheduled` message, and after the Monday sweep it reads `sent` with the provider response
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/scheduled-message.spec.ts when the list ships}
+- @e2e exclude {the send happens in the cron sweep, which a browser cannot drive; covered by ScheduledMessageSweepTest. Scheduling and listing are driven in tests/e2e/ci/scheduled-message.spec.ts}
 
 #### Scenario: a cancelled message never leaves
 
 - **GIVEN** a scheduled message and its author
 - **WHEN** the author cancels it before it is due
 - **THEN** it reads `cancelled`, the sweep skips it and the object's audit trail records the cancellation
-- @e2e exclude {cancel path, covered by service unit tests}
 
 ### Requirement: The scheduled sweep is bounded and sends once
 

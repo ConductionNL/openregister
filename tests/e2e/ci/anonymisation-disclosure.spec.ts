@@ -2,27 +2,41 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * THE DETECTOR DISCLOSES ITSELF ON THE FILE CONFIGURATION PAGE.
+ * THE DETECTOR AND ITS PIPELINE DISCLOSE THEMSELVES ON THE FILE CONFIGURATION PAGE.
  *
- * Change `anonymisation-discloses-itself`, task 3.2. The page scenarios of
- * REQ-ADI-002 and REQ-ADI-003, in a browser on a live instance:
- *   - the regex backend shows its measured precision and recall per entity
- *     type with the corpus name, its version, the detector version and the date;
- *   - a configured Presidio endpoint without a statement shows training use and
- *     retention as unknown, and the administrator sets both; backend-state then
- *     returns them as stated by an administrator.
- * The product's own regex statement is shown read-only.
+ * @e2e anonymisation-disclosure::an-operator-sees-a-step-that-is-off
+ * @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
+ * @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
  *
- * The other scenarios of both requirements are excluded in the spec delta and
- * covered by PHPUnit. `anonymisation-discloses-itself-pipeline` extends this file.
+ * Two parts, from the two changes of this chain.
  *
- * The measured figures come from `occ openregister:anonymisation:evaluate
- * --method regex`, which `seed.sh` runs. Without it the first test fails and
- * names that command.
+ * 1. anonymisation-discloses-itself-pipeline 2.3 (REQ-ADI-006): the page lists
+ *    every step that changes a document's content with its state, and a step
+ *    switched off names the setting that switched it off. The anonymiser is the
+ *    one step a setting turns off (the sanitisers have no switch and report
+ *    "Always on"), so this switches Entity Recognition through the API, opens
+ *    the page and reads the list both ways. Each direction is asserted, because
+ *    a list that always said "Off" would pass the off half alone.
  *
- * HERMETIC BY CONSTRUCTION. It sets entity recognition, the regex method, a
- * Presidio endpoint nobody listens on and an unknown Presidio statement, and
- * afterAll puts every one of them back.
+ * 2. anonymisation-discloses-itself 3.2, the page scenarios of REQ-ADI-002 and
+ *    REQ-ADI-003:
+ *    - the regex backend shows its measured precision and recall per entity
+ *      type with the corpus name, its version, the detector version and the date;
+ *    - a configured Presidio endpoint without a statement shows training use and
+ *      retention as unknown, and the administrator sets both; backend-state then
+ *      returns them as stated by an administrator.
+ *    The product's own regex statement is shown read-only. The measured figures
+ *    come from `occ openregister:anonymisation:evaluate --method regex`, which
+ *    `seed.sh` runs. Without it the first test of this part fails and names that
+ *    command.
+ *
+ * The other scenarios of these requirements are excluded in the spec delta and
+ * covered by PHPUnit.
+ *
+ * HERMETIC BY CONSTRUCTION. Part 1 restores the Entity Recognition setting it
+ * found. Part 2 sets entity recognition, the regex method, a Presidio endpoint
+ * nobody listens on and an unknown Presidio statement, and its afterAll puts
+ * every one of them back.
  */
 import type { APIRequestContext, Page } from '@playwright/test'
 
@@ -80,6 +94,50 @@ async function openEntityRecognition(page: Page): Promise<void> {
 	await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
 	await header.click()
 }
+
+test.describe.serial('the anonymisation pipeline names each step and its state', () => {
+	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.setTimeout(90_000)
+
+	let original: boolean | undefined
+
+	test.beforeAll(async ({ request }) => {
+		const settings = await (await request.get(`${API}/settings/files`)).json()
+		original = settings.entityRecognitionEnabled === true
+	})
+
+	test.afterAll(async ({ request }) => {
+		if (original !== undefined) {
+			await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: original } })
+		}
+	})
+
+	/** Open the page and unfold the pipeline card; return the anonymiser's state cell. */
+	async function anonymiserState(page: Page) {
+		await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
+		const card = page.getByText(/^\S+ Anonymisation pipeline$/)
+		await expect(card).toBeVisible({ timeout: 30_000 })
+		await card.click()
+		return page.locator('.pipeline-step[data-step="anonymiser"] .pipeline-step-state')
+	}
+
+	test('a step switched off is reported off, naming its setting', async ({ page, request }) => {
+		const off = await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: false } })
+		expect(off.ok()).toBeTruthy()
+
+		const state = await anonymiserState(page)
+		await expect(state).toHaveText('Off (setting: Entity Recognition)', { timeout: 30_000 })
+		await expect(page.locator('.pipeline-step[data-step="pdf-metadata-sanitiser"] .pipeline-step-state')).toHaveText('Always on')
+	})
+
+	test('the same step switched on is reported on', async ({ page, request }) => {
+		const on = await request.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: true } })
+		expect(on.ok()).toBeTruthy()
+
+		const state = await anonymiserState(page)
+		await expect(state).toHaveText('On', { timeout: 30_000 })
+	})
+})
 
 test.describe.serial('anonymisation-discloses-itself: the detector on the file configuration page', () => {
 	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })

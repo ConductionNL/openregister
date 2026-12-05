@@ -2197,7 +2197,7 @@ export default {
 		 * @param {object} applied The applied template.
 		 * @param {object} applied.values The values that still fit.
 		 * @return {void}
-		 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md
+		 * @spec openspec/specs/record-templates/spec.md
 		 */
 		applyRecordTemplate({ values }) {
 			this.formData = { ...this.blankObjectData(), ...(values || {}) }

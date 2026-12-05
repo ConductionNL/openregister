@@ -28,3 +28,4 @@
 - [x] 6.2 On :8099 the fallback `/index.php/apps/openregister/objects/20/28/{uuid}` opens that client in OpenRegister's object view.
 - [x] 6.3 On :8099 `_order={"name":"asc"}` on pipelinq clients lists "Gemeente Voorbeeld" before "GGD Rotterdam-Rijnmond" (case-insensitive).
 - [ ] 6.4 After ConductionNL/.github#832 is merged and a pipelinq beta is released: `GET /apps/openregister/api/manifest/pipelinq` on cloud.conduction.nl answers 200 and a "Client changed" notification opens the client. (live pass, decision 139)
+  - blocked (or-12, 5 Dec): needs ConductionNL/.github#832 merged, a pipelinq beta release and cloud.conduction.nl, none of which this lane runs; the same behaviour is proven on :8099 (6.1 to 6.3).

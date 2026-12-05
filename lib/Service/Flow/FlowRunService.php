@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunStep;
 use OCA\OpenRegister\Exception\FlowRunExpired;
@@ -447,6 +448,9 @@ class FlowRunService implements FlowRunServiceInterface {
 		// carries. See the docblock — a context-supplied acting identity would be
 		// an authoring-time privilege escalation.
 		$context[self::RUN_AS_CONTEXT_KEY] = $run->getRunAs();
+		// Same rule as runAs: from the run, never the stored context, so a
+		// step handing it to the broker as `actingUserId` cannot be steered.
+		$context[FlowCredentialIdentity::CONTEXT_KEY] = ($run->getCredentialIdentity() ?? $run->getRunAs());
 		$context[self::FLOW_ID_CONTEXT_KEY] = $run->getFlowId();
 
 		return $context;
@@ -675,10 +679,35 @@ class FlowRunService implements FlowRunServiceInterface {
 			run: new DelegatedRun(flowId: $flowId, trigger: $trigger, declaredBy: $attribution['declaredBy'], runAs: $attribution['user'])
 		);
 
-		$run = (new FlowRunRow(attribution: $attribution, version: $version?->getVersion()))->build(flowId: $flowId, options: $options);
+		$identity = FlowCredentialIdentity::resolve(flow: $this->flowFor(flowId: $flowId), runAs: $attribution['user']);
+		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
+		$run = $row->build(flowId: $flowId, options: $options);
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()
+
+	/**
+	 * The flow a run is queued for, or null when it cannot be read.
+	 *
+	 * Null falls back to the `runner` identity, which is today's behaviour.
+	 *
+	 * @param string $flowId The flow uuid.
+	 *
+	 * @return Flow|null
+	 */
+	private function flowFor(string $flowId): ?Flow {
+		try {
+			$flow = $this->container->get(FlowMapperInterface::class)->findByUuid($flowId);
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if ($flow instanceof Flow) {
+			return $flow;
+		}
+
+		return null;
+	}//end flowFor()
 
 	/**
 	 * Log, record on the flow, and throw the refusal of a run nothing attributes.

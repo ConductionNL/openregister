@@ -8,7 +8,7 @@
  * note's author and excerpt, never delivered to the author or to a user who
  * cannot read the object, and delivered to nobody without a read check.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);

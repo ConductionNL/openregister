@@ -128,7 +128,7 @@
 
 ## 8. Tests
 
-- [ ] 8.1 Concurrency properties, driven through two real database
+- [x] 8.1 Concurrency properties, driven through two real database
       connections: the t=1..24 interleaving of design.md Decision 3 leaves both
       effects committed; two workers on one transition produce exactly one
       dispatch, one marking write and one step row; two disjoint branches both
@@ -136,6 +136,18 @@
       join with simultaneous arrivals fires exactly once reading both branches'
       items; a join enabled by the last commit of a finished pass is fired by
       the next pass and the run is never reported completed in between.
+      Covered by `tests/Integration/Flow/FlowParallelStreamsRealConnectionsTest.php`:
+      worker A and worker B each on their OWN connection (the server's, and a second
+      `ConnectionAdapter` from `ConnectionFactory`), with their own mappers,
+      `FlowPlaceClaims` and `FlowRunCommit`. 5 passed, 38 assertions, on Nextcloud 34 +
+      PostgreSQL 16 (2026-12-05): the t=1..24 interleaving ends `{c:1, d:1}` with both
+      items, 2 firings, 2 step rows and no claim left; two workers on one transition get
+      one claim (the unique index refuses the second, no partial claim left) and one
+      step row; a contended claim is refused while `b` stays marked, and the next pass
+      claims it; a join with both arrivals is held by exactly one worker, reads both
+      branches' items from the committed row and fires once (3 firings, 3 steps); a
+      join enabled by the last commit of a pass is not reported completed and the next
+      pass fires it. Skipped on SQLite and without an installed server.
 - [x] 8.2 Determinism and regression: two runs whose branches finish in
       opposite orders produce identical canonical logs; the real interleaving
       is still readable by timestamp; a twelve-token marking holds at most five

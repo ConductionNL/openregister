@@ -130,7 +130,7 @@
       > refresh the lockfile so the built bundle actually carries the
       > source and the widget — until then the inbox index is empty with a
       > console warning and the widget cell reads unavailable.
-- [ ] 5.2 Repoint the leaf: `src/integrations/builtin/tasks.js` (64L),
+- [x] 5.2 Repoint the leaf: `src/integrations/builtin/tasks.js` (64L),
       `CnObjectSidebar/CnTasksTab.vue` (500L),
       `CnTasksCard/CnTasksCard.vue` (387L) and `src/types/task.d.ts` (31L)
       off the VTODO sub-resource endpoints (`appinfo/routes.php:906-909`)
@@ -150,6 +150,7 @@
       > uncovered, the watcher who sees no action buttons and the widget's
       > page-of-rows with the full count, are UI scenarios and travel with
       > this task.
+      > Built in nextcloud-vue#2825 (development, 5 Dec): the tasks integration's tab and widget mount on `source="flow-tasks"` (OpenRegister's flow tasks of the object), `CnTasksCard` reads CMMN states, the server's overdue, the assignee as a user id and offers Claim on a pooled task; `TTaskStatus` widens to the six CMMN states; test `tests/components/CnTasksCardFlowTasks.spec.js`. Ticked by or-01.
 - [x] 5.3 `GET /api/tasks` (`appinfo/routes.php:903`) answers from the inbox
       instead of `TaskService::getAllUserTasks()` (`:120-197`, which walks
       every calendar and filters and paginates in PHP). Visibility, filter,

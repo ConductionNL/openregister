@@ -36,6 +36,7 @@
       `object-level-sharing-and-private-scope` is keyed by object uuid and a
       flow is not an object, so this wants either a flow-shares table or the
       primitive widened. Named rather than approximated further.
+      > blocked (or-12, 5 Dec): a product decision (a flow-shares table, or widening the object grant primitive to flows). DECISION (or-12) in COORDINATOR-QUEUE.md: the conservative choice, `flow.update` keeps standing in for "invited" and no invitation mechanism is built in this change; the invitation path becomes its own change.
 - [x] 5.2 An e2e over the refusal, which needs two accounts on an instance. (live pass, decision 139)
       > 2026-11-25: `tests/e2e/ci/flow-run-refusal.spec.ts`, 3/3 green on a Nextcloud 34 + MariaDB
       > sandbox. With `flow.update` narrowed to `admin`, `e2e-other` gets 403 naming the right on

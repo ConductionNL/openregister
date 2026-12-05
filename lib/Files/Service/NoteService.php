@@ -245,7 +245,7 @@ class NoteService implements NoteServiceInterface {
 
 		$note = $this->commentToArray(comment: $comment);
 		if ($this->mayReadNote(note: $note) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		$notes = $this->withEditSummaries(notes: [$note]);
@@ -276,7 +276,7 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($this->mayReadNote(note: ['audienceGroups' => $this->readAudience(comment: $comment)]) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		return $this->versions->versions(noteId: $noteId);
@@ -379,7 +379,7 @@ class NoteService implements NoteServiceInterface {
 	 * @return array<string, mixed> The created note.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
 	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
@@ -482,7 +482,7 @@ class NoteService implements NoteServiceInterface {
 		$comment = $this->loadComment(noteId: $noteId);
 		$audience = $this->readAudience(comment: $comment);
 		if ($this->mayReadNote(note: ['audienceGroups' => $audience]) === false) {
-			throw new Exception('Note not found');
+			throw new Exception('Note not found', 404);
 		}
 
 		if ($this->lockService->isLocked(comment: $comment) === true) {
@@ -675,6 +675,12 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($comment->getObjectType() !== self::OBJECT_TYPE || $comment->getObjectId() !== $objectUuid) {
+			throw new Exception('Note not found', 404);
+		}
+
+		// A note for groups the caller is not in does not exist for them: edit, lock, delete,
+		// history and a reply to it answer 404 like a note that is not there.
+		if ($this->mayReadNote(note: ['audienceGroups' => $this->readAudience(comment: $comment)]) === false) {
 			throw new Exception('Note not found', 404);
 		}
 	}//end requireNoteOf()

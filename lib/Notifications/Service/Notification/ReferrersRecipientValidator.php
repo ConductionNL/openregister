@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Closure;
  * refused, so the kind is one level deep by construction. Each refusal
  * names the field it is about.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-address-the-people-behind-referring-objects
  */
 final class ReferrersRecipientValidator {
 
@@ -59,7 +59,7 @@ final class ReferrersRecipientValidator {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-nested-referrers-block-is-refused
+	 * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-nested-referrers-block-is-refused
 	 */
 	public function errors(RecipientEntry $entry, Closure $nested): array {
 		$errors = [];
