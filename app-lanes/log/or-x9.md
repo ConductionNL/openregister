@@ -1,0 +1,2 @@
+# or-x9: OpenRegister overflow lane (second account)
+- 2026-12-05T22:30:15Z run start (or-x9, or-x9-20261205T222956-30228e02); scope or-x9.txt. Scan: 44 open OR changes, every remaining task blocked or leased (or-x8 22:23Z found the same). Taking verified-but-unmerged OR PRs first: migration-pack-editor-ui archive #12366 (lease overflow-openregister-migration-pack-editor-ui taken over, stackiq run silent since 19:05Z).
