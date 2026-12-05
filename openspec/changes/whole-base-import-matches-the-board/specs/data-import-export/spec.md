@@ -10,3 +10,12 @@ The whole-base import screen SHALL offer the source as product tiles, show what 
 - WHEN step 2 is shown
 - THEN one row per source table names the type it becomes, its row count and that the link field becomes a relation
 - AND no raw policy identifier is shown
+
+#### Scenario: the base's record views become saved views
+
+- GIVEN an administrator has read a base whose table "Taken" has the views "Alle taken" (grid), "Per status" (kanban) and "Nieuwe taak" (form)
+- WHEN step 2 is shown
+- THEN the option to take over the views from the product as saved views shows the count 2
+- WHEN the administrator imports with the option ticked
+- THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
+- AND the task says how many views were saved
