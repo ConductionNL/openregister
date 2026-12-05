@@ -13,3 +13,5 @@
 - 2026-12-05T13:18:16Z PHASE 2 BOARD COMPARISON: touched screens are the object Files tab (label chip, badges) and no others; design-system zuiddrecht/OrObject.dc.html is the full record-page redesign and shows no file-tag chip, so nothing to compare for these changes. Other work: APIs, Newman, e2e (no screen).
 - 2026-12-05T13:18:16Z PHASE 3 TESTING
 - 2026-12-05T13:20:41Z START semantic-object-handoff-engine branch app-lane/or-x6/semantic-object-handoff-engine (6.2 Newman + e2e)
+- 2026-12-05T13:23:49Z MERGED openregister#11996 semantic-object-handoff-engine 6.2 Newman half (40/40 live). Playwright half stays open: no screen offers a handoff action (no board for it either; NOTE queued).
+- 2026-12-05T13:23:49Z TESTING: npm run lint on main + this run's changes: 0 errors, 828 warnings (pre-existing). composer check:strict not rerun: main red outside these changes (or-main-red owns it). Run end; leases released. Next run: continue PHASE 3/overflow (candidates: register-card-header-actions-on-demand 2.2 perf, detection-knows-the-person 2.3, timeline-entry-visibility 2.2 in nc-vue).
