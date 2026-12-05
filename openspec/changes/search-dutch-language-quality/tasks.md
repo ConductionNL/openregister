@@ -42,10 +42,18 @@
   > (`snippet` undefined).
 - [x] 2.4 Until `redaction-release-safeguards` has landed, no file carries a verdict, so content snippets are never produced. Verify: `SnippetSafetyTest::testWithoutAVerdictNoContentSnippet`; the PR body says so if this change lands first.
 
-- [ ] 2.5 On PostgreSQL, produce the passage with `ts_headline` and the search configuration, as REQ-SDL-002 says.
-  > Open (or-11, 5 Dec): `SnippetBuilder` uses the window around the first substring match on every database. So a row
+- [x] 2.5 On PostgreSQL, produce the passage with `ts_headline` and the search configuration, as REQ-SDL-002 says.
+  > Found (or-11, 5 Dec): `SnippetBuilder` used the window around the first substring match on every database. So a row
   > the stemmed arm (1.2) found without a substring match, for example `omgevingsvergunningen` against a text holding
   > `omgevingsvergunning`, gets no snippet. Property and content passages both go through `SnippetBuilder::passage()`.
+  > 5 Dec 2026 (or-11, overflow): built. `StemmedHeadline` asks `ts_headline(<config>, text, plainto_tsquery(<config>,
+  > term))` with control-character delimiters; `SnippetBuilder` uses it only when no substring matches, cuts the window
+  > around its first mark, keeps cut marks closed and escapes everything but the marks. The substring window stays first
+  > because it marks `vergunning` inside `omgevingsvergunning`, which the stemmer does not split; the spec sentence now
+  > says so (DECISION or-11). Unit: `StemmedPassageTest` (9); `tests/Unit/Service/Search` with the wiring and contract
+  > tests 250 OK. Live (Nextcloud 34 + PostgreSQL 16, `dutch`): `omgevingsvergunningen` now quotes the copy with
+  > `<mark>omgevingsvergunning</mark>`, `boom` quotes a title with `<mark>bomen</mark>`, `kapvergunning` still marks
+  > `<mark>Kapvergunning</mark>en` by substring.
 
 ## 3. Cross-app
 

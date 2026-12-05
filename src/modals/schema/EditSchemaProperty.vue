@@ -824,6 +824,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -859,6 +860,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
@@ -901,13 +903,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -1601,7 +1604,7 @@ export default {
 		 * Load the Nextcloud groups the field access editor offers. Without
 		 * them the editor still shows Everyone and Signed-in users.
 		 *
-		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
 		 * @return {Promise<void>}
 		 */
 		async loadAccessGroups() {
@@ -1617,7 +1620,7 @@ export default {
 		 * Keep the editor's authorization block on the property, or drop the
 		 * key when the editor names nothing.
 		 *
-		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
 		 * @param {object|null} block The property's new authorization block
 		 * @return {void}
 		 */

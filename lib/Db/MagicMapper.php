@@ -39,7 +39,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
-use OCA\OpenRegister\Service\Observability\DatabaseQueryTimer;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDriftRetry;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
@@ -54,6 +53,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\PropertySearchProfileInterface;
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
@@ -10122,12 +10122,12 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 */
 	private function timedQuery(string $operation, callable $run, ?callable $table=null): mixed {
 		try {
-			$timer = $this->container->get(DatabaseQueryTimer::class);
+			$timer = $this->container->get(QueryTimerInterface::class);
 		} catch (\Throwable) {
 			return $run();
 		}
 
-		if ($timer instanceof DatabaseQueryTimer === false) {
+		if ($timer instanceof QueryTimerInterface === false) {
 			return $run();
 		}
 

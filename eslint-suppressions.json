@@ -1036,9 +1036,6 @@
     }
   },
   "src/views/schema/SchemasIndex.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "no-console": {
       "count": 1
     },

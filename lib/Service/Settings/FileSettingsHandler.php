@@ -282,7 +282,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
 	public static function withCeiling(array $fileSettings, array $source): array {
 		$textExtraction = ($fileSettings[self::TEXT_EXTRACTION_KEY] ?? []);
@@ -305,7 +305,7 @@ class FileSettingsHandler implements
 	 *
 	 * @return array{partSizeBytes: int, sessionTtl: string}
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	public function uploadSettings(): array {
 		$settings = json_decode($this->appConfig->getValueString(AppIdentity::APP_ID, 'fileManagement', ''), true);
@@ -351,7 +351,7 @@ class FileSettingsHandler implements
 	 *
 	 * @throws UploadPartSizeOutOfRangeException When the part size is outside the bounds.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-3
 	 */
 	private static function submittedUpload(mixed $submitted): array {
 		if (is_array($submitted) === true

@@ -8,7 +8,7 @@ status: proposed
 
 ### Requirement: Images and image content are detected through one seam (REQ-AIS-001)
 
-`ImageRedactionService::detectImage()` SHALL return regions for standalone images (PNG, JPEG, TIFF, WebP), image XObjects in PDF pages and images in DOCX and ODT media. A region SHALL carry `page` (null for a standalone image), `box` (`x`, `y`, `w`, `h`, each between 0 and 1 relative to the image), `entityType`, `confidence` and `source` (`ocr-text` or the detector name and version). Text entities SHALL be located through OCR word boxes passed to `TextExtractionService::extractFromProvidedText()` as `words: [{text, page, box}]`. Each region SHALL be stored as an `EntityRelation` with `page` and `box`.
+`ImageRedactionService::detectImage()` SHALL return regions for standalone images (PNG, JPEG, TIFF, WebP), image XObjects in PDF pages and images in DOCX and ODT media. A region SHALL carry `page` (null for a standalone image), `box` (`x`, `y`, `w`, `h`, each between 0 and 1 relative to the image), `entityType`, `confidence` and `source` (`ocr-text` or the detector name and version). Text entities SHALL be located through OCR word boxes passed to `TextExtractionService::extractFromProvidedText()` as `words: [{text, page, box}]`, or over HTTP through `PUT /api/files/{fileId}/text` with the body `{text, words?, entityTypes?}`, which SHALL require the right to change the file (an object's file: the object's read and addFiles rules; any other file: writable in the caller's own tree), SHALL refuse a box outside the image with 400 before anything is stored, and SHALL answer the stored text as `GET` does. Each region SHALL be stored as an `EntityRelation` with `page` and `box`.
 
 #### Scenario: a name on a scanned page gets a box
 <!-- @e2e exclude Needs OCR input with positions; covered by PHPUnit ImageRedactionServiceTest::testAnOcrLocatedNameBecomesARegion. -->
@@ -16,6 +16,13 @@ status: proposed
 - **GIVEN** an image-only PDF page whose OCR words, with boxes, contain "Jan Jansen"
 - **WHEN** detection runs on the file
 - **THEN** an `EntityRelation` of type PERSON is stored with page 1 and the box that covers both words
+
+#### Scenario: an OCR engine gives a scan its words over HTTP
+<!-- @e2e tests/e2e/ci/image-redaction.spec.ts -->
+
+- **GIVEN** a JPEG of a letter and the text an OCR engine read from it, with the box of every word
+- **WHEN** a caller who may change the file sends them with `PUT /api/files/{fileId}/text`, an officer marks "Jan Jansen" as a PERSON and the file is anonymised
+- **THEN** the `_anonymized` copy has the name's region filled and the rest of the page unchanged, and a box outside the image was refused with 400
 
 #### Scenario: an image with no OCR input cannot be called clean
 <!-- @e2e exclude Server-side refusal; covered by PHPUnit ImageRedactionServiceTest::testAnImageWithoutOcrIsNotDetectable. -->
