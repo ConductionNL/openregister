@@ -422,6 +422,19 @@ class AppHostSettingsService {
 	}//end getFeatures()
 
 	/**
+	 * The toggles and how to show them: the merged map and the declarations
+	 * (`key`, `label`, `description`, `default`) the admin page draws its
+	 * Features section from. Empty for an app that declares none.
+	 *
+	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
+	 *
+	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 */
+	public function featureSettings(): array {
+		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
+	}//end featureSettings()
+
+	/**
 	 * Set instance overrides for declared toggles.
 	 *
 	 * @param array<string, mixed> $overrides The submitted overrides.
