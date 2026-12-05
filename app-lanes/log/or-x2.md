@@ -22,3 +22,4 @@
 - 2026-12-05T13:00:35Z run 2 start (continuing overflow; free changes not in any log)
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/search-over-history-and-an-administered-dictionary (all ticked, archive only) branch app-lane/or-x2/archive-batch-4
 - 2026-12-05T13:00:35Z START OVERFLOW openregister/or-flow-object-write-node (4.1 live via flow UI, 4.2) branch app-lane/or-x2/or-flow-object-write-node
+- 2026-12-05T13:15:08Z MERGED openregister#11985: every sync flow on an object event failed (claim inside the save's write transaction since object-write-sub-500ms); inline run now deferred to after commit. Unit + live PG16 proof.
