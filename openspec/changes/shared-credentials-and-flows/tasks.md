@@ -1,7 +1,7 @@
 ## 1. Decide the open questions
 
 - [x] 1.1 DECIDED: the operator is `$contains` (shipped)
-- [ ] 1.2 Decide whether a credential share needs a `read` verb distinct from `use` (a UI must list a credential to let someone pick it)
+- [x] 1.2 DECIDED (5 Dec 2026, or-03, conservative): no separate `read` verb. A `use` share already lets the recipient list the credential through `GET /api/credentials/shared-with-me` (name and metadata, never the secret, 5.3/5.4), which is all a picker needs; a second verb would be a grant that admits nothing the first does not.
 - [x] 1.3 DECIDED: a flow share does NOT carry run history — recipients see only their own runs (design D7)
 - [x] 1.4 DECIDED: granting and revoking is owner-only; no organisation-admin path (design D8)
 - [x] 1.5 DECIDED (design D9): TWO derived unprefixed scalar lists beside the rich list. `$contains` compares scalars and the entry is an object, so a direct match finds nothing (verified against the shipped operator); and a match clause resolves whole tokens, so a single PREFIXED list would be unmatchable by `$userId` too. Rejected teaching the operator a dot-path into an array of objects: `jsonb_path_exists` on PostgreSQL versus a different construct on MariaDB is the platform-divergence class this change exists to avoid.
@@ -62,6 +62,8 @@
 > decision on blast radius before implementing.
 
 
+  > 5 Dec 2026 (or-03): still blocked. Restricting read and run of flows changes what every user can do today; that blast radius is Ruben's call (queued as DECISION in COORDINATOR-QUEUE.md). Not built until decided; group 7 waits with it.
+
 - [ ] 6.1 Express the flow share grant as ONE conditional RBAC rule in the flow schema's `authorization` block, matching the derived principal list — so one server-side decision covers both `find` and `list`. One schema rule plus per-object data; NOT a rule per share
 - [ ] 6.2 Distinguish `read` from `run`. NOTE: `run` is not an object RBAC verb (the actions are create/read/update/delete), so RBAC grants VISIBILITY and the trigger endpoint enforces the verb by reading the rich `sharedWith[]`. Two enforcement points for one grant — state it, and test that a `read`-only recipient is refused at the trigger
 - [ ] 6.3 Ensure a share never grants `edit` — definition, `sharedWith[]`, and `credentialIdentity` all stay owner-only
@@ -100,6 +102,8 @@
 - [ ] 9.4 Live-verify a lent-credential flow run and confirm the run records both identities
 
 ## 10. Leaf app changes (separate changes, dependent on this one)
+
+  > Leaf apps, each its own change in its own repository; outside this lane.
 
 - [ ] 10.1 doriath — credential share UI and "shared with me"
 - [ ] 10.2 hermiq — flow share UI plus the owner-only `credentialIdentity` control
