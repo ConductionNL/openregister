@@ -218,6 +218,7 @@ import {
 } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import ApplicationCog from 'vue-material-design-icons/ApplicationCog.vue'
+import BackupRestore from 'vue-material-design-icons/BackupRestore.vue'
 import CheckCircle from 'vue-material-design-icons/CheckCircle.vue'
 import ClockOutline from 'vue-material-design-icons/ClockOutline.vue'
 import Cloud from 'vue-material-design-icons/Cloud.vue'
@@ -226,6 +227,7 @@ import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import EyeOutline from 'vue-material-design-icons/EyeOutline.vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
+import ShieldLock from 'vue-material-design-icons/ShieldLock.vue'
 import Sync from 'vue-material-design-icons/Sync.vue'
 import Update from 'vue-material-design-icons/Update.vue'
 import ConfigurationCard from '../../components/cards/ConfigurationCard.vue'
@@ -298,6 +300,16 @@ export default {
 					label: 'Import Configuration',
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
+				},
+				{
+					label: t('openregister', 'Make an encrypted backup'),
+					icon: ShieldLock,
+					run: () => navigationStore.setModal('instanceBackup'),
+				},
+				{
+					label: t('openregister', 'Restore a backup'),
+					icon: BackupRestore,
+					run: () => navigationStore.setModal('instanceRestore'),
 				},
 				refreshAction(() => configurationStore.refreshConfigurationList()),
 			]
