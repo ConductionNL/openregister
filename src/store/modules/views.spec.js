@@ -91,6 +91,19 @@ describe('Views Store — kanban/calendar presentation fetches (object-views-kan
 			expect(data).toEqual(result)
 		})
 
+		it('sends a reader\'s presentation for this page only (REQ-VIEW-PRES-07)', async () => {
+			fetch.mockResolvedValue({ ok: true, json: async () => ({}) })
+			const calendar = { viewType: 'calendar', calendar: { dateField: 'ontvangstdatum' } }
+			await store.fetchCalendarObjects('view-2', '2026-07-01', '2026-07-31', calendar)
+			await store.fetchKanbanBoard('view-2', { _limit: 20, _presentation: { viewType: 'kanban' } })
+
+			const calendarUrl = new URL(fetch.mock.calls[0][0], 'http://x')
+			expect(JSON.parse(calendarUrl.searchParams.get('_presentation'))).toEqual(calendar)
+			const boardUrl = new URL(fetch.mock.calls[1][0], 'http://x')
+			expect(JSON.parse(boardUrl.searchParams.get('_presentation'))).toEqual({ viewType: 'kanban' })
+			expect(boardUrl.searchParams.get('_limit')).toBe('20')
+		})
+
 		it('throws with the server-provided error message on a non-OK response', async () => {
 			fetch.mockResolvedValueOnce({
 				ok: false,

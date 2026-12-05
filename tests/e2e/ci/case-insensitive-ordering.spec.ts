@@ -1,3 +1,5 @@
+import type { APIRequestContext, Page } from '@playwright/test'
+
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,7 +22,6 @@
  * and removes them. Runs as the administrator from the shared storage state.
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
-import type { APIRequestContext, Page } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'
 
 const BASE = resolveBaseUrl()

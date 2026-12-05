@@ -8,3 +8,4 @@
 - [x] 1.4 The decision-table step accepts `tableRef`, exactly one of `table` and `tableRef` (REQ-SDT-04)
 - [ ] 1.5 Live: import the register on a running instance, store a table, run a flow step by `tableRef` (owed to the live pass)
 - [ ] 1.6 Point the decision-table editor at the register (follow-up)
+  - Blocked (5 Dec, or-11): the only decision-table editor is dossiq's admin tab; handed to dossiq in COORDINATOR-QUEUE.md. OpenRegister and nextcloud-vue have none to point.

@@ -63,7 +63,8 @@
       spends only 0.625 of Thursday. The spec's scenario says Wednesday and
       the engine agrees; the intuitive answer is wrong, and the test says so
       in a comment so nobody "fixes" it.
-- [ ] 3.2 The e2e, which needs the panel from 2.1 to open.
+- [x] 3.2 The e2e, which needs the panel from 2.1 to open.
+      > 2026-12-05 (or-01): `tests/e2e/ci/term-diagnostic.spec.ts` opens `?section=calendars&calendar=nl-national&sla=2:businessDays`, fills Thursday 2 April 2026 09:00 and calculates: the term ends on 2026-04-08, Tweede Paasdag and the weekend are skipped and named, Tuesday is counted. Writing it found the deep link opening nothing: the admin page became tabs, the calendars live on the Flows tab and only the open tab mounts, so a link without `#flows` landed on General. `moveSectionAnchorToTab()` now also reads `?section=calendars` (`LINKED_SECTIONS`) and opens the Flows tab, a fragment still winning (`adminTabFragment.spec.js` +2). Run on a sandbox Nextcloud 34 on PostgreSQL 16: 1 passed.
 
 ## Status, 2026-11-13
 

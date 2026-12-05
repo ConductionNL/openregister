@@ -3468,7 +3468,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:593 CnIndexPage with sortKey/sortOrder, @sort -> handleSort :337; column chooser src/sidebars/search/SearchSideBar.vue:1043 setSearchVisibleColumns; page src/manifest.json:141 id tables",
     "spec": "openspec/specs/zoeken-filteren",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
+    "requirement": "openspec/specs/zoeken-filteren/spec.md :: The records table sorts by a column and shows the columns the user picks (REQ-RAT-002)",
     "plan": "case-insensitive-ordering"
    },
    "reachedOn": "/tables",
@@ -4340,7 +4340,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "lib/Controller/ObjectsController.php:1402 index, :3250 create, :3587 update, :4200 destroy; routes appinfo/routes.php:1164-1180 (/api/objects/{register}/{schema}[/{id}]), per-schema table generated from type",
     "spec": "openspec/specs/objects-crud",
-    "requirement": "openspec/changes/records-api-and-table-stated/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
+    "requirement": "openspec/specs/objects-crud/spec.md :: Every schema is served as a REST collection (REQ-RAT-001)"
    },
    "reachedOn": "/objects (ObjectsIndex) + API /api/objects/{register}/{schema}",
    "provider": "openregister",
@@ -7818,11 +7818,11 @@
    "area": "exchange",
    "name": "Let an app add its own harvest protocol and run its harvests as scheduled flows.",
    "source": "spec-round-2026-10-07",
-   "openregister": "partial",
+   "openregister": "yes",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Read on development 26ff809cfb. The pipeline exists: lib/Service/Sync/HarvestPipelineService.php run() gather, fetch, import with MappingService and SyncConflictResolver; Source and SyncRecord in lib/Db/. Closed to apps: SourceFetcherRegistry is filled in lib/AppInfo/Application.php:919-922 with RestApiSourceFetcher only, and scheduling is the TimedJob lib/BackgroundJob/SyncDataJob.php, outside the flow engine. No conflict reasons, shadowed or rejected states, resolution API, protected fields or tombstones.",
+    "evidence": "Read on main 2026-12-05 (or-11). An app adds a source type by listening to lib/Service/Sync/RegisterSourceFetchersEvent (SourceFetcherRegistry, duplicate type refused; lib/Listener/SourceFetcherRegistrationListener.php); GET /api/sources/types lists them (appinfo/routes.php sources#types); a harvest runs as a flow through SourceHarvestFlow and SyncScheduleService; conflicts carry reasons and a resolution API (SyncConflictResolver, routes after appinfo/routes.php:296); tombstones after a complete run (HarvestTombstonePass). Guide: docs/development/harvest-protocols.md.",
     "change": "app-harvest-fetchers-and-flow-node",
     "readOn": "2026-10-07",
     "requirement": "openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting :: An app registers a fetcher for its own source type (REQ-HAF-001)",
@@ -9331,7 +9331,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "src/views/search/SearchIndex.vue:398 opens src/modals/object/CopyObject.vue to start a record from a copy of an existing one; schema property defaults fill a new record lib/Service/Object/SaveObject.php:1544; src/views/templates/TemplatesIndex.vue:63 'Templates are coming soon' is about document templates and calls no route",
     "change": "records-saved-templates",
-    "requirement": "openspec/changes/records-saved-templates/specs/record-templates :: A new record can start from a template"
+    "requirement": "openspec/changes/archive/2026-12-05-records-saved-templates/specs/record-templates :: A new record can start from a template"
    },
    "reachedOn": "search page, copy action on a record",
    "provider": "openregister",
@@ -10614,9 +10614,9 @@
    "source": "spec-round-2026-10-07",
    "openregister": "partial",
    "built": {
-    "state": "specified",
+    "state": "built",
     "owner": "ConductionNL/openregister",
-    "evidence": "Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
+    "evidence": "Built by change incremental-sync-for-api-consumers (tasks 1-4 ticked, 14 Nov 2026), checked live on main 1c749a2d (Nextcloud 34, PostgreSQL 16) on 5 Dec 2026: GET /api/objects/{register}/{schema} with @self[updated][gte] and _includeDeleted=true answers the changed rows with syncWatermark, and GET /api/deleted?register=&deletedSince= answers 200 with syncWatermark (lib/Controller/Support/SyncWatermark.php, lib/Controller/DeletedController.php); recipe in docs/api/incremental-sync.md. Before: Read on development e3c2954612. A changed-since read works: _updated is an @self metadata filter column (lib/Db/MagicMapper/MagicSearchHandler.php:146) with gte among the operators (:94), and _includeDeleted=true returns soft-deleted rows (:483). Deletions are the gap: the soft delete in lib/Service/Object/DeleteObject.php:334-361 writes the deleted block but never sets updated, GET /api/deleted (DeletedController::index) reads only limit and offset, and a destroyed object leaves only a per-object audit-trail destruction entry.",
     "change": "incremental-sync-for-api-consumers",
     "requirement": [
      "openspec/changes/incremental-sync-for-api-consumers/specs/incremental-sync :: The deleted list filters by register, schema and deletion time (REQ-SYNC-002)",

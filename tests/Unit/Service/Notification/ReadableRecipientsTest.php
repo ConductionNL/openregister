@@ -6,7 +6,7 @@
  *
  * Only recipients who may read the object pass, and the check fails closed.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
+ * @spec openspec/specs/notificatie-engine/spec.md#scenario-a-watcher-who-lost-access-is-not-told
  */
 
 declare(strict_types=1);

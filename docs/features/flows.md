@@ -572,6 +572,22 @@ Keys: `uuid` (default: the item's object), `duration` (default one hour),
 hour), `process`, `subjectRole`. A held lock parks the run and retries; when the
 wait runs out the step fails. It never breaks someone else's lock.
 
+**`openregister.write-file`** (Write a file). Saves content from each item as
+a file on an object; a file with the same name is replaced. Keys: `fileName`
+(placeholders allowed; any folder part is dropped), `content` (a template such as
+`{{ document.data }}`, default the item's `content` field), `encoding` (`text` or
+`base64`), `uuid` (default: the item's object, as for tag-object), `share`. The
+step acts as `runAs`, else whoever triggered the run, and needs the right to
+update the object. Like every upload, the bytes are scanned by files_antivirus
+first and the verdict is stored on the file; without a working scanner nothing
+is written. Each item gets `writtenFile: {id, name}`. A missing object, an empty
+name or content, invalid base64, a missing right, a refused scan or a refused
+write fails the step; all items are checked before the first file is written.
+
+```json
+{ "fileName": "receipt-{{ order }}.pdf", "content": "{{ pdf }}", "encoding": "base64" }
+```
+
 **`openregister.tag-object`** (Tag an object). Adds or removes a Nextcloud
 tag on each item's object. Keys: `operation` (`add` or `remove`), `tag`
 (placeholders allowed), `color` (set on a tag it creates, or on an existing tag

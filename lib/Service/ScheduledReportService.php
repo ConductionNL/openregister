@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
+use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
@@ -254,6 +255,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private readonly ?ConnectionReportKind $connectionReports;
 
 	/**
+	 * Runs the report-template kind; null when it was not wired in.
+	 *
+	 * @var ScheduledTemplateReport|null
+	 */
+	private readonly ?ScheduledTemplateReport $templateReports;
+
+	/**
 	 * Expands the `@admins` recipient token; null when it was not wired in.
 	 *
 	 * @var AdminRecipientExpander|null
@@ -289,6 +297,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$this->profileService = $exporters->profileService;
 		$this->exportRuns = $exporters->exportRuns;
 		$this->connectionReports = $exporters->connectionReports;
+		$this->templateReports = $exporters->templateReports;
 		$this->adminRecipients = $delivery->adminRecipients;
 	}//end __construct()
 
@@ -577,6 +586,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return;
 		}
 
+		if ($kind === ScheduledTemplateReport::KIND) {
+			$this->validateTemplateReport(data: $data);
+			return;
+		}
+
 		$this->assertRequiredFields(data: $data);
 		$this->assertRegisterAccessible(registerId: $data['registerId']);
 		$schemaId = $this->accessibleSchemaId(data: $data);
@@ -624,6 +638,34 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	}//end validateConnectionHealth()
 
 	/**
+	 * Validate a report-template report: a name, a schedule, a delivery mode,
+	 * recipients and options naming the template. It needs no register or schema:
+	 * the template names its own data source.
+	 *
+	 * @param array<string,mixed> $data The payload.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it is not valid.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 */
+	private function validateTemplateReport(array $data): void {
+		if (empty($data['name']) === true) {
+			throw new InvalidArgumentException('A name is required.');
+		}
+
+		$scheduleType = ($data['scheduleType'] ?? null);
+		$this->assertScheduleType(scheduleType: $scheduleType);
+		$this->assertScheduleHour(data: $data);
+		$this->assertWeeklyDay(scheduleType: $scheduleType, data: $data);
+		$this->assertMonthlyDay(scheduleType: $scheduleType, data: $data);
+		$this->assertDeliveryMode(deliveryMode: ($data['deliveryMode'] ?? 'files'));
+		$this->validateRecipients(recipients: ($data['recipients'] ?? []));
+		ScheduledTemplateReport::options(options: ($data['options'] ?? null));
+	}//end validateTemplateReport()
+
+	/**
 	 * Set the kind and its options; a connection-health report has no register,
 	 * schema or profile, is a CSV and goes by e-mail.
 	 *
@@ -637,6 +679,16 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
 		$report->setKind($kind);
+		if ($kind === ScheduledTemplateReport::KIND) {
+			$options = ScheduledTemplateReport::options(options: ($data['options'] ?? null));
+			$report->setRegisterId(null);
+			$report->setSchemaId(null);
+			$report->setProfileId(null);
+			$report->setFormat($options['format']);
+			$report->setOptions(json_encode($options, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+			return;
+		}
+
 		if ($kind !== ConnectionReportKind::CONNECTION_HEALTH) {
 			return;
 		}
@@ -1147,6 +1199,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return $this->runConnectionReport(report: $report);
 		}
 
+		if ($report->getKindOrDefault() === ScheduledTemplateReport::KIND) {
+			if ($this->templateReports === null) {
+				throw new RuntimeException('Report templates are not available on this instance.');
+			}
+
+			return $this->templateReports->run(options: $report->getOptionsArray(), now: new DateTimeImmutable());
+		}
+
 		if ($report->getProfileId() !== null) {
 			return $this->runProfileExport(report: $report, owner: $owner);
 		}
@@ -1343,6 +1403,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			'pdf' => 'pdf',
 			default => 'xlsx',
 		};
+
+		// A template report writes the format its options name (ods and html included).
+		if ($report->getKindOrDefault() === ScheduledTemplateReport::KIND) {
+			$extension = ScheduledTemplateReport::options(options: $report->getOptionsArray())['format'];
+		}
 
 		// A profile writes its own format, and the name has to say so: a file
 		// called .xlsx holding csv bytes is the kind of thing a receiving system

@@ -30,7 +30,7 @@
  * @link      https://OpenRegister.app
  *
  * @spec openspec/specs/object-interactions/spec.md
- * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+ * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
  */
 
 declare(strict_types=1);
@@ -156,7 +156,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 	 */
 	public function listUserTasks(?string $status, ListQuery $query): array {
 		$allTasks = $this->userTasksByDue(status: $status);
@@ -179,7 +179,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use listUserTasks() with a ListQuery.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-the-projection-carries-a-real-assignee-not-prose
 	 */
 	public function getAllUserTasks(?string $status=null, int $limit=50, int $offset=0): array {
 		return $this->listUserTasks(status: $status, query: new ListQuery(limit: $limit, offset: $offset));
@@ -440,7 +440,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *                                   caller may not write for this assignee
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function createObjectTask(ObjectRef $ref, LinkedTaskDraft $draft): ?array {
 		if ($this->carriesEngineIdentity(data: $draft->data) === true) {
@@ -477,7 +477,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use createObjectTask() with an ObjectRef and a LinkedTaskDraft.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function createTask(int $registerId, int $schemaId, string $objectUuid, string $objectTitle, array $data): ?array {
 		return $this->createObjectTask(
@@ -506,7 +506,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws TaskAccessDeniedException When a projected VTODO's change is refused
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
 	public function changeTask(TaskLocation $at, array $data): ?array {
 		$stored = $this->storedCalendarData(at: $at);
@@ -537,7 +537,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @deprecated Use changeTask() with a TaskLocation.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-compatibility-with-nextcloud-tasks-app
 	 */
 	public function updateTask(string $calendarId, string $taskUri, array $data): ?array {
 		return $this->changeTask(at: new TaskLocation(calendarId: $calendarId, uri: $taskUri), data: $data);
@@ -608,7 +608,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws Exception If the task is not found or deletion fails
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-10
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	public function deleteTask(string $calendarId, string $taskUri): void {
 		$calendarIdInt = (int)$calendarId;
@@ -655,7 +655,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws Exception If no user is logged in and none was named
 	 * @throws NoVtodoCalendarException If the user has no suitable calendar
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-calendar-selection-for-tasks
 	 */
 	public function findUserCalendar(?string $uid = null): array {
 		if ($uid === null || trim($uid) === '') {
@@ -688,7 +688,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 *
 	 * @return bool True when `X-OPENREGISTER-TASK` (or its camel-cased spelling) appears at any level the writer reads
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-tasks-on-objects-via-caldav-vtodo
 	 */
 	private function carriesEngineIdentity(array $data): bool {
 		if ($this->namesEngineTask(level: $data) === true) {
@@ -731,7 +731,7 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	 * @throws TaskAccessDeniedException When no gate is available (fail closed) or the gate refuses
 	 * @throws Exception When the gate refuses for any other reason
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-task-status-mapping
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-task-status-mapping
 	 */
 	private function updateProjectedTask(StoredTask $task, array $data): ?array {
 		if ($this->gate === null) {

@@ -37,7 +37,7 @@ use OCP\AppFramework\Http\Response;
  * the request gives a new tag and a full answer. `private` keeps it out of
  * shared caches.
  *
- * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+ * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
  */
 final class RevalidatedJson {
 
@@ -48,7 +48,7 @@ final class RevalidatedJson {
 	 *
 	 * @return JSONResponse The answer.
 	 *
-	 * @spec openspec/changes/boot-list-reads-revalidate/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
+	 * @spec openspec/specs/frontend-app-bootstrap/spec.md#requirement-the-boot-list-reads-are-revalidated-not-resent
 	 */
 	public static function response(array $data): JSONResponse {
 		// Encoded once: the tag is taken over the body render() hands out.

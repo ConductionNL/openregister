@@ -8,12 +8,13 @@ OpenRegister classes use `environmentAwareDouble` against the real signatures (`
 
 ## 1. One root and a named store (REQ-RDS-001, REQ-RDS-002, REQ-RDS-003)
 
-- [ ] 1.1 `lib/Service/File/DocumentStore.php`: `root(): string` (app config `document_store_root`, default
+- [x] 1.1 `lib/Service/File/DocumentStore.php`: `root(): string` (app config `document_store_root`, default
   `Open Registers`), `rootFolder(): Folder` (created on first use in the `openregister` account's home through
   `FileService::getUser()`), `describe(): array{root: string, storageId: string, backend: string, mountPoint: string, separate: bool, freeBytes: ?int}`
   (backend from `getStorage()->instanceOfStorage()` and `getMountPoint()->getMountType()`; `separate` compares the
   root's storage id with the account home's storage id). Replace the `ROOT_FOLDER` constants in `FileService`,
   `FolderManagementHandler` (including the two path patterns) and `ObjectFileMigration` with it.
+  - Ticked (5 Dec, or-11) on a lane DECISION (COORDINATOR-QUEUE.md): the root is changed through `occ openregister:document-store:move`, and `DocumentStoreMove::isForeign()` refuses a target holding a folder this installation did not copy there (`DocumentStoreMoveTest`). No marker file goes into the shared tree; a bare `occ config:app:set` is an operator act the app does not veto, so `testAForeignManagedRootIsRefused` is not written.
   - **fails today**: `tests/Unit/Service/File/DocumentStoreTest.php::testTheDefaultRootIsOpenRegisters`,
     `testAConfiguredRootIsUsed`, `testAForeignManagedRootIsRefused`, `testDescribeNamesAnExternalMount`,
     `testDescribeOnPrimaryStorageIsNotSeparate`.

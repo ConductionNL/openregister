@@ -6,7 +6,7 @@
  *
  * The note's author and excerpt a `noteAdded` firing renders, and the author exclusion.
  *
- * @spec openspec/changes/notifications-new-notes-and-referrers/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkNames;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException;
+use OCP\IGroupManager;
 use OCP\IUserManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -101,4 +102,40 @@ class NoteTriggerContextTest extends TestCase {
 		$linkNote = ['actorType' => 'openregister_links', 'actorId' => 'planner'];
 		$this->assertSame(['planner', 'colleague'], $context->withoutAuthor(['planner', 'colleague'], $linkNote));
 	}
-}//end class
+
+	private function storedWithGroups(?array $meta): ICommentsManager {
+		$comment = $this->createMock(IComment::class);
+		$comment->method('getMetaData')->willReturn($meta);
+		$comments = $this->createMock(ICommentsManager::class);
+		$comments->method('get')->with('7')->willReturn($comment);
+
+		return $comments;
+	}
+
+	private function membership(): IGroupManager {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isInGroup')->willReturnCallback(
+			static fn (string $uid, string $group): bool => ($uid === 'vtrouw' && $group === 'vertrouwenspersonen')
+		);
+
+		return $groups;
+	}
+
+	public function testANoteForNamedGroupsReachesItsMembersOnly(): void {
+		$context = new NoteTriggerContext(logger: new NullLogger(), comments: $this->storedWithGroups(['audienceGroups' => ['vertrouwenspersonen']]), groups: $this->membership());
+
+		$this->assertSame(['vtrouw'], $context->withinAudience(['rbos', 'vtrouw', 'admin'], ['noteId' => '7']));
+	}
+
+	public function testANoteForEveryReaderLeavesTheRecipientsAlone(): void {
+		$context = new NoteTriggerContext(logger: new NullLogger(), comments: $this->storedWithGroups(['visibility' => 'internal']), groups: $this->membership());
+
+		$this->assertSame(['rbos', 'vtrouw'], $context->withinAudience(['rbos', 'vtrouw'], ['noteId' => '7']));
+	}
+
+	public function testANoteForNamedGroupsWithoutTheGroupManagerReachesNobody(): void {
+		$context = new NoteTriggerContext(logger: new NullLogger(), comments: $this->storedWithGroups(['audienceGroups' => ['vertrouwenspersonen']]));
+
+		$this->assertSame([], $context->withinAudience(['vtrouw'], ['noteId' => '7']));
+	}
+}

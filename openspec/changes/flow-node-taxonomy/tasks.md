@@ -19,7 +19,8 @@
 
 - [x] 3.1 The registry applies the defaults; the catalog serves both fields.
 - [x] 3.2 The palette groups by category in a fixed order, never registration order. (verified: lib/Service/Flow/FlowNodeTaxonomyResolver.php, tests/Unit/Service/Flow/FlowNodeTaxonomyTest.php)
-- [ ] 3.3 nc-vue: grouped palette, jest spec seen RED first, en/nl for the category labels with the `writing` skill loaded first.
+- [x] 3.3 nc-vue: grouped palette, jest spec seen RED first, en/nl for the category labels with the `writing` skill loaded first.
+  - Verified (5 Dec, or-11): nextcloud-vue development `CnFlowStepPickerModal` groups by category in a fixed order with an `other` fallback; labels Triggers/People/Objects/Logic/Messaging carry nl in `l10n/nl.json`; `tests/dialogs/CnFlowStepPickerModal.spec.js` green (14 of 14). The red-first run was the original author's and is not re-proven here.
 
 ## 4. The gate
 
