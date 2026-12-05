@@ -339,6 +339,13 @@
 									</template>
 									<template #subname>
 										{{ attachment?.type || 'Geen type' }}
+										<!-- The SHA-256 sealed when the file was published (published-file-digest 2.5). -->
+										<span
+											v-if="attachment?.publishedDigest?.sha256"
+											class="fileDigest"
+											:title="attachment.publishedDigest.sha256">
+											SHA-256 {{ attachment.publishedDigest.sha256.slice(0, 12) }}…
+										</span>
 									</template>
 									<template #actions>
 										<NcActionButton
@@ -1606,18 +1613,21 @@ export default {
 		 * @return {void}
 		 */
 		getFiles() {
+			// filesPlugin installs `fetchFiles` as the action and `getFiles` as a
+			// GETTER, so the old `typeof getFiles` guard skipped every fetch and
+			// the Files tab always read "no attachment" (as getRelations below).
 			if (
 				!objectStore.objectItem?.id
-				|| typeof objectStore.getFiles !== 'function'
+				|| typeof objectStore.fetchFiles !== 'function'
 			) {
 				return
 			}
 			this.fileLoading = true
 
 			objectStore
-				.getFiles(objectStore.objectItem.id, {
-					limit: this.pagination.files.limit,
-					page: this.pagination.files.currentPage,
+				.fetchFiles(objectStore.currentType, objectStore.objectItem.id, {
+					_limit: this.pagination.files.limit,
+					_page: this.pagination.files.currentPage,
 				})
 				.finally(() => {
 					this.fileLoading = false
@@ -1904,5 +1914,11 @@ h4 {
 .fileLabelsContainer {
 	display: inline-flex;
 	gap: 3px;
+}
+
+.fileDigest {
+	margin-inline-start: 8px;
+	font-family: var(--font-face-monospace, monospace);
+	color: var(--color-text-maxcontrast);
 }
 </style>
