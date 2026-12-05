@@ -4,3 +4,5 @@
 - 2026-12-05T12:07:45Z START a-translatable-string-column-is-text branch app-lane/or-x2/archive-batch-1 (all ticked, archive only)
 - 2026-12-05T12:07:45Z START retention-linked-destruction-conflict branch app-lane/or-x2/retention-linked-destruction-conflict (4.2 e2e spec open)
 - 2026-12-05T12:18:46Z MERGED retention-linked-destruction-conflict openregister#11925 (finder magic-table fix + e2e 3 passed on PG16); archive pending
+- 2026-12-05T12:21:42Z START shipped-flow-update-is-published (2.4 live) on app-lane/or-x2/archive-batch-1
+- 2026-12-05T12:21:42Z ARCHIVED openregister#11926: shipped-flow-update-is-published (2.4 live green: v2 published by nobody, v1 deprecated), retention-linked-destruction-conflict, object-write-templates-nested-fields, a-translatable-string-column-is-text
