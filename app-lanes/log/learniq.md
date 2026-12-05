@@ -8,3 +8,5 @@ PHASE 1 BUILD
 - 2026-12-05T09:22:15Z MERGED learniq#3117 wilgenboom-story-data T3 marked BLOCKED (needs portaliq next-lesson in childStatus)
 - 2026-12-05T09:22:15Z own-conformance-record-passes-wcag-aa: 1.2 needs the human judgement pass (focus order vs visual order, 1.4.11 states, charts); 2.1/3.1/3.2/4.1 follow from it; left open
 PHASE 2 BOARD COMPARISON
+- 2026-12-05T09:40:51Z MERGED learniq#3118 notices T6 live (warmtepompacademie Berichten rendered on NC 34 + OR main + portaliq dev); board comparison: data matches board, layout difference is portaliq's
+PHASE 3 TESTING
