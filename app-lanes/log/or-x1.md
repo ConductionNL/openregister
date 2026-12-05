@@ -7,3 +7,4 @@ PHASE 1 BUILD
 - 2026-12-05T13:54:41Z START working-calendar-admin branch app-lane/or-x1/working-calendar-admin (C67.8 humaniq + dossiq)
 - 2026-12-05T13:54:41Z MERGED working-calendar-admin humaniq#1431 + dossiq#8288 + openregister#12041 (all tasks ticked; ready for ARCHIVE). dossiq#8288 also fixes ServiceCatchReturnsNullTest that #8279 tripped.
 - 2026-12-05T14:07:45Z START object-files-follow-object-access branch app-lane/or-x1/object-files-follow-object-access (open: 2.5 narrow managed path; 5.4 Collabora save)
+- 2026-12-05T14:20:03Z MERGED object-files-follow-object-access openregister#12085 (2.5 done; 5.4 open: needs Collabora CODE, sandbox has no container runtime)
