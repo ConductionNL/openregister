@@ -1,34 +1,101 @@
-import type { Page } from '@playwright/test'
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * The anonymisation pipeline list on the file configuration page (REQ-ADI-006).
+ * THE DETECTOR AND ITS PIPELINE DISCLOSE THEMSELVES ON THE FILE CONFIGURATION PAGE.
  *
  * @e2e anonymisation-disclosure::an-operator-sees-a-step-that-is-off
+ * @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
+ * @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
  *
- * anonymisation-discloses-itself-pipeline 2.3: the page lists every step that
- * changes a document's content with its state, and a step switched off names
- * the setting that switched it off. The anonymiser is the one step a setting
- * turns off (the sanitisers have no switch and report "Always on"), so this
- * switches Entity Recognition through the API, opens the page and reads the
- * list both ways. Each direction is asserted, because a list that always said
- * "Off" would pass the off half alone.
+ * Two parts, from the two changes of this chain.
  *
- * It restores the setting it found.
+ * 1. anonymisation-discloses-itself-pipeline 2.3 (REQ-ADI-006): the page lists
+ *    every step that changes a document's content with its state, and a step
+ *    switched off names the setting that switched it off. The anonymiser is the
+ *    one step a setting turns off (the sanitisers have no switch and report
+ *    "Always on"), so this switches Entity Recognition through the API, opens
+ *    the page and reads the list both ways. Each direction is asserted, because
+ *    a list that always said "Off" would pass the off half alone.
+ *
+ * 2. anonymisation-discloses-itself 3.2, the page scenarios of REQ-ADI-002 and
+ *    REQ-ADI-003:
+ *    - the regex backend shows its measured precision and recall per entity
+ *      type with the corpus name, its version, the detector version and the date;
+ *    - a configured Presidio endpoint without a statement shows training use and
+ *      retention as unknown, and the administrator sets both; backend-state then
+ *      returns them as stated by an administrator.
+ *    The product's own regex statement is shown read-only. The measured figures
+ *    come from `occ openregister:anonymisation:evaluate --method regex`, which
+ *    `seed.sh` runs. Without it the first test of this part fails and names that
+ *    command.
+ *
+ * The other scenarios of these requirements are excluded in the spec delta and
+ * covered by PHPUnit.
+ *
+ * HERMETIC BY CONSTRUCTION. Part 1 restores the Entity Recognition setting it
+ * found. Part 2 sets entity recognition, the regex method, a Presidio endpoint
+ * nobody listens on and an unknown Presidio statement, and its afterAll puts
+ * every one of them back.
  */
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
-import * as path from 'path'
+import { expect, request as pwRequest, test } from '@playwright/test'
+import path from 'path'
+import { resolveBaseUrl } from '../base-url.ts'
 
+const BASE = resolveBaseUrl()
+const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')
-const PAGE = '/index.php/settings/admin/openregister#search'
 const API = '/index.php/apps/openregister/api'
+const PAGE = '/index.php/settings/admin/openregister#search'
+// Port 9 (discard) refuses at once, so the probe answers fast and the endpoint still counts as configured.
+const PRESIDIO_ENDPOINT = 'http://127.0.0.1:9/presidio'
+const UNKNOWN = { trainingUse: 'unknown', retention: 'unknown' }
 
-test.describe.configure({ mode: 'serial' })
+type Statement = { trainingUse: string, retention: string, declaredBy?: string }
+type Backend = { name: string, configured?: boolean, detector?: Record<string, unknown>, statement?: Statement, evaluation?: Record<string, unknown> }
 
-test.describe('the anonymisation pipeline names each step and its state', () => {
+let admin: APIRequestContext
+const before: Record<string, unknown> = {}
+let presidioStatementBefore: Statement | null = null
+
+/**
+ * The stored file settings.
+ *
+ * @return The settings object the API answers with
+ */
+async function fileSettings(): Promise<Record<string, unknown>> {
+	const response = await admin.get(`${API}/settings/files`)
+	expect(response.status(), `reading the file settings failed: ${await response.text()}`).toBe(200)
+	return await response.json()
+}
+
+/**
+ * The backends as backend-state reports them.
+ *
+ * @return The backends by name
+ */
+async function backends(): Promise<Record<string, Backend>> {
+	const response = await admin.get(`${API}/admin/anonymisation/backend-state`)
+	expect(response.status(), `reading backend-state failed: ${await response.text()}`).toBe(200)
+	return (await response.json()).backends as Record<string, Backend>
+}
+
+/**
+ * Open the file configuration page with the Entity Recognition card unfolded.
+ *
+ * @param page The browser page
+ */
+async function openEntityRecognition(page: Page): Promise<void> {
+	await page.goto(PAGE, { waitUntil: 'domcontentloaded' })
+	const header = page.locator('h4.collapsible-header').filter({ hasText: 'Entity Recognition' })
+	await expect(header, 'the file configuration page has no Entity Recognition card').toBeVisible({ timeout: 30_000 })
+	await header.click()
+}
+
+test.describe.serial('the anonymisation pipeline names each step and its state', () => {
 	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
 	test.setTimeout(90_000)
 
@@ -69,5 +136,116 @@ test.describe('the anonymisation pipeline names each step and its state', () => 
 
 		const state = await anonymiserState(page)
 		await expect(state).toHaveText('On', { timeout: 30_000 })
+	})
+})
+
+test.describe.serial('anonymisation-discloses-itself: the detector on the file configuration page', () => {
+	test.use({ storageState: STORAGE_STATE, viewport: { width: 1600, height: 1000 } })
+	test.setTimeout(90_000)
+
+	test.beforeAll(async () => {
+		admin = await pwRequest.newContext({
+			baseURL: BASE,
+			httpCredentials: { username: ADMIN, password: ADMIN_PASS },
+			extraHTTPHeaders: { 'OCS-APIRequest': 'true', Accept: 'application/json' },
+		})
+
+		const stored = await fileSettings()
+		for (const key of ['entityRecognitionEnabled', 'entityRecognitionMethod', 'presidioApiEndpoint']) {
+			before[key] = stored[key]
+		}
+		const statements = ((stored.anonymisation as Record<string, unknown> | undefined)?.statements ?? {}) as Record<string, Statement>
+		presidioStatementBefore = statements.presidio ?? null
+
+		const prepared = await admin.patch(`${API}/settings/files`, {
+			data: {
+				entityRecognitionEnabled: true,
+				entityRecognitionMethod: 'regex',
+				presidioApiEndpoint: PRESIDIO_ENDPOINT,
+				anonymisation: { statements: { presidio: UNKNOWN } },
+			},
+		})
+		expect(prepared.status(), `preparing the file settings failed: ${await prepared.text()}`).toBe(200)
+	})
+
+	test.afterAll(async () => {
+		await admin.patch(`${API}/settings/files`, {
+			data: { ...before, anonymisation: { statements: { presidio: presidioStatementBefore ?? UNKNOWN } } },
+		})
+		await admin.dispose()
+	})
+
+	// @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
+	test('the regex backend shows its figures with the corpus, its version, the detector version and the date', async ({ page }) => {
+		const regex = (await backends()).regex
+		const evaluation = regex?.evaluation
+		expect(
+			evaluation?.current,
+			'no evaluation of the current regex detector; run `occ openregister:anonymisation:evaluate --method regex` (seed.sh does)',
+		).toBe(true)
+
+		await openEntityRecognition(page)
+		const block = page.getByTestId('backend-disclosure-regex')
+		await expect(block).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('not-measured-regex'), 'a measured detector is not described as not measured').toHaveCount(0)
+
+		await expect(block).toContainText(String(evaluation?.corpus))
+		await expect(block).toContainText(`version ${String(evaluation?.corpusVersion)}`)
+		await expect(block).toContainText(String(regex.detector?.patternSetVersion))
+		await expect(block).toContainText(String(evaluation?.measuredAt).slice(0, 10))
+
+		const types = Object.keys((evaluation?.types ?? {}) as Record<string, unknown>)
+		expect(types.length, 'the evaluation has figures per entity type').toBeGreaterThan(0)
+		const rows = block.locator('table.backend-accuracy tbody tr')
+		await expect(rows).toHaveCount(types.length)
+		for (const type of types) {
+			const row = rows.filter({ has: page.locator('td', { hasText: new RegExp(`^${type}$`) }) })
+			await expect(row, `no figures for ${type}`).toHaveCount(1)
+			await expect(row.locator('td').nth(1)).toHaveText(/^(\d+%|—)$/)
+			await expect(row.locator('td').nth(2)).toHaveText(/^(\d+%|—)$/)
+		}
+
+		// The product states the regex backend's training use and retention; nobody edits them.
+		await expect(page.locator('#training-use-regex')).toHaveValue('excluded')
+		await expect(page.locator('#training-use-regex')).toBeDisabled()
+		await expect(page.locator('#retention-regex')).toHaveValue('none')
+		await expect(page.locator('#retention-regex')).toBeDisabled()
+	})
+
+	// @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
+	test('a Presidio endpoint without a statement shows unknown, and the administrator sets both', async ({ page }) => {
+		const presidio = (await backends()).presidio
+		expect(presidio?.configured, 'the Presidio endpoint does not count as configured').toBe(true)
+		expect(presidio?.statement).toMatchObject({ ...UNKNOWN, declaredBy: 'administrator' })
+
+		await openEntityRecognition(page)
+		const block = page.getByTestId('backend-disclosure-presidio')
+		await expect(block).toBeVisible({ timeout: 30_000 })
+
+		const trainingUse = page.locator('#training-use-presidio')
+		const retention = page.locator('#retention-presidio')
+		await expect(trainingUse).toHaveValue('unknown')
+		await expect(retention).toHaveValue('unknown')
+		await expect(trainingUse).toBeEnabled()
+		await expect(retention).toBeEnabled()
+
+		await trainingUse.selectOption('excluded')
+		await retention.fill('P30D')
+		const saved = page.waitForResponse(
+			(response) => ['PUT', 'PATCH', 'POST'].includes(response.request().method())
+				&& /\/apps\/openregister\/api\/(v1\/)?settings\/files$/.test(new URL(response.url()).pathname),
+			{ timeout: 15_000 },
+		)
+		await block.getByRole('button', { name: 'Save statement' }).click()
+		expect((await saved).status(), 'saving the statement failed').toBeLessThan(300)
+		await expect(block.getByRole('alert')).toHaveCount(0)
+
+		await expect.poll(async () => (await backends()).presidio?.statement, { timeout: 15_000 })
+			.toMatchObject({ trainingUse: 'excluded', retention: 'P30D', declaredBy: 'administrator' })
+
+		await page.reload({ waitUntil: 'domcontentloaded' })
+		await openEntityRecognition(page)
+		await expect(page.locator('#training-use-presidio')).toHaveValue('excluded', { timeout: 30_000 })
+		await expect(page.locator('#retention-presidio')).toHaveValue('P30D')
 	})
 })
