@@ -242,7 +242,7 @@ class EntityRelationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function testAnObjectsFileIsDecidedByWhoMayUpdateTheObject(): void {
 		$relation = new EntityRelation();
@@ -271,7 +271,7 @@ class EntityRelationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/entity-relation-grondslagen/spec.md
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
 	public function testAFileOfNoObjectIsStillRefused(): void {
 		$relation = new EntityRelation();

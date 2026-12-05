@@ -4,7 +4,7 @@
  *
  * A BLIND SECOND REVIEW — end to end.
  *
- * openspec/changes/reviewer-owns-their-decisions task 2.2. A schema declares
+ * openspec/changes/archive/2026-12-05-reviewer-owns-their-decisions task 2.2. A schema declares
  * `x-openregister-review` with `ownership: decider` and `hideOthers: true`.
  * One reviewer decides four of ten detections in a document of an object of
  * that schema. A second reviewer then reads the document's detections through

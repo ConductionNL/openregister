@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Migration\IOutput;
 /**
  * Creates `openregister_decisions` and links entity relations to it.
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 class Version1Date20261011140000 extends TargetedMigrationStep {
 
@@ -59,7 +59,7 @@ class Version1Date20261011140000 extends TargetedMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*
