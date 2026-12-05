@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\PartyRelationshipRecordsInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\ContactLinkRoleOccupants;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\SearchedPartyRelationshipRecords;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
@@ -71,6 +72,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
  * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
  * @covers \OCA\OpenRegister\Service\Rbac\ProvenanceResolver
+ * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
  */
 class RelationshipGrantResolutionTest extends TestCase {
 
@@ -184,9 +186,16 @@ class RelationshipGrantResolutionTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findAllWithConfigurationKey')->willReturn([$relationshipSchema]);
 
+		$linkRegistry = $this->createMock(RegisterMapperInterface::class);
+		$linkRegistry->method('getAllRegisterIdsWithSchema')->willReturn([]);
+		$parties = new SearchedPartyRelationshipRecords(container: $this->createMock(ContainerInterface::class), registers: $linkRegistry, links: $links);
+
 		$records = $this->createMock(PartyRelationshipRecordsInterface::class);
+		$records->method('partiesOfRecord')->willReturnCallback(
+			static fn (string $uuid, array $roles, DateTime $today): array => $parties->partiesOfRecord(objectUuid: $uuid, roles: $roles, today: $today)
+		);
 		$records->method('recordsNaming')->willReturnCallback(
-			function (Schema $schema, string $property, string $partyUuid): array {
+			function (int $schemaId, string $property, string $partyUuid): array {
 				if ($this->lookupFailure !== null) {
 					throw $this->lookupFailure;
 				}
@@ -202,7 +211,6 @@ class RelationshipGrantResolutionTest extends TestCase {
 
 		return new PartyRelationshipGrantResolver(
 			schemas: $schemas,
-			links: $links,
 			relationships: $records,
 			roles: $occupants,
 			clock: $clock,

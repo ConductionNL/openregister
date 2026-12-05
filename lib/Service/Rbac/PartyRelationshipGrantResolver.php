@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
-use OCA\OpenRegister\Db\ContactLink;
-use OCA\OpenRegister\Db\ContactLinkMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -69,15 +67,13 @@ class PartyRelationshipGrantResolver {
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface             $schemas       Finds the schemas declaring relationship grants.
-	 * @param ContactLinkMapperInterface        $links         The party links that make a record a party's.
-	 * @param PartyRelationshipRecordsInterface $relationships The relationship records naming a party.
+	 * @param PartyRelationshipRecordsInterface $relationships The relationship records naming a party, and the parties of a record.
 	 * @param PartyRoleSlotResolver             $roles         Who acts for a party: the roles a user holds on its record.
 	 * @param ITimeFactory                      $clock         Today, for the period.
 	 * @param LoggerInterface                   $logger        Says why a lookup answered "no".
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
-		private readonly ContactLinkMapperInterface $links,
 		private readonly PartyRelationshipRecordsInterface $relationships,
 		private readonly PartyRoleSlotResolver $roles,
 		private readonly ITimeFactory $clock,
@@ -157,13 +153,10 @@ class PartyRelationshipGrantResolver {
 			return null;
 		}
 
-		$partyLinks = $this->currentPartyLinks(objectUuid: $objectUuid);
-		if ($partyLinks === []) {
-			return null;
-		}
-
+		$today = $this->clock->getDateTime();
 		foreach ($declared as $entry) {
-			foreach (self::partiesOf(links: $partyLinks, declaration: $entry['declaration']) as $party) {
+			$parties = $this->relationships->partiesOfRecord(objectUuid: $objectUuid, roles: $entry['declaration']->recordRoles, today: $today);
+			foreach ($parties as $party) {
 				$grant = $this->grantThroughParty(userId: $userId, party: $party, verb: $verb, entry: $entry);
 				if ($grant !== null) {
 					return $grant;
@@ -188,7 +181,7 @@ class PartyRelationshipGrantResolver {
 		$declaration = $entry['declaration'];
 		$types = $declaration->typesGranting(verb: $verb);
 		$now = $this->clock->getDateTime();
-		$records = $this->relationships->recordsNaming(schema: $entry['schema'], property: $declaration->fields['to'], partyUuid: $party);
+		$records = $this->relationships->recordsNaming(schemaId: (int)$entry['schema']->getId(), property: $declaration->fields['to'], partyUuid: $party);
 		foreach ($records as $uuid => $data) {
 			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
 			if ($relationship === null || $relationship->to !== $party
@@ -230,46 +223,4 @@ class PartyRelationshipGrantResolver {
 		$this->declared = $declared;
 		return $declared;
 	}//end declaredSchemas()
-
-	/**
-	 * The party links on a record that run today.
-	 *
-	 * @param string $objectUuid The record.
-	 *
-	 * @return array<int, ContactLink> The links.
-	 */
-	private function currentPartyLinks(string $objectUuid): array {
-		$today = $this->clock->getDateTime();
-		$current = [];
-		foreach ($this->links->findPartiesForObject($objectUuid) as $link) {
-			if (($link instanceof ContactLink) === true && $link->isPartyLink() === true
-				&& $link->isActiveOn(today: $today) === true
-			) {
-				$current[] = $link;
-			}
-		}
-
-		return $current;
-	}//end currentPartyLinks()
-
-	/**
-	 * The parties whose record this is, as the declaration reads "the party's record".
-	 *
-	 * @param array<int, ContactLink>      $links       The current party links.
-	 * @param RelationshipGrantDeclaration $declaration The declaration.
-	 *
-	 * @return array<int, string> The party uuids, each once.
-	 */
-	private static function partiesOf(array $links, RelationshipGrantDeclaration $declaration): array {
-		$parties = [];
-		foreach ($links as $link) {
-			$byRole = in_array(trim((string)($link->getRole() ?? '')), $declaration->recordRoles, true);
-			$primary = ($declaration->recordRoles === [] && $link->getPrimaryParty() === true);
-			if ($byRole === true || $primary === true) {
-				$parties[(string)$link->getPartyUuid()] = true;
-			}
-		}
-
-		return array_keys($parties);
-	}//end partiesOf()
 }//end class
