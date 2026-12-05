@@ -118,13 +118,6 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	}//end __construct()
 
 	/**
-	 * Session key prefix for storing configurations
-	 *
-	 * @var string
-	 */
-	private const SESSION_KEY_PREFIX = 'openregister_configurations_';
-
-	/**
 	 * Find a configuration by its ID
 	 *
 	 * @param int $id Configuration ID

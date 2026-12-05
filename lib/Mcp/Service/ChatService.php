@@ -75,12 +75,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
  * separate concern extracted per SOLID, and removing any would lose a capability.
  */
 class ChatService implements ChatServiceInterface {
-	/**
-	 * Number of recent messages to keep in context
-	 *
-	 * @var int
-	 */
-	private const RECENT_MESSAGES_COUNT = 10;
 
 	/**
 	 * Constructor

@@ -2254,11 +2254,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			$arm = new MagicUnionArm(tableName: $tableName, query: $query, schema: $pair['schema'], register: $pair['register']);
 			$arm->allPropertyColumns = ($allPropertyColumns ?? []);
 			$arm->metadataOnly = ($allPropertyColumns === null);
-			$selectPart = $this->buildUnionSelectPart(arm: $arm);
-
-			if ($selectPart !== null) {
-				$parts[] = $selectPart;
-			}
+			$parts[] = $this->buildUnionSelectPart(arm: $arm);
 		}
 
 		if (empty($parts) === true) {
@@ -2571,11 +2567,11 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @param MagicUnionArm $arm The arm.
 	 *
-	 * @return string|null SQL SELECT statement.
+	 * @return string SQL SELECT statement.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
 	 */
-	private function buildUnionSelectPart(MagicUnionArm $arm): ?string {
+	private function buildUnionSelectPart(MagicUnionArm $arm): string {
 		$arm->isPostgres = stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
 
 		$selectColumns = array_merge(
