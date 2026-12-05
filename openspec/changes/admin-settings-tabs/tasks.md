@@ -14,7 +14,8 @@ Adoption of hydra `admin-settings-tabs` (hydra#797), row 8 (openregister): split
 ## 2. Verify
 
 - [x] 2.1 e2e `tests/e2e/ci/admin-settings-tabs.spec.ts`: `#access` opens Access; picking a tab writes the fragment; `#section-llm` lands on `#search` with the section in view; the existing specs that open the admin page go to the tab of their section (archival-retention, service-hours-admin, working-calendar-admin, flow-node-rights, permission-matrix, redaction-review-gate, document-store-status; connections-page follows each section link on a fresh load). Written; the live run is 2.2.
-- [ ] 2.2 Playwright run of 2.1 on a live instance, axe on `#access` (live lane).
+- [x] 2.2 Playwright run of 2.1 on a live instance, axe on `#access` (live lane).
+  - done (5 Dec, or-04): `tests/e2e/ci/admin-settings-tabs.spec.ts` on a live Nextcloud 34 + PostgreSQL 16: 4 passed. The first run failed 'an older section link opens the tab that holds the section': the tab opened, but `#section-llm` was scrolled to before the Text extraction card above it finished loading and was pushed out of view; `scrollToWhenDrawn()` now keeps the section in place for a settle window until the reader scrolls, types or clicks (`adminTabFragment.spec.js` +1). axe-core 4.10 (WCAG 2.0/2.1 A and AA) on `#access`, scoped to the page's `#settings`: 0 violations.
 
 ## 3. Board and speed
 

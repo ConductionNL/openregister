@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use RuntimeException;
 /**
  * The feed's source gathering, pinned.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedServiceSourcesGoldenTest extends TestCase {
 

@@ -32,8 +32,9 @@ turns on the reads toggle, and SHALL remember the toggle per user.
 ### Requirement: The feed filters by kind and period and exports
 
 The merged feed SHALL offer filter chips per kind and a date range, and
-SHALL export the filtered feed as CSV and PDF through the existing export
-formats.
+SHALL export the filtered feed as CSV: exactly the rows on screen, nothing
+re-queried. A PDF of the feed is not offered; it needs a feed renderer of its
+own and is out of scope here.
 
 #### Scenario: a filtered export holds the filtered rows
 

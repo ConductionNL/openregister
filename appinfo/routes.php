@@ -505,6 +505,10 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'hardeningBar#index', 'url' => '/api/hardening/bars', 'verb' => 'GET'],
         ['name' => 'hardeningBar#bar', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'PUT'],
         ['name' => 'hardeningBar#lift', 'url' => '/api/hardening/bars/{userId}', 'verb' => 'DELETE'],
+        // Grants held for a second administrator (REQ-IHC-005, D-5), administrator-only.
+        ['name' => 'hardeningHeldGrant#index', 'url' => '/api/hardening/held-grants', 'verb' => 'GET'],
+        ['name' => 'hardeningHeldGrant#confirm', 'url' => '/api/hardening/held-grants/{id}/confirm', 'verb' => 'POST'],
+        ['name' => 'hardeningHeldGrant#reject', 'url' => '/api/hardening/held-grants/{id}/reject', 'verb' => 'POST'],
         // The statement (REQ-IHC-001). The two reads and the acceptance are the
         // only hardening routes an ordinary account may call, and each answers
         // about the SESSION's account: no user id is read from the request.
@@ -1268,6 +1272,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'activityLinks#types',  'url' => '/api/integrations/activity/types',                  'verb' => 'GET'],
         ['name' => 'activityLinks#actors', 'url' => '/api/integrations/activity/actors',                 'verb' => 'GET'],
         ['name' => 'activityLinks#index',  'url' => '/api/objects/{register}/{schema}/{id}/activity',    'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        // The merged feed of one object (audit trail + Activity rows, kind
+        // chips, reads toggle, range) that nextcloud-vue's CnActivityTab reads,
+        // and the CSV export of the rows it has on screen.
+        // @spec openspec/specs/integration-activity/spec.md#requirement-the-merged-feed-is-a-tab-and-a-widget-surface
+        ['name' => 'activityFeed#index',   'url' => '/api/objects/{register}/{schema}/{id}/activity-feed',        'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
+        ['name' => 'activityFeed#export',  'url' => '/api/objects/{register}/{schema}/{id}/activity-feed/export', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
         // Forms — Tier-2 link-table API. Specific routes (`/new`, `/submissions/{id}`)
         // MUST precede the wildcard `{formId}` route so they aren't grabbed as

@@ -106,7 +106,8 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 
 		if ($total > self::MAX_OBJECTS) {
 			throw new ReindexRefusedException(
-				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS).' objects, the most one reindex may take. Rebuild the whole index instead.'
+				message: 'This selection holds more than '.number_format(self::MAX_OBJECTS)
+					.' objects, the most one reindex may take. Rebuild the whole index instead.'
 			);
 		}
 

@@ -430,7 +430,7 @@ class RetentionController extends Controller {
 				return new JSONResponse(['error' => 'Object not found'], 404);
 			}
 
-			$this->retentionService->placeHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
+			$this->retentionService->placeHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
 			$this->objectMapper->update($object);
 
 			// Create audit trail.
@@ -479,7 +479,7 @@ class RetentionController extends Controller {
 				return new JSONResponse(['error' => 'Object not found'], 404);
 			}
 
-			$this->retentionService->releaseHold($object, new HoldOrder($reason, $this->ownerKeyParam()));
+			$this->retentionService->releaseHold($object, new HoldOrder(reason: $reason, ownerKey: $this->ownerKeyParam()));
 			$this->objectMapper->update($object);
 
 			// Create audit trail.

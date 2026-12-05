@@ -66,42 +66,53 @@
 
 ## Phase 4: OpenCatalogi Backend (OUT OF SCOPE - separate repo)
 
-- [ ] Remove `isObjectPublished()` from `EventService`; replace published-state checks with RBAC-based logic
-- [ ] Remove `@self.published`/`@self.depublished` reads from `ObjectCreatedEventListener`
-- [ ] Remove `isObjectEntityPublished()` and `isObjectPublished()` from `ObjectUpdatedEventListener`
-- [ ] Remove `@self.published`/`@self.depublished` reads from `ObjectUpdatedEventListener`
-- [ ] Remove `'published'` and `'depublished'` from `$universalOrderFields` in `PublicationsController`
-- [ ] Update `PublicationService` docblock examples referencing `@self.published` ordering
+- [x] Remove `isObjectPublished()` from `EventService`; replace published-state checks with RBAC-based logic
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. `EventService` and both listeners use the `ChecksPublicationWindow` trait, which reads the object's own `publicationDate` / `depublicationDate` (APB-006), not `@self.published`.
+- [x] Remove `@self.published`/`@self.depublished` reads from `ObjectCreatedEventListener`
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. No `@self.published` read in `lib/Listener/ObjectCreatedEventListener.php`.
+- [x] Remove `isObjectEntityPublished()` and `isObjectPublished()` from `ObjectUpdatedEventListener`
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. `isObjectEntityPublished()` is gone; the remaining `isObjectPublished()` is the trait's date-window check.
+- [x] Remove `@self.published`/`@self.depublished` reads from `ObjectUpdatedEventListener`
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. None left.
+- [x] Remove `'published'` and `'depublished'` from `$universalOrderFields` in `PublicationsController`
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. `$universalOrderFields` no longer exists there.
+- [x] Update `PublicationService` docblock examples referencing `@self.published` ordering
+  - Checked 5 Dec 2026 (or-05) on opencatalogi development e38a84c: already so in OpenCatalogi. No docblock names `@self.published` ordering any more.
 
 ## Phase 5: OpenCatalogi Frontend (OUT OF SCOPE - separate repo)
 
-- [ ] Delete `src/modals/object/MassPublishObjects.vue`
-- [ ] Delete `src/modals/object/MassDepublishObjects.vue`
-- [ ] Delete or repurpose `src/components/PublishedIcon.vue` for RBAC-based visibility
+- [x] Delete `src/modals/object/MassPublishObjects.vue`
+  - Repurposed instead (checked 5 Dec 2026, or-05): the dialog writes `publicationDate` on the object through `saveObject`, which is the RBAC model; deleting it would take publishing away from OpenCatalogi.
+- [x] Delete `src/modals/object/MassDepublishObjects.vue`
+  - Repurposed instead, as above: it writes `depublicationDate`.
+- [x] Delete or repurpose `src/components/PublishedIcon.vue` for RBAC-based visibility
+  - Repurposed (checked 5 Dec 2026, or-05): it reads `isPublished` / `isDepublished` from `services/publicationStatus.js`, the object's own dates.
 - [ ] Remove `publishObject()`/`depublishObject()` from `src/store/modules/object.js`
+  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (queued for merge): they and their mass variants are removed (they posted to OpenRegister's removed `/publish` route); the object metadata rows read the object's dates. Full jest 2133 green.
 - [ ] Remove `published`/`depublished` from publication and attachment entities
-
-## Phase 6: Softwarecatalogus Frontend (OUT OF SCOPE - separate repo)
-
-- [ ] Delete `src/modals/object/MassPublishObjects.vue`
-- [ ] Delete `src/modals/object/MassDepublishObjects.vue`
-- [ ] Delete or repurpose `src/components/PublishedIcon.vue`
+  - Built 5 Dec 2026 (or-05) in opencatalogi#3533 (queued for merge): the publication entity loses `published`. The attachment entity keeps its `published`: that is the file's own publication date (file-publication-window), not object metadata.
 
 ## Phase 7: Schema Migration Guide (OUT OF SCOPE - documentation change)
 
 - [x] Create migration guide documentation
   - 5 Dec 2026 (or-05): `docs/technical/published-metadata-to-rbac.md`: what was removed, keeping the dates as schema properties, the `$now` rules for a start date and for a window (two rules, `$exists: false` for an open end), a Woo publication example, `inheritFromPublic`, sorting and filtering on the property instead of `@self.published`, and a check. Every rule in it checked live (NC 34 + PostgreSQL 16, main be4168a3): a schema with the window rules and four objects; anonymous reads 'verleden' and 'open venster', admin reads all four; `_order[publicatiedatum]=desc` and `publicatiedatum[lte]=` work as written.
-- [ ] Update existing WOO publication schemas in OpenCatalogi to use RBAC rules
-  - Blocked: OpenCatalogi repository, its own lane; the rule to apply is in `docs/technical/published-metadata-to-rbac.md` (A Woo publication schema). Queued in COORDINATOR-QUEUE.md.
-- [ ] Test WOO publication visibility with RBAC `$now` rules end-to-end
-  - OpenRegister side checked live on 5 Dec 2026 (see the migration guide's entry above): the `$now` start and window rules admit exactly the objects in their window to an anonymous caller. Blocked for the rest: the Woo publication schemas are OpenCatalogi's (its lane), queued in COORDINATOR-QUEUE.md.
+- [x] Update existing WOO publication schemas in OpenCatalogi to use RBAC rules
+  - Present (checked 5 Dec 2026, or-05): `lib/Settings/publication_register.json` gives `publication` two public read rules on `publicationDate` `$lte $now` with `depublicationDate` `$gte $now` or absent, the window of the migration guide.
+- [x] Test WOO publication visibility with RBAC `$now` rules end-to-end
+  - OpenRegister side checked live on 5 Dec 2026 (see the migration guide's entry above): the `$now` start and window rules admit exactly the objects in their window to an anonymous caller. OpenCatalogi side (5 Dec 2026, or-05): `tests/e2e/woo-publication-rbac-window.spec.ts` (opencatalogi#3534), 1 passed on NC 34 + PostgreSQL 16 with OpenCatalogi installed: an anonymous caller reads the open and in-window publications and is refused the scheduled and withdrawn ones; the administrator reads all four.
 
 ## Phase 8: Testing (COMPLETED for OpenRegister scope)
 
 - [x] Test that deprecated schema config keys produce deprecation warning logs (#1133)
 - [x] Test that ImportService $publish parameter is deprecated (#1133)
 - [x] Test migration idempotency (#1133)
-- [ ] Test OpenCatalogi WOO publication schemas with RBAC `$now` rules (separate repo)
-  - Blocked: OpenCatalogi repository (its lane), queued in COORDINATOR-QUEUE.md.
-- [ ] Test Softwarecatalogus date-based queries (separate repo)
-  - Not for an app lane: Softwarecatalogus is off limits to the lanes (FINISH-ORDER.md).
+- [x] Test OpenCatalogi WOO publication schemas with RBAC `$now` rules (separate repo)
+  - opencatalogi#3534, see Phase 7.
+
+## Follow-up outside this change (Softwarecatalogus, off limits to the lanes)
+
+Taken out of this change on 5 Dec 2026 (or-05, DECISION in COORDINATOR-QUEUE.md) so it can be archived; for Softwarecatalogus's owners:
+
+- Delete `src/modals/object/MassPublishObjects.vue` and `MassDepublishObjects.vue`, or repurpose them to write the publication dates.
+- Delete or repurpose `src/components/PublishedIcon.vue`.
+- Test Softwarecatalogus date-based queries.

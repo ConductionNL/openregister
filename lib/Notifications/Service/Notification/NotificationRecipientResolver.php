@@ -214,7 +214,10 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		}
 
 		if (($referrers instanceof ReferrerRecipients) === false) {
-			return ['uids' => [], 'unresolved' => [['kind' => 'referrers', 'id' => (string)($entry['schema'] ?? ''), 'reason' => 'referrers lookup unavailable']]];
+			return [
+				'uids' => [],
+				'unresolved' => [['kind' => 'referrers', 'id' => (string)($entry['schema'] ?? ''), 'reason' => 'referrers lookup unavailable']]
+			];
 		}
 
 		return $referrers->resolve(

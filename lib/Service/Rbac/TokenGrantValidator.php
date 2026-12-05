@@ -34,7 +34,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use DateTimeInterface;
 /**
  * Refuses a grant that cannot be issued, naming why.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrantValidator {
 
@@ -74,7 +74,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function refusalFor(TokenGrantIssue $issue): ?string {
 		$grant = $issue->grant;
@@ -95,7 +95,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function verbRefusal(mixed $verbs, array $issuerVerbs): ?string {
 		if (is_array($verbs) === false || $verbs === []) {
@@ -130,7 +130,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function expiryRefusal(array $grant, DateTimeInterface $now): ?string {
 		$expiresAt = ($grant['expiresAt'] ?? null);
@@ -157,7 +157,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function axisRefusal(array $grant): ?string {
 		foreach (['registers', 'schemas'] as $axis) {
@@ -191,7 +191,7 @@ class TokenGrantValidator {
 	 *
 	 * @return string|null The reason, or null.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function rateLimitRefusal(mixed $rateLimit): ?string {
 		if ($rateLimit !== null && (is_numeric($rateLimit) === false || (int)$rateLimit < 1)) {
@@ -209,7 +209,7 @@ class TokenGrantValidator {
 	 *
 	 * @return bool True when it lapses within {@see self::LAPSE_WARNING_DAYS} days.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function lapsesSoon(TokenGrant $grant, DateTimeInterface $now): bool {
 		return self::lapsesWithin(daysLeft: $grant->daysLeft(now: $now), within: self::LAPSE_WARNING_DAYS);
@@ -223,7 +223,7 @@ class TokenGrantValidator {
 	 *
 	 * @return bool True when the holder should be warned.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public static function lapsesWithin(?int $daysLeft, int $within): bool {
 		if ($daysLeft === null) {
