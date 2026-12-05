@@ -8,3 +8,4 @@ PHASE 3 TESTING
 - 2026-12-05T09:06:05Z TESTING: live stack up (NC 34.0.6, PostgreSQL 16.16, OpenRegister main 7140c244, decidiq development bfa00f5e, municipality example set). a11y scan: 10 pass, 3 red (dashboard, meetings-calendar, flow).
 - 2026-12-05T09:06:05Z MERGED nextcloud-vue#2844 (f43c2b5e) date chip accessible name includes its range (WCAG 2.5.3, dashboard scan red)
 - 2026-12-05T09:06:05Z START platform-accessibility-audit-report branch app-lane/decidiq/platform-accessibility-audit-report
+- 2026-12-05T09:10:09Z MERGED nextcloud-vue#2846 (33a281f0) data widget relation skeleton role=img (aria-prohibited-attr on meeting detail)
