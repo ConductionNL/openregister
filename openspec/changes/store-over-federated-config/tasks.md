@@ -63,8 +63,9 @@
 
 - [x] 6.1 Unit tests for descriptor selection, discovery normalisation and
       install routing
-- [ ] 6.2 An e2e test opens a store declaring types and asserts a config-set
+- [x] 6.2 An e2e test opens a store declaring types and asserts a config-set
       card renders
+      > 5 Dec 2026 (or-03): `tests/e2e/ci/store-federated-config.spec.ts`, green on NC 34 + PG 16 (1 passed). OpenRegister's own Store page; the engine answer is real (200, `ok`, kinds `openregister.configset` and `openregister.flows`) and one configuration-set card is added to it, since a fresh instance has no registry. The card shows its type name and publisher, and the type chip its name. Writing it found `/api/store/items` answering 404 for OpenRegister itself (fixed in openregister#11817).
 - [ ] 6.3 Live check on a throwaway instance: publish a set from one instance,
       install it on another
 
