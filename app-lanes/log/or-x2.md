@@ -43,3 +43,4 @@
 - 2026-12-05T14:55:03Z START+MERGED buildiq#2094 (openspec change automation-approval-holds-the-change, records-change-held-for-approval 4.2) + ARCHIVED openregister#12139: records-change-held-for-approval
 - 2026-12-05T14:56:41Z START+ARCHIVED openregister#12140: authorization-service-public-hardened (3.1 already in integriq: IntegriqConsumerSource + OpenRegisterCredentialBridge)
 - 2026-12-05T14:58:57Z run 4 start (overflow): leased calendar-leaf-inbound, github-provider-shop-rules, or-flow-run-node, anonymisation-image-seam, example-set-install-agrees-with-the-store, several-legal-entities-in-one-instance
+- 2026-12-05T15:02:56Z START OVERFLOW openregister/several-legal-entities-in-one-instance 6.1 + calendar-leaf-inbound, github-provider-shop-rules, or-flow-run-node (strict) branch app-lane/or-x2/archive-batch-6
