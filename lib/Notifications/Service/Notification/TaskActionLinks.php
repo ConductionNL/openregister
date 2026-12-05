@@ -26,7 +26,7 @@ use OCP\IURLGenerator;
 /**
  * Resolves a `task-verb` target to the verb route or the task form.
  *
- * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+ * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
  */
 final class TaskActionLinks {
 	/**
@@ -54,7 +54,7 @@ final class TaskActionLinks {
 	 *
 	 * @return string `POST` or `GET`.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	public function method(mixed $target): string {
 		if (is_array($target) === false || (string)($target['kind'] ?? '') !== 'task-verb') {
@@ -79,7 +79,7 @@ final class TaskActionLinks {
 	 *
 	 * @return bool True when the form must be opened.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	private function needsTaskForm(array $target): bool {
 		$outcome = ($target['outcome'] ?? null);
@@ -105,7 +105,7 @@ final class TaskActionLinks {
 	 *
 	 * @return string|null The absolute URL, or null when unresolvable (no url generator, no uuid).
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-a-binary-decision-is-decidable-from-the-notification
 	 */
 	public function url(array $target, ActionTargetContext $context): string|null {
 		$uuid = self::taskUuid(context: $context);

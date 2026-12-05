@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
 	 *
 	 * @return string|null The right, or null when it needs none.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function rightFor(string $type, array $config): ?string;
 
@@ -55,7 +55,7 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
 	 *
 	 * @throws FlowNodeRightRefused For the first step whose right the user lacks.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-with-a-restricted-step-is-saved-only-by-someone-who-holds-its-right
 	 */
 	public function assertMayAuthor(IUser $user, array $document, ?array $stored=null): void;
 
@@ -67,7 +67,7 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The palette.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-flow-step-type-can-require-a-named-right
 	 */
 	public function annotatePalette(IUser $user, array $palette): array;
 
@@ -76,7 +76,7 @@ interface FlowNodeRightsGuardInterface extends NodeRightsMapInterface {
 	 *
 	 * @return array<string, array{description: string, nodeTypes: array<int, string>}> Keyed by right.
 	 *
-	 * @spec openspec/changes/flow-powerful-steps-need-a-right/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-the-action-rights-are-administered-and-published
 	 */
 	public function nodeRights(): array;
 }//end interface

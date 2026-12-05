@@ -569,7 +569,7 @@ class NotifyPushListener implements IEventListener, PresencePushInterface, Objec
 	 *
 	 * @return boolean True when at least one push was queued.
 	 *
-	 * @spec openspec/changes/object-presence/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
+	 * @spec openspec/specs/realtime-updates/spec.md#requirement-presence-changes-are-pushed-not-polled
 	 */
 	public function pushPresence(ObjectEntity $object, array $present): bool {
 		$uuid = $object->getUuid();

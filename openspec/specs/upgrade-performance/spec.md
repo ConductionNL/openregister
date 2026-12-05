@@ -119,8 +119,10 @@ with one statement per batch of UNION arms (a `SUM` over one `COUNT(*)` arm per
 table, built from the same WHERE as the search arms), not with one count query
 per table. When the search itself ran as one UNION statement and returned
 rows, that statement SHALL carry the total (a window count over the arms) and
-no count statement SHALL run. The total SHALL be the same as the sum of the
-per-table counts. This SHALL hold for the multi-schema search of the
+no count statement SHALL run. When that statement returned no row for the
+first page (offset 0) of a page size above 0, nothing matched: the total SHALL
+be 0 and no count statement SHALL run. The total SHALL be the same as the sum
+of the per-table counts. This SHALL hold for the multi-schema search of the
 unified-search provider too. A search that filters on a property, or carries a
 `_where` tree, SHALL be counted per table before the search runs, so a filter
 on an encrypted property is refused as before.
@@ -139,10 +141,18 @@ on an encrypted property is refused as before.
 - @e2e exclude {query count has no screen of its own; covered by MagicMapperSearchObjectsPaginatedTest and MagicMapperUnionBatchGoldenTest}
 
 #### Scenario: a page past the last row
-- **GIVEN** a global text search whose page is past its last row
+- **GIVEN** a global text search whose page (offset above 0) is past its last row
 - **WHEN** the page comes back empty
 - **THEN** the total SHALL come from one count statement across the same tables
 - @e2e exclude {query count has no screen of its own; covered by MagicMapperUnionBatchGoldenTest and MagicMapperCrossTableCountTest}
+
+#### Scenario: a search without hits runs no count statement
+- **GIVEN** magic tables a caller may read, none holding the term `case`
+- **WHEN** the caller searches `GET /api/objects?_search=case`
+- **THEN** the search runs as one UNION statement that returns no row
+- **AND** the answer's total SHALL be 0
+- **AND** no count statement SHALL run
+- @e2e exclude {statement count is unit-level; covered by MagicMapperUnionBatchGoldenTest and MagicUnionPageTotalTest}
 
 ### Requirement: A search across every table loads its registers and schemas in one query each
 
@@ -202,3 +212,41 @@ A failed probe SHALL keep an arm for every table.
 - **WHEN** the caller searches
 - **THEN** the answer SHALL be an empty page with total 0
 - @e2e exclude {covered by MagicMapperUnionRowProbeTest}
+
+### Requirement: A request that writes nothing in bulk does not read the packet size
+
+OpenRegister SHALL read the database's `max_allowed_packet` only when a bulk
+write first needs it to size its chunks, at most once per handler, and SHALL
+run no statement for it while building its mappers.
+
+#### Scenario: a list read asks nothing about packets
+
+- GIVEN OpenRegister on MariaDB
+- WHEN a client reads a list of objects
+- THEN no `SHOW VARIABLES LIKE 'max_allowed_packet'` statement runs in that request
+
+#### Scenario: a bulk write sizes its chunks from the database once
+
+- GIVEN a request that writes two batches in bulk
+- WHEN the chunks are sized
+- THEN the packet size is read once and both batches use it
+
+### Requirement: A render resolves each schema reference once
+
+The object render SHALL look up each schema reference at most once while its
+caches live, whether the reference resolves to a schema or not. A reference
+that names no schema SHALL be remembered as unresolved, so that the rows and
+extended properties after the first do not query for it again. Clearing the
+render caches SHALL forget unresolved references as well as resolved ones.
+
+#### Scenario: a list whose extended property names no schema
+
+- GIVEN a schema whose extended property carries `$ref: "#/components/schemas/casetype"`, which resolves to no schema
+- WHEN a page of 20 objects is read with that property extended
+- THEN the reference is looked up once for the page, not once per object
+
+#### Scenario: clearing the caches asks again
+
+- GIVEN a reference remembered as unresolved
+- WHEN the render caches are cleared and the reference is asked for again
+- THEN it is looked up again

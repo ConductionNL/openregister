@@ -138,7 +138,7 @@ interface NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The created note.
 	 *
-	 * @spec openspec/changes/timeline-entries-are-records/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function createEntryNote(NoteDraft $draft): array;
 

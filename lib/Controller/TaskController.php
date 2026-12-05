@@ -235,7 +235,7 @@ class TaskController extends Controller {
 	 *   the SPA consumes it from the URL; dropping the parameter would
 	 *   unbind the route.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
+	 * @spec openspec/specs/flow-task-projections/spec.md#requirement-an-assigned-task-appears-in-the-assignees-own-calendar
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -490,7 +490,7 @@ class TaskController extends Controller {
 	 *
 	 * @return TaskInboxOrder The order.
 	 *
-	 * @spec openspec/changes/task-inbox-open-first/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-can-list-open-tasks-before-finished-ones
 	 */
 	private function inboxOrder(ListQuery $query): TaskInboxOrder {
 		return new TaskInboxOrder(

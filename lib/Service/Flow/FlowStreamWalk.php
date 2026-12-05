@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 
 declare(strict_types=1);
@@ -118,7 +118,7 @@ class FlowStreamWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function begin(array $marking): void {
 		$live = $this->entries->live(rows: $this->parts->streamMapper->findByRun(runUuid: $this->entries->runUuid));
@@ -133,7 +133,7 @@ class FlowStreamWalk {
 	 *
 	 * @return string|null The stream id.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function nextStream(): ?string {
 		$ids = array_keys($this->streams);
@@ -186,7 +186,7 @@ class FlowStreamWalk {
 	 *
 	 * @return bool True when an unparked stream has an enabled transition.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function workRemains(array $transitions, array $produced = [], ?string $settling = null): bool {
 		return $this->anyEnabledFrom(transitions: $transitions, live: $this->livePlacesAfter(produced: $produced, settling: $settling));
@@ -200,7 +200,7 @@ class FlowStreamWalk {
 	 *
 	 * @return bool True when a transition has a live input place.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	private function anyEnabledFrom(array $transitions, array $live): bool {
 		foreach ($transitions as $transition) {
@@ -223,7 +223,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<string, true> The places, as a set.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	private function livePlacesAfter(array $produced, ?string $settling): array {
 		$live = array_fill_keys(array_map('strval', $produced), true);
@@ -245,7 +245,7 @@ class FlowStreamWalk {
 	 *
 	 * @return bool True when the stream's place counts.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	private function holdsWork(int|string $id, ?string $settling): bool {
 		return $id !== $settling && $this->visits->isParked(id: $id) === false;
@@ -260,7 +260,7 @@ class FlowStreamWalk {
 	 *
 	 * @return string The path; the root path for an unknown stream.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-run-log-must-be-ordered-by-branch-never-by-completion
 	 */
 	public function pathOf(string $id): string {
 		return (string)($this->streams[$id]['path'] ?? FlowStream::ROOT_PATH);
@@ -273,7 +273,7 @@ class FlowStreamWalk {
 	 *
 	 * @return string|null The place.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function placeOf(string $id): ?string {
 		return ($this->streams[$id]['place'] ?? null);
@@ -288,7 +288,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<int, string> Stream ids.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function streamsOn(array $places, string $except): array {
 		$found = [];
@@ -312,7 +312,7 @@ class FlowStreamWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function exhaust(string $id): void {
 		$this->visits->exhaust(id: $id);
@@ -329,7 +329,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<int, string>|null The claimed places, or null when refused.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function claim(string $id, Transition $transition): ?array {
 		$places = array_map('strval', array_merge($transition->getFroms(), $transition->getTos()));
@@ -346,7 +346,7 @@ class FlowStreamWalk {
 	 *
 	 * @return array<int, string>|null The claimed places, or null when refused.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	private function claimFiring(FiringClaim $firing): ?array {
 		$claimed = $this->parts->claims->claim(firing: $firing, pass: new ClaimPass(owner: $this->limits->owner, runCap: $this->limits->runCap));
@@ -364,7 +364,7 @@ class FlowStreamWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-firing-must-exclusively-claim-every-place-it-touches
 	 */
 	public function release(array $places): void {
 		$this->parts->claims->release(runUuid: (string)$this->run->getUuid(), places: $places);
@@ -381,7 +381,7 @@ class FlowStreamWalk {
 	 *
 	 * @return FlowFiringResult The committed state.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-marking-must-be-written-as-a-delta-never-as-a-whole-overwrite
 	 */
 	public function commitFiring(FlowFiring $firing): FlowFiringResult {
 		$id = $firing->streamId;
@@ -412,7 +412,7 @@ class FlowStreamWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function park(FlowStreamHalt $halt, ?DateTime $resumeAt): void {
 		$closure = $this->closure(halt: $halt, status: FlowRun::STATUS_SUSPENDED);
@@ -432,7 +432,7 @@ class FlowStreamWalk {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function endStream(FlowStreamHalt $halt, string $status): void {
 		$this->parts->commit->closeStream(run: $this->run, closure: $this->closure(halt: $halt, status: $status));
@@ -447,7 +447,7 @@ class FlowStreamWalk {
 	 *
 	 * @return FlowStreamClosure The closure.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	private function closure(FlowStreamHalt $halt, string $status): FlowStreamClosure {
 		$stream = $this->entries->ref(entries: $this->streams, id: $halt->streamId);
@@ -465,7 +465,7 @@ class FlowStreamWalk {
 	 *
 	 * @return string The derived status.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-runs-status-must-stay-derivable-from-its-streams-with-no-new-value
 	 */
 	public function finalize(bool $enabled, ?string $forcedTerminal = null): string {
 		return $this->parts->commit->end(
@@ -479,7 +479,7 @@ class FlowStreamWalk {
 	 *
 	 * @return int Firings across all streams and passes.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-the-transition-ceiling-must-count-a-run-not-a-pass
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-the-transition-ceiling-must-count-a-run-not-a-pass
 	 */
 	public function firings(): int {
 		return (int)($this->run->getFirings() ?? 0);
@@ -490,7 +490,7 @@ class FlowStreamWalk {
 	 *
 	 * @return bool True when no more firings may be committed by this walk.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-completions-advance-budget-must-apply-to-the-completing-branch
 	 */
 	public function budgetSpent(): bool {
 		return $this->limits->budget !== null && $this->fired >= $this->limits->budget;
@@ -501,7 +501,7 @@ class FlowStreamWalk {
 	 *
 	 * @return FlowRun The run.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function run(): FlowRun {
 		return $this->run;

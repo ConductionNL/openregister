@@ -395,7 +395,7 @@ class MagicBulkHandler {
 	 *
 	 * @return int Max packet size in bytes
 	 *
-	 * @spec openspec/changes/bulk-packet-size-read-on-first-bulk-write/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
 	 */
 	private function readMaxAllowedPacketSize(): int {
 		// `SHOW VARIABLES` is a MySQL-ism. On PostgreSQL the statement is a
@@ -429,7 +429,7 @@ class MagicBulkHandler {
 	 *
 	 * @return float The buffer fraction.
 	 *
-	 * @spec openspec/changes/bulk-packet-size-read-on-first-bulk-write/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-request-that-writes-nothing-in-bulk-does-not-read-the-packet-size
 	 */
 	private function packetSizeBuffer(): float {
 		if ($this->maxPacketSizeBuffer === null) {

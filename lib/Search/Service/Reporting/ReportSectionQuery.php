@@ -66,6 +66,10 @@ class ReportSectionQuery {
 		}
 
 		$filter = $period->narrow(filter: $source->filter, field: $source->dateField);
+		if ($type === 'metric') {
+			return $this->metricData(source: $source, section: $section, filter: $filter);
+		}
+
 		$metric = (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 		$field = $this->metricField(section: $section, metric: $metric);
 		if ($type === 'total') {
@@ -78,6 +82,45 @@ class ReportSectionQuery {
 
 		return ['groups' => (new ReportSectionRows())->withListedRows(groups: $groups, rows: ($section['rows'] ?? []))];
 	}//end data()
+
+	/**
+	 * A calculated metric: the expression's value over the period, rounded, with its level.
+	 *
+	 * Every aggregation in the expression runs with the caller's rights over the
+	 * section's source and period, narrowed further by its own condition.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
+		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
+		$value = $expression->evaluate(
+			aggregate: fn (string $metric, ?string $field, array $extra): int|float => $this->scalar(
+				result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+			)
+		);
+
+		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
+		if ($value !== null) {
+			$value = round($value, $decimals);
+		}
+
+		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
+		$metric = [
+			'value' => $value,
+			'decimals' => $decimals,
+			'unit' => (string)($section['unit'] ?? ''),
+			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
+			'thresholds' => $thresholds,
+		];
+
+		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
+	}//end metricData()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.

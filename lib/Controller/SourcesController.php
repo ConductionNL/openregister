@@ -179,10 +179,17 @@ class SourcesController extends Controller {
 
 		// Return all sources that match the filters.
 		// Strip databaseUrl from non-admin responses to prevent credential exposure.
-		$limit = $this->getIntParam(params: $params, key: '_limit');
+		// `_page` (with `_limit`) wins over `_offset`.
+		$limit  = $this->getIntParam(params: $params, key: '_limit');
+		$page   = $this->getIntParam(params: $params, key: '_page');
+		$offset = $this->getIntParam(params: $params, key: '_offset');
+		if ($page !== null && $limit !== null) {
+			$offset = (($page - 1) * $limit);
+		}
+
 		$query = new ListQuery(
 			limit: ($limit ?? ListQuery::UNBOUNDED),
-			offset: $this->pageOffset(params: $params, limit: $limit),
+			offset: $offset,
 			filters: $filters
 		);
 		$sources = $this->sourceMapper->findList(query: $query);
@@ -190,23 +197,6 @@ class SourcesController extends Controller {
 			data: ['results' => array_map(fn (Source $src) => $this->serializeSource(source: $src), $sources)]
 		);
 	}//end index()
-
-	/**
-	 * The offset a list request asks for: `_page` (with `_limit`) wins over `_offset`.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 * @param int|null $limit The requested page size.
-	 *
-	 * @return int|null The offset, or null when none was asked for.
-	 */
-	private function pageOffset(array $params, ?int $limit): ?int {
-		$page = $this->getIntParam(params: $params, key: '_page');
-		if ($page !== null && $limit !== null) {
-			return (($page - 1) * $limit);
-		}
-
-		return $this->getIntParam(params: $params, key: '_offset');
-	}//end pageOffset()
 
 	/**
 	 * Retrieves a single source by its ID

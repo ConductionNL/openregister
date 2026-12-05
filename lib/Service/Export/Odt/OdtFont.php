@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Export\Odt;
 /**
  * An embeddable font: its role, family name, sfnt bytes and format.
  *
- * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+ * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
  */
 final class OdtFont {
 
@@ -93,7 +93,7 @@ final class OdtFont {
 	 *
 	 * @return self|null The font, or null.
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public static function fromBytes(string $role, mixed $family, string $bytes): ?self {
 		if ($role !== self::ROLE_HEADING && $role !== self::ROLE_BODY) {
@@ -125,7 +125,7 @@ final class OdtFont {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function packagePath(): string {
 		$extension = 'ttf';
@@ -141,7 +141,7 @@ final class OdtFont {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/export-pdf-house-style/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
+	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	public function mediaType(): string {
 		if ($this->format === 'opentype') {

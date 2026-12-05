@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -67,7 +67,7 @@ class LifecycleDeclarationForms {
 	 *
 	 * @return bool True when the value is meant as `{ from, field }`.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function isReferenceForm(mixed $final): bool {
 		if (is_array($final) === false) {
@@ -102,7 +102,7 @@ class LifecycleDeclarationForms {
 	 *
 	 * @return array{code: string, message: string}|null Error, or null when valid.
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function validateForm(mixed $final): ?array {
 		if ($final === null) {
@@ -205,7 +205,7 @@ class LifecycleDeclarationForms {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/archiving-as-a-process-with-sign-off/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function validateEndpoints(array $annotation): array {
 		$errors = [];

@@ -41,7 +41,7 @@ interface ConfigurationDeploymentMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no such deployment exists.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findByUuid(string $uuid): ConfigurationDeployment;
 
@@ -52,7 +52,7 @@ interface ConfigurationDeploymentMapperInterface {
 	 *
 	 * @return ConfigurationDeployment[] The deployments.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function findHistory(int $limit = 100): array;
 
@@ -63,7 +63,7 @@ interface ConfigurationDeploymentMapperInterface {
 	 *
 	 * @return ConfigurationDeployment The persisted deployment.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/configuration-deployment/spec.md
+	 * @spec openspec/specs/configuration-deployment/spec.md
 	 */
 	public function createFromArray(array $data): ConfigurationDeployment;
 }//end interface

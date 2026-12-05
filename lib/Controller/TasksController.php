@@ -166,7 +166,7 @@ class TasksController extends Controller {
 	 * @no-admin-idor-exempt Session-scoped list: TaskInboxService::inbox() narrows visibility to the
 	 *   IUserSession UID inside the query; no request parameter names another user.
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	public function allUserTasks(): JSONResponse {
 		$uid = $this->sessionUid();
@@ -290,7 +290,7 @@ class TasksController extends Controller {
 	 *
 	 * @throws TaskValidationException When a value is in no known vocabulary
 	 *
-	 * @spec openspec/changes/flow-task-inbox-projections/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-user-wide-task-aggregate-endpoint
 	 */
 	private function requestedStates(): array {
 		$raw = ($this->request->getParam('state') ?? $this->request->getParam('status'));

@@ -27,9 +27,10 @@ Every call that sends a document's text, or a part of it, to a service outside t
 `GET /api/admin/anonymisation/pipeline` SHALL list every content-altering step: the anonymiser, the PDF text replacer, the PDF metadata sanitiser, the DOCX sanitiser, the ODT sanitiser, and every sanitiser added later. Each step SHALL report `on`, `off` or `always-on`, and a step that is off SHALL say which setting turned it off. Every `AnonymisationLog` run SHALL record for each step `ran`, `skipped` with the reason, or `not-applicable` for the file type. The file configuration page SHALL show the pipeline list. A step registered without a report entry SHALL fail the unit suite.
 
 #### Scenario: an operator sees a sanitiser that is off
-- **GIVEN** the PDF metadata sanitiser switched off
+- **GIVEN** the anonymiser switched off (Entity Recognition off)
 - **WHEN** the operator opens the file configuration page
-- **THEN** the pipeline list shows the PDF metadata sanitiser as off, naming the setting
+- **THEN** the pipeline list shows the anonymiser as off, naming the setting
+- **AND** a sanitiser without a switch, such as the PDF metadata sanitiser, shows as always on
 
 #### Scenario: a run says which steps ran
 <!-- @e2e exclude Stored run field; covered by PHPUnit PipelineStepReportTest::testARunRecordsEveryStepOutcome. -->

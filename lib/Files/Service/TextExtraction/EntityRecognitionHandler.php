@@ -925,7 +925,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) JurisdictionPatternSets::codes() reads the registry constant.
 	 *
-	 * @spec openspec/changes/detection-dutch-licence-plates/specs/pii-entity-detection/spec.md
+	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
 	private function enabledPatternSetCodes(): array {
 		if ($this->patternSetCodes !== null) {

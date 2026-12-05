@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Opis\JsonSchema\Errors\ValidationError;
  * parent object, so its property is the first missing one. The property is the
  * dotted path of the failing value, null for the document itself.
  *
- * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+ * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
  */
 final class ErrorEntryIdentity {
 
@@ -51,7 +51,7 @@ final class ErrorEntryIdentity {
 	 *
 	 * @return array{keyword: string, property: string|null} The failed keyword and the property's dotted path.
 	 *
-	 * @spec openspec/changes/modelling-validation-messages/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
+	 * @spec openspec/specs/schema-validation-messages/spec.md#requirement-a-failed-rule-returns-the-declared-message-in-the-request-language
 	 */
 	public function of(ValidationError $error): array {
 		$leaf = self::leaf(error: $error);

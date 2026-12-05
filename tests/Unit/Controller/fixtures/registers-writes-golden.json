@@ -528,43 +528,14 @@
             [
                 "isAdmin",
                 "root"
-            ],
-            [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": []
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
-            ],
-            [
-                "logRegisterAuthorizationChange",
-                7,
-                "Saved",
-                {
-                    "manage": [
-                        "editors"
-                    ]
-                },
-                {
-                    "manage": [
-                        "editors",
-                        "owners"
-                    ]
-                }
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update both": {
@@ -1030,27 +1001,14 @@
             [
                 "isAdmin",
                 "root"
-            ],
-            [
-                "updateFromArray",
-                7,
-                {
-                    "authorization": null
-                }
-            ],
-            [
-                "invalidate",
-                7
-            ],
-            [
-                "container",
-                "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterAccessChangeLogInterface"
             ]
         ],
-        "status": 200,
+        "status": 409,
         "data": {
-            "register": 7,
-            "title": "Saved"
+            "error": "Removing the last administrator of register 'Old' is refused: it would be left without one.",
+            "reason": "last_administrator",
+            "kind": "register",
+            "name": "Old"
         }
     },
     "update other configuration": {

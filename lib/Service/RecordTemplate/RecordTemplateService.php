@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen: the store, the schema read, the
  * create-rights check, the share rules and their refusals; each is one question this class asks.
  *
- * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+ * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
  */
 class RecordTemplateService implements RecordTemplateStoreInterface {
 
@@ -83,7 +83,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 * @param PermissionCheckInterface    $permissions Answers whether a caller may create in a schema.
 	 * @param ViewerReachResolver  $viewers     Validates shares against existing groups.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function __construct(
 		private readonly RecordTemplateCollaborators $store,
@@ -102,7 +102,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @return RecordTemplate[] The usable templates.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function listFor(ViewerReach $reach, TemplateListOptions $options=new TemplateListOptions()): array {
 		$scope      = ListQuery::unbounded(filters: ['register' => $options->register, 'schema' => $options->schema]);
@@ -121,7 +121,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 when it is absent or the caller may not use it.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function get(string $uuid, ViewerReach $reach): RecordTemplate {
 		$template = $this->find(uuid: $uuid);
@@ -142,7 +142,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 400 when the input is unusable, 403 when the caller may not create in the schema.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function create(array $data, ViewerReach $reach): RecordTemplate {
 		$fields = $this->input->validated(data: $data, partial: false);
@@ -168,7 +168,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404, 403 or 400.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function change(TemplateChange $change, ViewerReach $reach): RecordTemplate {
 		$template = $this->administered(uuid: $change->uuid, reach: $reach);
@@ -194,7 +194,7 @@ class RecordTemplateService implements RecordTemplateStoreInterface {
 	 *
 	 * @throws RecordTemplateRefused 404 or 403.
 	 *
-	 * @spec openspec/changes/records-saved-templates/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
+	 * @spec openspec/specs/record-templates/spec.md#requirement-a-user-can-save-and-share-a-named-record-template
 	 */
 	public function delete(string $uuid, ViewerReach $reach): void {
 		$this->store->mapper->delete(entity: $this->administered(uuid: $uuid, reach: $reach));

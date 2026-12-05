@@ -830,7 +830,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return Schema|null The renamed schema within the id set, or null.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findByFormerSlugInIds(string $slug, array $schemaIds): ?Schema {
 		$ids = self::positiveIds(candidates: $schemaIds);
@@ -971,6 +971,12 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return $this->scopedCache[$key];
 		}
 
+		$held = $this->heldByPrimaryKey(id: $id, ids: $ids);
+		if ($held !== null) {
+			$this->scopedCache[$key] = $held;
+			return $held;
+		}
+
 		$this->readTrace()->record(method: 'findInIds');
 
 		// Same identifier arms and tie-breaks as find(), narrowed to the id set.
@@ -982,12 +988,77 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$schema = $this->firstStoredResolved(qb: $qb);
 			if ($schema !== null) {
 				$this->scopedCache[$key] = $schema;
+				$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
 				return $schema;
 			}
 		}
 
 		return null;
 	}//end findInIds()
+
+	/**
+	 * The schema the unfiltered map holds for a primary-key identifier, when it is in the id set.
+	 *
+	 * A numeric identifier is asked on the id arm first, in find() and in
+	 * findInIds() alike, and a primary key names one row. So when that row is
+	 * in the id set, both return it, composed the same way. Only a primary-key
+	 * hit is shared: a uuid or slug hit across the whole table says nothing
+	 * about which row of a subset wins, and an organisation-filtered entry is
+	 * never used for this unfiltered read.
+	 *
+	 * @param string|int $id  The identifier.
+	 * @param array<int>  $ids The id set.
+	 *
+	 * @return Schema|null The held schema, or null to read.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function heldByPrimaryKey(string|int $id, array $ids): ?Schema {
+		$primaryKey = self::primaryKeyOf(id: $id);
+		if ($primaryKey === null || in_array($primaryKey, $ids, true) === false) {
+			return null;
+		}
+
+		$held = $this->findCache->get(identifier: $primaryKey, multitenancy: false);
+		if ($held instanceof Schema === false || $held->getId() !== $primaryKey) {
+			return null;
+		}
+
+		return $held;
+	}//end heldByPrimaryKey()
+
+	/**
+	 * Remember a findInIds() hit on the id arm for the unfiltered find() of that id.
+	 *
+	 * @param string|int $id     The identifier asked.
+	 * @param Schema     $schema The schema found.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function rememberPrimaryKeyHit(string|int $id, Schema $schema): void {
+		$primaryKey = self::primaryKeyOf(id: $id);
+		if ($primaryKey !== null && $primaryKey === $schema->getId()) {
+			$this->findCache->remember(entity: $schema, multitenancy: false, identifiers: [$primaryKey]);
+		}
+	}//end rememberPrimaryKeyHit()
+
+	/**
+	 * The primary key an identifier spells exactly, or null.
+	 *
+	 * @param string|int $id The identifier.
+	 *
+	 * @return int|null The key; null for anything but a plain positive integer.
+	 */
+	private static function primaryKeyOf(string|int $id): ?int {
+		$key = (int)$id;
+		if ($key <= 0 || (string)$key !== (string)$id) {
+			return null;
+		}
+
+		return $key;
+	}//end primaryKeyOf()
 
 	/**
 	 * Count how many schemas on the instance carry a slug.
@@ -1393,7 +1464,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	public function findBySlug(
 		string $slug,
@@ -1444,7 +1515,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return array<int, Schema> The renamed schemas.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
 	 */
 	private function findByFormerSlug(string $slug, ListQuery $query, bool $multitenancy): array {
 		if ($slug === '') {
@@ -1961,6 +2032,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			SchemaDeclarationOrder::REVEAL_AUDIT => static fn () => $access->checkRevealAudit(schema: $schema),
 			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
 			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
+			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $access->checkRelationshipGrants(schema: $schema),
 			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
 			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
 		];

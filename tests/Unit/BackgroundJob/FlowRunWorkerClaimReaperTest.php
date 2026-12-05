@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-a-branch-abandoned-by-a-crashed-worker-must-be-recovered-and-must-not-be-silently-re-run
  */
 
 declare(strict_types=1);
@@ -220,7 +220,7 @@ class FlowRunWorkerClaimReaperTest extends TestCase {
 	 * A sibling parked for days on a signal holds no claim, so reaping the
 	 * dead branch next to it never fails it as abandoned.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-flow-parallel-streams/tasks.md
 	 *
 	 * @return void
 	 */
@@ -251,7 +251,7 @@ class FlowRunWorkerClaimReaperTest extends TestCase {
 	 * Under the default policy the run fails with the dead branch, but the
 	 * signal-waiting sibling's own row is still not rewritten as abandoned.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-flow-parallel-streams/tasks.md
 	 *
 	 * @return void
 	 */

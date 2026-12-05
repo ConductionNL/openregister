@@ -43,7 +43,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Collects the reveals of audited properties, for one request.
  *
- * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+ * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
  */
 class RevealCollector {
 
@@ -111,7 +111,7 @@ class RevealCollector {
 	 *
 	 * @return bool True only on an explicit true.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function isAudited(?array $propertyRules): bool {
 		if ($propertyRules === null) {
@@ -129,7 +129,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function recordReveal(PropertyReveal $reveal, ?int $registerId = null): void {
 		// A reveal that cannot name all three is not an answer to "who saw
@@ -170,7 +170,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function recordProcess(RevealingProcess $run, int $revealed): void {
 		if ($run->process === '') {
@@ -197,7 +197,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function beginProcess(RevealingProcess $run): void {
 		$this->processes[] = ['run' => $run, 'revealed' => 0];
@@ -208,7 +208,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function endProcess(): void {
 		$frame = array_pop($this->processes);
@@ -224,7 +224,7 @@ class RevealCollector {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function inProcess(): bool {
 		return $this->processes !== [];
@@ -237,7 +237,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function countProcessReveals(int $revealed): void {
 		if ($this->processes === [] || $revealed <= 0) {
@@ -256,7 +256,7 @@ class RevealCollector {
 	 *
 	 * @return array<int, array<string, mixed>> The entries, in the order they were seen.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function take(): array {
 		$entries = array_values($this->pending);
@@ -271,7 +271,7 @@ class RevealCollector {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function count(): int {
 		return count($this->pending);
@@ -285,7 +285,7 @@ class RevealCollector {
 	 *
 	 * @return bool True when the bound was passed.
 	 *
-	 * @spec openspec/changes/sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-sensitive-field-reveal-audit/specs/row-field-level-security/spec.md
 	 */
 	public function overflowed(): bool {
 		return $this->overflowed;

@@ -37,7 +37,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+ * @spec openspec/specs/settings-management/spec.md
  */
 
 declare(strict_types=1);
@@ -88,11 +88,13 @@ class ConfigurationSeedService {
 	 * @param ConfigurationDraftsInterface $drafts   The draft half of the lifecycle.
 	 * @param ConfigurationValueStore      $store    The live values.
 	 * @param SettingsServiceInterface     $settings The settings facade, read for its defaults.
+	 * @param SeedActionProviderRegistry|null $providers The leaf apps' seed providers; none without it.
 	 */
 	public function __construct(
 		private readonly ConfigurationDraftsInterface $drafts,
 		private readonly ConfigurationValueStore $store,
-		private readonly SettingsServiceInterface $settings
+		private readonly SettingsServiceInterface $settings,
+		private readonly ?SeedActionProviderRegistry $providers=null
 	) {
 
 	}//end __construct()
@@ -106,7 +108,7 @@ class ConfigurationSeedService {
 	 *
 	 * @throws DeploymentRefusedException When the set cannot be opened.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	public function seed(?string $name = null): array {
 		$set = $this->drafts->openSet(
@@ -151,6 +153,86 @@ class ConfigurationSeedService {
 	}//end seed()
 
 	/**
+	 * Stage a leaf app's seed as a draft set: the values its repair seeder
+	 * would write, each value the instance already sets skipped and named.
+	 *
+	 * @param string      $providerId The provider (normally the app id).
+	 * @param string|null $name       The set's name; a dated one when null.
+	 *
+	 * @return array{set: array<string, mixed>, seeded: list<array<string, mixed>>, skipped: list<array<string, mixed>>, message: string}
+	 *
+	 * @throws DeploymentRefusedException 404 when no installed app offers that provider.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#task-5.1
+	 */
+	public function seedFrom(string $providerId, ?string $name=null): array {
+		$provider = $this->providers?->get(id: $providerId);
+		if ($provider === null) {
+			throw new DeploymentRefusedException(
+				reason: DeploymentRefusedException::REASON_UNKNOWN,
+				message: sprintf('No installed app offers the seed "%s".', $providerId),
+				statusCode: 404
+			);
+		}
+
+		$set = $this->drafts->openSet(
+			name: ($name ?? sprintf('%s seeded on %s', $provider->getLabel(), date('Y-m-d'))),
+			description: sprintf('what %s would write at install, staged for review', $provider->getLabel())
+		);
+		$seeded  = [];
+		$skipped = [];
+		foreach ($provider->seedEntries() as $entry) {
+			$address = self::addressOf(entry: $entry);
+			if ($address === null) {
+				$skipped[] = ['key' => (string) ($entry['configKey'] ?? ''), 'reason' => 'the provider gave no valid layer, reference and key for it'];
+				continue;
+			}
+
+			if ($this->store->read(layer: $address->layer, layerRef: $address->layerRef, configKey: $address->configKey)->present === true) {
+				$skipped[] = ['key' => $address->configKey, 'reason' => 'this instance already sets it'];
+				continue;
+			}
+
+			$this->drafts->draftValue(target: new ConfigurationDraftTarget(setUuid: (string) $set->getUuid(), address: $address), value: $entry['value']);
+			$seeded[] = ['key' => $address->configKey, 'layer' => $address->layer, 'layerRef' => $address->layerRef, 'value' => $entry['value']];
+		}
+
+		return $this->answer(set: $set, seeded: $seeded, skipped: $skipped);
+	}//end seedFrom()
+
+	/**
+	 * The address a provider's entry names, or null when it names none that exists.
+	 *
+	 * The instance layer takes no reference; every other layer needs one.
+	 *
+	 * @param mixed $entry The entry.
+	 *
+	 * @return ConfigurationAddress|null
+	 */
+	private static function addressOf(mixed $entry): ?ConfigurationAddress {
+		if (is_array($entry) === false || array_key_exists('value', $entry) === false) {
+			return null;
+		}
+
+		$layer     = (string) ($entry['layer'] ?? '');
+		$configKey = trim((string) ($entry['configKey'] ?? ''));
+		$layerRef  = $entry['layerRef'] ?? null;
+		if (in_array($layer, ConfigurationLayer::ORDER, true) === false || $configKey === '') {
+			return null;
+		}
+
+		if ($layer === ConfigurationLayer::INSTANCE) {
+			return new ConfigurationAddress(layer: $layer, layerRef: null, configKey: $configKey);
+		}
+
+		if (is_string($layerRef) === false || trim($layerRef) === '') {
+			return null;
+		}
+
+		return new ConfigurationAddress(layer: $layer, layerRef: trim($layerRef), configKey: $configKey);
+	}//end addressOf()
+
+	/**
 	 * The working default for one domain, read from the settings facade.
 	 *
 	 * A getter that throws is a domain this instance cannot answer for, which
@@ -162,7 +244,7 @@ class ConfigurationSeedService {
 	 *
 	 * @return array<string, mixed>|null The default, or null when there is none.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function defaultFor(string $getter, ?string $section): ?array {
 		try {
@@ -192,7 +274,7 @@ class ConfigurationSeedService {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/configuration-as-a-deployment/specs/settings-management/spec.md
+	 * @spec openspec/specs/settings-management/spec.md
 	 */
 	private function answer(ConfigurationDraftSet $set, array $seeded, array $skipped): array {
 		$message = sprintf(
