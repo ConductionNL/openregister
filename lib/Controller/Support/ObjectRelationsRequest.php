@@ -27,7 +27,7 @@ use OCP\IRequest;
 /**
  * Reads the parameters the object relations routes take from the request.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsRequest {
 	/**
@@ -45,7 +45,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int The depth.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function depth(): int {
 		$depth = $this->request->getParam('depth', 1);
@@ -77,7 +77,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return string The BCP-47 tag.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function language(): string {
 		$explicit = trim((string)$this->request->getParam('language', ''));
@@ -96,7 +96,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return string|null The value.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function stringParam(string $name): ?string {
 		$value = $this->request->getParam($name);
@@ -157,7 +157,7 @@ final class ObjectRelationsRequest {
 	 *
 	 * @return int|null The id, or null for none or a slug.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function idOf(?string $reference): ?int {
 		if ($reference === null || is_numeric($reference) === false) {
