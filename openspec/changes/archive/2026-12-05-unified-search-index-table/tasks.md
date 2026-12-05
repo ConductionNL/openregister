@@ -15,7 +15,21 @@
 - [x] 1.5 PHPUnit: `ObjectsProviderTest` covers index hit, fallback path, and RBAC/tenant filtering (plus `SearchIndexNarrowingTest`, `SearchIndexTextTest`, `SearchIndexListenerTest`; 22 tests green).
 
 ## 2. Verification
-- [ ] 2.1 The Newman collection `openregister-unified-search-across-registers` stays green with the index on.
+- [x] 2.1 The Newman collection `openregister-unified-search-across-registers` stays green with the index on.
   - blocked (or-03, 5 Dec): needs a live NC 34 + PostgreSQL 16; this run's sandbox refused starting a local PostgreSQL. Also re-measure the 0.1 terms with the index on (60,000 objects, 300 schemas).
-- [ ] 2.2 `composer check:strict` clean.
+  - or-12, 5 Dec (Nextcloud 34 + PostgreSQL 16.16, php -S, main 6dc42447): with `search_index_enabled=true` the collection as written is 15 requests, 19 assertions, 0 failed (its new schemas are not synced yet, so that run takes the fallback). To exercise the narrowing itself the collection was also run split: setup, then `SearchIndexSyncJob` until the cursor is empty (both new schemas covered, one index row each), then the search, then teardown: 19 assertions, 0 failed. Twice, once without and once with `pg_trgm`.
+  - re-measure, same rig as 0.1 (one register, 300 searchable schemas, 200 objects each, 60,000 objects plus the install's own schemas; 340 schemas covered, 60,057 index rows). Median of 5, ms, OCS floor 319-339:
+
+    | term | index off | index on, no pg_trgm | index on, pg_trgm |
+    | --- | --- | --- | --- |
+    | `kl` | 2500 | 2402 | 2404 |
+    | `klacht` | 2200 | 2416 | 2352 |
+    | `vergunning` | 2426 | 2394 | 2211 |
+    | `Z-200-1` | 2376 | 686 | 351 |
+    | `zzzqqq` (no match) | 2391 | 651 | 352 |
+
+  - what it shows: a term that only some schemas hold now costs about 12 ms over the floor (the index query reads the trigram index, then the magic-table path opens only the matching schemas). Without the `pg_trgm` extension the index query scans every row (314 ms at 60,000 rows), so the extension belongs on every PostgreSQL install that switches the index on. A term that every schema holds (`klacht`, `vergunning` and `kl` are in all 300 here) cannot be narrowed and stays at about 2 s over the floor: that cost is the per-table column read and the UNION chunks named in 0.1, outside this change (NOTE queued).
+  - soft delete: a deleted object keeps its index row (the soft delete is an update and the row stays in its table, so the table count still matches). That only lets the search open one schema too many; the magic-table path still drops deleted objects.
+- [x] 2.2 `composer check:strict` clean.
   - blocked (or-03, 5 Dec): check:strict is red on main for reasons outside this change; the changed files are phpcs, phpstan and psalm clean (#12081).
+  - or-12, 5 Dec, on the nine lib files of #12081 at main 6dc42447: phpcs 0 errors (warnings only); phpstan no errors; psalm only `MissingOverrideAttribute` (9, the repository-wide convention: 161 of the listeners carry no `#[\Override]`; the full-project psalm run is green, or-x2 5 Dec); PHPUnit `SearchIndexListenerTest` 5, `ObjectsProviderTest` 48, `tests/Unit/Service/Search/SearchIndex` 9, all OK. The whole-repo `composer check:strict` on main exits 1 on debt outside this change (or-12 13:59Z run: phpcs in other files, phpstan 33 elsewhere, modularity), as in the archived changes of 5 Dec.
