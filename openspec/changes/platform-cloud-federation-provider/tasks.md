@@ -56,4 +56,7 @@
       evaluator), `FederationControllerRemoteRecipientTest` (2).
 - [x] 2.3 `openspec validate platform-cloud-federation-provider --strict`.
       > 2026-11-25: `Change 'platform-cloud-federation-provider' is valid` (strict), on main 50949d88a4b.
-- [ ] 3.1 Hand over to the dossiq lane: declare the federatable schemas and the default payload, register no provider.
+- [x] 3.1 Hand over to the dossiq lane: declare the federatable schemas and the default payload, register no provider.
+      > 5 Dec: dossiq `case-share-federatable` (archived 2026-12-05) declares `caseFederatedShare` federatable with
+      > `crosses: ["data"]` and registers no provider; dossiq#8260 (or-06) adds `casetransfer`, the record a
+      > cross-instance transfer shares, which this change's refusal would otherwise turn away.
