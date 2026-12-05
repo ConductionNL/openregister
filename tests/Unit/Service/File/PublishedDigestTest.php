@@ -299,6 +299,36 @@ class PublishedDigestTest extends TestCase {
 	}//end testRepublishingCreatesANewRecord()
 
 	/**
+	 * The publication window opens when the public share is created: the share's
+	 * `stime` is the publication moment and a share request carries no later
+	 * start (`PublicShareRequest` holds only the end of the window). At that
+	 * moment the digest of the bytes being made public is already recorded and
+	 * its audit row written, inside the same unit of work.
+	 */
+	public function testTheWindowOpeningRecordsTheDigest(): void {
+		$seenAtOpening = null;
+		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
+			function (PublicShareRequest $request) use (&$seenAtOpening): array {
+				$seenAtOpening = [
+					'digests' => $this->digestInserts(),
+					'audits'  => count($this->auditStatements),
+					'unit'    => $this->transactions,
+				];
+				return ['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok'];
+			}
+		);
+
+		$this->handler->publishFile($this->object(), self::FILE_ID);
+
+		$this->assertNotNull($seenAtOpening, 'the window opens through the share');
+		$this->assertCount(1, $seenAtOpening['digests'], 'the digest is recorded before the window opens');
+		$this->assertSame(hash('sha256', self::BYTES), $seenAtOpening['digests'][0]['sha256']);
+		$this->assertSame(1, $seenAtOpening['audits'], 'the sealing audit row exists before the window opens');
+		$this->assertSame(['begin'], $seenAtOpening['unit'], 'the opening happens inside the open unit of work');
+		$this->assertSame(['begin', 'commit'], $this->transactions);
+	}//end testTheWindowOpeningRecordsTheDigest()
+
+	/**
 	 * The object the file belongs to.
 	 */
 	private function object(): ObjectEntity {
