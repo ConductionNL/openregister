@@ -4,7 +4,7 @@
  * schema's columns beside the follow column (nextcloud-vue#2847). Each row's
  * follow call needs the page's register id, which the page passes.
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md#task-3.1
  */
 import fs from 'fs'
 import path from 'path'

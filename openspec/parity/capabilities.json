@@ -4028,7 +4028,7 @@
     "requirement": [
      "openspec/specs/object-interactions :: A user can star an object without changing it",
      "openspec/specs/object-interactions :: Favourites and recent are lenses on the object query",
-     "openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md :: The Tables page filters on following and recent"
+     "openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md :: The Tables page filters on following and recent"
     ]
    },
    "reachedOn": "/tables (records table: follow column, Following, Recent and Unread tabs) and the record page",

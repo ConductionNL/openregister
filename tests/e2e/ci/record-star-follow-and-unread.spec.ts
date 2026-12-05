@@ -4,7 +4,7 @@
  *
  * FOLLOW, AND CATCH UP ON WHAT CHANGED — end to end.
  *
- * openspec/changes/record-star-follow-and-unread-on-screen task 3.1. A reader
+ * openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen task 3.1. A reader
  * follows a record from its page and finds it under Following; switching its
  * notifications off keeps it there. A colleague's change makes it unread for
  * the reader; opening its page clears that, and "Mark as unread" brings it

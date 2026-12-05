@@ -709,7 +709,7 @@ export default {
 		 * filters and re-run the search from the first page.
 		 *
 		 * @param {number} index The quick-filter tab CnIndexPage reports
-		 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 		 * @return {void}
 		 */
 		handleLensChange(index) {
