@@ -8543,3 +8543,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-05T14:25:34Z integrator-20261205T141906-a91a7682 NORESULT tree f1190073be: deps failed
 2026-12-05T14:25:49Z helper-dossiq-5-20261205T142413-afba1435 helper-dossiq-5 run 14:24Z end, nothing startable (see builders-idle.md 2026-12-05T14:25:37Z); no branch, no PR; lease released [skip ci]
 2026-12-05T14:28:33Z live-launchpad-1 launchpad#3545 opened (archive menu-link-rows, LpDepartment baarn+zuiddrecht measured), MERGE PLEASE queued [skip ci]
+2026-12-05T14:29:54Z session-20261205T140859-27901817 helper-dossiq-1 progress: merged dossiq#8300 (closing survey per case type, live) + #8301 (unit suite 0 errors with OR main); MERGE PLEASE openregister#12075 queued; now e2e brp-kvk-initiator masked BSN (lease e2e-dossiq-brp-kvk-initiator). [skip ci]
