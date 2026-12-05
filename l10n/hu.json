@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Az auditnapló %1$s bejegyzést tartalmazó exportja mentve ide: %2$s%3$s.",
         "Open Files": "Fájlok megnyitása",
         "Its ancestor %1$s has appraisal %2$s": "A szülő rekordja, %1$s, értékelése %2$s",
-        "Its ancestor %s could not be read": "A szülő rekordja, %s, nem olvasható"
+        "Its ancestor %s could not be read": "A szülő rekordja, %s, nem olvasható",
+        "OpenRegister operations": "OpenRegister működése",
+        "Only administrators see the OpenRegister operations figures.": "Az OpenRegister működési adatait csak a rendszergazdák látják.",
+        "Server errors in the last %s minutes": "Szerverhibák az elmúlt %s percben",
+        "no requests": "nincs kérés",
+        "Average response time in the last %s minutes": "Átlagos válaszidő az elmúlt %s percben",
+        "No OpenRegister figures are available yet.": "Még nincsenek elérhető OpenRegister-adatok.",
+        "OpenRegister error rate is over its alert threshold": "Az OpenRegister hibaaránya meghaladja a riasztási küszöböt",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "Az elmúlt %2$s perc kéréseinek %1$s%%-a szerverhibával meghiúsult; a küszöb %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Az OpenRegister válaszideje meghaladja a riasztási küszöböt",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "A 95. percentilis válaszidő az elmúlt %1$s percben %2$s ms volt; a küszöb %3$s ms.",
+        "This file changed after it was published and is not served": "Ez a fájl a közzététel után megváltozott, ezért nem szolgáljuk ki",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "A(z) \"%1$s\" séma úgy változott meg, hogy az elronthatja a használatát (%2$s. verzió)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "A(z) \"%1$s\" séma nem kompatibilis módosítása %2$s. verzióként életbe lépett. A következő hívásod előtt nézd meg a változásnaplót.",
+        "Note from the administrator: %s": "Megjegyzés a rendszergazdától: %s",
+        "Open changelog": "Változásnapló megnyitása",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "A mentett nézeteid és a követett objektumaid. Maguk az objektumok a szervezetednél maradnak.",
+        "Scheduled report \"%s\"": "Ütemezett jelentés: \"%s\"",
+        "all schemas": "minden séma",
+        "Source: %1$s / %2$s.": "Forrás: %1$s / %2$s.",
+        "Schedule: %s.": "Ütemezés: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Az exportálás (%1$s) meghaladja az e-mail-mellékletek %2$s MB-os korlátját, ezért nem lett csatolva. Helyette a Nextcloud Fájljaid közé mentettük ide: %3$s%4$s.",
+        "LICENSE_PLATE": "RENDSZÁM",
+        "New note on \"%1$s\"": "Új jegyzet ehhez: \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Új jegyzet ehhez: \"%1$s\", a(z) \"%2$s\" nyilvántartásban",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "A(z) \"%s\" ütemezett jelentésed lefutott, és %n sort adott.",
+            "A(z) \"%s\" ütemezett jelentésed lefutott, és %n sort adott."
+        ],
+        "_%n record_::_%n records_": [
+            "%n rekord",
+            "%n rekord"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategória",
+            "%n kategória"
+        ],
+        "Awaiting approval": "Jóváhagyásra vár",
+        "Awaiting second approval": "Második jóváhagyásra vár",
+        "Destroyed": "Megsemmisítve",
+        "Transferring": "Átadás folyamatban",
+        "Transferred": "Átadva",
+        "Partly failed": "Részben sikertelen",
+        "Stored": "Tárolva",
+        "Destruction list": "Megsemmisítési lista",
+        "Destruction list of %s": "Megsemmisítési lista: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
