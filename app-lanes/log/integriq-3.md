@@ -8,3 +8,5 @@ PHASE 3 TESTING
 PHASE 4 ARCHIVE
 - 2026-12-05T22:37:52Z no change has every task ticked; nothing to archive
 DONE
+- 2026-12-05T22:38:35Z OVERFLOW run start
+- 2026-12-05T22:38:35Z START OVERFLOW openregister/main-red jest entityConstructors Schema golden + flow-code-runner run/server (or-fix-6 22:08Z note; red on main) branch app-lane/integriq-3/main-jest-golden-red (lease overflow-openregister-main-jest-golden-red). dossiq + OR or-12/or-11 tails surveyed: blocked or leased
