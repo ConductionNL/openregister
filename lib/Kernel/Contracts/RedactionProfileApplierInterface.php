@@ -29,6 +29,15 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 interface RedactionProfileApplierInterface {
 
 	/**
+	 * The keys of a `policyContext`, as an extraction or anonymise call passes
+	 * it (filinq included): the profile by slug or name, the document type a
+	 * profile is bound to, and the request a request-scoped term rule is for.
+	 *
+	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-007
+	 */
+	public const POLICY_CONTEXT_KEYS = ['profile', 'documentType', 'requestRef'];
+
+	/**
 	 * The entities to replace under the chosen profile, and which profile that is.
 	 *
 	 * @param array<int, array<string, mixed>> $entities      The entities up for replacement (`entityType`, optional `policyMatch`).

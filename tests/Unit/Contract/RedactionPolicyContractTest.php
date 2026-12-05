@@ -26,7 +26,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Contract;
 
 use OCA\OpenRegister\Command\ImportFilinqPolicyCommand;
+use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface;
+use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
+use ReflectionMethod;
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -39,6 +43,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
+#[CoversClass(ProfileResolver::class)]
 class RedactionPolicyContractTest extends TestCase {
 
 	public function testTheCommandNameTakesNoArgumentsOrOptions(): void {
@@ -78,6 +83,28 @@ class RedactionPolicyContractTest extends TestCase {
 			array_keys($rule)
 		);
 		$this->assertSame(['always', 'ORGANIZATION', 'r', 'la', 'local', 'p-1'], [$rule['list'], $rule['entityType'], $rule['reason'], $rule['legalAuthority'], $rule['layer'], $rule['source']]);
+	}
+
+	public function testThePolicyContextKeys(): void {
+		$this->assertSame(['profile', 'documentType', 'requestRef'], RedactionProfileApplierInterface::POLICY_CONTEXT_KEYS);
+	}
+
+	public function testProfileAndDocumentTypeChooseTheProfile(): void {
+		$profiles = [
+			['slug' => 'finance', 'name' => 'Finance', 'active' => true, 'layer' => 'local'],
+			['slug' => 'besluit', 'name' => 'Besluit', 'active' => true, 'layer' => 'local', 'documentTypes' => ['besluit']],
+		];
+		$resolver = new ProfileResolver();
+
+		$this->assertSame('named', $resolver->resolve($profiles, ['profile' => 'finance'])['chosenBy']);
+		$this->assertSame('documentType', $resolver->resolve($profiles, ['documentType' => 'besluit'])['chosenBy']);
+	}
+
+	public function testRequestRefScopesTheRequestRules(): void {
+		$requestRef = new ReflectionMethod(EntityRecognitionHandler::class, 'requestRef');
+
+		$this->assertSame('woo-2026-118', $requestRef->invoke(null, ['policyContext' => ['requestRef' => 'woo-2026-118']]));
+		$this->assertNull($requestRef->invoke(null, []));
 	}
 
 	public function testAStandingConsentTakesItsAuthorityFromLegalBasisAndItsReasonFromNotes(): void {
