@@ -150,6 +150,14 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 					<TableKey :size="16" />
 					{{ t('openregister', 'Indexes') }}
 				</button>
+				<button
+					class="tabButton"
+					:class="[{ active: activeTab === 'migrations' }]"
+					data-test="schema-tab-migrations"
+					@click="activeTab = 'migrations'">
+					<RenameOutline :size="16" />
+					{{ t('openregister', 'Migrations') }}
+				</button>
 			</div>
 
 			<!-- Calendar Provider Tab -->
@@ -182,6 +190,12 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 			<SchemaIndexesTab
 				v-if="activeTab === 'indexes'"
 				:schema="schemaStore.schemaItem" />
+
+			<!-- Migrations Tab: rename a field or the record type, preview, run and roll back -->
+			<SchemaMigrationsTab
+				v-if="activeTab === 'migrations'"
+				:schema="schemaStore.schemaItem"
+				@renamed="schemaStore.getSchema(schemaStore.schemaItem.id, { setItem: true })" />
 
 			<!-- Dashboard Tab (original content) -->
 			<div v-show="activeTab === 'dashboard'" class="dashboardContent">
@@ -281,6 +295,7 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import History from 'vue-material-design-icons/History.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
 import PlusCircleOutline from 'vue-material-design-icons/PlusCircleOutline.vue'
+import RenameOutline from 'vue-material-design-icons/RenameOutline.vue'
 import ShieldAccount from 'vue-material-design-icons/ShieldAccount.vue'
 import TableKey from 'vue-material-design-icons/TableKey.vue'
 import TrashCanOutline from 'vue-material-design-icons/TrashCanOutline.vue'
@@ -291,6 +306,7 @@ import DetailChartGrid from '../register/DetailChartGrid.vue'
 import SchemaWorkflowTab from '../schemas/SchemaWorkflowTab.vue'
 import CalendarProviderTab from './CalendarProviderTab.vue'
 import SchemaIndexesTab from './SchemaIndexesTab.vue'
+import SchemaMigrationsTab from './SchemaMigrationsTab.vue'
 import SchemaRightsTab from './SchemaRightsTab.vue'
 import SchemaRulesTab from './SchemaRulesTab.vue'
 import {
@@ -323,11 +339,13 @@ export default {
 		History,
 		ShieldAccount,
 		TableKey,
+		RenameOutline,
 		CalendarProviderTab,
 		SchemaWorkflowTab,
 		SchemaRulesTab,
 		SchemaRightsTab,
 		SchemaIndexesTab,
+		SchemaMigrationsTab,
 		SchemaDraftBar,
 		EntityChangesList,
 	},
