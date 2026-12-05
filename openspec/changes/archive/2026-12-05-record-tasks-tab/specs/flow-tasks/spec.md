@@ -4,7 +4,7 @@
 
 ### Requirement: A record's page lists and creates the flow tasks anchored on it
 
-OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whose anchor is the record, with title, assignee, due date, state and an overdue mark, open tasks first and finished ones folded away. The tab SHALL create a task on the record with a title, an assignee that is a user or a group, an optional due date and an optional description, through `POST /api/flow-tasks` with the task entity's own flat keys: `title`, `description`, `dueAt`, `objectUuid`, `registerId`, `schemaId`, and either `assignee` (a uid) or `performerType: "group"` with `candidateGroups`. It SHALL NOT send `requester` or `state`. Each row SHALL offer exactly the verbs in that row's `can` list, and the tab SHALL show the number of open tasks as its badge.
+OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whose anchor is the record, with title, assignee, due date, state and an overdue mark, open tasks first and finished ones folded away. The tab SHALL create a task on the record with a title, an assignee that is a user or a group, an optional due date and an optional description. Each row SHALL offer exactly the verbs in that row's `can` list, and the tab SHALL show the number of open tasks as its badge.
 
 #### Scenario: a caseworker hands a callback to a colleague
 
@@ -28,6 +28,10 @@ OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whos
 - **THEN** the row offers no Complete action
 - @e2e exclude {specified only; task 2.2 covers it}
 
+### Requirement: The Tasks tab creates a task with the task entity's own keys
+
+The Tasks tab SHALL create a task through `POST /api/flow-tasks` with the task entity's own flat keys: `title`, `description`, `dueAt`, `objectUuid`, `registerId`, `schemaId`, and either `assignee` (a uid) or `performerType: "group"` with `candidateGroups`. It SHALL NOT send `requester` or `state`.
+
 #### Scenario: a task for a group is a pool
 
 - **GIVEN** a caseworker on a record's Tasks tab
@@ -38,7 +42,7 @@ OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whos
 
 ### Requirement: Each task row says which verbs the caller may run on it
 
-Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the lifecycle verbs (`claim`, `unclaim`, `assign`, `reassign`, `delegate`, `offer`, `resolve`, `complete`, `cancel`) the caller may run on that task now. A verb SHALL be listed only when `TaskAuthorizationService::assertMay` admits the caller for it and the task's state admits the verb: a terminal task SHALL list none, `claim` and `offer` SHALL require no assignee, `unclaim` and `delegate` SHALL require one. `GET /api/flow-tasks/{uuid}` SHALL carry the same list. The list SHALL NOT change what the verb endpoints decide: a listed verb the endpoint refuses SHALL still be refused.
+Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the lifecycle verbs (`claim`, `unclaim`, `assign`, `reassign`, `delegate`, `offer`, `resolve`, `complete`, `cancel`) the caller may run on that task now. `GET /api/flow-tasks/{uuid}` SHALL carry the same list. The list SHALL NOT change what the verb endpoints decide: a listed verb the endpoint refuses SHALL still be refused.
 
 #### Scenario: the assignee may complete
 
@@ -53,6 +57,10 @@ Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the li
 - **WHEN** `annemarie` lists it
 - **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
 - @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+### Requirement: A verb is listed only when the caller and the task's state admit it
+
+A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::assertMay` admits the caller for it and the task's state admits the verb: a terminal task SHALL list none, `claim` and `offer` SHALL require no assignee, `unclaim` and `delegate` SHALL require one.
 
 #### Scenario: a pool member may claim
 
