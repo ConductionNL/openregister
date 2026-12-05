@@ -20,3 +20,5 @@ sources-route-distance-and-rdw-lookup: needs an OpenRouteService key (external)
 gateway-declared-data-feeds, connectors-graph-document-search-chat-threads, sources-sftp-adapter-watched-folder, zgw-catalogi-served: only gate/CI tasks left, TESTING
 PHASE 2 BOARD COMPARISON
 2026-12-05T07:39:47Z run 2 start, PHASE 2 BOARD COMPARISON continues (stack: NC34 + PG16)
+2026-12-05T07:40:09Z duplicate firing ended at once: lease app-integriq-2 held by integriq-2-20261205T071944-1cb44384 (active, log write 07:35Z); ignore the 07:39Z run 2 start line
+PHASE 2 BOARD COMPARISON
