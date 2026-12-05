@@ -228,7 +228,7 @@ class FlowTaskBridge implements FlowTaskBridgeInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function record(TaskAuditEntry $entry): void {
 		$this->tasks->record(entry: $entry);

@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 /**
  * The services the portal-task step creates, addresses and delivers its ask with.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-portal-task-step-creates-one-external-task-and-suspends-the-run
  */
 final class PortalTaskServices {
 	/**
