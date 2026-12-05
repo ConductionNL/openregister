@@ -1,0 +1,3 @@
+- 2026-12-05T12:09:39Z PHASE 1 BUILD (or-x6 overflow lane, scope per or-x6.txt)
+- 2026-12-05T12:09:39Z START register-document-store branch app-lane/or-x6/register-document-store (only 4.1 live check + V.x open)
+- 2026-12-05T12:09:39Z START app-harvest-fetchers-and-flow-node branch app-lane/or-x6/app-harvest-fetchers-and-flow-node (only 8.2 Newman open)
