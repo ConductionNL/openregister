@@ -46,9 +46,15 @@
 - [x] 1.4a Truncation is PASSED THROUGH from the walk, never recomputed: the
       walk is the only thing that knows it stopped early, and a complete-looking
       answer to an incomplete question is the failure here.
-- [ ] 1.4b "Evaluated for the caller" is inherited rather than added: the walk
+- [x] 1.4b "Evaluated for the caller" is inherited rather than added: the walk
       loads objects through the object stack, so a node the caller may not read
       arrives unresolved. Asserting that end to end wants the live-DB suite.
+      > 2026-12-05 (or-01): asserted end to end. `tests/e2e/ci/affected-for-the-caller.spec.ts`:
+      > a melding points at an address only administrators may read and at a
+      > follow-up melding every signed-in user may read. `GET .../affected`
+      > lists both for the administrator; for e2e-other the address is left out
+      > and no path names it, the follow-up stays. Sandbox Nextcloud 34 on
+      > PostgreSQL 16, OpenRegister main: 1 passed.
 
 ## 2. Party relationships
 
