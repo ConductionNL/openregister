@@ -8,7 +8,9 @@ status: done
 
 @e2e exclude backend schema introspection service — covered by PHPUnit
 TBD - created by archiving change retrofit-2026-05-25-bw2-svc-flat-3. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: SchemaService MUST discover undeclared properties by analysing a schema's stored objects
 
 `SchemaService::exploreSchemaProperties(int $schemaId)` MUST inspect every `ObjectEntity` stored under the given schema and return a property-discovery report describing the JSON payload shape actually present in the data, independent of the schema's declared `properties`. The method MUST resolve the schema via `SchemaMapper::find()` and MUST throw an `\Exception` carrying the schema id when the schema does not exist. It MUST load the objects via `ObjectEntityMapper::findBySchema($schemaId)` and, when no objects exist, MUST return a report whose `total_objects` is `0`, whose `discovered_properties` and `suggestions` are empty, whose `existing_properties` echoes the schema's declared properties, and whose `message` states that no objects were available for analysis.
@@ -63,3 +65,30 @@ For each object the method MUST analyse the `getObject()` payload after removing
 - **THEN** an `error` log MUST be emitted referencing the schema id
 - **AND** an `\Exception` whose message wraps the underlying error MUST be re-thrown
 
+### Requirement: A property declares what the portal may do with it
+
+A schema property SHALL accept `portal` with one of `none`, `read` or `edit`,
+and the property validator SHALL refuse any other value. For a read made on
+behalf of a portal subject, OpenRegister SHALL leave out every property whose
+`portal` is `none` or absent. For a write made on behalf of a portal subject,
+OpenRegister SHALL refuse a change to a property whose `portal` is not `edit`,
+naming the property, and SHALL write nothing. Callers without a portal subject
+SHALL see no change.
+
+#### Scenario: an internal note stays off the portal
+
+- GIVEN a `case` schema whose `internalNote` has no `portal` key and whose `subject` has `portal: "read"`
+- WHEN the portal reads the resident's case on behalf of that resident
+- THEN the answer carries `subject` and no `internalNote`
+
+#### Scenario: the resident changes only what they may change
+
+- GIVEN a `case` schema whose `phone` has `portal: "edit"` and `subject` has `portal: "read"`
+- WHEN the portal saves a change to `subject` on behalf of the resident
+- THEN the write is refused naming `subject`, and the case is unchanged
+
+#### Scenario: a wrong value is refused at save
+
+- GIVEN a schema author setting `portal: "write"` on a property
+- WHEN the schema is saved
+- THEN the save is refused naming the property and the accepted values
