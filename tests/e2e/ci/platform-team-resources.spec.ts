@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/platform-team-resource-provider/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-platform-team-resource-provider/tasks.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

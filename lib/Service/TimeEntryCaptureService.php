@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * refused: TimeManager has nowhere to put the time. The time entry is then
  * written and linked to the object, all in one transaction.
  *
- * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+ * @spec openspec/specs/integration-time-tracker/spec.md
  */
 class TimeEntryCaptureService {
 
@@ -73,7 +73,7 @@ class TimeEntryCaptureService {
 	 *
 	 * @throws Exception 401 without a user, 503 without TimeManager, 409 when the object has no task and no client.
 	 *
-	 * @spec openspec/changes/time-entry-capture-on-an-object/specs/integration-time-tracker/spec.md
+	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function capture(LinkTarget $target, CapturedTime $time): TimeTrackerLink {
 		$uid = $this->userSession->getUser()?->getUID() ?? throw new Exception('Authentication required', 401);
