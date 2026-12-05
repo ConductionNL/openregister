@@ -52,7 +52,7 @@ list is long.
 - [x] 4.4 Negative-control the guard — assert a call WITHOUT credentials is (FlowWebhookControllerTest: missing, wrong, empty-stored secret, unknown method, empty declaration)
       refused, not only that a call with them succeeds. A guard only tested on
       the happy path is untested.
-- [ ] 4.5 Verify the fail-closed default from a fresh install, not from a
+- [x] 4.5 Verify the fail-closed default from a fresh install, not from a (fresh NC 34 + PostgreSQL 16, 5 Dec: tests/e2e/ci/flow-webhook-delivery.spec.ts 'a trigger that declares no method refuses an unsigned call', 404 and 0 runs)
       hand-built fixture.
 
 ## 5. Webhook responses
@@ -62,7 +62,7 @@ list is long.
       naming the conflict.
 - [x] 5.3 Return an error status when the flow fails, never a success with an (500 with runId and status; FlowWebhookControllerTest failed/throws cases)
       empty body.
-- [ ] 5.4 End-to-end test with a real HTTP call, asserting on the STATUS CODE as
+- [x] 5.4 End-to-end test with a real HTTP call, asserting on the STATUS CODE as (tests/e2e/ci/flow-webhook-delivery.spec.ts, 3/3 live 5 Dec: 201 + X-Order + body; unsigned 404 with no run; async+response refused 400)
       well as the body.
 
 ## 6. Rule/node parity

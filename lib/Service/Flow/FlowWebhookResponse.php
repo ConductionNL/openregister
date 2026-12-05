@@ -10,7 +10,7 @@
  * runs inline and the caller receives the declared answer, built from where the
  * run ended. `body` is a JSONLogic expression over `json` (the first item),
  * `items` (every item's json) and `context`; left out, the body is the first
- * item. A run that does not complete answers 500, never a success.
+ * item. A run that fails or does not finish answers 500, never a success.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service\Flow
@@ -148,7 +148,8 @@ final class FlowWebhookResponse {
 	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function render(array $response, FlowRun $run): array {
-		if ($run->getStatus() !== FlowRun::STATUS_COMPLETED) {
+		// `stopped` is how a run that reaches an end node finishes: deliberate, not an error.
+		if (in_array($run->getStatus(), [FlowRun::STATUS_COMPLETED, FlowRun::STATUS_STOPPED], true) === false) {
 			return self::failed(run: $run);
 		}
 
