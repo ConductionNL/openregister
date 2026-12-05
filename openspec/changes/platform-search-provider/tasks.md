@@ -9,7 +9,8 @@
 - [x] 2.2 Unit tests: identity resolution, the unclaimed fall-back, the declared result fields.
 - [x] 2.3 `openspec validate platform-search-provider --strict`.
       > 2026-11-25: `Change 'platform-search-provider' is valid` (strict), on main 50949d88a4b.
-- [ ] 3.1 Hand over to the dossiq lane: declare the claim and the result fields, register no provider.
+- [x] 3.1 Hand over to the dossiq lane: declare the claim and the result fields, register no provider.
+      > 2026-12-05 (or-12): handed over through COORDINATOR-QUEUE.md (NOTE or-12 platform-search-provider 3.1).
 
 > **Built 2026-11-24.** 1.1–1.4: `SearchProviderIdentities` reads one identity per
 > claiming app from the deep link registry's claims (D-2; the registry keeps the

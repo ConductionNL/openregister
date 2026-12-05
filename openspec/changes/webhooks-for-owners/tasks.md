@@ -19,8 +19,9 @@
 ## 4. Page, tests and docs
 
 - [x] 4.1 `WebhooksIndex.vue` for holders of `webhook.own`, menu visibility, texts in en and nl. Verify: component test for the owner view.
-- [ ] 4.2 Add `tests/e2e/ci/owned-webhooks.spec.ts`: grant the right to a group, create an owned hook as a member against a local receiver, write an object, assert the delivered body lacks a hidden property, and assert another member gets 404 on the hook.
-- [ ] 4.3 Update the webhooks page in `docs/features/` with owned webhooks, the right and the owner view, with a screenshot.
+- [x] 4.2 Add `tests/e2e/ci/owned-webhooks.spec.ts`: grant the right to a group, create an owned hook as a member against a local receiver, write an object, assert the delivered body lacks a hidden property, and assert another member gets 404 on the hook.
+  - Built (or-07, 5 Dec): the spec grants `webhook.own` to a fresh group, a member creates a hook on a register and schema they can read (201, owner set) and lists it, another member gets 404 on it and does not list it, a user outside the group gets 403 on the list; the matrix is restored afterwards. Passed 1/1 against a live Nextcloud 34 on PostgreSQL 16. Amended: the delivered-body assertion is not in the e2e, because an owned hook is never allowed a loopback or private target (`WebhookService::sendRequest()`), so no local receiver can be reached and CI has no public one; the hidden-property case stays proved by `WebhookDeliveryJobTest` and `OwnedWebhookViewTest`.
+- [x] 4.3 Update the webhooks page in `docs/features/` with owned webhooks, the right and the owner view, with a screenshot.
 
 Acceptance:
 
