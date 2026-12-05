@@ -21,5 +21,6 @@
 - [x] 4.4 PHPUnit: the anchor never appears in the record or the report
 
 ## 5. Consumers
-- [ ] 5.1 portaliq Zuiddrecht fragment: Sanne's link, the change that names it on the `caseShare`, and the Juridische zaken grant by Pieter
+- [x] 5.1 portaliq Zuiddrecht fragment: Sanne's link, the change that names it on the `caseShare`, and the Juridische zaken grant by Pieter
+  - On the two Zuiddrecht fragments: portaliq's `example-sets/zuiddrecht.json` mints Sanne's link on its `woo-fietspad` case and names it; dossiq's `zuiddrecht.d/67-lindelaan-access-link.json` now does the same on `woo-fietspad-besluitklaar`, the case DqCaseParties draws (dossiq#8270), and `67-lindelaan-case-grants.json` holds the Juridische zaken grant by Pieter. Live 5 Dec 2026 (lane portaliq, overflow; NC 34.0.6 on PG 16.16, OR main, dossiq 1ef78281, portaliq 770b6c2b), `occ openregister:example-set:install zuiddrecht`: two active read links by `pieter` labelled Sanne de Vries, each `caseShare` carrying its link's id, uuid and url (the url opens anonymously, 200), and the group share to Juridische zaken by Pieter, read only, with its expiry.
 - [ ] 5.2 Re-measure DqZaakBetrokkenen Toegang after a window with the set refreshed
