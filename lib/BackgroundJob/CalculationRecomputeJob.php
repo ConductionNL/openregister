@@ -56,22 +56,20 @@ class CalculationRecomputeJob extends RecordedQueuedJob {
 	}//end __construct()
 
 	/**
-	 * Run the queued selection as its actor and record the counts.
+	 * Run the queued selection as its actor (the system when none) and record the counts.
 	 *
-	 * @param mixed $argument `{register, schema, ids|filters, actor, dryRun}`, as the endpoint queued it.
+	 * @param mixed $argument `{register, schema, ids|filters, actor, dryRun}`, as the endpoint or the
+	 *                        referenced-calculation refresher (no actor: a parent's change) queued it.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the argument names no register, schema or actor.
+	 * @throws InvalidArgumentException When the argument names no register or schema.
 	 *
 	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
 	 */
 	protected function runRecorded(mixed $argument): void {
-		if (is_array($argument) === false
-			|| isset($argument['register'], $argument['schema']) === false
-			|| is_string($argument['actor'] ?? null) === false
-		) {
-			throw new InvalidArgumentException('A recompute run names its register, schema and the user who started it.');
+		if (is_array($argument) === false || isset($argument['register'], $argument['schema']) === false) {
+			throw new InvalidArgumentException('A recompute run names its register and schema.');
 		}
 
 		$register = $this->catalog->registers()->find($argument['register'], _multitenancy: false);
