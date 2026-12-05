@@ -42,3 +42,5 @@ DONE
 - 2026-12-05T20:20:04Z MERGED nextcloud-vue#2960 (45322636) layout-phone-width task 5 part: CnFormDialog full size at <=640px (jest 24498/24498). Open in layout-phone-width: 1 (phone e2e), 2 (table cards), 4 (action bar/sidebar), 5 rest (board look, detail stack), 6 (docs).
 - 2026-12-05T20:20:04Z OVERFLOW run end: lease xrepo-nextcloud-vue-layout-phone-width released; OR l10n PRs #12364 #12369 #12380 #12383 #12391 still MERGE PLEASE (main merged into the 4 dirty ones this run).
 - 2026-12-05T20:40:24Z OVERFLOW run start (layout-phone-width now leased by opencatalogi 20:36Z)
+- 2026-12-05T20:45:50Z START OVERFLOW openregister/l10n-english-filler (fi pl ru uk hu el da nb: ~380 value===key English values each, unreviewed locales, none recorded) branch app-lane/thematiq/or-l10n-english-filler
+- 2026-12-05T20:56:01Z PR openregister#12481 OVERFLOW l10n-english-filler: fi pl ru uk hu el da nb translated (2755 values, 388 cognates recorded, all 36 locales now cognate-enforced); merge refused, MERGE PLEASE queued
