@@ -657,7 +657,7 @@ class AggregationController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/aggregation-reads-in-one-request/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
 	 */
 	#[Sheddable]
 	public function batch(): JSONResponse {

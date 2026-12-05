@@ -292,7 +292,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return SchemaRun The run.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-record-type-can-be-renamed-without-breaking-its-links
 	 */
 	private function rollBackSlugRename(SchemaRun $run): SchemaRun {
 		$tally  = $this->slugRename->rollback(run: $run);
@@ -316,7 +316,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return array<string, mixed> The report entry recording what was declared; empty when nothing was.
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
 	 */
 	private function declareRenameTargets(int $schemaId, array $plan): array {
 		$schema   = $this->schemaMapper->find(id: $schemaId, _rbac: false, _multitenancy: false);
@@ -338,7 +338,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
 	 */
 	private function retireRenamedProperties(SchemaRun $run): void {
 		$report = ($run->getReport() ?? []);
@@ -362,7 +362,7 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-rename-without-loss/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-migrations-are-reachable-from-the-schema-page
 	 */
 	private function restoreRenamedProperties(SchemaRun $run): void {
 		$record = (($run->getReport() ?? [])[PropertyRenameDeclarations::REPORT_KEY] ?? null);

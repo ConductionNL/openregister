@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Flow;
  * What a pass gives back when one of its streams stops: the claims it held,
  * its token, and whether any transition is still enabled afterwards.
  *
- * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+ * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
  */
 final class FlowStreamRelease {
 
@@ -38,7 +38,7 @@ final class FlowStreamRelease {
 	 * @param string             $owner         The pass token.
 	 * @param bool               $enabled       Whether any transition is enabled afterwards.
 	 *
-	 * @spec openspec/changes/flow-parallel-streams/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
+	 * @spec openspec/specs/flow-parallel-streams/spec.md#requirement-independent-branches-of-one-run-must-advance-independently
 	 */
 	public function __construct(
 		public readonly array $claimedPlaces,

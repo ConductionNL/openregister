@@ -4,7 +4,7 @@
  *
  * A schema's migration runs: list them, preview a plan, run it and roll a run back.
  *
- * @spec openspec/changes/modelling-rename-without-loss/tasks.md#3.1
+ * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#3.1
  */
 
 import axios from '@nextcloud/axios'
