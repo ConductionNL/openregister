@@ -26,6 +26,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Sabre\VObject\Component;
 use Sabre\VObject\Component\VCalendar;
+use Sabre\VObject\Component\VEvent;
 use Throwable;
 
 /**
@@ -175,6 +176,10 @@ class VeventSearchShape {
 	 */
 	private function toComponent(VCalendar $document, string $name, array $props): Component {
 		$component = $document->createComponent($name, [], false);
+		if ($name === 'VEVENT') {
+			$component = $this->newEvent(document: $document);
+		}
+
 		foreach ($props as $propName => $entry) {
 			if (is_array($entry) === false || $entry === []) {
 				continue;
@@ -200,6 +205,51 @@ class VeventSearchShape {
 
 		return $component;
 	}//end toComponent()
+
+	/**
+	 * A VEVENT that also answers a property name as an array key.
+	 *
+	 * Nextcloud's AppCalendar groups the search results by `$object['UID']`.
+	 * On a plain Sabre component that reads a numeric child list and warns
+	 * "Undefined array key"; this event answers the UID property instead.
+	 *
+	 * @param VCalendar $document The document the event belongs to.
+	 *
+	 * @return VEvent The empty event.
+	 */
+	private function newEvent(VCalendar $document): VEvent {
+		return new class($document, 'VEVENT', [], false) extends VEvent {
+			/**
+			 * Whether a property (by name) or a child (by index) exists.
+			 *
+			 * @param mixed $offset The property name or index.
+			 *
+			 * @return bool True when it exists.
+			 */
+			public function offsetExists($offset): bool {
+				if (is_string($offset) === true) {
+					return $this->__isset($offset);
+				}
+
+				return parent::offsetExists($offset);
+			}//end offsetExists()
+
+			/**
+			 * The first property with that name, or the child at that index.
+			 *
+			 * @param mixed $offset The property name or index.
+			 *
+			 * @return mixed The property or child.
+			 */
+			public function offsetGet($offset): mixed {
+				if (is_string($offset) === true) {
+					return $this->__get($offset);
+				}
+
+				return parent::offsetGet($offset);
+			}//end offsetGet()
+		};
+	}//end newEvent()
 
 	/**
 	 * Whether an entry is a list of nested components (each a property map with string keys).
