@@ -240,12 +240,22 @@ An object MAY name fields in `jsonFields`. Those fields SHALL be sent to the reg
 
 ### Requirement: An object of a set may carry files from its fragment (REQ-EXS-013)
 
-An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description` and `share`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
+An object MAY list `files`, each with a `path` relative to the `lib/Settings/example-sets/` folder of the app that ships the fragment, and optionally `title`, `description`, `share` and `tags`. A path that is absolute, holds a `..` segment, a backslash or a NUL, or resolves outside that folder SHALL refuse the set. The check SHALL refuse a file that is not a readable file there. After the object is written the loader SHALL add each file with OpenRegister's FileService, share it when `share` is true, give it the system tags `tags` names (a list of non-empty names; anything else SHALL refuse the set), and record it under the object. Remove SHALL delete the recorded files before the object. The proof SHALL name a recorded file the object no longer has. `title` and `description` are kept in the fragment for the reader; FileService stores the file under its file name.
 
 #### Scenario: A shared document arrives with its publication and leaves with it
 - **GIVEN** a publication with `files: [{"path": "zuiddrecht/pub-1/01-besluit.pdf", "share": true}]`
 - **WHEN** the set is installed and then removed
 - **THEN** the publication SHALL have the shared file `01-besluit.pdf`, and after remove neither the file nor the publication SHALL exist
+
+#### Scenario: A resident's own document arrives tagged as theirs
+- **GIVEN** a case with `files: [{"path": "frankendesk/Pasfoto.jpg", "tags": ["portal:from-applicant"]}]`
+- **WHEN** the set is installed
+- **THEN** the case SHALL have the file `Pasfoto.jpg` carrying the tag `portal:from-applicant`
+
+#### Scenario: Tags that are not a list of names are refused
+- **GIVEN** a file with `tags: "portal:from-applicant"`
+- **WHEN** the set is checked
+- **THEN** it SHALL be refused naming the file, and nothing SHALL be written
 
 #### Scenario: A path out of the folder is refused
 - **GIVEN** a file path `../openregister/secret.pdf`
