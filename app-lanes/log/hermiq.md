@@ -58,3 +58,4 @@ DONE
 - 2026-12-05T20:13:19Z MERGED OVERFLOW nextcloud-vue#2952 (0ca392f9) sandboxed-code-frame 1 (code half): schema 2.234.0 codeBlock on config.code and widget code, D1 refusals in validateManifestV2; jest 6 green, schemas 657 green. Open in 1: expression keys.
 - 2026-12-05T20:15:39Z MERGED OVERFLOW nextcloud-vue#2958 (cafc4a0f) sandboxed-code-frame 1 complete (expression keys, schema 2.235.0; validateManifestCode 10 green, schemas 661 green).
 - 2026-12-05T20:21:40Z MERGED OVERFLOW nextcloud-vue#2964 (b3ceed46) sandboxed-code-frame 3: CnCodeFrame (fixed sandbox, placeholder, second-load stop, declared inputs only, checked requests emitted) + CnAppRoot codeFrameUrl; jest 6 + a11y 2 green, jsdoc 10/10.
+- 2026-12-05T20:24:47Z MERGED OVERFLOW nextcloud-vue#2968 (f81e9dbf) sandboxed-code-frame 4: request handler (navigate/notice/setField; record id never from the message) wired into CnCodeFrame; jest 10 new green, IDOR mutation red.
