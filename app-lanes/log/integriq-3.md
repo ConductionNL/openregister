@@ -10,3 +10,4 @@ PHASE 4 ARCHIVE
 DONE
 - 2026-12-05T22:38:35Z OVERFLOW run start
 - 2026-12-05T22:38:35Z START OVERFLOW openregister/main-red jest entityConstructors Schema golden + flow-code-runner run/server (or-fix-6 22:08Z note; red on main) branch app-lane/integriq-3/main-jest-golden-red (lease overflow-openregister-main-jest-golden-red). dossiq + OR or-12/or-11 tails surveyed: blocked or leased
+- 2026-12-05T22:43:15Z MERGED OVERFLOW openregister#12504 (16e8decd, main): main's jest red fixed, 15 suites/75 tests/72 snapshots -> 751/751 suites, 10056 tests, 4936 snapshots green. jest ignores exapps/ (flow-code-runner node:test suite); goldens re-recorded after #12478/#12479 l10n wraps + Schema classification/catalogue (every removed line audited: label text only); ObjectDetails.follow reads NcCounterBubble count prop; organisationDialogs follows new keys; archival spec reads l10n/nl.js (nl.json dropped frontend keys on purpose). BOARD: no screen touched.
