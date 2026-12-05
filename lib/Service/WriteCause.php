@@ -120,7 +120,7 @@ final class WriteCause {
 	 *
 	 * @var string
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public const SEED = 'seed';
 
