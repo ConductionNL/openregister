@@ -72,48 +72,31 @@ class ObjectIndexBackfill {
 	 * @param callable|null $progress      Called with (table name, rows copied) after each table.
 	 *
 	 * @return array{tables: int, rows: int, failed: string[], complete: bool}
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The operator's --restart.
 	 */
 	public function run(?float $budgetSeconds=null, bool $restart=false, ?callable $progress=null): array {
-		$started = microtime(true);
-		$cursor  = '';
+		$deadline = null;
+		if ($budgetSeconds !== null) {
+			$deadline = (microtime(true) + $budgetSeconds);
+		}
+
+		$cursor = '';
 		if ($restart === false) {
 			$cursor = $this->index->cursor();
 		}
 
 		$tables = $this->tableNames();
 		$report = ['tables' => 0, 'rows' => 0, 'failed' => [], 'complete' => false];
-		$stoppedEarly = false;
-
-		foreach ($tables as $tableName) {
-			if ($cursor !== '' && strcmp($tableName, $cursor) <= 0) {
-				continue;
+		foreach (array_filter($tables, static fn (string $name): bool => $cursor === '' || strcmp($name, $cursor) > 0) as $tableName) {
+			if ($deadline !== null && microtime(true) >= $deadline) {
+				return $report;
 			}
 
-			if ($budgetSeconds !== null && (microtime(true) - $started) >= $budgetSeconds) {
-				$stoppedEarly = true;
-				break;
-			}
+			$this->copyTable(tableName: $tableName, report: $report, progress: $progress);
+		}
 
-			try {
-				$rows = $this->index->syncTable(tableName: $tableName);
-			} catch (Throwable $e) {
-				$this->logger->error('[ObjectIndexBackfill] Could not copy ' . $tableName . ': ' . $e->getMessage());
-				$report['failed'][] = $tableName;
-				continue;
-			}
-
-			$report['tables']++;
-			$report['rows'] += $rows;
-			if ($report['failed'] === []) {
-				$this->index->setCursor(tableName: $tableName);
-			}
-
-			if ($progress !== null) {
-				$progress($tableName, $rows);
-			}
-		}//end foreach
-
-		if ($stoppedEarly === true || $report['failed'] !== []) {
+		if ($report['failed'] !== []) {
 			return $report;
 		}
 
@@ -123,6 +106,37 @@ class ObjectIndexBackfill {
 
 		return $report;
 	}//end run()
+
+	/**
+	 * Copy one table into the index and account for it in the report.
+	 *
+	 * The cursor only moves while no table has failed, so a failed table is tried again next run.
+	 *
+	 * @param string                                                          $tableName The table.
+	 * @param array{tables: int, rows: int, failed: string[], complete: bool} $report    The run's report.
+	 * @param callable|null                                                   $progress  Called with (table name, rows copied).
+	 *
+	 * @return void
+	 */
+	private function copyTable(string $tableName, array &$report, ?callable $progress): void {
+		try {
+			$rows = $this->index->syncTable(tableName: $tableName);
+		} catch (Throwable $e) {
+			$this->logger->error('[ObjectIndexBackfill] Could not copy ' . $tableName . ': ' . $e->getMessage());
+			$report['failed'][] = $tableName;
+			return;
+		}
+
+		$report['tables']++;
+		$report['rows'] += $rows;
+		if ($report['failed'] === []) {
+			$this->index->setCursor(tableName: $tableName);
+		}
+
+		if ($progress !== null) {
+			$progress($tableName, $rows);
+		}
+	}//end copyTable()
 
 	/**
 	 * The magic tables, unprefixed and sorted by name.

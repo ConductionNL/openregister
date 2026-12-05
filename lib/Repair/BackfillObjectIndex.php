@@ -53,6 +53,7 @@ class BackfillObjectIndex implements IRepairStep {
 	 *
 	 * @return string
 	 */
+	#[\Override]
 	public function getName(): string {
 		return 'Fill the OpenRegister object index';
 	}//end getName()
@@ -64,6 +65,7 @@ class BackfillObjectIndex implements IRepairStep {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	public function run(IOutput $output): void {
 		try {
 			if ($this->backfill->isComplete() === true) {

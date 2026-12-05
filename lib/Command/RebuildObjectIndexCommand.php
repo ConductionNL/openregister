@@ -54,6 +54,7 @@ class RebuildObjectIndexCommand extends Command {
 	 *
 	 * @return void
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:object-index:rebuild')
 			->setDescription(description: 'Fill the object index from every magic table, so a bare identifier is one probe')
@@ -68,6 +69,7 @@ class RebuildObjectIndexCommand extends Command {
 	 *
 	 * @return int 0 when the index is complete, 1 when a table could not be copied.
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		$report = $this->backfill->run(
 			budgetSeconds: null,

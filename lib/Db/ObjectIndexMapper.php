@@ -43,6 +43,12 @@ use Throwable;
 /**
  * Reads and maintains the object index.
  *
+ * One small surface on purpose: every write path of the magic tables calls it,
+ * so the maintenance verbs live together.
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
+ *
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  */
 class ObjectIndexMapper {
@@ -248,6 +254,8 @@ class ObjectIndexMapper {
 	 * @param bool     $deleted   True for deleted, false for restored.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Deleted and restored are the two states of one marker.
 	 */
 	public function markDeleted(string $tableName, array $uuids, bool $deleted=true): void {
 		$ids = self::tableIds(tableName: $tableName);
@@ -411,6 +419,8 @@ class ObjectIndexMapper {
 	 * @param bool     $uuidOnly        Whether only the uuid may match.
 	 *
 	 * @return string[] Unprefixed magic table names, without duplicates.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the scan's uuid-only pass.
 	 */
 	public function locate(string $identifier, bool $includeDeleted, ?int $registerIdScope, bool $uuidOnly=false): array {
 		$columns = [['uuid', 'slug'], ['uri']];

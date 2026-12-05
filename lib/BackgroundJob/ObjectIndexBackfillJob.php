@@ -69,6 +69,7 @@ class ObjectIndexBackfillJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		try {
 			$backfill = $this->container->get(ObjectIndexBackfill::class);
