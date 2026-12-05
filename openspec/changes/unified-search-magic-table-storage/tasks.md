@@ -20,5 +20,6 @@
   - 2026-11-25: `tests/integration/openregister-unified-search-across-registers.postman_collection.json`, 15 requests and 19 assertions green on a sandbox Nextcloud 34 on MariaDB: a pet-store and a pipeline register, each with one object carrying the same term; `/ocs/v2.php/search/providers/openregister_objects/search` answers both to the administrator, each naming its own register. It runs against today's magic-table path (`backend: database`), since 3.1 to 3.4 are not built; it asserts only what the endpoint answers, so it holds unchanged once the index serves the search.
 
 ## 4. Verification
-- [ ] 4.1 Live: searching a pet name in the NC top bar returns the pet (Pet Store feature F).
+- [x] 4.1 Live: searching a pet name in the NC top bar returns the pet (Pet Store feature F).
+  - 2026-12-05 (or-03): Nextcloud 34 on PostgreSQL 16, main 7776a328 plus this PR: register Pet Store, schema Pet, object Rex. Typing 'Rex' in the top bar's unified search lists 'Rex' under Open Register-objecten (subline 'Open Register · Pet Store · Pet — Rex'); the hit opened the JSON API, it now opens the object's page (`ui#objectDetail`).
 - [ ] 4.2 `composer check:strict` clean; no new PHPCS errors.
