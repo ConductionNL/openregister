@@ -43,3 +43,5 @@
 - 2026-12-05T17:05:54Z RUN 6 START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 4 branch app-lane/or-x5/platform-provided-capabilities (lease overflow-openregister-platform-provided-capabilities; rest of OR and dossiq surveyed: blocked or leased)
 - 2026-12-05T17:11:30Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 4 openregister#12250 (77f39ca9): ClearCacheDialog + DeleteSchemaProperty (bare Dutch) wrapped, ratchet 29 -> 27 files (584 -> 571), 10 new keys in all 36 locales via apply.js, golden snapshots updated; parity: new keys clean, inherited reds unchanged
 - 2026-12-05T17:11:46Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 5 branch app-lane/or-x5/platform-provided-capabilities-2
+- 2026-12-05T17:16:34Z MERGED OVERFLOW openregister/platform-provided-capabilities 3.1 pass 5 openregister#12251 (610ca0cf): StatisticsOverview wrapped, ratchet 27 -> 26 files (571 -> 565), 9 new keys in 36 locales (patchcheck register fixes lb/sq/ro/rm/lv before commit)
+- 2026-12-05T17:16:34Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass 6 branch app-lane/or-x5/platform-provided-capabilities-3
