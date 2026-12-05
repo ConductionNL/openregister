@@ -38,5 +38,7 @@
 
 ## 7. Hand over
 
-- [ ] 7.1 Hand the entry kinds to the dossiq lane for the contactmoment declaration, with the fifteen candidate ids.
-- [ ] 7.2 Tell the portaliq lane that the public entry search is the subject-scoped reader's path.
+- [x] 7.1 Hand the entry kinds to the dossiq lane for the contactmoment declaration, with the fifteen candidate ids.
+  - handed over 5 Dec 2026 (or-03) as a HANDOVER line in COORDINATOR-QUEUE.md: a `contactmoment` entry kind with its own fields on the case timeline, and the fifteen candidate ids.
+- [x] 7.2 Tell the portaliq lane that the public entry search is the subject-scoped reader's path.
+  - told 5 Dec 2026 (or-03) as a HANDOVER line in COORDINATOR-QUEUE.md.
