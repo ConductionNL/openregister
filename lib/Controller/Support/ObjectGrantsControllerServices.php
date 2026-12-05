@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The services of ObjectGrantsController, bundled so its constructor stays small.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 final class ObjectGrantsControllerServices {
 	/**

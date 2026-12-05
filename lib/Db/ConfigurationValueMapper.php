@@ -147,11 +147,12 @@ class ConfigurationValueMapper extends QBMapper {
 			->where($qb->expr()->eq('layer', $qb->createNamedParameter($layer)))
 			->orderBy('config_key', 'ASC');
 
-		if ($layerRef === null) {
-			$qb->andWhere($qb->expr()->isNull('layer_ref'));
-		} else {
-			$qb->andWhere($qb->expr()->eq('layer_ref', $qb->createNamedParameter($layerRef)));
+		$layerRefMatch = $qb->expr()->isNull('layer_ref');
+		if ($layerRef !== null) {
+			$layerRefMatch = $qb->expr()->eq('layer_ref', $qb->createNamedParameter($layerRef));
 		}
+
+		$qb->andWhere($layerRefMatch);
 
 		if ($prefix !== null && $prefix !== '') {
 			$qb->andWhere(

@@ -10906,9 +10906,9 @@
     "change": "object-archive-state",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
-     "openspec/changes/object-archive-state/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
+     "openspec/specs/object-lifecycle :: An object can be archived and restored (REQ-OAS-001)",
+     "openspec/specs/object-lifecycle :: Archived objects leave the working views and search (REQ-OAS-003)",
+     "openspec/specs/object-lifecycle :: An archived object refuses writes to its data (REQ-OAS-002)"
     ]
    },
    "reachedOn": "/objects/:register/:schema/:id (actions menu)",

@@ -15,7 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
@@ -142,7 +142,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			elevation: $elevation,
 			userSession: $session,
 			registers: $registers,
-			schemas: $this->createMock(originalClassName: SchemaMapper::class),
+			schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
 			registerCache: $this->createMock(originalClassName: RegisterCacheHandlerInterface::class),
 			registerLog: $registerLog,
 			schemaLog: $this->createMock(originalClassName: SchemaAccessChangeLogInterface::class),

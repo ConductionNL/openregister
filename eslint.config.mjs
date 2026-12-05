@@ -131,15 +131,13 @@ export default [
 		// The baseline: the components that held bare strings when the rule
 		// landed (77 files, 705 findings, 5 Dec 2026), mostly admin settings
 		// views; 38 left after the first wrapping pass (632 findings), 29 after
-		// the second, 27 after the third, 26 after the fourth, 15 after the fifteenth.
+		// the second, 27 after the third, 26 after the fourth, 13 after the seventeenth, 12 after the eighteenth, 11 after the nineteenth.
 		// A RATCHET, not an exemption list to grow: a file leaves this list when
 		// its strings are wrapped and translated in every locale, and no file
 		// is ever added. A new component is held to the rule from its first line.
 		files: [
 			'src/components/cards/RegisterSchemaCard.vue',
 			'src/modals/configuration/EditConfiguration.vue',
-			'src/modals/configuration/ImportConfiguration.vue',
-			'src/modals/object/ViewObject.vue',
 			'src/modals/register/ImportRegister.vue',
 			'src/modals/schema/ValidateSchema.vue',
 			'src/modals/settings/MassValidateModal.vue',
@@ -148,8 +146,6 @@ export default [
 			'src/views/settings/sections/CacheManagement.vue',
 			'src/views/settings/sections/FileConfiguration.vue',
 			'src/views/settings/sections/LlmConfiguration.vue',
-			'src/views/settings/sections/MultitenancyConfiguration.vue',
-			'src/views/settings/sections/RbacConfiguration.vue',
 			'src/views/settings/sections/RetentionConfiguration.vue',
 		],
 		rules: {

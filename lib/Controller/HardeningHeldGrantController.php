@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\AppFramework\Controller;
@@ -65,7 +65,7 @@ class HardeningHeldGrantController extends Controller {
 	 * @param ElevationServiceInterface        $elevation      Guards the writes with a fresh sign-in.
 	 * @param IUserSession                     $userSession    The administrator.
 	 * @param RegisterServiceInterface         $registers      Applies a register grant.
-	 * @param SchemaMapper                     $schemas        Applies a schema grant.
+	 * @param SchemaMapperInterface            $schemas        Applies a schema grant.
 	 * @param RegisterCacheHandlerInterface    $registerCache  Dropped after a register grant.
 	 * @param RegisterAccessChangeLogInterface $registerLog    Records an applied register grant.
 	 * @param SchemaAccessChangeLogInterface   $schemaLog      Records an applied schema grant.
@@ -81,7 +81,7 @@ class HardeningHeldGrantController extends Controller {
 		private readonly ElevationServiceInterface $elevation,
 		private readonly IUserSession $userSession,
 		private readonly RegisterServiceInterface $registers,
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 		private readonly RegisterCacheHandlerInterface $registerCache,
 		private readonly RegisterAccessChangeLogInterface $registerLog,
 		private readonly SchemaAccessChangeLogInterface $schemaLog,

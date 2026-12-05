@@ -158,6 +158,7 @@ BulkAction/BulkActionResult.php,32,BulkAction,Flows,Flows/BulkAction/BulkActionR
 BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
+BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
 BulkAction/ExportWholeSetAction.php,158,BulkAction,Configuration,Configuration/BulkAction/ExportWholeSetAction.php,0,173,Configuration
 BulkAction/RestorePriorValuesAction.php,163,BulkAction,Flows,Flows/BulkAction/RestorePriorValuesAction.php,0,,Processes
 BulkAction/ReversibleBulkActionInterface.php,10,BulkAction,Flows,Flows/BulkAction/ReversibleBulkActionInterface.php,0,,Processes
@@ -346,6 +347,7 @@ Controller/ObjectStateController.php,121,Controller,Service,Service/Controller/O
 Controller/ObjectExportController.php,,Controller,,,,,Configuration
 Controller/Support/FormerSlugSignal.php,,Controller,,,,,Core
 Controller/ObjectsController.php,3385,Controller,Service,Service/Controller/ObjectsController.php,0,,Core
+Controller/ObjectsSharedWithMeController.php,,Controller,,,,,Core
 Controller/OpenProjectLinksController.php,111,Controller,Integrations,Integrations/Controller/OpenProjectLinksController.php,0,,Integrations
 Controller/Support/OpenProjectLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/OperationsConsistencyController.php,78,Controller,Configuration,Configuration/Controller/OperationsConsistencyController.php,0,,Configuration
@@ -689,7 +691,7 @@ Db/CaseToken.php,51,Db,Integrations,Integrations/Db/CaseToken.php,0,,Integration
 Db/CaseTokenMapper.php,42,Db,Integrations,Integrations/Db/CaseTokenMapper.php,0,,Integrations
 Db/CollectiveLink.php,54,Db,Integrations,Integrations/Db/CollectiveLink.php,0,,Integrations
 Db/CollectiveLinkMapper.php,23,Db,Integrations,Integrations/Db/CollectiveLinkMapper.php,0,,Integrations
-Db/ColumnFiltersTrait.php,19,Db,Integrations,Integrations/Db/ColumnFiltersTrait.php,0,,Core
+Db/ColumnFiltersTrait.php,19,Db,Integrations,Integrations/Db/ColumnFiltersTrait.php,0,,Kernel
 Db/Configuration.php,174,Db,Configuration,Configuration/Db/Configuration.php,0,117,Configuration
 Db/ConfigurationBinding.php,,Db,,,,,Configuration
 Db/ConfigurationBindingMapper.php,,Db,,,,,Configuration
@@ -2432,7 +2434,7 @@ Service/File/FileChecksum.php,,Service,,,,,Files
 Service/File/FileFormattingHandler.php,346,Service,Service,Service/File/FileFormattingHandler.php,0,61,Files
 Service/File/FileLockHandler.php,162,Service,Service,Service/File/FileLockHandler.php,0,166,Files
 Service/File/FilePreviewHandler.php,39,Service,Service,Service/File/FilePreviewHandler.php,0,386,Files
-Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Core
+Service/File/FilePropertyRules.php,44,Service,Service,Service/File/FilePropertyRules.php,0,407,Kernel
 Service/File/FilePublishingHandler.php,251,Service,Work,Work/Service/File/FilePublishingHandler.php,0,45,Files
 Service/File/FileTarget.php,,Service,,,,,Kernel
 Service/File/FileUpload.php,,Service,,,,,Kernel
@@ -4182,7 +4184,7 @@ Service/AuditRetentionResolverInterface.php,,Service,,,,,Compliance
 Service/AuditSealInterface.php,,Service,,,,,Compliance
 Service/AuthFailureRun.php,,Service,,,,,Core
 Service/AuthenticationTokenFetcherInterface.php,,Service,,,,,Core
-Service/AuthorizationChange.php,,Service,,,,,Core
+Service/AuthorizationChange.php,,Service,,,,,Kernel
 Service/AvgComplianceServiceInterface.php,,Service,,,,,Core
 Service/AvgRetentionErasureRun.php,,Service,,,,,Compliance
 Service/AvgRetentionPassInterface.php,,Service,,,,,Core
@@ -4520,7 +4522,7 @@ Migration/Version1Date20261125110000.php,,Migration,,,,,Platform
 Formats/EmailFormat.php,,Formats,,,,,Kernel
 Service/Schemas/SchemaCatalogue.php,,Service,,,,,Core
 Exception/GrantExceedsGranterException.php,,Exception,,,,,Core
-Service/Authorization/AddedGrants.php,,Service,,,,,Core
+Service/Authorization/AddedGrants.php,,Service,,,,,Kernel
 Service/Authorization/GrantCeiling.php,,Service,,,,,Core
 Service/Authorization/GrantedRight.php,,Service,,,,,Core
 Service/Authorization/MachineCredentialService.php,,Service,,,,,Core
@@ -5426,3 +5428,16 @@ Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
 Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform
 Files/Listener/ObjectFileVersionAuthorListener.php,146,Files,Files,Files/Listener/ObjectFileVersionAuthorListener.php,0,,Files
+Kernel/Contracts/GrantHoldInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/PrincipalBarReaderInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/LastAdministratorGuard.php,,Kernel,,,,,Kernel
+Db/Flow/FlowShares.php,,Db,,,,,Processes
+Db/Flow/FlowViewer.php,,Db,,,,,Processes
+Db/Flow/FlowSelection.php,,Db,,,,,Processes
+Controller/Trait/AnswersResourceWrites.php,,Controller,,,,,Kernel
+Service/Registers/RegisterCacheHandlerInterface.php,,Service,,,,,Kernel
+Search/Service/ViewAudience.php,,Search,,,,,Kernel
+Search/Service/ViewDefinition.php,,Search,,,,,Kernel
+Search/Service/ViewEdit.php,,Search,,,,,Kernel
+Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
+Service/Object/DeletionOptions.php,,Service,,,,,Kernel
