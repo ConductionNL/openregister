@@ -16,7 +16,8 @@
 
 ## 3. Tests
 
-- [ ] 3.1 `tests/e2e/ci/object-presence.spec.ts`: two browser contexts on one object see each other; one closes and disappears. (not run: e2e needs two browser contexts on a live instance)
+- [x] 3.1 `tests/e2e/ci/object-presence.spec.ts`: two browser contexts on one object see each other; one closes and disappears. (not run: e2e needs two browser contexts on a live instance)
+  - Written and green (5 Dec, or-11; sandbox Nextcloud 34.0.6 on PostgreSQL 16, OpenRegister main, 2 runs of 2): two browser contexts, admin and `e2e-other`, beat on one object and each beat lists only the other; `e2e-other` departs and the admin's list is empty at once. The avatars are nextcloud-vue's, tested there (`CnPresenceAvatars.spec.js`).
 - [x] 3.2 Unit tests for the service with a clock and for the push dedup.
 
 ## What was built
