@@ -1106,3 +1106,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: merging main conflicts in l10n/<loc>.js (a locale PR rewrote values; main added new keys next to them).
 - Cause: per-key lines in a generated file; never hand-resolve (apply.js is the only writer).
 - Fix: load base/PR/main with scripts/l10n/lib.js loadJsTranslations, take the PR's value for every key the PR changed, main's otherwise (report keys changed on both), write with serializeJs; then node scripts/l10n/selfcheck.js <loc> and tests/l10n/check-l10n-parity.js must match main's own output. Check first whether the PR's lane already merged main or the PR landed.
+## A property dropped from a service is still read by a trait it uses (or-fix-4)
+- Symptom: a suite errors on 'Typed property ...::$x must not be accessed before initialization' or calls a method on null (e.g. #12444: tests/Unit/Service/Schema 12 errors + 2 failures; revalidation counts 0) after a PR removes a constructor-copied property such as $objectService.
+- Cause: traits like SchemaRunPopulation document the host's properties in their docblock and read them directly; grep on the class alone misses them.
+- Fix: grep -rn '$this->/<prop>' lib/ including the 'use <Trait>' hosts; route the trait through the new accessor (e.g. $this->runs->objects()) and keep that holder on every host. If the PR also changed BuiltinIntegrationServices::FACTORIES, re-pin BuiltinIntegrationServicesTableTest's hash (#12444 93fe77c4).
