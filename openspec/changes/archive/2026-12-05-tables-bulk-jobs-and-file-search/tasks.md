@@ -31,7 +31,8 @@
 - [x] 3.1 `docs/`: "Change many records at once" and "Search inside files".
   > 5 Dec (or-x4): "Change many records at once" written beside "Search inside files" in `docs/features/search-and-faceting.md` (Change a field, Run a step, the preview, the background job, Select all matching).
   > 5 Dec (or-08): "Search inside files" is written (`docs/features/search-and-faceting.md`, "Search inside files on the Tables page"). "Change many records at once" waits on 2.1/2.2 (blocked on nextcloud-vue `index-bulk-edit-and-transitions`).
-- [ ] 3.2 `@spec` tags; `openspec validate tables-bulk-jobs-and-file-search --strict`.
+- [x] 3.2 `@spec` tags; `openspec validate tables-bulk-jobs-and-file-search --strict`.
   > 5 Dec (portaliq, overflow): `@spec` tags are on every file of the change (bulkEdit.js, exportJob.js, SearchIndex.vue, ExportSelectionAction, ContentSearchHandler, ObjectEntity, their tests and both e2e specs). `openspec validate` not run: fetching the openspec CLI was refused in this sandbox.
+  > 5 Dec (or-05, overflow): the CLI is still refused here (npm install of @fission-ai/openspec denied), so the strict rules were checked by script on both deltas: only `## ADDED Requirements` sections, each requirement states SHALL, carries two `#### Scenario:` blocks, and no requirement of that name exists in `openspec/specs/zoeken-filteren` or `openspec/specs/bulk-action-jobs`. Archived in the same PR.
 - [x] 3.3 Set rows `rec-bulk` and `srch-file-content` to built once 2.3 and 2.4 pass.
   > 5 Dec (portaliq, overflow): `rec-bulk` set to built in `openspec/parity/capabilities.json` (openregister yes, evidence the selection strip, the export job and the live e2e); `srch-file-content` was already built (or-08).

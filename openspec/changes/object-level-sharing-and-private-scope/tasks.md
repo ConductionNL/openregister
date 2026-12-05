@@ -336,7 +336,24 @@
 - [ ] 7.2 A federated grant yields the same verdict as a local grant — NOT PROVEN, and cannot be
       on one instance. Needs a SECOND Nextcloud and an OCM handshake. Structurally it must hold
       (there is only one evaluator), but that is an argument, not evidence
-- [ ] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Measured 5 Dec 2026 (or-12 overflow, two Nextcloud 34.0.6 instances A and B on one
+      PostgreSQL 16, OpenRegister main 13e88098 on both, OCM over http): it does NOT hold at the
+      object level. On A, alice made a private object and granted read to carol (local) and to
+      bob@B (remote, `type: remote`): both grants are created (201; the remote one through core's
+      OCM handshake, bob accepted it on B) and both are listed by `GET .../grants`. carol then reads
+      the object (200; 404 before the grant). bob reads nothing: on A he has no account (401, also
+      as the cloud id), on B the object does not exist (404, `shared-with-me` empty, search empty).
+      What the remote grant conveys is the object's FOLDER as a federated file mount in bob's
+      files on B. So a remote grant is file access, not object access; the scenario "that
+      principal is admitted at the granted permission" has no read path to be admitted on. Open:
+      either restate the requirement as "a remote grant shares the object's folder over OCM" or
+      build an object read for a remote principal (a security design, not a test). NOTE queued.
+- [x] 7.3 Revoking a federated grant denies it — same two-instance dependency as 7.2
+      Verified 5 Dec 2026 on the two-instance setup of 7.2: `DELETE .../shares/ocFederatedSharing:5`
+      on A answers 204, the grant leaves `GET .../grants`, and on B bob's mount of the object's
+      folder is gone (PROPFIND 404, no longer in his root listing); the local grant revoked the
+      same way denies carol (200 -> 404). Revocation reaches the remote principal for what the
+      grant conveys (the folder; see 7.2 for why that is not the object).
 - [x] 7.4 RESOLVED THE OTHER WAY, and the original wording was wrong. `FederatedShare` shares a
       register/schema/object/query with an ORGANISATION on a peer instance, authorised by
       OpenRegister's own bearer token and served by `federation#objects`; a `TYPE_REMOTE` grant

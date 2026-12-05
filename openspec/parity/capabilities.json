@@ -3718,7 +3718,7 @@
 
     "change": "tables-bulk-jobs-and-file-search",
     "readOn": "2026-10-07",
-    "requirement": "openspec/changes/tables-bulk-jobs-and-file-search/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
+    "requirement": "openspec/specs/bulk-action-jobs :: The Tables page runs bulk actions as jobs"
    },
    "reachedOn": "/tables (selection strip: Change a field, Run a step, Export, Copy, Delete)",
    "provider": "openregister",
