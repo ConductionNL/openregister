@@ -51,6 +51,8 @@ final class LastAdministratorGuard {
 	 * @param array<string, mixed> $document The incoming document.
 	 *
 	 * @return array<string, string>|null The refusal body, or null when the edit may go on.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public static function refusal(string $kind, string $name, ?array $stored, array $document): ?array {
 		if (array_key_exists('authorization', $document) === false) {
@@ -82,6 +84,8 @@ final class LastAdministratorGuard {
 	 * @param mixed $rule The rule as stored or sent.
 	 *
 	 * @return array<int, string> The named groups, without empty ones.
+	 *
+	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public static function holders(mixed $rule): array {
 		if (is_array($rule) === false) {
