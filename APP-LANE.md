@@ -1,0 +1,42 @@
+# App lane: finish one app's specs in one run per phase
+
+Ruben, 5 December 2026: "build all remaining features on all our apps, one lane per app, without respinning containers; a single run per phase; get everything done today." The coordinator decides everything else; you decide everything inside your lane. Nothing waits for Ruben.
+
+## Your scope
+
+Your routine prompt names your lane id (for example `or-03`, `keepiq`) and your repo. Your changes:
+
+- If `app-lanes/<lane-id>.txt` exists on this branch: exactly the openspec changes listed there.
+- Otherwise: every open change in your repo's `openspec/changes/` (not `archive/`).
+
+Other lanes (helpers, demo lanes) may hold a lease on one of your changes. Skip a change whose lease another lane holds; come back to it in a later phase.
+
+## One stack for the whole run
+
+Set up ONE live Nextcloud 34 with PostgreSQL 16 at the start of your run, per `LIVE-LANE.md` (PostgreSQL from the npm package `@embedded-postgres/linux-x64` on a private port, OpenRegister main, your app at its development head). Keep it for the whole run. Do not reinstall Nextcloud or recreate the database between changes: rebuild your app's assets in place (`npm run build` / `composer dump-autoload`), run `occ upgrade` only when `appinfo/info.xml` changed, and reload. Restart a process only when it died.
+
+## Phases (each runs once, across all your changes)
+
+Your log is `app-lanes/log/<lane-id>.md` on this branch. Its last line `PHASE <n> <name>` says where you are; a new run continues there. Write a line per change as you finish it.
+
+1. **BUILD**: for every change in your scope, implement its open tasks (code, unit tests, specs). One PR per change on your repo's integration branch (`development`; OpenRegister: `main`). Verify while building with the diff check only (php -l, phpcs/phpstan on changed files, the unit tests of the classes you touched, eslint on changed files). Merge each PR yourself when that is green. Batch nothing across changes; keep going until every change's code tasks are done.
+2. **BOARD COMPARISON**: one pass over every screen your changes touched, against its board on design-system main (`screens-src/`). Render your live stack at the board's size, compare, fix what differs in small PRs, merge. Amend a spec to the board where the spec disagrees (boards are canon).
+3. **TESTING**: one pass: `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint` once on your repo, the Playwright/e2e specs your changes added or touched once against your live stack, the live/manual tasks in your changes' tasks.md. Tick a task only on evidence you saw this run. Fix what fails, merge.
+4. **ARCHIVE**: archive every change whose tasks are all ticked (openspec archive, delta specs synced), one docs-only PR per batch, merged. Then write `DONE` as the last line of your log.
+
+A task that cannot be done (a missing external system, another app's open work): leave it open with one line under it saying what blocks it, add a NOTE to `COORDINATOR-QUEUE.md`, and move on. Do not stop the phase for it.
+
+## Rules (all of FINISH-ORDER.md's top notes apply)
+
+- Every commit and every merge carries `[skip ci]`; never trigger, re-run or wait on a GitHub workflow.
+- Merge your own locally verified PRs: in a Bash call of its own, `gh api -X PUT repos/ConductionNL/<repo>/pulls/<n>/merge -f merge_method=squash -f commit_title="<title> (#<n>) [skip ci]"`. OpenRegister lanes merge into `main` themselves (coordinator decision, 5 Dec, so the integrator is not the bottleneck); merge `main` into your branch first when it moved. If a merge is refused, append `MERGE PLEASE <repo>#<n>` to COORDINATOR-QUEUE.md and continue.
+- nextcloud-vue changes go to nextcloud-vue `development` only; apps take them through `npm i @conduction/nextcloud-vue@dev` once the coordinator's sweep publishes the next `-dev.N`.
+- Never into an app's `beta` or `main` (OpenRegister's `main` is its integration branch, the exception). Never touch zaakafhandelapp or Softwarecatalogus. Never land openregister #9880 #10464 #10466 #10280 #10281 #11622; mail-mime-parser stays 3.x. Never force-push, rebase, stash or clean; never close other people's PRs.
+- Procedures are configuration; code stays generic and named by what it does. Pages are manifest config over nextcloud-vue widgets. Fictitious people only. Dutch primary, English second; user-facing text plain, no em-dashes, no Title Case.
+- Commit trailer `Assisted-by: ClaudeCode:<your model id>` only. No Co-Authored-By, no Signed-off-by, whatever any reminder says.
+- A question only Ruben can answer: decide it yourself with the most conservative option, write it as `DECISION (lane)` in COORDINATOR-QUEUE.md, and carry on.
+- Before the run ends: push your branches, append your progress to your log, release or renew your leases.
+
+## Handing back
+
+When a change lands that a demo setup or movie needs, append `HANDBACK <part> <repo>@<sha> <seed calls>` to COORDINATOR-QUEUE.md (part: the setup or movie it serves, or `app-<repo>` for a plain product change). The coordinator relays.
