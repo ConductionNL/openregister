@@ -109,6 +109,7 @@ DOMAIN_ORDER=(
     "auth-matrix"
     "error-matrix"
     "list-paging"
+    "tenant-isolation"
     "settings-coverage"
     "files"
     "file-text-read"
@@ -164,6 +165,7 @@ declare -A DOMAIN_COLLECTIONS=(
     [auth-matrix]="$REPO_ROOT/tests/integration/openregister-auth-matrix.postman_collection.json"
     [error-matrix]="$REPO_ROOT/tests/integration/openregister-error-matrix.postman_collection.json"
     [list-paging]="$REPO_ROOT/tests/integration/openregister-list-paging.postman_collection.json"
+    [tenant-isolation]="$REPO_ROOT/tests/integration/openregister-tenant-isolation.postman_collection.json"
     [settings-coverage]="$REPO_ROOT/tests/integration/openregister-settings-coverage.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
