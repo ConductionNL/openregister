@@ -34,3 +34,4 @@
 - 2026-12-05T14:09:47Z run 3 start (overflow)
 - 2026-12-05T14:09:47Z START OVERFLOW openregister/lifecycle-guards-see-the-stored-object 2.1 branches app-lane/or-x2/lifecycle-guards-see-the-stored-object-<repo> in buildiq, shillinq, humaniq, learniq
 - 2026-12-05T14:14:31Z MERGED buildiq#2092 (ApplicationVersionOwnerGuard) humaniq#1432 (6 guards + LeaveApprovalStepGuard) for lifecycle-guards 2.1; shillinq PurchaseOrderApprovalGuard no longer exists (approvals are tasks, approvalChain locked by PurchaseOrderDecisionLockListener); learniq next
+- 2026-12-05T14:18:02Z MERGED learniq#3122 (12 guards); ARCHIVED openregister#12080: lifecycle-guards-see-the-stored-object (buildiq#2092 humaniq#1432 learniq#3122; shillinq guard gone)
