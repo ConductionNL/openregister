@@ -104,7 +104,7 @@ const ACTIONS = {
  * declaration as admitted by itself, and records an approve, reject or revoke
  * through the approval routes, then reads the list again.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  */
 export default {
 	name: 'DeclaredCredentialProviders',
@@ -135,7 +135,7 @@ export default {
 		/**
 		 * Read every declaration for review.
 		 *
-		 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+		 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -170,7 +170,7 @@ export default {
 		/**
 		 * Record a decision on a declaration, then read the list again.
 		 *
-		 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+		 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 		 * @param {object} provider The declaration
 		 * @param {string} action approve, reject or revoke
 		 * @return {Promise<void>}

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Exchange;
 /**
  * The job a one-use key is stored for.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 final class JobKeyRequest {
 
