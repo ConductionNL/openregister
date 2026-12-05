@@ -44,6 +44,8 @@ use OCP\IURLGenerator;
 
 /**
  * Serves the OData v4 documents and entity sets.
+ *
+ * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 class ODataController extends Controller {
 	/**
@@ -52,6 +54,8 @@ class ODataController extends Controller {
 	 * @param IRequest      $request The current request.
 	 * @param ODataService  $odata   Builds the documents and pages.
 	 * @param IURLGenerator $urls    Gives the service root URL.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
 		IRequest $request,

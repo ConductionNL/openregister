@@ -75,6 +75,10 @@ final class ODataQueryTranslatorTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @param string $filter  The filter.
+	 * @param string $message A part of the refusal.
+	 */
 	#[DataProvider('refusedFilters')]
 	public function testAFilterItCannotTranslateExactlyIsRefusedByName(string $filter, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
@@ -120,7 +124,8 @@ final class ODataQueryTranslatorTest extends TestCase {
 	}
 
 	/**
-	 * @param array<string, string> $params The request parameters.
+	 * @param array<string, string> $params  The request parameters.
+	 * @param string                $message A part of the refusal.
 	 */
 	#[DataProvider('refusedOptions')]
 	public function testAMalformedOptionIsRefused(array $params, string $message): void {

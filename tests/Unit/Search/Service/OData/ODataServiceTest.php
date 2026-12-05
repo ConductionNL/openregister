@@ -64,12 +64,18 @@ final class ODataServiceTest extends TestCase {
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 		$this->registers->method('findAll')->willReturn([$this->register]);
 		$this->registers->method('find')->willReturnCallback(
-			fn (string|int $id): Register => in_array($id, ['zaken', 4, '4'], true) ? $this->register : throw new \RuntimeException('no')
+			function (string|int $id): Register {
+				if (in_array($id, ['zaken', 4, '4'], true) === false) {
+					throw new \RuntimeException('no');
+				}
+
+				return $this->register;
+			}
 		);
 
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$byId = [12 => $this->meldingen, 13 => $this->geheim];
-		$this->schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $byId[(int)$id]);
+		$this->schemas->method('find')->willReturnCallback(fn (string|int $id): Schema => $byId[(int)$id] ?? throw new \RuntimeException('no'));
 		$this->schemas->method('findBySlugInIds')->willReturnCallback(
 			fn (string $slug): ?Schema => ['meldingen' => $this->meldingen, 'geheim' => $this->geheim][$slug] ?? null
 		);
@@ -235,7 +241,12 @@ final class ODataServiceTest extends TestCase {
 		$this->expectException(ODataRefusal::class);
 		$this->expectExceptionMessage('"or" is not supported');
 
-		$this->service()->entitySet(registerRef: 'zaken', schemaRef: 'meldingen', params: ['$filter' => "status eq 'a' or status eq 'b'"], serviceRoot: self::ROOT);
+		$this->service()->entitySet(
+			registerRef: 'zaken',
+			schemaRef: 'meldingen',
+			params: ['$filter' => "status eq 'a' or status eq 'b'"],
+			serviceRoot: self::ROOT
+		);
 	}
 
 	public function testNextLinkPagesThroughEverythingWithoutTopAndStopsAtTheRequestedTop(): void {

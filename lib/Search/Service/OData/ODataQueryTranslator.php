@@ -39,6 +39,8 @@ use InvalidArgumentException;
 
 /**
  * Translates OData query options into OpenRegister search parameters.
+ *
+ * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 final class ODataQueryTranslator {
 	/**
@@ -96,6 +98,8 @@ final class ODataQueryTranslator {
 	 * Constructor.
 	 *
 	 * @param list<string> $properties The schema's property names.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(private readonly array $properties) {
 	}//end __construct()
@@ -144,6 +148,8 @@ final class ODataQueryTranslator {
 	 * @return array<string, mixed> Property filters, and metadata ones under `@self`.
 	 *
 	 * @throws InvalidArgumentException When the filter is malformed or uses what is not supported.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function filter(string $filter): array {
 		if ($filter === '') {
@@ -173,6 +179,8 @@ final class ODataQueryTranslator {
 	 * @return array<string, string> Field (metadata as `@self.<column>`) => ASC or DESC.
 	 *
 	 * @throws InvalidArgumentException When an entry is not `<property> [asc|desc]`.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function orderBy(string $orderBy): array {
 		$order = [];
@@ -202,6 +210,8 @@ final class ODataQueryTranslator {
 	 * @return list<string>|null The names, in the order given.
 	 *
 	 * @throws InvalidArgumentException When a name is not a plain property name.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function select(string $select): ?array {
 		if ($select === '' || $select === '*') {
@@ -227,6 +237,8 @@ final class ODataQueryTranslator {
 	 * @param string $name The OData name.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function isMetadata(string $name): bool {
 		return array_key_exists($name, self::METADATA) === true && in_array($name, $this->properties, true) === false;
@@ -335,7 +347,7 @@ final class ODataQueryTranslator {
 	 */
 	private function addComparison(array $params, string $property, string $operator, string|int|float|bool $value): array {
 		if (is_bool($value) === true) {
-			$value = ($value === true) ? 'true' : 'false';
+			$value = var_export($value, true);
 		}
 
 		$target = &$params;

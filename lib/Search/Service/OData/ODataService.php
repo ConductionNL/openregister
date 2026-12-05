@@ -51,6 +51,8 @@ use Throwable;
 
 /**
  * Serves OData v4 documents and entity set pages.
+ *
+ * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
  */
 class ODataService {
 	/**
@@ -81,6 +83,8 @@ class ODataService {
 	 * @param PermissionHandlerInterface     $permissions  The schema-level read check.
 	 * @param PropertyRbacHandlerInterface   $propertyRbac The property-level read rules.
 	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard, null where absent.
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
@@ -222,6 +226,8 @@ class ODataService {
 	 * @param array<string, mixed>                        $params  The request parameters.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function nextLink(array $options, int $total, array $params): ?string {
 		$nextSkip = ($options['skip'] + $options['limit']);
@@ -262,6 +268,8 @@ class ODataService {
 	 * @param Schema   $schema   The schema.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function entitySetName(Register $register, Schema $schema): string {
 		$name = preg_replace('/[^A-Za-z0-9_]/', '_', self::ref(register: $register).'_'.self::schemaRef(schema: $schema));
@@ -279,13 +287,19 @@ class ODataService {
 	 * @param Schema $schema The schema.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
 	public static function entityType(string $name, Schema $schema): string {
 		$declared = [];
 		$xml = '<EntityType Name="'.$name.'" OpenType="true"><Key><PropertyRef Name="id"/></Key>'
 			.'<Property Name="id" Type="Edm.String" Nullable="false"/>';
 		foreach (($schema->getProperties() ?? []) as $property => $definition) {
-			$type = self::edmType(definition: (is_array($definition) === true) ? $definition : []);
+			$type = null;
+			if (is_array($definition) === true) {
+				$type = self::edmType(definition: $definition);
+			}
+
 			if ($type === null || preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string)$property) !== 1 || $property === 'id') {
 				continue;
 			}
@@ -294,7 +308,8 @@ class ODataService {
 			$xml .= '<Property Name="'.$property.'" Type="'.$type.'"/>';
 		}
 
-		foreach (['created' => 'Edm.DateTimeOffset', 'updated' => 'Edm.DateTimeOffset', 'owner' => 'Edm.String', 'organisation' => 'Edm.String'] as $meta => $type) {
+		$metaTypes = ['created' => 'Edm.DateTimeOffset', 'updated' => 'Edm.DateTimeOffset', 'owner' => 'Edm.String', 'organisation' => 'Edm.String'];
+		foreach ($metaTypes as $meta => $type) {
 			if (in_array($meta, $declared, true) === false && array_key_exists($meta, ($schema->getProperties() ?? [])) === false) {
 				$xml .= '<Property Name="'.$meta.'" Type="'.$type.'"/>';
 			}
@@ -345,8 +360,16 @@ class ODataService {
 				'organisation' => $item->getOrganisation(),
 			];
 		} else {
-			$row = (is_array($item) === true) ? $item : [];
-			$self = (is_array(($row['@self'] ?? null)) === true) ? $row['@self'] : [];
+			$row = [];
+			if (is_array($item) === true) {
+				$row = $item;
+			}
+
+			$self = [];
+			if (is_array(($row['@self'] ?? null)) === true) {
+				$self = $row['@self'];
+			}
+
 			$data = $readable($row);
 			unset($data['@self']);
 			$meta = [
@@ -369,7 +392,11 @@ class ODataService {
 
 		foreach ($meta as $key => $value) {
 			if ($key !== 'id' && $translator->isMetadata(name: $key) === true) {
-				$entity[$key] = ($value instanceof DateTimeInterface) ? $value->format(DateTimeInterface::ATOM) : $value;
+				if ($value instanceof DateTimeInterface) {
+					$value = $value->format(DateTimeInterface::ATOM);
+				}
+
+				$entity[$key] = $value;
 			}
 		}
 
@@ -478,7 +505,11 @@ class ODataService {
 	private static function ref(Register $register): string {
 		$slug = (string)($register->getSlug() ?? '');
 
-		return ($slug !== '') ? $slug : (string)$register->getId();
+		if ($slug === '') {
+			return (string)$register->getId();
+		}
+
+		return $slug;
 	}//end ref()
 
 	/**
@@ -491,6 +522,10 @@ class ODataService {
 	private static function schemaRef(Schema $schema): string {
 		$slug = (string)($schema->getSlug() ?? '');
 
-		return ($slug !== '') ? $slug : (string)$schema->getId();
+		if ($slug === '') {
+			return (string)$schema->getId();
+		}
+
+		return $slug;
 	}//end schemaRef()
 }//end class
