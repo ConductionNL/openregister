@@ -1705,7 +1705,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Länkade e-postmeddelanden, kalenderhändelser, kontakter och Deck-kort visas här.",
     "Linked Objects" : "Länkade objekt",
     "Linked to {name}" : "Länkad till {name}",
-    "Links" : "Links",
     "Links between schemas" : "Länkar mellan scheman",
     "Links to" : "Länkar till",
     "list" : "lista",

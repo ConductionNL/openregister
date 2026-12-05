@@ -1705,7 +1705,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Saistītie e-pasti, kalendāra notikumi, kontakti un Deck kartes parādīsies šeit.",
     "Linked Objects" : "Saistītie objekti",
     "Linked to {name}" : "Saistīts ar {name}",
-    "Links" : "Saites",
     "Links between schemas" : "Saites starp shēmām",
     "Links to" : "Saistīts ar",
     "list" : "saraksts",

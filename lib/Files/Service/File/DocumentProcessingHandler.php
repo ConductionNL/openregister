@@ -265,7 +265,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * footers, tables, and lists.
 	 *
 	 * @param WordReplacementRequest $request The node, the replacements (search => replace), the output
-	 *                                         name and the PDF validation options.
+	 *                                        name and the PDF validation options.
 	 *
 	 * @throws Exception If node is not a file or replacement fails.
 	 *

@@ -52,7 +52,7 @@ class StreamedTextResponse extends Response implements ICallbackResponse {
 	) {
 		parent::__construct();
 		foreach ($headers as $name => $value) {
-			$this->addHeader($name, $value);
+			$this->addHeader(name: $name, value: $value);
 		}
 	}//end __construct()
 

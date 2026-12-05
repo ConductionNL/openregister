@@ -237,7 +237,8 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 			return [];
 		}
 
-		$this->waitOutTheDelay(config: $call->config, context: $call->context);
+		$first = self::record(item: (array)$call->items[array_key_first($call->items)]);
+		$this->waitOutTheDelay(config: $call->config, context: $call->context, first: $first);
 
 		$out = [];
 		foreach ($call->items as $item) {
@@ -272,15 +273,19 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	/**
 	 * Suspend the run until the delay is over, unless this call is the resume.
 	 *
+	 * A templated delay (`{{closureSurvey.delay}}`) is read from the first
+	 * item's record: the run waits once, for all its items.
+	 *
 	 * @param array<string, mixed> $config  The step config.
 	 * @param array<string, mixed> $context The run context.
+	 * @param array<string, mixed> $first   The first item's record.
 	 *
 	 * @return void
 	 *
 	 * @throws FlowSuspension While the delay runs.
 	 */
-	private function waitOutTheDelay(array $config, array $context): void {
-		$delay = trim((string)($config['delay'] ?? ''));
+	private function waitOutTheDelay(array $config, array $context, array $first): void {
+		$delay = self::rendered(key: 'delay', config: $config, json: $first);
 		if ($delay === '' || self::isResuming(context: $context) === true) {
 			return;
 		}
@@ -311,10 +316,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 */
 	private function withOutcome(array $item, array $config, string $owner): array {
 		$wrapped = is_array($item[FlowItems::JSON] ?? null);
-		$json = $item;
-		if ($wrapped === true) {
-			$json = $item[FlowItems::JSON];
-		}
+		$json = self::record(item: $item);
 
 		$json[self::OUTPUT_KEY] = $this->invite(json: $json, config: $config, owner: $owner);
 		if ($wrapped === true) {
@@ -335,7 +337,7 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 	 * @return array<string, mixed> The outcome: id, state, blocked, reason and url, or error.
 	 */
 	private function invite(array $json, array $config, string $owner): array {
-		$value = static fn (string $key): string => trim((string)FlowValueTemplate::render(value: (string)($config[$key] ?? ''), json: $json));
+		$value = static fn (string $key): string => self::rendered(key: $key, config: $config, json: $json);
 		$subject = $value('subject');
 		if ($subject === '') {
 			$subject = (string)($json['id'] ?? $json['uuid'] ?? ($json['@self']['id'] ?? ''));
@@ -375,6 +377,34 @@ class SurveyInviteNode extends LogicNodeBase implements SurveyInviteNodeInterfac
 
 		return $outcome;
 	}//end invite()
+
+	/**
+	 * One config value rendered against a record, trimmed.
+	 *
+	 * @param string               $key    The config key.
+	 * @param array<string, mixed> $config The step config.
+	 * @param array<string, mixed> $json   The record.
+	 *
+	 * @return string The value.
+	 */
+	private static function rendered(string $key, array $config, array $json): string {
+		return trim((string)FlowValueTemplate::render(value: (string)($config[$key] ?? ''), json: $json));
+	}//end rendered()
+
+	/**
+	 * An item's record, whether the item is wrapped or bare.
+	 *
+	 * @param array<string, mixed> $item The item.
+	 *
+	 * @return array<string, mixed> The record.
+	 */
+	private static function record(array $item): array {
+		if (is_array($item[FlowItems::JSON] ?? null) === true) {
+			return $item[FlowItems::JSON];
+		}
+
+		return $item;
+	}//end record()
 
 	/**
 	 * Whether this call resumes a suspended run.

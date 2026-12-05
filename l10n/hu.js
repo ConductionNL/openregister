@@ -1705,7 +1705,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "A kapcsolt e-mailek, naptáresemények, kapcsolatok és Deck-kártyák itt jelennek meg.",
     "Linked Objects" : "Kapcsolt objektumok",
     "Linked to {name}" : "Kapcsolva ehhez: {name}",
-    "Links" : "Links",
     "Links between schemas" : "Sémák közötti kapcsolatok",
     "Links to" : "Hivatkozik erre",
     "list" : "lista",

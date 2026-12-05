@@ -373,7 +373,7 @@ final class ContractBindings {
 		DetectionPatternSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\DetectionPolicyInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\DetectionPolicy::class,
 		\OCA\OpenRegister\Kernel\Contracts\AlwaysMatchOverrideInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride::class,
-		\OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ObjectTermRuleSource::class,
+		RedactionPolicy\RedactionProfileSourceInterface::class => RedactionPolicy\ObjectTermRuleSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\RedactionProfileApplierInterface::class => \OCA\OpenRegister\Service\RedactionPolicy\ProfileApplier::class,
 	];
 

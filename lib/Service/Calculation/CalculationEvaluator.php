@@ -369,7 +369,8 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'arity' => 'dict',
 			'operands' => ['from', 'where', 'equals', 'take'],
 			'result' => 'any',
-			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. Reads a case\'s answered property by name.',
+			'description' => 'The first item of a list whose key `where` equals `equals`, or that item\'s `take` key; null when nothing matches. '
+				.'Reads a case\'s answered property by name.',
 		],
 		'sha256' => [
 			'category' => 'string',

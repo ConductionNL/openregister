@@ -1705,7 +1705,6 @@ OC.L10N.register(
     "Linked emails, calendar events, contacts and Deck cards will appear here." : "Povezane e-pošte, kalendarski dogadjaji, kontakti in Deck kartice pojavit če se tukaj.",
     "Linked Objects" : "Povezani objekti",
     "Linked to {name}" : "Povezano s {name}",
-    "Links" : "Spletne povezave",
     "Links between schemas" : "Povezave med shemami",
     "Links to" : "Povezuje na",
     "list" : "seznam",
