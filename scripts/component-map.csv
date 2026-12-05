@@ -5419,3 +5419,5 @@ Kernel/Contracts/RedactionVerdictReaderInterface.php,,Kernel,,,,,Kernel
 Controller/HardeningHeldGrantController.php,,Controller,,,,,Compliance
 Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
+Listener/CollectionHint.php,,Listener,,,,,Platform
+Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform

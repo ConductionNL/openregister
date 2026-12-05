@@ -3226,7 +3226,7 @@ components:
       - ".*/lib/Controller/Support/ConversationDomain[.]php"
       - ".*/lib/Dashboard/IntegrationDashboardWidget[.]php"
       - ".*/lib/Db/(Feedback|FeedbackMapper|FeedbackMapperInterface|PlatformMapperBindings|PlatformMapperRegistrar)[.]php"
-      - ".*/lib/Listener/(ListenerBootstrap|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings)[.]php"
+      - ".*/lib/Listener/(CollectionHint|ListenerBootstrap|NotifyPushBatch|NotifyPushListener|NotifyPushRun|PlatformListenerBindings|RecentlyActiveUsers)[.]php"
       - ".*/lib/Middleware/[^/]*"
       - ".*/lib/Middleware/Exception/[^/]*"
       - ".*/lib/Middleware/Support/[^/]*"

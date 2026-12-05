@@ -593,7 +593,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function changes(int $id): JSONResponse {
 		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
@@ -832,7 +832,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Register $existing, array $document): ?JSONResponse {
 		if ($this->isCurrentUserAdmin() === true) {
@@ -877,7 +877,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @throws GrantExceedsGranterException When a gained action is beyond the editor's rights.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function assertRoleDefinitionsWithinCeiling(Register $existing, array $document, array $definitions): void {
 		if (is_array($document['configuration'] ?? null) === false) {
