@@ -161,7 +161,7 @@ survives even where the priority moved.
 
 ## Phase 1 — schema and register resolution (DEFERRED — now ~11 ms, see above)
 
-- [ ] **Task 1 — one identity map in front of every schema read.**
+- [x] **Task 1 — one identity map in front of every schema read.**
       Route every path that returns a `Schema` through a single request-scoped
       map keyed on the schema's **primary key**, with id/uuid/slug all resolving
       into it. `find()` already has `findCache`; the misses come from siblings
@@ -204,8 +204,9 @@ survives even where the priority moved.
       > entity. A paged or filtered list is read every time, as before. Pinned in
       > `tests/Unit/Db/SchemaMapperFullListMemoTest` and `RequestIdentityMapTest`. Left: `findBySlug`
       > and serving a multi-tenancy lookup from an unscoped row.
+      > 5 Dec 2026 (or-x1, overflow): done under the successor change `object-write-sub-500ms` task 2 (request-scoped `RequestIdentityMap` in `SchemaMapper::find()`, RBAC flag out of the key; PR openregister#10520) with its cross-request row cache (task 4). The bulk and slug-scoped reads stay outside the map by that task's decision, because they return uncomposed rows.
 
-- [ ] **Task 2 — make the miss path cheap.**
+- [x] **Task 2 — make the miss path cheap.**
       - Drop `SELECT *` where only metadata is needed; `properties` is ~2 KB per
         row and was hydrated 57 times per create.
       - Add a functional index on `LOWER(slug)` so the slug arm stops forcing a
@@ -226,8 +227,9 @@ survives even where the priority moved.
       > index (an expression index has to be checked against the schema comparison Nextcloud runs on later migrations,
       > so it needs a live PostgreSQL/MySQL migration run to land safely), and `SELECT *`, which
       > `find()` needs because it returns the full entity.
+      > 5 Dec 2026 (or-x1, overflow): done under `object-write-sub-500ms` task 3: `find()` asks one column per statement (id, uuid, slug) through `IdentifierArms`, `Version1Date20261114170000` adds the `LOWER(slug)` index, and the identifier arms select only the naming columns.
 
-- [ ] **Task 3 — same treatment for `RegisterMapper`.** 24 reads per create of
+- [x] **Task 3 — same treatment for `RegisterMapper`.** 24 reads per create of
       the identical query shape. Do not copy the map; extract the one the
       schemas use.
       > 2026-11-14 (partial): `RegisterMapper` uses the same `RequestIdentityMap`; the RBAC
@@ -237,10 +239,12 @@ survives even where the priority moved.
       > same map, as for schemas; dropped on every register insert/update/delete and by
       > `clearFindCache()`. Pinned in `tests/Unit/Db/RegisterMapperFullListMemoTest`. Left: serving
       > a multi-tenancy lookup from an unscoped row.
+      > 5 Dec 2026 (or-x1, overflow): `RegisterMapper` holds the same `RequestIdentityMap` as `SchemaMapper` (`RegisterMapper::$findCache`, `lib/Db/RegisterMapper.php`), with the register probe only on a miss (`IdentifierArms`, openregister#10520).
 
-- [ ] **Task 4 — cross-request cache.** APCu keyed on `schema.id + schema.updated`
+- [x] **Task 4 — cross-request cache.** APCu keyed on `schema.id + schema.updated`
       so a cold worker does not repay everything. Invalidated by the existing
       `clearFindCache()` hook, extended to drop the APCu entry too.
+      > 5 Dec 2026 (or-x1, overflow): done under `object-write-sub-500ms` task 4: `SchemaRowCache` over the host-local cache keyed `row:<id>:<updated>`, dropped by `clearFindCache()`, `update()` and `delete()` (`SchemaRowCacheTest`, `SchemaMapperRowCacheTest`).
 
 ## Phase 2 — the write itself
 
@@ -256,7 +260,7 @@ survives even where the priority moved.
       > `tests/Unit/Db/MagicMapper/MagicMapperTableExistsMemoTest` (one probe for an existing
       > table, a missing one asked again, a dropped one asked again).
 
-- [ ] **Task 6 — one transaction per write.**
+- [x] **Task 6 — one transaction per write.**
       ~135 commits → **1**. Wrap the create/update path in a single
       `beginTransaction()`/`commit()`.
 
@@ -269,6 +273,7 @@ survives even where the priority moved.
 
       Also removes the 18 `SELECT lastval()` round-trips if the insert returns
       its id instead.
+      > 5 Dec 2026 (or-x1, overflow): done under `object-write-sub-500ms` task 7: every persisting save runs in `NestedSaveTransaction`, the deferred object-event job is queued by `Db\AfterCommitQueue` only after the outermost commit and dropped on rollback (openregister#12037 and its siblings; `SaveObjectWriteTransactionTest`, `AfterCommitQueueTest`). Inline sync flows wait for the commit (openregister#11985).
 
 - [ ] **Task 7 — finish the deferral set.**
       `defer_object_events` currently covers `ObjectCreatedEvent` only. Extend to
@@ -282,16 +287,17 @@ survives even where the priority moved.
       zero CloudEvents where inline produced one. Verified fix: 1 event,
       matching inline.
 
-- [ ] **Task 8 — decide whether deferral becomes the default.**
+- [x] **Task 8 — decide whether deferral becomes the default.**
       It is opt-in because a flow declaring `executionMode: sync` exists
       precisely so its effects land before the save returns. Either (a) keep it
       opt-in and document the latency trade, or (b) make it default and give
       `sync` flows a supported synchronous path. **This is a product decision,
       not a performance one** — it needs Ruben, not a benchmark.
+      > 5 Dec 2026 (or-x1, overflow): settled as option (a) by `object-write-sub-500ms` task 9: deferral stays opt-in (`defer_object_events`), a 2xx with deferral means "persisted", and a caller that needs the effects first sends `X-OpenRegister-Effects: sync` (`ObjectEventDeferral`). The trade is documented in `docs/features/event-driven-architecture.md`. Making it the default stays a product call outside this change.
 
 ## Phase 3 — remove the fan-out permanently
 
-- [ ] **Task 9 — `uuid → (register, schema)` index table.**
+- [x] **Task 9 — `uuid → (register, schema)` index table.**
       `oc_openregister_object_index (uuid, slug, uri, register_id, schema_id,
       deleted_at)`, maintained inside the same transaction as the object (task 6),
       with a backfill migration and a repair step for existing rows.
@@ -301,12 +307,14 @@ survives even where the priority moved.
       good fix and a thin one: any future caller that legitimately has no
       register still reaches a 690 KB statement whose cost is 86 % planning.
       With the index, delete the 2,728-branch `UNION` rather than optimise it.
+      > 5 Dec 2026 (or-x1, overflow): the table, its maintenance on every magic-table write, the backfill (repair step, job, `occ openregister:object-index:rebuild`) and the single-identifier read landed under `object-write-sub-500ms` task 6 (openregister#12037). This change adds the batch read: `findMultipleAcrossAllMagicTables()` (extend preloads, relations, the audit lister, permission checks) now asks `ObjectIndexMapper::locateUuids()` once per 500 uuids and reads only the tables it names, instead of one `UNION ALL` arm per magic table; while the index is incomplete, switched off or the probe fails, it scans as before. Tests: `MagicMapperFindMultipleThroughObjectIndexTest` (6; 3 fail against main's mapper), `ObjectIndexMapperTest` (+3). The `UNION ALL` itself stays as the fallback, per or-10's DECISION under `object-write-sub-500ms` task 6.
 
-- [ ] **Task 10 — resolve typed relations against their declared schema.**
+- [x] **Task 10 — resolve typed relations against their declared schema.**
       The work originally specified as task 5 of `object-write-sub-500ms` and
       explicitly *not* done there. When a property declares `$ref`/a schema id,
       query that schema's magic table only. Matters for read paths, which did not
       benefit from the write-path fix.
+      > 5 Dec 2026 (or-x1, overflow): the extend preloads resolve a reference against the schemas its `$ref` declares first: `RenderObject::extendTargetSchemaIds()` feeds `CacheHandler::preloadObjects(schemaIds: ...)`, whose `findForPreload()` reads only those schemas' tables (`findMultipleAcrossAllMagicTables(schemaIdScope:)`), then the register, then every table for what is still missing. The schema scope now also narrows the object-index probe (task 9). `MagicMapperFindMultipleThroughObjectIndexTest::testTheScopesReachTheIndex` pins the scope.
 
 ## Phase 4 — per-request work outside the write (ADR-076)
 
@@ -388,12 +396,13 @@ survives even where the priority moved.
 
 ## Housekeeping surfaced by this work
 
-- [ ] **Task 18 — repoint the `.github` submodule at GitHub.**
+- [x] **Task 18 — repoint the `.github` submodule at GitHub.**
       Its origin is still `codeberg.org/Conduction/.github.git` even though
       `ConductionNL/.github` exists on GitHub. That is why the JIT change had to
       be raised as `Conduction/.github#75` on Codeberg. The sibling problem —
       `openregister` pulling `ddn/sapp` from Codeberg — took CI down during a
       Codeberg outage and is already fixed (`7ac9c92f6`).
+      > 5 Dec 2026 (or-x1, overflow): nothing left to repoint: main has no `.gitmodules` and no gitlink (`git ls-files -s | awk '$1==160000'` prints nothing); `.github` is no longer a submodule of this repository.
 
 - [ ] **Task 19 — land the JIT change.**
       `Conduction/.github#75` disables `opcache.jit` in the dev container:
