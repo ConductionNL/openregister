@@ -174,3 +174,4 @@ RUNNING 2026-12-05T08:03Z
 - 2026-12-05T08:08Z MERGED thematiq#2924 (952e0edd35328ff903822e6d7352dfca74ca3148, development; merged by the coordinator): greeting line and case rows as board LpToday. NOTE PIN ministry THEMATIQ_REF=952e0edd35328ff903822e6d7352dfca74ca3148. NEEDS-COORDINATOR cleared. Lease free.
 - 2026-12-05T08:08Z coordinator: thematiq#2924 MERGED 952e0edd35328ff903822e6d7352dfca74ca3148 [skip ci]; NEEDS-COORDINATOR cleared.
 RUNNING 2026-12-05T08:28Z
+- 2026-12-05T08:26Z NOTE RHP (decision Ruben, 5 Dec): if the decision-stage read error is not fixable fast, drop the 5 seeded stages from the ministry example data so the ministry builds and DqNota can be judged; fix the read error in a later PR.
