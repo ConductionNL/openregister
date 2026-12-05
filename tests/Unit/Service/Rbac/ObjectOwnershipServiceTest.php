@@ -401,7 +401,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testAnAdminGroupMemberOutsideTheAllowedRangeMayNotAssign(): void {
 		$this->signIn('root', ['admin'], false);

@@ -64,4 +64,5 @@
 
 ## 4. Matrix
 
-- [ ] 4.1 When the tasks are done, archive this change and repoint the nine rows in `openspec/parity/capabilities.json` from `built.change` to `built.spec: openspec/specs/platform-provided-capabilities`.
+- [x] 4.1 When the tasks are done, archive this change and repoint the nine rows in `openspec/parity/capabilities.json` from `built.change` to `built.spec: openspec/specs/platform-provided-capabilities`.
+      > 2026-12-05 (or-03 overflow): archived. The ADDED-only delta became `openspec/specs/platform-provided-capabilities/spec.md` (nine requirements, REQ-PPC-001 to 009), the nine parity rows point at `built.spec`, and the 74 `@spec` references in lib/, tests/ and appinfo/ were repointed to the spec (70) and the archived tasks (4).

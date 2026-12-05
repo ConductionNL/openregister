@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ final class AdministratorCheck {
 	 *
 	 * @return bool True when Nextcloud counts the user as an administrator.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public static function isAdministrator(?IGroupManager $groupManager, IUser|string|null $user): bool {
 		if ($groupManager === null || $user === null) {

@@ -1830,7 +1830,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return IL10N|null
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private function mailL10n(IUser $owner): ?IL10N {
 		if ($this->l10nFactory === null) {
@@ -1853,7 +1853,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function rendered(?IL10N $l10n, string $text, array $parameters): string {
 		if ($l10n !== null) {
@@ -1873,7 +1873,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
 		if ($l10n !== null) {

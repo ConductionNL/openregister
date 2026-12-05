@@ -160,7 +160,7 @@ final class ConfidentialityReadGateTest extends TestCase {
 	/**
 	 * Nextcloud's verdict wins over the group list: an `admin` member outside the allowed range is narrowed.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testNextcloudsAdministratorVerdictWinsOverTheGroupList(): void {
 		$besluit = ['confidentialityTier' => 'confidential'];

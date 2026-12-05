@@ -318,7 +318,7 @@ class EndpointService implements EndpointServiceInterface {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity) Permission check has multiple user and group conditions
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function canExecuteEndpoint(Endpoint $endpoint): bool {
 		$user = $this->userSession->getUser();

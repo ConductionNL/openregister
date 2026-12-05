@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
  */
 
 declare(strict_types=1);
