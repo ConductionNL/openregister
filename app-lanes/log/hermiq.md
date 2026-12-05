@@ -10,3 +10,11 @@ PHASE 3 TESTING
 - 2026-12-05T08:53:43Z MERGED hermiq#2204 agents-sharing-and-catalog-columns Task 5 page half (Implement ticked; Test = Playwright as admin, testing phase)
 - 2026-12-05T08:57:08Z MERGED hermiq#2205 or-02 handover: Schedule schema x-openregister-quota perOrganisation 100 (register 0.86.2), quotaStatus reads OR's count and cap
 - 2026-12-05T09:00:10Z MERGED hermiq#2206 or-06 relay (organisation-capability-halt 3.1): kill switch engages/releases OR's organisation halt, TenantKillSwitch reads OR halts. or-10 6.3 handed back: already true on development.
+- 2026-12-05T09:25:16Z (re-logged; state writes from 09:05Z failed on a local file-mode change) TESTING: composer check:strict once on development 86d266f: lint ok, phpcs 3 errors, phpmd ~100 design findings (left), psalm 21, phpstan 5, PHPUnit 4E/1F; fixed all but phpmd in hermiq#2207 (PHPUnit 6989 green). npm run lint 0 errors.
+- 2026-12-05T09:25:16Z LIVE stack (NC34, PG16 embedded, OR main, hermiq development): #2205/#2206 fell back on a real instance (hermiq container has() false for OR services); fixed hermiq#2208, live: quota limit 100 from schema, halt engaged+released in OR.
+- 2026-12-05T09:25:16Z MERGED hermiq#2209 agents-sharing-and-catalog-columns e2e 5/5 live incl. the admin-only page; Newman full 241/253 (reds outside the change).
+- 2026-12-05T09:25:16Z MERGED hermiq#2210 agent-data-migration D.1 + 7.2 verified live (legacy rows migrated, second run no-op, Schedule.agentId resolves).
+- 2026-12-05T09:25:16Z MERGED hermiq#2211 testing notes (exapp-stage-workload 9 palette seen; skill-install-idempotency 5 blocked on dev-instance data).
+PHASE 4 ARCHIVE
+- 2026-12-05T09:25:16Z MERGED hermiq#2212 archived agents-sharing-and-catalog-columns and agent-data-migration. 14 changes left open, every open task blocked (COORDINATOR-QUEUE NOTE).
+DONE
