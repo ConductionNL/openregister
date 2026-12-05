@@ -25,9 +25,27 @@
   - Built with `ContentSnippetSource` carrying the four facts a content hit is judged on (anonymised copy, verdict, published, readable). The passage is the window fallback (first match, 300 characters, escaped, `<mark>` only); `ts_headline` on PostgreSQL comes with 1.2. Not wired yet: 2.2 is what calls it.
 - [x] 2.2 Wire `_snippet=true` into `searchObjectsPaginated` (reserved parameter, never a filter) and the unified search provider `lib/Search/ObjectsProvider.php` subline. Verify: `tests/Unit/Service/Object/SearchSnippetWiringTest.php::testSnippetIsOnlyAddedWhenAsked` through `ObjectService::searchObjectsPaginated()`, and the existing ZKN-CONTENT-003 tests still pass unchanged without `_snippet`.
   - `SearchSnippetAttacher` runs at the end of `searchObjectsPaginated()`: with `_snippet=true` (and a search term) each row is serialised as the response would show it and gets `@self.snippet` from its own values; a write-only or encrypted property is never quoted and a row whose schema cannot be read gets none. Without the flag the result is returned as it came. Property hits only: a content hit gets no snippet until files carry a verdict (2.4). `_snippet` is a reserved parameter of the search handler. `ObjectsProvider` asks for it with every term, and `ObjectSearchResultFormatter` shows the snippet as plain text in the subline in place of the excerpt. The single-schema listing endpoint (`ObjectsController::indexFromMagicTable`, which does not go through `searchObjectsPaginated()`) does not attach snippets yet; that is what 2.3's API test reaches.
-- [ ] 2.3 Through the caller: `tests/e2e/ci/search-snippet.spec.ts` publishes an object with an anonymised attachment, searches with `_snippet=true` through the API and sees the marked passage from the anonymised copy, and sees none for a search that matches only the original.
+- [x] 2.3 Through the caller: `tests/e2e/ci/search-snippet.spec.ts` publishes an object with an anonymised attachment, searches with `_snippet=true` through the API and sees the marked passage from the anonymised copy, and sees none for a search that matches only the original.
   > Blocked 5 Dec (or-06, run 3): uploads now work in the sandbox (files_antivirus against a clamd stand-in), but the content half is not built: `SnippetBuilder::forContent()` has no caller and `SearchSnippetAttacher` quotes property hits only (2.2). A content snippet needs a file verdict, which waits on `redaction-release-safeguards` (open). This e2e runs once that change lands and wires `forContent()`.
+  > 5 Dec 2026 (or-11, overflow): the content half is wired. `ContentSnippetFinder` answers a row the content search
+  > found through a file (`@self.matchedFileId`) and that has no property passage: it quotes only an anonymised copy
+  > (`_anonymized`) of the same object whose stored verdict is `clean` (read through the new Kernel contract
+  > `RedactionVerdictReaderInterface`, bound to `RedactionVerdictStore`), that is published and that
+  > `FileReadRestrictionInterface` says the caller may read; the matched file first when it is a copy. A term only the
+  > original still holds is in no copy, so it is never quoted. Unit: `ContentSnippetFinderTest` (8),
+  > `SearchSnippetAttacherContentTest` (4), `RedactionVerdictReaderTest` (4); with `SnippetSafetyTest`,
+  > `SearchSnippetWiringTest` and `SearchSnippetContractTest` 36 tests OK on a Nextcloud 34 tree.
+  > `tests/e2e/ci/search-snippet.spec.ts`: 3 passed live (Nextcloud 34 + PostgreSQL 16, OpenRegister main + this branch,
+  > files_antivirus with a clamd stand-in): an anonymous visitor's `_content_search=true&_snippet=true` search quotes the
+  > copy with the word marked and without the redacted address; the address, only in the original, finds the object
+  > with no snippet; without `_snippet`, and with the copy depublished, no snippet. On main's code the first test fails
+  > (`snippet` undefined).
 - [x] 2.4 Until `redaction-release-safeguards` has landed, no file carries a verdict, so content snippets are never produced. Verify: `SnippetSafetyTest::testWithoutAVerdictNoContentSnippet`; the PR body says so if this change lands first.
+
+- [ ] 2.5 On PostgreSQL, produce the passage with `ts_headline` and the search configuration, as REQ-SDL-002 says.
+  > Open (or-11, 5 Dec): `SnippetBuilder` uses the window around the first substring match on every database. So a row
+  > the stemmed arm (1.2) found without a substring match, for example `omgevingsvergunningen` against a text holding
+  > `omgevingsvergunning`, gets no snippet. Property and content passages both go through `SnippetBuilder::passage()`.
 
 ## 3. Cross-app
 
