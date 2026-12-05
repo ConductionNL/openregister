@@ -337,3 +337,5 @@ NEEDS-COORDINATOR: merge thematiq#2948 (squash, "fix(frankendesk): the top bar e
 NOTE PIN frankendesk THEMATIQ_REF=<merge sha of thematiq#2948 and #2959, whichever lands last>
 Next FD run: publish run 47515361815 (thematiq #2948 head); after the merges measure at workspace-demo main. Left after that: bell count 3 vs 2 and Sidebar Mijn zaken 12 vs 5 (frankendesk seed data, FD's own). Lease released.
 2026-12-05T11:47:56Z thematiq#2948 MERGED (20351c7); NEEDS-COORDINATOR for #2948 cleared. Still open, no reviews, no conflicts: thematiq#2959, then workspace-demo#131 (with THEMATIQ_REF = #2959 merge, which also carries 20351c7). Lease released.
+2026-12-05T11:48:24Z thematiq#2959 MERGED (173d1db, carries #2948); NEEDS-COORDINATOR for #2959 cleared. workspace-demo#131 now also pins demos/frankendesk/apps.env THEMATIQ_REF=173d1dbc99a95316e234a8f2751d13a3403b92ad (head 304cd30), so the NOTE PIN lands with it.
+NEEDS-COORDINATOR: merge workspace-demo#131 (squash, "feat(frankendesk): Keycloak and the staff portal with the board's line icons, THEMATIQ_REF=173d1db (#131) [skip ci]"). Then next FD run measures frankendesk at workspace-demo main. Lease released.
