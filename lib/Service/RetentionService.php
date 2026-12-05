@@ -257,7 +257,8 @@ class RetentionService implements RetentionServiceInterface {
 	 * @param array       $archiveConfig  The schema's archive block
 	 * @param string|null $classification The record's effective category
 	 *
-	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>, classification: string|null}
+	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>,
+	 *                                 classification: string|null}
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */

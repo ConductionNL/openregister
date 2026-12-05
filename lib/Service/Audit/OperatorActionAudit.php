@@ -53,7 +53,12 @@ final class OperatorActionAudit implements OperatorActionAuditInterface {
 	}//end __construct()
 
 	/**
-	 * @inheritDoc
+	 * Record the action as the current user.
+	 *
+	 * @param string               $action  The audit action.
+	 * @param array<string, mixed> $changed What changed.
+	 *
+	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 */

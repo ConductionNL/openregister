@@ -38,17 +38,17 @@ final class DocumentRedactionServices {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param EntityRelationMapperInterface $entityRelationMapper   Used to honour skip-anonymization flags during the redaction pass.
-	 * @param OfficeDocumentSanitizer       $sanitizer              Office document sanitiser (DOCX / ODT).
-	 * @param AnonymisationLogMapper|null   $anonymisationLogMapper Mapper for per-run anonymisation log rows; null keeps the handler construct-safe
-	 *                                                              without persistence.
-	 * @param RedactionSettingsInterface|null $fileSettings          The file settings, for the mask form per entity type; null masks nothing.
-	 * @param ImageRedactionService|null    $images                 The image seam that burns decided regions; without it an image
-	 *                                                              is refused, never sent down the text path.
-	 * @param RedactionVerdictStore|null    $verdicts               Keeps the written copy's irreversibility verdict on the copy;
-	 *                                                              null verifies without keeping the verdict on the file.
-	 * @param DetectorRecordInterface|null $detectors  The detector version record each run stores;
-	 *                                                              null stores none.
+	 * @param EntityRelationMapperInterface   $entityRelationMapper   Used to honour skip-anonymization flags during the redaction pass.
+	 * @param OfficeDocumentSanitizer         $sanitizer              Office document sanitiser (DOCX / ODT).
+	 * @param AnonymisationLogMapper|null     $anonymisationLogMapper Mapper for per-run anonymisation log rows; null keeps the handler construct-safe
+	 *                                                                without persistence.
+	 * @param RedactionSettingsInterface|null $fileSettings           The file settings, for the mask form per entity type; null masks nothing.
+	 * @param ImageRedactionService|null      $images                 The image seam that burns decided regions; without it an image
+	 *                                                                is refused, never sent down the text path.
+	 * @param RedactionVerdictStore|null      $verdicts               Keeps the written copy's irreversibility verdict on the copy;
+	 *                                                                null verifies without keeping the verdict on the file.
+	 * @param DetectorRecordInterface|null    $detectors              The detector version record each run stores;
+	 *                                                                null stores none.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004

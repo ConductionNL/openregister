@@ -484,7 +484,11 @@ final class DestructionListRun {
 	 */
 	private function saveCertificate(): void {
 		$data        = $this->listData;
-		$certificate = $this->retentionService->certify(new ExecutedDestruction($data, $this->count['destroyed'], $data['executedAt']));
+		$certificate = $this->retentionService->certify(new ExecutedDestruction(
+			destructionList: $data,
+			destroyedCount: $this->count['destroyed'],
+			executedAt: $data['executedAt']
+		));
 		if (empty($this->settings['archivalRegister']) === true || empty($this->settings['destructionListSchema']) === true) {
 			return;
 		}

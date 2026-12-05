@@ -110,7 +110,8 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */

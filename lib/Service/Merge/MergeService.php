@@ -740,6 +740,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return array<string, mixed> The updated `mergeOperation` row.
 	 *
 	 * @throws RuntimeException When the operation is missing or no longer reversible.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
 	 *
 	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.4
 	 *
@@ -1446,7 +1447,10 @@ class MergeService implements ObjectMergerInterface {
 				continue;
 			}
 
-			if ($this->propertyRbac->canReadProperty(property: new SchemaProperty(schema: $schema, name: $property), request: new PropertyAccessRequest(object: $record)) === true) {
+			if ($this->propertyRbac->canReadProperty(
+				property: new SchemaProperty(schema: $schema, name: $property),
+				request: new PropertyAccessRequest(object: $record)
+			) === true) {
 				continue;
 			}
 

@@ -3,7 +3,8 @@
 /**
  * RedactionPlan
  *
- * What one PDF redaction run replaces and under which rules: the substitution map, the strict-validation policy and the structure-preservation option.
+ * What one PDF redaction run replaces and under which rules: the substitution map, the strict-validation policy and the structure-preservation
+ * option.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.

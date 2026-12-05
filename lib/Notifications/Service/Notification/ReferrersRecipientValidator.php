@@ -93,7 +93,12 @@ final class ReferrersRecipientValidator {
 			return [];
 		}
 
-		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', is_scalar($of) === true ? (string)$of : '');
+		$named = '';
+		if (is_scalar($of) === true) {
+			$named = (string)$of;
+		}
+
+		$detail = sprintf('kind=referrers of "%s" is not declared on the schema.', $named);
 		return [$entry->error(code: 'notification-recipient-referrers-bad-of', detail: $detail)];
 	}//end ofErrors()
 
