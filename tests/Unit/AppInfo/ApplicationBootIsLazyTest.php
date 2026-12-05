@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCP\IServerContainer;
 use ReflectionClass;
 
 class ApplicationBootIsLazyTest extends TestCase {
@@ -42,7 +42,8 @@ class ApplicationBootIsLazyTest extends TestCase {
 		$registry->expects($this->never())->method('addProvider');
 		$registry->expects($this->once())->method('setBuiltinLoader');
 
-		$server = $this->createMock(ContainerInterface::class);
+		// IServerContainer: Nextcloud 34 declares it as getServerContainer()'s return type, the ocp package only ContainerInterface.
+		$server = $this->createMock(IServerContainer::class);
 		$server->method('get')->willReturnCallback(
 			function (string $id) use (&$asked, $registry): mixed {
 				$asked[] = $id;
