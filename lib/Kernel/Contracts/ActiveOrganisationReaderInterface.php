@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * A component that keeps organisation-scoped records (export keys, for one)
  * asks this instead of naming Core's organisation service (ADR-013 Rule 1).
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 interface ActiveOrganisationReaderInterface {
 
@@ -37,7 +37,7 @@ interface ActiveOrganisationReaderInterface {
 	 *
 	 * @return string|null The UUID, or null when there is no user or no active organisation.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function activeOrganisationUuid(): ?string;
 }//end interface

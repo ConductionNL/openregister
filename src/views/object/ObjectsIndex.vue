@@ -23,7 +23,7 @@ import {
 				</template>
 				<template #action>
 					<NcButton variant="primary" @click="addObject">
-						Add Object
+						{{ t('openregister', 'Add object') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>

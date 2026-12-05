@@ -39,9 +39,9 @@ describe('DetailChartGrid', () => {
 		})
 
 		expect(wrapper.findAll('h3').map((h) => h.text())).toEqual([
-			'Audit Trail Actions',
+			'Audit trail actions',
 			'Objects by Schema',
-			'Objects by Size Distribution',
+			'Objects by size distribution',
 		])
 		expect(chartProps(wrapper)).toEqual([
 			{ type: 'line', height: '350', options: OPTIONS.auditOptions, series: [{ name: 'create', data: [1] }], labels: undefined },

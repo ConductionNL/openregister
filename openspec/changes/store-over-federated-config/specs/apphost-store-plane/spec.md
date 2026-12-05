@@ -81,6 +81,13 @@ report the refusal rather than installing part of the bundle.
 - **THEN** the flow exists on this instance
 - **AND** it is not written as an object of some other schema
 
+#### Scenario: Installing the same set again keeps one record of it
+
+- **GIVEN** a configuration set already installed from the store
+- **WHEN** an administrator installs the same set (same app, same title) again
+- **THEN** the install is tracked on the Configuration the first install created, at the new version
+- **AND** no second Configuration for that set is created
+
 ## MODIFIED Requirements
 
 ### Requirement: A store descriptor MUST carry every per-app parameter

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -72,6 +73,7 @@ class ImageRedactionService {
 	 * @param ImageBurner                 $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
+	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
 	 *
 	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md
 	 */
@@ -84,6 +86,7 @@ class ImageRedactionService {
 		private readonly ImageBurner $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
+		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
 	) {
 	}//end __construct()
 
@@ -115,7 +118,7 @@ class ImageRedactionService {
 					region: $region,
 					fileId: $fileId,
 					chunkId: $ocr['chunkId'],
-					organisation: $ocr['organisation']
+					organisation: $this->entityOrganisation?->forSource(sourceOrganisation: $ocr['organisation']) ?? $ocr['organisation']
 				);
 			}
 		}

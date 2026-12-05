@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\UserMigration
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-objects-are-not-exported-and-both-ends-say-so-req-pum-002
  */
 
 declare(strict_types=1);

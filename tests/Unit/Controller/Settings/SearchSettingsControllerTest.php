@@ -85,4 +85,24 @@ final class SearchSettingsControllerTest extends TestCase {
 
 		$this->assertSame(200, $controller->update(textSearchConfig: 'simple')->getStatus());
 	}
+
+	public function testTheConfigurationAsItStandsIsAcceptedOnMysqlWithoutSaving(): void {
+		$controller = $this->controllerOn(platformClass: MySQL80Platform::class);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$response = $controller->update(textSearchConfig: 'dutch');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['textSearchConfig' => 'dutch', 'stemming' => false, 'available' => []], $response->getData());
+	}
+
+	public function testAChangeIsStillRefusedOnMysql(): void {
+		$controller = $this->controllerOn(platformClass: MySQL80Platform::class);
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$response = $controller->update(textSearchConfig: 'simple');
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertStringContainsString('PostgreSQL only', $response->getData()['error']);
+	}
 }

@@ -108,7 +108,7 @@ class NotificationSubscriptionMapper extends QBMapper {
 		$entity->setCreated(new DateTime());
 
 		try {
-			// insert() fills in the id on the entity it is given and returns that same entity.
+			// The insert() call fills in the id on the entity it is given and returns that same entity.
 			$this->insert(entity: $entity);
 			return $entity;
 		} catch (DbException) {

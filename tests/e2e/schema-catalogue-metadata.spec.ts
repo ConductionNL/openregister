@@ -6,7 +6,7 @@ import type { APIRequestContext, Page } from '@playwright/test'
  *
  * A SCHEMA'S CATALOGUE CLASSIFICATION, SET IN THE DIALOG AND FILTERED ON.
  *
- * openspec/changes/modelling-type-catalogue-metadata task 4.2. The
+ * openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata task 4.2. The
  * administrator opens a schema in the edit dialog, picks "Internal" on the
  * Catalogue tab and saves; the schemas table shows the label in its
  * Classification column, and the column's header filter on "Internal" keeps

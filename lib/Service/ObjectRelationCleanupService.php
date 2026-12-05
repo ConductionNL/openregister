@@ -47,7 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
  *
  * @SuppressWarnings("PHPMD.CouplingBetweenObjects") Cleanup spans six entity services by design.
  *
- * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterface, ObjectTimelineLinksInterface {
 	/**
@@ -79,7 +79,7 @@ class ObjectRelationCleanupService implements ObjectRelationCleanupServiceInterf
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function cleanup(string $objectUuid): void {
 		// (a) Delete all notes (comments).

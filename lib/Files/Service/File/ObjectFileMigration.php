@@ -196,6 +196,9 @@ class ObjectFileMigration {
 			$this->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
 		}
 
+		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
+		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0);
+
 		return $this->tally;
 	}//end run()
 
@@ -503,6 +506,7 @@ class ObjectFileMigration {
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;
 		$this->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
+		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, false);
 		$this->logger->warning(
 			message: '[ObjectFileMigration] ' . self::REFUSAL_MESSAGE . ' Reason: ' . $reason,
 			context: ['file' => __FILE__, 'line' => __LINE__]

@@ -38,7 +38,7 @@ interface ObjectRelationCleanupServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function cleanup(string $objectUuid): void;
 }//end interface

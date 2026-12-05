@@ -36,7 +36,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use DateTimeInterface;
 /**
  * Intersects a token grant with a resolved authorization block.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class TokenGrantNarrower {
 
@@ -97,7 +97,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array<string, mixed>|null The block to evaluate.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function narrow(array|null $authorization, TokenGrantUse $use): array|null {
 		if ($use->grant === null) {
@@ -151,7 +151,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array{verbs: array<int, string>, tokenId: string, expired: bool, inScope: bool, match?: array<string, mixed>} The marker.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	private static function markerOf(TokenNarrowing $run, array $permitted): array {
 		$marker = [
@@ -176,7 +176,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return mixed The clause with the subject resolved.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	private static function withSubject(mixed $value, string $subject): mixed {
 		if (is_array($value) === true) {
@@ -206,7 +206,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array<string, mixed>|null The condition, or null for none.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
 	 */
 	public function markerMatch(?array $authorization): ?array {
 		$marker = ($authorization[self::MARKER] ?? null);
@@ -268,7 +268,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return bool True when no token narrows this, or the token permits it.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function markerPermits(?array $authorization, string $action): bool {
 		if (is_array($authorization) === false) {

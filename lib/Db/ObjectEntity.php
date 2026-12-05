@@ -1116,7 +1116,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return array<int, string>|null The property names, or null when not derived.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function getReadOnlyProperties(): ?array {
 		return $this->readOnlyProperties;
@@ -1131,7 +1131,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function setReadOnlyProperties(?array $properties): void {
 		$this->readOnlyProperties = $properties;
@@ -2576,7 +2576,7 @@ class ObjectEntity extends Entity implements JsonSerializable, ObjectEntityInter
 	 *
 	 * @return bool True for a stored `draft` status.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function isDraft(): bool {
 		return $this->status === self::STATUS_DRAFT;

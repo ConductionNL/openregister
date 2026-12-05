@@ -194,7 +194,7 @@ export default {
 		/**
 		 * The closed vocabularies of the dialog's Catalogue tab (classification and update frequency).
 		 *
-		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.1
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
 		 * @return {object}
 		 */
 		catalogueVocabulary() {

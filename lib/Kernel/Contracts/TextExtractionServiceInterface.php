@@ -61,7 +61,20 @@ interface TextExtractionServiceInterface {
 	 *
 	 * @throws Exception If the file does not exist or the extraction fails.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function reextractFile(int $fileId): void;
+
+	/**
+	 * Extract a file's text, chunk it and detect entities, when its chunks are out of date.
+	 *
+	 * @param int $fileId The Nextcloud file id.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception If the file does not exist or the extraction fails.
+	 *
+	 * @spec openspec/specs/search-index/spec.md
+	 */
+	public function extractFile(int $fileId): void;
 }//end interface

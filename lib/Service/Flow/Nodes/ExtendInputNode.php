@@ -63,7 +63,13 @@ use UnexpectedValueException;
 /**
  * Puts the objects that configured properties refer to on each item.
  */
-class ExtendInputNode extends ObjectNodeBase implements IFlowNode, ExtendInputNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy {
+class ExtendInputNode extends ObjectNodeBase implements
+	IFlowNode,
+	ExtendInputNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeConfigForm,
+	IFlowNodeTaxonomy
+{
 
 	/**
 	 * The step type.
@@ -228,7 +234,7 @@ class ExtendInputNode extends ObjectNodeBase implements IFlowNode, ExtendInputNo
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;
@@ -379,7 +385,10 @@ class ExtendInputNode extends ObjectNodeBase implements IFlowNode, ExtendInputNo
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException(
-				$this->presentation->l10n->t('The extend-references step could not read object "%1$s" in field "%2$s": %3$s', [$identifier, $property, $e->getMessage()]),
+				$this->presentation->l10n->t(
+					'The extend-references step could not read object "%1$s" in field "%2$s": %3$s',
+					[$identifier, $property, $e->getMessage()]
+				),
 				0,
 				$e
 			);

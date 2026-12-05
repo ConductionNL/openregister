@@ -305,10 +305,10 @@ exports[`dialog clearCacheModal asks 1`] = `
   </slot-actions>
   <slot-default>
     <div class="dialog-content">
-      <h3>🗑️ Clear Cache</h3>
-      <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+      <h3>🗑️ t:Clear cache</h3>
+      <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
       <div class="cache-type-selection">
-        <h4>Cache Type:</h4>
+        <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
             <slot-default>Clear All Cache (Recommended)</slot-default>
@@ -365,10 +365,10 @@ exports[`dialog clearCacheModal confirms 1`] = `
   </slot-actions>
   <slot-default>
     <div class="dialog-content">
-      <h3>🗑️ Clear Cache</h3>
-      <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+      <h3>🗑️ t:Clear cache</h3>
+      <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
       <div class="cache-type-selection">
-        <h4>Cache Type:</h4>
+        <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
             <slot-default>Clear All Cache (Recommended)</slot-default>
@@ -439,10 +439,10 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
   </slot-actions>
   <slot-default>
     <div class="dialog-content">
-      <h3>🗑️ Clear Cache</h3>
-      <p class="warning-text"> Select the type of cache to clear. This action cannot be undone and may temporarily impact performance. </p>
+      <h3>🗑️ t:Clear cache</h3>
+      <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
       <div class="cache-type-selection">
-        <h4>Cache Type:</h4>
+        <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
             <slot-default>Clear All Cache (Recommended)</slot-default>
@@ -490,7 +490,7 @@ exports[`dialog clearTableDialog asks 1`] = `
       <p>D</p>
       <p><strong>C</strong></p>
       <p class="warning-text">W</p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -538,7 +538,7 @@ exports[`dialog clearTableDialog confirms 1`] = `
       <p>D</p>
       <p><strong>C</strong></p>
       <p class="warning-text">W</p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -598,7 +598,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
       <p>D</p>
       <p><strong>C</strong></p>
       <p class="warning-text">W</p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -633,7 +633,7 @@ exports[`dialog configuration asks 1`] = `
   </slot-actions>
   <slot-default>
     <div class="formContainer">
-      <p> Are you sure you want to delete the configuration "C"? </p>
+      <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
     </div>
   </slot-default>
@@ -698,7 +698,7 @@ exports[`dialog configuration reports a refusal 1`] = `
   </slot-actions>
   <slot-default>
     <div class="formContainer">
-      <p> Are you sure you want to delete the configuration "C"? </p>
+      <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
     </div>
     <x-ncnotecard type="error">
@@ -728,7 +728,7 @@ exports[`dialog configuration shows the busy state 1`] = `
   </slot-actions>
   <slot-default>
     <div class="formContainer">
-      <p> Are you sure you want to delete the configuration "C"? </p>
+      <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
     </div>
   </slot-default>
@@ -753,7 +753,7 @@ exports[`dialog endpoint asks 1`] = `
   </slot-actions>
   <slot-default>
     <div class="modal">
-      <p> Are you sure you want to delete the endpoint <b>E</b>? </p>
+      <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
     </div>
   </slot-default>
@@ -823,7 +823,7 @@ exports[`dialog endpoint reports a refusal 1`] = `
   </slot-actions>
   <slot-default>
     <div class="modal">
-      <p> Are you sure you want to delete the endpoint <b>E</b>? </p>
+      <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
     </div>
   </slot-default>
@@ -848,7 +848,7 @@ exports[`dialog endpoint shows the busy state 1`] = `
   </slot-actions>
   <slot-default>
     <div class="modal">
-      <p> Are you sure you want to delete the endpoint <b>E</b>? </p>
+      <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
     </div>
   </slot-default>
@@ -859,9 +859,9 @@ exports[`dialog rebaseDialog asks 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -893,9 +893,9 @@ exports[`dialog rebaseDialog confirms 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -939,9 +939,9 @@ exports[`dialog rebaseDialog shows the busy state 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -962,9 +962,9 @@ exports[`dialog rebaseModal asks 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -996,9 +996,9 @@ exports[`dialog rebaseModal confirms 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -1042,9 +1042,9 @@ exports[`dialog rebaseModal shows the busy state 1`] = `
 "<x-ncdialog open="true" name="Confirm Rebase Operation">
   <slot-default>
     <div class="rebase-dialog-content">
-      <h3>⚠️ Confirm Rebase Operation</h3>
-      <p> This operation will recalculate deletion times for all objects and logs based on current retention settings. It will also assign default owners and organizations to objects that don't have them assigned. </p>
-      <p><strong>This operation may take some time to complete.</strong></p>
+      <h3>⚠️ t:Confirm rebase</h3>
+      <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
+      <p><strong>t:This operation may take some time to complete.</strong></p>
       <div class="dialog-actions">
         <x-ncbutton>
           <slot-default>t:Cancel</slot-default>
@@ -1187,7 +1187,7 @@ exports[`dialog removeUser asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Are you sure you want to remove user <strong>alice</strong> from this organisation? </p>
+    <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -1220,7 +1220,7 @@ exports[`dialog removeUser confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Are you sure you want to remove user <strong>alice</strong> from this organisation? </p>
+    <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -1265,7 +1265,7 @@ exports[`dialog removeUser shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Are you sure you want to remove user <strong>alice</strong> from this organisation? </p>
+    <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
 `;

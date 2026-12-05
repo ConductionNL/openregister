@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);

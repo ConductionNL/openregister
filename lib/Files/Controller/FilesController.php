@@ -1395,7 +1395,7 @@ class FilesController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-file-added-event/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
 	 */
 	private function dispatchFileAdded(ObjectEntity $object, File $file): void {
 		$event = new FileAddedEvent(
@@ -1447,7 +1447,11 @@ class FilesController extends Controller {
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
 
-		return $this->scannedUpload(file: $file, formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched), verdict: $verdict);
+		return $this->scannedUpload(
+			file: $file,
+			formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched),
+			verdict: $verdict
+		);
 	}//end addFetchedFile()
 
 	/**

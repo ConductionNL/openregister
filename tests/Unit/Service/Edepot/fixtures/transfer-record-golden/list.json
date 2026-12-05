@@ -8,8 +8,8 @@
                     "schema": "edepotTransfer"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [
@@ -17,6 +17,10 @@
         [
             {
                 "uuid": "a"
+            },
+            {
+                "id": "x",
+                "uuid": "x"
             },
             {
                 "uuid": "b"
@@ -32,8 +36,8 @@
                     "schema": "edepotTransfer"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [

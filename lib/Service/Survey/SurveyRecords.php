@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
  * by a global slug lookup: a schema slug is unique per organisation only, so
  * a bare `find('surveyQuestion')` could resolve another tenant's copy.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 class SurveyRecords {
 
@@ -90,6 +90,17 @@ class SurveyRecords {
 	public const INVITATION_CAP = 1000;
 
 	/**
+	 * The scope of a sibling read: no RBAC, no tenant narrowing.
+	 *
+	 * These reads serve a respondent who holds no account (the link is their
+	 * proof), a fatigue count that must see every invitation in the instance, and
+	 * results the controllers gate on the survey's reader roles themselves. A
+	 * caller-scoped read returned no questions on the public door, so a form
+	 * rendered empty and no required question was ever enforced.
+	 */
+	private const SYSTEM_SCOPE = ['_rbac' => false, '_multitenancy' => false];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param SchemaCatalogInterface $catalog The registers, schemas and object tables.
@@ -106,7 +117,7 @@ class SurveyRecords {
 	 *
 	 * @return string|null The schema slug.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function schemaSlugOf(ObjectEntity $object): ?string {
 		$reference = (string)$object->getSchema();
@@ -125,7 +136,7 @@ class SurveyRecords {
 	 *
 	 * @return array<string, mixed>|null The survey.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function survey(ObjectEntity $within, string $surveyUuid): ?array {
 		$table = $this->table(within: $within, slug: self::SURVEY);
@@ -153,7 +164,7 @@ class SurveyRecords {
 	 *
 	 * @return array<int, array<string, mixed>> The questions.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function questions(ObjectEntity $within, string $surveyUuid): array {
 		$questions = [];
@@ -178,7 +189,7 @@ class SurveyRecords {
 	 *
 	 * @return bool True when at least one answer set exists.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function hasAnswers(ObjectEntity $within, string $surveyUuid): bool {
 		return $this->rowsOf(within: $within, slug: self::ANSWER_SET, surveyUuid: $surveyUuid, limit: 1) !== [];
@@ -192,7 +203,7 @@ class SurveyRecords {
 	 *
 	 * @return array<int, array<string, mixed>> The answer sets, at most ANSWER_SET_CAP.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function answerSets(ObjectEntity $within, string $surveyUuid): array {
 		$answerSets = [];
@@ -210,7 +221,7 @@ class SurveyRecords {
 	 *
 	 * @return ObjectEntity An unsaved object that only names the register.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public static function placeIn(string $register): ObjectEntity {
 		$probe = new ObjectEntity();
@@ -234,7 +245,7 @@ class SurveyRecords {
 			return [];
 		}
 
-		return $this->rowsWhere(within: $within, slug: $slug, filters: ['object->survey' => $surveyUuid], limit: $limit);
+		return $this->rowsWhere(within: $within, slug: $slug, filters: ['survey' => $surveyUuid], limit: $limit);
 	}//end rowsOf()
 
 	/**
@@ -248,7 +259,7 @@ class SurveyRecords {
 	 *
 	 * @return array<int, ObjectEntity> The invitations, at most INVITATION_CAP.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
 	 */
 	public function invitationsTo(ObjectEntity $within, string $respondent): array {
 		$respondent = trim($respondent);
@@ -259,7 +270,7 @@ class SurveyRecords {
 		return $this->rowsWhere(
 			within: $within,
 			slug: self::INVITATION,
-			filters: ['object->respondent' => $respondent],
+			filters: ['respondent' => $respondent],
 			limit: self::INVITATION_CAP
 		);
 	}//end invitationsTo()
@@ -272,7 +283,7 @@ class SurveyRecords {
 	 *
 	 * @return RegisterSchema|null The table, or null when the register holds no such schema.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
 	 */
 	public function tableOf(ObjectEntity $within, string $slug): ?RegisterSchema {
 		return $this->table(within: $within, slug: $slug);
@@ -297,7 +308,7 @@ class SurveyRecords {
 		return $this->catalog->tables()->findAllListed(
 			request: new MagicListRequest(
 				table: $table,
-				query: new ListQuery(limit: $limit, filters: $filters)
+				query: new ListQuery(limit: $limit, filters: array_merge($filters, self::SYSTEM_SCOPE))
 			)
 		);
 	}//end rowsWhere()

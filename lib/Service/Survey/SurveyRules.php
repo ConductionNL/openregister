@@ -35,7 +35,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -107,7 +107,7 @@ class SurveyRules {
 	 *
 	 * @return string|null The refusal, or null when nothing changes.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function refuseAnonymityChange(array $survey, string $proposed): ?string {
 		$current = (string)($survey['anonymity'] ?? self::ATTRIBUTED);
@@ -130,7 +130,7 @@ class SurveyRules {
 	 *
 	 * @return bool True when the edit must raise the version.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function editRaisesVersion(int $answerSetCount): bool {
 		return $answerSetCount > 0;
@@ -144,7 +144,7 @@ class SurveyRules {
 	 *
 	 * @return int The version to store.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function versionAfterEdit(array $survey, int $answerSetCount): int {
 		$version = (int)($survey['version'] ?? 1);
@@ -162,7 +162,7 @@ class SurveyRules {
 	 *
 	 * @return string|null The refusal, or null when the link works.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function refuseInvitation(InvitationVisit $visit): ?string {
 		$invitation = $visit->invitation;
@@ -229,7 +229,7 @@ class SurveyRules {
 	 *
 	 * @return string[] The refusals, one per missing required question.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function refuseSubmission(array $questions, array $answers): array {
 		$answered = self::answeredQuestions(answers: $answers);
@@ -309,7 +309,7 @@ class SurveyRules {
 	 *
 	 * @return array{withheld: bool, count: int, reason: string} What to show.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function disclosure(array $survey, int $responseCount): array {
 		$anonymity = (string)($survey['anonymity'] ?? self::ATTRIBUTED);
@@ -354,7 +354,7 @@ class SurveyRules {
 	 *
 	 * @return string|null The block reason, or null when they may be asked.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function refuseForFatigue(int $recentInvitations, FatigueLimit $limit): ?string {
 		if ($recentInvitations < $limit->maximum) {
@@ -377,7 +377,7 @@ class SurveyRules {
 	 *
 	 * @return array<string, mixed> The answer set to store.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function scrubRespondent(array $answerSet, array $survey): array {
 		if ((string)($survey['anonymity'] ?? self::ATTRIBUTED) !== self::ANONYMOUS) {

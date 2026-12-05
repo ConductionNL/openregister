@@ -110,7 +110,7 @@ class ReportRenderService {
 	 * @throws InvalidArgumentException When the format is unsupported.
 	 * @throws \OCA\OpenRegister\Exception\OfficeServerRequiredException When a PDF is asked for and no office server converts it.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function renderContent(ReportContent $content, string $format): array {
 		$this->assertSupportedFormat(format: $format);

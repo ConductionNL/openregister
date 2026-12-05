@@ -86,6 +86,8 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 		'anonymized' => ['setAnonymized', 'bool', false],
 		'skipAnonymization' => ['setSkipAnonymization', 'bool', false],
 		'bases' => ['setBases', 'raw', false],
+		'capacity' => ['setCapacity', '?string', true],
+		'capacitySource' => ['setCapacitySource', '?string', true],
 	];
 
 	/**
@@ -266,7 +268,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
 	 *                                    `position_start` and `redaction_decision`.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function findDetectionsForReview(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
@@ -724,7 +726,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 */
 	public function findEntitiesForAnonymization(int $fileId): array {
 		$qb = $this->selectFileEntities(fileId: $fileId);
-		$qb->addSelect('r.bases');
+		$qb->addSelect('r.bases', 'r.policy_match');
 		$qb->andWhere($qb->expr()->eq('r.skip_anonymization', $qb->createNamedParameter(false, IQueryBuilder::PARAM_BOOL)))
 			->orderBy('r.position_start', 'ASC');
 
@@ -989,7 +991,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws CustomValidationException When the decision is unknown or contradicts the skip flag.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function assertDecisionShape(array $fields): void {
 		if (array_key_exists('decision', $fields) === false) {
@@ -1050,7 +1052,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.1
 	 */
 	private static function stampDecider(EntityRelation $relation, ?IUser $actingUser): void {
 		if ($relation->getRedactionDecision() === EntityRelation::DECISION_UNDECIDED) {
@@ -1262,7 +1264,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 *
 	 * @throws DecisionConflictException When guarded and the stored link changed in the meantime.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.

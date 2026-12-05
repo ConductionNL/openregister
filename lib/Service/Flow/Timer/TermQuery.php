@@ -46,7 +46,7 @@ final class TermQuery {
 	 * @param ResolvedWorkingCalendar|null $resolution How the calendar was resolved, when it was; null for a definition given as is.
 	 *
 	 * @spec openspec/specs/flow-business-timers/spec.md
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public function __construct(
 		public readonly WorkingCalendar $calendar,
@@ -68,7 +68,7 @@ final class TermQuery {
 	 *
 	 * @return self The query.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-working-calendar-resolves-per-record-type-unit-and-instance-req-wca-005
 	 */
 	public static function resolved(ResolvedWorkingCalendar $resolution, DateTimeInterface $anchor, array $sla, array $ladder = []): self {
 		return new self(calendar: $resolution->calendar, anchor: $anchor, sla: $sla, ladder: $ladder, resolution: $resolution);

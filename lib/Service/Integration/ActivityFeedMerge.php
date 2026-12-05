@@ -41,7 +41,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Merges the bounded pages of an object's activity sources into one feed.
  *
- * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 class ActivityFeedMerge {
 
@@ -92,10 +92,21 @@ class ActivityFeedMerge {
 	public const MAX_PAGE_SIZE = 200;
 
 	/**
+	 * Constructor.
+	 *
+	 * @param ActivityFeedRowScope $scope The actor and visibility admission of a row.
+	 */
+	public function __construct(
+		private readonly ActivityFeedRowScope $scope = new ActivityFeedRowScope(),
+	) {
+	}//end __construct()
+
+	/**
 	 * The newest page of a merged feed.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $bySource Rows per kind, each already bounded by its own source.
-	 * @param array<string,mixed>                          $options  `pageSize`, `includeReads`, `kinds`, `from`, `until`, `before`.
+	 * @param array<string,mixed>                          $options  `pageSize`, `includeReads`, `kinds`, `actor`, `visibility`, `from`,
+	 *                                                               `until`, `before`.
 	 *
 	 * @return array{rows:array<int,array<string,mixed>>,nextCursor:?int,counts:array<string,int>}
 	 *         The page, the cursor the next page asks every source for, and how many rows each kind contributed.
@@ -201,7 +212,9 @@ class ActivityFeedMerge {
 			// does not. A row that linked to the object it is already on would
 			// be a link back to the page the reader is standing on.
 			'url' => (string)($row['url'] ?? ''),
-			'visibility' => (string)($row['visibility'] ?? ''),
+			// A row that declares no flag is internal: only an explicit
+			// `public` reaches a caller without `update` on the object.
+			'visibility' => $this->scope->visibilityOf(row: $row),
 		];
 	}//end normalise()
 
@@ -233,11 +246,12 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the row is shown.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admits(array $row, array $options): bool {
 		return ($this->admitsKind(row: $row, options: $options) === true
 			&& $this->admitsRead(row: $row, options: $options) === true
+			&& $this->scope->admits(row: $row, options: $options) === true
 			&& $this->admitsWindow(row: $row, options: $options) === true);
 	}//end admits()
 
@@ -251,7 +265,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the kind is admitted.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsKind(array $row, array $options): bool {
 		$kinds = ($options['kinds'] ?? null);
@@ -274,7 +288,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the row is not a hidden read.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsRead(array $row, array $options): bool {
 		$includeReads = (($options['includeReads'] ?? false) === true);
@@ -296,7 +310,7 @@ class ActivityFeedMerge {
 	 *
 	 * @return bool True when the timestamp is admitted.
 	 *
-	 * @spec openspec/changes/activity-leaf/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
+	 * @spec openspec/specs/integration-activity/spec.md#requirement-reads-are-hidden-unless-asked-for
 	 */
 	private function admitsWindow(array $row, array $options): bool {
 		$timestamp = $row['timestamp'];

@@ -176,6 +176,7 @@ Follow `openspec/woo-build-rules.md`.
     (`DocumentBytePathTest`, a guard and not marked fails today, passes on both).
 - [ ] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
   (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
+  - 5 Dec (or-11, run 5): full unit suite on main 7165a179 in the sandbox (Nextcloud 34, SQLite): `Tests: 70058, Errors: 33, Failures: 40` (exit 2). None in this change's tests. Re-run of the failing classes on main 863b6120: 33 errors, 38 failures in 35 classes, all outside this change (migration and live-query tests against SQLite, `ComponentDefinitionTest` component-map rows, `RegistersControllerWritesGoldenTest`, `FlowJsonTest`/`FlowWiringTest` from the flow-sharing and write-file work). Left open until main is green; NOTE in COORDINATOR-QUEUE.md.
 - [ ] V.4 Gates: `run-hydra-gates.sh --base origin/development` from `vendor/conduction/hydra-gates` (without `--base`
   the gates read NOT APPLICABLE, which is not a pass), and count the gates that ran. Then once before push:
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the
