@@ -181,6 +181,13 @@ Follow `openspec/woo-build-rules.md`.
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the
   coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR
   body that it is arithmetic.
+  - Seen (hermiq overflow, 5 Dec): `run-hydra-gates.sh --scope-to-diff --base f5eb388a` on the phpcs/phpmd fix: 115
+    gate lines, 37 PASS, 60 NOT APPLICABLE, 2 FAIL, both outside this change (gate 67: 24 `lib/Contract/` files not
+    shipped in hydra-gates/contracts; gate 102: 6 manifest strings without an nl.json key). phpcs, phpmd, phpstan and
+    psalm are clean on the ten files this change added (phpcs had a 157-character line in `DocumentStore`, phpmd a
+    class length of 1007 in `DocumentStoreMove`; both fixed, the stream hash is now `DocumentStreamHash`). Still
+    open: `composer check:strict` on the whole tree is red on inherited findings (see near-duplicate-documents-by-text
+    V.3), and V.3's full suite does not finish in a sandbox run.
 - [ ] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No
   `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; 11.11 counts as
   `production` only once it ships in a store release.
