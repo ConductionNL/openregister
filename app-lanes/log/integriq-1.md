@@ -31,4 +31,4 @@ DONE
 2026-12-05T17:28:20Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T163321-2bd4a3ed (expires 18:03Z; overflow leases digipoort-sbr-filing + messaging-payment-command held to 18:34Z, no branch or log write since 16:34Z; next firing after 18:03Z may take over)
 - 2026-12-05T18:28:44Z TAKEOVER expired lease app-integriq-1 (holder integriq-1-20261205T163321-2bd4a3ed expired 18:03Z); OVERFLOW run start (integriq-1-20261205T182826-3faaa2db)
 - 2026-12-05T18:30:32Z START OVERFLOW openregister/rbac-cross-organisation-is-explicit 5.1 (integriq's marker PR, own lane per DECISION or-x1) branch app-lane/integriq-1/rbac-cross-organisation-is-explicit-integriq (lease xrepo-integriq-rbac-cross-organisation-is-explicit). Own scope and OR/dossiq tails otherwise blocked or leased.
->>>>>>> e49d4952b71492d2719edabfbe792bd95991184d
+2026-12-05T18:38:41Z duplicate firing ended at once: lease app-integriq-1 held by integriq-1-20261205T182826-3faaa2db (taken 18:28Z, expires 22:28Z; working OVERFLOW openregister/rbac-cross-organisation-is-explicit 5.1). Removed a stray merge-marker line this firing wrote.
