@@ -74,3 +74,4 @@
 - 2026-12-05T18:01:48Z MERGED openregister#12290 (73458506): platform-provided-capabilities 3.1 pass 9, EndpointDetails off the ratchet (22 -> 21 files), 3 new keys in all 37 bundles, jest Endpoint 10/10
 - 2026-12-05T18:04:29Z MERGED openregister#12294 (9e09de54): platform-provided-capabilities 3.1 pass 10, ViewObjectAuditTrail off the ratchet (21 -> 20 files), 4 new keys in all 37 bundles, fr/sv cognate Session
 - 2026-12-05T18:06:09Z MERGED openregister#12299 (a5e22868): platform-provided-capabilities 3.1 pass 11, ExploreSchema off the ratchet (20 -> 19 files), hand-built plural removed, 1 new key
+- 2026-12-05T18:08:28Z MERGED openregister#12303 (a273dfed): platform-provided-capabilities 3.1 pass 12, IntegrationsView off the ratchet (19 -> 18 files), 3 new keys
