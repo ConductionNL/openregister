@@ -33,3 +33,4 @@
 - 2026-12-05T23:32:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12521 (a16e9745): MdtoBestandGenerator::missingInputs direct (21 tests, 7/7 mutations; was only mocked).
 - 2026-12-05T23:33:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12522 (c4179220): FIX working-calendar exceptions and working-pattern absences accepted 'Y-m-d\n' (silently ignored holiday/absence); refusal case each, 470 timer tests green.
 - 2026-12-05T23:34:48Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12523 (177e4049): FIX ImportValueCaster::dateTime (3 patterns) + ObjectDateValues::dateOnly lacked D (import mangled 'Y-m-d\n', save kept the newline); 495 import/date tests green.
+- 2026-12-05T23:36:05Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12525 (bac82474): FIX TagStepConfig::colour lacked D ('d94c3d\n' reached the tag colour); 38 tag tests green. D-gap sweep closed in tasks.md (sites left on purpose named there).
