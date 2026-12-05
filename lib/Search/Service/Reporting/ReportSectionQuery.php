@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
@@ -145,7 +146,7 @@ class ReportSectionQuery {
 	 */
 	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
 		if ($this->dates === null) {
-			throw new \InvalidArgumentException('DATEDIFF is not available here');
+			throw new InvalidArgumentException('DATEDIFF is not available here');
 		}
 
 		return $this->dates->average(source: $source, filter: $filter, dates: $dates);

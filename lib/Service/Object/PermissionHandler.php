@@ -706,7 +706,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True when the caller is refused every action on this object.
 	 *
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function draftIsKeptFromCaller(PermissionAsk $ask): bool {
 		if ($ask->object === null || $ask->object->isDraft() === false) {
@@ -1131,7 +1131,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return bool True if the user has permission.
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function grantVerdict(PermissionCheck $check): bool {
 		// The token ceiling first: the private-scope admit, the read-grant admit,
@@ -2226,7 +2226,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *         The denial that decided it, or null when no deny reaches this caller.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function denialFor(DenialQuestion $question, ?string $userId = null): ?array {
 		$resolver = $this->denyResolver();
@@ -2808,7 +2808,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flags are the caller's posture, passed through.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function bulkCaller(bool $rbac, bool $multitenancy): BulkCaller {
 		$user   = $this->caller->userSession->getUser();

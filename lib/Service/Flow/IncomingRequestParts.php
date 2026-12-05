@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * The headers and query parameters of the current request.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
  */
 class IncomingRequestParts {
 
@@ -37,7 +37,7 @@ class IncomingRequestParts {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
 	 */
 	public function headers(): array {
 		$headers = [];
@@ -61,7 +61,7 @@ class IncomingRequestParts {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
 	 */
 	public function query(): array {
 		return $_GET;
@@ -72,7 +72,7 @@ class IncomingRequestParts {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
 	 */
 	public function httpMethod(): string {
 		return strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'POST'));

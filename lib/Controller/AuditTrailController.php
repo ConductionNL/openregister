@@ -65,6 +65,9 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
 
 /**
  * Class AuditTrailController
@@ -442,16 +445,16 @@ class AuditTrailController extends Controller {
 	 */
 	private static function periodBound(string $value, bool $endOfDay): string {
 		try {
-			$date = new \DateTimeImmutable($value);
+			$date = new DateTimeImmutable($value);
 		} catch (\Exception) {
-			throw new \InvalidArgumentException(sprintf('"%s" is not a date.', $value));
+			throw new InvalidArgumentException(sprintf('"%s" is not a date.', $value));
 		}
 
 		if ($endOfDay === true && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1) {
 			$date = $date->setTime(23, 59, 59);
 		}
 
-		return $date->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+		return $date->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
 	}//end periodBound()
 
 	/**
@@ -1059,7 +1062,7 @@ class AuditTrailController extends Controller {
 	 *
 	 * @return bool False without a session user.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function inAdminGroup(): bool {
 		$user = $this->userSession->getUser();

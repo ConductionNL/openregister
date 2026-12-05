@@ -98,21 +98,6 @@ use OCP\AppFramework\Db\Entity;
 class ScheduledReport extends Entity implements JsonSerializable, ScheduledReportInterface {
 
 	/**
-	 * The kind of an object export, the default.
-	 */
-	public const KIND_EXPORT = 'export';
-
-	/**
-	 * The kind of the daily connection report.
-	 */
-	public const KIND_CONNECTION_HEALTH = 'connection-health';
-
-	/**
-	 * The kind that runs a report template over the period that just ended.
-	 */
-	public const KIND_REPORT_TEMPLATE = 'report-template';
-
-	/**
 	 * The owning Nextcloud user id.
 	 *
 	 * @var string|null

@@ -1345,7 +1345,6 @@ class MagicSearchHandler {
 	private function applyContentFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
 		$query  = $run->query;
-		$schema = $run->schema();
 		// Extract and clean filters from the query.
 		$metadataFilters = $query['@self'] ?? [];
 		$objectFilters = array_filter(
@@ -3844,7 +3843,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function resolveArchivedMode(array $query): string {
 		if (array_key_exists('_archived', $query) === false) {
@@ -4469,7 +4468,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function refuseEncryptedFieldFilters(array $filters, ?array $properties): void {
-		foreach ($filters as $field => $value) {
+		foreach (array_keys($filters) as $field) {
 			if (is_string($field) === true
 				&& ($properties[$field]['x-openregister-encrypted'] ?? false) === true
 			) {
@@ -6290,6 +6289,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function postgresTranslatableSortSql(string $column, array $codes): string {
 		// One JSON string value: quotes around anything but an unescaped quote.
@@ -6315,6 +6316,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function mysqlTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];
@@ -6340,6 +6343,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function sqliteTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];

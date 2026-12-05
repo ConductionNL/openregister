@@ -83,4 +83,25 @@ class RenderObjectVisitKeyTest extends TestCase {
 		$this->assertNull(actual: RenderObject::visitKey(object: $this->object(uuid: null, schema: '66')));
 		$this->assertNull(actual: RenderObject::visitKey(object: $this->object(uuid: '', schema: '66')));
 	}//end testNoIdentifierNoKey()
+
+	/**
+	 * Only an exact uuid, in any case, is a key of its own; a near miss is a table key of its schema.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAnExactUuidIsItsOwnKey(): void {
+		$upper = '6FDE3A96-12C1-4659-B3D8-A598E2F493D6';
+		$this->assertSame(expected: $upper, actual: RenderObject::visitKey(object: $this->object(uuid: $upper, schema: '66')));
+
+		$nearMisses = [
+			"6fde3a96-12c1-4659-b3d8-a598e2f493d6\n",
+			' 6fde3a96-12c1-4659-b3d8-a598e2f493d6',
+			'6fde3a96-12c1-4659-b3d8-a598e2f493d',
+			'6fde3a9612c14659b3d8a598e2f493d6',
+			'xfde3a96-12c1-4659-b3d8-a598e2f493d6',
+		];
+		foreach ($nearMisses as $key) {
+			$this->assertSame(expected: 'schema:66:'.$key, actual: RenderObject::visitKey(object: $this->object(uuid: $key, schema: '66')));
+		}
+	}//end testOnlyAnExactUuidIsItsOwnKey()
 }//end class

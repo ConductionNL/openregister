@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
 use OCA\OpenRegister\Service\Party\PartySearchService;
 use OCP\IAppConfig;
 use RuntimeException;
+use InvalidArgumentException;
 
 /**
  * Handler for configuration settings operations.
@@ -524,7 +525,7 @@ class ConfigurationSettingsHandler {
 		}
 
 		if (is_string($audit['administrativeRetention']) === false) {
-			throw new \InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
+			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
 		}
 
 		$period = trim($audit['administrativeRetention']);

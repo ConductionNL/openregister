@@ -440,7 +440,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 * @throws MissingConfigException If config is unset and no default.
 	 * @throws SchemaNotFoundException If the value does not resolve in the caller tenant.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function lookupSchemaInRegister(ConfigLookup $lookup, Register $register): Schema {
 		$this->maybeFlushOnTenantSwitch();

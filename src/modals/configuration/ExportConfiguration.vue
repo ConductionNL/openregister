@@ -29,7 +29,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton label="Cancel" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading || !isValid"

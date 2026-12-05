@@ -153,6 +153,8 @@ export default {
 	},
 
 	methods: {
+		t,
+
 		/**
 		 * A blank form.
 		 *

@@ -11,27 +11,8 @@ consumers.
 
 ### Requirement: A decision-table step evaluates its table against every item
 
-The system SHALL provide a step node type `openregister.decision-table`.
-For each item that reaches it, the node SHALL build the table's declared
-inputs from the item's record, evaluate the table through the shared
-decision-table evaluator, and write every declared output's value onto the
-item's record.
+The system SHALL provide a step node type `openregister.decision-table`. For each item, the node SHALL build the table's inputs from the item's record via `inputMapping` (same-name default), evaluate the table through the shared decision-table evaluator without re-implementing any of its behaviour, and write every output via `outputMapping` (same-name default). An item lacking a declared input SHALL fail with the evaluator's typed error. A firing with no items SHALL return no items.
 
-The node SHALL delegate evaluation in full: hit policies, unary-test
-grammar, type coercion and typed errors are the shared evaluator's, and the
-node SHALL NOT re-implement or wrap any of them in altered form.
-
-Input values SHALL be read via `inputMapping` (declared input name to a
-dotted path in the item's record) with a same-name default, and outputs
-SHALL be written via `outputMapping` with the same default — the vocabulary
-dossiq's `evaluateDecision` handler already uses, kept so the migration is
-a mechanical rewrite.
-
-An item that lacks a declared input SHALL fail that item's evaluation with
-the evaluator's typed error rather than wildcarding the gap: a decision
-over absent data is not a decision.
-
-A firing with no items SHALL return no items and do nothing else.
 
 #### Scenario: A dossiq table decides an item
 
@@ -101,25 +82,8 @@ record it as such.
 
 ### Requirement: A table the evaluator cannot execute is refused at save
 
-The node's configuration validation SHALL refuse, when the flow is saved or
-imported and with a message naming the offending part:
+The node's configuration validation SHALL refuse at save or import, naming the offending part, a table the shared evaluator cannot execute: a missing table, an unknown hit policy, no input, output or rule, duplicate names, a rule with the wrong number of entries, or a cell the evaluator's own grammar cannot run (checked by the evaluator, not a parallel parser). It SHALL also refuse a mapping entry naming an undeclared input or output, a templated path and a non-string path.
 
-- a missing or non-object `table`;
-- a hit policy the shared evaluator does not implement, by name;
-- a table without at least one input, one output and one rule;
-- a duplicate input name or duplicate output name;
-- a rule whose `inputEntries` or `outputEntries` count differs from the
-  declared inputs/outputs count;
-- a rule cell the evaluator's own grammar cannot execute.
-
-Grammar validation SHALL be performed by exercising the shared evaluator
-against every rule cell, not by a parallel parser: the accepted grammar
-MUST be the executable grammar by construction.
-
-The validation SHALL also refuse configuration the node would otherwise
-silently ignore: an `inputMapping` or `outputMapping` entry naming an
-undeclared input/output, a templated (`{{...}}`) mapping path, and a
-non-string mapping path.
 
 #### Scenario: A malformed rule cell cannot be saved
 
@@ -178,9 +142,7 @@ the evaluator's `no_rule_matched` error unless the configuration carries
 and mark the evaluation record as defaulted.
 
 `defaultOutputs`, when present, SHALL be refused at save unless it provides
-a value for every declared output: a partial default writes half a decision.
-It SHALL also be refused on a COLLECT table, whose empty list is an answer
-rather than a failure to answer.
+a value for every declared output. It SHALL also be refused on a COLLECT table.
 
 #### Scenario: No match without defaults fails the step
 
@@ -201,15 +163,13 @@ rather than a failure to answer.
 
 ### Requirement: The node describes its own form and writes an optional evaluation record
 
-The node SHALL implement the config-form contract so the canvas can edit
-it, describing at least the table, both mappings, `defaultOutputs` and
+The node SHALL implement the config-form contract, describing at least the table, both mappings, `defaultOutputs` and
 `resultKey`. All palette and form strings SHALL be translated, in sentence
 case, without em-dashes.
 
 When `resultKey` is configured, the node SHALL write the evaluation record
 `{hitPolicy, matchedRuleIds, defaulted, tableName, tableKey}` at that
-dotted path on each item, so a downstream switch can branch on which rule
-fired. Without `resultKey` the node SHALL write only the mapped outputs.
+dotted path on each item. Without `resultKey` the node SHALL write only the mapped outputs.
 
 #### Scenario: The palette serves the form
 
@@ -229,3 +189,60 @@ decision-tables register.
 - GIVEN the table "Welstandsgebieden Zuiddrecht" in the decision-tables register
 - WHEN an author edits a decision table step
 - THEN "Stored decision table" offers it in a list, and picking it stores its id
+
+### Requirement: Named decision tables are stored in OpenRegister (REQ-SDT-01)
+
+OpenRegister MUST ship a core register `decision-tables` with a schema `decision-table` carrying `key`, `name`, `hitPolicy`, `inputs`, `outputs` and `rules`, imported by a repair step, so any app can author a table once and any flow can use it.
+
+#### Scenario: The register exists after an upgrade
+- **GIVEN** an instance upgraded to this version
+- **WHEN** the repair steps have run
+- **THEN** the register `decision-tables` with schema `decision-table` MUST exist
+
+### Requirement: A stored table the evaluator cannot run is refused at save (REQ-SDT-02)
+
+Saving a `decision-table` object MUST be refused with error code `decision-table-invalid` when `DecisionTableValidator` reports a problem or another table already carries the same `key`. When that check cannot run, or whether the object is a decision table cannot be read, the save MUST be refused, never waved through. Objects of other schemas MUST NOT be affected. A bulk save MUST apply the same rules to each row and MUST NOT store two rows with the same `key`.
+
+#### Scenario: A rule with too few input entries
+- **GIVEN** a table whose rule has fewer input entries than the table has inputs
+- **WHEN** it is saved
+- **THEN** the save MUST be refused naming the problem
+
+#### Scenario: A duplicate key
+- **GIVEN** a stored table with key `parcel-carrier`
+- **WHEN** a second table with key `parcel-carrier` is saved
+- **THEN** the save MUST be refused naming the first table
+
+#### Scenario: A duplicate key in a bulk save
+- **GIVEN** a stored table with key `parcel-carrier`
+- **WHEN** a bulk save carries a second table with key `parcel-carrier`
+- **THEN** that row MUST be reported invalid at its position and not written
+
+#### Scenario: A key that cannot be checked
+- **GIVEN** a search for tables with the key that fails
+- **WHEN** a table is saved
+- **THEN** the save MUST be refused with `decision-table-invalid`, saying the key could not be checked
+
+### Requirement: A table is resolved by key or id (REQ-SDT-03)
+
+`DecisionTableStore::find()` MUST return the table whose `key` equals the reference, else the one whose uuid equals it. An unknown reference, a key carried by more than one table, or a stored table the evaluator cannot run MUST raise an error, never an empty or arbitrary table. `evaluate()` MUST run the resolved table through `DecisionTableEvaluator`.
+
+#### Scenario: Unknown reference
+- **WHEN** `find('nope')` is called and no table carries `nope`
+- **THEN** it MUST raise an error naming `nope`
+
+### Requirement: The flow step uses a stored table by reference (REQ-SDT-04)
+
+The `openregister.decision-table` step MUST accept `tableRef` as an alternative to `table`. A configuration with both, or neither, MUST be refused at save. A `tableRef` that names no executable table MUST be refused when the flow is saved as an object, MUST be refused at publish (a draft through the flow API stays saveable), and MUST fail the step at run. The evaluation record MUST carry the stored table's key.
+
+#### Scenario: A draft with an unknown table reference cannot be published
+- **GIVEN** a draft flow with a step configured with `tableRef: nope`, and no stored table `nope`
+- **WHEN** the draft is published
+- **THEN** the publish MUST be refused with reason `blocking-findings`, naming the step
+- **AND** the draft MUST stay saved as it was
+
+#### Scenario: A flow decides with a stored table
+- **GIVEN** a stored table with key `parcel-carrier`
+- **AND** a step configured with `tableRef: parcel-carrier`
+- **WHEN** the step runs on an item
+- **THEN** the item MUST carry the table's outcome, as with an inline table

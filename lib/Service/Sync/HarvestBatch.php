@@ -67,7 +67,7 @@ final readonly class HarvestBatch {
 			$seen[(string)$externalId] = true;
 		}
 
-		foreach ($this->errorsById() as $externalId => $message) {
+		foreach (array_keys($this->errorsById()) as $externalId) {
 			$seen[$externalId] = true;
 		}
 

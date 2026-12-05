@@ -50,7 +50,7 @@ describe('RemoveUserDialog', () => {
 	it('offers a closable, enabled confirm while idle', () => {
 		const attrs = frame(open()).vm.$attrs
 
-		expect(attrs.name).toBe('Remove User')
+		expect(attrs.name).toBe('Remove user')
 		expect(attrs.confirmLabel).toBe('Remove User')
 		expect(attrs.closeLabel).toBe('Cancel')
 		expect(attrs.closable).toBe(true)

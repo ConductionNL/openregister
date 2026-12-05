@@ -77,6 +77,21 @@ use JsonSerializable;
 interface ScheduledReportInterface extends JsonSerializable {
 
 	/**
+	 * The kind of an object export, the default.
+	 */
+	public const KIND_EXPORT = 'export';
+
+	/**
+	 * The kind of the daily connection report.
+	 */
+	public const KIND_CONNECTION_HEALTH = 'connection-health';
+
+	/**
+	 * The kind that runs a report template over the period that just ended.
+	 */
+	public const KIND_REPORT_TEMPLATE = 'report-template';
+
+	/**
 	 * The decoded filter map, or an empty array when none is stored.
 	 *
 	 * @return array<string, mixed>

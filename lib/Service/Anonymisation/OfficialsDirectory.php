@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * source that cannot be read gives no officials, so capacity falls back to role
  * words, and the failure is logged.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/detection-knows-the-person/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 class OfficialsDirectory {
 
@@ -76,7 +76,7 @@ class OfficialsDirectory {
 	 *
 	 * @return list<array{name: string, capacity: string}> The officials.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
 	public function officials(?array $source): array {
 		if ($source === null) {

@@ -86,7 +86,7 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CamelCaseMethodName)
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function json_decode(string $input): array {
 		return (array)json_decode(json: $input, associative: true);
@@ -104,7 +104,7 @@ class MappingRuntime implements RuntimeExtensionInterface {
 	 *
 	 * @return string The slug.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function createSlug(string $text): string {
 		// Convert to lowercase.

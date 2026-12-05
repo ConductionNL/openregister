@@ -1141,7 +1141,7 @@ class MergeService implements ObjectMergerInterface {
 			}
 
 			if (is_string($value) === true
-				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $value) === 1
+				&& preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D', $value) === 1
 			) {
 				$data[$key] = str_replace(' ', 'T', $value) . '+00:00';
 			}

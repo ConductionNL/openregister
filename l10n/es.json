@@ -2585,11 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Número de puerto de Zookeeper (opcional, predeterminado 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ADVERTENCIA DE ELIMINACIÓN PERMANENTE \\u26A0\\uFE0F\n\nEstá a punto de eliminar PERMANENTEMENTE TODOS los objetos del esquema \"{schema}\":\n\n\\u2022 Objetos activos: {active}\n\\u2022 Objetos eliminados temporalmente: {deleted}\n\\u2022 Total: {total}\n\nEstos objetos se eliminarán por completo de la base de datos y NO se podrán recuperar.\n\n¿Está completamente seguro?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ADVERTENCIA DE ELIMINACIÓN PERMANENTE \\u26A0\\uFE0F\n\nEstá a punto de eliminar PERMANENTEMENTE {count} objetos eliminados temporalmente del esquema \"{schema}\".\n\nEstos objetos se eliminarán por completo de la base de datos y NO se podrán recuperar.\n\n¿Está completamente seguro?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entrada aún no tiene hash",
-            "%n entradas aún no tienen hash",
-            "%n entradas aún no tienen hash"
-        ],
         "across {count} registers": "en {count} registros",
         "and accessible to all users in selected groups (or all users if no groups selected).": "y accesible para todos los usuarios de los grupos seleccionados (o todos los usuarios si no se selecciona ningún grupo).",
         "and add the files there.": "y añada los archivos allí.",
@@ -2757,81 +2752,6 @@
         "Open Flows in the menu": "Abrir Flujos en el menú",
         "Copied": "Copiado",
         "Creating…": "Creando…",
-        "_object_::_objects_": [
-            "objeto",
-            "objetos",
-            "objetos"
-        ],
-        "_log_::_logs_": [
-            "registro de actividad",
-            "registros de actividad",
-            "registros de actividad"
-        ],
-        "_file_::_files_": [
-            "archivo",
-            "archivos",
-            "archivos"
-        ],
-        "_register_::_registers_": [
-            "registro",
-            "registros",
-            "registros"
-        ],
-        "_schema_::_schemas_": [
-            "esquema",
-            "esquemas",
-            "esquemas"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} esquema",
-            "{count} esquemas",
-            "{count} esquemas"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "falta %n registro",
-            "faltan %n registros",
-            "faltan %n registros"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n está desactualizado",
-            "%n están desactualizados",
-            "%n están desactualizados"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declarado en total",
-            "%n declarados en total",
-            "%n declarados en total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} correo electrónico",
-            "{count} correos electrónicos",
-            "{count} correos electrónicos"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Eliminar {count} objeto",
-            "Eliminar {count} objetos",
-            "Eliminar {count} objetos"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objeto eliminado correctamente",
-            "Objetos eliminados correctamente",
-            "Objetos eliminados correctamente"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Purgar {count} objeto de la base de datos",
-            "Purgar {count} objetos de la base de datos",
-            "Purgar {count} objetos de la base de datos"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restaurar {count} objeto",
-            "Restaurar {count} objetos",
-            "Restaurar {count} objetos"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Se restauró {count} objeto correctamente",
-            "Se restauraron {count} objetos correctamente",
-            "Se restauraron {count} objetos correctamente"
-        ],
         "A message identity the notification subsystem resolves.": "Una identidad de mensaje que resuelve el sistema de notificaciones.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Reglas calculadas de días no laborables. Tipo fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Tipo easter: {offset, name}, desplazamiento en días desde el Domingo de Pascua. Tipo observedShift: una fecha fija con traslado obligatorio.",
         "Date": "Fecha",
@@ -2920,11 +2840,6 @@
         "Open settings": "Abrir ajustes",
         "Add integration": "Añadir integración",
         "Last checked": "Última comprobación",
-        "_%n day left_::_%n days left_": [
-            "Queda %n día",
-            "Quedan %n días",
-            "Quedan %n días"
-        ],
         "A date every year": "Una fecha cada año",
         "Accept only the most specific value": "Aceptar solo el valor más específico",
         "Add a calendar": "Añadir un calendario",
@@ -3277,26 +3192,6 @@
         "Whether this survey is being sent.": "Si esta encuesta se está enviando.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Quién respondió. En una encuesta anónima no aparece en absoluto, no vacío.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Por qué nunca se envió, con palabras. Un estado de bloqueado sin motivo es un hueco que nadie puede explicar.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n tarea en segundo plano no registra ningún resultado, así que esta lista no puede mostrar cómo fue.",
-            "%n tareas en segundo plano no registran ningún resultado, así que esta lista no puede mostrar cómo fueron.",
-            "%n tareas en segundo plano no registran ningún resultado, así que esta lista no puede mostrar cómo fueron."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n requiere una revisión.",
-            "%n requieren una revisión.",
-            "%n requieren una revisión."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n evento de plataforma no tiene texto. Se dispara sin nada que decir.",
-            "%n eventos de plataforma no tienen texto. Se disparan sin nada que decir.",
-            "%n eventos de plataforma no tienen texto. Se disparan sin nada que decir."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Contado durante la última hora.",
-            "Contado durante las últimas %n horas.",
-            "Contado durante las últimas %n horas."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Un enlace da acceso a este objeto a alguien sin cuenta. Caduca en la fecha elegida y cada uso queda registrado.",
         "Access links": "Enlaces de acceso",
         "Comment": "Comentario",
@@ -3335,7 +3230,55 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Su exportación del registro de auditoría con %1$s entradas se ha guardado en %2$s%3$s.",
         "Open Files": "Abrir Archivos",
         "Its ancestor %1$s has appraisal %2$s": "Su antecesor %1$s tiene la valoración %2$s",
-        "Its ancestor %s could not be read": "No se pudo leer su antecesor %s"
+        "Its ancestor %s could not be read": "No se pudo leer su antecesor %s",
+        "OpenRegister operations": "Operación de OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Solo los administradores ven las cifras de operación de OpenRegister.",
+        "Server errors in the last %s minutes": "Errores del servidor en los últimos %s minutos",
+        "no requests": "sin solicitudes",
+        "Average response time in the last %s minutes": "Tiempo medio de respuesta en los últimos %s minutos",
+        "No OpenRegister figures are available yet.": "Todavía no hay cifras de OpenRegister disponibles.",
+        "OpenRegister error rate is over its alert threshold": "La tasa de errores de OpenRegister supera su umbral de alerta",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "El %1$s%% de las solicitudes de los últimos %2$s minutos falló con un error del servidor; el umbral es del %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "El tiempo de respuesta de OpenRegister supera su umbral de alerta",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "El tiempo de respuesta del percentil 95 fue de %2$s ms en los últimos %1$s minutos; el umbral es de %3$s ms.",
+        "This file changed after it was published and is not served": "Este archivo cambió después de publicarse y no se sirve",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "El esquema \"%1$s\" ha cambiado de una forma que puede romper su uso (versión %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Se aplicó un cambio incompatible en el esquema \"%1$s\" como versión %2$s. Consulte el registro de cambios antes de su próxima llamada.",
+        "Note from the administrator: %s": "Nota del administrador: %s",
+        "Open changelog": "Abrir registro de cambios",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Sus vistas guardadas y los objetos que sigue. Los objetos en sí permanecen en su organización.",
+        "Scheduled report \"%s\"": "Informe programado \"%s\"",
+        "all schemas": "todos los esquemas",
+        "Source: %1$s / %2$s.": "Origen: %1$s / %2$s.",
+        "Schedule: %s.": "Programación: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "La exportación (%1$s) supera el límite de %2$s MB para adjuntos de correo y no se adjuntó. En su lugar se ha guardado en sus Archivos de Nextcloud en %3$s%4$s.",
+        "LICENSE_PLATE": "MATRÍCULA",
+        "New note on \"%1$s\"": "Nueva nota en \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nueva nota en \"%1$s\" del registro \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Su informe programado \"%s\" se ejecutó y entregó %n fila.",
+            "Su informe programado \"%s\" se ejecutó y entregó %n filas.",
+            "Su informe programado \"%s\" se ejecutó y entregó %n filas."
+        ],
+        "_%n record_::_%n records_": [
+            "%n registro",
+            "%n registros",
+            "%n registros"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n categoría",
+            "%n categorías",
+            "%n categorías"
+        ],
+        "Awaiting approval": "Pendiente de aprobación",
+        "Awaiting second approval": "Pendiente de segunda aprobación",
+        "Destroyed": "Destruido",
+        "Transferring": "Transfiriendo",
+        "Transferred": "Transferido",
+        "Partly failed": "Fallido en parte",
+        "Stored": "Almacenado",
+        "Destruction list": "Lista de destrucción",
+        "Destruction list of %s": "Lista de destrucción de %s"
     },
     "pluralForm": "nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;",
     "plurals": {

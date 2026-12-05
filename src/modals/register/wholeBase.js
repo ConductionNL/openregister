@@ -5,19 +5,21 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 /**
  * The product tiles of the board, in its order. `reads` says whether a base
- * from that product can be read today; the file tile goes to the one-file import.
+ * from that product can be read today, `connects` that it can also be read over
+ * its connection with a base id and a personal token; the file tile goes to the
+ * one-file import.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 export const BASE_PRODUCTS = [
 	{ id: 'airtable', label: 'Airtable', reads: true },
 	{ id: 'baserow', label: 'Baserow', reads: true },
-	{ id: 'nocodb', label: 'NocoDB', reads: true },
+	{ id: 'nocodb', label: 'NocoDB', reads: true, connects: true },
 	{ id: 'nextcloud-tables', label: 'Nextcloud Tables', reads: false },
 	{ id: 'microsoft-lists', label: 'Microsoft Lists', reads: false },
 ]
@@ -62,7 +64,16 @@ export function planRows(plan) {
 		links[table] = [...(links[table] || []), column]
 	}
 	const order = plan?.order || Object.keys(schemas)
-	return order.map((table) => ({
+	const history = Object.entries(plan?.history || {}).map(([table, entry]) => ({
+		table,
+		type: '',
+		isNew: false,
+		rows: entry.rows || 0,
+		links: [],
+		attachments: { count: 0, bytes: 0 },
+		historyOf: schemas[entry.parent]?.title || entry.parent,
+	}))
+	return [...order.map((table) => ({
 		table,
 		type: schemas[table]?.title || table,
 		isNew: true,
@@ -72,7 +83,7 @@ export function planRows(plan) {
 			count: plan?.attachments?.[table]?.count || 0,
 			bytes: plan?.attachments?.[table]?.bytes || 0,
 		},
-	}))
+	})), ...history]
 }
 
 /**
@@ -108,6 +119,30 @@ export function jobTables(plan, job) {
 		const status = runningGiven ? 'waiting' : 'running'
 		runningGiven = true
 		return { table, status, records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0 }
+	}).concat(historyOutcomes(plan, job, runningGiven))
+}
+
+/**
+ * The outcome of each history table: its rows become audit trail entries on the parent's records.
+ *
+ * @param {object|null} plan The plan.
+ * @param {object|null} job The job.
+ * @param {boolean} anyRunning Whether a table before it is still running.
+ * @return {Array<object>} One row per history table
+ */
+function historyOutcomes(plan, job, anyRunning) {
+	const schemas = plan?.proposal?.schemas || {}
+	const written = {}
+	for (const row of job?.report?.history || []) {
+		written[row.table] = row
+	}
+	return Object.entries(plan?.history || {}).map(([table, entry]) => {
+		const row = written[table]
+		const historyOf = schemas[entry.parent]?.title || entry.parent
+		if (row === undefined) {
+			return { table, status: isFinished(job) || anyRunning ? 'waiting' : 'running', records: 0, failed: 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
+		}
+		return { table, status: 'done', records: row.entries ?? 0, failed: row.skipped ?? 0, files: 0, filesTooLarge: 0, filesNotWritten: 0, historyOf }
 	})
 }
 

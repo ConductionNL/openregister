@@ -53,7 +53,7 @@
 									'HTTP method used to send webhook requests',
 								)
 							"
-							inputLabel="Selected Method"
+							:inputLabel="t('openregister', 'HTTP Method')"
 							:options="httpMethodOptions"
 							label="label"
 							trackBy="value"
@@ -89,7 +89,7 @@
 									'Select the event this webhook should listen to',
 								)
 							"
-							inputLabel="Selected Event"
+							:inputLabel="t('openregister', 'Event')"
 							:options="eventOptions"
 							label="label"
 							trackBy="value"
@@ -135,7 +135,7 @@
 									'Select which property from the event should be used as the webhook payload data',
 								)
 							"
-							inputLabel="Selected Event Property"
+							:inputLabel="t('openregister', 'Event Property for Payload')"
 							:options="eventPropertyOptions"
 							label="label"
 							trackBy="value"
@@ -230,7 +230,7 @@
 									'How to handle retries for failed webhook deliveries',
 								)
 							"
-							inputLabel="Selected Retry Policy"
+							:inputLabel="t('openregister', 'Retry Policy')"
 							:options="retryPolicyOptions"
 							label="label"
 							trackBy="value"

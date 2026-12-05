@@ -28,6 +28,7 @@ use OCA\OpenRegister\Notifications\Db\ReminderProgress;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderDecision;
 use OCA\OpenRegister\Notifications\Service\Notification\ReminderPlan;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget;
+use RuntimeException;
 
 /**
  * Arms, sends, repeats and stops the reminder of one scheduled rule on one object.
@@ -186,7 +187,7 @@ final class ScheduledReminders {
 	 */
 	private function businessTime(): BusinessTimeInterface {
 		if ($this->sources->businessTime === null) {
-			throw new \RuntimeException('it counts its offsets and no business-time calculator is available');
+			throw new RuntimeException('it counts its offsets and no business-time calculator is available');
 		}
 
 		return $this->sources->businessTime;

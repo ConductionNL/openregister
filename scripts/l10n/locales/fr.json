@@ -98,6 +98,7 @@
 		"Conversation": "Same spelling and meaning in French (une conversation), the usual word for a mail thread.",
 		"Point": "French writes the geometry shape 'point' identically; QGIS and Nextcloud fr use 'Point' for a point geometry.",
 		"Migrations": "Same spelling and meaning in French (les migrations).",
-		"Session": "French uses the same word for a login or browser session; Nextcloud core fr renders it identically."
+		"Session": "French uses the same word for a login or browser session; Nextcloud core fr renders it identically.",
+		"Messages": "Native French plural noun \"messages\", spelled as in English."
 	}
 }
