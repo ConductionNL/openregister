@@ -32,5 +32,7 @@ export type TSchema = {
 	oneOf?: string[] // Schema refs where instance must validate against EXACTLY ONE (mutually exclusive options)
 	anyOf?: string[] // Schema refs where instance must validate against AT LEAST ONE (flexible composition)
 	draft?: Record<string, unknown> | null // A pending edit of the definition, not yet published (modelling-schema-draft)
+	classification?: string | null // Descriptive data classification for a catalogue (modelling-type-catalogue-metadata)
+	catalogue?: Record<string, unknown> | null // Catalogue block: maintainer, contact, source system, update frequency, documentation link, labels
 	stats?: TEntityStats
 }
