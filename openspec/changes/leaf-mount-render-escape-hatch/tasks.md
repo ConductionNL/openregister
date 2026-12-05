@@ -62,13 +62,16 @@
 
 ## hermiq — leaf migration (reference; fixes #44)
 
-- [ ] Expose `mount(el, props)` / `unmount(el)` from hermiq's init bundle that
+- [x] Expose `mount(el, props)` / `unmount(el)` from hermiq's init bundle that
       `createApp` the agent chat tab and the runs widget roots against `el`.
-- [ ] Flip the JS registration and the server `LeafDescriptor` to
+      > 5 Dec (hermiq lane): on hermiq development d2fccd7, `src/integration-leaf.js` roots its own Vue 3 app per host element (chat for `single-entity`, run widget for detail-page and dashboards), keyed by element, idempotent; `tests/vitest/integration-leaf-mount.spec.js` 10 passed.
+- [x] Flip the JS registration and the server `LeafDescriptor` to
       `renderMode: 'mount'`; drop the `tab`/`widget` SFC refs from the descriptor.
-- [ ] Live-verify on the Vue 2.7 host object page: chat tab + runs widget render
+      > 5 Dec (hermiq lane): the JS registration carries `renderMode: 'mount'` with `mount`/`unmount` and no `tab`/`widget`; `RegisterAgentLeafListener` declares `RENDER_MODE_MOUNT`. Live, OR's capabilities list `hermiq-agent` with `renderMode: mount`.
+- [x] Live-verify on the Vue 2.7 host object page: chat tab + runs widget render
       (no blank body, no `undefined` reads), unmount on tab switch, re-mount on
       object change.
+      > 5 Dec (hermiq lane), NC 34.0.6 + PostgreSQL 16, OR main 2f6ab824, hermiq development d2fccd7. OpenRegister is a Vue 3 app now, so the host is another Vue 3 bundle; the hand-off is the same. First run: Integrations > Agent on an object was BLANK and `mount()` was never called, because nextcloud-vue's `CnIntegrationWidget` mounted mount-mode leaves only in its single mode, not in the tab strip OR's object page uses. Fixed in nextcloud-vue#2890 (development fea9ee97). With that build: the run widget renders ("Run agent", "No runs yet"), `mount` on open, `unmount` on switching to Notes, `mount` again on return, and `unmount` + `mount` with the second object's id on picking another object; no leaf errors in the console. OR shows it once its lockfile takes the `@conduction/nextcloud-vue@dev` that carries #2890 (after 2.312.0-dev.22).
 
 ## decidesk — leaf migration
 
