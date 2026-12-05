@@ -28,3 +28,5 @@
 - 2026-12-05T13:22:54Z BLOCKED example-set-read-back-names-its-error 4 (reading the workspace-demo ministry build's proof is a workspace-demo CI run; lanes never trigger workflows)
 - 2026-12-05T13:23:37Z START OVERFLOW openregister/a-rule-that-reaches-nobody-says-so (all ticked, archive) branch app-lane/or-x2/archive-batch-5
 - 2026-12-05T13:23:37Z START OVERFLOW openregister/timeline-entry-visibility (2.2 in nextcloud-vue) branch app-lane/or-x2/timeline-entry-visibility-nextcloud-vue
+- 2026-12-05T13:29:52Z ARCHIVED openregister#11997: a-rule-that-reaches-nobody-says-so
+- 2026-12-05T13:29:52Z MERGED nextcloud-vue#2866 (CnNotesCard/CnActivityTab read OR's canSetVisibility; jest 48 green) + ARCHIVED openregister#12007: timeline-entry-visibility
