@@ -98,7 +98,7 @@ final class DraftOwner {
 	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public static function scoped(string $scope, string $reference): self {
-		if (preg_match('/^[a-z][a-z0-9-]*$/', $scope) !== 1) {
+		if (preg_match('/^[a-z][a-z0-9-]*$/D', $scope) !== 1) {
 			throw new InvalidArgumentException('A draft owner scope is lower case letters, digits and hyphens.');
 		}
 
