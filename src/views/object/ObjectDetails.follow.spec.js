@@ -258,7 +258,7 @@ describe('ObjectDetails follow and read state', () => {
 		const files = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Files')
 		const syncs = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Syncs')
 
-		expect(files.find('slot-title x-NcCounterBubble').text()).toBe('2')
+		expect(files.find('slot-title x-NcCounterBubble').attributes('count')).toBe('2')
 		expect(files.find('slot-title').text()).toContain('t:Files')
 		expect(syncs.find('slot-title x-NcCounterBubble').exists()).toBe(false)
 	})
