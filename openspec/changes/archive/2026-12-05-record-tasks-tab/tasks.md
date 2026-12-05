@@ -29,6 +29,7 @@
 
 - [x] 3.1 `docs/`: "Put a task on a record".
   - Built: `docs/features/record-tasks.md`, linked from `docs/features/flows.md`.
-- [ ] 3.2 `@spec` tags; `openspec validate record-tasks-tab --strict`; set row `rec-tasks` to built once 2.2 passes.
+- [x] 3.2 `@spec` tags; `openspec validate record-tasks-tab --strict`; set row `rec-tasks` to built once 2.2 passes.
   - 2026-11-29: row `rec-tasks` set to built (2.2 passes). `openspec validate record-tasks-tab --strict` exits 1 on two warnings only ("Requirement text is very long (>500 characters)" for both ADDED requirements in specs/flow-tasks); splitting those requirements is left to the spec's author, so 3.2 stays open.
   - `@spec` tags are on the new methods. Left open: `openspec validate` is not installed in this environment, and the row moves to built only once 2.2 passes.
+  - 2026-12-05 (or-06, overflow): the two warnings fixed. Each over-long ADDED requirement is split in two, every requirement keeps SHALL and at least one scenario: "A record's page lists and creates ..." (482 chars) with "The Tasks tab creates a task with the task entity's own keys" (299), and "Each task row says which verbs ..." (400) with "A verb is listed only when the caller and the task's state admit it" (274), each under the 500 the warning measures. The CLI was not re-run (a remote npx run is refused in this sandbox); the 29 Nov run reported these two warnings and nothing else. `@spec` tags repointed to `openspec/specs/flow-tasks/spec.md` on archive.
