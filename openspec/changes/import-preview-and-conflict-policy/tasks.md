@@ -9,7 +9,7 @@
 
 - [x] 2.1 A preview reporting created, updated, skipped and refused with reasons, writing nothing (D-1).
 - [x] 2.2 The write applies the preview's decisions; a changed file is refused (D-1).
-- [x] 2.3 Both run through `bulk-action-jobs` with progress (D-6). (Done 5 Dec: each queued phase opens a running `bulk-action-jobs` record, action `import.preview` or `import.commit`, selection type `file-rows` naming the preview and file; `ImportJobTracker` copies the preview's counters onto it at every progress flush, closes it completed, failed or cancelled with the preview's report, and a cancel asked in the operations console stops the import at its next flush (`ImportCancelledException`). The bulk executor never walks a file-rows job and pause refuses it. Tests: `ImportJobTrackerTest` (7).)
+- [x] 2.3 Both run through `bulk-action-jobs` with progress (D-6). (Done 5 Dec: each queued phase opens a running `bulk-action-jobs` record through the Kernel contract `RunRecordsInterface` (`BulkJobRunRecords`), action `import.preview` or `import.commit`, selection type `file-rows` naming the preview and file; `ImportJobTracker` copies the preview's counters onto it at every progress flush, closes it completed, failed or cancelled with the preview's report, and a cancel asked in the operations console stops the import at its next flush (`ImportCancelledException`). The bulk executor never walks a file-rows job and pause refuses it. Tests: `ImportJobTrackerTest` (7), `BulkJobRunRecordsTest` (2).)
 
 ## 3. The conflict policy
 
