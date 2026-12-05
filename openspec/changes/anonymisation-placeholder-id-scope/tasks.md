@@ -46,12 +46,12 @@
 
 ## 7. Cross-app note (frontend — NOT in this backend change)
 
-- [ ] 7.1 Frontend must pass the scope signal: `scope="document"` for single-document uploads, `scope="dossier"` + a stable `dossierKey` (folder id) for folder uploads. (Backend ready: params accepted + parent-folder fallback.)
-  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
-- [ ] 7.2 Frontend must add a HARD WARNING that a dossier (folder) result is published as ONE publication/dossier — files MUST NOT be split into separate publications (keeps the dossier the disclosure unit; required for the per-dossier carry-over to be legally defensible).
-  - blocked (or-12, 5 Dec): the upload screen that anonymises a single document or a folder is DocuDesk's, not OpenRegister's; the backend accepts both signals. Open for the DocuDesk lane.
-- [ ] 7.3 Cross-app (DocuDesk grondslagen-summary): the summary renders/keys off the placeholder TYPE — it MUST display the SAME localized label and parse localized labels present in the redacted document, so the report legend matches the document. Track as a cross-app follow-up (the summary is rendered in DocuDesk's tree).
-  - blocked (or-12, 5 Dec): rendered in DocuDesk's tree; open for the DocuDesk lane.
+- [x] 7.1 Frontend must pass the scope signal: `scope="document"` for single-document uploads, `scope="dossier"` + a stable `dossierKey` (folder id) for folder uploads. (Backend ready: params accepted + parent-folder fallback.)
+  - Done in DocuDesk (filinq, read on its development branch, or-12 5 Dec): `src/store/modules/anonymization.js` sends `scope: 'document'` for a single document and `src/store/modules/folderAnonymization.js` sends `scope: 'dossier'` with `dossierKey` set to the folder id; `AnonymizeRequestService` passes both through `AnonymizeOptions::withScope()` to OpenRegister.
+- [x] 7.2 Frontend must add a HARD WARNING that a dossier (folder) result is published as ONE publication/dossier — files MUST NOT be split into separate publications (keeps the dossier the disclosure unit; required for the per-dossier carry-over to be legally defensible).
+  - Done in DocuDesk (filinq development): `src/views/anonymization/FolderAnonymizationView.vue` shows a warning card that the folder is anonymised as one dossier, keeps placeholder numbers across its files, and must be published as a single publication, not split.
+- [x] 7.3 Cross-app (DocuDesk grondslagen-summary): the summary renders/keys off the placeholder TYPE — it MUST display the SAME localized label and parse localized labels present in the redacted document, so the report legend matches the document. Track as a cross-app follow-up (the summary is rendered in DocuDesk's tree).
+  - Done in DocuDesk (filinq development): `LegalBasesSummaryService::localizeEntityType()` translates the placeholder type for the same `LOCALIZABLE_ENTITY_TYPES` set as OpenRegister's `DocumentProcessingHandler`, through the same l10n keys, so the summary legend reads as the labels in the redacted document.
 
 ## 8. Cherry-pick to project branch (follow-up, not part of the development PR)
 
