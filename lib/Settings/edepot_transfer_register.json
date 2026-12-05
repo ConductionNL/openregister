@@ -131,7 +131,7 @@
       "edepotTransferProof": {
         "slug": "edepotTransferProof",
         "title": "e-Depot Proof of Transfer",
-        "version": "1.0.0",
+        "version": "1.1.0",
         "published": "2026-01-01T00:00:00+00:00",
         "immutable": true,
         "summary": "An immutable proof-of-transfer record for one object confirmed ingested by an e-Depot.",
@@ -143,6 +143,7 @@
         ],
         "properties": {
           "objectUuid": {
+            "immutable": true,
             "type": "string",
             "description": "UUID of the transferred (confirmed) object this proof attests.",
             "maxLength": 255,
@@ -150,6 +151,7 @@
             "title": "Object UUID"
           },
           "transferUuid": {
+            "immutable": true,
             "type": "string",
             "description": "UUID of the edepotTransfer list this proof belongs to.",
             "maxLength": 255,
@@ -157,6 +159,7 @@
             "title": "Transfer UUID"
           },
           "eDepotReference": {
+            "immutable": true,
             "type": "string",
             "description": "The e-Depot ingest reference / archivId returned on confirmation.",
             "maxLength": 512,
@@ -164,36 +167,42 @@
             "title": "e-Depot Reference"
           },
           "transportReceipt": {
+            "immutable": true,
             "type": "string",
             "description": "Raw transport receipt / confirmation payload as returned by the e-Depot (opaque).",
             "maxLength": 8000,
             "title": "Transport Receipt"
           },
           "transportName": {
+            "immutable": true,
             "type": "string",
             "description": "Name of the transport used (sftp, rest_api, openconnector).",
             "maxLength": 128,
             "title": "Transport"
           },
           "packageId": {
+            "immutable": true,
             "type": "string",
             "description": "Identity of the SIP package the object was delivered in.",
             "maxLength": 255,
             "title": "Package Id"
           },
           "packageFormat": {
+            "immutable": true,
             "type": "string",
             "description": "SIP serialization format of the delivered package.",
             "enum": ["zip", "bagit"],
             "title": "Package Format"
           },
           "packageManifestSha256": {
+            "immutable": true,
             "type": "string",
             "description": "SHA-256 over the package payload manifest (the manifest-sha256.txt content for bagit, the sip-manifest.json content for zip).",
             "maxLength": 64,
             "title": "Package Manifest SHA-256"
           },
           "fileChecksums": {
+            "immutable": true,
             "type": "array",
             "description": "Per-file checksums as sent, each {name, sha256}.",
             "title": "File Checksums",
@@ -208,6 +217,7 @@
             }
           },
           "confirmedAt": {
+            "immutable": true,
             "type": "string",
             "format": "date-time",
             "description": "When the e-Depot confirmed ingest of this object.",

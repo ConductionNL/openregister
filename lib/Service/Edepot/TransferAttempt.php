@@ -93,13 +93,18 @@ final class TransferAttempt {
 			$attempts = [];
 		}
 
-		$attempts[] = [
+		$record = [
 			'attempt' => $this->number,
 			'timestamp' => (new DateTime())->format('c'),
 			'transport' => $this->transportName(),
 			'outcome' => $outcome,
-			'error' => $error,
 		];
+		// The schema types `error` as a string: a successful attempt carries none.
+		if ($error !== null) {
+			$record['error'] = $error;
+		}
+
+		$attempts[] = $record;
 
 		$this->transferList['attempts'] = $attempts;
 

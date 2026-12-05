@@ -57,6 +57,7 @@ class TransferAttemptTest extends TestCase {
 		$list = $attempt->recordOutcome(outcome: 'completed', error: null);
 
 		$this->assertCount(1, $list['attempts']);
-		$this->assertNull($list['attempts'][0]['error']);
+		// A successful attempt stores no error: the edepotTransfer schema types it as a string.
+		$this->assertArrayNotHasKey('error', $list['attempts'][0]);
 	}
 }//end class
