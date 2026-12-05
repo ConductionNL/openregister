@@ -297,12 +297,17 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @param array<string, string> $filters The filters.
 	 *
-	 * @return array<mixed> The rows.
+	 * @return array<mixed> The rows, an entity rendered the way a single read renders it.
 	 *
 	 * @throws \Throwable When the store cannot be read.
 	 */
 	private function rows(array $filters): array {
-		return $this->objectService->findAll(config: ['filters' => $filters]);
+		// findAll() hands back ObjectEntity rows; callers keep only arrays, so
+		// unrendered rows made every list read and proof lookup come back empty.
+		return array_map(
+			static fn (mixed $row): mixed => ($row instanceof ObjectEntity) ? self::rendered(object: $row) : $row,
+			$this->objectService->findAll(config: ['filters' => $filters])
+		);
 	}//end rows()
 
 	/**
