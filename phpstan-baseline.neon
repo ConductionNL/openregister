@@ -31,16 +31,6 @@ parameters:
 			path: lib/Search/BackgroundJob/ReportRenderJob.php
 
 		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Register\\:\\:getName\\(\\)\\.$#"
-			count: 1
-			path: lib/Command/MigrateStorageCommand.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Schema\\:\\:getName\\(\\)\\.$#"
-			count: 1
-			path: lib/Command/MigrateStorageCommand.php
-
-		-
 			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
 			count: 1
 			path: lib/Controller/ConfigurationsController.php
@@ -49,11 +39,6 @@ parameters:
 			message: "#^Property OCA\\\\OpenRegister\\\\Notifications\\\\Controller\\\\EmailsController\\:\\:\\$userSession is never read, only written\\.$#"
 			count: 1
 			path: lib/Notifications/Controller/EmailsController.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Endpoint\\:\\:getName\\(\\)\\.$#"
-			count: 3
-			path: lib/Controller/EndpointsController.php
 
 		-
 			message: "#^Type int in generic type OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<int, array\\<string, mixed\\>, array\\> in PHPDoc tag @return is not subtype of template type S of int of class OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\.$#"
@@ -120,11 +105,6 @@ parameters:
 			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
 			count: 2
 			path: lib/Db/ApplicationMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setImportJobId\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/AuditTrailMapper.php
 
 		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
@@ -267,46 +247,6 @@ parameters:
 			path: lib/Db/SchemaMapper.php
 
 		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setExecutionType\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setFacetableRequested\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setFacetsRequested\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setFilters\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setLimit\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setOffset\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setSize\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\SearchTrail\\:\\:setSortParameters\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SearchTrailMapper.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
 			count: 1
 			path: lib/Db/SourceMapper.php
@@ -425,76 +365,6 @@ parameters:
 			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Configuration\\\\UploadHandler\\:\\:\\$logger is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/Configuration/UploadHandler.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Register\\:\\:getName\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/ContactMatchingService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Schema\\:\\:getName\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/ContactMatchingService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Endpoint\\:\\:getMethod\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Endpoint\\:\\:getTargetId\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\Endpoint\\:\\:getTargetType\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setCreated\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setEndpointId\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setExpires\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setRequest\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setResponse\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setStatusCode\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setStatusMessage\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setUserId\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
-
-		-
-			message: "#^Call to an undefined method OCA\\\\OpenRegister\\\\Db\\\\EndpointLog\\:\\:setUuid\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/EndpointService.php
 
 		-
 			message: "#^Call to an undefined method OCP\\\\Files\\\\Node\\:\\:fopen\\(\\)\\.$#"
