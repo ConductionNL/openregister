@@ -41,6 +41,6 @@ class FlowEditRefused extends RuntimeException {
 	 * @param string $message What the caller reads.
 	 */
 	public function __construct(string $message = 'Only the owner of this flow can change it. A share lets you see or run it, not edit it.') {
-		parent::__construct($message);
+		parent::__construct(message: $message);
 	}//end __construct()
 }//end class

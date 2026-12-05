@@ -206,7 +206,12 @@ class FlowService implements FlowServiceInterface {
 			return 0;
 		}
 
-		$selection = new FlowSelection(app: $app, applicationSlug: $applicationSlug, organisation: $organisation, viewer: $this->runAuthorization()->viewer());
+		$selection = new FlowSelection(
+			app: $app,
+			applicationSlug: $applicationSlug,
+			organisation: $organisation,
+			viewer: $this->runAuthorization()->viewer()
+		);
 		return $this->definitions->mapper->countFlows(selection: $selection);
 	}//end count()
 
@@ -746,7 +751,7 @@ class FlowService implements FlowServiceInterface {
 
 		$owner = trim((string)$flow->getOwner());
 		if ($owner === '' || $owner !== $this->caller()->actingUser()) {
-			throw new FlowEditRefused('Only the owner of this flow can change whose credentials its runs use.');
+			throw new FlowEditRefused(message: 'Only the owner of this flow can change whose credentials its runs use.');
 		}
 
 		$flow->setCredentialIdentity($value);

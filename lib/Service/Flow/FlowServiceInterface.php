@@ -137,6 +137,7 @@ interface FlowServiceInterface {
 	 * @throws DoesNotExistException When updating a flow that is not the caller's.
 	 * @throws \InvalidArgumentException When a trigger node rejects its own config.
 	 * @throws FlowLifecycleRefused When the definition changes and the head is not a draft.
+	 * @throws \OCA\OpenRegister\Exception\FlowEditRefused When the caller sees the flow through a share but does not own it.
 	 */
 	public function save(array $data, ?string $uuid = null): Flow;
 
@@ -158,6 +159,7 @@ interface FlowServiceInterface {
 	 *
 	 * @throws DoesNotExistException When no such flow exists, or it is not the caller's.
 	 * @throws FlowLifecycleRefused When a run of the flow has not finished.
+	 * @throws \OCA\OpenRegister\Exception\FlowEditRefused When the caller sees the flow through a share but does not own it.
 	 */
 	public function delete(string $uuid): void;
 

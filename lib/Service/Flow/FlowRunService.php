@@ -680,7 +680,8 @@ class FlowRunService implements FlowRunServiceInterface {
 		);
 
 		$identity = FlowCredentialIdentity::resolve(flow: $this->flowFor(flowId: $flowId), runAs: $attribution['user']);
-		$run = (new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity))->build(flowId: $flowId, options: $options);
+		$row = new FlowRunRow(attribution: $attribution, version: $version?->getVersion(), credentialIdentity: $identity);
+		$run = $row->build(flowId: $flowId, options: $options);
 
 		return $this->parkIfAwaiting(run: $this->stores->mapper->insert($run), park: $park);
 	}//end queueRun()
