@@ -57,3 +57,4 @@ DONE
 - 2026-12-05T20:17:39Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass (ImportRegister) branch app-lane/learniq/platform-provided-capabilities-importregister (stacked on #12445's branch, which waits on MERGE PLEASE)
 - 2026-12-05T20:27:21Z PR OVERFLOW openregister#12453 platform-provided-capabilities 3.1 pass 28 (ImportRegister, 40 keys x 36 locales; local green; stacked on #12445), MERGE PLEASE queued. 3.1 left: RegisterSchemaCard (leased by another lane), FileConfiguration.
 - 2026-12-05T20:29:37Z START OVERFLOW openregister/platform-provided-capabilities 3.1 pass (FileConfiguration) branch app-lane/learniq/platform-provided-capabilities-fileconfiguration (stacked on #12453)
+- 2026-12-05T20:32:49Z DROPPED FileConfiguration pass: lease held by another lane (see lease file); nothing built, no branch pushed.
