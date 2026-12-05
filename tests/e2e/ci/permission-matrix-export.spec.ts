@@ -58,8 +58,10 @@ test.describe('permission matrix export', () => {
 				slug: SCHEMA_SLUG,
 				properties: { key: { type: 'string', title: 'Key', maxLength: 255 } },
 				authorization: {
-					read: [GROUP],
-					update: [GROUP],
+					// Granted broadly, taken away from the one group: a grant and a
+					// deny to the same rule at one level is refused on save.
+					read: ['authenticated'],
+					update: ['authenticated'],
 					deny: { update: [GROUP] },
 				},
 			},
