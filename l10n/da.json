@@ -3314,7 +3314,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Din eksport af revisionssporet med %1$s poster er gemt i %2$s%3$s.",
         "Open Files": "Åbn Filer",
         "Its ancestor %1$s has appraisal %2$s": "Dens overordnede %1$s har vurderingen %2$s",
-        "Its ancestor %s could not be read": "Dens overordnede %s kunne ikke læses"
+        "Its ancestor %s could not be read": "Dens overordnede %s kunne ikke læses",
+        "OpenRegister operations": "OpenRegister-drift",
+        "Only administrators see the OpenRegister operations figures.": "Kun administratorer kan se OpenRegisters driftstal.",
+        "Server errors in the last %s minutes": "Serverfejl i de seneste %s minutter",
+        "no requests": "ingen forespørgsler",
+        "Average response time in the last %s minutes": "Gennemsnitlig svartid i de seneste %s minutter",
+        "No OpenRegister figures are available yet.": "Der er endnu ingen tal fra OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegisters fejlrate er over alarmgrænsen",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% af forespørgslerne i de seneste %2$s minutter fejlede med en serverfejl; grænsen er %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegisters svartid er over alarmgrænsen",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svartiden ved 95. percentil var %2$s ms i de seneste %1$s minutter; grænsen er %3$s ms.",
+        "This file changed after it was published and is not served": "Denne fil er ændret efter udgivelsen og leveres ikke",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skemaet \"%1$s\" er ændret på en måde, der kan bryde din brug af det (version %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "En bagudinkompatibel ændring af skemaet \"%1$s\" er indført som version %2$s. Tjek ændringsloggen før dit næste kald.",
+        "Note from the administrator: %s": "Bemærkning fra administratoren: %s",
+        "Open changelog": "Åbn ændringslog",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Dine gemte visninger og de objekter, du følger. Selve objekterne forbliver hos din organisation.",
+        "Scheduled report \"%s\"": "Planlagt rapport \"%s\"",
+        "all schemas": "alle skemaer",
+        "Source: %1$s / %2$s.": "Kilde: %1$s / %2$s.",
+        "Schedule: %s.": "Tidsplan: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksporten (%1$s) overskrider grænsen på %2$s MB for vedhæftede filer i e-mail og blev ikke vedhæftet. Den er i stedet gemt i dine Nextcloud-filer under %3$s%4$s.",
+        "LICENSE_PLATE": "NUMMERPLADE",
+        "New note on \"%1$s\"": "Ny note om \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Ny note om \"%1$s\" i registret \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Din planlagte rapport \"%s\" er kørt og leverede %n række.",
+            "Din planlagte rapport \"%s\" er kørt og leverede %n rækker."
+        ],
+        "_%n record_::_%n records_": [
+            "%n post",
+            "%n poster"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategorier"
+        ],
+        "Awaiting approval": "Afventer godkendelse",
+        "Awaiting second approval": "Afventer anden godkendelse",
+        "Destroyed": "Kasseret",
+        "Transferring": "Overfører",
+        "Transferred": "Overført",
+        "Partly failed": "Delvist mislykket",
+        "Stored": "Gemt",
+        "Destruction list": "Kassationsliste",
+        "Destruction list of %s": "Kassationsliste for %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
