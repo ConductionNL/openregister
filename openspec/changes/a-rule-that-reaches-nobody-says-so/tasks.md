@@ -26,10 +26,19 @@
       > (`RuleReachLedgerTest`, `RuleReachRecorderLedgerTest`,
       > `AnnotationNotificationDispatcherRuleReachTest`, `NotificationRuleReachControllerTest`,
       > `NotificationRuleReach.spec.js`). Not seen in a browser here (no live instance).
-- [ ] 3.3 Decide, with the storm question answered first, whether a scheduled job should raise a notification when `needsAPerson` is true, or whether the settings row is enough (REQ-RRN-03)
+- [x] 3.3 Decide, with the storm question answered first, whether a scheduled job should raise a notification when `needsAPerson` is true, or whether the settings row is enough (REQ-RRN-03)
+      > DECISION (or-04, 5 Dec 2026, the conservative option): the settings row is enough.
+      > No scheduled job raises a Nextcloud notification for `needsAPerson`. The storm
+      > question answered first: the ledger already folds a storm into one row per rule
+      > (first occurrence, doublings, flush), but a notification fires per run and per
+      > administrator, so a rule that stays unstaffed for weeks would notify every run
+      > and turn a legitimately quiet instance into the nag REQ-RRN-03 warns against.
+      > The audience the proposal names, "whoever configures notifications", is reached
+      > where they already stand. A notification can be added later as its own change
+      > that reads `RuleReachLedger` with a once-per-rule cool-down.
 
 3.2 is done: the aggregate is persisted in `RuleReachLedger` and is on the admin
-settings page. 🔴 **3.3 is open**: whether a scheduled job should also raise a
+settings page. 3.3 is decided (settings row only, see above); the question was: whether a scheduled job should also raise a
 Nextcloud notification when `needsAPerson` is true, so somebody who is not
 looking is told. That is a decision about storms and nagging, not code, and the
 persisted ledger is what such a job would read.
