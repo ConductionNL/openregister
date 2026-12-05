@@ -14,8 +14,8 @@
 - [x] 2.2 Remove the `transferFolderOwnershipIfNeeded()` and `shareFolderWithCurrentUser()` calls on the managed-folder paths, and the two TODOs they carry
 - [x] 2.3 Resolve stored folder ids in the `openregister` home in `getNodeById()` and `getObjectFolder()`, so a reader no longer triggers the "invalid folder ID, recreating folder" path
 - [x] 2.4 Read and write files as the `openregister` account after the guard, in `ReadFileHandler`, `CreateFileHandler`, `UpdateFileHandler`, `DeleteFileHandler`, `FileVersioningHandler` and `FilePreviewHandler`
-- [ ] 2.5 Narrow `isManagedFolderPath()` to the `openregister` home once the migration reports nothing left; until then accept both forms
-  - Deferred: both forms stay managed. Narrow it once every instance reports nothing left to move.
+- [x] 2.5 Narrow `isManagedFolderPath()` to the `openregister` home once the migration reports nothing left; until then accept both forms
+  - or-x1, 5 Dec: per instance, not by hand. A run of `MoveObjectFilesToOpenRegisterAccount` that leaves nothing and is not refused sets app config `object_files_move_done` (`DocumentStore::MOVE_DONE_KEY`); a run that leaves a folder or is refused clears it. `FolderManagementHandler::isManagedFolderPath()` accepts `/<any uid>/files/<root>` until the key is set, then only `/openregister/files/<root>`. Tests: `ObjectFileMigrationTest` (clear run marks done, a folder left or a refusal clears it), `FolderManagementHandlerManagedNodeTest` (both forms before, openregister home only after).
 
 ## 3. Search, sidebar and audit
 
@@ -44,6 +44,7 @@
 - [ ] 5.4 Integration test pinned to richdocuments 12.0.x: edit with update saves a new version attributed to the editor, read-only PutFile is refused, no read gets 404 and no token row
   - Covered by `OfficeSessionServiceTest` and `FilesControllerObjectAccessTest`, and live against richdocuments 12.0.1 and Collabora CODE 26.04.4.2 (`orf-live` runs 13 to 16).
   - Pinned in CI since the follow-up: `tests/Contract/Richdocuments` runs in `.github/workflows/richdocuments-contract.yml` against the latest richdocuments release and 12.0.1, daily and on every PR. It checks the classes, signatures, token fields and WOPI routes the Office path uses, and runs the real `WopiMapper::generateFileToken()`. It does not save through Collabora, so the box stays open for a full integration test.
+  - Blocked (or-x1, 5 Dec): a save through Collabora needs a running Collabora CODE server; the cloud sandbox has no container runtime to run one. Needs a stack with Collabora CODE and richdocuments 12.0.x.
 
 ## 6. Fleet impact
 
