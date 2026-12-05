@@ -242,9 +242,12 @@ four are pure mutators. `HookListener` is the only veto-capable registration.
 
 ## 5. Verification
 
-- [ ] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
-- [ ] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
+- [x] 5.1 Hydra gate 61 (`listener-work-placement`) reports PASS on openregister with only annotated exclusions — no blanket suppression.
+      2026-12-05 (or-11): the shipped gate read only `lib/AppInfo`, while OpenRegister registers its listeners in `lib/Listener/*Registrar.php`, so `check_listener_placement.py . --all` printed "checked 0 post-event registration(s)": a pass that saw nothing. Fixed in hydra-gates (ConductionNL/.github#1023, registrars handed the `IRegistrationContext` are read too). With that checker on main: "checked 58 post-event registration(s) [all] ... 3 failure(s)", all `SourceRecordChangeListener`, whose handler now carries `@listener-placement inline cheap-bounded` with its reason (it defers the recompute; the one `findAll()` reads the cached schema list): "checked 58 ... 0 failure(s)". No blanket suppression; the other inline listeners already carried their annotations.
+- [x] 5.2 Prove the gate can fail: add a temporary post-event listener doing inline outbound HTTP with no annotation and confirm `run-hydra-gates.sh` **exits non-zero**; a FAIL line on stdout is not sufficient evidence. Remove the probe afterwards.
+      2026-12-05 (or-11): a temporary `ZzGateProbeListener` (inline `IClientService::newClient()->get()` on `ObjectCreatedEvent`, no annotation) registered in `CoreListenerRegistrar`, committed locally only: `run-hydra-gates.sh --base origin/main` printed `[gate-61] listener-work-placement: FAIL` and exited 30; the same run without the probe printed `[gate-61] listener-work-placement: PASS` and exited 28. The script's exit code is its count of failed gates; the probe added gate 61 and gate 16 (the probe had no `@spec`). Probe removed; it was never pushed.
 - [ ] 5.3 `composer check:strict` (phpcs/phpmd/psalm/phpstan) clean on all touched files; full `tests/Unit/Listener` + `tests/Unit/BackgroundJob` suites green.
+      Still open (2026-12-05, or-11), over the 13 lib files this change touched plus SourceRecordChangeListener: phpstan clean; phpcs 1 error (WebhookService) and 9 warnings; psalm on the files reports MissingOverrideAttribute (a full psalm run runs out of memory at 2G); phpmd keeps the class-size findings below. All predate this pass.
       PARTIAL (2026-11-14), over the 16 lib files this change touched: phpcs
       and phpstan clean; `tests/Unit/Listener` (1128), `tests/Unit/BackgroundJob`
       (802) and `tests/Unit/Event` (374) green. Open: phpmd reports four
