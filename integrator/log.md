@@ -450,3 +450,4 @@
 2026-12-05T04:34:16Z IDLE prs=- main=651cf476d9 integrator-cloud (no landable PR: #11568 and #11622 conflict with main, #11622 also failed-solo; watching for new heads, lease held until 07:45Z)
 2026-12-05T04:45:15Z LEASE-HELD prs=- main=651cf476d9 integrator-cloud (lease held by integrator-20261205T034547-a2593f66 until 07:45:51Z, last tree 04:33Z; this run took nothing)
 2026-12-05T05:24:43Z END prs=11671,11672,11674,11673,11675 main=651cf476d9 integrator-cloud (run 03:45-05:24Z: 5 merged in 2 GREEN trees; 11673+11675 reviewed by me (no reviewer verdicts since 4 Dec 12:41Z); left: #11568 and #11622 conflict with main (#11622 also failed-solo); lease released)
+2026-12-05T06:06:12Z GREEN prs=11676,11677 main=651cf476d9 integrator-cloud (tree 2c2db0eebc front=skip, squash-merged by hand 779bcbbb 176e85ff [skip ci]; first test NORESULT from the deps race with prepare's background install, retry green; checker floor IMPROVED score 64->92)
