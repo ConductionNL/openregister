@@ -1917,7 +1917,10 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return false;
 		}
 
-		return $this->objectGrants()?->isGranted(lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid), action: $check->action) !== true;
+		return $this->objectGrants()?->isGranted(
+			lookup: new GrantLookup(userId: $check->userId, objectUuid: $check->objectUuid),
+			action: $check->action
+		) !== true;
 	}//end privateObjectRefuses()
 
 	/**

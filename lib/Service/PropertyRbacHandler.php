@@ -307,7 +307,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	private function keepIfReadable(ProtectedPropertyRead $read): array {
 		$object = $read->object;
 		$property = $read->property;
-		if ($this->canReadProperty(property: new SchemaProperty(schema: $read->schema, name: $property), request: new PropertyAccessRequest(object: $object)) === false) {
+		if ($this->canReadProperty(
+			property: new SchemaProperty(schema: $read->schema, name: $property),
+			request: new PropertyAccessRequest(object: $object)
+		) === false) {
 			unset($object[$property]);
 			$this->logger->debug(
 				message: '[PropertyRbacHandler] Filtered unreadable property',
@@ -607,7 +610,10 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 			return false;
 		}
 
-		return $this->canReadProperty(property: new SchemaProperty(schema: $update->schema, name: $property), request: new PropertyAccessRequest(object: $stored)) === false
+		return $this->canReadProperty(
+			property: new SchemaProperty(schema: $update->schema, name: $property),
+			request: new PropertyAccessRequest(object: $stored)
+		) === false
 			|| $this->canUpdateProperty(
 				property: new SchemaProperty(schema: $update->schema, name: $property),
 				request: new PropertyAccessRequest(object: $stored)

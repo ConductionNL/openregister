@@ -68,8 +68,12 @@ class ReindexSelectionJob extends RecordedQueuedJob {
 	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	protected function runRecorded(mixed $argument): void {
-		$runKey = is_array($argument) === true ? ($argument['run'] ?? null) : null;
-		$actor = is_array($argument) === true ? ($argument['actor'] ?? null) : null;
+		$runKey = null;
+		$actor  = null;
+		if (is_array($argument) === true) {
+			$runKey = ($argument['run'] ?? null);
+			$actor  = ($argument['actor'] ?? null);
+		}
 
 		if (is_string($runKey) === false || $runKey === '' || is_string($actor) === false || $actor === '') {
 			throw new InvalidArgumentException('A reindex run names its run key and the administrator who started it.');

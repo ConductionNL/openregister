@@ -80,7 +80,10 @@ class TaskTargetResolver {
 		$assignment = null;
 		if ($named !== '') {
 			$assignee = $named;
-			$assignment = new ObjectTaskAssignment(assignee: $this->party(uid: $named, caller: $caller), organizer: $this->party(uid: $caller, caller: $caller));
+			$assignment = new ObjectTaskAssignment(
+				assignee: $this->party(uid: $named, caller: $caller),
+				organizer: $this->party(uid: $caller, caller: $caller)
+			);
 		}
 
 		$requested = trim((string)($data['calendarId'] ?? ''));

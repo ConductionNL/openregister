@@ -100,7 +100,9 @@ final readonly class ReindexSelection {
 		$hasFilters = (($params['filters'] ?? null) !== null && $params['filters'] !== []);
 
 		if ($hasIds === true && ($hasScope === true || $hasFilters === true)) {
-			throw new ReindexRefusedException(message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.');
+			throw new ReindexRefusedException(
+				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.'
+			);
 		}
 
 		if ($hasIds === true) {
@@ -108,7 +110,9 @@ final readonly class ReindexSelection {
 		}
 
 		if ($hasScope === false) {
-			throw new ReindexRefusedException(message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.');
+			throw new ReindexRefusedException(
+				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.'
+			);
 		}
 
 		$registerId = self::positiveIntFrom(value: ($params['register'] ?? null));
@@ -161,14 +165,21 @@ final readonly class ReindexSelection {
 		}
 
 		$filters = ($stored['filters'] ?? []);
+		if (is_array($filters) === false) {
+			$filters = [];
+		}
+
 		$ids = ($stored['ids'] ?? []);
+		if (is_array($ids) === false) {
+			$ids = [];
+		}
 
 		return new self(
 			kind: $kind,
 			registerId: self::positiveIntFrom(value: ($stored['register'] ?? null)),
 			schemaId: self::positiveIntFrom(value: ($stored['schema'] ?? null)),
-			filters: is_array($filters) === true ? $filters : [],
-			ids: is_array($ids) === true ? array_values(array_map(static fn ($id): string => (string)$id, $ids)) : []
+			filters: $filters,
+			ids: array_values(array_map(static fn ($id): string => (string)$id, $ids))
 		);
 
 	}//end fromArray()

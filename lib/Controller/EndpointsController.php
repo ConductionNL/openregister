@@ -576,6 +576,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse The updated endpoint.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
@@ -596,6 +597,7 @@ class EndpointsController extends Controller {
 	 * @return JSONResponse A 204.
 	 *
 	 * @throws DoesNotExistException When no endpoint has this id; the caller answers 404.
+	 * @throws \OCP\DB\Exception When the database refuses the read or the write.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
 	 */
