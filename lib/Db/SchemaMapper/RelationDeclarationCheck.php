@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
 /**
  * Refuses relation declarations that cannot be honoured, and exposures of properties the far schema lacks.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationDeclarationCheck {
 
@@ -67,7 +67,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$errors = SchemaDeclarationValidators::relation()->validate($this->shape(schema: $schema));
