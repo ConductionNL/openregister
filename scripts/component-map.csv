@@ -345,6 +345,7 @@ Controller/ObjectStateController.php,121,Controller,Service,Service/Controller/O
 Controller/ObjectExportController.php,,Controller,,,,,Configuration
 Controller/Support/FormerSlugSignal.php,,Controller,,,,,Core
 Controller/ObjectsController.php,3385,Controller,Service,Service/Controller/ObjectsController.php,0,,Core
+Controller/ObjectsSharedWithMeController.php,,Controller,,,,,Core
 Controller/OpenProjectLinksController.php,111,Controller,Integrations,Integrations/Controller/OpenProjectLinksController.php,0,,Integrations
 Controller/Support/OpenProjectLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/OperationsConsistencyController.php,78,Controller,Configuration,Configuration/Controller/OperationsConsistencyController.php,0,,Configuration
