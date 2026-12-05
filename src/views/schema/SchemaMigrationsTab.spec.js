@@ -182,8 +182,8 @@ describe('SchemaMigrationsTab', () => {
 
 		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))
 		expect(rows.map((row) => row.slice(0, 4))).toEqual([
-			['rename', 'straat', 'straatnaam', 'Completed'],
-			['renameSchema', 'melding', 'incident', 'Rolled back'],
+			['Field', 'straat', 'straatnaam', 'Completed'],
+			['Schema', 'melding', 'incident', 'Rolled back'],
 			['revalidation', '', '', 'Completed'],
 		])
 		expect(wrapper.findAll('[data-test="run-rollback"]')).toHaveLength(1)
