@@ -1863,7 +1863,6 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->from('openregister_entities')
 				->where($qb->expr()->eq('type', $qb->createNamedParameter($type)))
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
-				->orderBy('id', 'ASC')
 				->setMaxResults(1);
 			// One organisation's entity row is never reused by another.
 			if ($organisation === null) {
