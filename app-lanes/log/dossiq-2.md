@@ -24,3 +24,4 @@ PHASE 1 BUILD
 PHASE 2 BOARD COMPARISON
 - 2026-12-05T14:32:40Z board comparison: none of this run's changes touched a screen (renames of register fragments, a test script, access declarations without UI, tasks docs). Nothing to compare.
 PHASE 3 TESTING
+- 2026-12-05T14:37:42Z NOTE run 3 (session_01D6npeSpzQKZZNXkpLbkbr2) overlapped run 2, which was still active: run 3 duplicated 4.2 before reading run 2's later lines; landed only the missing row as MERGED dossiq#8307 (a read share on the parent reaches the deelzaak, 6/6 live on NC34+PG16, OR main cd338a28). Run 3 ends here so it does not race run 2's PHASE 3 TESTING.
