@@ -1,0 +1,5 @@
+# done-thematiq (cloud), 5 Dec 2026 14:55-16:05Z. Sandbox: NC 34.0.6 + PostgreSQL 16, php -S (8 workers, pcov off), Imagick with SVG coder, OpenRegister main, thematiq development faa98a0 (#2982). Full suite, workers 1, retries 1, --global-timeout=0.
+# Result: 652 passed, 3 failed, 1 flaky, 22 skipped (58.7 min). Newman on the same stack: 85 requests, 181/181 assertions.
+- token-sets.spec.ts:940 (GET /settings/tokensets lists entries) and :1408 (stock dropdown offers every named set the audit passes): APP RED since #2979 (14:19Z, kvk portal website tokens): 14 --nldesign-website-* names only portaliq reads, so the vocabulary audit marks kvk incomplete and drops it from the list (PHPUnit TokenSetVocabularyTest red too). Fixed in thematiq#2996 (public-bridge.css gives each a role); with it token-sets 50/50, TokenSetVocabularyTest 9/9, vitest 2883/2883.
+- performance budget Theming settings (failed) and Files (flaky): SANDBOX (php -S); today's reference-stack numbers stand (pixel/thematiq-speed-cloud-2026-12-05.md).
+# No other red.
