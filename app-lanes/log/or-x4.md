@@ -39,3 +39,8 @@ DONE
 - 2026-12-05T17:03:30Z OVERFLOW run start (run 3)
 - 2026-12-05T17:03:30Z START OVERFLOW openregister/object-actions-declared-and-run 5.3 (dossiq: claim/release and case acts as declared actions) branch app-lane/or-x4/object-actions-declared-and-run-dossiq
 - 2026-12-05T17:22:03Z MERGED dossiq#8360 (object-actions-declared-and-run 5.3 slice: case declares claim (selfAssign assignee) and release (object-write assignee empty, handler only); old routes Deprecation; live NC34+PG16: claim 200/409, release 200/409, colleague 404). Next: case acts hold/release-hold/incompleteness
+- 2026-12-05T17:30:20Z MERGED dossiq#8364 (5.3 slice: hold/release-hold via app node dossiq.case-hold over CaseHoldActs; FIX dossiq register() aborted on every request since dossiq#8349: LifecycleRegistrar read TermNotExceededGuard::TAG, autoloading an OR-interface class before OR's autoloader, so no listeners/flow nodes/aliases; live NC34+PG16 0 -> 12 dossiq nodes, hold 422/200, release-hold 200/409)
+- 2026-12-05T17:30:20Z MERGED openregister#12262 (5.3 progress recorded in tasks.md). 5.3 still open: Woo publish/withdraw, incompleteness/approvals/alwaysAvailableActs, finish/abort/archive transitions, task effects
+- 2026-12-05T17:30:20Z PHASE 2 BOARD COMPARISON (run 3): nothing to compare, declarations and a node only (no layout)
+- 2026-12-05T17:30:20Z PHASE 3 TESTING (run 3): dossiq unit 40 green on touched classes, phpcs 0 errors; live per merge lines; check:strict not rerun
+- 2026-12-05T17:30:20Z PHASE 4 ARCHIVE (run 3): not archivable (5.3 partial, 6.1). Lease xrepo-dossiq-object-actions-declared-and-run released
