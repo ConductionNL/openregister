@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  * is refused before its comment exists, a timeline record before it is inserted, and a note to
  * several records is refused whole when any of them is closed (object-archive-state C29.4).
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 final class EntriesClosedWritePathsTest extends TestCase {
 
