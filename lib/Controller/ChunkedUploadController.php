@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\IRequest;
  * not update). A session is then usable only by the user who opened it, on the
  * object it was opened for; anyone else is answered 404.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Four routes, each with its access check, session lookup and refusals.
  */
@@ -77,7 +77,7 @@ class ChunkedUploadController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	#[NoAdminRequired]
 	public function open(string $register, string $schema, string $id): JSONResponse {
@@ -104,7 +104,7 @@ class ChunkedUploadController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	#[NoAdminRequired]
 	public function part(string $register, string $schema, string $id, string $uploadId, int $n): JSONResponse {
@@ -131,7 +131,7 @@ class ChunkedUploadController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	#[NoAdminRequired]
 	public function status(string $register, string $schema, string $id, string $uploadId): JSONResponse {
@@ -157,7 +157,7 @@ class ChunkedUploadController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-3-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
 	 */
 	#[NoAdminRequired]
 	public function complete(string $register, string $schema, string $id, string $uploadId): JSONResponse {
