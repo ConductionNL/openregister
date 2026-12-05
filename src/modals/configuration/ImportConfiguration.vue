@@ -163,7 +163,7 @@ import {
 						<NcSelect
 							v-model="repoSource"
 							:options="['GitHub', 'GitLab']"
-							inputLabel="Source Platform" />
+							:inputLabel="t('openregister', 'Source platform')" />
 
 						<NcTextField
 							v-if="repoSource === 'GitHub'"
@@ -199,7 +199,7 @@ import {
 							v-if="branches.length !== 0"
 							v-model="selectedBranch"
 							:options="branches"
-							inputLabel="Branch"
+							:inputLabel="t('openregister', 'Branch')"
 							@update:modelValue="fetchConfigurationFiles" />
 
 						<div v-if="configFiles.length > 0" class="filesGrid">

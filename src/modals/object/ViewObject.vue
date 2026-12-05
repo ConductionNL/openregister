@@ -41,7 +41,7 @@ import {
 								<NcSelect
 									id="register-select"
 									v-model="selectedRegisterForNewObject"
-									inputLabel="Selected Register For New Object"
+									:inputLabel="t('openregister', 'Register')"
 									:options="availableRegisters"
 									label="title"
 									trackBy="id"
@@ -60,7 +60,7 @@ import {
 								<NcSelect
 									id="schema-select"
 									v-model="selectedSchemaForNewObject"
-									inputLabel="Selected Schema For New Object"
+									:inputLabel="t('openregister', 'Schema')"
 									:options="availableSchemas"
 									label="title"
 									trackBy="id"
