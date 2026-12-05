@@ -182,6 +182,16 @@ describe('SearchIndex list handlers', () => {
 		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(1)
 	})
 
+	it('searches inside files only while the switch is on, from the first page', () => {
+		methodCall('handleContentSearch', {}, true)
+		methodCall('handleContentSearch', {}, false)
+		expect(mockObjectStore.updateSearchParams.mock.calls).toEqual([
+			[{ _page: 1, _content_search: 'true' }],
+			[{ _page: 1, _content_search: null }],
+		])
+		expect(mockObjectStore.refetchSearchCollection).toHaveBeenCalledTimes(2)
+	})
+
 	it('offers Following, Recent and Unread on the Tables page', () => {
 		expect(SearchIndex.data.call({}).personalLenses).toEqual(['watching', 'recent', 'unread'])
 	})
