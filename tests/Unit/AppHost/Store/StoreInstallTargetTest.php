@@ -107,6 +107,7 @@ class StoreInstallTargetTest extends TestCase {
 		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: ''));
 		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: '../other'));
 		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: 'a?b=c'));
+		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: "aldmoor_valley\n"));
 		$this->assertFalse(condition: (new StoreInstallTarget())->isWellFormed(target: str_repeat(string: 'a', times: 65)));
 	}//end testOnlyIdsAreWellFormedTargets()
 
