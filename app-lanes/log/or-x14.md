@@ -1,0 +1,3 @@
+- 2026-12-06T19:38:43Z RUN START or-x14 run 1 (Claudia Code, taking Danny Deploy load). No scope file: OpenRegister overflow per or-x12.txt header. 36 open OR changes, each 1-20 tasks, all written as blocked or leased except the legacy-quality-cleanup burn-down.
+- 2026-12-06T19:38:43Z TAKEOVER stale lease overflow-openregister-legacy-quality-cleanup-or-x8 from or-x8-20261206T152300-run17 (silent since 15:30Z, expired 16:53Z); now lease overflow-openregister-legacy-quality-cleanup-or-x14
+- 2026-12-06T19:38:43Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 phpstan-baseline burn-down branch app-lane/or-x14/legacy-quality-phpstan-N [skip ci]
