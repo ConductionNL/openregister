@@ -26,3 +26,4 @@ PHASE 1 BUILD
 - 2026-12-06T17:53:28Z MERGED by coordinator: portaliq#3869. Nothing of this run left open.
 - 2026-12-06T17:58:28Z run start (app-dossiq-5-20261206T175817). PHASE 1 BUILD
 - 2026-12-06T17:59:00Z TAKEOVER stale lease overflow-dossiq-case-status-edges-from-the-case-type from dossiq-1-20261206T1517 (silent since 15:44Z, expired 17:17Z). START OVERFLOW dossiq/case-status-on-the-openregister-edges-lifecycle 5.1 rest (delete StatusTransitionService + interface, callers onto GuardedMove/OfferedTransitions) + 5.2 ADR-005, branch app-lane/dossiq-5/case-status-edges-retire
+- 2026-12-06T18:31:03Z PR dossiq#8573 (case-status edges 5.1 engine half + 5.2: StatusTransitionService + interface deleted, ADR-005 Retired; unit/phpcs/phpmd green, live NC 34.0.6 + PG 16: DI, guarded move, free-form, history). Merge refused -> MERGE PLEASE queued. Left on the change: 1.2 (real instances, out of sandbox reach), 5.3 (check:strict + lint on development, TESTING phase).
