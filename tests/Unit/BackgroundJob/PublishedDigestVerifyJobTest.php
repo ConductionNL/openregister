@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -114,8 +115,7 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		);
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail($auditTrails, $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);

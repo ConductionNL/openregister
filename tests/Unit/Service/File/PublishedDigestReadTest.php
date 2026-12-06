@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCA\OpenRegister\Service\File\PublishedDownloadGuard;
 use OCA\OpenRegister\Service\File\PublishedFileChangedException;
 use OCP\Files\File;
@@ -204,8 +205,7 @@ class PublishedDigestReadTest extends TestCase {
 
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail($auditTrails, $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCP\Files\File;
 use OCP\FilesMetadata\Exceptions\FilesMetadataNotFoundException;
 use OCP\FilesMetadata\IFilesMetadataManager;
@@ -86,7 +87,7 @@ class PublishedDigestServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->madePublic = false;
 
-		$this->service = new PublishedDigestService($this->digests, $this->auditTrails, $this->metadataManager, $this->db, $this->logger);
+		$this->service = new PublishedDigestService($this->digests, new PublishedDigestTrail($this->auditTrails, $this->metadataManager), $this->db, $this->logger);
 	}//end setUp()
 
 	public function testAFileThatThrowsOnOpenIsNotPublished(): void {
