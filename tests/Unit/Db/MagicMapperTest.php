@@ -330,19 +330,22 @@ class MagicMapperTest extends TestCase {
 	}//end registerSchemaTableNameProvider()
 
 	/**
-	 * Test magic mapping enablement check for register+schema
+	 * Magic mapping for a register+schema follows the register's configuration, else the global flag
 	 *
-	 *
-	 * @param array|null $schemaConfig Schema configuration
-	 * @param string $globalConfig Global configuration value
-	 * @param bool $expectedResult Expected enablement result
+	 * @param array|null $registerConfig Register configuration
+	 * @param array      $schemaConfig   Schema configuration (never the switch)
+	 * @param string     $globalConfig   Global configuration value
+	 * @param bool       $expectedResult Expected enablement result
 	 *
 	 * @return void
 	 */
 	#[DataProvider('magicMappingConfigProvider')]
-	public function testIsMagicMappingEnabled(?array $schemaConfig, string $globalConfig, bool $expectedResult): void {
+	public function testIsMagicMappingEnabled(?array $registerConfig, array $schemaConfig, string $globalConfig, bool $expectedResult): void {
 		$schema = new TestableSchema();
-		$schema->testConfiguration = $schemaConfig ?? [];
+		$schema->setId(5);
+		$schema->setSlug('cars');
+		$schema->testConfiguration = $schemaConfig;
+		$this->mockRegister->setConfiguration($registerConfig);
 
 		$this->mockAppConfig->expects($this->any())
 			->method('getValueString')
@@ -351,7 +354,7 @@ class MagicMapperTest extends TestCase {
 
 		$result = $this->magicMapper->isMagicMappingEnabled($this->mockRegister, $schema);
 
-		$this->assertEquals($expectedResult, $result);
+		$this->assertSame($expectedResult, $result);
 
 	}//end testIsMagicMappingEnabled()
 
@@ -362,36 +365,54 @@ class MagicMapperTest extends TestCase {
 	 */
 	public static function magicMappingConfigProvider(): array {
 		return [
-			'enabled_in_schema' => [
+			'register_enables_the_schema_by_id' => [
+				'registerConfig' => ['schemas' => ['5' => ['magicMapping' => true]]],
+				'schemaConfig' => [],
+				'globalConfig' => 'false',
+				'expectedResult' => true,
+			],
+			'register_enables_the_schema_by_slug' => [
+				'registerConfig' => ['schemas' => ['cars' => ['magicMapping' => true]]],
+				'schemaConfig' => [],
+				'globalConfig' => 'false',
+				'expectedResult' => true,
+			],
+			'register_legacy_list_names_the_schema' => [
+				'registerConfig' => ['enableMagicMapping' => true, 'magicMappingSchemas' => ['cars']],
+				'schemaConfig' => [],
+				'globalConfig' => 'false',
+				'expectedResult' => true,
+			],
+			'register_enables_another_schema' => [
+				'registerConfig' => ['schemas' => ['6' => ['magicMapping' => true]]],
+				'schemaConfig' => [],
+				'globalConfig' => 'false',
+				'expectedResult' => false,
+			],
+			'register_disables_global_enabled' => [
+				'registerConfig' => ['schemas' => ['5' => ['magicMapping' => false]]],
+				'schemaConfig' => [],
+				'globalConfig' => 'true',
+				'expectedResult' => true,
+			],
+			'register_disables_global_disabled' => [
+				'registerConfig' => ['schemas' => ['5' => ['magicMapping' => false]]],
+				'schemaConfig' => [],
+				'globalConfig' => 'false',
+				'expectedResult' => false,
+			],
+			'schema_configuration_is_not_the_switch' => [
+				'registerConfig' => null,
 				'schemaConfig' => ['magicMapping' => true],
 				'globalConfig' => 'false',
-				'expectedResult' => true
+				'expectedResult' => false,
 			],
-			'disabled_in_schema_global_enabled' => [
-				'schemaConfig' => ['magicMapping' => false],
-				'globalConfig' => 'true',
-				'expectedResult' => true // Schema false does not override global true
-			],
-			'disabled_in_schema_global_disabled' => [
-				'schemaConfig' => ['magicMapping' => false],
-				'globalConfig' => 'false',
-				'expectedResult' => false
-			],
-			'not_set_in_schema_global_enabled' => [
+			'no_register_config_global_enabled' => [
+				'registerConfig' => null,
 				'schemaConfig' => [],
 				'globalConfig' => 'true',
-				'expectedResult' => true
+				'expectedResult' => true,
 			],
-			'not_set_in_schema_global_disabled' => [
-				'schemaConfig' => [],
-				'globalConfig' => 'false',
-				'expectedResult' => false
-			],
-			'null_schema_config_global_enabled' => [
-				'schemaConfig' => null,
-				'globalConfig' => 'true',
-				'expectedResult' => true
-			]
 		];
 
 	}//end magicMappingConfigProvider()
