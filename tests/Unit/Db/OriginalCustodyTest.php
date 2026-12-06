@@ -65,7 +65,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\Anonymisation\CapacityPolicy
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  */
 class OriginalCustodyTest extends TestCase {
