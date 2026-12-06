@@ -179,3 +179,6 @@
 - 2026-12-06T10:24:51Z MERGED openregister#13101 (cbd0f440): unit-test-coverage indirect-only 28: ExtendedByReads on the migrated schemas table (4 tests, 5 mutations caught). Seen: referencing() text-matches quoted identifiers only, so a schema extending through a $ref path is in reverseMap() but not in referencing(); recorded in the test, not changed
 - 2026-12-06T10:26:12Z MERGED openregister#13103 (de9da957): unit-test-coverage indirect-only 29: ObjectWriteMatchFilters, LogObjectInTable (10 tests, 6 mutations caught)
 - 2026-12-06T10:27:10Z MERGED openregister#13106 (6c809e36): unit-test-coverage indirect-only 30: ReadableTrailRun, ObjectConfirmation, ObjectSourceBinding (6 tests, 3 mutations caught)
+- 2026-12-06T10:28:18Z MERGED openregister#13108 (a6fc0960): unit-test-coverage indirect-only 31: DeclaredTrigger (4 tests, 2 mutations caught)
+- 2026-12-06T10:29:29Z MERGED openregister#13110 (42e2fae3): unit-test-coverage indirect-only 32: LifecycleAnnotationCheck on a real Schema (4 tests, 3 mutations caught)
+- 2026-12-06T10:34:16Z MERGED openregister#13114 (6e82400b): unit-test-coverage indirect-only 33: PermissionCheck, RegisterSourceFetchersEvent, ExampleSetRestorePart (4 tests, 3 mutations caught)

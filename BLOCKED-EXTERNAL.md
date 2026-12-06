@@ -45,3 +45,22 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | hermiq | forge credential (above) | Ruben brokers it |
 | keepiq / openregister | developer accounts, new client repos (above) | Ruben / org owner |
 | opencatalogi | publications 13: test with tilburg-woo-ui (the Softwarecatalogus front end, which lanes never touch) | Ruben or the repo owner runs it, or drops it from the change (decision 2026-12-06T10:12:29Z) |
+
+## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
+
+| repo | change | task | unblocks it |
+|---|---|---|---|
+| filinq | companion-knows-the-open-document | live check: companion answers about the open document | a language model provider for Hermiq (API key or hosted model) |
+| filinq | hermiq-ai-tooling | 4.2 live chat walkthrough | same: a language model for Hermiq |
+| filinq | mcp-generation-tools | 2.3 live-verify via Hermiq chat, 2.4 screenshots of that conversation | same: a language model for Hermiq |
+| shillinq | mcp-action-tool-surface | chat scenarios 2 and 3, chat half of the negative check (JSON-RPC half done 26 Nov) | same: a language model for Hermiq |
+| shillinq | platform-help-agent | 3.2 helper answers the period close question | same: a language model for Hermiq |
+| dossiq | hermiq-ai-tooling | 5.4 chat scenarios via the Hermiq chat facade | same: a language model for Hermiq |
+| shillinq | receivables-payment-links | 4.1 three payments end paid | a Mollie test API key on integriq's Mollie source |
+| integriq | messaging-payment-command-settlements-and-point-of-sale | one dispatch against a Mollie test key | a Mollie test API key |
+| integriq | sources-route-distance-and-rdw-lookup | one live run with an OpenRouteService key | an OpenRouteService API key |
+| integriq | connectors-graph-document-search | live search against a Microsoft 365 developer tenant | a Microsoft 365 developer tenant |
+| integriq | connectors-digipoort-sbr-filing | one preproduction delivery | a Digipoort test (PKIoverheid) certificate |
+| integriq | gateway-declared-data-feeds | Power BI Desktop pulls ledger-lines | Power BI Desktop (Windows) against a reachable instance |
+| integriq | messaging-intake-routing-rules | manual check in Outlook on the web | a Microsoft 365 mailbox with the add-in sideloaded |
+| integriq | brp-relations-read | live pass against the Haal Centraal proefomgeving | Haal Centraal proefomgeving credentials |
