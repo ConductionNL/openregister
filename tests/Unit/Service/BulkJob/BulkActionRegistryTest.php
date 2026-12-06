@@ -146,6 +146,15 @@ final class BulkActionRegistryTest extends TestCase {
 		$registry->register($this->action('NotAnAppId'));
 	}
 
+	public function testAnIdWithATrailingNewlineIsRefused(): void {
+		$registry = $this->registry(static function (): void {
+		});
+
+		$this->expectException(InvalidArgumentException::class);
+
+		$registry->register($this->action("openregister:assign\n"));
+	}
+
 	public function testTheSameIdCannotBeRegisteredTwice(): void {
 		$registry = $this->registry(static function (): void {
 		});
