@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\Flow\FlowSelection
  * @covers \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
  * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
+ * @uses \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  */
 final class WalkColumnsAndSelectionObjectsTest extends TestCase {
 

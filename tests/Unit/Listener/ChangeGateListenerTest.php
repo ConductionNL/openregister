@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AbstractObjectEntityEvent::class)]
 #[UsesClass(ConfigurationValidator::class)]
 #[UsesClass(ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
 class ChangeGateListenerTest extends TestCase {
 
 	/** @var DraftVersionMapper&MockObject */

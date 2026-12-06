@@ -48,24 +48,6 @@ parameters:
 			path: lib/Search/BackgroundJob/ReportRenderJob.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Controller\\\\SourcesController\\:\\:create\\(\\) should return OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<200, OCA\\\\OpenRegister\\\\Db\\\\Source, array\\> but returns OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<403, array\\{error\\: non\\-empty\\-string\\}, array\\{\\}\\>\\.$#"
-			identifier: return.type
-			count: 1
-			path: lib/Controller/SourcesController.php
-
-		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Controller\\\\SourcesController\\:\\:destroy\\(\\) should return OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<200, array, array\\> but returns OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<403, array\\{error\\: non\\-empty\\-string\\}, array\\{\\}\\>\\.$#"
-			identifier: return.type
-			count: 1
-			path: lib/Controller/SourcesController.php
-
-		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Controller\\\\SourcesController\\:\\:update\\(\\) should return OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<200, OCA\\\\OpenRegister\\\\Db\\\\Source, array\\> but returns OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<403, array\\{error\\: non\\-empty\\-string\\}, array\\{\\}\\>\\.$#"
-			identifier: return.type
-			count: 1
-			path: lib/Controller/SourcesController.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\DB\\\\Schema\\\\IColumn\\:\\:setComment\\(\\)\\.$#"
 			identifier: method.notFound
 			count: 5
@@ -76,12 +58,6 @@ parameters:
 			identifier: argument.type
 			count: 5
 			path: lib/Migration/Version1Date20251106000000.php
-
-		-
-			message: "#^Parameter \\$shareType of method OCP\\\\Share\\\\IShare\\:\\:setShareType\\(\\) expects 0\\|1\\|2\\|3\\|4\\|6\\|7\\|8\\|9\\|10\\|12\\|13\\|15, int given\\.$#"
-			identifier: argument.type
-			count: 1
-			path: lib/Files/Service/File/FileSharingHandler.php
 
 		-
 			message: "#^Parameter \\#1 \\$shareType of method OCP\\\\Share\\\\IShare\\:\\:setShareType\\(\\) expects 0\\|1\\|2\\|3\\|4\\|6\\|7\\|8\\|9\\|10\\|12\\|13\\|15, int given\\.$#"

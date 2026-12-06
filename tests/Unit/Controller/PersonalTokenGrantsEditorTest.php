@@ -62,6 +62,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantValidator::class)]
 #[UsesClass(ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\TokenGrantCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class PersonalTokenGrantsEditorTest extends TestCase {
 	/**
 	 * Stored user values, keyed by "uid/key", and app values, keyed by key.

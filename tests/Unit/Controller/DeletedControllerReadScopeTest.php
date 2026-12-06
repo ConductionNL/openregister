@@ -78,6 +78,14 @@ class DeletedControllerReadScopeTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getParams')->willReturn([]);
 		$this->objectMapper = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objectMapper->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objectMapper->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->auditTrails = $this->createMock(AuditTrailMapper::class);
@@ -196,16 +204,18 @@ class DeletedControllerReadScopeTest extends TestCase {
 	 */
 	public function testNonAdminStatisticsCountOnlyTheCallersReadScope(): void {
 		$this->signIn(uid: 'burger', isAdmin: false);
-		[, $countArgs] = $this->captureScanArguments(count: 1);
+		$calls = [];
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls): array {
+				$calls[] = [$_rbac, $_multitenancy, array_keys($since)];
+				return ['total' => 1, 'since' => array_fill_keys(array_keys($since), 0)];
+			}
+		);
 
 		$response = $this->controller->statistics();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertCount(3, $countArgs->calls, 'Total, today and this week.');
-		$this->assertSame([true, true, null], $countArgs->calls[0], 'The deleted count must be the caller\'s own reach, unfiltered.');
-		foreach ($countArgs->calls as $args) {
-			$this->assertSame([true, true], array_slice($args, 0, 2), 'Every deleted count must be the caller\'s own reach.');
-		}
+		$this->assertSame([[true, true, ['week', 'today']]], $calls, 'One walk, in the caller\'s own reach, for the total, this week and today.');
 	}//end testNonAdminStatisticsCountOnlyTheCallersReadScope()
 
 	/**

@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Controller\Support\CredentialCaller
  * @covers \OCA\OpenRegister\Controller\Support\LinkRemoval
  * @covers \OCA\OpenRegister\Controller\Support\RepositoryCallFailure
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ControllerSupportFiveCarriersTest extends TestCase {
 

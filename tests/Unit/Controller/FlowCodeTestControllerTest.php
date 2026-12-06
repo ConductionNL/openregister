@@ -31,6 +31,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Controller\FlowCodeTestController
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  */
 final class FlowCodeTestControllerTest extends TestCase {
 

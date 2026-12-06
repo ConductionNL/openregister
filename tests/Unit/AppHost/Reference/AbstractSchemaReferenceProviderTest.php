@@ -76,6 +76,7 @@ final class TestLeadReferenceProvider extends AbstractSchemaReferenceProvider {
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses \OCA\OpenRegister\Service\Reference\ObjectPreviewSources
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class AbstractSchemaReferenceProviderTest extends TestCase {
 

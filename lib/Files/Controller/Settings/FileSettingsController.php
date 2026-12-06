@@ -312,6 +312,9 @@ class FileSettingsController extends Controller {
 	 *
 	 * @deprecated OpenAnonymiser is now detected via AppAPI, not an HTTP endpoint.
 	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The route keeps its old
+	 *     parameter so existing callers still match; the probe no longer needs it.
+	 *
 	 * @psalm-return JSONResponse<200|500, array{success: bool, error?: string,
 	 *     message?: string}, array<never, never>>
 	 *

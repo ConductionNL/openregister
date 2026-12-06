@@ -68,6 +68,9 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Middleware\Support\ApiPathAliases
  * @uses   \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
+ * @uses \OCA\OpenRegister\Contract\ObjectValidationVerdict
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class ObjectsControllerValidateSampleTest extends TestCase {
 

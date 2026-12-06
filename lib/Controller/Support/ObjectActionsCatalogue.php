@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 /**
  * The domain services of the object actions API.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 final class ObjectActionsCatalogue {
 	/**
@@ -41,7 +41,7 @@ final class ObjectActionsCatalogue {
 	 * @param ObjectActionDefinitionsInterface $definitions The schema's actions, for the selection surface rule.
 	 * @param ObjectActionListInterface        $list        Lists the actions.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,

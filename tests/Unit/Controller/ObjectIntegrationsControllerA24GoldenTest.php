@@ -67,6 +67,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Integration\IntegrationCreateIdempotency
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class ObjectIntegrationsControllerA24GoldenTest extends TestCase {
 

@@ -38,6 +38,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 class ReplyThreadServiceTest extends TestCase {
 

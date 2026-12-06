@@ -38,6 +38,15 @@ use Psr\Log\NullLogger;
  * Compliance contributes the MDTO mapping and archival checks in their own slots.
  *
  * @covers \OCA\OpenRegister\Listener\ArchivalDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\PositionedDeclarationCheck
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
  */
 class ArchivalDeclarationChecksListenerTest extends TestCase {
 

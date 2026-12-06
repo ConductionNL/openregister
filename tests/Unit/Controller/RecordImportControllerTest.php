@@ -59,6 +59,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Controller\Support\RecordImportTargets
  */
 class RecordImportControllerTest extends TestCase {
 

@@ -46,6 +46,9 @@ use RuntimeException;
  * The objects of a contact with their count, and the cases panel when it is wired.
  *
  * @covers \OCA\OpenRegister\Controller\ContactsController
+ * @uses \OCA\OpenRegister\Controller\Support\ContactsControllerServices
+ * @uses \OCA\OpenRegister\Controller\Support\ContactsDomain
+ * @uses \OCA\OpenRegister\Controller\Support\ContactsPlatform
  */
 class ContactsControllerCasesObjectsTest extends TestCase {
 	/**

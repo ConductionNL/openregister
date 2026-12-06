@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator;
 use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
 use OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -43,6 +44,12 @@ use RuntimeException;
 #[CoversClass(DetectionPatternValidationListener::class)]
 #[CoversClass(DetectionPatternValidator::class)]
 #[CoversClass(ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractPreWriteObjectEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
 class DetectionPatternValidationListenerTest extends TestCase {
 
 	/**

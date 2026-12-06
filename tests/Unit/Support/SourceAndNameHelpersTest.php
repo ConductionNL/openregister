@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\FolderBind
  * @covers \OCA\OpenRegister\Search\Service\OData\ODataService
  * @covers \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class SourceAndNameHelpersTest extends TestCase {
 

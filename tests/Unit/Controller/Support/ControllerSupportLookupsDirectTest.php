@@ -47,6 +47,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\OwnMailReverseLookup
  * @covers \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
  * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {
