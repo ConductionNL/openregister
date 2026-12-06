@@ -23,7 +23,8 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Flow {
+// Outside OCA\OpenRegister\ on purpose: ContributedRecordingNode stands for a node another app contributes.
+namespace Unit\Service\Flow {
 
 	use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -303,7 +304,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow {
 	 * A node under `OCA\OpenRegister\` — the dispatcher must treat it as
 	 * engine-owned and leave its identity handling to the node itself.
 	 */
-	class EngineNamespacedRecordingNode extends \OCA\OpenRegister\Tests\Unit\Service\Flow\ContributedRecordingNode {
+	class EngineNamespacedRecordingNode extends \Unit\Service\Flow\ContributedRecordingNode {
 
 	}//end class
 }//end namespace
