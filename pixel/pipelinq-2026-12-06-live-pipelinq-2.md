@@ -65,3 +65,31 @@ Live cells still cut at 1440px, text columns with a tooltip left out: BI export 
 | PqWalkIn | 5 | 30 | 5 | 4 | 0 |
 | PqWeekOverview | 6 | 17 | 1 | 0 | 0 |
 | PqZReports | 5 | 25 | 2 | 5 | 0 |
+
+## Detail boards and stored codes (same run, 22:20-23:30Z)
+compdiff on PqLead, PqTicket, PqCustomer, PqOrganisation, PqContactPerson and PqProduct. Each URL is resolved by lookup, e.g. `/apps/pipelinq/leads/{object:pipelinq/lead:title=Woonportaal voor huurders}`. PqContract's lookup answers 404: the schema slug is salesContract. Then a scan of every page-board route and the detail pages for text equal to a stored enum code: /tmp scripts, reproducible by walking the text nodes against the enum values of every schema.
+
+Fixed and merged:
+- pipelinq#4717 PqLead: expected closing is a long date ("29 december 2026"); a line's discount reads "10%". Prices keep their cents on purpose.
+- pipelinq#4719, #4726 ticket.channel: x-enum-labels in the readable-values overlay. The head line reads "Telefoon · ontvangen 2 dec" (was "phone · ..."). The channel is a word in the Tickets list (enumLabel), the queue's second line and the contact-moments list (visit, post -> Letter; the catalogue's "Post" is "Bericht").
+- pipelinq#4721 PqTicket: details read "Behandelaar" and "Ontvangen 2 december 2026, 09:24" (new longDateTime cell formatter).
+- pipelinq#4722 PqProduct: the side card is "Levering" (key Supply; "Delivery" stays "Verzending" for export and newsletter).
+- pipelinq#4723 PqOrganisation: the breadcrumb leads to Organisaties (clients?type=organization), a person's to Inwoners en bedrijven.
+- pipelinq#4724, #4727 PqOrganisation: legal form "Vereniging" in the Organisatie card and the KvK card (map onto the schema's labels).
+- pipelinq#4725 PqContracts: status pills read Verlengd / Opgezegd / Concept (salesContract.status labels + enumLabel).
+- pipelinq#4728 dashboards: Complaints (Operational) and KCC Requests columns use enumLabel. Record lists with {channel} get valueLabels: existing maps keep their words, missing keys are added, no duplicate keys. The per-channel bar's labels gain the missing values.
+- pipelinq#4715 + nextcloud-vue#3141 (MERGE PLEASE) PqQueue: list widths 110/170/120/95 and the title wraps. The library fix keeps column widths and the measured actions width on a hidden header row (hideTableHeader). Live with the library fix: Take it on 287px, whole.
+- pipelinq#4716 e2e helper: clickHeaderAction waits for the page head (appointment-booking.spec.ts:86 green).
+- pipelinq#4729: my own regression from #4710/#4714 (a _columnWidthsNote inside queryPresets, which allow no extra keys) turned simpleContactDashboard's manifest-schema test red. Fixed; full vitest suite 789 files / 5899 tests green.
+
+Open, needs a decision or a build:
+- PqLead: head buttons (board: Contact vastleggen / Afsluiten als gewonnen / Afsluiten als verloren; live: Herinnering versturen / Akkoord vastleggen); the client card's contact, phone and e-mail rows; the two-row tab strip; live's extra "Prijs uit" column. "Eerst bellen" is drawn as a quick filter on PqLeads and named in REQ-LSCORE-001; live has the Call-first sort only.
+- PqTicket: the board writes how a ticket came in as "telefonisch"; live writes the noun "Telefoon".
+- PqCustomer: hermiq summary (not installed here), the health score tile, and the Inwoner card's extra person fields (data).
+- PqOrganisation: the type pill shows the legal form on the board ("Vereniging"), "Organisatie" on live.
+- PqProduct: "Waarde op deals" reads "—" where the board writes "€ 0"; head pill order.
+- PqServices: the board draws "Geboekt op" as one column (type pills plus a matching-resources line); live splits it into two narrow columns.
+- PqMyWork: different head buttons and extra filter rows (Prioriteit, Pijplijn).
+- Lead source is free text in two languages (telefoon, webformulier, email, Doorverwijzing ...). Labelling it needs new catalogue words: "Tender" is "Betaalwijze" and "Event" is "Gebeurtenis" in the catalogue.
+- KCC Requests table: one channel cell still reads "email", although enumLabel and the schema labels are in place. The widget's schema copy probably lacks the labels; not traced.
+- e2e contact-moment-draft.spec.ts:131 is flaky on development (1 of 2): the More-menu item detaches while it is clicked.
