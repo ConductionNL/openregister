@@ -75,7 +75,7 @@ class EmptyTablesTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function testTablesWithoutRowsAreNamedByTheirFullName(): void {
 		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4, 'openregister_table_2_10' => 0];
@@ -92,7 +92,7 @@ class EmptyTablesTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function testAFailedProbeNamesNoTableWithoutRows(): void {
 		$tables = [

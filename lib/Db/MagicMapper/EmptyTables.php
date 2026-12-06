@@ -249,7 +249,7 @@ final class EmptyTables {
 	 *
 	 * @return array<string, true> The full names of the tables without rows.
 	 *
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function tablesWithoutRows(array $tables): array {
 		$names = [];

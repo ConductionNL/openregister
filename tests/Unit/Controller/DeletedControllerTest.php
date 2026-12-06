@@ -170,7 +170,7 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
 	 */
 	public function testAnEmptyTrashIsCountedOnce(): void {
 		$calls = [];
@@ -183,7 +183,7 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
 	 */
 	public function testNothingDeletedThisWeekLeavesTodayUncounted(): void {
 		$calls = [];
