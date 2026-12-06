@@ -176,3 +176,4 @@
 - 2026-12-06T10:21:02Z MERGED openregister#13095 (d9953452): unit-test-coverage indirect-only 25: ExampleSetInstalledEvent, ObjectSourceDeclaration (7 tests, 4 mutations caught)
 - 2026-12-06T10:22:01Z MERGED openregister#13097 (29a640bc): unit-test-coverage indirect-only 26: FlowJsonColumn, ObjectEntities, ExampleSetDateValue (8 tests, 3 mutations caught)
 - 2026-12-06T10:23:27Z MERGED openregister#13099 (844cef5b): unit-test-coverage indirect-only 27: FacetConfiguration on a real Schema (5 tests, 6 mutations caught)
+- 2026-12-06T10:24:51Z MERGED openregister#13101 (cbd0f440): unit-test-coverage indirect-only 28: ExtendedByReads on the migrated schemas table (4 tests, 5 mutations caught). Seen: referencing() text-matches quoted identifiers only, so a schema extending through a $ref path is in reverseMap() but not in referencing(); recorded in the test, not changed
