@@ -37,6 +37,8 @@ interface ViewCreatorInterface {
 	 * @return ViewInterface The saved view.
 	 *
 	 * @throws \Exception When it cannot be saved.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function create(ViewEdit $edit): ViewInterface;
 }//end interface

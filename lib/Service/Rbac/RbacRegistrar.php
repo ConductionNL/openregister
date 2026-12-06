@@ -57,6 +57,8 @@ final class RbacRegistrar {
 	 *
 	 * @return void
 	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AppDeclaredVerbs holds the process-wide source by design.
 	 */
 	public static function bootDeclaredVerbs(ContainerInterface $server): void {
