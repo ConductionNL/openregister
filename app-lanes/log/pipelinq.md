@@ -119,3 +119,4 @@
 - 2026-12-06T05:59:22Z OVERFLOW run start
 - 2026-12-06T06:00:35Z START OVERFLOW nextcloud-vue/board-note-rows-tile-room 1.3 (DqTaak note rows on dev.28, which carries #3050's note-margin fix) branch app-lane/pipelinq/board-note-rows-live
 - 2026-12-06T06:06:24Z PR OVERFLOW nextcloud-vue#3090: board-note-rows-tile-room 1.3 live on DqTaak (NC34+PG16, OR main, dossiq dev a723c9e6 on 2.312.0-dev.28, demo seed): note rows 62px (was 66), tile at start, text 44px in, paragraph margin 0; archived, new living spec task-cards. MERGE PLEASE queued.
+- 2026-12-06T06:07:29Z START OVERFLOW nextcloud-vue/retention-board-facts-and-sections 1.2 (DqZaakArchivering on a seeded case whose type shows every tab) branch app-lane/pipelinq/retention-board-live
