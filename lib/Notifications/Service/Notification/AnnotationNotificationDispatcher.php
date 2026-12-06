@@ -492,7 +492,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		if ($trigger === self::NOTE_TRIGGER) {
 			// A note reaches only accounts that may read the object, never its author.
 			$this->narrowToNoteReaders(firing: $firing);
-		} else {
+		}
+
+		if ($trigger !== self::NOTE_TRIGGER) {
 			// Parties and referenced addresses are reached before the zero-recipient
 			// bail: a rule addressed only to them resolves no account at all.
 			$addressesReached  = $this->dispatchToParties(firing: $firing);
@@ -879,11 +881,11 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				status: 'dispatched',
 				detail: new DeliveryDetail(subject: $subject, locale: $delivery->locale)
 			);
-			if ($channel === 'nc-notification') {
-				// The shared channel units, the same classes the flow messaging
-				// service invokes; the declarative path stays best-effort, so
-				// their outcomes are not escalated here.
-				$outcome = $this->ncSender()->notify(
+			// The shared channel units, the same classes the flow messaging
+			// service invokes; the declarative path stays best-effort, so
+			// their outcomes are not escalated here.
+			$outcome = match ($channel) {
+				'nc-notification' => $this->ncSender()->notify(
 					notice: new InAppNotice(
 						uid: $delivery->uid,
 						object: $firing->object,
@@ -900,13 +902,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 							context: $firing->context
 						)
 					)
-				);
-			} elseif ($channel === 'email') {
-				$outcome = $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject);
-			} else {
-				$this->emitActivity(origin: $origin, record: $record);
-				$outcome = NcNotificationSender::OUTCOME_DISPATCHED;
-			}
+				),
+				'email' => $this->emailSender()->send(uid: $delivery->uid, subject: $subject, body: $subject),
+				'activity' => $this->emitActivity(origin: $origin, record: $record),
+			};
 
 			$firing->tally->delivery(channel: $channel, delivered: $outcome === NcNotificationSender::OUTCOME_DISPATCHED);
 
@@ -1542,16 +1541,14 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function dispatchBroadcastChannel(RuleFiring $firing, string $channel): void {
 		$recipientKey = '__'.$channel.'__';
-		$status       = 'dispatched';
 		$failure      = null;
-		if ($this->gates->throttle->rateAllows(firing: $firing, recipient: $recipientKey) === false) {
-			$status = 'rate-limited';
-		} elseif ($this->gates->throttle->coalesceAllows(firing: $firing, recipient: $recipientKey) === false) {
-			$status = 'coalesced';
-		} elseif ($channel === 'webhook') {
-			$failure = $this->emitWebhook(firing: $firing);
-		} else {
-			$this->emitTalk(spec: $firing->spec, message: $firing->broadcastSubject);
+		$status       = match (true) {
+			$this->gates->throttle->rateAllows(firing: $firing, recipient: $recipientKey) === false => 'rate-limited',
+			$this->gates->throttle->coalesceAllows(firing: $firing, recipient: $recipientKey) === false => 'coalesced',
+			default => 'dispatched',
+		};
+		if ($status === 'dispatched') {
+			$failure = $this->emitBroadcast(firing: $firing, channel: $channel);
 		}
 
 		// Recording `dispatched` for a call that threw would make a dead
@@ -1571,6 +1568,23 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		);
 
 	}//end dispatchBroadcastChannel()
+
+	/**
+	 * Send a broadcast on the webhook or Talk channel.
+	 *
+	 * @param RuleFiring $firing  The rule and the event.
+	 * @param string     $channel `webhook` or `talk`.
+	 *
+	 * @return string|null Why the webhook call failed, or null.
+	 */
+	private function emitBroadcast(RuleFiring $firing, string $channel): ?string {
+		if ($channel === 'webhook') {
+			return $this->emitWebhook(firing: $firing);
+		}
+
+		$this->emitTalk(spec: $firing->spec, message: $firing->broadcastSubject);
+		return null;
+	}//end emitBroadcast()
 
 	/**
 	 * Claim the idempotency slot for (slug, key) atomically.
@@ -2481,9 +2495,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param DeliveryOrigin $origin The rule name and object the entry is filed under.
 	 * @param DeliveryRecord $record The affected user and the pre-interpolated activity text.
 	 *
-	 * @return void
+	 * @return string Always `dispatched`: the stream is best-effort, a failure is only logged.
 	 */
-	private function emitActivity(DeliveryOrigin $origin, DeliveryRecord $record): void {
+	private function emitActivity(DeliveryOrigin $origin, DeliveryRecord $record): string {
 		$uid       = $record->recipient;
 		$name      = $origin->ruleId;
 		$subject   = (string)$record->detail->subject;
@@ -2507,6 +2521,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 				sprintf('[AnnotationNotificationDispatcher] activity to "%s" failed (%s)', $uid, $e->getMessage())
 			);
 		}
+
+		return NcNotificationSender::OUTCOME_DISPATCHED;
 	}//end emitActivity()
 
 	/**
