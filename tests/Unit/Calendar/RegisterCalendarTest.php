@@ -147,6 +147,25 @@ class RegisterCalendarTest extends TestCase {
 		$this->assertSame('openregister-42-test-uuid', $result[0]['id']);
 	}
 
+	public function testTheCalDavWrapperReadsTheCalendarOnceForTheListingAndItsLookups(): void {
+		$register = new Register();
+		$register->setId(1);
+		$register->setSchemas([42]);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->magicMapper->expects($this->once())->method('findAllInRegisterSchemaTable')->willReturn([new ObjectEntity()]);
+		$this->transformer->method('transform')->willReturn(
+			[
+				'id' => 'openregister-42-u-1',
+				'type' => 'VEVENT',
+				'objects' => [['UID' => ['openregister-42-u-1', []], 'DTSTART' => ['20261020', ['VALUE' => 'DATE']], 'SUMMARY' => ['Termijn', []]]],
+			]
+		);
+
+		$this->assertCount(1, $this->calendar->search(''));
+		$this->assertCount(1, $this->calendar->search('openregister-42-u-1.ics', ['X-FILENAME']));
+		$this->assertCount(1, $this->calendar->search('openregister-42-u-1', ['UID']));
+	}
+
 	public function testSearchSkipsNullTransformResults(): void {
 		$register = new Register();
 		$register->setSchemas([42]);
