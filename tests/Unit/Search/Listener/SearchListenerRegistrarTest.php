@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Listener;
 
+use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
@@ -18,6 +19,7 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
+use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\TestCase;
 
@@ -64,4 +66,19 @@ final class SearchListenerRegistrarTest extends TestCase {
 			$context->listeners
 		);
 	}//end testTheThresholdsSlotRegistersItsLines()
+
+	/**
+	 * The declaration-checks slot registers Search's schema-save checks, once.
+	 *
+	 * @return void
+	 */
+	public function testTheDeclarationChecksSlotRegistersSearchsSchemaSaveChecks(): void {
+		$context = new RecordingRegistrationContext();
+		SearchListenerRegistrar::declarationChecks(context: $context);
+
+		$this->assertSame(
+			[['event' => SchemaDeclarationChecksEvent::class, 'listener' => SearchDeclarationChecksListener::class]],
+			$context->listeners
+		);
+	}//end testTheDeclarationChecksSlotRegistersSearchsSchemaSaveChecks()
 }//end class
