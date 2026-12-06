@@ -23,3 +23,4 @@
 - 2026-12-06T18:22:59Z MERGED openregister#13420 (coordinator). or-x12 has no open PRs. [skip ci]
 - 2026-12-06T18:48:03Z RUN START or-x12 run 4. Surveying for unleased OR/overflow work. [skip ci]
 - 2026-12-06T18:49:19Z START OVERFLOW openregister/mcp-provider-agent (coordinator DECISION 17:53Z on or-x12 NOTE 16:58Z) branch app-lane/or-x12/mcp-provider-agent (lease overflow-openregister-mcp-provider-agent-or-x12) [skip ci]
+- 2026-12-06T18:58:43Z PR openregister#13426 (mcp-provider-agent): provider tools get the acting agent via optional IAgentAwareMcpToolProvider; Mcp unit 934 green, phpcs/phpstan clean, Architecture only the known 3 edges. Merge refused -> MERGE PLEASE. [skip ci]
