@@ -189,3 +189,4 @@
 - 2026-12-06T07:38:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12902 (b1ffe4c5): DestructionListConflictRefresh::forEntry direct tests (4 tests, 5/5 mutations).
 - 2026-12-06T07:39:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12903 (e9618163): RbacCollaborators, AuditTrailCollaborators, TenancyCollaborators, PropertyAccessCollaborators::fieldEncryptionFrom direct tests (5 tests, 7/7 mutations).
 - 2026-12-06T07:41:59Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12904 (db2c71be): SchemaDeclarationValidators factories + SearchListenerRegistrar::declarationChecks direct tests (3 tests, 3/3 mutations).
+- 2026-12-06T07:44:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12906 (e348847d): SubjectDeclarationRefusals::checkConsent/checkRegistry, RecordAnnotationRefusals::checkExternalLinks, PropertyDeclarationRefusals::checkExtendingForm direct tests (9 tests, 9/9 mutations).
