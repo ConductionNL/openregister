@@ -22,3 +22,4 @@
 - 2026-12-06T17:53:17Z MERGED opencatalogi#3592 keepiq#2041 integriq#4399 (dialogs 8, by the coordinator): the dialogs 8 fleet move is complete for every live-7 PR
 - 2026-12-06T18:20:35Z START live-7 run 3 (live-7-20261206T182025-ffa388e4): coordinator DECISION 17:53:43Z: nextcloud-vue CSS squares the dialogs 8 toast (border-radius 0, keep the coloured edge), branch app-lane/live-7/dialogs8-toast-square-nextcloud-vue
 - 2026-12-06T18:23:07Z PR nextcloud-vue#3126 toast squared (check:build green, Chromium computed radius 0 + 3px edge) -> MERGE PLEASE in COORDINATOR-QUEUE
+- 2026-12-06T18:24:11Z START OVERFLOW pipelinq dependabot #3961 (dialogs 8, the last fleet app off the move; live-3 has not touched it) branch app-lane/live-7/dialogs-8-pipelinq
