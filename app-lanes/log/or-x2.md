@@ -187,3 +187,4 @@
 - 2026-12-06T10:36:24Z CORRECTION run 19 summary: 18 PRs merged (the listed numbers), not 17.
 - 2026-12-06T11:05:45Z run 20 start (overflow); no fully ticked openregister change (40 open, each >=1 task open); continuing unit-test-coverage indirect-only under lease overflow-openregister-unit-test-coverage-indirect-only-or-x2
 - 2026-12-06T11:21:18Z MERGED openregister#13178 (224b94b4): unit-test-coverage indirect-only 35: AuthorizationBlockCheck direct (7 tests, 5 mutations caught). Sandbox note: unit bootstrap needs a NC34 tree (app at <server>/apps/openregister, maintenance:install sqlite, /var/www/html/config -> server config) and bin/composer-cloud.sh for vendor
+- 2026-12-06T11:22:46Z MERGED openregister#13181 (f67ae54c): unit-test-coverage indirect-only 36: RegisterSeedActionProvidersEvent, ConversionJob, McpListenerRegistrar, ExampleSetPeopleRun, VtodoSelection (6 tests, 6 mutations caught)
