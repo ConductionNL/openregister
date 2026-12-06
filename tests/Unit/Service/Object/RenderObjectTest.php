@@ -2237,7 +2237,7 @@ class RenderObjectTest extends TestCase {
 	}
 
 	public function testAPageRenderUsesTheFileReferenceInsteadOfBase64(): void {
-		(new \ReflectionProperty($this->handler, 'pageExtendedRenders'))->setValue($this->handler, []);
+		$this->invokePrivate('memo')->extendedRenders = [];
 		$this->fileMapper->method('getFile')->willReturn($this->fileRecord());
 		$this->systemTagMapper->method('getTagIdsForObjects')->willReturn([]);
 		$this->fileService->expects($this->never())->method('getFileById');
@@ -6575,10 +6575,7 @@ class RenderObjectTest extends TestCase {
 
 		// Seed the batch cache with a different UUID (simulates a list render
 		// having populated it for top-level entities).
-		$ref = new ReflectionClass($this->handler);
-		$cacheProp = $ref->getProperty('batchFileIdsCache');
-		$cacheProp->setAccessible(true);
-		$cacheProp->setValue($this->handler, ['top-level-uuid' => [1, 2, 3]]);
+		$this->invokePrivate('memo')->batchFileIds = ['top-level-uuid' => [1, 2, 3]];
 
 		// The sub-entity UUID is NOT in the cache → must fall through.
 		$subEntity = $this->createBasicEntity(id: 99, uuid: 'sub-uuid', objectData: []);
@@ -6601,10 +6598,7 @@ class RenderObjectTest extends TestCase {
 		// Companion to the cache-miss test: a cache HIT (UUID present, even
 		// with empty array) must use the cached value — no FileMapper call.
 
-		$ref = new ReflectionClass($this->handler);
-		$cacheProp = $ref->getProperty('batchFileIdsCache');
-		$cacheProp->setAccessible(true);
-		$cacheProp->setValue($this->handler, ['known-uuid' => [], 'other-uuid' => [7, 8]]);
+		$this->invokePrivate('memo')->batchFileIds = ['known-uuid' => [], 'other-uuid' => [7, 8]];
 
 		$entityNoFiles = $this->createBasicEntity(id: 10, uuid: 'known-uuid', objectData: []);
 		$entityWithFiles = $this->createBasicEntity(id: 11, uuid: 'other-uuid', objectData: []);
@@ -6898,19 +6892,6 @@ class RenderObjectTest extends TestCase {
 	}
 
 	/**
-	 * The private request caches the prefetch fills.
-	 *
-	 * @param string $name The cache property.
-	 *
-	 * @return array
-	 */
-	private function preloadCache(string $name): array {
-		$prop = (new ReflectionClass($this->handler))->getProperty($name);
-		$prop->setAccessible(true);
-		return $prop->getValue($this->handler);
-	}
-
-	/**
 	 * The prefetch loads every numeric file id of every file property of the page once, with tags, skipping base64.
 	 *
 	 * @return void
@@ -6946,8 +6927,8 @@ class RenderObjectTest extends TestCase {
 
 		$this->invokePrivate('batchPreloadFileObjects', [[$one, 'not-an-entity', $two, $three]]);
 
-		$this->assertSame(['5' => ['invoice'], '7' => [], '9' => [], '3' => ['public']], $this->preloadCache('fileTagsCache'));
-		$files = $this->preloadCache('fileObjectCache');
+		$this->assertSame(['5' => ['invoice'], '7' => [], '9' => [], '3' => ['public']], $this->invokePrivate('memo')->fileTags);
+		$files = $this->invokePrivate('memo')->fileObjects;
 		$this->assertSame(['5', '7', '9', '3'], array_map('strval', array_keys($files)));
 		$this->assertNull($files['7']);
 		$this->assertNull($files['9']);
@@ -6971,8 +6952,8 @@ class RenderObjectTest extends TestCase {
 		$this->invokePrivate('batchPreloadFileObjects', [[$this->createBasicEntity(1, 'aaaaaaaa-0000-0000-0000-000000000001', ['doc' => null])]]);
 		$this->invokePrivate('batchPreloadFileObjects', [[$this->createBasicEntity(2, 'aaaaaaaa-0000-0000-0000-000000000002', ['doc' => 8])]]);
 
-		$this->assertSame([], $this->preloadCache('fileTagsCache'));
-		$this->assertSame([], $this->preloadCache('fileObjectCache'));
+		$this->assertSame([], $this->invokePrivate('memo')->fileTags);
+		$this->assertSame([], $this->invokePrivate('memo')->fileObjects);
 	}
 
 	/**
@@ -6990,8 +6971,8 @@ class RenderObjectTest extends TestCase {
 
 		$this->invokePrivate('batchPreloadFileObjects', [[$this->createBasicEntity(1, 'aaaaaaaa-0000-0000-0000-000000000001', ['doc' => 8])]]);
 
-		$this->assertSame(['8' => []], $this->preloadCache('fileTagsCache'));
-		$this->assertSame(['8' => null], $this->preloadCache('fileObjectCache'));
+		$this->assertSame(['8' => []], $this->invokePrivate('memo')->fileTags);
+		$this->assertSame(['8' => null], $this->invokePrivate('memo')->fileObjects);
 	}
 
 	// =========================================================================
@@ -7110,7 +7091,7 @@ class RenderObjectTest extends TestCase {
 
 		$spy->method('render')->willReturnCallback(
 			function (ObjectEntity $entity, \OCA\OpenRegister\Service\Object\RenderRequest $request, bool $rbac, bool $multitenancy) use (&$calls, $spy): ObjectEntity {
-				$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive()], $spy, RenderObject::class)();
+				$state = \Closure::bind(fn (): array => [$this->memo()->batchFileIds, $this->pageRenderActive()], $spy, RenderObject::class)();
 				$args = [
 					$request->selection->extend, $request->path->depth, $request->selection->filter, $request->selection->fields, $request->selection->unset,
 					$request->preloads->registers, $request->preloads->schemas, $request->preloads->objects, $request->path->visitedIds, $rbac, $multitenancy,
@@ -7152,7 +7133,7 @@ class RenderObjectTest extends TestCase {
 
 		$this->assertSame([$one, $two], $rendered);
 		$this->assertNull($one->getSource());
-		$state = \Closure::bind(fn (): array => [$this->batchFileIdsCache, $this->pageRenderActive()], $spy, RenderObject::class)();
+		$state = \Closure::bind(fn (): array => [$this->memo()->batchFileIds, $this->pageRenderActive()], $spy, RenderObject::class)();
 		$this->assertSame([null, false], $state);
 	}
 

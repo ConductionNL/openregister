@@ -1011,6 +1011,7 @@ components:
       - ".*/lib/Service/Object/RenderMappers[.]php"
       - ".*/lib/Service/Object/RenderObject[.]php"
       - ".*/lib/Service/Object/RenderObjectInterface[.]php"
+      - ".*/lib/Service/Object/RenderPageMemo[.]php"
       - ".*/lib/Service/Object/RenderPath[.]php"
       - ".*/lib/Service/Object/RenderPreloads[.]php"
       - ".*/lib/Service/Object/RenderReadExtensions[.]php"
