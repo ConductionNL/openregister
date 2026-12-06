@@ -165,14 +165,11 @@ class RenderObjectDeepTest extends TestCase {
 		string $slug = 'test-schema',
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration([]);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
