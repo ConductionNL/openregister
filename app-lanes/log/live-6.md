@@ -1,0 +1,1 @@
+- 2026-12-06T16:10:11Z START live-6 run 1 (live-6-20261206T161003-5cb6aa20): repos openregister dossiq; archive fully ticked, then live tasks
