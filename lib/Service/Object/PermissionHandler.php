@@ -164,7 +164,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @var array<int, bool>
 	 */
-	private array $cachedInheritFromPublic = [];
+	private array $inheritPublicCache = [];
 
 	/**
 	 * Per-request cache for register configuration (roles).
@@ -2106,15 +2106,15 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	private function provenanceBlocks(Schema $schema, ?ObjectEntity $object): array {
 		$register = $this->getRegisterForSchema(schema: $schema);
-		$registerAuthorization = null;
+		$registerAuth = null;
 		if ($register !== null) {
-			$registerAuthorization = $this->getRegisterAuthorization(registerId: $register->getId());
+			$registerAuth = $this->getRegisterAuthorization(registerId: $register->getId());
 		}
 
 		return [
 			'object' => $object?->getAuthorization(),
 			'schema' => $schema->getAuthorization(),
-			'register' => $registerAuthorization,
+			'register' => $registerAuth,
 			'roleDefinitions' => $this->getRoleDefinitionsForSchema(schema: $schema),
 		];
 	}//end provenanceBlocks()
@@ -2652,11 +2652,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	public function clearInheritFromPublicCache(?int $schemaId = null): void {
 		if ($schemaId === null) {
-			$this->cachedInheritFromPublic = [];
+			$this->inheritPublicCache = [];
 			return;
 		}
 
-		unset($this->cachedInheritFromPublic[$schemaId]);
+		unset($this->inheritPublicCache[$schemaId]);
 	}//end clearInheritFromPublicCache()
 
 	/**
@@ -3164,7 +3164,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @var array<string, bool>
 	 */
-	private array $deprecationWarnedActions = [];
+	private array $warnedDeprecations = [];
 
 	/**
 	 * Emit a one-shot deprecation warning when a schema with no `authorization`
@@ -3181,11 +3181,11 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 * @return void
 	 */
 	private function logDefaultOpenDeprecation(string $action): void {
-		if (isset($this->deprecationWarnedActions[$action]) === true) {
+		if (isset($this->warnedDeprecations[$action]) === true) {
 			return;
 		}
 
-		$this->deprecationWarnedActions[$action] = true;
+		$this->warnedDeprecations[$action] = true;
 		$messageParts = [
 			'[PermissionHandler] DEPRECATION: schema without an authorization block grants ',
 			$action,
@@ -4194,8 +4194,8 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 */
 	public function resolveInheritFromPublic(Schema $schema): bool {
 		$schemaId = $schema->getId();
-		if ($schemaId !== null && array_key_exists($schemaId, $this->cachedInheritFromPublic) === true) {
-			return $this->cachedInheritFromPublic[$schemaId];
+		if ($schemaId !== null && array_key_exists($schemaId, $this->inheritPublicCache) === true) {
+			return $this->inheritPublicCache[$schemaId];
 		}
 
 		// Resolve defensively: any unexpected failure falls back to the
@@ -4221,7 +4221,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 		}//end try
 
 		if ($schemaId !== null) {
-			$this->cachedInheritFromPublic[$schemaId] = $resolved;
+			$this->inheritPublicCache[$schemaId] = $resolved;
 		}
 
 		return $resolved;

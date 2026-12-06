@@ -162,6 +162,8 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @throws \Exception If user doesn't have read permission
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Configuration>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findByApp(string $app, int $limit = 50, int $offset = 0, bool $systemLookup = false): array {
 		$query = new ListQuery(limit: $limit, offset: $offset);
@@ -257,6 +259,8 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	 * @throws \Exception If user doesn't have read permission
 	 *
 	 * @since 0.2.10
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) An interface contract other apps implement and call by name.
 	 */
 	public function findBySourceUrl(string $sourceUrl, bool $systemLookup = false): ?Configuration {
 		// Verify RBAC permission to read.

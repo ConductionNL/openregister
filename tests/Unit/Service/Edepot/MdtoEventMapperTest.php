@@ -187,12 +187,9 @@ class MdtoEventMapperTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The mock.
 	 */
-	private function objectEntity(?string $uuid): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
+	private function objectEntity(?string $uuid): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 
 		return $object;
 	}

@@ -378,6 +378,8 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 * @param array         $items The input items.
 	 *
 	 * @return array The output items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyEach(FlowStateStep $step, array $items): array {
 		$output = [];

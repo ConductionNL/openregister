@@ -302,8 +302,8 @@ class ManifestServiceTest extends TestCase {
 		$profile->setCreated(null);
 		$profile->setUpdated(null);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-calculations' => [
 				'broken' => [
 					'materialise' => false,

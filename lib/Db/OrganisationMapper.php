@@ -1106,7 +1106,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			->andWhere($qb->expr()->eq('configkey', $qb->createNamedParameter('active_organisation')));
 
 		try {
-			$activeOrganisationUuid = $this->readConfigValue(qb: $qb);
+			$activeOrgUuid = $this->readConfigValue(qb: $qb);
 		} catch (Exception $e) {
 			$this->logger->warning(
 				message: '[OrganisationMapper] Failed to get active organisation for user: ' . $e->getMessage(),
@@ -1117,9 +1117,9 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 			return null;
 		}
 
-		$this->activeOrgUuidCache[$userId] = $activeOrganisationUuid;
+		$this->activeOrgUuidCache[$userId] = $activeOrgUuid;
 
-		return $activeOrganisationUuid;
+		return $activeOrgUuid;
 	}//end getActiveOrganisationUuidForUser()
 
 	/**

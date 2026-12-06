@@ -880,6 +880,8 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void {
 		if (empty($rows) === true) {
