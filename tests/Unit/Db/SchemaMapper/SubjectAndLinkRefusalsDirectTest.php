@@ -126,4 +126,21 @@ class SubjectAndLinkRefusalsDirectTest extends TestCase {
 			);
 		}
 	}//end testABadExtendingFormIsRefusedNamingTheKeysAndTheVocabulary()
+
+	public function testEveryBadExtendingFormIsRefusedAtOnce(): void {
+		$bad    = ['type' => 'object', 'x-openregister-extends-form' => 'adresformulier'];
+		$counts = [];
+		foreach ([['adres' => $bad], ['adres' => $bad, 'postadres' => $bad]] as $properties) {
+			try {
+				(new PropertyDeclarationRefusals())->checkExtendingForm(self::schema($properties));
+				$this->fail('The save went through.');
+			} catch (PropertyVocabularyException $refusal) {
+				$counts[] = count($refusal->getErrors());
+				$message  = $refusal->getMessage();
+			}
+		}
+
+		$this->assertSame($counts[0] * 2, $counts[1]);
+		$this->assertMatchesRegularExpression("/declaration: '[^',]+, [^',]+'\\./", $message);
+	}//end testEveryBadExtendingFormIsRefusedAtOnce()
 }//end class
