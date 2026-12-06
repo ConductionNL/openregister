@@ -318,6 +318,24 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			throw new RuntimeException($this->l10n->t('The file name is empty for object %s.', [$uuid]));
 		}
 
+		$content = $this->contentFor(json: $json, config: $config, name: $name, uuid: $uuid);
+
+		return ['uuid' => $uuid, 'name' => $name, 'content' => $content];
+	}//end planFor()
+
+	/**
+	 * The content one item writes: the step's content template, else the item's `content`, base64-decoded when the step says so.
+	 *
+	 * @param array<string, mixed> $json   The item's JSON.
+	 * @param array<string, mixed> $config The node config.
+	 * @param string               $name   The file name, for messages.
+	 * @param string               $uuid   The object's uuid, for messages.
+	 *
+	 * @return string
+	 *
+	 * @throws RuntimeException When there is no content or base64 is invalid.
+	 */
+	private function contentFor(array $json, array $config, string $name, string $uuid): string {
 		$content = $json['content'] ?? null;
 		if (is_string($config['content'] ?? null) === true && trim($config['content']) !== '') {
 			$content = FlowValueTemplate::render($config['content'], $json);
@@ -337,8 +355,8 @@ class WriteFileNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 			$content = $decoded;
 		}
 
-		return ['uuid' => $uuid, 'name' => $name, 'content' => $content];
-	}//end planFor()
+		return $content;
+	}//end contentFor()
 
 	/**
 	 * Write one file, after checking the acting user may change the object.
