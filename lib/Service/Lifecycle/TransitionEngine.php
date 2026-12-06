@@ -158,6 +158,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly ?LifecycleEdgeResolver $edgeResolver;
 
 	/**
+	 * Marks an edges-mode move its guard refuses the reader as blocked.
+	 *
+	 * @var LifecycleEdgeVerdicts|null
+	 */
+	private readonly ?LifecycleEdgeVerdicts $edgeVerdicts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
@@ -183,6 +190,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
 		$this->edgeResolver = $dispatch->edgeResolver;
+		$this->edgeVerdicts = $dispatch->edgeVerdicts;
 		$this->graphMoves = new GraphMoveCatalogue();
 		$this->announcer = new TransitionAnnouncer(
 			eventDispatcher: $dispatch->eventDispatcher,
@@ -976,8 +984,31 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			$available[] = $item;
 		}//end foreach
 
-		return $available;
+		return $this->withEdgeVerdicts(annotation: $annotation, available: $available, object: $data, userId: (string)$callerId);
 	}//end availableActions()
+
+	/**
+	 * In edges mode, each listed move its guard refuses the reader comes back blocked with the guard's message.
+	 *
+	 * Edges mode stands in for provider mode, where the app published a refused
+	 * move as blocked itself, so a list reader sees the refusal before the click.
+	 *
+	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
+	 * @param list<array<string, mixed>> $available  The moves as listed.
+	 * @param array<string, mixed>       $object     The object payload.
+	 * @param string                     $userId     The reader.
+	 *
+	 * @return list<array<string, mixed>>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function withEdgeVerdicts(array $annotation, array $available, array $object, string $userId): array {
+		if (isset($annotation['edges']) === false || $this->edgeVerdicts === null) {
+			return $available;
+		}
+
+		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId);
+	}//end withEdgeVerdicts()
 
 	/**
 	 * Ask the app for a provider-mode object's available actions.
