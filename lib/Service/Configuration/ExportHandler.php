@@ -529,11 +529,33 @@ class ExportHandler {
 				$object['@self']['schema'] = $this->schemasMap[$schemaId]->getSlug();
 			}
 
-			$objects[] = $object;
+			$objects[] = self::withImportableSlug(object: $object);
 		}
 
 		return $objects;
 	}//end exportRegisterObjects()
+
+	/**
+	 * An exported object with a slug the import can find it by.
+	 *
+	 * The import keys a listed object on its `@self.slug` and passes over one
+	 * without a slug, so an object that has none travels under its uuid.
+	 *
+	 * @param array<string, mixed> $object The serialised object.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md
+	 */
+	private static function withImportableSlug(array $object): array {
+		$slug = $object['@self']['slug'] ?? null;
+		$uuid = $object['@self']['id'] ?? null;
+		if ((is_string($slug) === false || trim($slug) === '') && is_string($uuid) === true && trim($uuid) !== '') {
+			$object['@self']['slug'] = trim($uuid);
+		}
+
+		return $object;
+	}//end withImportableSlug()
 
 	/**
 	 * The objects of every schema table of a register.
