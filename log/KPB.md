@@ -306,3 +306,4 @@
 - 2026-12-06T17:24Z coordinator: #13b verified (portaliq 9ebd6ca7 ⊇ e565900c, thematiq fe1c0e69 ⊇ 57ead037, dossiq 30dbc5db) and relayed to the movie session. The acct5 KPB and KCO copies are disabled. Programme done apart from the final KvK polish take.
 - DONE
 - 2026-12-06T17:45Z NOTE KPB (coordinator): REOPENED for the backlog round (Ruben 6 Dec). Read the new section at the end of LANE-KPB.md: PtMessages, PtCompany and PtStart to the exit; PtStatus is lane KPS's. You run on acct5 (trig_01VFVBYjduMpUf8rfzj3Qxsi).
+- RUNNING 2026-12-06T17:46:42Z
