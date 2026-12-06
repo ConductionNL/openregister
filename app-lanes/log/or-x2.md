@@ -114,3 +114,4 @@
 - 2026-12-06T05:07:09Z run 15 start (overflow); merged development into my dirty nc-vue PRs #3050 #3070 (conflicts with other lanes' notes/fix resolved)
 - 2026-12-06T05:07:09Z START OVERFLOW openregister/born-digital-pdf-images-reach-the-detectors (verify #12714 merged unverified: phpunit/phpcs/phpstan) branch app-lane/or-x2/born-digital-pdf-images-reach-the-detectors
 - 2026-12-06T05:20:23Z MERGED openregister#12757 (7c24bb7a): born-digital-pdf-images-reach-the-detectors verified (#12714 File suite 1519 OK, phpcs/phpstan clean on lib; filinq#2687 Review 152 OK) and ARCHIVED. Lease released.
+- 2026-12-06T05:21:29Z PR nextcloud-vue#3088 (MERGE PLEASE queued): stat-label-parts-spans archived
