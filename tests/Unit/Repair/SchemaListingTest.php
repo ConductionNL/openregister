@@ -22,6 +22,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Repair\SchemaListing
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class SchemaListingTest extends TestCase {
 

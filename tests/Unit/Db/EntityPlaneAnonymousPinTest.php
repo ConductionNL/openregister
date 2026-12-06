@@ -51,6 +51,9 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\ApplicationMapper
+ * @uses \OCA\OpenRegister\Db\EndpointMapper
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  */
 class EntityPlaneAnonymousPinTest extends TestCase {
 

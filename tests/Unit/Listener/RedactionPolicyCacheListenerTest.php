@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Event\ObjectCreatedEvent
  * @uses   \OCA\OpenRegister\Event\ObjectUpdatedEvent
  * @uses   \OCA\OpenRegister\Event\ObjectDeletedEvent
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  */
 final class RedactionPolicyCacheListenerTest extends TestCase {
 

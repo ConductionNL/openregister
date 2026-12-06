@@ -61,6 +61,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\StoredEntity
  * @uses   \OCA\OpenRegister\Service\Sharing\AccessLinkUse
  * @uses   \OCA\OpenRegister\Service\Sharing\LinkAct
+ * @uses \OCA\OpenRegister\Controller\Support\TrimmedRequestParam
  */
 class AccessLinkControllerDownloadTest extends TestCase {
 

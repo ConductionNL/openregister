@@ -135,6 +135,11 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionPayload;
  * @uses \OCA\OpenRegister\Service\Rules\RuleTraceValue
  * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
  * @uses \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
 class LifecycleListenersGoldenTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;

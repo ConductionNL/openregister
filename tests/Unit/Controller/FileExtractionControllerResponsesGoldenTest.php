@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileExtractionPlatform
  * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
  */
 final class FileExtractionControllerResponsesGoldenTest extends TestCase {
 

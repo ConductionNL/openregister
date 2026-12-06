@@ -117,6 +117,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
  * @uses   \OCA\OpenRegister\Exception\DatabaseErrorChain
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Contract\UnlockRequest
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ObjectsControllerUpdateGoldenTest extends TestCase {
 	use AdminFollowsGroups;

@@ -61,6 +61,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
  * @uses   \OCA\OpenRegister\Db\DraftVersion
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
+ * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
  */
 class VersionsControllerTest extends TestCase {
 

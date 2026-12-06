@@ -42,6 +42,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Event\ObjectCreatingEvent
  * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
  * @uses \OCA\OpenRegister\Event\WriteVetoState
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
  */
 class JourneyValidationListenerTest extends TestCase {
 

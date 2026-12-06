@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\TermsFacetTable
  * @uses   \OCA\OpenRegister\Db\MagicMapper\TableTermsFacet
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TermsFacetTableTest extends TestCase {
 

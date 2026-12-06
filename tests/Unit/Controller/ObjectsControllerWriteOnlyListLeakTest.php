@@ -130,6 +130,13 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
  * @uses \OCA\OpenRegister\Service\Object\WithheldProperties
+ * @uses \OCA\OpenRegister\Controller\Support\DraftKeysOnList
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
+ * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  */
 class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

@@ -35,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\AppHost\Store\StoreActionCheck
  * @covers \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
  * @covers \OCA\OpenRegister\Search\Service\MapOverview
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Notifications\Db\TimelineEntry
+ * @uses \OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource
  */
 final class StoreAndTimelineSmallObjectsTest extends TestCase {
 

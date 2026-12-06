@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
 use ReflectionMethod;
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
 #[CoversClass(ProfileResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
 class RedactionPolicyContractTest extends TestCase {
 
 	public function testTheCommandNameTakesNoArgumentsOrOptions(): void {

@@ -35,6 +35,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Files\Service\File\ChunkTextMatcher
+ * @uses \OCA\OpenRegister\Exception\ChunkMatcherException
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
+ * @uses \OCA\OpenRegister\Files\Service\File\ChunkSearch
+ * @uses \OCA\OpenRegister\Files\Service\File\ManualEntityRequest
  */
 final class ChunkTextMatcherEdgesTest extends TestCase {
 

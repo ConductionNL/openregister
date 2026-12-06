@@ -35,6 +35,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Db\ObjectHandling
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicMapperRowToEntityTest extends TestCase {
 	private const PROPERTIES = [

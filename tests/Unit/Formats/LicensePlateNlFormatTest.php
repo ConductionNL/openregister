@@ -28,12 +28,15 @@ use OCA\OpenRegister\Formats\FormatFactory;
 use OCA\OpenRegister\Formats\IdentifierFormats;
 use OCA\OpenRegister\Formats\LicensePlateNlFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(LicensePlateNlFormat::class)]
 #[CoversClass(IdentifierFormats::class)]
 #[CoversClass(FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
 final class LicensePlateNlFormatTest extends TestCase {
 
 	/**

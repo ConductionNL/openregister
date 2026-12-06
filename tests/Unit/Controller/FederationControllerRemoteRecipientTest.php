@@ -43,6 +43,9 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\Controller\FederationController
  * @uses   \OCA\OpenRegister\Controller\Support\FederationControllerServices
  * @uses   \OCA\OpenRegister\Service\Federation\ShareCrosses
+ * @uses \OCA\OpenRegister\Db\FederatedShare
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\OrganisationFieldTrait
  */
 final class FederationControllerRemoteRecipientTest extends TestCase {
 

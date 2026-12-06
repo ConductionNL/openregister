@@ -41,6 +41,10 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationRun
  * @uses   \OCA\OpenRegister\Support\FilterParams
  * @uses   \OCA\OpenRegister\Support\AggregationFilterRequest
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  */
 class AggregationControllerReportTest extends TestCase {
 

@@ -56,6 +56,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsControllerServices
  * @uses \OCA\OpenRegister\Controller\Support\ObjectsExtensions
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  */
 final class ObjectsControllerCrossTableSlugScopeTest extends TestCase {
 

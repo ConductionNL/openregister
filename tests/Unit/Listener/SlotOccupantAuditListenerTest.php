@@ -42,6 +42,13 @@ use RuntimeException;
 /**
  * @covers \OCA\OpenRegister\Listener\SlotOccupantAuditListener
  * @uses   \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
+ * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
+ * @uses \OCA\OpenRegister\Db\ContactLink
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\AbstractPersonLinkEvent
  */
 class SlotOccupantAuditListenerTest extends TestCase {
 

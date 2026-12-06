@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\SetFieldsPlan
  * @covers \OCA\OpenRegister\Service\Rules\RuleAttachment
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 final class ScopeFiringAndPlanObjectsTest extends TestCase {
 

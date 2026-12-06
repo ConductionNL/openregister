@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Listener\Support\OwnerFolderWalk
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
 class OwnerFolderWalkTest extends TestCase {
 
