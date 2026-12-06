@@ -1,6 +1,7 @@
 # Tasks: Unit Test Coverage
 
-- [ ] Implement: Coverage Gate Enforcement at 75% Line and Method Coverage
+- [x] Implement: Coverage Gate Enforcement at 75% Line and Method Coverage
+  - Ticked 6 Dec (or-x9 run 7, overflow) on a full pcov run of the unit suite on main a3b0917d (Nextcloud 34 tree, PHP 8.3.6 + PCOV 1.0.11, `phpunit-unit.xml` source scope, in seven shards merged with php-code-coverage): lines 244,069 / 270,491 = 90.23%, methods 39,142 / 45,247 = 86.51%, classes 76.34%, both above 75%. The Architecture folder (2,410 static tests) was left out of the merge because it ran past the slot; it can only add coverage. `scripts/coverage-guard.php` against that Clover: `OK: coverage is 11.18% above the committed floor` (79.05, exit 0); with a 95.00 floor `FAIL: coverage dropped by 4.77% below the committed floor`, exit 1; `--update-baseline` writes `Recomputed floor written: 90.23%`. CI runs it through `enable-coverage-guard: true` in `code-quality.yml`. The committed floor stays 79.05: this sandbox number leaves the Architecture shard out and is not CI's run, so the floor is raised by CI's own `coverage:update`, not from here. Lowest folders by uncovered lines: Service 91.56% (12,836), Db 79.15% (5,837), Controller 92.07% (2,222), Files 86.68% (1,576).
 - [ ] Implement: All Unit Tests SHALL Use PHPUnit\Framework\TestCase with Comprehensive Mocking
 - [ ] Implement: Test All Code Paths Including Error Branches and Edge Cases
 - [ ] Implement: Use Real Entity Instances, Never Mock Nextcloud Entities
