@@ -1,0 +1,52 @@
+# dossiq pixel pass, live-dossiq-2, 2026-12-06 (23:00Z-)
+
+compdiff (design-system main efa639b; the Dq page boards rebuilt locally with `build.py --only <Key>`, because the flattened boards in main were stale against screens-src) against dossiq development (37e23ed1 ->) + OpenRegister main + opencatalogi development on NC 34.0.6 + PostgreSQL 16, php -S, Zuiddrecht example set, user `pieter` (Pieter Jansen, the boards' header user), Dutch, 1440px.
+
+## Recipe
+1. NC 34 on PostgreSQL. dossiq does not enable on sqlite: a migration asks for the json column type.
+2. Enable opencatalogi before `openregister:example-set:install zuiddrecht --password-from-env`. Without it the set is refused: object woo-zaaksysteem-besluit looks up a publication.
+3. `occ user:setting pieter core lang nl`. Run compdiff with `COMPDIFF_USER=pieter COMPDIFF_SKIP_FIRST_RUN=dossiq`; no walkthrough showed with the skip.
+4. specs.tsv: board<TAB>route for the 21 page boards without a record id, listed under "Per board".
+
+## Fixed and merged in this run
+- dossiq#8648: the team queue reads Wachtrij (DqSidebar, DqTeamQueue). Before, the menu and title read Werkvoorraad, which work-navigation already lists as a retired label.
+- nextcloud-vue#3149 + dossiq#8657 (bump to 2.312.0-dev.46): CnDashboardGrid re-fits a size-to-content cell when its widget swaps its root element. My work's "Vandaag eerst" banner (DqMyWork) was clipped to a 78px cell over 133px of content, cutting off the case line and all four buttons.
+- dossiq#8651: Tasks quick filters read Niet geclaimd, Afgesloten and Te laat (DqTasks).
+- dossiq#8653: Reports panel title Rapporten; the deadlines card reads Termijnen, which the nl catalogue had left as "Deadlines" (DqReports).
+- dossiq#8654: the Dashboard and My team overdue tile reads Te laat; the header link reads Open mijn werk (DqDashboard, DqMyTeam).
+
+## Fleet-wide, not dossiq's (as in the pipelinq passes)
+House style not installed (Fira Sans -> system-ui, primary colour), Nextcloud header vs DqHeader (title y 96 -> 77, x 292 -> 300, content 16px narrower), card radius 12 -> 8, page ground #f5f6f8 -> white.
+
+## Open, for a builder or a decision
+- DqProcessAnalysis and DqLeadTime: for pieter (dossiq-coordinators) the pages render only their header, with no empty state. Every widget declares `roles: [controllers, beheerders, admin]`, and /api/dashboard/widget-visibility answers false for all of them. The boards show these pages to the Woo coordinator. Two ways to settle it: widen the audience, or have the page say that the reports are for controllers (a whole blank page reads as broken). As admin the page is complete.
+- DqDashboard: the first tile reads Lopende zaken; the board draws Open zaken. The key `Open cases` (nl Lopende zaken) is shared by surfaces whose boards draw Lopende zaken, so this needs its own key.
+- DqCaseTypes: live groups the case types per package (case-types spec, from the KvK DqCaseTypes board). The Zuiddrecht DqCaseTypes board draws a flat list. The two boards disagree, and the design lane should settle it. The group line reads "1 zaaktypen" (metaTemplate has no singular). The table is a few px wider than its card, so the row menu button touches the card edge and the Versie head is cut.
+- DqDepartments (/settings/departments) and DqCatalogue (/settings/object-types) redirect a non-admin to My work. Measure them as admin next time.
+- The DqYourQueue spec needs `--click` for its "Iets inplannen" dialog: the board is that dialog.
+- Most "missing on live" on DqCases, DqInbox, DqInspection, DqDeadlines and DqContracts are the boards' side-state sheets (empty and error states drawn under the page), not page gaps.
+
+## Per board (run 1, before the fixes)
+| board | route | board comps | paired | missing on live | extra on live | flagged |
+|---|---|---|---|---|---|---|
+| DqMyWork | `/apps/dossiq/` | 25 | 14 | 7 | 0 | 14 |
+| DqDashboard | `/apps/dossiq/dashboard` | 35 | 17 | 10 | 0 | 17 |
+| DqYourQueue | `/apps/dossiq/my-queue` | 1 | 0 | 1 | 4 | 0 |
+| DqCases | `/apps/dossiq/cases` | 25 | 5 | 11 | 1 | 5 |
+| DqTasks | `/apps/dossiq/tasks` | 4 | 3 | 1 | 0 | 3 |
+| DqCaseTypes | `/apps/dossiq/settings/case-types` | 15 | 4 | 6 | 0 | 4 |
+| DqContacts | `/apps/dossiq/contacts` | 7 | 4 | 2 | 0 | 4 |
+| DqOrganisations | `/apps/dossiq/organisations` | 4 | 4 | 0 | 0 | 4 |
+| DqReports | `/apps/dossiq/reports` | 20 | 8 | 5 | 1 | 8 |
+| DqProcessAnalysis | `/apps/dossiq/process-mining` | 28 | 1 | 15 | 0 | 1 |
+| DqLeadTime | `/apps/dossiq/doorlooptijd` | 24 | 5 | 13 | 0 | 5 |
+| DqDeadlines | `/apps/dossiq/termijn-dashboard` | 29 | 6 | 14 | 0 | 6 |
+| DqCloseDay | `/apps/dossiq/end-of-day` | 7 | 7 | 0 | 0 | 7 |
+| DqCatalogue | `/apps/dossiq/settings/object-types` | 9 | 1 | 6 | 8 | 1 |
+| DqFeatures | `/apps/dossiq/features-roadmap` | 6 | 6 | 0 | 0 | 6 |
+| DqMarketplace | `/apps/dossiq/store` | 10 | 7 | 0 | 0 | 7 |
+| DqSupervisionPlan | `/apps/dossiq/inspection-plan` | 16 | 11 | 3 | 2 | 11 |
+| DqContracts | `/apps/dossiq/procurement/contracts` | 17 | 6 | 4 | 1 | 6 |
+| DqDepartments | `/apps/dossiq/settings/departments` | 5 | 1 | 4 | 6 | 1 |
+| DqInbox | `/apps/dossiq/postvak` | 15 | 3 | 11 | 1 | 3 |
+| DqInspection | `/apps/dossiq/field-inspection` | 44 | 14 | 18 | 1 | 12 |
