@@ -151,7 +151,8 @@
 - [ ] Implement: CI Integration with composer check:strict
 - [ ] Implement: Test Naming Convention and File Organization
 - [ ] Implement: Use Reflection for Private Methods and Final Classes
-- [ ] Implement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage
+- [x] Implement: Resolve phpunit-unit.xml Db Exclusion for Accurate Coverage
+  - Done 6 Dec (or-x9, overflow), checked this run on main: `phpunit-unit.xml` and `phpunit.xml` exclude only `lib/Migration/`, `lib/AppInfo/Application.php` and `lib/Contract/` (ADR-084 contracts, no executable body; scenario amended to name it). With pcov, `MagicRbacHandlerTest` + `RegisterTest` (120 tests green) report `lib/Db/MagicMapper/MagicRbacHandler.php` 104 of 789 statements covered and `lib/Db/Register.php` 37 of 39; no Migration, Contract or Application.php file appears in the clover report. Gotcha: pcov needs `-d pcov.directory=<repo>/lib`, without it every file reads 0 covered.
 
 > **Decision 5 Dec 2026 (lane or-08, app-lane phase BUILD).** This change is a
 > standing coverage programme over the whole of `lib/` (~175 services, ~58
