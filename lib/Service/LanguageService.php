@@ -75,7 +75,7 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
-	private string $requestedLanguageSource = 'default';
+	private string $requestedSource = 'default';
 
 	/**
 	 * Optional BCP-47 target language for write requests, read from the
@@ -187,7 +187,7 @@ class LanguageService implements LanguageServiceInterface {
 			return;
 		}
 
-		$this->requestedLanguageSource = $source;
+		$this->requestedSource = $source;
 	}//end setRequestedLanguageSource()
 
 	/**
@@ -198,7 +198,7 @@ class LanguageService implements LanguageServiceInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-1
 	 */
 	public function getRequestedLanguageSource(): string {
-		return $this->requestedLanguageSource;
+		return $this->requestedSource;
 	}//end getRequestedLanguageSource()
 
 	/**
@@ -277,7 +277,7 @@ class LanguageService implements LanguageServiceInterface {
 	 * @spec openspec/specs/register-i18n/spec.md
 	 */
 	private function matchQueryLanguage(array $registerLanguages): ?string {
-		if ($this->requestedLanguageSource !== 'query') {
+		if ($this->requestedSource !== 'query') {
 			return null;
 		}
 
