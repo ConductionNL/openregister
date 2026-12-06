@@ -13,7 +13,7 @@ import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
