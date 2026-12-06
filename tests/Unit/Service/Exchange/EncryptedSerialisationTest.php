@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ require_once dirname(__DIR__).'/Import/InMemoryRunRecords.php';
  * Field values travel only inside encryption, the job never holds a passphrase,
  * and a load verifies to the final chunk before anything is written (D-3, D-4, D-5).
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
  */
 class EncryptedSerialisationTest extends TestCase {
 
@@ -84,7 +84,7 @@ class EncryptedSerialisationTest extends TestCase {
 	}
 
 	public function testAnEncryptedSetCarriesTheOpenedValue(): void {
-		$set = $this->serialiser()->serialise(encrypted: true);
+		$set = $this->serialiser()->serialiseEncrypted();
 
 		$this->assertSame('123456782', $set['registers']['dossiers']['components']['objects'][0]['bsn']);
 		$this->assertSame([], $set['omittedFields']);

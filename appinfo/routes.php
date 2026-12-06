@@ -134,6 +134,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'objectSharing#createShare',  'url' => '/api/objects/{register}/{schema}/{id}/shares',           'verb' => 'POST',   'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
         ['name' => 'objectSharing#destroyShare', 'url' => '/api/objects/{register}/{schema}/{id}/shares/{shareId}', 'verb' => 'DELETE', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+', 'shareId' => '[^/]+']],
         ['name' => 'objectSharing#createLink',   'url' => '/api/objects/{register}/{schema}/{id}/links',            'verb' => 'POST',   'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
+        // The objects other people shared with the caller, across registers (the shared-with-me widget).
+        ['name' => 'objectsSharedWithMe#index',  'url' => '/api/shared-with-me/objects',                            'verb' => 'GET'],
         ['name' => 'objectSharing#inviteByEmail','url' => '/api/objects/{register}/{schema}/{id}/invitations',      'verb' => 'POST',   'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
 
         // Who owns one object, and how it changes hands. `_owner` is not writable
@@ -1272,6 +1274,12 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         ['name' => 'activityLinks#types',  'url' => '/api/integrations/activity/types',                  'verb' => 'GET'],
         ['name' => 'activityLinks#actors', 'url' => '/api/integrations/activity/actors',                 'verb' => 'GET'],
         ['name' => 'activityLinks#index',  'url' => '/api/objects/{register}/{schema}/{id}/activity',    'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        // The merged feed of one object (audit trail + Activity rows, kind
+        // chips, reads toggle, range) that nextcloud-vue's CnActivityTab reads,
+        // and the CSV export of the rows it has on screen.
+        // @spec openspec/specs/integration-activity/spec.md#requirement-the-merged-feed-is-a-tab-and-a-widget-surface
+        ['name' => 'activityFeed#index',   'url' => '/api/objects/{register}/{schema}/{id}/activity-feed',        'verb' => 'GET',  'requirements' => ['id' => '[^/]+']],
+        ['name' => 'activityFeed#export',  'url' => '/api/objects/{register}/{schema}/{id}/activity-feed/export', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],
 
         // Forms — Tier-2 link-table API. Specific routes (`/new`, `/submissions/{id}`)
         // MUST precede the wildcard `{formId}` route so they aren't grabbed as
@@ -1584,6 +1592,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
         // A whole base export: read it and propose the register it becomes; writes nothing (REQ-IPC-006).
         ['name' => 'importPreview#proposeBase', 'url' => '/api/import-previews/base', 'verb' => 'POST'],
         ['name' => 'importPreview#confirmBase', 'url' => '/api/import-previews/base/confirm', 'verb' => 'POST'],
+        ['name' => 'importPreview#rollbackBase', 'url' => '/api/import-previews/base/{id}/rollback', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
         ['name' => 'instanceSet#serialise', 'url' => '/api/instance-sets', 'verb' => 'POST'],
         ['name' => 'instanceSet#load', 'url' => '/api/instance-sets/load', 'verb' => 'POST'],
         ['name' => 'instanceSet#download', 'url' => '/api/instance-sets/{id}', 'verb' => 'GET', 'requirements' => ['id' => '\\d+']],
@@ -2166,6 +2175,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedAliases
 
 		// File Text Management - Extract and manage text from files.
 		['name' => 'fileText#getFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
+		['name' => 'fileText#provideFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'PUT', 'requirements' => ['fileId' => '\\d+']],
 		['name' => 'fileText#bulkExtract', 'url' => '/api/files/extract/bulk', 'verb' => 'POST'],
 		['name' => 'fileText#getStats', 'url' => '/api/files/extraction/stats', 'verb' => 'GET'],
 		['name' => 'fileText#deleteFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'DELETE', 'requirements' => ['fileId' => '\\d+']],

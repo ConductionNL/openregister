@@ -491,7 +491,7 @@ class PaginateObjectSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
 	public function testExtendRendersTheSourcedRows(): void {
 		$rendered = [new ObjectEntity()];
@@ -516,7 +516,7 @@ class PaginateObjectSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
 	public function testNoExtendLeavesTheRowsUnrendered(): void {
 		$render = $this->createMock(RenderObject::class);

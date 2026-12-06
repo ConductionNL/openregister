@@ -203,7 +203,7 @@ export default {
 		 * (`/settings/admin/openregister#access`), so they never change once
 		 * shipped; the first tab carries the version card.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+		 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
 		 * @return {Array<{id: string, label: string}>} The tabs, in strip order.
 		 */
 		tabs() {

@@ -181,7 +181,7 @@ class InstanceSetLoader {
 	 *
 	 * @return array<string, true|string> Per uuid, true when saved or the error.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
 	private function saveUnlistedObjects(array $export, array $result, string $name): array {
 		$registerId = self::firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);

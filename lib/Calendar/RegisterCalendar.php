@@ -148,12 +148,10 @@ class RegisterCalendar implements ICalendar {
 	 * @param int|null $limit Maximum number of results
 	 * @param int|null $offset Result offset for pagination
 	 *
-	 * @return array Array of VEVENT-compatible arrays
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
+	 * @return array Array of VEVENT-compatible arrays; VEVENT components for Nextcloud's CalDAV wrapper
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
-	 * @spec openspec/specs/calendar-integration/spec.md
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function search(
 		string $pattern = '',
@@ -162,6 +160,12 @@ class RegisterCalendar implements ICalendar {
 		?int $limit = null,
 		?int $offset = null,
 	): array {
+		$wrapper = new VeventComponents();
+		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
+			$results = $this->searchOrEmpty(query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null));
+			return $wrapper->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
+		}
+
 		return $this->searchOrEmpty(
 			query: new CalendarSearchQuery(pattern: $pattern, options: $options, limit: $limit, offset: $offset)
 		);

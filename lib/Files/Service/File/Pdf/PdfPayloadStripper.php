@@ -133,7 +133,9 @@ class PdfPayloadStripper {
 					$counts['embeddedFilesRemoved'] += $removed;
 					if ($kept === []) {
 						unset($names['EmbeddedFiles']);
-					} else {
+					}
+
+					if ($kept !== []) {
 						$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
 					}
 
@@ -150,7 +152,9 @@ class PdfPayloadStripper {
 			$keptRefs = array_column($kept, 'reference');
 			if ($keptRefs === []) {
 				unset($catalog['AF']);
-			} else {
+			}
+
+			if ($keptRefs !== []) {
 				$catalog['AF'] = new PDFValueList($keptRefs);
 			}
 
@@ -202,7 +206,9 @@ class PdfPayloadStripper {
 
 			if ($widgets === []) {
 				unset($value['Annots']);
-			} else {
+			}
+
+			if ($widgets !== []) {
 				$value['Annots'] = new PDFValueList(array_map(static fn (int $oid): string => $oid . ' 0 R', $widgets));
 			}
 
@@ -313,7 +319,8 @@ class PdfPayloadStripper {
 		$pairs = [];
 		if (isset($dict['Names']) === true && $dict['Names'] instanceof PDFValueList) {
 			$items = array_values((array) $dict['Names']->val());
-			for ($i = 0; $i + 1 < count($items); $i += 2) {
+			$count = count($items);
+			for ($i = 0; $i + 1 < $count; $i += 2) {
 				$pairs[] = [$this->text(value: $items[$i]), $items[$i + 1]];
 			}
 		}

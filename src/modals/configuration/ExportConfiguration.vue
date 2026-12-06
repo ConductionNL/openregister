@@ -17,17 +17,19 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 		</NcNoteCard>
 
 		<div class="formContainer">
-			<p v-if="configTitle">Export configuration "{{ configTitle }}"?</p>
+			<p v-if="configTitle">
+				{{ t('openregister', 'Export configuration "{title}"?', { title: configTitle }) }}
+			</p>
 
 			<NcCheckboxRadioSwitch
 				:modelValue="includeObjects"
 				@update:modelValue="includeObjects = $event">
-				Include related objects
+				{{ t('openregister', 'Include related objects') }}
 			</NcCheckboxRadioSwitch>
 		</div>
 
 		<template #actions>
-			<CloseCancelButton label="Cancel" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading || !isValid"
@@ -36,7 +38,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<Export :size="20" />
 				</template>
-				Export
+				{{ t('openregister', 'Export') }}
 			</BusyButton>
 		</template>
 	</NcDialog>

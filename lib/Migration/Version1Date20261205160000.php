@@ -33,7 +33,7 @@ use OCP\Migration\IOutput;
 /**
  * Adds the nullable `profile` column (JSON text) to the anonymisation log.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
  */
 class Version1Date20261205160000 extends TargetedMigrationStep {
 
@@ -46,7 +46,7 @@ class Version1Date20261205160000 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	#[\Override]
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {

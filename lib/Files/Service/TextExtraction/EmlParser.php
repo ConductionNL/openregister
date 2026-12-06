@@ -141,7 +141,7 @@ class EmlParser {
 	 *
 	 * @throws EmlParseException On a parse failure; the message names the cause class only.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function parseBytes(string $bytes): EmlStructure {
 		try {

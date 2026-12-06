@@ -944,6 +944,119 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **AND** `@self.objects` holds every property they could see directly
 - @e2e exclude {intersection rule, covered by unit tests}
 
+### Requirement: A protected property can audit every reveal
+
+A property `authorization` block MAY declare `audit: true`. Schema save
+SHALL refuse it on a property without a `read` rule. When the value of such
+a property is returned to a user, the system SHALL write one hash-chained
+audit entry `property.revealed` per (user, object, property, request), also
+on list reads, batched per request; a stripped property SHALL write
+nothing. Trusted internal reads SHALL write one entry per run naming the
+process.
+
+#### Scenario: a handler's look at a BSN is on record
+
+- **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
+- **WHEN** the user reads one object
+- **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
+- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/reveal-audit.spec.ts when the filter ships}
+
+#### Scenario: a list reveals forty times
+
+- **GIVEN** the same property and a list of forty objects
+- **WHEN** the user lists them
+- **THEN** forty entries are written in one batch
+- @e2e exclude {batching, covered by unit tests}
+
+#### Scenario: a user outside the group leaves no trace
+
+- **GIVEN** a user not in `bsn-geautoriseerd`
+- **WHEN** the user reads the object
+- **THEN** `bsn` is absent and no reveal entry is written
+- @e2e exclude {stripping, covered by PropertyRbacHandler unit tests}
+
+#### Scenario: auditing a public field is refused
+
+- **GIVEN** a property with `audit: true` and no `read` rule
+- **WHEN** the schema is saved
+- **THEN** the save fails with 422 naming the property
+- @e2e exclude {validator, covered by unit tests}
+
+### Requirement: An explicit-reveal property is masked on every route until one object read asks to see it
+
+A property whose authorization declares `"reveal": "explicit"` SHALL leave OpenRegister as its mask (five stars and
+its last four characters; a value of eight characters or fewer, or a list or object value, as five stars only) on
+every read route (object renders, lists, GraphQL, access links, MCP resources, exports, history and every audit-trail
+route, including entries whose schema can no longer be read), for every reader including administrators. A single-object read naming the property in `_reveal` SHALL
+answer the value of that object only, only when the reader may read the property, and SHALL record the reveal when
+the property is audited. Filtering and sorting on the property SHALL be refused, and it SHALL take no part in
+free-text search or facets. An aggregation (and a board grouped on a property) SHALL refuse to group on it, compute
+over it or filter on it, also when the caller bypasses RBAC for a materialised aggregate. A write that sends the mask SHALL keep the stored value. A system operation and
+explicitly trusted server code SHALL see the value.
+
+#### Scenario: The BSN on a contact page
+
+- **GIVEN** brpPerson.citizenServiceNumber with read rights for dossiq-sensitive, `audit: true`, `reveal: "explicit"`
+- **WHEN** Pieter opens Sanne's contact page, or an administrator lists persons
+- **THEN** the BSN reads "*****7609" and no reveal is recorded
+- **WHEN** Pieter presses "Tonen", which reads `GET .../{id}?_reveal=citizenServiceNumber`
+- **THEN** he receives the number and one `property.revealed` row is written
+
+#### Scenario: An oracle
+
+- **WHEN** a reader asks `?citizenServiceNumber=123457609` or `_order[citizenServiceNumber]=asc`
+- **THEN** the request is refused with 400
+
+### Requirement: Field access is edited in the property editor
+
+The property editor SHALL offer a table of groups with a Read and a Change switch per
+group that writes the property's `authorization` block in the shape
+`PropertyRbacHandler` reads. An empty table MUST leave the property without an
+`authorization` block. A rule that carries a `match` condition MUST be shown read-only
+and MUST NOT be changed by the editor.
+
+#### Scenario: An HR administrator hides the salary field
+
+- **GIVEN** a functional administrator editing the property `salaris` of the schema `medewerker`
+- **WHEN** they tick Read and Change for the group `hr` only and save
+- **THEN** the schema's `salaris` property carries `authorization.read` and `authorization.update` naming `hr`
+- **AND** a user outside `hr` opening a medewerker in the object detail page does not see `salaris`
+- @e2e tests/e2e/field-access-editor.spec.ts
+
+#### Scenario: A rule with a condition is not overwritten
+
+- **GIVEN** a property whose `authorization.read` carries a `match` on `_organisation`
+- **WHEN** an administrator opens the property editor
+- **THEN** the rule is shown read-only with a note that it is edited as JSON
+- **AND** saving the property keeps the rule unchanged
+- @e2e exclude {specified only; task 1.1 adds the component test}
+
+### Requirement: The editor warns about a required field a creator cannot fill
+
+The editor SHALL warn when a property is required and a group that may create objects
+may not change it.
+
+#### Scenario: A required field locked for the intake group
+
+- **GIVEN** a required property `besluitdatum` and a group `intake` that may create objects
+- **WHEN** the administrator leaves Change off for `intake`
+- **THEN** the editor shows a warning that `intake` cannot save a new object
+- @e2e exclude {specified only; task 1.2 adds the component test}
+
+### Requirement: The client knows which fields it may not change
+
+The object render SHALL carry `@self.readOnlyProperties` listing the properties the
+current user may read but not update. The server MUST still refuse a write to them,
+with 403 and the names of the refused properties.
+
+#### Scenario: A caseworker sees a locked field and cannot change it through the API
+
+- **GIVEN** a property `besluitdatum` that only the group `teamleiders` may change
+- **WHEN** a caseworker outside that group opens the object and sends a PATCH changing `besluitdatum`
+- **THEN** the form shows `besluitdatum` disabled
+- **AND** the PATCH is refused with 403 naming `besluitdatum`
+- @e2e tests/e2e/field-access-editor.spec.ts
+
 ## Current Implementation Status
 
 **Substantially implemented.** The row-level and field-level security system is production-ready with the following components:
@@ -1008,66 +1121,3 @@ SHALL find the full far record, as a direct read shows it to them, in
 - **Minor gaps identified**: Audit log integration, security rule management API, and extended `$CURRENT_USER` variable support are the remaining enhancement opportunities.
 
 <!-- Added by change sensitive-field-reveal-audit (archived 2026-12-05). -->
-
-### Requirement: A protected property can audit every reveal
-
-A property `authorization` block MAY declare `audit: true`. Schema save
-SHALL refuse it on a property without a `read` rule. When the value of such
-a property is returned to a user, the system SHALL write one hash-chained
-audit entry `property.revealed` per (user, object, property, request), also
-on list reads, batched per request; a stripped property SHALL write
-nothing. Trusted internal reads SHALL write one entry per run naming the
-process.
-
-#### Scenario: a handler's look at a BSN is on record
-
-- **GIVEN** property `bsn` with `read: [{group: "bsn-geautoriseerd"}]` and `audit: true`, and a user in that group
-- **WHEN** the user reads one object
-- **THEN** the object's audit trail holds one `property.revealed` entry naming the user and `bsn`
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/reveal-audit.spec.ts when the filter ships}
-
-#### Scenario: a list reveals forty times
-
-- **GIVEN** the same property and a list of forty objects
-- **WHEN** the user lists them
-- **THEN** forty entries are written in one batch
-- @e2e exclude {batching, covered by unit tests}
-
-#### Scenario: a user outside the group leaves no trace
-
-- **GIVEN** a user not in `bsn-geautoriseerd`
-- **WHEN** the user reads the object
-- **THEN** `bsn` is absent and no reveal entry is written
-- @e2e exclude {stripping, covered by PropertyRbacHandler unit tests}
-
-#### Scenario: auditing a public field is refused
-
-- **GIVEN** a property with `audit: true` and no `read` rule
-- **WHEN** the schema is saved
-- **THEN** the save fails with 422 naming the property
-- @e2e exclude {validator, covered by unit tests}
-
-### Requirement: An explicit-reveal property is masked on every route until one object read asks to see it
-
-A property whose authorization declares `"reveal": "explicit"` SHALL leave OpenRegister as its mask (five stars and
-its last four characters; a value of eight characters or fewer, or a list or object value, as five stars only) on
-every read route (object renders, lists, GraphQL, access links, MCP resources, exports, history and every audit-trail
-route, including entries whose schema can no longer be read), for every reader including administrators. A single-object read naming the property in `_reveal` SHALL
-answer the value of that object only, only when the reader may read the property, and SHALL record the reveal when
-the property is audited. Filtering and sorting on the property SHALL be refused, and it SHALL take no part in
-free-text search or facets. An aggregation (and a board grouped on a property) SHALL refuse to group on it, compute
-over it or filter on it, also when the caller bypasses RBAC for a materialised aggregate. A write that sends the mask SHALL keep the stored value. A system operation and
-explicitly trusted server code SHALL see the value.
-
-#### Scenario: The BSN on a contact page
-
-- **GIVEN** brpPerson.citizenServiceNumber with read rights for dossiq-sensitive, `audit: true`, `reveal: "explicit"`
-- **WHEN** Pieter opens Sanne's contact page, or an administrator lists persons
-- **THEN** the BSN reads "*****7609" and no reveal is recorded
-- **WHEN** Pieter presses "Tonen", which reads `GET .../{id}?_reveal=citizenServiceNumber`
-- **THEN** he receives the number and one `property.revealed` row is written
-
-#### Scenario: An oracle
-
-- **WHEN** a reader asks `?citizenServiceNumber=123457609` or `_order[citizenServiceNumber]=asc`
-- **THEN** the request is refused with 400

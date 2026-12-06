@@ -272,6 +272,45 @@ class ObjectIndexMapperTest extends TestCase {
 		$this->assertNotContains('expr.isNull', $this->methods(0), 'includeDeleted keeps deleted rows');
 	}//end testTheUriIsProbedOnlyWhenUuidAndSlugFoundNothing()
 
+	public function testABatchLocateGroupsTheUuidsByTable(): void {
+		$this->queryRows = [[
+			['uuid' => 'a', 'register_id' => 1, 'schema_id' => 2],
+			['uuid' => 'b', 'register_id' => 3, 'schema_id' => 4],
+			['uuid' => 'c', 'register_id' => 1, 'schema_id' => 2],
+		]];
+
+		$located = $this->mapper()->locateUuids(uuids: ['a', 'b', 'c', 'a'], includeDeleted: false, registerIdScope: null);
+
+		$this->assertSame(['openregister_table_1_2' => ['a', 'c'], 'openregister_table_3_4' => ['b']], $located);
+		$this->assertCount(1, $this->queries, 'one probe for a batch under the chunk size');
+		$in = array_values(array_filter($this->queries[0], static fn (array $call): bool => $call[0] === 'expr.in'));
+		$this->assertSame('uuid', $in[0][1][0]);
+		$this->assertSame(':' . json_encode(['a', 'b', 'c']), $in[0][1][1], 'each uuid is asked once');
+		$this->assertContains('expr.isNull', $this->methods(0), 'a deleted row does not count unless asked');
+	}//end testABatchLocateGroupsTheUuidsByTable()
+
+	public function testABatchLocateHonoursTheScopesAndTheDeletedFlag(): void {
+		$this->queryRows = [[]];
+
+		$this->assertSame([], $this->mapper()->locateUuids(uuids: ['a'], includeDeleted: true, registerIdScope: 5, schemaIdScope: [6, 7]));
+
+		$eq = array_values(array_filter($this->queries[0], static fn (array $call): bool => $call[0] === 'expr.eq'));
+		$in = array_values(array_filter($this->queries[0], static fn (array $call): bool => $call[0] === 'expr.in'));
+		$this->assertSame('register_id', $eq[0][1][0]);
+		$this->assertSame(['uuid', 'schema_id'], array_map(static fn (array $call): string => $call[1][0], $in));
+		$this->assertSame(':' . json_encode([6, 7]), $in[1][1][1]);
+		$this->assertNotContains('expr.isNull', $this->methods(0), 'includeDeleted keeps deleted rows');
+	}//end testABatchLocateHonoursTheScopesAndTheDeletedFlag()
+
+	public function testABatchLocateIsChunked(): void {
+		$uuids = array_map(static fn (int $i): string => 'u' . $i, range(1, 501));
+		$this->queryRows = [[], []];
+
+		$this->mapper()->locateUuids(uuids: $uuids, includeDeleted: false, registerIdScope: null);
+
+		$this->assertCount(2, $this->queries, '501 uuids take two probes of at most 500');
+	}//end testABatchLocateIsChunked()
+
 	public function testSyncTableReplacesTheTablesRowsInOneTransaction(): void {
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');

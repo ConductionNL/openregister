@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use InvalidArgumentException;
  * read it. Its exact bytes are the additional data of the first chunk, so a
  * changed field makes that chunk fail.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 final class EncryptedSetHeader {
 
@@ -95,7 +95,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the salt is not 16 bytes or a limit is not positive.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function forPassphrase(string $salt, int $opslimit, int $memlimit): self {
 		if (strlen($salt) !== SODIUM_CRYPTO_PWHASH_SALTBYTES || $opslimit < 1 || $memlimit < 1) {
@@ -119,7 +119,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @return self The header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function forKey(string $key): self {
 		return self::fromFields(fields: self::baseFields() + ['keyFingerprint' => self::fingerprint(key: $key)]);
@@ -134,7 +134,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function fingerprint(string $key): string {
 		self::assertKey(key: $key);
@@ -151,7 +151,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws EncryptedSetException When the stream does not start with a well-formed header.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-load-checks-the-whole-set-before-writing-anything
 	 */
 	public static function read($stream): self {
 		$magic = fread($stream, strlen(self::MAGIC));
@@ -173,7 +173,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @return bool True for an export key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function usesKey(): bool {
 		return isset($this->fields['keyFingerprint']) === true;
@@ -188,7 +188,7 @@ final class EncryptedSetHeader {
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public static function assertKey(string $key): void {
 		if (strlen($key) !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_KEYBYTES) {

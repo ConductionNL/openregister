@@ -196,24 +196,11 @@ class ObjectFileMigration {
 			$this->appConfig->deleteKey('openregister', self::REFUSAL_KEY);
 		}
 
-		$this->recordWhetherDone();
+		// Done once nothing was left and no home was refused: managed paths then narrow to the openregister home.
+		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, ($this->tally['foldersLeft'] + (int)$this->tally['refused']) === 0);
 
 		return $this->tally;
 	}//end run()
-
-	/**
-	 * Mark the move done when nothing was left, so managed paths narrow to the openregister home.
-	 *
-	 * @return void
-	 */
-	private function recordWhetherDone(): void {
-		if ($this->tally['refused'] === false && $this->tally['foldersLeft'] === 0) {
-			$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, true);
-			return;
-		}
-
-		$this->appConfig->deleteKey('openregister', DocumentStore::MOVE_DONE_KEY);
-	}//end recordWhetherDone()
 
 	/**
 	 * Move one person's `Open Registers` tree.
@@ -519,7 +506,7 @@ class ObjectFileMigration {
 	private function refuse(string $reason): array {
 		$this->tally['refused'] = true;
 		$this->appConfig->setValueString('openregister', self::REFUSAL_KEY, self::REFUSAL_MESSAGE);
-		$this->recordWhetherDone();
+		$this->appConfig->setValueBool('openregister', DocumentStore::MOVE_DONE_KEY, false);
 		$this->logger->warning(
 			message: '[ObjectFileMigration] ' . self::REFUSAL_MESSAGE . ' Reason: ' . $reason,
 			context: ['file' => __FILE__, 'line' => __LINE__]

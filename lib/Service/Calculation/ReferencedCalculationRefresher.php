@@ -112,6 +112,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
+	#[\Override]
 	public function refresh(ObjectEntity $updated, ?ObjectEntity $old): int {
 		$uuid = (string) $updated->getUuid();
 		if ($this->mayRefresh(uuid: $uuid) === false) {
@@ -507,7 +508,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *
 	 * @return bool True when a run covers the set (queued now or pending); false when nothing can queue it.
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function queueRecompute(RegisterSchema $table, ReferencePointer $pointer): bool {
 		if ($this->recomputeQueue === null) {

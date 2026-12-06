@@ -63,7 +63,7 @@ final class PatternSetVersion implements DetectionPatternsVersionInterface, Base
 	 *
 	 * @return array{name: string, version: string, changedAt: string, entityTypes: array<int, string>}
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
 	 */
 	public function basePatternSet(): array {
 		return [

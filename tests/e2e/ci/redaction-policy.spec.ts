@@ -14,6 +14,12 @@ import type { APIRequestContext } from '@playwright/test'
  * (Administration: Redaction terms, Detection patterns, Redaction profiles)
  * are opened and must list them.
  *
+ * Scenario anchors:
+ *
+ * @e2e redaction-policy::a-protected-witness-is-always-redacted-even-where-the-model-missed-the-name
+ * @e2e redaction-policy::the-municipalitys-own-name-is-never-redacted
+ * @e2e redaction-policy::the-next-besluit-is-handled-like-the-last
+ *
  * HERMETIC: it creates its own policy objects and fixture, and puts the file
  * settings back as they were read.
  */

@@ -275,17 +275,17 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 
 		if (ctype_digit($sourceId) === true) {
 			$qb->where($qb->expr()->eq('id', $qb->createNamedParameter((int)$sourceId, IQueryBuilder::PARAM_INT)));
-		} else {
-			$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
+			return $this->findEntity(query: $qb);
 		}
 
+		$qb->where($qb->expr()->eq('uuid', $qb->createNamedParameter($sourceId)));
 		return $this->findEntity(query: $qb);
 	}//end findForSystem()
 
 	/**
 	 * Insert a new source
 	 *
-	 * @param Entity $entity Source entity to insert
+	 * @param Source $entity Source entity to insert
 	 *
 	 * @return Source The inserted source
 	 * @throws \Exception If user doesn't have create permission
@@ -320,7 +320,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Update an existing source
 	 *
-	 * @param Entity $entity Source entity to update
+	 * @param Source $entity Source entity to update
 	 *
 	 * @return Source The updated source
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
@@ -350,7 +350,7 @@ class SourceMapper extends QBMapper implements SourceMapperInterface {
 	/**
 	 * Delete a source
 	 *
-	 * @param Entity $entity Source entity to delete
+	 * @param Source $entity Source entity to delete
 	 *
 	 * @return Source The deleted source
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation

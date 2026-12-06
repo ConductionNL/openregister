@@ -641,6 +641,6 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 			_multitenancy: false
 		);
 
-		return array_values(array_filter($result, static fn ($o) => $o instanceof ObjectEntity));
+		return array_values(array_filter($result, static fn ($candidate) => $candidate instanceof ObjectEntity));
 	}//end loadSample()
 }//end class

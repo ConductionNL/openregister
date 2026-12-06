@@ -228,7 +228,7 @@ class AccessSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification The prepared notification
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	private function auditExportReady(INotification $notification, IL10N $l): INotification {
 		$parameters = $notification->getSubjectParameters();

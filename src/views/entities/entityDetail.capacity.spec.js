@@ -5,7 +5,7 @@ import EntityDetail from './EntityDetail.vue'
 /**
  * The entity detail page's capacity confirm control (detection-knows-the-person task 2.3).
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }))

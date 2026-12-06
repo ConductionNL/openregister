@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-existing-files-move-into-openregisters-own-account-req-ofoa-004
+ * @spec openspec/specs/file-actions/spec.md#requirement-existing-files-move-into-openregisters-own-account-req-ofoa-004
  */
 
 declare(strict_types=1);
@@ -347,7 +347,7 @@ class ObjectFileMigrationTest extends TestCase {
 		$tally = $this->migration()->run();
 
 		$this->assertSame(1, $tally['foldersLeft']);
-		$this->assertArrayNotHasKey(DocumentStore::MOVE_DONE_KEY, $this->appConfigValues);
+		$this->assertFalse($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
 	}//end testAFolderLeftBehindKeepsTheMoveOpen()
 
 	public function testARefusedMoveIsNotDone(): void {
@@ -356,6 +356,6 @@ class ObjectFileMigrationTest extends TestCase {
 
 		$this->migration()->run();
 
-		$this->assertArrayNotHasKey(DocumentStore::MOVE_DONE_KEY, $this->appConfigValues);
+		$this->assertFalse($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
 	}//end testARefusedMoveIsNotDone()
 }//end class

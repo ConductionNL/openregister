@@ -49,7 +49,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
@@ -103,13 +102,6 @@ class MagicBulkHandler {
 	 */
 	private const PURGE_KEEPING_COLUMNS = ['_archived', '_frozen', '_locked', '_retention'];
 
-	/**
-	 * Cache for table columns to avoid repeated database queries
-	 *
-	 * @var array<string, array<string>>
-	 */
-	private array $tableColumnsCache = [];
-
 	/** @var array<string, bool> Tables whose schema has managed slugs (#4037): the upsert keeps a stored `_slug`. */
 	private array $managedSlugTables = [];
 
@@ -128,13 +120,11 @@ class MagicBulkHandler {
 	 * Constructor for MagicBulkHandler
 	 *
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
-	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
 	 * @param ObjectIndexMapper|null      $objectIndex        The object index the upserted and purged rows are kept current in
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
-		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
 		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {
@@ -926,7 +916,6 @@ class MagicBulkHandler {
 				message: '[MagicBulkHandler] Retrieved columns',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'columns' => $columns]
 			);
-			$this->tableColumnsCache[$tableName] = $columns;
 
 			return $columns;
 		} catch (\Exception $e) {

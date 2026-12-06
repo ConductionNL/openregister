@@ -164,7 +164,7 @@ interface DuplicateDetectionServiceInterface {
 	 *
 	 * @throws \InvalidArgumentException When the threshold lies outside 0.5 to 1.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function findTextGroups(array $fileIds, ?float $threshold=null): array;
 }//end interface

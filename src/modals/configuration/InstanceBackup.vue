@@ -119,7 +119,7 @@ const POLL_MS = 2000
  * lost passphrase or key means the backup can never be opened. The passphrase goes
  * to the server once, in the start request; the job itself never holds it.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
  */
 export default {
 	name: 'InstanceBackup',
@@ -216,7 +216,7 @@ export default {
 		/**
 		 * Start the backup or the restore, then follow its job.
 		 *
-		 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 		 * @return {Promise<void>}
 		 */
 		async start() {

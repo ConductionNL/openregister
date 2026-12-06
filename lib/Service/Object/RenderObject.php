@@ -1019,12 +1019,10 @@ class RenderObject implements RenderObjectInterface {
 			return;
 		}
 
-		if ($pass->doGated === true) {
-			$read = new EntityRead(entity: $row, schema: $pass->schema);
-			$object = $this->filterAuthorizedProperties(read: $read, objectData: $object);
-		} else {
-			$object = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object);
-		}
+		$object = match ($pass->doGated) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $row, schema: $pass->schema), objectData: $object),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object),
+		};
 
 		$row->setObject($this->decryptRedactedRow(pass: $pass, data: $object));
 	}//end redactEntityObject()
@@ -2515,7 +2513,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
 	public static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -2523,7 +2521,7 @@ class RenderObject implements RenderObjectInterface {
 			return null;
 		}
 
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid) === 1) {
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $uuid) === 1) {
 			return $uuid;
 		}
 
@@ -3134,11 +3132,10 @@ class RenderObject implements RenderObjectInterface {
 			return $run->data;
 		}
 
-		if ($doAuthz === true) {
-			$run->data = $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data);
-		} else {
-			$run->data = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data);
-		}
+		$run->data = match ($doAuthz) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data),
+		};
 
 		if ($doWriteOnly === true) {
 			$this->stripWriteOnlyRelationsMirror(entity: $run->entity, schema: $run->schema);
@@ -3433,11 +3430,10 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function setTranslationCompleteness(ObjectEntity $entity, Schema $schema): void {
 		$primed = ($this->pageTranslationCompleteness[(string) $entity->getUuid()] ?? null);
-		if ($primed !== null && $primed['schema'] === $schema->getId()) {
-			$completeness = $primed['completeness'];
-		} else {
-			$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
-		}
+		$completeness = match (true) {
+			$primed !== null && $primed['schema'] === $schema->getId() => $primed['completeness'],
+			default => $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema),
+		};
 
 		if (count($completeness) > 0) {
 			$entity->setTranslationCompleteness($completeness);
@@ -3574,7 +3570,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	private function attachReadOnlyProperties(RenderRun $run, array $stored): void {
 		if ($run->schema === null || $run->context->rbac === false) {
@@ -5189,7 +5185,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function schemaIdByUuid(string $reference): ?string {
-		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $reference) !== 1) {
+		if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD', $reference) !== 1) {
 			return null;
 		}
 

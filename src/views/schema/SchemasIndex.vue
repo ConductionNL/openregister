@@ -250,7 +250,7 @@ export default {
 			if (!this.orderedSchemas.length) {
 				return t('openregister', 'No matches')
 			}
-			return t('openregister', 'Loading schemas...')
+			return t('openregister', 'Loading schemas…')
 		},
 	},
 

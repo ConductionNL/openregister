@@ -123,7 +123,7 @@ final class MaskForm {
 	 *
 	 * @return array<string, array{form: string, n?: int}> Entity type to form.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public static function fromProfile(array $maskForms): array {
 		$forms = [];

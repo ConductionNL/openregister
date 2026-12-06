@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * blanked whatever it holds ({@see PdfPageBlanker}), so a born-digital page
  * (text and vectors, or several images) can be withheld whole.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class PdfImageBurner {
 
@@ -75,7 +75,7 @@ class PdfImageBurner {
 	 *
 	 * @return bool True for a PDF.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public static function handles(string $mimeType): bool {
 		return $mimeType === self::MIME_TYPE;
@@ -92,7 +92,7 @@ class PdfImageBurner {
 	 *
 	 * @return string The PDF with the affected images replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burn(string $bytes, array $regions, string $fileName): string {
 		$doc = $this->load(bytes: $bytes, fileName: $fileName);
@@ -130,6 +130,7 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When it does not load.
 	 *
 	 * @return PDFDoc The document.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function load(string $bytes, string $fileName): PDFDoc {
 		$doc = false;
@@ -375,6 +376,7 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When the encoding is not JPEG, Flate or none, or the samples do not decode.
 	 *
 	 * @return GdImage The raster.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function raster(PDFObject $image, array $size, string $fileName, ImageRegion $region): GdImage {
 		[$width, $height, $components] = $size;

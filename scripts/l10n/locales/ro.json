@@ -77,7 +77,9 @@
 		"Respondent": "Romanian uses the same Latin-derived word for a survey respondent, spelled exactly \"Respondent\"; the translation is the correct Romanian term, not an untranslated string.",
 		"Token": "Romanian borrows this term: docs/l10n-ui-translation.md lists Token among the ro borrowings alongside Webhook, Endpoint and Driver, and the bundle already ships \"Configurare token API\" and \"Token-uri API\".",
 		"Context": "Same spelling and meaning in Romanian.",
-		"Concept": "Same spelling and meaning in Romanian; the SKOS term is used unchanged in Romanian thesaurus language."
+		"Concept": "Same spelling and meaning in Romanian; the SKOS term is used unchanged in Romanian thesaurus language.",
+		"Important:": "Native Romanian word \"important\" (adjective), spelled as in English; the colon is part of the source.",
+		"Audit": "Menu section label for the audit area. 'Audit' is the established Romanian term (used for audits and audit trails), spelled the same as the English."
 	},
 	"corrections": {
 		"Add Application": "Informal imperative 'Adaugă aplicație' replaced with the formal 'Adăugați aplicația'. The measured register for ro in this bundle is FORMAL and detectors/ro.js flags the 2nd-person-singular imperative; every other imperative here already uses the -ați/-eți form, so this was inconsistent with its own bundle.",

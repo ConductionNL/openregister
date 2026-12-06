@@ -189,7 +189,7 @@ final class VeventCodec {
 	 *
 	 * @return array<int, string> The VALARM lines, empty when no reminder is asked.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
 	 */
 	private function eventAlarmLines(array $data): array {
 		$minutes = ($data['reminderMinutesBefore'] ?? null);
@@ -294,7 +294,7 @@ final class VeventCodec {
 	 *
 	 * @return int|null The minutes before start, or null.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-created-events-can-carry-a-reminder-req-cal-inb-005
 	 */
 	private function veventReminderMinutes(mixed $vevent): ?int {
 		foreach (($vevent->VALARM ?? []) as $alarm) {

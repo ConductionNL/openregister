@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ final class HandoffMappingChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> The mapping errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Unknown mapping expression kind is rejected)
 	 */
 	public function errors(HandoffAnnotationEntry $entry): array {
@@ -125,7 +125,7 @@ final class HandoffMappingChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> The expression errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Unknown mapping expression kind is rejected)
 	 */
 	private function expressionErrors(HandoffAnnotationEntry $entry, string $field): array {

@@ -97,7 +97,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -951,7 +951,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function changes(int $id): JSONResponse {
 		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
@@ -2978,7 +2978,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403, or null when the write may go ahead.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function crossOrganisationRefusal(mixed $old, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false
@@ -3006,7 +3006,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Schema $existing, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false) {
@@ -3355,12 +3355,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// Metadata-read bypass per auth-system "Schema and register
 			// METADATA-READ lookups MUST bypass multi-tenancy" — stats over
 			// a schema is a catalog read; the underlying object-row
-			// statistics remain tenant-scoped via MultiTenancyTrait.
-			$schema = $this->schemaMapper->find($id, _multitenancy: false);
-
-			if ($schema === null) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
-			}
+			// statistics remain tenant-scoped via MultiTenancyTrait. An unknown
+			// id throws DoesNotExistException, answered 404 below.
+			$this->schemaMapper->find($id, _multitenancy: false);
 
 			// Get detailed object statistics for this schema using the existing method.
 			// Default every key: mapper variants (and mocked test doubles) may

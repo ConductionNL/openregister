@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * default `keep` nothing is scheduled and the original is the record. The
  * statement names both files, the retention and the deletion date.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
  */
 class OriginalCustodyService {
 
@@ -87,7 +87,7 @@ class OriginalCustodyService {
 	 *
 	 * @return OriginalCustody|null The scheduled row, or null when nothing was scheduled.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function scheduleOnPublication(File $copy, string $objectUuid): ?OriginalCustody {
 		$retention = $this->settings->originalRetention();
@@ -131,7 +131,7 @@ class OriginalCustodyService {
 	 *     heldBecause: string|null
 	 * }
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public function statement(File $file): array {
 		$row = $this->custody->findLatestForFile(fileId: (int) $file->getId());
@@ -165,7 +165,7 @@ class OriginalCustodyService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function isCopy(string $name): bool {
 		return self::originalNameFor(copyName: $name) !== null;
@@ -179,7 +179,7 @@ class OriginalCustodyService {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function originalNameFor(string $copyName): ?string {
 		$extension = pathinfo($copyName, PATHINFO_EXTENSION);
@@ -203,7 +203,7 @@ class OriginalCustodyService {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	public static function copyNameFor(string $originalName): string {
 		$extension = pathinfo($originalName, PATHINFO_EXTENSION);

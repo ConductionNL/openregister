@@ -53,6 +53,8 @@ class BaseSchemaProposer {
 		BaseColumn::TYPE_EMAIL => ['type' => 'string', 'format' => 'email'],
 		BaseColumn::TYPE_URL => ['type' => 'string', 'format' => 'uri'],
 		BaseColumn::TYPE_LIST => ['type' => 'array', 'items' => ['type' => 'string']],
+		// The files land in the object's folder; the property keeps their names.
+		BaseColumn::TYPE_FILE => ['type' => 'array', 'items' => ['type' => 'string']],
 	];
 
 	/**

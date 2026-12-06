@@ -81,7 +81,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @return CalendarLink[] The matching rows.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
 	 */
 	public function findByEventUid(string $eventUid, ?string $calendarUri=null): array {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'event_uid', value: $eventUid));
@@ -106,7 +106,7 @@ class CalendarLinkMapper extends QBMapper implements CalendarLinkMapperInterface
 	 *
 	 * @return CalendarLink|null The row.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
 	public function findLink(string $objectUuid, string $eventUid, string $calendarUri): ?CalendarLink {
 		$qb = $this->selectWhere(column: new LinkColumn(name: 'object_uuid', value: $objectUuid));

@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
  * term rules and patterns the repair step writes. The local layer is what the organisation added, and the base
  * rules its overrides switch off.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
  */
 final class PolicyLayers {
 
@@ -58,7 +58,7 @@ final class PolicyLayers {
 	 *
 	 * @return array{base: array<string, mixed>, local: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-detection-rules-come-in-a-shipped-base-layer-and-an-organisation-layer-req-rpd-003
 	 */
 	public function report(): array {
 		$rules    = self::split(objects: $this->termRules->termRuleObjects());

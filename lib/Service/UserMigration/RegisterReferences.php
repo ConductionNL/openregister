@@ -121,11 +121,10 @@ class RegisterReferences {
 	 */
 	private function lookup(string $kind, string|int $reference): array {
 		try {
-			if ($kind === self::REGISTER) {
-				$entity = $this->registers->find(id: $reference, _rbac: false, _multitenancy: false);
-			} else {
-				$entity = $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false);
-			}
+			$entity = match ($kind === self::REGISTER) {
+				true => $this->registers->find(id: $reference, _rbac: false, _multitenancy: false),
+				false => $this->schemas->find(id: $reference, _rbac: false, _multitenancy: false),
+			};
 		} catch (Throwable) {
 			return [];
 		}

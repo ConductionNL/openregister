@@ -271,8 +271,8 @@ class SearchIndexSyncJob extends TimedJob {
 		);
 		$tables = [];
 		foreach ($result->fetchAll(\PDO::FETCH_COLUMN) as $name) {
-			if (preg_match('/openregister_table_(\d+)_(\d+)$/', (string) $name, $m) === 1) {
-				$tables[$m[1] . '_' . $m[2]] = [(int) $m[1], (int) $m[2], (string) $name];
+			if (preg_match('/openregister_table_(\d+)_(\d+)$/', (string) $name, $matches) === 1) {
+				$tables[$matches[1] . '_' . $matches[2]] = [(int) $matches[1], (int) $matches[2], (string) $name];
 			}
 		}
 

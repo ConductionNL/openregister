@@ -30,7 +30,7 @@ use OCP\IDBConnection;
 /**
  * The stores the search index maintenance reads and rebuilds.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class SearchIndexStores {
 	/**
@@ -53,7 +53,7 @@ final class SearchIndexStores {
 	 * @param IDBConnection          $db      Database connection.
 	 * @param SchemaCatalogInterface $catalog The register and magic table mappers.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,

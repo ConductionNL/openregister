@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Survey;
  * no respondent column at all. The rules themselves live in SurveyRules and
  * SurveyExportShaper; this class only reads the records and applies them.
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 class SurveyResults {
 
@@ -57,7 +57,7 @@ class SurveyResults {
 	 *
 	 * @return array<string, mixed>|null The survey, its uuid under `id`.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function survey(string $register, string $surveyUuid): ?array {
 		return $this->records->survey(within: SurveyRecords::placeIn(register: $register), surveyUuid: $surveyUuid);
@@ -76,7 +76,7 @@ class SurveyResults {
 	 *
 	 * @return bool True when the caller may read the answers.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function mayRead(array $survey, array $groupIds, bool $isAdmin): bool {
 		if ($isAdmin === true) {
@@ -99,7 +99,7 @@ class SurveyResults {
 	 *     answerSets: array<int, array<string, mixed>>
 	 * }
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-005-who-may-read-the-answers-and-whether-they-are-named
 	 */
 	public function results(string $register, array $survey): array {
 		$answerSets = $this->answerSetsOf(register: $register, survey: $survey);
@@ -131,7 +131,7 @@ class SurveyResults {
 	 *
 	 * @throws SurveyResultsWithheldException When an anonymous survey is below its minimum.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
+	 * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-006-answers-export-as-rows
 	 */
 	public function exportTable(string $register, array $survey): SurveyAnswerTable {
 		$answerSets = $this->answerSetsOf(register: $register, survey: $survey);

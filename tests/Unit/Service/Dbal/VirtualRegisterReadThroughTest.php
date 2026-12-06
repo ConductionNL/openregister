@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+ * @spec openspec/specs/dbal-virtual-registers/spec.md
  */
 
 declare(strict_types=1);
@@ -223,7 +223,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testIntrospectedSchemasReadRowsAndResolveTheirRelation(): void {
 		$schemas = $this->blueprintSchemas();
@@ -254,7 +254,7 @@ class VirtualRegisterReadThroughTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testARelatedIdWithoutARowResolvesToNull(): void {
 		$schemas = $this->blueprintSchemas();

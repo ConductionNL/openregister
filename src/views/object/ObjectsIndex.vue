@@ -16,14 +16,13 @@ import {
 			<NcEmptyContent
 				v-if="!objectStore.objectItem || !isObjectsRoute"
 				class="detailContainer"
-				name="No object"
-				description="No object selected yet">
+				:name="t('openregister', 'No object selected')">
 				<template #icon>
 					<DatabaseOutline />
 				</template>
 				<template #action>
 					<NcButton variant="primary" @click="addObject">
-						Add Object
+						{{ t('openregister', 'Add object') }}
 					</NcButton>
 				</template>
 			</NcEmptyContent>

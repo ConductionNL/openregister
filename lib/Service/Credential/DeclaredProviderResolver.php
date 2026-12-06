@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\Credential;
 /**
  * Layers the admission decision over the discovered declarations.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
  */
 class DeclaredProviderResolver {
 
@@ -121,7 +121,7 @@ class DeclaredProviderResolver {
 	 *
 	 * @return bool True for `<appId>:<localId>`.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declared-identifiers-are-namespaced-and-cannot-shadow-the-reviewed-catalogue
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declared-identifiers-are-namespaced-and-cannot-shadow-the-reviewed-catalogue
 	 */
 	public function isDeclaredIdentifier(string $identifier): bool {
 		return str_contains($identifier, ':');
@@ -135,7 +135,7 @@ class DeclaredProviderResolver {
 	 * @return array{status: string, origin: string, lane: string, entry: array<string, mixed>|null}
 	 *         `entry` is set only when the status is `admitted`.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 	 */
 	public function resolve(string $identifier): array {
 		$declaration = null;
@@ -177,7 +177,7 @@ class DeclaredProviderResolver {
 	 *
 	 * @return array<int, array{identifier: string, title: string, origin: string, status: string}>
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
 	 */
 	public function listing(): array {
 		$out = [];
@@ -214,7 +214,7 @@ class DeclaredProviderResolver {
 	 * @return array<int, array<string, mixed>> Per declaration: identifier, title, origin, status, lane,
 	 *         autoAdmitted, host, baseUrl, allowRules (method and pathPattern) and reason.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-novel-declaration-is-unusable-until-an-administrator-approves-it
 	 */
 	public function review(): array {
 		$out = [];
@@ -293,7 +293,7 @@ class DeclaredProviderResolver {
 	 *
 	 * @return string The declaring app, or '' for an identifier outside the declared space.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	public function declaringApp(string $identifier): string {
 		if ($this->isDeclaredIdentifier(identifier: $identifier) === false) {
@@ -310,7 +310,7 @@ class DeclaredProviderResolver {
 	 *
 	 * @return array<string, mixed>|null The entry, in the reviewed catalogue's shape.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/credential-broker/spec.md
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function admittedEntry(string $identifier): ?array {
 		return $this->resolve(identifier: $identifier)['entry'];

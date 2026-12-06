@@ -53,6 +53,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
+use OCA\OpenRegister\Service\Anonymisation\AnonymiserCall;
 
 /**
  * Entity Recognition Handler.
@@ -453,7 +454,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return array The detections with the policy applied.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function applyPolicy(array $detectedEntities, string $text, array $options): array {
 		if ($this->policy === null) {
@@ -470,7 +471,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
@@ -544,7 +545,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return PersonRegisterRun
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
 	 */
 	private function personRegisterRun(array $detectedEntities): PersonRegisterRun {
 		if ($this->personRegisters === null || $this->fileSettings === null || $this->hasPerson(detectedEntities: $detectedEntities) === false) {
@@ -566,7 +567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
 	 */
 	private function logPersonRegisterRun(PersonRegisterRun $run, ChunkEntityScan $scan): void {
 		$this->logger->info(
@@ -661,7 +662,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
 	 */
 	private function presetFromPolicy(EntityRelation $relation, array $detected): void {
 		$match = ($detected['policyMatch'] ?? null);
@@ -701,7 +702,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private static function detectionMethodOf(array $detected, string $method): string {
 		$own = ($detected['detectionMethod'] ?? null);
@@ -722,7 +723,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-a-rule-carries-the-ground-it-implies-req-rpd-005-carried-from-filinq-req-ddarw-005
 	 */
 	private static function fillPatternBases(EntityRelation $relation, array $detected): void {
 		$bases = array_values(array_filter((array) ($detected['bases'] ?? []), 'is_string'));
@@ -764,7 +765,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return array{policy: CapacityPolicy, officials: list<array<string, string>>}|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
 	private function capacityRun(array $detectedEntities): ?array {
 		if ($this->hasPerson(detectedEntities: $detectedEntities) === false) {
@@ -799,7 +800,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
 	 */
 	private function suggestCapacity(EntityRelation $relation, array $detected, string $context, ?array $capacity): void {
 		if ($capacity === null || ($detected['type'] ?? null) !== self::ENTITY_TYPE_PERSON) {
@@ -827,7 +828,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @return string|null The member path, or null.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(Chunk $chunk): ?string {
 		$member = ($chunk->getPositionReference()['member'] ?? null);
@@ -1391,7 +1392,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		$responseData = null;
 		if ($transport->useExternal === false) {
 			$responseData = $this->backends->anonymisationBackendService->requestOpenAnonymiser(
-				call: new \OCA\OpenRegister\Service\Anonymisation\AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
+				call: new AnonymiserCall(route: '/api/v1/analyze', params: $requestBody, method: 'POST')
 			);
 		}
 
@@ -1567,7 +1568,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 *
 	 * @throws TextDisclosureNotRecordedException When no recorder is wired or the record cannot be written.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself-pipeline/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 	 */
 	private function recordDisclosure(AnalyzeCall $call, int $bytes): void {
 		$recorder = $this->backends->disclosureRecorder;
@@ -1866,11 +1867,12 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 				->andWhere($qb->expr()->eq('value', $qb->createNamedParameter($value)))
 				->setMaxResults(1);
 			// One organisation's entity row is never reused by another.
-			if ($organisation === null) {
-				$qb->andWhere($qb->expr()->isNull('organisation'));
-			} else {
-				$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation)));
+			$organisationMatch = $qb->expr()->isNull('organisation');
+			if ($organisation !== null) {
+				$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation));
 			}
+
+			$qb->andWhere($organisationMatch);
 
 			/*
 			 * @psalm-suppress InaccessibleMethod - findEntities is accessible via inheritance.

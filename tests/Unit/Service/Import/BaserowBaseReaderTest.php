@@ -74,6 +74,16 @@ final class BaserowBaseReaderTest extends TestCase {
 		$this->assertTrue($taken->columns[0]->primary);
 	}
 
+	public function testRecordViewsAreReadFormsLeftOutAndATrialKeepsThem(): void {
+		$set = (new BaserowBaseReader())->read(self::FIXTURE);
+
+		$this->assertSame(['Alle taken', 'Per status'], $set->table('Taken')->views);
+		$this->assertSame([], $set->table('Projecten')->views);
+		$this->assertSame(['Alle taken', 'Per status'], $set->firstRows(limit: 1)->table('Taken')->views);
+		$this->assertSame(['A', 'B'], BaseTable::viewNames(views: [['name' => 'A'], ['title' => 'B'], ['name' => 'A'], ['name' => ''], 'x', ['name' => 'F', 'type' => 'FORM']]));
+		$this->assertSame([], BaseTable::viewNames(views: null));
+	}
+
 	public function testComputedFieldsAreLeftOutAndNumbersAreNumbers(): void {
 		$projecten = (new BaserowBaseReader())->read(self::FIXTURE)->table('Projecten');
 

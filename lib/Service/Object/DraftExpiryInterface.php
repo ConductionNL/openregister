@@ -56,7 +56,7 @@ interface DraftExpiryInterface {
 	 * }
 	 *         The same shape as sweep(), with nothing removed: every expired draft is counted as deferred.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-administrator-must-be-able-to-see-what-the-draft-cleanup-would-remove
 	 */
 	public function preview(DateTimeImmutable $now): array;
 
@@ -74,7 +74,7 @@ interface DraftExpiryInterface {
 	 *         Register and schema pairs with a lifetime, drafts past it, removed, not removed, left for the
 	 *         next run, and the same per pair that holds an expired draft.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+	 * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
 	 */
 	public function sweep(DateTimeImmutable $now): array;
 }//end interface

@@ -192,7 +192,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return array<int, string> The read-only property names, in schema order.
 	 *
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
+	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-the-client-knows-which-fields-it-may-not-change
 	 */
 	public function readOnlyProperties(Schema $schema, array $object = []): array {
 		if ($schema->hasPropertyAuthorization() === false || $this->isAdmin() === true) {
@@ -915,7 +915,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return PropertyAccessRequest The request with the user, their groups and Nextcloud's administrator verdict
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function forCurrentUser(PropertyAccessRequest $request): PropertyAccessRequest {
 		$user = $this->caller->userSession->getUser();
@@ -1010,7 +1010,7 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return bool True if user is in admin group
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdmin(): bool {
 		$user = $this->caller->userSession->getUser();

@@ -1,7 +1,7 @@
 /**
  * The export keys section shows a new key's recovery string once, and never after a reload.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

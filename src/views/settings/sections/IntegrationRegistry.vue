@@ -96,7 +96,7 @@ const AUTH_CLASSES = { configured: 'ok', expired: 'degraded', missing: 'unavaila
  * Read from `GET /api/settings/integrations` (administrators only). Until
  * admin-settings-tabs this was a second, PHP-rendered admin form.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+ * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
  */
 export default {
 	name: 'IntegrationRegistry',
@@ -127,7 +127,7 @@ export default {
 		/**
 		 * Read the registry rows; a failed read says so instead of showing an empty registry.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+		 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -148,7 +148,7 @@ export default {
 		/**
 		 * The badge class of a health status.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+		 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
 		 * @param {string} status The provider's health status.
 		 * @return {string} The class, without a modifier for an unknown status.
 		 */
@@ -160,7 +160,7 @@ export default {
 		/**
 		 * The badge class of an auth status.
 		 *
-		 * @spec openspec/changes/admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
+		 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-integration-registry-is-a-tab-of-the-page-not-a-second-admin-form
 		 * @param {string} authStatus The provider's auth status.
 		 * @return {string} The class, without a modifier for an unknown status.
 		 */

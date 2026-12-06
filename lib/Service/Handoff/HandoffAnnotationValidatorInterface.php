@@ -40,7 +40,7 @@ interface HandoffAnnotationValidatorInterface {
 	 *
 	 * @return array<int, array{code: string, message: string}> Aggregated errors (empty = valid).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public function validate(array $schema): array;

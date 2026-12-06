@@ -180,7 +180,7 @@ class MdtoBestandGenerator {
 			'checksumDate (an xsd:dateTime)' => self::isXsdDateTime(value: ($file['checksumDate'] ?? null)),
 		];
 		$missing = [];
-		foreach (array_keys(array_filter($checks, static fn (bool $ok): bool => $ok === false)) as $input) {
+		foreach (array_keys(array_filter($checks, static fn (bool $passed): bool => $passed === false)) as $input) {
 			$missing[] = $prefix . $input;
 		}
 

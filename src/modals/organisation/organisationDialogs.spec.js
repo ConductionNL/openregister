@@ -91,7 +91,7 @@ describe('OrganisationMembers', () => {
 	it('shows the loading state instead of the list', () => {
 		const wrapper = members({ state: { ...IDLE, loadingUsers: true } })
 
-		expect(wrapper.find('.loading-users').text()).toBe('t:Loading users...')
+		expect(wrapper.find('.loading-users').text()).toBe('t:Loading users…')
 		expect(wrapper.find('.users-list').exists()).toBe(false)
 		expect(wrapper.find('.no-users').exists()).toBe(false)
 	})
@@ -132,8 +132,8 @@ describe('RemoveUserDialog', () => {
 		const wrapper = dialog({ show: true, userId: 'bram' })
 		const frame = wrapper.findComponent(ConfirmDialogFrame)
 
-		expect(wrapper.find('strong').text()).toBe('bram')
-		expect(frame.props()).toMatchObject({ name: 'Remove User', closable: true, loading: false, cancelDisabled: false, confirmLabel: 'Remove User' })
+		expect(wrapper.text()).toContain('t:Remove bram from this organisation?')
+		expect(frame.props()).toMatchObject({ name: 't:Remove user', closable: true, loading: false, cancelDisabled: false, confirmLabel: 'Remove User' })
 		frame.vm.$emit('confirm')
 		frame.vm.$emit('cancel')
 		expect(wrapper.emitted('confirm')).toEqual([[]])

@@ -42,7 +42,6 @@
 		"Index": "Proper noun / product or brand name; kept as-is in Swedish.",
 		"Keyword GIN index": "Technical token / API or config example; not translatable prose.",
 		"Lifecycle": "Proper noun / product or brand name; kept as-is in Swedish.",
-		"Links": "Proper noun / product or brand name; kept as-is in Swedish.",
 		"Maximum": "Proper noun / product or brand name; kept as-is in Swedish.",
 		"Merge": "Proper noun / product or brand name; kept as-is in Swedish.",
 		"Metadata": "Proper noun / product or brand name; kept as-is in Swedish.",
@@ -135,6 +134,9 @@
 		"Definition": "Same spelling and meaning in Swedish.",
 		"Diagram": "The native word for a drawn diagram is spelled identically to English.",
 		"Polygon": "Swedish uses 'polygon' for the shape; QGIS sv renders it identically.",
-		"Multipolygon": "Swedish GIS uses 'multipolygon'; QGIS sv renders it identically."
+		"Multipolygon": "Swedish GIS uses 'multipolygon'; QGIS sv renders it identically.",
+		"Session": "Swedish uses the same word for a login or browser session; Nextcloud core sv renders it identically.",
+		"Administration": "Menu section label. 'Administration' is the standard Swedish word for administration, spelled the same as the English.",
+		"Integration": "Menu section label. 'Integration' is the standard Swedish word, spelled the same as the English."
 	}
 }

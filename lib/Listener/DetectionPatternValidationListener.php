@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  *
  * @template-implements ObjectWriteValidatorInterface<Event>
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 class DetectionPatternValidationListener implements ObjectWriteValidatorInterface {
 
@@ -58,14 +58,14 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	/**
 	 * The redactionProfile schema: a profile may not bind a document type another profile binds.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_SCHEMA = 'redactionProfile';
 
 	/**
 	 * The error code of a profile refused for a document type another profile binds.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	public const PROFILE_ERROR_CODE = 'redaction-profile-binding-taken';
 
@@ -76,7 +76,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @param RegisterMapperInterface              $registers Resolves its register.
 	 * @param RedactionProfileSourceInterface|null $profiles  The other redaction profiles, for the binding check.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
@@ -92,7 +92,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
@@ -116,7 +116,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 * @listener-placement inline cheap-bounded — one schema lookup, and for a pattern one register lookup and a
 	 *   bounded regex check; deferred, the bad pattern would already be stored.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function validate(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		$findSchema = fn (string $ref) => $this->schemas->find($ref, _rbac: false, _multitenancy: false);
@@ -155,7 +155,7 @@ class DetectionPatternValidationListener implements ObjectWriteValidatorInterfac
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private function validateProfile(ObjectCreatingEvent|ObjectUpdatingEvent $event, ObjectEntity $object): void {
 		if ($this->profiles === null) {

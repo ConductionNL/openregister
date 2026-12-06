@@ -745,11 +745,10 @@ class AggregationController extends Controller {
 
 		$interval = $this->request->getParam('interval');
 		$isSeries = (is_string($interval) === true && $interval !== '');
-		if ($isSeries === true) {
-			$result = $this->reportSeries(run: $run, groupFields: $groupFields, entries: $entries, interval: $interval);
-		} else {
-			$result = $this->reportGroups(run: $run, groupFields: $groupFields, metrics: $metrics);
-		}
+		$result = match ($isSeries) {
+			true => $this->reportSeries(run: $run, groupFields: $groupFields, entries: $entries, interval: $interval),
+			false => $this->reportGroups(run: $run, groupFields: $groupFields, metrics: $metrics),
+		};
 
 		if ($result instanceof JSONResponse) {
 			return $result;

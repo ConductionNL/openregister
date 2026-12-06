@@ -51,9 +51,12 @@ final class BaseExportDocuments {
 
 		$raw = [];
 		$zip = new ZipArchive();
-		if ($zip->open($filePath, ZipArchive::RDONLY) !== true) {
+		$isZip = ($zip->open($filePath, ZipArchive::RDONLY) === true);
+		if ($isZip === false) {
 			$raw[] = (string) file_get_contents($filePath);
-		} else {
+		}
+
+		if ($isZip === true) {
 			for ($index = 0; $index < $zip->numFiles; $index++) {
 				if (str_ends_with(strtolower((string) $zip->getNameIndex($index)), '.json') === true) {
 					$raw[] = (string) $zip->getFromIndex($index);

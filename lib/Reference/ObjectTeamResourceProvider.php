@@ -163,7 +163,12 @@ final class ObjectTeamResourceProvider implements ITeamResourceProvider {
 	 * @spec openspec/specs/platform-team-resources/spec.md#requirement-a-teams-page-lists-the-objects-that-team-owns-req-ptr-001
 	 */
 	public function getIconSvg(): string {
-		$svg = @file_get_contents(__DIR__ . '/../../img/app-dark.svg');
+		$path = __DIR__ . '/../../img/app-dark.svg';
+		if (is_readable($path) === false) {
+			return '';
+		}
+
+		$svg = file_get_contents($path);
 		if ($svg === false) {
 			return '';
 		}

@@ -119,7 +119,7 @@ export default {
 		/**
 		 * Post the selection to the recompute endpoint.
 		 *
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @param {boolean} dryRun Count only, write nothing.
 		 * @return {Promise<void>} Resolves when the answer is shown.
 		 */
@@ -152,7 +152,7 @@ export default {
 		/**
 		 * Recompute for real.
 		 *
-		 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+		 * @spec openspec/specs/computed-fields/spec.md
 		 * @return {Promise<void>} Resolves when the counts are shown.
 		 */
 		apply() {

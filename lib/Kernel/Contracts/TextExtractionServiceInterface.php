@@ -61,7 +61,7 @@ interface TextExtractionServiceInterface {
 	 *
 	 * @throws Exception If the file does not exist or the extraction fails.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function reextractFile(int $fileId): void;
 

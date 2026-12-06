@@ -92,6 +92,7 @@ class BulkActionRegistrationListener implements IEventListener {
 					$this->editing->assign,
 					$this->editing->applyRule,
 					$this->sets->exportWholeSet,
+					$this->sets->exportSelection,
 					$this->sets->restore,
 					$this->sets->runAction,
 					$this->editing->transition,

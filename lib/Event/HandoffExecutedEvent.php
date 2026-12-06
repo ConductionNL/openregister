@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Event dispatched after each successful (or deferred-drained) handoff.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: ADR-041 event emission on handoff execution)
  */
 class HandoffExecutedEvent extends Event {
@@ -63,7 +63,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string App id, '' when the source schema declares no owning app.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getSourceApp(): string {
@@ -75,7 +75,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return int The source register id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getSourceRegister(): int {
@@ -87,7 +87,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return int The source schema id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getSourceSchema(): int {
@@ -99,7 +99,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string The source object UUID.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getSourceObjectUuid(): string {
@@ -111,7 +111,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string|null The subject label, when the source object has one.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getSubjectLabel(): ?string {
@@ -123,7 +123,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string The kind URI.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getTargetSemanticType(): string {
@@ -135,7 +135,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return int The target register id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getTargetRegister(): int {
@@ -147,7 +147,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return int The target schema id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getTargetSchema(): int {
@@ -159,7 +159,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string The target object UUID.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getTargetObjectUuid(): string {
@@ -171,7 +171,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string The handoff id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getHandoffId(): string {
@@ -185,7 +185,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return string The correlation id.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: ADR-041 event emission on handoff execution)
 	 */
 	public function getCorrelationId(): string {
@@ -197,7 +197,7 @@ class HandoffExecutedEvent extends Event {
 	 *
 	 * @return bool True for deferred (drained) executions.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function isDeferred(): bool {

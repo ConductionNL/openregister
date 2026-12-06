@@ -160,7 +160,7 @@ describe('SchemasIndex empty state and columns', () => {
 	it('falls back to the loading label while schemas are shown', () => {
 		schemaStore.schemaList = [{ id: 1, title: 'Person' }]
 
-		expect(page().emptyContentName).toBe('Loading schemas...')
+		expect(page().emptyContentName).toBe('Loading schemas…')
 	})
 
 	it('offers a sortable title and an integer properties column first', () => {

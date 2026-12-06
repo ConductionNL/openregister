@@ -79,7 +79,8 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 
 	private static function filterSets(): array {
 		return [
-			'mixed' => ['a' => 'IS NOT NULL', 'b' => 'IS NULL', 'c' => 5, 'd' => 'x'],
+			'mixed' => ['uuid' => 'IS NOT NULL', 'updated' => 'IS NULL', 'id' => 5, 'created' => 'x'],
+			'not a column' => ['limit' => 10, '_page' => 2, 'a' => 1],
 			'none' => [],
 			'null' => null,
 		];
@@ -118,8 +119,8 @@ class MapperColumnFiltersGoldenTest extends TestCase {
 		foreach (self::sites() as $site => [$class, $method, $extra]) {
 			$outcome = $this->read(class: $class, method: $method, args: self::argsFor(filters: self::filterSets()['mixed'], extra: $extra));
 			$calls = preg_replace('/^#\d+ /', '', $outcome['queries']);
-			$this->assertContains('andWhere(isNotNull(a))', $calls, $site);
-			$this->assertContains('andWhere(isNull(b))', $calls, $site);
+			$this->assertContains('andWhere(isNotNull(uuid))', $calls, $site);
+			$this->assertContains('andWhere(isNull(updated))', $calls, $site);
 		}
 	}//end testEveryMixedReadAppliesTheFilters()
 

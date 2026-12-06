@@ -3,7 +3,7 @@
   preview and an apply of their repair, and a reindex of a selection with the
   progress of its run. Administrator only, like the console.
 
-  @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+  @spec openspec/specs/zoeken-filteren/spec.md
   SPDX-License-Identifier: EUPL-1.2
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
@@ -120,7 +120,7 @@ import {
  * The search index's health and its reindex, on the operations console
  * (REQ-SQF-006, REQ-SQF-007).
  *
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export default {
 	name: 'IndexHealthSection',
@@ -160,7 +160,7 @@ export default {
 		/**
 		 * Run the probes and keep the index ones.
 		 *
-		 * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
 		 * @return {Promise<void>}
 		 */
 		async check() {
@@ -181,7 +181,7 @@ export default {
 		 * Show what the repair of one probe would change, without changing it.
 		 *
 		 * @param {string} slug The probe
-		 * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
 		 * @return {Promise<void>}
 		 */
 		async preview(slug) {
@@ -198,7 +198,7 @@ export default {
 		 * Apply the repair of one probe, then run the probes again.
 		 *
 		 * @param {string} slug The probe
-		 * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
 		 * @return {Promise<void>}
 		 */
 		async apply(slug) {
@@ -227,7 +227,7 @@ export default {
 		/**
 		 * Start a reindex of the selection in the form.
 		 *
-		 * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
 		 * @return {Promise<void>}
 		 */
 		async reindex() {
@@ -250,7 +250,7 @@ export default {
 		/**
 		 * Read the reindex run's progress from the run log.
 		 *
-		 * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+		 * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
 		 * @return {Promise<void>}
 		 */
 		async refreshRun() {

@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * second run changes nothing. Never throws: a failure is logged, and the
  * settings read keeps stating the legacy ceiling until the step runs again.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 class MigrateTextExtractionCeiling implements IRepairStep {
 
@@ -65,7 +65,7 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
 	 */
 	public function getName(): string {
 		return 'State the text extraction ceiling in bytes (textExtraction.maxBytes)';
@@ -78,7 +78,9 @@ class MigrateTextExtractionCeiling implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FileSettingsHandler::withCeiling() is the pure settings rewrite the handler itself uses.
 	 */
 	public function run(IOutput $output): void {
 		try {

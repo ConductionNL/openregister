@@ -137,11 +137,12 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	 */
 	public function findOneInOrganisation(string $value, string $type, ?string $organisation): ?GdprEntity {
 		$qb = $this->selectByValueAndType(value: $value, type: $type);
-		if ($organisation === null) {
-			$qb->andWhere($qb->expr()->isNull('organisation'));
-		} else {
-			$qb->andWhere($qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR)));
+		$organisationMatch = $qb->expr()->isNull('organisation');
+		if ($organisation !== null) {
+			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR));
 		}
+
+		$qb->andWhere($organisationMatch);
 
 		$matches = $this->findEntities(query: $qb);
 		if (empty($matches) === true) {

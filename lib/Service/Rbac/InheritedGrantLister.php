@@ -130,7 +130,7 @@ class InheritedGrantLister {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same two readings as ObjectShareReader::sharesOn().
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function inheritedSharesFor(ObjectEntity $object, bool $complete = false): array {
 		$found = [];

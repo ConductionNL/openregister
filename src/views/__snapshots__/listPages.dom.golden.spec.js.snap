@@ -37,10 +37,10 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewActions">
 <div class="viewModeSwitchContainer">
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as cards" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="cards">
-<slot-default> Cards</slot-default>
+<slot-default>t:Cards</slot-default>
 </x-nccheckboxradioswitch>
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as a table" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="table">
-<slot-default> Table</slot-default>
+<slot-default>t:Table</slot-default>
 </x-nccheckboxradioswitch>
 </div>
 <x-ncactions>
@@ -85,10 +85,10 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewActions">
 <div class="viewModeSwitchContainer">
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as cards" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="cards">
-<slot-default> Cards</slot-default>
+<slot-default>t:Cards</slot-default>
 </x-nccheckboxradioswitch>
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as a table" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="table">
-<slot-default> Table</slot-default>
+<slot-default>t:Table</slot-default>
 </x-nccheckboxradioswitch>
 </div>
 <x-ncactions>
@@ -183,10 +183,10 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewActions">
 <div class="viewModeSwitchContainer">
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as cards" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="cards">
-<slot-default> Cards</slot-default>
+<slot-default>t:Cards</slot-default>
 </x-nccheckboxradioswitch>
 <x-nccheckboxradioswitch modelvalue="table" title="See entities as a table" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="table">
-<slot-default> Table</slot-default>
+<slot-default>t:Table</slot-default>
 </x-nccheckboxradioswitch>
 </div>
 <x-ncactions>

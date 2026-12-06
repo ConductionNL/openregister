@@ -29,7 +29,7 @@ use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\PrincipalBarMiddleware;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
 use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCP\AppFramework\Utility\IControllerMethodReflector;

@@ -123,7 +123,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									<span
 										class="configBadge configBadge--local">
 										<CheckCircle :size="16" />
-										Local
+										{{ t('openregister', 'Local') }}
 									</span>
 									<span
 										v-if="configuration.app"
@@ -136,7 +136,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									v-else
 									class="configBadge configBadge--external">
 									<Cloud :size="16" />
-									External
+									{{ t('openregister', 'External') }}
 								</span>
 								<span
 									v-if="
@@ -171,7 +171,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 									"
 									class="configBadge configBadge--update">
 									<Update :size="16" />
-									Update Available
+									{{ t('openregister', 'Update available') }}
 								</span>
 							</div>
 						</template>

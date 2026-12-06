@@ -189,11 +189,12 @@ final class OdtFont {
 		}
 
 		$tag = substr($bytes, 0, 4);
-		if ($tag === "\x00\x01\x00\x00" || $tag === 'true') {
-			$format = 'truetype';
-		} else if ($tag === 'OTTO') {
-			$format = 'opentype';
-		} else {
+		$format = match (true) {
+			$tag === "\x00\x01\x00\x00", $tag === 'true' => 'truetype',
+			$tag === 'OTTO' => 'opentype',
+			default => null,
+		};
+		if ($format === null) {
 			return null;
 		}
 
@@ -273,6 +274,7 @@ final class OdtFont {
 	 * @param array<string, mixed> $entry The table directory entry.
 	 *
 	 * @return string|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function woffTable(string $bytes, array $entry): ?string {
 		$offset = $entry['offset'];

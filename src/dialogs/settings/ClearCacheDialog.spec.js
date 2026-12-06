@@ -49,7 +49,7 @@ describe('ClearCacheDialog', () => {
 	it('passes confirm, cancel and closing to its parent', () => {
 		const wrapper = mount(ClearCacheDialog, { props: { open: true } })
 		const actions = wrapper.findComponent({ name: 'SettingsDialogActions' })
-		expect(actions.props('label')).toBe('Clear Cache')
+		expect(actions.props('label')).toBe('Clear cache')
 		actions.vm.$emit('confirm')
 		actions.vm.$emit('cancel')
 		wrapper.findComponent({ name: 'NcDialog' }).vm.$emit('closing')
@@ -63,7 +63,7 @@ describe('ClearCacheDialog', () => {
 		expect(wrapper.findComponent({ name: 'SettingsDialogActions' }).props()).toEqual({
 			busy: true,
 			cancelDisabled: true,
-			label: 'Clearing...',
+			label: 'Clearing…',
 		})
 	})
 })

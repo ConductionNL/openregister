@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schemas;
 
 use DateTimeInterface;
+use LogicException;
 
 /**
  * A parsed, validated `x-openregister-generated` block.
@@ -340,7 +341,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 		$code = null;
 		if ($this->random !== null) {
 			if ($randomKey === null || $randomKey === '') {
-				throw new \LogicException('A random sequence is rendered with its key.');
+				throw new LogicException('A random sequence is rendered with its key.');
 			}
 
 			$code = (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $randomKey))
@@ -453,6 +454,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @return void
 	 *
 	 * @throws GeneratedIdentifierException When the entry is unusable.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function assertReservedEntry(mixed $entry, string $path): void {
 		if (is_string($entry) === false || $entry === '') {

@@ -414,7 +414,9 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 			if ($this->createRepo(destination: $destination) === false) {
 				throw new RuntimeException(sprintf('The repository %s could not be created.', $repo));
 			}
-		} else {
+		}
+
+		if ($request->requiresNewRepository() === false) {
 			$this->ensureRepo(destination: $destination);
 		}
 

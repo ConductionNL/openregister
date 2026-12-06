@@ -36,7 +36,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 
 declare(strict_types=1);
@@ -97,7 +97,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getId(): string {
 		return self::NODE_ID;
@@ -108,7 +108,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getDisplayName(): string {
 		return $this->presentation->l10n->t('Extend references');
@@ -119,7 +119,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getDescription(): string {
 		return $this->presentation->l10n->t('Replace the object references in chosen fields of the item with the objects they name.');
@@ -130,7 +130,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function getIcon(): string {
 		return $this->presentation->urls->imagePath('core', 'actions/external.svg');
@@ -144,7 +144,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function configKeys(): array {
 		return ['properties'];
@@ -155,7 +155,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return array<int, array<string, mixed>> The fields.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function configForm(): array {
 		$l10n = $this->presentation->l10n;
@@ -180,7 +180,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @throws UnexpectedValueException When no field, or a field that is not text, is named.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function validateConfig(array $config): void {
 		$this->properties(config: $config);
@@ -195,7 +195,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @throws RuntimeException When the run has no usable acting identity, or a reference does not resolve.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+	 * @spec openspec/specs/flow-rule-parity/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		if ($call->items === []) {
@@ -234,7 +234,7 @@ class ExtendInputNode extends ObjectNodeBase implements
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SERVICE_TASK;

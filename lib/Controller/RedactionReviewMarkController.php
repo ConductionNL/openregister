@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ class RedactionReviewMarkController extends Controller {
 	 *
 	 * @return JSONResponse 201 with the mark, 403 for a caller that is not a signed-in person, 404 when the file cannot be read.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	#[NoAdminRequired]
 	public function create(int $fileId): JSONResponse {

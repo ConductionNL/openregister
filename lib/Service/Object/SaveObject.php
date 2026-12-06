@@ -158,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use LogicException;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -984,7 +985,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -1105,7 +1106,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return null|numeric-string The resolved schema ID or null if not found
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchemaReference(string $reference, mixed $register = null): ?string {
 		return $this->lookups()->schemaId(reference: $reference, register: $register);
@@ -1238,7 +1239,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$defaults = $this->container->get(ExpressionDefaultsInterface::class);
 		if ($defaults instanceof ExpressionDefaultsInterface === false) {
-			throw new \LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
+			throw new LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
 		}
 
 		return $defaults->apply(schema: $schema, data: $data);
@@ -2715,7 +2716,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ValidationException When the label ranks below the floor.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
@@ -2742,7 +2743,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws PropertyWriteNotAuthorizedException When the incoming data touches a property the caller may not modify.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
 		$isCreate = ($call->uuid === null);

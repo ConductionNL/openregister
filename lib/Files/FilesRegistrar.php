@@ -29,6 +29,8 @@ use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
 use OCA\OpenRegister\Service\File\AntivirusScannerInterface;
 use OCA\OpenRegister\Service\File\UploadMalwareCheck;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\RedactionVerdictReaderInterface;
+use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileWriter;
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
@@ -99,6 +101,8 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
+use OCA\OpenRegister\Files\Listener\ObjectFileVersionAuthorListener;
+use OCP\Files\Events\Node\NodeWrittenEvent;
 
 /**
  * Binds the Files component's interfaces and builds its services.
@@ -128,6 +132,7 @@ final class FilesRegistrar
         FileOwnershipHandlerInterface::class      => FileOwnershipHandler::class,
         AntivirusScannerInterface::class          => AntivirusScannerAdapter::class,
         UploadMalwareCheckInterface::class        => UploadMalwareCheck::class,
+        RedactionVerdictReaderInterface::class    => RedactionVerdictStore::class,
         ObjectFileWriterInterface::class          => ObjectFileWriter::class,
         FileReadRestrictionInterface::class       => FileRestrictionGuard::class,
         FileRestrictionGuardInterface::class      => FileRestrictionGuard::class,
@@ -168,6 +173,11 @@ final class FilesRegistrar
         foreach (self::BINDINGS as $contract => $service) {
             $context->registerServiceAlias($contract, $service);
         }
+
+        // Priority 0, like files_versions' FileEventsListener that stores the version: apps register in
+        // alphabetical order, so this runs after it and before files_versions' author listener (-1),
+        // which throws for a writer without a mount and stops every listener after it.
+        $context->registerEventListener(NodeWrittenEvent::class, ObjectFileVersionAuthorListener::class);
     }//end register()
 
     /**

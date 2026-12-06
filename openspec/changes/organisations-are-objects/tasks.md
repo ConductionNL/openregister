@@ -55,10 +55,12 @@ repair step. Any future property change needs its own migration.
 
 ## 5. What this unblocks, and does not do
 
-- [ ] 5.1 Repoint opencatalogi's `publication.organization` and
+- [x] 5.1 Repoint opencatalogi's `publication.organization` and
       `catalog.organization` at `nc-organisation`, then retire its own
       `organization` schema.
+  - Done in opencatalogi (checked 5 Dec 2026, or-05, development 29e4762): `lib/Settings/publication_register.json` gives `publication.organization` and `catalog.organization` `"$ref": "nc-organisation"` (uuid, resolved against OpenRegister's shared organisation), and the register carries no `organization` schema any more; rights follow the named organisation (opencatalogi#3523, e2e #3527).
 - [ ] 5.2 The same for stackiq, which additionally needs a home for the nine
       properties Organisation has no column for (`xml`, `contactsUid`,
       `contactpersonen`, `deelnames`, `participants`, `samenwerkingtype`,
       `registeredBy`, `publicationDate`/`depublicationDate`).
+  - Open (5 Dec 2026, or-05): where those nine properties live is a stackiq data-model decision (an extension object beside the organisation, or columns on it); stackiq's lane decides and builds it.

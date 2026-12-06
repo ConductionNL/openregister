@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A RENAMED CASE TYPE REACHES ITS CASES, and the run that did it shows on the
- * operations console (openspec/changes/recompute-and-reindex-on-demand 2.3,
+ * operations console (openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand 2.3,
  * REQ-RRD-002).
  *
  * A case schema materialises its case type's name through

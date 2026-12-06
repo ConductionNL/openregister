@@ -35,7 +35,7 @@ const UNITS = ['B', 'KB', 'MB', 'GB', 'TB', 'PB']
  * folder, the backend, the storage and mount point, whether the store is
  * separate from the instance's primary storage, and its free space.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 export default {
 	name: 'DocumentStoreStatus',
@@ -47,7 +47,7 @@ export default {
 		 * The document store as the file settings returned it, or null when
 		 * the server could not read it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {object|null} The store
 		 */
 		store() {
@@ -61,7 +61,7 @@ export default {
 		/**
 		 * The backend with the storage class behind it, as occ prints it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} For example `external (local)`
 		 */
 		backend() {
@@ -74,7 +74,7 @@ export default {
 		/**
 		 * Whether the store is separate from the primary storage, in words.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} The answer
 		 */
 		separate() {
@@ -87,7 +87,7 @@ export default {
 		/**
 		 * The free space, or that the storage does not report it.
 		 *
-		 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+		 * @spec openspec/specs/file-actions/spec.md
 		 * @return {string} The free space
 		 */
 		freeSpace() {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-file-added-event/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
  */
 
 namespace OCA\OpenRegister\Event;
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Event;
  * whose object it is without loading it. Dispatched after the file is stored;
  * a listener that throws does not undo the add.
  *
- * @spec openspec/changes/object-file-added-event/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
  */
 class FileAddedEvent extends AbstractObjectFileEvent {
 }//end class

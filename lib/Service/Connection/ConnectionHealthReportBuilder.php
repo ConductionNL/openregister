@@ -277,8 +277,8 @@ class ConnectionHealthReportBuilder {
 		$out = [];
 		foreach ($connections as $connection) {
 			$status = (string)($connection['status'] ?? '');
-			$simulatedWhereRealExpected = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
-			if (in_array($status, self::ATTENTION_STATUSES, true) === false && $simulatedWhereRealExpected === false) {
+			$simulatedNotReal = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
+			if (in_array($status, self::ATTENTION_STATUSES, true) === false && $simulatedNotReal === false) {
 				continue;
 			}
 
@@ -562,7 +562,7 @@ class ConnectionHealthReportBuilder {
 	 * @return string The safe cell.
 	 */
 	private function formulaSafe(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 			return "'" . $value;
 		}
 

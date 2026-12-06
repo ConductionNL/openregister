@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The page images of a PDF are burned in place, in their own colour space.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
 #[UsesClass(ImageBurner::class)]

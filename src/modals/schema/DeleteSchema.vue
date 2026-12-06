@@ -11,25 +11,23 @@ import {
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSchema'"
-		name="Verwijder Schema"
+		:name="t('openregister', 'Delete schema')"
 		:success="success"
 		:error="error"
 		:loading="loading"
 		:showConfirm="!success"
 		:confirmDisabled="!canDelete"
-		:closeLabel="success ? 'Sluiten' : 'Annuleren'"
-		confirmLabel="Verwijder"
+		:closeLabel="success ? t('openregister', 'Close') : t('openregister', 'Cancel')"
+		:confirmLabel="t('openregister', 'Delete')"
 		@cancel="closeDialog"
 		@confirm="deleteSchema()">
 		<p v-if="!success && canDelete">
-			Wil je <b>{{ schemaStore.schemaItem?.title }}</b> permanent verwijderen?
-			Deze actie kan niet ongedaan worden gemaakt.
+			{{ t('openregister', 'Are you sure you want to permanently delete') }}
+			<b>{{ schemaStore.schemaItem?.title }}</b>? {{ t('openregister', 'This action cannot be undone.') }}
 		</p>
 		<p v-if="!success && !canDelete">
-			Er {{ objects.length > 1 ? 'zijn' : 'is' }} {{ objects.length }}
-			{{ objects.length > 1 ? 'objecten' : 'object' }} in dit schema in het
-			register <b>{{ registerName }}</b
-			>. Je moet {{ objects.length > 1 ? 'deze' : 'dit' }} eerst verwijderen.
+			{{ t('openregister', 'This schema cannot be deleted while register {register} still holds its objects. Delete those objects first.', { register: registerName }) }}
+			{{ t('openregister', 'Objects: {count}', { count: objects.length }) }}
 		</p>
 	</ConfirmDialogFrame>
 </template>

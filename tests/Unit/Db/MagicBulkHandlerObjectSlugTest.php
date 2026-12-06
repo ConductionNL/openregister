@@ -25,7 +25,6 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -114,7 +113,6 @@ class MagicBulkHandlerObjectSlugTest extends TestCase {
 
 		$handler = new MagicBulkHandler(
 			sql: new MagicTableSql(db: $db, config: $this->createMock(IConfig::class), logger: $this->createMock(LoggerInterface::class)),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
 		);
 		// bulkUpsert() records this per table before its chunks run.

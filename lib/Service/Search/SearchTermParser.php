@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -101,7 +101,7 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @return bool True when the term carries an operator, bracket, quote or wildcard.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function needsParsing(string $term): bool {
 		foreach (['(', ')', '"', '*'] as $marker) {
@@ -122,7 +122,7 @@ final class SearchTermParser implements SearchTermParserInterface {
 	 *
 	 * @return SearchTermNode The root node.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function parse(string $term): SearchTermNode {
 		$stream = new SearchTokenStream(tokens: $this->tokenize(term: $term), term: $term);

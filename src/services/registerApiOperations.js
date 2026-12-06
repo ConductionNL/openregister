@@ -9,7 +9,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  */
 
 /** The methods the page lists, in the order it lists them. */
@@ -24,7 +24,7 @@ const OBJECT_PATH_PREFIX = '/objects/'
 /**
  * The `{name}` parameters of a path, in order.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {string} path The path, such as `/objects/{register}/{schema}/{id}`.
  * @return {Array<string>} The parameter names.
  */
@@ -40,7 +40,7 @@ export function pathParameters(path) {
  * patch and delete operations of each schema and the schema's own object
  * routes. The JSON-LD contexts and the like are left out.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {object} oas The OpenAPI document.
  * @return {Array<{tag: string, operations: Array<object>}>} The groups.
  */
@@ -81,7 +81,7 @@ export function operationsFromOas(oas) {
  * The base URL the samples address, from the document's first server, or
  * the given fallback when the document names none.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {object} oas The OpenAPI document.
  * @param {string} fallback The URL to use without a server.
  * @return {string} The base URL.
@@ -94,7 +94,7 @@ export function serverUrl(oas, fallback) {
 /**
  * The body a reader typed, parsed; `undefined` for an empty field.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {string} text The typed JSON.
  * @return {{ok: boolean, value: *}} The parsed value, or ok false when it is not JSON.
  */
@@ -112,7 +112,7 @@ export function parseBody(text) {
 /**
  * Whether every path parameter of an operation has a value.
  *
- * @spec openspec/changes/api-explorer-in-the-app/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
+ * @spec openspec/specs/graphql-api/spec.md#requirement-req-apix-001-the-api-can-be-tried-from-inside-the-app
  * @param {object} operation The operation.
  * @param {object} values The typed values per parameter.
  * @return {boolean} True when the call can be made.

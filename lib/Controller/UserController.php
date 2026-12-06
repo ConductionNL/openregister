@@ -250,8 +250,8 @@ class UserController extends Controller {
 	 * @return JSONResponse A JSON response containing login result and user information
 	 *
 	 * @spec openspec/specs/auth-system/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-002
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-002
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	#[AnonRateLimit(limit: 20, period: 60)]
 	public function login(): JSONResponse {
@@ -351,7 +351,7 @@ class UserController extends Controller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	private function hasSecondFactor(IUser $user): bool {
 		try {

@@ -62,7 +62,7 @@ import {
 										<template #icon>
 											<Eye :size="20" />
 										</template>
-										View
+										{{ t('openregister', 'View') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -70,7 +70,7 @@ import {
 										<template #icon>
 											<Pencil :size="20" />
 										</template>
-										Edit
+										{{ t('openregister', 'Edit') }}
 									</NcActionButton>
 								</NcActions>
 							</div>
@@ -106,15 +106,15 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				Edit Source
+				{{ t('openregister', 'Edit Source') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteSource">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				Delete Source
+				{{ t('openregister', 'Delete Source') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
 	</NcDialog>
 

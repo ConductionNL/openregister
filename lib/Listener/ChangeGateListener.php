@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Db\AfterCommitQueue;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -287,24 +288,25 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		$submitter = (string)$this->userSession->getUser()?->getUID();
-		$draft = $this->drafts->create(
-			object: $base,
-			key: $this->nextKey(objectUuid: (string)$base->getUuid()),
-			name: $chainKey,
-			changes: $changes,
-			actor: $submitter
-		);
+		$key       = $this->nextKey(objectUuid: (string)$base->getUuid());
 
-		if ($template !== null) {
-			$this->startDecision(template: $template, base: $base, submitter: $submitter);
-		}
+		// The held write throws out of the save and its transaction rolls back;
+		// the pending change and its approval tasks are written once it has.
+		AfterCommitQueue::afterSettle(
+			function () use ($base, $key, $chainKey, $changes, $submitter, $template): void {
+				$this->drafts->create(object: $base, key: $key, name: $chainKey, changes: $changes, actor: $submitter);
+				if ($template !== null) {
+					$this->startDecision(template: $template, base: $base, submitter: $submitter);
+				}
+			}
+		);
 
 		$event->setErrors(
 			[
 				'code' => self::CODE_PENDING,
 				'status' => 202,
 				'message' => sprintf('This change waits for approval through chain "%s".', $chainKey),
-				'pendingChange' => (string)$draft->getDraftKey(),
+				'pendingChange' => $key,
 				'object' => (string)$base->getUuid(),
 				'chain' => $chainKey,
 			]

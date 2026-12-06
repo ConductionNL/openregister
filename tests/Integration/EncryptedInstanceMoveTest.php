@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Symfony\Component\Uid\Uuid;
  * the load must recreate it from the set alone, and the object's `bsn`
  * must read back as the value it was, stored as this instance's envelope.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
  */
 class EncryptedInstanceMoveTest extends TestCase {
 
@@ -98,7 +98,7 @@ class EncryptedInstanceMoveTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
 	public function testAFieldEncryptedValueMovesInsideAnEncryptedSet(): void {
 		$slug = $this->slug();

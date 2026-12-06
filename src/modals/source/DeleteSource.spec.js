@@ -10,7 +10,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import DeleteSource from './DeleteSource.vue'
 import { navigationStore, sourceStore } from '../../store/store.js'
 
-jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s) => s }))
+jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('../../store/store.js', () => {
 	const { reactive } = require('vue')
 	return {
@@ -54,7 +54,7 @@ describe('DeleteSource', () => {
 		expect(attrs(wrapper).showConfirm).toBe(true)
 		expect(attrs(wrapper).closeLabel).toBe('Cancel')
 		expect(attrs(wrapper).success).toBe(false)
-		expect(wrapper.find('b').text()).toBe('Main DB')
+		expect(wrapper.text()).toContain('Do you want to permanently delete Main DB?')
 	})
 
 	it('confirm deletes a copy of the source, reports success and closes after two seconds', async () => {

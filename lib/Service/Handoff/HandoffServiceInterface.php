@@ -43,7 +43,7 @@ interface HandoffServiceInterface {
 	 *
 	 * @throws \Exception When the object cannot be read by the caller.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function listAvailability(HandoffSourceRef $ref): array;
 
@@ -63,7 +63,7 @@ interface HandoffServiceInterface {
 	 * @throws NotAuthorizedException When the caller lacks write-on-source or create-on-target.
 	 * @throws \Exception             Underlying write-path errors (surfaced after rollback).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function execute(
 		string $register,
@@ -81,7 +81,7 @@ interface HandoffServiceInterface {
 	 *
 	 * @return array{drained: int, failed: int, skipped: int} Drain summary.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function drainParked(?string $kindUri = null): array;
 
@@ -92,7 +92,7 @@ interface HandoffServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The declared entries (empty when none).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function declaredHandoffs(Schema $schema): array;
 }//end interface

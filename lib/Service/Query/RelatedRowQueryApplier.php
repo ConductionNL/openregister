@@ -271,12 +271,12 @@ class RelatedRowQueryApplier {
 		);
 		$subquery = $this->subquery(run: $run, source: $source);
 		$clause   = new RelatedRowExistsClause();
-		$on       = $clause->joinOn(filter: $filter, subquery: $subquery);
-		foreach ($on['parameters'] as $name => $value) {
+		$joinOn   = $clause->joinOn(filter: $filter, subquery: $subquery);
+		foreach ($joinOn['parameters'] as $name => $value) {
 			$target->qb->setParameter($name, $value);
 		}
 
-		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $on['sql']);
+		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
 
 		return $clause->innerFieldExpression(subquery: $subquery, field: $field);
 	}//end joinReferenceForFacet()
@@ -540,7 +540,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findSchema(string $name, ?Register $register = null): ?Schema {
 		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);

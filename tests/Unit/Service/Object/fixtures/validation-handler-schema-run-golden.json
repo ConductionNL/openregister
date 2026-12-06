@@ -4,6 +4,7 @@
             "processed": 0,
             "updated": 0,
             "failed": 0,
+            "total": 0,
             "errors": [
                 {
                     "error": "Failed to load schema or register"
@@ -36,6 +37,7 @@
             "processed": 0,
             "updated": 0,
             "failed": 0,
+            "total": 0,
             "errors": [
                 {
                     "error": "Failed to load schema or register"

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Bundles what ChunkedUploadController needs.
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
  */
 final class ChunkedUploadControllerServices {
 
@@ -47,7 +47,7 @@ final class ChunkedUploadControllerServices {
 	 * @param RawRequestBody          $body         The raw body of a part.
 	 * @param LoggerInterface         $logger       Logger.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	public function __construct(
 		public readonly ChunkedUploadService $uploads,

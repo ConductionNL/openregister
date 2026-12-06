@@ -37,7 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\ClassificationFloorCheck
  * @covers \OCA\OpenRegister\Service\Object\ObjectSaveChecks
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
  */
 final class ClassificationFloorCheckTest extends TestCase {
 
