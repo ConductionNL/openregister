@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Палітыка супадзення",
     "Hit rate" : "Доля пападанняў",
     "Hit rate:" : "Доля пападанняў:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "Індэкс HNSW",
     "Host" : "Хост",
     "Host *" : "Хост *",
     "Host key fingerprint" : "Адбітак ключа хоста",
