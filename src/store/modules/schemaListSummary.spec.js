@@ -13,7 +13,7 @@ const fullRows = [
 	{ id: 1, uuid: 'u1', slug: 'zaak', title: 'Zaak', properties: { naam: { type: 'string' } }, '@self': { extendedBy: [] } },
 	{ id: 2, uuid: 'u2', slug: 'taak', title: 'Taak', properties: { titel: { type: 'string' } } },
 ]
-const summaryRows = fullRows.map(({ properties, ...rest }) => rest)
+const summaryRows = fullRows.map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => key !== 'properties')))
 
 /**
  * A fetch answering the schema list (full or summary) and the register boot read;
