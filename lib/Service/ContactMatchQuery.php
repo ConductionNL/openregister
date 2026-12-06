@@ -187,7 +187,7 @@ final class ContactMatchQuery {
 
 	/**
 	 * Whether a value matches the term: equal ignoring case, or, when not exact,
-	 * containing the term or contained in it.
+	 * containing the term or contained in it (a blank value never matches).
 	 *
 	 * @param string $value The property value.
 	 *
@@ -196,6 +196,11 @@ final class ContactMatchQuery {
 	private function valueMatches(string $value): bool {
 		if ($this->exactMatch === true) {
 			return strtolower($value) === strtolower($this->searchTerm);
+		}
+
+		// An empty value is contained in every term; it names nothing to match.
+		if (trim($value) === '') {
+			return false;
 		}
 
 		return stripos($value, $this->searchTerm) !== false || stripos($this->searchTerm, $value) !== false;
