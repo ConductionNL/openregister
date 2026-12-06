@@ -162,6 +162,40 @@ class HandoffListenersTest extends TestCase {
 	}//end testLifecycleListenerSwallowsDegradation()
 
 	/**
+	 * A handoff that fails unexpectedly is a warning naming the handoff and object; the transition goes on.
+	 *
+	 * @return void
+	 */
+	public function testLifecycleListenerLogsAnUnexpectedFailure(): void {
+		$this->handoffService->method('declaredHandoffs')->willReturn([['id' => 'deal-to-quote', 'trigger' => 'lifecycle:won']]);
+		$this->schemaMapper->method('find')->willReturn(new Schema());
+		$this->handoffService->method('execute')->willThrowException(new \RuntimeException('quote table locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'[HandoffLifecycleListener] Lifecycle handoff failed: quote table locked',
+			$this->callback(static fn (array $context): bool => $context['handoffId'] === 'deal-to-quote' && $context['object'] === 'src-uuid')
+		);
+		$logger->expects($this->never())->method('debug');
+
+		(new HandoffLifecycleListener(handoffService: $this->handoffService, lookup: $this->eventSchemaLookup($this->schemaMapper, $logger)))
+			->handle($this->transitionEvent(to: 'won', userId: 'alice'));
+	}//end testLifecycleListenerLogsAnUnexpectedFailure()
+
+	/**
+	 * A transition on an object whose schema cannot be read runs no handoff.
+	 *
+	 * @return void
+	 */
+	public function testLifecycleListenerSkipsAnUnreadableSchema(): void {
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$this->handoffService->expects($this->never())->method('declaredHandoffs');
+		$this->handoffService->expects($this->never())->method('execute');
+
+		(new HandoffLifecycleListener(handoffService: $this->handoffService, lookup: $this->eventSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class))))
+			->handle($this->transitionEvent(to: 'won', userId: 'alice'));
+	}//end testLifecycleListenerSkipsAnUnreadableSchema()
+
+	/**
 	 * The queue-drain listener sweeps on schema-save events and swallows
 	 * drain failures (the triggering save must never break).
 	 *
