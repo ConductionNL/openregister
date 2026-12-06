@@ -1,0 +1,6 @@
+# live-thematiq-1, 6 Dec 2026 16:35-17:44Z. Sandbox: NC 34.0.6 + PostgreSQL 16, php -S (pcov off, opcache), OpenRegister main, thematiq development fe1c0e69. Full suite, workers 1, retries 1, --global-timeout=0.
+# Result: 657 passed, 4 failed, 16 skipped, 1 did not run (1.0 h). Newman on 8d3cc6c5: 85 requests, 181/181 assertions.
+- token-sets.spec.ts:940 + :1408 (kvk missing from GET /settings/tokensets and the dropdown): APP RED on fe1c0e69, kvk failed the vocabulary audit (--nldesign-website-header-one-ground from #3082 read by nothing). Fixed by thematiq#3086 (8d3cc6c5); both green on 8d3cc6c5.
+- first-time-setup.spec.ts:648 (zuiddrecht favicon): SANDBOX, Imagick without the SVG coder on the first pass; green on 8d3cc6c5 with php8.3-imagick + SVG.
+- performance.js:858 Files with the house style: SANDBOX (php -S; Files total 2695 vs floor 2440 +150, first content 2208 vs 2150; DAV REPORT/PROPFIND 500-900 ms each). Speed is accepted on the reference stack (4 Dec); not an app red.
+# No app red left on 8d3cc6c5.
