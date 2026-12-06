@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Politika e përputhjes",
     "Hit rate" : "Shkalla e goditjeve",
     "Hit rate:" : "Shkalla e goditjeve:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "Indeksi HNSW",
     "Host" : "Pritës",
     "Host *" : "Pritës *",
     "Host key fingerprint" : "Gjurma e gishtit e çelësit të hostit",

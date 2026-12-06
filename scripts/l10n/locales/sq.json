@@ -41,7 +41,6 @@
 		"RAG": "Acronym (retrieval-augmented generation); invariant technical term.",
 		"ConfigSet": "Apache SOLR product term; SOLR does not localise it and the admin UI names the same object.",
 		"ConfigSet:": "Apache SOLR product term with its label colon; see ConfigSet.",
-		"HNSW index": "Algorithm name (hierarchical navigable small world); an invariant technical term.",
 		"OpenCorporates": "Proper noun — a third-party service name.",
 		"OpenRegister": "Proper noun — this application's own name.",
 		"http://localhost:11434": "A literal example URL shown verbatim; not prose.",
@@ -370,7 +369,8 @@
 		"Visible to users": "ARTICLE",
 		"Read": "PERMISSION-NOUN",
 		"How deep to traverse nested object properties (1-20). Higher values capture more detail but increase vector size.": "GARBLED",
-		"An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not. It means sealing is failing on both the write path and the sweep.": "GARBLED"
+		"An entry with no hash is one the chain cannot vouch for. A background job sweeps these every five minutes and seals the oldest first, so a backlog after heavy write activity is normal and drains on its own. A backlog that never shrinks is not. It means sealing is failing on both the write path and the sweep.": "GARBLED",
+		"HNSW index": "ENGLISH KEPT AS COGNATE: the value showed an English word (Browser, index) where this bundle has its own term (see Browser notifications / Index); translated to match. or-x12 6 Dec 2026."
 	},
 	"correctionCodes": "Class codes used in `corrections`, documented once per §6.9. ORTH-VEKTOR: the stem is spelled `vektor` in Albanian (c is /ts/, not /k/), and the bundle already wrote `vektoriale`/`vektorë`/`Rivektorizoni` 15 times — one value even carried both spellings (\"parametrat për vectorizimin ... embeddings vektoriale\"), which is what settles it. BUTTON-2SG: a 2pl imperative on a short label, against the measured length gradient in `buttons`. TERM-ENTRY: `hyrje` used for a log/audit ENTRY, where core sq uses that word for ACCESS (\"të kenë hyrje te instanca\") and renders \"directory entries\" as `zëra`; this bundle's own plural array and its chain-verification prose already use `zë`/`zëra`. COLLISION-LOG: `Logs` and `Registers` both rendered `Regjistra` and are ADJACENT TABS in src/modals/source/ViewSource.vue:246 — every finished locale distinguishes them, so `ditar` takes the log sense. COLLISION-PURGE: `Purge` and `Clear` both rendered `Pastro`; `Purge` is a button at src/modals/deleted/PurgeMultiple.vue:112, so it takes `Spastro`. AGREEMENT: adjective or participle not agreeing with its noun. AGREEMENT-PARTICIPLE: a bare participle where the sentence needs a finite aorist (`u çaktivizuan`, not `çaktivizuara`). ARTICLE: a predicative adjective missing its preposed article, where the sibling values in the same control (`Shumë i lartë`, `Mesatar`, `I thjeshtë`) show the convention. NUMBER: singular where the English is plural. TYPO. SENSE: right word, wrong meaning. TERM-*: a term inconsistent with the bundle's own or the family's. LEFT-IN-ENGLISH: an English word left in an otherwise translated value. CONSISTENCY-PROGRESSIVE: `Po <verb>` where this bundle uses `Duke <gerund>` 30:3. PERMISSION-NOUN: a §8.7 permission-matrix <th> rendered as an imperative. GARBLED: a value whose Albanian does not parse."
 }
