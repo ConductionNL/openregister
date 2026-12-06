@@ -29,6 +29,7 @@ function pageWith(state) {
 		page[name] = method.bind(page)
 	}
 	page.t = (app, text, vars) => (vars ? `${text} ${JSON.stringify(vars)}` : text)
+	page.n = (app, one, many, count, vars) => page.t(app, count === 1 ? one : many, vars)
 	page.formatDate = (value) => `date:${value}`
 	return page
 }
