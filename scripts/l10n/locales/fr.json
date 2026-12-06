@@ -102,6 +102,7 @@
 		"Messages": "Native French plural noun \"messages\", spelled as in English.",
 		"Administration": "Menu section label. 'Administration' is the standard French word for administration, spelled the same as the English.",
 		"Audit": "Menu section label for the audit area. 'Audit' is the established French term (used for audits and audit trails), spelled the same as the English.",
-		"Documentation": "Menu link label. 'Documentation' is the standard French word, spelled the same as the English."
+		"Documentation": "Menu link label. 'Documentation' is the standard French word, spelled the same as the English.",
+		"Application": "Page title for one application. 'Application' is the standard French word (fr.js: 'Applications'), spelled the same as the English."
 	}
 }
