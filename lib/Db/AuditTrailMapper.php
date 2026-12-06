@@ -1536,8 +1536,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setRegister($objectEntity->getRegister());
-		$auditTrail->setSchema($objectEntity->getSchema());
+		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
 
@@ -3176,8 +3175,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail = self::actorEntry(action: $event->action, actor: $actor);
 		$auditTrail->setObject($event->object->getId());
 		$auditTrail->setObjectUuid($event->object->getUuid());
-		$auditTrail->setRegister($event->object->getRegister());
-		$auditTrail->setSchema($event->object->getSchema());
+		$auditTrail->stampObjectScope(register: $event->object->getRegister(), schema: $event->object->getSchema());
 		$auditTrail->setChanged($event->context);
 		self::stampIpAddress(auditTrail: $auditTrail, ipAddress: $event->options->ipAddress);
 
