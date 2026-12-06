@@ -61,6 +61,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 21 (or-x10, 6 Dec): phpmd.baseline.xml 381 -> 154. 227 entries matched nothing any more (methods refactored or split since
       the baseline was written); pruned with `phpmd <every baseline file> text phpmd.xml --update-baseline`, which only removes. PHPMD's
       report over those 185 files is line-for-line identical with the old and the pruned baseline.
+      Slices 22-26 (or-x10, 6 Dec): complexity findings outside the baseline, one helper extracted each, code moved verbatim:
+      NotificationAnnotationValidator::isWebhookUrlMissing, AggregationRunner::extremum, ObjectsProvider::fileEntries,
+      WebhooksController::create, EntityRelationMapper::applyDecisionChanges, MagicRbacHandler::applyRbacFilters (NPath 288),
+      DocumentProcessingHandler::anonymize (CC, NPath and length), CredentialBrokerService::loadAdmittedCredential (length);
+      FileSettingsController::updateFileSettings answers its five setting-validation exceptions in one multi-catch. Left in the files the
+      baseline names: StaticAccess, class-level size/coupling findings, and `$at`/`$isAdmin` public parameters passed by name.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
@@ -85,6 +91,14 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Progress (or-x10, 6 Dec): 54 -> 53. MagicBulkHandler drops its never-used event dispatcher (bulk writes dispatch no events; MagicMapper keeps its own). Checked and kept, each with its reason: ConfigurationServiceRegistrar's `IContainer` factories (OCP declares `callable(IContainer)` while SettingsService wants `IAppContainer`; the mismatch is OCP's), EndpointsController's `JSONResponse<int, ...>` (it echoes a tested endpoint's status). What remains is mostly the 22 organisation entries (needs real accessors on 21 entities and a decision on the magic setter's skip-when-unchanged behaviour), constructor-signature removals with many test call sites (ObjectService x7, MagicRbacHandler), l10n of two settings strings, Sabre VObject magic reads, and private OC classes.
       Progress (or-x10, 6 Dec): 53 -> 52. MagicRbacHandler stops keeping the user manager it never reads. The ObjectService seven are pinned by ObjectServiceCollaboratorsWiringTest (every bundle field must land in an ObjectService property), so they leave together with their fields in the bundle classes: a change of its own.
       Progress (or-x10, 6 Dec): 52 -> 45. `ExportHandler::exportSchema()` documents `array<string, mixed>` (its hand-copied psalm shape had drifted from `Schema::jsonSerialize()`). Six of the ObjectService seven leave with their bundle fields (`ObjectHistoryServices` audit/revert, `ObjectReadServices` metadata, `ObjectSearchServices` perf, `ObjectShapingServices` data manipulation, `ObjectRuntimeServices` settings); the wiring test counts 32 leaves. `ObjectServiceFactory` still accepts the six so its 32 callers stay as they are. `userManager` stays: `ObjectCallerServices` is shared with PermissionHandler, which reads it.
+      Progress (or-x10, 6 Dec): 45 -> 22. The 22 `Entity::get/setOrganisation()` entries were three call sites in
+      OrganisationWriteGuardTrait, reported once per composing mapper; they now carry the reasoned inline ignore the trait already used for
+      its other `__call` accessors (property_exists() guards each call), so the organisation-owning interface is not needed for them.
+      OpenRegisterAdmin drops an IL10N it never read. What is left (22) is deliberate or needs its own change: the two OCP container
+      factories, EndpointsController's echoed status generic, MergeController's defensive catches, the disabled vectorization endpoints,
+      UserController's untranslated API messages, AuditTrail's string register/schema casts, Register/Schema `__toString`, Sabre VObject
+      magic reads, the private OC SecurityException, AttributeToolScanner's defensive reflection catch, OasService's empty whitelist,
+      ObjectService::$userManager, McpProviderBridge::$agent, FlowTriggerListener's getObject().
 - [ ] 4.3 Once `phpstan-baseline.neon` reaches 0 lines: delete the file. **Gated on 4.2 reaching zero.** Tracked alongside 4.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
