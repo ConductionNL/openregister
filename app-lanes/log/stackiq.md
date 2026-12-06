@@ -60,3 +60,4 @@ DONE
 - 2026-12-06T10:39:43Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13036 (71e4bc5f, merged by the coordinator): ConfigurationValueStore::removeAt tests. Lease overflow-openregister-unit-test-coverage-value-store-removeat released; no leases held by this lane.
 - 2026-12-06T19:48:22Z OVERFLOW run start (b-stackiq builder; stackiq DONE)
 - 2026-12-06T19:48:22Z MERGED stackiq#2445 (872c930a, ovf-1's count-nouns-word-forms; re-verified here: test:l10n OK, massObjectActions 80/80, eslint 0 errors). Its MERGE PLEASE is done.
+- 2026-12-06T20:09:38Z START OVERFLOW openregister/unit-test-coverage: direct tests for the Archival anonymisation targets' prepare/actEntry and DestructionListConflictRefresh::refresh (6 lib/Service/Archival public methods no test calls) branch app-lane/stackiq/unit-test-coverage-archival-targets (lease overflow-openregister-unit-test-coverage-archival-targets-stackiq)
