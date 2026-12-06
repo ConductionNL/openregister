@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\FilesMetadata\Exceptions\FilesMetadataNotFoundException;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
@@ -57,12 +58,12 @@ final class PublishedDigestTrailDirectTest extends TestCase {
 	}
 
 	/**
-	 * The publication row is the mapper's entry for a publish of the object onto itself, with the file's
-	 * id, object, digest and size added to what the entry already changed.
+	 * The publication line is the mapper's entry for a publish of the object onto itself, with the file's
+	 * id, object, digest and size added to what the entry already changed, written under the record's seal uuid.
 	 *
 	 * @return void
 	 */
-	public function testPublicationRowAddsTheDigestFields(): void {
+	public function testPublicationLineAddsTheDigestFields(): void {
 		$object = new ObjectEntity();
 		$built  = new AuditTrail();
 		$built->setChanged(['title' => ['old' => 'a', 'new' => 'a'], 'size' => 'overwritten']);
@@ -73,19 +74,28 @@ final class PublishedDigestTrailDirectTest extends TestCase {
 					&& $change->action === PublishedDigestService::ACTION
 			)
 		)->willReturn($built);
+		$written = [];
+		$this->auditTrails->expects($this->once())->method('insertAuditTrails')->willReturnCallback(
+			static function (array $entries) use (&$written): array {
+				$written = $entries;
+				return [];
+			}
+		);
 
 		$record = new FileDigest();
 		$record->setFileId(12);
 		$record->setObjectUuid('obj-1');
 		$record->setSha256('abc');
 		$record->setSize(2048);
+		$record->setAuditTrailUuid($this->trail()->newSealUuid());
 
-		$row = $this->trail()->publicationRow($object, $record);
+		$this->trail()->sealPublication($object, $record);
 
-		$this->assertSame($built, $row);
+		$this->assertSame([$built], $written);
+		$this->assertSame($record->getAuditTrailUuid(), $built->getUuid());
 		$this->assertSame(
 			['title' => ['old' => 'a', 'new' => 'a'], 'size' => 2048, 'fileId' => 12, 'objectUuid' => 'obj-1', 'sha256' => 'abc'],
-			$row->getChanged()
+			$built->getChanged()
 		);
 	}
 
@@ -94,15 +104,16 @@ final class PublishedDigestTrailDirectTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testPublicationRowOnAnEmptyEntry(): void {
-		$this->auditTrails->method('buildEntry')->willReturn(new AuditTrail());
+	public function testPublicationLineOnAnEmptyEntry(): void {
+		$built = new AuditTrail();
+		$this->auditTrails->method('buildEntry')->willReturn($built);
 		$record = new FileDigest();
 		$record->setFileId(3);
+		$record->setAuditTrailUuid('seal-1');
 
-		$this->assertSame(
-			['fileId' => 3, 'objectUuid' => null, 'sha256' => null, 'size' => null],
-			$this->trail()->publicationRow(new ObjectEntity(), $record)->getChanged()
-		);
+		$this->trail()->sealPublication(new ObjectEntity(), $record);
+
+		$this->assertSame(['fileId' => 3, 'objectUuid' => null, 'sha256' => null, 'size' => null], $built->getChanged());
 	}
 
 	/**
@@ -159,6 +170,6 @@ final class PublishedDigestTrailDirectTest extends TestCase {
 	 * @return PublishedDigestTrail
 	 */
 	private function trail(): PublishedDigestTrail {
-		return new PublishedDigestTrail($this->auditTrails, $this->metadataManager);
+		return new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrails), $this->metadataManager);
 	}
 }

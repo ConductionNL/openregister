@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\Files\File;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\IDBConnection;
@@ -68,7 +69,7 @@ class PublishedDigestVerifyTest extends TestCase {
 
 		return new PublishedDigestService(
 			$this->createMock(FileDigestMapper::class),
-			new PublishedDigestTrail($auditTrails, $this->createMock(IFilesMetadataManager::class)),
+			new PublishedDigestTrail(new ObjectAuditSeal($auditTrails), $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);
