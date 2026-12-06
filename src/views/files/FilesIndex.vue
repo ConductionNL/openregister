@@ -136,7 +136,7 @@
 <script>
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { t } from '@nextcloud/l10n'
+import { n, t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
 import { defineAsyncComponent } from 'vue'
@@ -255,6 +255,7 @@ export default {
 		},
 
 		t,
+		n,
 
 		...sidebarToggle,
 
