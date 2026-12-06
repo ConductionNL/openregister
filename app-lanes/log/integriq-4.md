@@ -106,3 +106,4 @@ DONE
 - 2026-12-06T21:25:49Z MERGED (coordinator) openregister#13520 (archive of dashboard-read-schema-stats-only, or-dashboard-schema-rows-in-batches, register-detail-schema-cards-in-batches). No PR of this run left open, no leases held.
 - 2026-12-06T22:04:30Z OVERFLOW run start
 - 2026-12-06T22:04:30Z START OVERFLOW dossiq/advice-overdue-expired (coordinator DECISION 22:08Z: expired advice request counts as overdue, late answer expired->received clears it, spec seeds adviesAanvraag via API) branch app-lane/integriq-4/advice-overdue-expired-dossiq (lease help-dossiq-advice-overdue-expired)
+- 2026-12-06T22:19:01Z PR OVERFLOW dossiq#8629 (advice-overdue-expired; local unit green; merge refused, MERGE PLEASE queued). e2e markers spec not run live this run.
