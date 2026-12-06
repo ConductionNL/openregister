@@ -516,14 +516,8 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		}
 
 		foreach ($this->filesOf(object: $object) as $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			foreach (['id', 'fileId', 'uuid'] as $key) {
-				if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
-					return $file;
-				}
+			if (self::fileIs(file: $file, wanted: $wanted) === true) {
+				return $file;
 			}
 		}
 
@@ -536,6 +530,28 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 
 		return $this->sources->files->formatFile(file: $node);
 	}//end fileDescriptor()
+
+	/**
+	 * Whether a recorded file is the wanted one, by its id, fileId or uuid.
+	 *
+	 * @param mixed  $file   The recorded file.
+	 * @param string $wanted The file the link names.
+	 *
+	 * @return bool
+	 */
+	private static function fileIs(mixed $file, string $wanted): bool {
+		if (is_array($file) === false) {
+			return false;
+		}
+
+		foreach (['id', 'fileId', 'uuid'] as $key) {
+			if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end fileIs()
 
 	/**
 	 * The file a file link names, for its holder to download, or null.

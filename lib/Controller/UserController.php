@@ -42,7 +42,6 @@ use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\IL10N;
 use OCP\IRequest;
 use OCP\Authentication\TwoFactorAuth\IRegistry;
 use OCP\IUser;
@@ -115,13 +114,6 @@ class UserController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Localization service
-	 *
-	 * @var IL10N
-	 */
-	private readonly IL10N $l10n;
-
-	/**
 	 * Which second factors each user has enabled
 	 * @var IRegistry
 	 */
@@ -155,7 +147,6 @@ class UserController extends Controller {
 		$this->userSession = $services->domain->userSession;
 		$this->twoFactor = $services->domain->twoFactor;
 		$this->logger = $services->platform->logger;
-		$this->l10n = $services->platform->l10n;
 		$this->responses = new UserResponses(securityService: $this->securityService);
 	}//end __construct()
 

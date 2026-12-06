@@ -106,97 +106,13 @@ class RenderObject implements RenderObjectInterface {
 	private array $objectsCache = [];
 
 	/**
-	 * Transient cache of lightweight file IDs keyed by entity UUID.
+	 * Memos that live for one page render: file ids, file objects and tags, extended
+	 * renderings, translation completeness, watcher and unread uuids. A fresh memo
+	 * replaces it when the page render ends. Read it through memo().
 	 *
-	 * @var array<string, int[]>|null
-	 *
-	 * Populated by renderEntities() before its per-entity loop so renderEntity()
-	 * does not need to issue one FileMapper query per row when extend does NOT
-	 * cover `\@self.files`. Reset to null after the loop. When null, renderEntity
-	 * falls back to a single-UUID FileMapper call.
+	 * @var RenderPageMemo|null
 	 */
-	private ?array $batchFileIdsCache = null;
-
-	/**
-	 * Request-scoped cache of formatted file objects keyed by (string) fileid (PERF-1).
-	 *
-	 * Populated by renderEntities() (batch) before the per-entity loop so that
-	 * renderFileProperties()/getFileObject() do not issue one FileMapper query per
-	 * file per row. getFileObject() also back-fills this cache on the single-object
-	 * path. Reset after the page loop.
-	 *
-	 * @var array<string, array|null>
-	 */
-	private array $fileObjectCache = [];
-
-	/**
-	 * Request-scoped cache of file tag-name lists keyed by (string) fileid (PERF-1).
-	 *
-	 * @var array<string, array<int, string>>
-	 */
-	private array $fileTagsCache = [];
-
-	/**
-	 * Page-scoped ids of the files in each object's own folder, keyed by object UUID.
-	 *
-	 * Filled before a page render and cleared after it, so a single render
-	 * always reads the folder as it is now.
-	 *
-	 * @var array<string, array<int, int>>
-	 */
-	private array $pageOwnFileIds = [];
-
-	/**
-	 * The extended objects of the page render in progress; null when no page render is (PERF-8).
-	 *
-	 * Set by renderPage() around its per-entity loop. While it is set,
-	 * extendObject() skips its per-entity preloadObjects() call and relies on
-	 * the warm page-level batch preload already populated into $objectsCache,
-	 * avoiding duplicate UUID collection + preload work for every row
-	 * (pageRenderActive()).
-	 *
-	 * It also holds each extended object rendered so far, by uuid, depth and
-	 * cycle state: a list extends the same few objects on every row (100
-	 * cases, one case type), and an extended object with nothing further to
-	 * extend renders the same for every row of the page, so the first
-	 * rendering is kept for the rest of the page. A single read renders as
-	 * before.
-	 *
-	 * @var array<string, array>|null
-	 */
-	private ?array $pageExtendedRenders = null;
-
-	/**
-	 * The uuids of the page being rendered whose watcher counts are not asked yet.
-	 *
-	 * Set by renderRows(), asked in one go by the first row whose reader may see a
-	 * count, then emptied; null outside a page render.
-	 *
-	 * @var list<string>|null
-	 */
-	private ?array $pageWatchCountUuids = null;
-
-	/**
-	 * The translation completeness of a page's rows, asked once per schema before the first row renders.
-	 *
-	 * Keyed by object uuid; each entry holds the schema id it was counted
-	 * against and the completeness. Null outside a page render, and a row
-	 * that is not in it (an extended object, a schema the prime could not
-	 * resolve) asks per row as a single read does.
-	 *
-	 * @var array<string, array{schema: int|null, completeness: array}>|null
-	 */
-	private ?array $pageTranslationCompleteness = null;
-
-	/**
-	 * The uuids of the page being rendered whose read state is not asked yet.
-	 *
-	 * Set by renderPage(), asked in one go by the first row with a signed-in
-	 * reader, then emptied; null outside a page render.
-	 *
-	 * @var list<string>|null
-	 */
-	private ?array $pageUnreadUuids = null;
+	private ?RenderPageMemo $pageMemo = null;
 
 	/**
 	 * The relation vocabulary reader, created on first use.
@@ -278,6 +194,16 @@ class RenderObject implements RenderObjectInterface {
 		private readonly PropertyRbacHandler $propertyRbacHandler,
 	) {
 	}//end __construct()
+
+	/**
+	 * The memo of the page render in progress, created on first use.
+	 *
+	 * @return RenderPageMemo
+	 */
+	private function memo(): RenderPageMemo {
+		$this->pageMemo ??= new RenderPageMemo();
+		return $this->pageMemo;
+	}//end memo()
 
 	/**
 	 * Get a register from cache or database
@@ -880,6 +806,11 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-writeonly-properties-must-never-be-returned-on-any-read
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void {
 		if (empty($rows) === true) {
@@ -1019,12 +950,10 @@ class RenderObject implements RenderObjectInterface {
 			return;
 		}
 
-		if ($pass->doGated === true) {
-			$read = new EntityRead(entity: $row, schema: $pass->schema);
-			$object = $this->filterAuthorizedProperties(read: $read, objectData: $object);
-		} else {
-			$object = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object);
-		}
+		$object = match ($pass->doGated) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $row, schema: $pass->schema), objectData: $object),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object),
+		};
 
 		$row->setObject($this->decryptRedactedRow(pass: $pass, data: $object));
 	}//end redactEntityObject()
@@ -1181,6 +1110,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @param Schema|null $schema The schema.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
@@ -1488,8 +1419,8 @@ class RenderObject implements RenderObjectInterface {
 		// relation extends are NOT in it. For a sub-entity we must fall through
 		// to a single-UUID lookup, otherwise its `@self.files` would silently
 		// emit `[]` even when the entity has attached files.
-		if ($this->batchFileIdsCache !== null && array_key_exists(key: $uuid, array: $this->batchFileIdsCache) === true) {
-			$entity->setFiles($this->batchFileIdsCache[$uuid]);
+		if ($this->memo()->batchFileIds !== null && array_key_exists(key: $uuid, array: $this->memo()->batchFileIds) === true) {
+			$entity->setFiles($this->memo()->batchFileIds[$uuid]);
 			return $entity;
 		}
 
@@ -1578,15 +1509,15 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function getFileTags(string $fileId): array {
 		// PERF-1: serve from the request-scoped batch cache when present (page render).
-		if (array_key_exists($fileId, $this->fileTagsCache) === true) {
-			return $this->fileTagsCache[$fileId];
+		if (array_key_exists($fileId, $this->memo()->fileTags) === true) {
+			return $this->memo()->fileTags[$fileId];
 		}
 
 		$tagIds = $this->stores->files->systemTagMapper->getTagIdsForObjects(objIds: [$fileId], objectType: 'files');
 
 		// PERF-1: back-fill the request cache.
-		$this->fileTagsCache[$fileId] = $this->fileTagNames(tagIds: ($tagIds[$fileId] ?? []));
-		return $this->fileTagsCache[$fileId];
+		$this->memo()->fileTags[$fileId] = $this->fileTagNames(tagIds: ($tagIds[$fileId] ?? []));
+		return $this->memo()->fileTags[$fileId];
 	}//end getFileTags()
 
 	/**
@@ -1694,7 +1625,7 @@ class RenderObject implements RenderObjectInterface {
 			return [];
 		}
 
-		$fileIds = ($this->pageOwnFileIds[$uuid] ?? null);
+		$fileIds = ($this->memo()->ownFileIds[$uuid] ?? null);
 		if ($fileIds === null) {
 			$fileIds = ($this->stores->files->fileMapper->getFileIdsForObjects([$uuid])[$uuid] ?? []);
 		}
@@ -2122,11 +2053,11 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array|null The file object, or null when there is no such file.
 	 */
 	private function cachedFileObject(string $fileId): ?array {
-		if (array_key_exists($fileId, $this->fileObjectCache) === false) {
-			$this->fileObjectCache[$fileId] = $this->loadFileObject(fileId: $fileId);
+		if (array_key_exists($fileId, $this->memo()->fileObjects) === false) {
+			$this->memo()->fileObjects[$fileId] = $this->loadFileObject(fileId: $fileId);
 		}
 
-		return $this->fileObjectCache[$fileId];
+		return $this->memo()->fileObjects[$fileId];
 	}//end cachedFileObject()
 
 	/**
@@ -2827,6 +2758,9 @@ class RenderObject implements RenderObjectInterface {
 	 * @return ObjectEntity[] The readable objects.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function readableExtendTargets(array $objects): array {
 		if ($this->runtime->container === null || $this->extendReads()->checked() === false || SystemOperationContext::isActive() === true) {
@@ -3134,11 +3068,10 @@ class RenderObject implements RenderObjectInterface {
 			return $run->data;
 		}
 
-		if ($doAuthz === true) {
-			$run->data = $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data);
-		} else {
-			$run->data = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data);
-		}
+		$run->data = match ($doAuthz) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data),
+		};
 
 		if ($doWriteOnly === true) {
 			$this->stripWriteOnlyRelationsMirror(entity: $run->entity, schema: $run->schema);
@@ -3308,6 +3241,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRequestedCalculations(RenderRun $run): array {
 		$extend    = $run->context->selection->extend;
@@ -3432,12 +3367,11 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function setTranslationCompleteness(ObjectEntity $entity, Schema $schema): void {
-		$primed = ($this->pageTranslationCompleteness[(string) $entity->getUuid()] ?? null);
-		if ($primed !== null && $primed['schema'] === $schema->getId()) {
-			$completeness = $primed['completeness'];
-		} else {
-			$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
-		}
+		$primed = ($this->memo()->completeness[(string) $entity->getUuid()] ?? null);
+		$completeness = match (true) {
+			$primed !== null && $primed['schema'] === $schema->getId() => $primed['completeness'],
+			default => $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema),
+		};
 
 		if (count($completeness) > 0) {
 			$entity->setTranslationCompleteness($completeness);
@@ -3735,12 +3669,12 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-watchers-are-a-lens-and-a-list
 	 */
 	private function primePageWatcherCounts(ObjectWatchMarkersInterface $watchers): void {
-		if ($this->pageWatchCountUuids === null || $this->pageWatchCountUuids === []) {
+		if ($this->memo()->watchCountUuids === null || $this->memo()->watchCountUuids === []) {
 			return;
 		}
 
-		$uuids = $this->pageWatchCountUuids;
-		$this->pageWatchCountUuids = [];
+		$uuids = $this->memo()->watchCountUuids;
+		$this->memo()->watchCountUuids = [];
 		$watchers->primeWatcherCounts(objectUuids: $uuids);
 	}//end primePageWatcherCounts()
 
@@ -3812,12 +3746,12 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/object-read-state/spec.md#requirement-unread-is-a-filter-and-a-badge-resolved-in-the-query-req-ors-002
 	 */
 	private function primePageUnreadMarkers(ObjectUnreadMarkerInterface $readState): void {
-		if ($this->pageUnreadUuids === null || $this->pageUnreadUuids === []) {
+		if ($this->memo()->unreadUuids === null || $this->memo()->unreadUuids === []) {
 			return;
 		}
 
-		$uuids = $this->pageUnreadUuids;
-		$this->pageUnreadUuids = [];
+		$uuids = $this->memo()->unreadUuids;
+		$this->memo()->unreadUuids = [];
 		$readState->primeUnreadMarkers(objectUuids: $uuids);
 	}//end primePageUnreadMarkers()
 
@@ -4405,6 +4339,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array The rendered object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderExtendedObject(ExtendDotRun $run, ObjectEntity $object): array {
 		$subExtend = $run->keyExtends;
@@ -4413,8 +4349,8 @@ class RenderObject implements RenderObjectInterface {
 		}
 
 		$memoKey = $this->pageExtendedRenderKey(run: $run, object: $object, subExtend: $subExtend);
-		if ($memoKey !== null && array_key_exists($memoKey, $this->pageExtendedRenders) === true) {
-			return $this->applyLinkExposure(rendered: $this->pageExtendedRenders[$memoKey], descriptor: $run->descriptor);
+		if ($memoKey !== null && array_key_exists($memoKey, $this->memo()->extendedRenders) === true) {
+			return $this->applyLinkExposure(rendered: $this->memo()->extendedRenders[$memoKey], descriptor: $run->descriptor);
 		}
 
 		$rendered = $this->render(
@@ -4422,7 +4358,7 @@ class RenderObject implements RenderObjectInterface {
 			request: RenderRequest::nested(extend: $subExtend, path: new RenderPath(depth: $run->depth + 1, visitedIds: $run->visitedIds))
 		)->jsonSerialize();
 		if ($memoKey !== null) {
-			$this->pageExtendedRenders[$memoKey] = $rendered;
+			$this->memo()->extendedRenders[$memoKey] = $rendered;
 		}
 
 		return $this->applyLinkExposure(rendered: $rendered, descriptor: $run->descriptor);
@@ -4434,7 +4370,7 @@ class RenderObject implements RenderObjectInterface {
 	 * @return bool
 	 */
 	private function pageRenderActive(): bool {
-		return $this->pageExtendedRenders !== null;
+		return $this->memo()->extendedRenders !== null;
 	}//end pageRenderActive()
 
 	/**
@@ -4456,7 +4392,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function pageExtendedRenderKey(ExtendDotRun $run, ObjectEntity $object, array $subExtend): ?string {
 		$key = self::visitKey(object: $object);
-		if ($this->pageExtendedRenders === null || $subExtend !== [] || $key === null) {
+		if ($this->memo()->extendedRenders === null || $subExtend !== [] || $key === null) {
 			return null;
 		}
 
@@ -4985,6 +4921,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return mixed The rendered row, or the raw key.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveSourceRef(SourceRefRun $run, mixed $identifier): mixed {
 		if (is_scalar($identifier) === false) {
@@ -5129,6 +5067,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array The rendered data.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderRelated(ObjectEntity $object): array {
 		return $this->render(entity: $object, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 1, visitedIds: [])))->jsonSerialize();
@@ -5337,7 +5277,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$this->applyReadRule(rbac: $page->rbac, multitenancy: $page->multitenancy);
 		$this->preloadPage(extend: $page->extend, entities: $entities);
-		$this->pageWatchCountUuids = self::pageUuids(entities: $entities);
+		$this->memo()->watchCountUuids = self::pageUuids(entities: $entities);
 
 		return $this->renderPage(page: $page, entities: $entities);
 	}//end renderRows()
@@ -5424,7 +5364,7 @@ class RenderObject implements RenderObjectInterface {
 			return;
 		}
 
-		$this->pageTranslationCompleteness = $primed;
+		$this->memo()->completeness = $primed;
 	}//end prefetchPageTranslationCompleteness()
 
 	/**
@@ -5445,7 +5385,7 @@ class RenderObject implements RenderObjectInterface {
 		}
 
 		if ($uuids !== []) {
-			$this->pageOwnFileIds = $this->stores->files->fileMapper->getFileIdsForObjects($uuids);
+			$this->memo()->ownFileIds = $this->stores->files->fileMapper->getFileIdsForObjects($uuids);
 		}
 	}//end prefetchPageOwnFileIds()
 
@@ -5633,7 +5573,7 @@ class RenderObject implements RenderObjectInterface {
 
 		$uuids = self::pageUuids(entities: $entities);
 		if (empty($uuids) === false) {
-			$this->batchFileIdsCache = $this->readableFileIds(idsByUuid: $this->stores->files->fileMapper->getFileIdsForObjects($uuids));
+			$this->memo()->batchFileIds = $this->readableFileIds(idsByUuid: $this->stores->files->fileMapper->getFileIdsForObjects($uuids));
 		}
 	}//end prefetchPageFileIds()
 
@@ -5669,6 +5609,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @psalm-return list<ObjectEntity>
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderPage(PageRender $page, array $entities): array {
 		$renderedEntities = [];
@@ -5681,9 +5623,9 @@ class RenderObject implements RenderObjectInterface {
 		$request          = RenderRequest::page(selection: $selection);
 
 		// PERF-8: mark a page render so extendObject() skips per-row re-preloading.
-		$this->pageExtendedRenders = [];
+		$this->memo()->extendedRenders = [];
 
-		$this->pageUnreadUuids = self::pageUuids(entities: $entities);
+		$this->memo()->unreadUuids = self::pageUuids(entities: $entities);
 
 		try {
 			foreach ($entities as $entity) {
@@ -5697,16 +5639,9 @@ class RenderObject implements RenderObjectInterface {
 				$renderedEntities[] = $renderedEntity;
 			}
 		} finally {
-			$this->pageWatchCountUuids = null;
-			$this->batchFileIdsCache = null;
-			$this->pageOwnFileIds = [];
-			// PERF-1: drop request-scoped file caches after the page render.
-			$this->fileObjectCache = [];
-			$this->fileTagsCache = [];
-			// PERF-8: clear the page-render flag, and the page's extended renderings with it.
-			$this->pageExtendedRenders = null;
-			$this->pageTranslationCompleteness = null;
-			$this->pageUnreadUuids = null;
+			// PERF-1/PERF-8: drop the page's memos (file caches, the page-render flag and its
+			// extended renderings) after the page render.
+			$this->pageMemo = null;
 		}//end try
 
 		return $renderedEntities;
@@ -5861,7 +5796,7 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function cacheFileTags(array $fileIds): void {
 		foreach ($this->tagLabels(fileIds: array_map(static fn ($id) => (string)$id, $fileIds)) as $fileId => $labels) {
-			$this->fileTagsCache[$fileId] = $labels;
+			$this->memo()->fileTags[$fileId] = $labels;
 		}
 	}//end cacheFileTags()
 
@@ -5905,10 +5840,10 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function cacheFileObject(string $fileIdStr, ?array $record): void {
 		if ($record === null) {
-			$this->fileObjectCache[$fileIdStr] = null;
+			$this->memo()->fileObjects[$fileIdStr] = null;
 			return;
 		}
 
-		$this->fileObjectCache[$fileIdStr] = $this->formatFileRecord(fileRecord: $record);
+		$this->memo()->fileObjects[$fileIdStr] = $this->formatFileRecord(fileRecord: $record);
 	}//end cacheFileObject()
 }//end class

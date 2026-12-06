@@ -54,16 +54,16 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 	private function makeHandler(?IL10N $l10n): DocumentProcessingHandler {
 		return new DocumentProcessingHandler(
 			platform: new DocumentProcessingPlatform(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				rootFolder: $this->createMock(IRootFolder::class),
+				userSession: $this->createMock(IUserSession::class),
 				l10n: $l10n
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapper::class),
-				sanitizer: $this->createMock(originalClassName: OfficeDocumentSanitizer::class),
-				anonymisationLogMapper: $this->createMock(originalClassName: AnonymisationLogMapper::class)
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
+				anonymisationLogMapper: $this->createMock(AnonymisationLogMapper::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end makeHandler()
@@ -89,7 +89,7 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testLocalizesKnownTypeWithDutchL10n(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static function (string $text): string {
 				$map = [
@@ -103,10 +103,10 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 
 		$handler = $this->makeHandler(l10n: $l10n);
 
-		$this->assertSame(expected: 'PERSOON', actual: $this->callLocalize(handler: $handler, entityType: 'PERSON'));
+		$this->assertSame('PERSOON', $this->callLocalize(handler: $handler, entityType: 'PERSON'));
 		$this->assertSame(
-			expected: 'ORGANISATIE',
-			actual: $this->callLocalize(handler: $handler, entityType: 'ORGANIZATION')
+			'ORGANISATIE',
+			$this->callLocalize(handler: $handler, entityType: 'ORGANIZATION')
 		);
 
 	}//end testLocalizesKnownTypeWithDutchL10n()
@@ -117,15 +117,15 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnknownTypeFallsBackToRawLabel(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		// The t() method must NOT be called for a non-enumerated type.
 		$l10n->expects($this->never())->method('t');
 
 		$handler = $this->makeHandler(l10n: $l10n);
 
 		$this->assertSame(
-			expected: 'CUSTOM_THING',
-			actual: $this->callLocalize(handler: $handler, entityType: 'CUSTOM_THING')
+			'CUSTOM_THING',
+			$this->callLocalize(handler: $handler, entityType: 'CUSTOM_THING')
 		);
 
 	}//end testUnknownTypeFallsBackToRawLabel()
@@ -140,8 +140,8 @@ class DocumentProcessingHandlerLocalizationTest extends TestCase {
 		$handler = $this->makeHandler(l10n: null);
 
 		$this->assertSame(
-			expected: 'PERSON',
-			actual: $this->callLocalize(handler: $handler, entityType: 'PERSON')
+			'PERSON',
+			$this->callLocalize(handler: $handler, entityType: 'PERSON')
 		);
 
 	}//end testNullL10nReturnsRawLabel()

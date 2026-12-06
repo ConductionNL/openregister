@@ -77,6 +77,7 @@ class ImportFilinqPolicyCommand extends Command {
 	 * @return int 0 on success, also without a filinq register; 1 when the import failed.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute().
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {

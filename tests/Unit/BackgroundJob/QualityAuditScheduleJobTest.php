@@ -62,10 +62,10 @@ class QualityAuditScheduleJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
-		$this->audits = $this->createMock(originalClassName: QualityAuditService::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->audits = $this->createMock(QualityAuditService::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
 		$this->job       = new QualityAuditScheduleJob(time: $time, audits: $this->audits, logger: $this->logger);
 	}//end setUp()
 
@@ -85,7 +85,7 @@ class QualityAuditScheduleJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsOnceAnHour(): void {
-		$this->assertSame(expected: 3600, actual: $this->job->getInterval());
+		$this->assertSame(3600, $this->job->getInterval());
 	}//end testItRunsOnceAnHour()
 
 	/**
@@ -96,11 +96,11 @@ class QualityAuditScheduleJobTest extends TestCase {
 	public function testItRunsTheDueAuditsAsOfTheJobsClockAndLogsTheCount(): void {
 		$this->audits->expects($this->once())
 			->method('runDue')
-			->with($this->callback(callback: static fn (DateTimeImmutable $now): bool => $now->getTimestamp() === self::NOW))
+			->with($this->callback(static fn (DateTimeImmutable $now): bool => $now->getTimestamp() === self::NOW))
 			->willReturn(3);
 		$this->logger->expects($this->once())
 			->method('info')
-			->with($this->stringContains(string: 'Ran 3 scheduled quality audits.'));
+			->with($this->stringContains('Ran 3 scheduled quality audits.'));
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->runJob();
@@ -128,7 +128,7 @@ class QualityAuditScheduleJobTest extends TestCase {
 		$this->audits->method('runDue')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with($this->stringContains(string: '[QualityAuditSchedule] Pass failed: database gone'));
+			->with($this->stringContains('[QualityAuditSchedule] Pass failed: database gone'));
 		$this->logger->expects($this->never())->method('info');
 
 		$this->runJob();

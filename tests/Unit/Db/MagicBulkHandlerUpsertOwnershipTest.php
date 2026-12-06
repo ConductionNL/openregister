@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -57,9 +58,7 @@ class MagicBulkHandlerUpsertOwnershipTest extends TestCase {
 		return ['mysql' => [false], 'postgres' => [true]];
 	}
 
-	/**
-	 * @dataProvider dialects
-	 */
+	#[DataProvider('dialects')]
 	public function testAnExistingRowKeepsItsOwnerAndOrganisation(bool $postgres): void {
 		$clauses = $this->updateClauses(postgres: $postgres);
 
@@ -67,9 +66,7 @@ class MagicBulkHandlerUpsertOwnershipTest extends TestCase {
 		$this->assertStringNotContainsString('_organisation', $clauses);
 	}
 
-	/**
-	 * @dataProvider dialects
-	 */
+	#[DataProvider('dialects')]
 	public function testTheRowsDataIsStillUpdated(bool $postgres): void {
 		$clauses = $this->updateClauses(postgres: $postgres);
 

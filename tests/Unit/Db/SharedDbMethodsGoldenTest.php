@@ -40,6 +40,7 @@ use OCA\OpenRegister\Notifications\Db\WatcherMapper;
 use OCA\OpenRegister\Db\WebhookLogMapper;
 use OCA\OpenRegister\Search\Db\View;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -86,9 +87,8 @@ class SharedDbMethodsGoldenTest extends TestCase {
 	 * @param class-string $class The mapper.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider findAllMappers
 	 */
+	#[DataProvider('findAllMappers')]
 	public function testFindAllOrdersNewestFirstAndPages(string $class): void {
 		$mapper = new $class($this->connection());
 		$this->queuedRows = [[], [['id' => 4]]];
@@ -130,9 +130,8 @@ class SharedDbMethodsGoldenTest extends TestCase {
 	 * @param class-string $class The mapper.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider objectMappers
 	 */
+	#[DataProvider('objectMappers')]
 	public function testDeleteByObjectRemovesTheRowsOfOneObject(string $class): void {
 		$mapper = new $class($this->connection());
 

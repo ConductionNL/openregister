@@ -189,7 +189,7 @@ describe('SwitchOrganisationModal', () => {
 		await first.trigger('click')
 		await second.trigger('keydown', { key: 'Enter' })
 		await second.trigger('keydown', { key: ' ' })
-		wrapper.findComponent({ name: 'NcModal' }).vm.$emit('close')
+		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')
 
 		expect(wrapper.emitted('switch')).toEqual([[ORGANISATIONS[0]], [ORGANISATIONS[1]], [ORGANISATIONS[1]]])
 		expect(wrapper.emitted('close')).toEqual([[]])

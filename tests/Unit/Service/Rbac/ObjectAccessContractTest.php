@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-additional-object-access-control-is-declared-on-the-schema-not-guarded-in-an-app
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-additional-object-access-control-is-declared-on-the-schema-not-guarded-in-an-app
  */
 
 declare(strict_types=1);
@@ -77,6 +77,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -617,7 +618,7 @@ final class ObjectAccessContractTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-an-app-can-ask-one-question-instead-of-guessing
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-an-app-can-ask-one-question-instead-of-guessing
 	 */
 	public function testTheAnswerAnAppAsksForAgreesWithTheEnforcement(): void {
 		$schema = self::caseSchema();
@@ -656,9 +657,8 @@ final class ObjectAccessContractTest extends TestCase {
 	 * @param array<int, string> $expected The cases they may read.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider callers
 	 */
+	#[DataProvider('callers')]
 	public function testTheFindPathAndTheListPathAnswerTheSameSet(string $uid, array $expected): void {
 		$schema = self::caseSchema();
 
@@ -676,9 +676,8 @@ final class ObjectAccessContractTest extends TestCase {
 	 * @param array<int, string> $expected The cases they may read.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider callers
 	 */
+	#[DataProvider('callers')]
 	public function testTheListPathRowVerdictAgreesWithTheFindPath(string $uid, array $expected): void {
 		$schema = self::caseSchema();
 		$rbac   = $this->listPath($uid);

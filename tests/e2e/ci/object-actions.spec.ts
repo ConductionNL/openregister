@@ -19,7 +19,7 @@
  *     the record carries her as assignee;
  *   - the precondition: for a second colleague OpenRegister lists the action
  *     unavailable with its reason, the page item is disabled, and a direct
- *     run answers 409 (the reason on the page item is a fixme, see below);
+ *     run answers 409, and the disabled item shows the reason;
  *   - the history line: the run is one `action.run` entry by the colleague.
  *
  * Not here: a run with inputs through a dialog. The pipelinq ticket page
@@ -44,7 +44,9 @@ const RUN = Math.random().toString(36).slice(2, 8)
 const PASS = `Fictief-${RUN}-2026!`
 const TAKER = `oa-hanna-${RUN}`
 const SECOND = `oa-piet-${RUN}`
-const ACTION_ITEM = '[data-testid="cn-action-or-action-assign-to-me"]'
+// The listed entry (`or-action-assign-to-me`), or a page's own declared object-action for the same
+// key (pipelinq's simple layout: `assign-to-me` in its Status group), which takes the listed state.
+const ACTION_ITEM = '[data-testid="cn-action-or-action-assign-to-me"], [data-testid="cn-action-assign-to-me"]'
 
 /** An API context signed in as one user, without a session cookie that would override it. */
 async function contextFor(user: string, password: string): Promise<APIRequestContext> {
@@ -85,6 +87,8 @@ async function openTicketMenu(page: Page, ticketId: string): Promise<void> {
 	await expect(page.getByRole('heading', { name: `Vraag over afval ${RUN}` })).toBeVisible({ timeout: 30_000 })
 	await page.getByRole('button', { name: 'More' }).click()
 	await expect(page.locator(ACTION_ITEM)).toBeVisible()
+	// Offered once: a declared entry and the listing for the same key are one item.
+	await expect(page.locator(ACTION_ITEM)).toHaveCount(1)
 }
 
 test.describe('object actions on a host page', () => {
@@ -179,10 +183,10 @@ test.describe('object actions on a host page', () => {
 		await page.context().close()
 	})
 
-	// Found by this spec on NC 34 + PostgreSQL 16 (pipelinq development, nextcloud-vue 2.312.0-dev.7):
-	// the item is disabled but its menu entry carries no reason, although OpenRegister lists one
-	// and CnActionButtons passes `disabledReason` as the NcActionButton description. Open until fixed.
-	test.fixme('a second colleague reads the reason on the disabled item', async ({ browser }) => {
+	// The reason is the item's visible description (nextcloud-vue#3049): a disabled item gets no
+	// hover, so a title attribute alone was never seen.
+	test('a second colleague reads the reason on the disabled item', async ({ browser }) => {
+		test.skip(skipReason !== '', skipReason)
 		const listed = await second.get(`${API}/objects/pipelinq/ticket/${ticketId}/actions`)
 		const assign = ((await listed.json()).actions as Array<Record<string, unknown>>).find((a) => a.key === 'assign-to-me')
 		const page = await pageFor(browser, SECOND)

@@ -162,15 +162,15 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @return float The weight.
 	 */
 	private function qualityOf(array $segments): float {
-		$q = 1.0;
+		$quality = 1.0;
 		foreach (array_slice($segments, 1) as $paramSegment) {
 			$paramSegment = trim($paramSegment);
 			if (stripos($paramSegment, 'q=') === 0) {
-				$q = (float)substr($paramSegment, 2);
+				$quality = (float)substr($paramSegment, 2);
 			}
 		}
 
-		return $q;
+		return $quality;
 	}//end qualityOf()
 
 	/**
@@ -352,6 +352,8 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @param JsonLdTarget         $target The object's register and schema.
 	 *
 	 * @return string The dereferenceable `@id`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRouteSlug is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveId(array $self, JsonLdTarget $target): string {
 		$uri = ($self['uri'] ?? null);

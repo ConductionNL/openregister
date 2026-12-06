@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -191,34 +192,26 @@ class SaveObjectContainerServicesGoldenTest extends TestCase {
 		return $container;
 	}//end container()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testNoContainerResolvesNothingAndLogsNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, null));
 		$this->assertSame([], $this->debug);
 	}//end testNoContainerResolvesNothingAndLogsNothing()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testTheContainersServiceIsReturnedAsIs(string $method, string $id, string $label): void {
 		$service = $this->createMock($id);
 		$this->assertSame($service, $this->resolve($method, $this->container($id, $service)));
 		$this->assertSame([], $this->debug);
 	}//end testTheContainersServiceIsReturnedAsIs()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAFailingContainerResolvesNothingAndLogsWhy(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new RuntimeException('boom'))));
 		$this->assertSame(['[SaveObject] ' . $label . ' not available: boom'], $this->debug);
 	}//end testAFailingContainerResolvesNothingAndLogsWhy()
 
-	/**
-	 * @dataProvider resolvers
-	 */
+	#[DataProvider('resolvers')]
 	public function testAnAnswerOfTheWrongTypeResolvesNothing(string $method, string $id, string $label): void {
 		$this->assertNull($this->resolve($method, $this->container($id, new stdClass())));
 		$this->assertSame([], $this->debug);

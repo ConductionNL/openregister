@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IResult;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -56,7 +55,6 @@ class MagicBulkHandlerPacketSizeLazyTest extends TestCase {
 
 		return new MagicBulkHandler(
 			new MagicTableSql($this->db, $this->createMock(IConfig::class), $logger),
-			$this->createMock(IEventDispatcher::class),
 			new DateTimeNormalizer($logger)
 		);
 	}

@@ -71,6 +71,7 @@ class DocumentStoreStatusCommand extends Command {
 	 * @return int Command::SUCCESS, or Command::FAILURE when the root cannot be read.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute(); the command reads no input.
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {

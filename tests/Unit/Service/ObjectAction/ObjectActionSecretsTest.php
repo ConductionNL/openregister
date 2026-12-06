@@ -77,10 +77,10 @@ class ObjectActionSecretsTest extends TestCase {
 		}
 
 		$json = $stored['hop'][0]['json'];
-		$this->assertSame(expected: self::UUID, actual: $json['uuid']);
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $json['inputs']['pin']);
-		$this->assertSame(expected: 'ok', actual: $json['inputs']['reason']);
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $json['code'], message: 'a copy is redacted too');
+		$this->assertSame(self::UUID, $json['uuid']);
+		$this->assertSame(ObjectActionSecrets::REDACTED, $json['inputs']['pin']);
+		$this->assertSame('ok', $json['inputs']['reason']);
+		$this->assertSame(ObjectActionSecrets::REDACTED, $json['code'], 'a copy is redacted too');
 	}//end testStoredPlaceItemsRedactTheInputAndKeepTheSubject()
 
 	/**
@@ -97,7 +97,7 @@ class ObjectActionSecretsTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: 'PIN-[redacted] for user_[redacted] refused, ref ' . self::UUID, actual: $text);
+		$this->assertSame('PIN-[redacted] for user_[redacted] refused, ref ' . self::UUID, $text);
 	}//end testErrorTextReplacesWholeTokensOnly()
 
 	/**
@@ -117,8 +117,8 @@ class ObjectActionSecretsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['code' => '[redacted]', 'created' => '2026-10-30T10:00:00+00:00', 'uuid' => self::UUID, 'n' => '1', 'count' => 2026],
-			actual: $data['json']
+			['code' => '[redacted]', 'created' => '2026-10-30T10:00:00+00:00', 'uuid' => self::UUID, 'n' => '1', 'count' => 2026],
+			$data['json']
 		);
 	}//end testCopiesAreRedactedWholeStringsOnly()
 
@@ -135,7 +135,7 @@ class ObjectActionSecretsTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: ['num' => '[redacted]', 'float' => '[redacted]', 'count' => 1, 'text' => '[redacted]'], actual: $data);
+		$this->assertSame(['num' => '[redacted]', 'float' => '[redacted]', 'count' => 1, 'text' => '[redacted]'], $data);
 	}//end testNumericCopiesAreRedacted()
 
 	/**
@@ -145,20 +145,20 @@ class ObjectActionSecretsTest extends TestCase {
 	 */
 	public function testFlowStateIsRedactedValueByValue(): void {
 		$stored = null;
-		$states = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$states = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$states->method('put')->willReturnCallback(
 			static function (string $flowId, array $state) use (&$stored): \OCA\OpenRegister\Db\FlowState {
 				$stored = $state;
 				return new \OCA\OpenRegister\Db\FlowState();
 			}
 		);
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowRunMapper::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
 		$runs->method('update')->willReturnArgument(0);
 		$service = new \OCA\OpenRegister\Service\Flow\FlowRunService(
 			stores: new \OCA\OpenRegister\Service\Flow\FlowRunStores(mapper: $runs, stateMapper: $states),
-			walk: new \OCA\OpenRegister\Service\Flow\FlowRunWalkServices(engine: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Flow\FlowEngine::class), registry: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)),
-			logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class)
+			walk: new \OCA\OpenRegister\Service\Flow\FlowRunWalkServices(engine: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowEngine::class), registry: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 		// 'previous' was stored by an earlier run and must come back as loaded.
 		$handle = new \OCA\OpenRegister\Service\Flow\FlowStateHandle(values: ['previous' => '2026']);
@@ -183,8 +183,8 @@ class ObjectActionSecretsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['previous' => '2026', 'cursor' => '1', 'since' => '2026-10-30T10:00:00+00:00', 'lastCode' => '[redacted]'],
-			actual: $stored
+			['previous' => '2026', 'cursor' => '1', 'since' => '2026-10-30T10:00:00+00:00', 'lastCode' => '[redacted]'],
+			$stored
 		);
 	}//end testFlowStateIsRedactedValueByValue()
 
@@ -194,13 +194,13 @@ class ObjectActionSecretsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCorrelationKeyIsReadFromTheRedactedContext(): void {
-		$runs = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowRunMapper::class);
+		$runs = $this->createMock(\OCA\OpenRegister\Db\FlowRunMapper::class);
 		$runs->method('update')->willReturnArgument(0);
 		$service = new \OCA\OpenRegister\Service\Flow\FlowRunService(
-			stores: new \OCA\OpenRegister\Service\Flow\FlowRunStores(mapper: $runs, stateMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class)),
-			walk: new \OCA\OpenRegister\Service\Flow\FlowRunWalkServices(engine: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Flow\FlowEngine::class), registry: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)),
-			logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class),
-			container: $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class)
+			stores: new \OCA\OpenRegister\Service\Flow\FlowRunStores(mapper: $runs, stateMapper: $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class)),
+			walk: new \OCA\OpenRegister\Service\Flow\FlowRunWalkServices(engine: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowEngine::class), registry: $this->createMock(\OCA\OpenRegister\Service\Flow\FlowNodeRegistry::class)),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
+			container: $this->createMock(\Psr\Container\ContainerInterface::class)
 		);
 		$run = new \OCA\OpenRegister\Db\FlowRun();
 		$run->setFlowId('f1');
@@ -224,9 +224,9 @@ class ObjectActionSecretsTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $stored->getCorrelationKey());
+		$this->assertSame(ObjectActionSecrets::REDACTED, $stored->getCorrelationKey());
 		// The resume slot itself is the engine's and is stored as it was.
-		$this->assertStringContainsString(needle: 'correlationKey', haystack: (string)json_encode(value: $stored->getContext()));
+		$this->assertStringContainsString('correlationKey', (string)json_encode(value: $stored->getContext()));
 	}//end testTheCorrelationKeyIsReadFromTheRedactedContext()
 
 	/**
@@ -249,9 +249,9 @@ class ObjectActionSecretsTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: [['durationMs' => 1234, 'itemsIn' => 1234]], actual: $data['log']);
-		$this->assertSame(expected: ['wait' => ['taskId' => 1234, 'note' => '1234']], actual: $data['resumeState']);
-		$this->assertSame(expected: ['code' => '[redacted]', 'year' => 1234], actual: $data['json']);
+		$this->assertSame([['durationMs' => 1234, 'itemsIn' => 1234]], $data['log']);
+		$this->assertSame(['wait' => ['taskId' => 1234, 'note' => '1234']], $data['resumeState']);
+		$this->assertSame(['code' => '[redacted]', 'year' => 1234], $data['json']);
 	}//end testEngineNumbersSurviveAStringPin()
 
 	/**
@@ -270,7 +270,7 @@ class ObjectActionSecretsTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: '[redacted]', actual: $data['json']['num']);
-		$this->assertSame(expected: ['wait' => ['taskId' => 123456]], actual: $data['resumeState']);
+		$this->assertSame('[redacted]', $data['json']['num']);
+		$this->assertSame(['wait' => ['taskId' => 123456]], $data['resumeState']);
 	}//end testAnIntPinCopyIsRedactedAndTheResumeSlotSurvives()
 }//end class

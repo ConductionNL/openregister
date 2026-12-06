@@ -139,7 +139,7 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 		foreach (self::corpus() as $value) {
 			$inline = (preg_match($pattern, $value) === 1);
 			if (self::endsInOneNewline(value: $value) === true) {
-				$this->assertFalse(condition: UuidFormat::$method(value: $value), message: json_encode(value: $value, flags: JSON_INVALID_UTF8_SUBSTITUTE));
+				$this->assertFalse(UuidFormat::$method(value: $value), json_encode(value: $value, flags: JSON_INVALID_UTF8_SUBSTITUTE));
 				continue;
 			}
 
@@ -168,12 +168,12 @@ class UuidFormatPatternsGoldenTest extends TestCase {
 					&& self::endsInOneNewline(value: $value) === false
 			)
 		);
-		$this->assertNotSame(expected: [], actual: $valid);
+		$this->assertNotSame([], $valid);
 
 		$withNewline = $valid[0] . "\n";
-		$this->assertSame(expected: 1, actual: preg_match(pattern: $pattern, subject: $withNewline));
-		$this->assertTrue(condition: UuidFormat::$method(value: $valid[0]));
-		$this->assertFalse(condition: UuidFormat::$method(value: $withNewline));
+		$this->assertSame(1, preg_match(pattern: $pattern, subject: $withNewline));
+		$this->assertTrue(UuidFormat::$method(value: $valid[0]));
+		$this->assertFalse(UuidFormat::$method(value: $withNewline));
 	}//end testATrailingNewlinePassedTheInlinePatternAndFailsUuidFormat()
 
 	/**

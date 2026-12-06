@@ -114,7 +114,7 @@ final class BaseHistoryTables {
 	public static function summary(BaseSet $set, array $history): array {
 		$summary = [];
 		foreach ($history as $name => $entry) {
-			$summary[$name] = ['parent' => $entry['parent'], 'rows' => count($set->table(name: $name)?->rows ?? [])];
+			$summary[$name] = ['parent' => $entry['parent'], 'rows' => count($set->table(name: $name)->rows ?? [])];
 		}
 
 		return $summary;

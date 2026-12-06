@@ -79,13 +79,13 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->sequences    = $this->createMock(originalClassName: SequenceService::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->sequences    = $this->createMock(SequenceService::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->listener     = new GeneratedIdentifierListener(
 			$this->schemaMapper,
 			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
+			$this->createMock(LoggerInterface::class),
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
 	}//end setUp()
 
@@ -97,8 +97,9 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 	 * @return void
 	 */
 	private function schemaWith(array $properties): void {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end schemaWith()
 
@@ -131,12 +132,12 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 				],
 			]
 		);
-		$this->sequences->expects($this->exactly(count: 3))->method('reserveNext')->willReturnOnConsecutiveCalls(2, 3, 4);
+		$this->sequences->expects($this->exactly(3))->method('reserveNext')->willReturnOnConsecutiveCalls(2, 3, 4);
 
 		[$data] = $this->create();
 
-		$this->assertSame(expected: 'Z-0004', actual: $data['identifier']);
-		$this->assertSame(expected: 'A case', actual: $data['title']);
+		$this->assertSame('Z-0004', $data['identifier']);
+		$this->assertSame('A case', $data['title']);
 	}//end testReservedValuesAreSkipped()
 
 	/**
@@ -157,11 +158,11 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 
 		[$data, $event] = $this->create();
 
-		$this->assertSame(expected: GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS + 1, actual: $taken);
-		$this->assertArrayNotHasKey(key: 'identifier', array: $data);
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertSame(expected: 'generated-identifier-unavailable', actual: $event->getErrors()['code'] ?? null);
-		$this->assertSame(expected: 'case', actual: $event->getErrors()['sequence'] ?? null);
+		$this->assertSame(GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS + 1, $taken);
+		$this->assertArrayNotHasKey('identifier', $data);
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('generated-identifier-unavailable', $event->getErrors()['code'] ?? null);
+		$this->assertSame('case', $event->getErrors()['sequence'] ?? null);
 	}//end testAPatternReservingEverythingRefusesTheCreate()
 
 	/**
@@ -186,8 +187,8 @@ final class GeneratedIdentifierReservedTest extends TestCase {
 
 		[$data] = $this->create();
 
-		$this->assertSame(expected: ['gen:case|', 'gen:letter|'], actual: $keys);
-		$this->assertSame(expected: 'Z-010', actual: $data['identifier']);
-		$this->assertSame(expected: 'B/20', actual: $data['letterNumber']);
+		$this->assertSame(['gen:case|', 'gen:letter|'], $keys);
+		$this->assertSame('Z-010', $data['identifier']);
+		$this->assertSame('B/20', $data['letterNumber']);
 	}//end testASecondIdentifierDrawsItsOwnSequence()
 }//end class

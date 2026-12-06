@@ -86,19 +86,31 @@ final class ImageRegion {
 			throw new InvalidArgumentException('A region needs an entityType.');
 		}
 
-		$confidence = ($region['confidence'] ?? null);
-		if ((is_int($confidence) === false && is_float($confidence) === false) || $confidence < 0 || $confidence > 1) {
-			throw new InvalidArgumentException('A region confidence must be a number from 0 to 1.');
-		}
-
 		return new self(
 			page: $page,
 			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
 			entityType: strtoupper(trim($type)),
-			confidence: (float)$confidence,
+			confidence: self::confidenceOf(value: ($region['confidence'] ?? null)),
 			source: $source
 		);
 	}//end fromDetector()
+
+	/**
+	 * A detector's confidence, checked: a number from 0 to 1.
+	 *
+	 * @param mixed $value The confidence as answered.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When it is not a number from 0 to 1.
+	 */
+	private static function confidenceOf(mixed $value): float {
+		if ((is_int($value) === false && is_float($value) === false) || $value < 0 || $value > 1) {
+			throw new InvalidArgumentException('A region confidence must be a number from 0 to 1.');
+		}
+
+		return (float)$value;
+	}//end confidenceOf()
 
 	/**
 	 * The same region, now stored as the given relation.

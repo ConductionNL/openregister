@@ -86,18 +86,18 @@ final class F10ValueBuildersTest extends TestCase {
 		$bulk     = ['invalid' => [['object' => ['id' => 'x'], 'error' => 'bad', 'type' => 'ValidationException']]];
 		$expected = BulkSaveOutcome::fromSaveResult(bulkResult: $bulk, rows: new BulkRowCount(requested: 3, accounted: 2));
 		$actual   = BulkSaveOutcomes::fromBulkResult(bulkResult: $bulk, rows: new BulkRowCount(requested: 3, accounted: 2));
-		$this->assertSame(expected: BulkSaveOutcome::class, actual: get_class($actual));
-		$this->assertSame(expected: $expected->failedCount, actual: $actual->failedCount());
-		$this->assertSame(expected: $expected->failures, actual: $actual->failures());
-		$this->assertSame(expected: $expected->isComplete(), actual: $actual->isComplete());
+		$this->assertSame(BulkSaveOutcome::class, get_class($actual));
+		$this->assertSame($expected->failedCount, $actual->failedCount());
+		$this->assertSame($expected->failures, $actual->failures());
+		$this->assertSame($expected->isComplete(), $actual->isComplete());
 
-		$status = $this->createMock(originalClassName: BatchOperationStatusInterface::class);
+		$status = $this->createMock(BatchOperationStatusInterface::class);
 		$status->method('getFailed')->willReturn([]);
 		$expected = BulkSaveOutcome::fromStreamedBatch(status: $status, rows: new StreamedRowCount(requested: 2, accounted: 2));
 		$actual   = BulkSaveOutcomes::fromBatchStatus(status: $status, rows: new StreamedRowCount(requested: 2, accounted: 2));
-		$this->assertSame(expected: BulkSaveOutcome::class, actual: get_class($actual));
-		$this->assertSame(expected: $expected->failedCount, actual: $actual->failedCount());
-		$this->assertSame(expected: $expected->failures, actual: $actual->failures());
+		$this->assertSame(BulkSaveOutcome::class, get_class($actual));
+		$this->assertSame($expected->failedCount, $actual->failedCount());
+		$this->assertSame($expected->failures, $actual->failures());
 	}//end testTheOutcomeFactoryBuildsWhatTheControllerBuilt()
 
 	/**
@@ -107,13 +107,13 @@ final class F10ValueBuildersTest extends TestCase {
 	 */
 	public function testTheFactoriesBuildFreshInstances(): void {
 		$channel = StreamYieldChannels::channel();
-		$this->assertSame(expected: StreamYieldChannel::class, actual: get_class($channel));
-		$this->assertNotSame(expected: $channel, actual: StreamYieldChannels::channel());
+		$this->assertSame(StreamYieldChannel::class, get_class($channel));
+		$this->assertNotSame($channel, StreamYieldChannels::channel());
 
-		$apps   = $this->createMock(originalClassName: IAppManager::class);
+		$apps   = $this->createMock(IAppManager::class);
 		$bundle = LeafBundles::forApps(appManager: $apps);
-		$this->assertSame(expected: LeafBundle::class, actual: get_class($bundle));
-		$this->assertNotSame(expected: $bundle, actual: LeafBundles::forApps(appManager: $apps));
+		$this->assertSame(LeafBundle::class, get_class($bundle));
+		$this->assertNotSame($bundle, LeafBundles::forApps(appManager: $apps));
 	}//end testTheFactoriesBuildFreshInstances()
 
 	/**
@@ -125,7 +125,7 @@ final class F10ValueBuildersTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
-		$this->assertContains(needle: self::BUILT[$class], haystack: class_implements($class), message: $class . ' implements ' . self::BUILT[$class]);
+		$this->assertContains(self::BUILT[$class], class_implements($class), $class . ' implements ' . self::BUILT[$class]);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -144,7 +144,7 @@ final class F10ValueBuildersTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $naming, message: 'Ask the factory and type against ' . self::BUILT[$class] . ' instead.');
+		$this->assertSame([], $naming, 'Ask the factory and type against ' . self::BUILT[$class] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**

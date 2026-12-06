@@ -377,12 +377,15 @@ abstract class ExampleSetTestCase extends TestCase {
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
 			EmailLinkMapperInterface::class => $this->emailLinkMapper(),
 			CalDavBackend::class      => $this->caldav(),
+			\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
+			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
+			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
 			default                   => $this->services[$id],
 		});
 		$files     = new ExampleSetFiles(container: $container);
@@ -1160,7 +1163,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @return EmailLinkMapper
 	 */
 	private function emailLinkMapper(): EmailLinkMapper {
-		$mapper = $this->createMock(originalClassName: EmailLinkMapper::class);
+		$mapper = $this->createMock(EmailLinkMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (EmailLink $link): EmailLink {
 			$link->setId(count($this->emailLinks) + 1);
 			$this->emailLinks[$link->getId()] = $link;
@@ -1631,7 +1634,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @return \OCP\EventDispatcher\IEventDispatcher
 	 */
 	protected function eventsOfTheInstall(): \OCP\EventDispatcher\IEventDispatcher {
-		$events = $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class);
+		$events = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
 		});

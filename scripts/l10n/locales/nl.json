@@ -130,7 +130,11 @@
 		"e-Depot": "Proper name of the Dutch archival e-Depot (Nationaal Archief and regional archives); written identically in Dutch.",
 		"Record": "Dutch IT and archival term for one database row (Van Dale: record), spelled as in English; the bundle uses it in sibling keys too.",
 		"Records": "Dutch plural of record (Van Dale: records), spelled as in English.",
-		"Register / schema": "Both words are Dutch with the same spelling (register, schema); the bundle translates Register as Register and Schema as Schema throughout."
+		"Register / schema": "Both words are Dutch with the same spelling (register, schema); the bundle translates Register as Register and Schema as Schema throughout.",
+		"Audit": "Menu section label for the audit area. 'Audit' is the established Dutch term (used for audits and audit trails), spelled the same as the English.",
+		"Open Registers": "Tour task. Dutch imperative 'Open' plus the Dutch menu label 'Registers' (nl.js renders the Registers menu item as 'Registers'); the Dutch sentence is spelled the same as the English.",
+		"Flow": "Page title for one flow. Dutch uses the loan 'flow' (nl.js: 'Flows', 'Nieuwe flow'), spelled the same as the English.",
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Dutch plural loan for downloads, spelled the same as the English."
 	},
 	"corrections": {
 		"An error occurred while clearing audit trails": "HALF-ENGLISH: the value was word-substituted machine output, English with single words swapped for Dutch (e.g. \"Kon niet delete gesprek\", \"Loading weergaves...\"). Rewritten as Dutch in the je-form; or-x2 NOTE 5 Dec 2026.",

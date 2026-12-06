@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 
 declare(strict_types=1);
@@ -33,6 +33,8 @@ use OCA\OpenRegister\Service\File\FileSession;
 use OCA\OpenRegister\Service\File\PublishedDigestReader;
 use OCA\OpenRegister\Service\File\PublishedDownloadGuard;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FilesControllerFactory;
@@ -184,8 +186,7 @@ class PublishedDigestContractTest extends TestCase {
 
 		$service = new PublishedDigestService(
 			$digests,
-			$auditTrails,
-			$this->createMock(IFilesMetadataManager::class),
+			new PublishedDigestTrail(new ObjectAuditSeal($auditTrails), $this->createMock(IFilesMetadataManager::class)),
 			$this->createMock(IDBConnection::class),
 			$this->createMock(LoggerInterface::class)
 		);

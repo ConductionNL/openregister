@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -117,9 +118,8 @@ class VocabularyControllerA24GoldenTest extends TestCase {
 	 * @param string               $expected Negotiated tag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider languages
 	 */
+	#[DataProvider('languages')]
 	public function testTheNegotiatedLanguage(array $params, string $header, string $expected): void {
 		$this->assertSame($expected, $this->languageFor(params: $params, header: $header));
 	}

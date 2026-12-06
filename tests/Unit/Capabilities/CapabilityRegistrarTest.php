@@ -37,7 +37,7 @@ class CapabilityRegistrarTest extends TestCase {
 	public function testRegistersTheCapabilitiesInOrder(): void {
 		$factories = [];
 		$capabilities = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -51,16 +51,16 @@ class CapabilityRegistrarTest extends TestCase {
 
 		CapabilityRegistrar::register(context: $context);
 
-		$this->assertSame(expected: [UrnCapability::class, IntegrationsCapability::class, PlatformCapability::class, SearchScopesCapabilityOnDemand::class, AuthorizationCapability::class, SearchCapability::class], actual: $capabilities);
-		$this->assertSame(expected: [IntegrationsCapability::class, SearchScopesCapabilityOnDemand::class], actual: array_keys($factories));
+		$this->assertSame([UrnCapability::class, IntegrationsCapability::class, PlatformCapability::class, SearchScopesCapabilityOnDemand::class, AuthorizationCapability::class, SearchCapability::class], $capabilities);
+		$this->assertSame([IntegrationsCapability::class, SearchScopesCapabilityOnDemand::class], array_keys($factories));
 
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => $this->createMock(originalClassName: $id)
+			fn (string $id) => $this->createMock($id)
 		);
 		$this->assertInstanceOf(
-			expected: IntegrationsCapability::class,
-			actual: $factories[IntegrationsCapability::class]($container)
+			IntegrationsCapability::class,
+			$factories[IntegrationsCapability::class]($container)
 		);
 	}//end testRegistersTheCapabilitiesInOrder()
 
@@ -74,7 +74,7 @@ class CapabilityRegistrarTest extends TestCase {
 	 */
 	public function testTheSearchScopesCapabilityIsBuiltWithoutItsDependencies(): void {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -82,12 +82,12 @@ class CapabilityRegistrarTest extends TestCase {
 		);
 		CapabilityRegistrar::register(context: $context);
 
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->expects($this->never())->method('get');
 		$capability = $factories[SearchScopesCapabilityOnDemand::class]($container);
 
-		$this->assertInstanceOf(expected: SearchScopesCapabilityOnDemand::class, actual: $capability);
-		$this->assertInstanceOf(expected: \OCP\Capabilities\IInitialStateExcludedCapability::class, actual: $capability);
+		$this->assertInstanceOf(SearchScopesCapabilityOnDemand::class, $capability);
+		$this->assertInstanceOf(\OCP\Capabilities\IInitialStateExcludedCapability::class, $capability);
 	}//end testTheSearchScopesCapabilityIsBuiltWithoutItsDependencies()
 
 	/**
@@ -98,7 +98,7 @@ class CapabilityRegistrarTest extends TestCase {
 	 */
 	public function testTheIntegrationsCapabilityReadsTheSemanticProviderCatalogue(): void {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;
@@ -106,21 +106,21 @@ class CapabilityRegistrarTest extends TestCase {
 		);
 		CapabilityRegistrar::register(context: $context);
 
-		$catalogue = $this->createMock(originalClassName: SemanticProvidersInterface::class);
+		$catalogue = $this->createMock(SemanticProvidersInterface::class);
 		$requested = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($catalogue, &$requested) {
 				$requested[] = $id;
-				return $id === SemanticProvidersInterface::class ? $catalogue : $this->createMock(originalClassName: $id);
+				return $id === SemanticProvidersInterface::class ? $catalogue : $this->createMock($id);
 			}
 		);
 
 		$capability = $factories[IntegrationsCapability::class]($container);
 		$services   = (new ReflectionProperty(IntegrationsCapability::class, 'services'))->getValue($capability);
 
-		$this->assertContains(needle: SemanticProvidersInterface::class, haystack: $requested);
-		$this->assertInstanceOf(expected: IntegrationsCapabilityServices::class, actual: $services);
-		$this->assertSame(expected: $catalogue, actual: $services->semanticProviders);
+		$this->assertContains(SemanticProvidersInterface::class, $requested);
+		$this->assertInstanceOf(IntegrationsCapabilityServices::class, $services);
+		$this->assertSame($catalogue, $services->semanticProviders);
 	}//end testTheIntegrationsCapabilityReadsTheSemanticProviderCatalogue()
 }//end class

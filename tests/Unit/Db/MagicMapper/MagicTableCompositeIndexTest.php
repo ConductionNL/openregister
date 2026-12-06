@@ -92,8 +92,8 @@ class MagicTableCompositeIndexTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(mixed $indexes): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'postcode' => ['type' => 'string'],
 				'huisnummer' => ['type' => 'integer'],
@@ -105,7 +105,7 @@ class MagicTableCompositeIndexTest extends TestCase {
 			$configuration[Schema::INDEXES_ANNOTATION] = $indexes;
 		}
 
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schema()
 

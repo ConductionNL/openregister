@@ -205,7 +205,7 @@ class RelationHandlerDeepTest extends TestCase {
 
 		$result = $this->handler->loadRelationshipChunkOptimized(['uuid-1']);
 		$this->assertCount(1, $result);
-		$this->assertSame(expected: $obj, actual: $result[0]);
+		$this->assertSame($obj, $result[0]);
 
 	}//end testLoadRelationshipChunkOptimizedReturns()
 
@@ -219,8 +219,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsWithContracts(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([
+		$obj = new ObjectEntity();
+		$obj->setObject([
 			'contracts' => ['c1', 'c2', 'c3'],
 		]);
 
@@ -240,8 +240,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsWithPagination(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([
+		$obj = new ObjectEntity();
+		$obj->setObject([
 			'contracts' => ['c1', 'c2', 'c3', 'c4', 'c5'],
 		]);
 
@@ -261,8 +261,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsEmpty(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([]);
+		$obj = new ObjectEntity();
+		$obj->setObject([]);
 
 		$this->objectMapper->method('find')->willReturn($obj);
 
@@ -301,8 +301,8 @@ class RelationHandlerDeepTest extends TestCase {
 
 		$this->rbacHandler->method('isAdmin')->willReturn(true);
 
-		$obj1 = $this->createMock(ObjectEntity::class);
-		$obj2 = $this->createMock(ObjectEntity::class);
+		$obj1 = new ObjectEntity();
+		$obj2 = new ObjectEntity();
 
 		$result = $filter->admitted(objects: [$obj1, $obj2]);
 		$this->assertCount(2, $result);

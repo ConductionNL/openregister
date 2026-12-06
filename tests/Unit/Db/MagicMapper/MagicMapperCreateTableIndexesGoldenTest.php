@@ -98,8 +98,8 @@ class MagicMapperCreateTableIndexesGoldenTest extends TestCase {
 		foreach (self::cases() as $name => [$platform, $trgm, $fail, $properties]) {
 			$this->events = [];
 			$mapper = $this->makeMapper(platform: $platform, trgm: $trgm, fail: $fail);
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getProperties')->willReturn($properties);
+			$schema = new Schema();
+			$schema->setProperties($properties);
 			$method = new ReflectionMethod(MagicMapper::class, 'createTableIndexes');
 			$method->setAccessible(true);
 			$method->invokeArgs($mapper, ['openregister_table_1_2', $schema]);

@@ -68,7 +68,7 @@ final class PromotionLandingTest extends TestCase {
 	}
 
 	public function testARegisterIsExportedThroughTheConfigurationExport(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->export->expects($this->once())->method('exportConfig')->with($register)->willReturn(['openapi' => '3.0.0']);
 
 		$this->assertSame(['openapi' => '3.0.0'], $this->landing()->exportRegister($register));

@@ -29,8 +29,8 @@ final class FlowStateHandleTest extends TestCase {
 	public function testStoredValuesAreReadable(): void {
 		$handle = new FlowStateHandle(values: ['cursor' => 12, 'slots' => ['1' => 'job-7']]);
 
-		self::assertSame(expected: 12, actual: $handle->get('cursor'));
-		self::assertSame(expected: ['1' => 'job-7'], actual: $handle->get('slots'));
+		self::assertSame(12, $handle->get('cursor'));
+		self::assertSame(['1' => 'job-7'], $handle->get('slots'));
 
 	}//end testStoredValuesAreReadable()
 
@@ -45,8 +45,8 @@ final class FlowStateHandleTest extends TestCase {
 	public function testUnknownKeyReturnsTheDefault(): void {
 		$handle = new FlowStateHandle();
 
-		self::assertSame(expected: 'none', actual: $handle->get('cursor', 'none'));
-		self::assertNull(actual: $handle->get('cursor'));
+		self::assertSame('none', $handle->get('cursor', 'none'));
+		self::assertNull($handle->get('cursor'));
 
 	}//end testUnknownKeyReturnsTheDefault()
 
@@ -61,13 +61,13 @@ final class FlowStateHandleTest extends TestCase {
 	 */
 	public function testOnlyWritingMarksTheHandleDirty(): void {
 		$handle = new FlowStateHandle(values: ['cursor' => 1]);
-		self::assertFalse(condition: $handle->isDirty());
+		self::assertFalse($handle->isDirty());
 
 		$handle->get('cursor');
-		self::assertFalse(condition: $handle->isDirty());
+		self::assertFalse($handle->isDirty());
 
 		$handle->set('cursor', 2);
-		self::assertTrue(condition: $handle->isDirty());
+		self::assertTrue($handle->isDirty());
 
 	}//end testOnlyWritingMarksTheHandleDirty()
 
@@ -84,8 +84,8 @@ final class FlowStateHandleTest extends TestCase {
 
 		$handle->forget('slot1');
 
-		self::assertFalse(condition: $handle->has('slot1'));
-		self::assertTrue(condition: $handle->isDirty());
+		self::assertFalse($handle->has('slot1'));
+		self::assertTrue($handle->isDirty());
 
 	}//end testForgettingRemovesTheKeyAndDirties()
 
@@ -102,7 +102,7 @@ final class FlowStateHandleTest extends TestCase {
 
 		$handle->forget('slot1');
 
-		self::assertFalse(condition: $handle->isDirty());
+		self::assertFalse($handle->isDirty());
 
 	}//end testForgettingAnAbsentKeyDoesNotDirty()
 
@@ -117,9 +117,9 @@ final class FlowStateHandleTest extends TestCase {
 	public function testHasDistinguishesStoredNullFromAbsent(): void {
 		$handle = new FlowStateHandle(values: ['slot1' => null]);
 
-		self::assertTrue(condition: $handle->has('slot1'));
-		self::assertFalse(condition: $handle->has('slot2'));
-		self::assertNull(actual: $handle->get('slot1'));
+		self::assertTrue($handle->has('slot1'));
+		self::assertFalse($handle->has('slot2'));
+		self::assertNull($handle->get('slot1'));
 
 	}//end testHasDistinguishesStoredNullFromAbsent()
 
@@ -133,8 +133,8 @@ final class FlowStateHandleTest extends TestCase {
 		$handle->set('slot1', 'job-7');
 
 		self::assertSame(
-			expected: ['cursor' => 1, 'slot1' => 'job-7'],
-			actual: $handle->jsonSerialize()
+			['cursor' => 1, 'slot1' => 'job-7'],
+			$handle->jsonSerialize()
 		);
 
 	}//end testSerialisesToItsValues()

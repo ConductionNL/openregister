@@ -95,4 +95,38 @@ class AlertRecipientsGoldenTest extends TestCase {
 	public function testAnAlertWithoutARecipientListRefusesNothing(): void {
 		$this->assertSame([], $this->refused(reach: new ViewerReach(userId: 'x', groups: [], isAdmin: false), recipients: []));
 	}//end testAnAlertWithoutARecipientListRefusesNothing()
+
+	/**
+	 * recipientReads: a group reads a view shared with it; a user reads it as admin or through a share group
+	 * they are in; an empty user id or a user whose groups cannot be read (logged) does not.
+	 *
+	 * @return void
+	 */
+	public function testRecipientReads(): void {
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('isAdmin')->willReturnCallback(static fn (string $uid): bool => $uid === 'root');
+		$groups->method('isInGroup')->willReturnCallback(
+			static function (string $uid, string $gid): bool {
+				if ($uid === 'kapot') {
+					throw new \RuntimeException('ldap down');
+				}
+
+				return $uid === 'piet' && $gid === 'sales';
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('refusing it'), ['uid' => 'kapot', 'error' => 'ldap down']);
+		$resolver = new ViewerReachResolver(caller: new CallerContext($this->createMock(IUserSession::class), $groups), logger: $logger);
+		$view     = ['owner' => 'anna', 'isPublic' => false, 'sharedWith' => [['group' => 'sales', 'mode' => 'read']]];
+
+		$this->assertTrue($resolver->recipientReads(view: $view, recipient: 'sales'));
+		$this->assertFalse($resolver->recipientReads(view: $view, recipient: 'finance'));
+		$this->assertTrue($resolver->recipientReads(view: $view, recipient: 'user:piet'));
+		$this->assertTrue($resolver->recipientReads(view: $view, recipient: 'user:root'));
+		$this->assertTrue($resolver->recipientReads(view: $view, recipient: 'user:anna'));
+		$this->assertFalse($resolver->recipientReads(view: $view, recipient: 'user:kees'));
+		$this->assertFalse($resolver->recipientReads(view: $view, recipient: 'user:'));
+		$this->assertFalse($resolver->recipientReads(view: $view, recipient: 'user:kapot'));
+		$this->assertTrue($resolver->recipientReads(view: ['owner' => 'anna', 'isPublic' => true, 'sharedWith' => []], recipient: 'finance'));
+	}//end testRecipientReads()
 }//end class

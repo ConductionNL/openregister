@@ -9,7 +9,7 @@ import { t } from './l10n.js'
 </script>
 
 <template>
-	<NcDialog :name="t('openregister', 'Merge objects')" size="large" noClose>
+	<CnDialog :name="t('openregister', 'Merge objects')" size="large" noClose>
 		<!-- Register and Schema Information -->
 		<div class="detail-grid">
 			<div class="detail-item">
@@ -744,14 +744,14 @@ import { t } from './l10n.js'
 				{{ t('openregister', 'Merge objects') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -837,7 +837,7 @@ export default {
 	name: 'MergeObject',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcCheckboxRadioSwitch,
 		NcEmptyContent,

@@ -106,22 +106,8 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 		$schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
 
 		foreach ($notifications as $name => $spec) {
-			if (is_array($spec) === false) {
-				continue;
-			}
-
-			$channels = (array)($spec['channels'] ?? []);
-			if (in_array('webhook', $channels, true) === false) {
-				continue;
-			}
-
-			$hook = ($spec['webhook'] ?? null);
-			if (is_array($hook) === false || ($hook['persistent'] ?? false) !== true) {
-				continue;
-			}
-
-			$url = (string)($hook['url'] ?? '');
-			if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+			$hook = self::persistentHook(spec: $spec);
+			if ($hook === null) {
 				continue;
 			}
 
@@ -138,6 +124,31 @@ class NotificationsAnnotationInstaller implements IEventListener, NotificationsA
 			);
 		}//end foreach
 	}//end installSchema()
+
+	/**
+	 * The persistent webhook a notification declares: on the webhook channel, marked persistent, with a valid URL.
+	 *
+	 * @param mixed $spec The declared notification.
+	 *
+	 * @return array<mixed>|null The webhook block, or null when the notification declares none to install.
+	 */
+	private static function persistentHook(mixed $spec): ?array {
+		if (is_array($spec) === false || in_array('webhook', (array)($spec['channels'] ?? []), true) === false) {
+			return null;
+		}
+
+		$hook = ($spec['webhook'] ?? null);
+		if (is_array($hook) === false || ($hook['persistent'] ?? false) !== true) {
+			return null;
+		}
+
+		$url = (string)($hook['url'] ?? '');
+		if ($url === '' || filter_var($url, FILTER_VALIDATE_URL) === false) {
+			return null;
+		}
+
+		return $hook;
+	}//end persistentHook()
 
 	/**
 	 * Whether this save may write instance webhooks: as an administrator, or without a signed-in user.

@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftListLens;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,8 @@ class DraftListLensTest extends TestCase {
 	 *
 	 * @param mixed  $value    What arrives over the wire.
 	 * @param string $expected The lens.
-	 *
-	 * @dataProvider askedFor
 	 */
+	#[DataProvider('askedFor')]
 	public function testTheParameterPicksTheLens(mixed $value, string $expected): void {
 		$this->assertSame($expected, (new DraftListLens())->modeFor(query: ['_drafts' => $value]));
 	}//end testTheParameterPicksTheLens()

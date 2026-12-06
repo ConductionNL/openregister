@@ -23,6 +23,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -131,9 +132,8 @@ final class RateLimiterGoldenTest extends TestCase {
 	 * @param string $name The scenario name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTryConsumeMatchesGolden(string $name): void {
 		$actual = $this->runScenario(scenario: self::scenarios()[$name]);
 

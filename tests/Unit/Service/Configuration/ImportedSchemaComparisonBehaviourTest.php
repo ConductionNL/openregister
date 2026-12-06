@@ -37,8 +37,11 @@ class ImportedSchemaComparisonBehaviourTest extends TestCase
 {
     private function stored(?array $configuration = null): Schema
     {
-        $schema = $this->createPartialMock(Schema::class, ['getConfiguration']);
-        $schema->method('getConfiguration')->willReturn($configuration);
+        $schema = new Schema();
+        if ($configuration !== null) {
+            $schema->setConfiguration($configuration);
+        }
+
         $schema->setProperties(['name' => ['type' => 'string', 'title' => 'Name'], 'tags' => ['type' => 'array']]);
         $schema->setRequired(['name', 'tags']);
         $schema->setAuthorization(['read' => ['public'], 'update' => ['admin', 'editors']]);
@@ -83,8 +86,7 @@ class ImportedSchemaComparisonBehaviourTest extends TestCase
 
     public function testAnEmptyListAndAMissingValueAreTheSame(): void
     {
-        $schema = $this->createPartialMock(Schema::class, ['getConfiguration']);
-        $schema->method('getConfiguration')->willReturn(null);
+        $schema = new Schema();
         $schema->setProperties([]);
         $schema->setRequired([]);
         $schema->setAuthorization([]);

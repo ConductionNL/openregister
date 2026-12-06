@@ -58,8 +58,8 @@ class RenderObjectVisitKeyTest extends TestCase {
 	 */
 	public function testAUuidIsItsOwnKey(): void {
 		$uuid = '6fde3a96-12c1-4659-b3d8-a598e2f493d6';
-		$this->assertSame(expected: $uuid, actual: RenderObject::visitKey(object: $this->object(uuid: $uuid, schema: '66')));
-		$this->assertSame(expected: $uuid, actual: RenderObject::visitKey(object: $this->object(uuid: $uuid, schema: '65')));
+		$this->assertSame($uuid, RenderObject::visitKey(object: $this->object(uuid: $uuid, schema: '66')));
+		$this->assertSame($uuid, RenderObject::visitKey(object: $this->object(uuid: $uuid, schema: '65')));
 	}//end testAUuidIsItsOwnKey()
 
 	/**
@@ -70,8 +70,8 @@ class RenderObjectVisitKeyTest extends TestCase {
 	public function testATableKeyIsQualifiedByItsSchema(): void {
 		$permit    = RenderObject::visitKey(object: $this->object(uuid: '1', schema: '66'));
 		$applicant = RenderObject::visitKey(object: $this->object(uuid: '1', schema: '65'));
-		$this->assertSame(expected: 'schema:66:1', actual: $permit);
-		$this->assertNotSame(expected: $permit, actual: $applicant);
+		$this->assertSame('schema:66:1', $permit);
+		$this->assertNotSame($permit, $applicant);
 	}//end testATableKeyIsQualifiedByItsSchema()
 
 	/**
@@ -80,8 +80,8 @@ class RenderObjectVisitKeyTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoIdentifierNoKey(): void {
-		$this->assertNull(actual: RenderObject::visitKey(object: $this->object(uuid: null, schema: '66')));
-		$this->assertNull(actual: RenderObject::visitKey(object: $this->object(uuid: '', schema: '66')));
+		$this->assertNull(RenderObject::visitKey(object: $this->object(uuid: null, schema: '66')));
+		$this->assertNull(RenderObject::visitKey(object: $this->object(uuid: '', schema: '66')));
 	}//end testNoIdentifierNoKey()
 
 	/**
@@ -91,7 +91,7 @@ class RenderObjectVisitKeyTest extends TestCase {
 	 */
 	public function testOnlyAnExactUuidIsItsOwnKey(): void {
 		$upper = '6FDE3A96-12C1-4659-B3D8-A598E2F493D6';
-		$this->assertSame(expected: $upper, actual: RenderObject::visitKey(object: $this->object(uuid: $upper, schema: '66')));
+		$this->assertSame($upper, RenderObject::visitKey(object: $this->object(uuid: $upper, schema: '66')));
 
 		$nearMisses = [
 			"6fde3a96-12c1-4659-b3d8-a598e2f493d6\n",
@@ -101,7 +101,7 @@ class RenderObjectVisitKeyTest extends TestCase {
 			'xfde3a96-12c1-4659-b3d8-a598e2f493d6',
 		];
 		foreach ($nearMisses as $key) {
-			$this->assertSame(expected: 'schema:66:'.$key, actual: RenderObject::visitKey(object: $this->object(uuid: $key, schema: '66')));
+			$this->assertSame('schema:66:'.$key, RenderObject::visitKey(object: $this->object(uuid: $key, schema: '66')));
 		}
 	}//end testOnlyAnExactUuidIsItsOwnKey()
 }//end class

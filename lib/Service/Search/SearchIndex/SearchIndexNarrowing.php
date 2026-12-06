@@ -65,12 +65,7 @@ class SearchIndexNarrowing {
 	 */
 	public function narrow(array $schemaIds, ?string $term): array {
 		$term = trim((string) $term);
-		if ($term === '' || $schemaIds === [] || $this->state->enabled() === false || $this->store->supported() === false) {
-			return $schemaIds;
-		}
-
-		// Operators, quotes and wildcards are compiled by object search itself; the index does not mirror that grammar.
-		if ((new SearchTermParser())->needsParsing(term: $term) === true || $this->expandsTerm(term: $term) === true) {
+		if ($this->mayNarrow(schemaIds: $schemaIds, term: $term) === false) {
 			return $schemaIds;
 		}
 
@@ -98,6 +93,28 @@ class SearchIndexNarrowing {
 			)
 		);
 	}//end narrow()
+
+	/**
+	 * Whether the index may narrow this search: a term and schemas are given, the index is on and
+	 * supported, and the term is one the index text can answer as written.
+	 *
+	 * @param array<int, int> $schemaIds The searchable schema ids.
+	 * @param string          $term      The trimmed search term.
+	 *
+	 * @return bool
+	 */
+	private function mayNarrow(array $schemaIds, string $term): bool {
+		if ($term === '' || $schemaIds === [] || $this->state->enabled() === false || $this->store->supported() === false) {
+			return false;
+		}
+
+		// Operators, quotes and wildcards are compiled by object search itself; the index does not mirror that grammar.
+		if ((new SearchTermParser())->needsParsing(term: $term) === true) {
+			return false;
+		}
+
+		return $this->expandsTerm(term: $term) === false;
+	}//end mayNarrow()
 
 	/**
 	 * Whether object search rewrites the term with synonyms, which the index text does not hold.

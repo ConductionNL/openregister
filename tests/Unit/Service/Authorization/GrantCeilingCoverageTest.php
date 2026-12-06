@@ -114,9 +114,9 @@ class GrantCeilingCoverageTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: $unlisted,
-			message: 'list each route here: a grant write that calls GrantCeiling, or not a rights grant with the reason'
+			[],
+			$unlisted,
+			'list each route here: a grant write that calls GrantCeiling, or not a rights grant with the reason'
 		);
 	}//end testEveryGrantShapedWriteRouteIsListed()
 
@@ -129,14 +129,14 @@ class GrantCeilingCoverageTest extends TestCase {
 		$routes  = $this->writeRouteNames();
 		$missing = [];
 		foreach (self::GRANT_WRITES as $name => [$controller, $action]) {
-			$this->assertContains(needle: $name, haystack: $routes, message: $name.' is no longer a write route; update GRANT_WRITES');
+			$this->assertContains($name, $routes, $name.' is no longer a write route; update GRANT_WRITES');
 			$class = 'OCA\\OpenRegister\\Controller\\'.$controller;
 			if ($this->reachesTheCeiling(class: $class, method: $action, seen: []) === false) {
 				$missing[] = $controller.'::'.$action;
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $missing, message: 'these grant writes do not call GrantCeiling');
+		$this->assertSame([], $missing, 'these grant writes do not call GrantCeiling');
 	}//end testEveryGrantWriteCallsTheCeiling()
 
 	/**

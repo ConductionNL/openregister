@@ -53,33 +53,33 @@ class PartyLinkWriterTest extends TestCase {
 		$party = new ObjectEntity();
 		$party->setUuid('party-a');
 
-		$parties = $this->createMock(originalClassName: PartyService::class);
+		$parties = $this->createMock(PartyService::class);
 		$scoped  = null;
 		if ($rbacSeesIt === true) {
 			$scoped = $party;
 		}
 
-		$parties->method('find')->willReturn(value: $scoped);
-		$parties->method('findUnscoped')->willReturn(value: $party);
-		$parties->method('definitionFor')->willReturn(value: new PartyDefinition(kind: 'person'));
-		$parties->method('addressesOfKind')->willReturn(value: []);
-		$parties->method('addresses')->willReturn(value: []);
+		$parties->method('find')->willReturn($scoped);
+		$parties->method('findUnscoped')->willReturn($party);
+		$parties->method('definitionFor')->willReturn(new PartyDefinition(kind: 'person'));
+		$parties->method('addressesOfKind')->willReturn([]);
+		$parties->method('addresses')->willReturn([]);
 
-		$links = $this->getMockBuilder(className: ContactLinkMapper::class)
+		$links = $this->getMockBuilder(ContactLinkMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByObjectContactAndRole', 'insert', 'update'])
 			->getMock();
-		$links->method('findByObjectContactAndRole')->willReturn(value: null);
+		$links->method('findByObjectContactAndRole')->willReturn(null);
 		$links->method('insert')->willReturnArgument(0);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($signedIn !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
-			$user->method('getUID')->willReturn(value: $signedIn);
+			$user = $this->createMock(IUser::class);
+			$user->method('getUID')->willReturn($signedIn);
 		}
 
-		$session->method('getUser')->willReturn(value: $user);
+		$session->method('getUser')->willReturn($user);
 
 		return new PartyLinkWriter(links: $links, parties: $parties, session: $session);
 	}//end writer()
@@ -93,7 +93,7 @@ class PartyLinkWriterTest extends TestCase {
 		$writer = $this->writer(signedIn: null);
 		$link   = $writer->write(request: new PartyLinkRequest(target: new PartyLinkTarget(objectUuid: 'case-1', registerId: 3, schemaId: 9), partyUuid: 'party-a', role: 'gemachtigde', linkedBy: 'dossiq'));
 
-		$this->assertSame(expected: 'dossiq', actual: $link->getLinkedBy());
+		$this->assertSame('dossiq', $link->getLinkedBy());
 	}//end testTheNamedLinkerIsRecordedWhenNobodyIsSignedIn()
 
 	/**
@@ -105,7 +105,7 @@ class PartyLinkWriterTest extends TestCase {
 		$writer = $this->writer(signedIn: 'pieter');
 		$link   = $writer->write(request: new PartyLinkRequest(target: new PartyLinkTarget(objectUuid: 'case-1', registerId: 3, schemaId: 9), partyUuid: 'party-a', role: 'gemachtigde', linkedBy: 'dossiq'));
 
-		$this->assertSame(expected: 'pieter', actual: $link->getLinkedBy());
+		$this->assertSame('pieter', $link->getLinkedBy());
 	}//end testTheSignedInUserWins()
 
 	/**
@@ -114,8 +114,8 @@ class PartyLinkWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoLinkerIsRefused(): void {
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionCode(code: 401);
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(401);
 
 		$this->writer(signedIn: null)->write(request: new PartyLinkRequest(target: new PartyLinkTarget(objectUuid: 'case-1', registerId: 3, schemaId: 9), partyUuid: 'party-a', role: 'gemachtigde'));
 	}//end testNoLinkerIsRefused()
@@ -130,7 +130,7 @@ class PartyLinkWriterTest extends TestCase {
 		$writer = $this->writer(signedIn: null, rbacSeesIt: false);
 		$link   = $writer->write(request: new PartyLinkRequest(target: new PartyLinkTarget(objectUuid: 'case-1', registerId: 3, schemaId: 9), partyUuid: 'party-a', role: 'gemachtigde', linkedBy: 'dossiq'));
 
-		$this->assertSame(expected: 'dossiq', actual: $link->getLinkedBy());
+		$this->assertSame('dossiq', $link->getLinkedBy());
 	}//end testATrustedImportFindsThePartyWithoutRbac()
 
 	/**
@@ -140,8 +140,8 @@ class PartyLinkWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testASignedInCallerFindsThePartyWithTheirRights(): void {
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionCode(code: 404);
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(404);
 
 		$writer = $this->writer(signedIn: 'pieter', rbacSeesIt: false);
 		$writer->write(request: new PartyLinkRequest(target: new PartyLinkTarget(objectUuid: 'case-1', registerId: 3, schemaId: 9), partyUuid: 'party-a', role: 'gemachtigde', linkedBy: 'dossiq'));

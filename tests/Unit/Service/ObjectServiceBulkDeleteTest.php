@@ -59,6 +59,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -361,9 +362,8 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 	 * @param string $status The stored archiefstatus.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider transferredStatuses
 	 */
+	#[DataProvider('transferredStatuses')]
 	public function testTransferredRowIsRefusedWhileTheRestOfTheBatchProceeds(string $status): void {
 		$transferred = $this->givenObject(uuid: 'uuid-transferred', schemaId: 11);
 		$transferred->setRetention(['archiefstatus' => $status]);

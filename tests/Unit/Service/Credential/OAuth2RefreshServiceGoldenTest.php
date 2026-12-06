@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshStores;
@@ -96,10 +97,10 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider blockingStatuses
 	 *
 	 * @param string $status The credential status.
 	 */
+	#[DataProvider('blockingStatuses')]
 	public function testABlockedCredentialIsRefusedBeforeAnythingIsRead(string $status): void {
 		foreach (['accessTokenFor', 'sweepCredential'] as $method) {
 			try {
@@ -241,11 +242,11 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider transientTransportFailures
 	 *
 	 * @param string|null $body The failure's response body, or null for none.
 	 * @param string $prefix The expected message prefix.
 	 */
+	#[DataProvider('transientTransportFailures')]
 	public function testATransientTransportFailureDoesNotRelink(?string $body, string $prefix): void {
 		$this->tokenBody = $this->transportFailure(body: $body);
 
@@ -273,11 +274,11 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badBodies
 	 *
 	 * @param string $body The token endpoint's body.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('badBodies')]
 	public function testABadTokenBodyIsTransient(string $body, string $message): void {
 		$this->tokenBody = $body;
 
@@ -318,11 +319,11 @@ class OAuth2RefreshServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unusableStoredSets
 	 *
 	 * @param string|null $stored The stored document.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('unusableStoredSets')]
 	public function testAnUnusableStoredSetIsRefused(?string $stored, string $message): void {
 		$this->vault = [];
 		if ($stored !== null) {

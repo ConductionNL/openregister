@@ -1114,6 +1114,7 @@ Exception/InvalidTransitionInputException.php,19,Exception,Exception,Exception/I
 Exception/InvalidViewAlertException.php,21,Exception,Exception,Exception/InvalidViewAlertException.php,0,,Kernel
 Exception/JobRunRefusedException.php,19,Exception,Exception,Exception/JobRunRefusedException.php,0,,Configuration
 Exception/LifecycleProviderException.php,6,Exception,Exception,Exception/LifecycleProviderException.php,20,,Processes
+Exception/LifecycleOffEdgeRefusedException.php,57,Exception,Exception,Exception/LifecycleOffEdgeRefusedException.php,0,,Processes
 Exception/LifecycleSubjectNotFoundException.php,6,Exception,Exception,Exception/LifecycleSubjectNotFoundException.php,6,,Processes
 Exception/LockedException.php,38,Exception,Exception,Exception/LockedException.php,3,,Kernel
 Exception/ManualEntityException.php,22,Exception,Exception,Exception/ManualEntityException.php,0,,Files
@@ -2450,6 +2451,7 @@ Service/File/ObjectFileFinder.php,135,Service,Service,Service/File/ObjectFileFin
 Service/File/ObjectFileLookup.php,17,Service,Service,Service/File/ObjectFileLookup.php,0,,Files
 Service/File/ObjectFilesArchive.php,,Service,,,,,Files
 Service/File/PublishedDigestService.php,,Service,,,,,Files
+Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
 Service/File/UpdateFileHandler.php,365,Service,Service,Service/File/UpdateFileHandler.php,0,58,Files
 Service/FileService.php,703,Service,Service,Service/FileService.php,480,12,Files
@@ -3283,6 +3285,7 @@ Service/Rbac/RbacRegistrar.php,62,Service,Access,Access/Service/Rbac/RbacRegistr
 Service/Rbac/ReachRevocationService.php,190,Service,Access,Access/Service/Rbac/ReachRevocationService.php,0,,Core
 Service/Rbac/ReadRuleTenancy.php,52,Service,Access,Access/Service/Rbac/ReadRuleTenancy.php,0,385,Core
 Service/Rbac/RecordMetadataConditions.php,94,Service,Access,Access/Service/Rbac/RecordMetadataConditions.php,0,291,Core
+Service/Rbac/IdentifierMatchReveal.php,,Service,,,,,Core
 Service/Rbac/RevealCollector.php,69,Service,Access,Access/Service/Rbac/RevealCollector.php,1,338,Core
 Service/Rbac/RevealFlusher.php,81,Service,Platform,Platform/Service/Rbac/RevealFlusher.php,0,,Core
 Service/Rbac/RuleColumns.php,73,Service,Access,Access/Service/Rbac/RuleColumns.php,0,326,Core
@@ -4881,6 +4884,7 @@ Service/Audit/AuditResealInterface.php,7,Service,Compliance,Compliance/Service/A
 Service/Archival/AnonymisationAuthority.php,11,Service,Compliance,Compliance/Service/Archival/AnonymisationAuthority.php,0,,Compliance
 Service/Archival/AuditTrailAnonymisationTarget.php,104,Service,Compliance,Compliance/Service/Archival/AuditTrailAnonymisationTarget.php,0,,Compliance
 Service/SemanticProviderCatalogue.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierMatchAudit.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierMatchService.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierQuery.php,,Service,,,,,Core
 Kernel/Contracts/SemanticProvidersInterface.php,,Kernel,,,,,Kernel
@@ -5430,6 +5434,7 @@ Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
 Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform
+Service/File/DocumentStreamHash.php,,Service,,,,,Core
 Search/Service/OData/ODataQueryTranslator.php,,Search,,,,,Search
 Search/Service/OData/ODataRefusal.php,,Search,,,,,Search
 Search/Service/OData/ODataService.php,,Search,,,,,Search
@@ -5453,3 +5458,21 @@ Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicObjectFinderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
 Service/Decision/ReviewPolicyFileOwners.php,,Service,,,,,Kernel
+Service/Lifecycle/LifecycleEdgeList.php,171,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeList.php,0,,Processes
+Service/Lifecycle/LifecycleEdgeResolver.php,230,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeResolver.php,0,,Processes
+Service/Lifecycle/LifecycleEdgesValidator.php,196,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgesValidator.php,0,,Processes
+Listener/LifecycleMoveAnnounceListener.php,,Listener,,,,,Processes
+Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes
+Service/Lifecycle/TransitionEventScope.php,,Service,,,,,Processes
+Service/Observability/RequestMetricSources.php,,Service,,,,,Integrations
+Service/Observability/WebhookMetricSources.php,,Service,,,,,Integrations
+Service/Import/BaseImportExtras.php,,Service,,,,,Configuration
+Service/Schema/SchemaNoticeLookup.php,,Service,,,,,Core
+Controller/Support/FlowWebhookCallReaders.php,,Controller,,,,,Processes
+Controller/Support/RecordImportTargets.php,,Controller,,,,,Core
+Db/AuditTrail/ObjectAuditSeal.php,,Db,,,,,Core
+Db/SchemaMapper/SchemaRequestMemo.php,,Db,,,,,Core
+Service/Lifecycle/LifecycleOffEdgeMarks.php,93,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMarks.php,0,,Processes
+Service/Lifecycle/LifecycleOffEdgeMove.php,190,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMove.php,0,,Processes
+Service/Lifecycle/LifecycleOffEdgeSubject.php,175,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeSubject.php,0,,Processes
+Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core

@@ -637,7 +637,7 @@ class FlowNodePreflight implements FlowNodePreflightInterface {
 		try {
 			return $node->unavailableReason();
 		} catch (Throwable $e) {
-			$this->logNodeFailure(message: '[FlowNodePreflight] Could not ask a node whether its runtime answers: ' . $e->getMessage(), node: $node);
+			$this->logNodeFailure(message: 'Could not ask a node whether its runtime answers: ' . $e->getMessage(), node: $node);
 			return null;
 		}
 	}//end runtimeUnavailable()

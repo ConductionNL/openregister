@@ -81,10 +81,10 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['fromProperty' => 'organization'],
-			actual: ($schema->getConfiguration()[OrganisationAnnotation::ANNOTATION] ?? null)
+			['fromProperty' => 'organization'],
+			($schema->getConfiguration()[OrganisationAnnotation::ANNOTATION] ?? null)
 		);
-		$this->assertContains(needle: OrganisationAnnotation::ANNOTATION, haystack: Schema::ANNOTATION_VOCABULARY);
+		$this->assertContains(OrganisationAnnotation::ANNOTATION, Schema::ANNOTATION_VOCABULARY);
 	}//end testTheAnnotationSurvivesSetConfiguration()
 
 	/**
@@ -98,7 +98,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 			declaration: ['fromProperty' => 'organization']
 		);
 
-		$this->expectExceptionMessageMatches(regularExpression: '/"organization" is not a property of this schema/');
+		$this->expectExceptionMessageMatches('/"organization" is not a property of this schema/');
 		$this->checks()->checkOrganisation(schema: $schema);
 	}//end testAnUndeclaredPropertyIsRefused()
 
@@ -114,7 +114,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 		);
 
 		$this->checks()->checkOrganisation(schema: $schema);
-		$this->assertSame(expected: 'organization', actual: OrganisationAnnotation::propertyOf(schema: $schema));
+		$this->assertSame('organization', OrganisationAnnotation::propertyOf(schema: $schema));
 	}//end testAReferencePropertyIsAccepted()
 
 	/**
@@ -129,7 +129,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 		);
 
 		$this->checks()->checkOrganisation(schema: $schema);
-		$this->assertSame(expected: 'organization', actual: OrganisationAnnotation::propertyOf(schema: $schema));
+		$this->assertSame('organization', OrganisationAnnotation::propertyOf(schema: $schema));
 	}//end testAStringPropertyIsAccepted()
 
 	/**
@@ -143,7 +143,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 			declaration: ['fromProperty' => 'organization']
 		);
 
-		$this->expectExceptionMessageMatches(regularExpression: '/must be a string or a reference/');
+		$this->expectExceptionMessageMatches('/must be a string or a reference/');
 		$this->checks()->checkOrganisation(schema: $schema);
 	}//end testANonStringNonReferencePropertyIsRefused()
 
@@ -155,7 +155,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 	public function testADeclarationThatNamesNoPropertyIsRefused(): void {
 		$schema = $this->schema(properties: ['organization' => ['type' => 'string']], declaration: ['organization']);
 
-		$this->expectExceptionMessageMatches(regularExpression: '/must be an object with a "fromProperty" key/');
+		$this->expectExceptionMessageMatches('/must be an object with a "fromProperty" key/');
 		$this->checks()->checkOrganisation(schema: $schema);
 	}//end testADeclarationThatNamesNoPropertyIsRefused()
 
@@ -170,7 +170,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 			declaration: ['fromProperty' => '  ']
 		);
 
-		$this->expectExceptionMessageMatches(regularExpression: '/must name a property of this schema/');
+		$this->expectExceptionMessageMatches('/must name a property of this schema/');
 		$this->checks()->checkOrganisation(schema: $schema);
 	}//end testAnEmptyFromPropertyIsRefused()
 
@@ -185,7 +185,7 @@ class SchemaOrganisationAnnotationTest extends TestCase {
 		$schema->setConfiguration([]);
 
 		$this->checks()->checkOrganisation(schema: $schema);
-		$this->assertNull(actual: OrganisationAnnotation::propertyOf(schema: $schema));
-		$this->assertNull(actual: OrganisationAnnotation::propertyOf(schema: null));
+		$this->assertNull(OrganisationAnnotation::propertyOf(schema: $schema));
+		$this->assertNull(OrganisationAnnotation::propertyOf(schema: null));
 	}//end testASchemaWithoutTheAnnotationIsUnchanged()
 }//end class

@@ -28,10 +28,12 @@ use OCA\OpenRegister\Service\Observability\ImportJobMetricsProvider;
 use OCA\OpenRegister\Service\Observability\ObjectCountMetricsProvider;
 use OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider;
 use OCA\OpenRegister\Service\Observability\RequestAlertMetricsProvider;
+use OCA\OpenRegister\Service\Observability\RequestMetricSources;
 use OCA\OpenRegister\Service\Observability\RequestMetricsProvider;
 use OCA\OpenRegister\Service\Observability\SearchMetricsProvider;
 use OCA\OpenRegister\Service\Observability\StorageGrowthMetricsProvider;
 use OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider;
+use OCA\OpenRegister\Service\Observability\WebhookMetricSources;
 use OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\TaskGaugeInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -43,6 +45,8 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Service\Observability\OpenRegisterMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookRetryMetricsProvider
+ * @uses   \OCA\OpenRegister\Service\Observability\WebhookMetricSources
+ * @uses   \OCA\OpenRegister\Service\Observability\RequestMetricSources
  * @uses   \OCA\OpenRegister\Service\Observability\SearchMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\WebhookDurationMetricsProvider
  * @uses   \OCA\OpenRegister\Service\Observability\HistogramPoints
@@ -100,16 +104,17 @@ final class OpenRegisterMetricsProviderTest extends TestCase {
 
 		$metrics = (new OpenRegisterMetricsProvider(
 			tasks: $tasks,
-			webhooks: new WebhookRetryMetricsProvider(logs: $logs, time: $time),
+			webhooks: new WebhookMetricSources(
+				retries: new WebhookRetryMetricsProvider(logs: $logs, time: $time),
+				durations: new WebhookDurationMetricsProvider(logs: $logs, logger: $this->createMock(LoggerInterface::class))
+			),
 			search: new SearchMetricsProvider(reader: $reader, logger: $this->createMock(LoggerInterface::class)),
-			durations: new WebhookDurationMetricsProvider(logs: $logs, logger: $this->createMock(LoggerInterface::class)),
 			database: new DatabaseHealthMetricsProvider(db: $db, time: $time, logger: $this->createMock(LoggerInterface::class)),
 			storage: $storage,
-			requests: $requests,
+			requests: new RequestMetricSources(requests: $requests, alerts: $alerts),
 			objects: $objects,
 			caches: $caches,
-			imports: $imports,
-			alerts: $alerts
+			imports: $imports
 		))->metrics();
 
 		$this->assertSame(

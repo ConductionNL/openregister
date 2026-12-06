@@ -112,12 +112,12 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 		$key    = new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1');
 		$moment = new DateTime('2026-03-04 05:06:07');
 
-		$this->assertTrue(condition: $mapper->count(key: $key, moment: $moment, calls: 5));
-		$this->assertTrue(condition: $mapper->count(key: $key, moment: $moment, calls: 3));
+		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 5));
+		$this->assertTrue($mapper->count(key: $key, moment: $moment, calls: 3));
 
 		$this->assertSame(
-			expected: array_merge($this->incrementCalls(calls: 5), $this->incrementCalls(calls: 3), $this->insertCalls(calls: 3)),
-			actual: $this->calls
+			array_merge($this->incrementCalls(calls: 5), $this->incrementCalls(calls: 3), $this->insertCalls(calls: 3)),
+			$this->calls
 		);
 	}//end testSeveralCallsAreCountedAtOnce()
 
@@ -130,14 +130,14 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 		$this->outcomes = [1];
 
 		$this->assertTrue(
-			condition: $this->mapper()->count(
+			$this->mapper()->count(
 				key: new ApiCallKey(principal: 'leverancier', route: '/apps/openregister/api/objects/zaken/melding/{id}', method: 'GET', apiVersion: '1'),
 				moment: new DateTime('2026-03-04 05:06:07'),
 				calls: 0
 			)
 		);
 
-		$this->assertSame(expected: $this->incrementCalls(), actual: $this->calls);
+		$this->assertSame($this->incrementCalls(), $this->calls);
 	}//end testACountBelowOneCountsOneCall()
 
 	/**
@@ -146,7 +146,7 @@ final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 	 * @return ApiCallRecordMapper The mapper.
 	 */
 	private function mapper(): ApiCallRecordMapper {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->builder());
 
 		return new ApiCallRecordMapper(db: $db);

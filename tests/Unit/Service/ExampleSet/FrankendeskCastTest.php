@@ -53,14 +53,14 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$people = $plan['cast']['people'];
 		$org    = $plan['cast']['organisations']['stadtfreiburg'];
 
-		$this->assertSame(expected: 'La Frankendesk (demo)', actual: $plan['title']);
-		$this->assertSame(expected: 'ORG-2026-0087', actual: $org['identifier']);
-		$this->assertSame(expected: ['brp' => ['mock' => true]], actual: $plan['requires']);
-		$this->assertSame(expected: ['ines', 'jonas', 'sofia', 'piotr', 'nadia', 'anneli', 'lukas', 'matteo', 'noor'], actual: array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
+		$this->assertSame('La Frankendesk (demo)', $plan['title']);
+		$this->assertSame('ORG-2026-0087', $org['identifier']);
+		$this->assertSame(['brp' => ['mock' => true]], $plan['requires']);
+		$this->assertSame(['ines', 'jonas', 'sofia', 'piotr', 'nadia', 'anneli', 'lukas', 'matteo', 'noor'], array_keys(array_filter($people, static fn (array $p): bool => isset($p['uid']) === true)));
 		$contacts = array_keys(array_filter($people, static fn (array $p): bool => ($p['organisation'] ?? '') === 'stadtfreiburg'));
-		$this->assertSame(expected: ['mathilde', 'klaus', 'anja', 'rolf'], actual: $contacts);
-		$this->assertSame(expected: 'mathilde', actual: $org['contact']);
-		$this->assertSame(expected: 'ines', actual: $org['owner']);
+		$this->assertSame(['mathilde', 'klaus', 'anja', 'rolf'], $contacts);
+		$this->assertSame('mathilde', $org['contact']);
+		$this->assertSame('ines', $org['owner']);
 	}//end testTheCastGathers()
 
 	/**
@@ -72,20 +72,20 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$plan = $this->plan();
 		foreach ($plan['cast']['people'] as $key => $person) {
 			if (isset($person['email']) === true) {
-				$this->assertStringEndsWith(suffix: '.example', string: $person['email'], message: $key);
+				$this->assertStringEndsWith('.example', $person['email'], $key);
 			}
 
 			if ($key === 'noor') {
-				$this->assertStringStartsWith(prefix: '9999', string: $person['bsn']);
+				$this->assertStringStartsWith('9999', $person['bsn']);
 				continue;
 			}
 
-			$this->assertArrayNotHasKey(key: 'bsn', array: $person, message: $key);
+			$this->assertArrayNotHasKey('bsn', $person, $key);
 		}
 
 		foreach ($plan['cast']['organisations'] as $key => $organisation) {
-			$this->assertStringEndsWith(suffix: '.example', string: $organisation['email'], message: $key);
-			$this->assertArrayNotHasKey(key: 'kvk', array: $organisation, message: $key);
+			$this->assertStringEndsWith('.example', $organisation['email'], $key);
+			$this->assertArrayNotHasKey('kvk', $organisation, $key);
 		}
 	}//end testEverythingIsFictional()
 
@@ -99,10 +99,10 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$people = $plan['cast']['people'];
 		$slugs  = array_column($plan['organisations'], 'slug');
 
-		$this->assertSame(expected: 'noor.lindqvist', actual: $people['noor']['uid']);
-		$this->assertSame(expected: ['ava'], actual: $people['noor']['represents']);
-		$this->assertArrayNotHasKey(key: 'uid', array: $people['ava']);
-		$this->assertContains(needle: 'ministerie-van-burgerzaken-en-binnenland', haystack: $slugs);
+		$this->assertSame('noor.lindqvist', $people['noor']['uid']);
+		$this->assertSame(['ava'], $people['noor']['represents']);
+		$this->assertArrayNotHasKey('uid', $people['ava']);
+		$this->assertContains('ministerie-van-burgerzaken-en-binnenland', $slugs);
 	}//end testThePortalResidentAndHerMinistry()
 
 	/**
@@ -114,7 +114,7 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 		$ids = array_filter(array_column($this->plan()['cast']['people'], 'uid'));
 		foreach (['kvk', 'zuiddrecht'] as $other) {
 			$cast = json_decode((string) file_get_contents(dirname(__DIR__, 4).'/lib/Settings/example-sets/'.$other.'.json'), true);
-			$this->assertSame(expected: [], actual: array_values(array_intersect($ids, array_filter(array_column($cast['cast']['people'], 'uid')))), message: $other);
+			$this->assertSame([], array_values(array_intersect($ids, array_filter(array_column($cast['cast']['people'], 'uid')))), $other);
 		}
 	}//end testNoAccountIdClashesWithTheOtherSets()
 
@@ -132,8 +132,8 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 			scope: new ExampleSetFillScope(context: $context, gaps: $gaps)
 		);
 
-		$this->assertSame(expected: [], actual: $gaps);
-		$this->assertMatchesRegularExpression(pattern: '/^\d{4}-\d{2}-\d{2}$/', string: $value['since']);
+		$this->assertSame([], $gaps);
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $value['since']);
 	}//end testTheRelationStartResolves()
 
 	/**
@@ -144,19 +144,19 @@ class FrankendeskCastTest extends ExampleSetTestCase {
 	public function testNoorAndAvaHaveMockBrpRows(): void {
 		$plan    = $this->plan();
 		$objects = array_column($plan['fragments'][0]['objects'], null, 'key');
-		$this->assertSame(expected: ['brp-noor', 'brp-ava'], actual: array_keys($objects));
+		$this->assertSame(['brp-noor', 'brp-ava'], array_keys($objects));
 		$gaps    = [];
 		$context = ['cast' => $plan['cast']['entries'], 'objects' => [], 'today' => $this->today()];
 		$noor    = (new ExampleSetValues())->fill(value: $objects['brp-noor']['data'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
 		$ava     = (new ExampleSetValues())->fill(value: $objects['brp-ava']['data'], scope: new ExampleSetFillScope(context: $context, gaps: $gaps));
 
-		$this->assertSame(expected: [], actual: $gaps);
-		$this->assertSame(expected: '999903731', actual: (string) $noor['burgerservicenummer']);
-		$this->assertSame(expected: '1988-05-03', actual: $noor['geboortedatum']);
-		$this->assertSame(expected: ['Kastanjehof', '4', '1017KH', 'Lindenstad'], actual: array_map('strval', [$noor['verblijfplaats']['straat'], $noor['verblijfplaats']['huisnummer'], $noor['verblijfplaats']['postcode'], $noor['verblijfplaats']['woonplaats']]));
-		$this->assertSame(expected: [['burgerservicenummer' => '999903743', 'naam' => 'Ava Lindqvist']], actual: $noor['kinderen']);
-		$this->assertSame(expected: '999903743', actual: (string) $ava['burgerservicenummer']);
-		$this->assertSame(expected: (string) $noor['burgerservicenummer'], actual: (string) $ava['ouders'][0]['burgerservicenummer']);
+		$this->assertSame([], $gaps);
+		$this->assertSame('999903731', (string) $noor['burgerservicenummer']);
+		$this->assertSame('1988-05-03', $noor['geboortedatum']);
+		$this->assertSame(['Kastanjehof', '4', '1017KH', 'Lindenstad'], array_map('strval', [$noor['verblijfplaats']['straat'], $noor['verblijfplaats']['huisnummer'], $noor['verblijfplaats']['postcode'], $noor['verblijfplaats']['woonplaats']]));
+		$this->assertSame([['burgerservicenummer' => '999903743', 'naam' => 'Ava Lindqvist']], $noor['kinderen']);
+		$this->assertSame('999903743', (string) $ava['burgerservicenummer']);
+		$this->assertSame((string) $noor['burgerservicenummer'], (string) $ava['ouders'][0]['burgerservicenummer']);
 		foreach ([$noor, $ava] as $person) {
 			$this->assertTrue(self::elevenProof(bsn: (string) $person['burgerservicenummer']), 'a test BSN that passes the eleven test');
 		}

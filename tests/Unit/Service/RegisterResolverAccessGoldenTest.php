@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Resolver\Exception\SchemaNotFoundException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -93,9 +94,7 @@ class RegisterResolverAccessGoldenTest extends TestCase {
 		];
 	}//end allowedOwners()
 
-	/**
-	 * @dataProvider allowedOwners
-	 */
+	#[DataProvider('allowedOwners')]
 	public function testOverrideAllowsOwnOrUnownedRegister(?string $owner): void {
 		$register = $this->register(owner: $owner);
 		$this->registerMapper->expects($this->once())->method('find')
@@ -105,9 +104,7 @@ class RegisterResolverAccessGoldenTest extends TestCase {
 		$this->assertSame($register, $this->resolver->lookupRegister(new ConfigLookup('app', 'x_register', null, 'org-caller')));
 	}//end testOverrideAllowsOwnOrUnownedRegister()
 
-	/**
-	 * @dataProvider allowedOwners
-	 */
+	#[DataProvider('allowedOwners')]
 	public function testOverrideAllowsOwnOrUnownedSchema(?string $owner): void {
 		$schema = $this->schema(owner: $owner);
 		$this->schemaMapper->expects($this->once())->method('find')
@@ -184,9 +181,7 @@ class RegisterResolverAccessGoldenTest extends TestCase {
 		];
 	}//end misses()
 
-	/**
-	 * @dataProvider misses
-	 */
+	#[DataProvider('misses')]
 	public function testARegisterMissIsWrapped(\Exception $miss, ?string $organisation): void {
 		$this->registerMapper->method('find')->willThrowException($miss);
 
@@ -199,9 +194,7 @@ class RegisterResolverAccessGoldenTest extends TestCase {
 		}
 	}//end testARegisterMissIsWrapped()
 
-	/**
-	 * @dataProvider misses
-	 */
+	#[DataProvider('misses')]
 	public function testASchemaMissIsWrapped(\Exception $miss, ?string $organisation): void {
 		$this->schemaMapper->method('find')->willThrowException($miss);
 

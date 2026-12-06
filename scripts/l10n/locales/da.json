@@ -71,6 +71,10 @@
 		"Type": "`Type` is the Danish word (en type), spelled the same.",
 		"Version": "`Version` is the Danish word (en version), spelled the same.",
 		"Webhooks": "`Webhooks` is used as-is in Danish technical writing (as `Webhook`, recorded above).",
-		"{count} widget(s)": "`widget` is the Danish word (en widget, widgets); the (s) plural marker reads the same."
+		"{count} widget(s)": "`widget` is the Danish word (en widget, widgets); the (s) plural marker reads the same.",
+		"Administration": "Menu section label. 'Administration' is the standard Danish word for administration, spelled the same as the English.",
+		"Integration": "Menu section label. 'Integration' is the standard Danish word, spelled the same as the English.",
+		"Flow": "Page title for one flow. Danish uses the loan 'flow' (da.js: 'Flows', 'Nyt flow'), spelled the same as the English.",
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established Danish plural loan for downloads, spelled the same as the English."
 	}
 }

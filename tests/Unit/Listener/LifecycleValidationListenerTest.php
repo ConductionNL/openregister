@@ -79,7 +79,7 @@ class LifecycleValidationListenerTest extends TestCase {
 		return new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 			ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 				placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+					userSession: $this->createMock(\OCP\IUserSession::class)
 				)
 			)
 		);
@@ -140,7 +140,7 @@ class LifecycleValidationListenerTest extends TestCase {
 				dialect: new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 					ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 						placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-							userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+							userSession: $this->createMock(\OCP\IUserSession::class)
 						)
 					)
 				)
@@ -277,6 +277,45 @@ class LifecycleValidationListenerTest extends TestCase {
 		\OCA\OpenRegister\Service\SystemOperationContext::run(static fn () => $listener->handle($after));
 		$this->assertTrue($after->isPropagationStopped(), 'released, the system is judged like anybody');
 	}//end testADeclaredStateWriteAsTheSystemSkipsTheTransitionCheck()
+
+	/**
+	 * A move off the transitions an app asked for is not judged against them, only while marked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function testAnOffEdgeMoveSkipsTheTransitionCheckOnlyWhileMarked(): void {
+		$this->schemaWithLifecycle(self::VOORSTEL_LIFECYCLE);
+		$marks    = new \OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks();
+		$listener = new LifecycleValidationListener(
+			new LifecycleTransitionAccess(new \OCA\OpenRegister\Listener\LifecycleEditReader(new \OCA\OpenRegister\Service\Lifecycle\SchemaReading($this->schemaMapper, $this->logger), new \OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver(new \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext(), $marks)), $this->userSession, $this->permissionHandler),
+			new LifecycleTransitionChecks($this->guardRegistry, $this->createMock(LifecycleConditionEvaluator::class), new \OCA\OpenRegister\Service\Rules\ConditionTracer(dialect: $this->realConditionDialect())),
+			$this->createMock(\OCA\OpenRegister\Service\Rules\RuleRunRecorder::class)
+		);
+
+		$marks->enter(uuid: 'voorstel-1', app: 'dossiq');
+		$inside = $this->event('lifecycle', 'concept', 'geparafeerd');
+		$inside->getNewObject()->setUuid('voorstel-1');
+		$listener->handle($inside);
+		$this->assertFalse($inside->isPropagationStopped());
+
+		$other = $this->event('lifecycle', 'concept', 'geparafeerd');
+		$other->getNewObject()->setUuid('voorstel-2');
+		$listener->handle($other);
+		$this->assertTrue($other->isPropagationStopped(), 'the mark is per object');
+
+		$empty = $this->event('lifecycle', 'concept', '');
+		$empty->getNewObject()->setUuid('voorstel-1');
+		$listener->handle($empty);
+		$this->assertTrue($empty->isPropagationStopped(), 'an empty state is still refused');
+
+		$marks->leave(uuid: 'voorstel-1');
+		$after = $this->event('lifecycle', 'concept', 'geparafeerd');
+		$after->getNewObject()->setUuid('voorstel-1');
+		$listener->handle($after);
+		$this->assertSame('lifecycle-invalid-transition', $after->getErrors()['code'], 'released, the move is judged again');
+	}//end testAnOffEdgeMoveSkipsTheTransitionCheckOnlyWhileMarked()
 
 	public function testGuardDeniedIsRejected(): void {
 		$lifecycle = self::VOORSTEL_LIFECYCLE;

@@ -174,6 +174,17 @@ final class OdtLogo {
 			return false;
 		}
 
+		return self::hasOutsideReference(dom: $dom) === false;
+	}//end isSafeSvg()
+
+	/**
+	 * Whether any element's href points outside the document: not a `#` fragment and not a `data:image/` URI.
+	 *
+	 * @param DOMDocument $dom The parsed SVG.
+	 *
+	 * @return bool
+	 */
+	private static function hasOutsideReference(DOMDocument $dom): bool {
 		foreach ($dom->getElementsByTagName('*') as $element) {
 			foreach ($element->attributes as $attribute) {
 				if ($attribute->localName !== 'href') {
@@ -182,13 +193,13 @@ final class OdtLogo {
 
 				$target = trim($attribute->value);
 				if (str_starts_with($target, '#') === false && str_starts_with($target, 'data:image/') === false) {
-					return false;
+					return true;
 				}
 			}
 		}
 
-		return true;
-	}//end isSafeSvg()
+		return false;
+	}//end hasOutsideReference()
 
 	/**
 	 * The intrinsic width and height of the image, or null when they cannot be read.
@@ -197,15 +208,11 @@ final class OdtLogo {
 	 * @param string $mime  The detected type.
 	 *
 	 * @return array{0: float, 1: float}|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function pixelSize(string $bytes, string $mime): ?array {
 		if ($mime !== 'image/svg+xml') {
-			$info = @getimagesizefromstring($bytes);
-			if ($info === false || $info[0] < 1 || $info[1] < 1) {
-				return null;
-			}
-
-			return [(float) $info[0], (float) $info[1]];
+			return self::rasterSize(bytes: $bytes);
 		}
 
 		$dom = new DOMDocument();
@@ -225,6 +232,23 @@ final class OdtLogo {
 		// An SVG without a size draws in a square frame.
 		return [1.0, 1.0];
 	}//end pixelSize()
+
+	/**
+	 * The width and height of a raster image, or null when they cannot be read.
+	 *
+	 * @param string $bytes The bytes.
+	 *
+	 * @return array{0: float, 1: float}|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
+	 */
+	private static function rasterSize(string $bytes): ?array {
+		$info = @getimagesizefromstring($bytes);
+		if ($info === false || $info[0] < 1 || $info[1] < 1) {
+			return null;
+		}
+
+		return [(float) $info[0], (float) $info[1]];
+	}//end rasterSize()
 
 	/**
 	 * A positive SVG length in user units or pixels, or null for any other unit or value.

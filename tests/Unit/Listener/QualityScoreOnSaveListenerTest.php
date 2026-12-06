@@ -60,9 +60,9 @@ class QualityScoreOnSaveListenerTest extends TestCase {
 	 * @param array $quality    The `x-openregister-quality` annotation.
 	 */
 	private function schema(array $properties, array $quality = ['rules' => [['field' => 'title']]]): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-quality' => $quality]);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => $quality]);
+		$schema->setProperties($properties);
 
 		return $schema;
 	}
@@ -147,9 +147,9 @@ class QualityScoreOnSaveListenerTest extends TestCase {
 		$object->setSchema(1);
 		$object->setObject(['title' => 'A case']);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
+		$schema->setProperties([]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->listener->handle(new ObjectCreatingEvent($object));

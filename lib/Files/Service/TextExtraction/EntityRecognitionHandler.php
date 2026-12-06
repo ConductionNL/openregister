@@ -22,7 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
-use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
@@ -1655,6 +1655,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @return void
 	 *
 	 * @throws AnalyzeRequestRejectedException When the status is a request error.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AnalyzeRequestRejectedException is built through its named constructor.
 	 */
 	private function refuseRequestError(string $serviceName, AnalyzeResponse $response): void {
 		$httpCode = $response->status;
@@ -1918,7 +1920,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		try {
-			$resolver = $this->backends->container->get(EntityOrganisationResolver::class);
+			$resolver = $this->backends->container->get(EntityOrganisationResolverInterface::class);
 		} catch (\Throwable $e) {
 			return $organisation;
 		}
@@ -1985,6 +1987,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @param string $value The (possibly ill-formed) input string.
 	 *
 	 * @return string A valid-UTF-8 string.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) iconv warns on the very ill-formed bytes it drops; @ silences that warning.
 	 */
 	private function sanitizeUtf8(string $value): string {
 		if ($value === '') {

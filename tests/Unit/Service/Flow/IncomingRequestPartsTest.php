@@ -81,13 +81,13 @@ class IncomingRequestPartsTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: [
+			[
 				'x-signature' => 'sha256=abc',
 				'user-agent' => 'Leverancier/1.0',
 				'content-type' => 'application/json',
 				'content-length' => '42',
 			],
-			actual: (new IncomingRequestParts())->headers()
+			(new IncomingRequestParts())->headers()
 		);
 	}//end testHeadersComeFromTheServerVariables()
 
@@ -100,12 +100,12 @@ class IncomingRequestPartsTest extends TestCase {
 		$parts = new IncomingRequestParts();
 
 		$_SERVER = ['REQUEST_METHOD' => 'put'];
-		$this->assertSame(expected: 'PUT', actual: $parts->httpMethod());
+		$this->assertSame('PUT', $parts->httpMethod());
 
 		$_SERVER = [];
-		$this->assertSame(expected: 'POST', actual: $parts->httpMethod());
+		$this->assertSame('POST', $parts->httpMethod());
 
 		$_GET = ['token' => 'abc', 'page' => '2'];
-		$this->assertSame(expected: ['token' => 'abc', 'page' => '2'], actual: $parts->query());
+		$this->assertSame(['token' => 'abc', 'page' => '2'], $parts->query());
 	}//end testTheMethodAndQuery()
 }//end class

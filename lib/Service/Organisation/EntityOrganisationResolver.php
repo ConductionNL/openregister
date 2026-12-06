@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Organisation;
 
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use Throwable;
 
@@ -36,7 +37,7 @@ use Throwable;
  *
  * @spec openspec/specs/pii-entity-detection/spec.md
  */
-class EntityOrganisationResolver {
+class EntityOrganisationResolver implements EntityOrganisationResolverInterface {
 
 	/**
 	 * Constructor.

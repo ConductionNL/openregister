@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\ExportService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -67,9 +68,7 @@ class ExportServiceMetadataValueTest extends TestCase {
 		return $cases;
 	}//end headers()
 
-	/**
-	 * @dataProvider headers
-	 */
+	#[DataProvider('headers')]
 	public function testMetadataHeaderValue(string $header, ?string $expected): void {
 		$object = $this->createMock(ObjectEntity::class);
 		$object->method('getObjectArray')->willReturn(self::METADATA);

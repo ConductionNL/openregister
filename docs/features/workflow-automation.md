@@ -188,6 +188,19 @@ To move many objects through one action at once, start a bulk job with the
 call and reports its own outcome. See
 [Bulk Jobs](../api/bulk-operations.md#change-status-openregistertransition).
 
+### The transitioned event, whoever made the move
+
+Every committed move dispatches `ObjectTransitionedEvent` once, with the
+action, the from and to states and the acting user. That holds for a move made
+through `/transition` and for a plain save (`PUT` on the object, or
+`saveObject()`) that changes the lifecycle field along a declared transition:
+the save path judges such a move like any other, and after the save
+OpenRegister announces it with the transition the save matched. A save that
+does not change the state, a move no declared transition allows, and a
+lifecycle without `transitions` (provider mode, initial-only) dispatch
+nothing. A listener that throws is logged at ERROR and never undoes the
+committed move.
+
 ### Static mode (`transitions`)
 
 `transitions` is a fixed `action → { from: [states], to: state }` map compared
@@ -242,6 +255,76 @@ allows; a non-candidate is rejected without mutating the object.
 **Static precedence:** when a schema declares BOTH a non-empty `transitions` map
 and a `graph` block, the static `transitions` map is used and the `graph` block
 is ignored (no sibling fetch). Static-only schemas are unaffected.
+
+### Edges mode (`edges`)
+
+Use edges mode when the moves are authored as data: a definition object lists
+its edges, each from a state to a state, and every object finds its one
+definition. Dossiq's case types work this way: the published `workflowTemplate`
+of a case type lists `transitions[]` from status to status.
+
+```json
+"x-openregister-lifecycle": {
+  "field": "status",
+  "edges": {
+    "schema": "workflowTemplate",
+    "match": { "caseType": "caseType" },
+    "where": { "lifecycleStatus": "published" },
+    "list": "transitions",
+    "keys": { "from": "fromStatus", "to": "toStatus", "authorization": "allowedGroups" }
+  }
+}
+```
+
+| Key | Meaning |
+|-----|---------|
+| `schema` | The definition schema, read in the object's own register |
+| `match` | Definition property to object property; every pair must be equal. An empty object value matches an empty or absent definition property |
+| `matchIfEmpty` | Optional definition property to a constant, used in `match` when the object's value is empty (for example an object without a route matches the definition of the default route) |
+| `where` | Optional definition property to a constant (for example only the published definition) |
+| `list` | The definition property holding the edges, an array or a JSON-encoded array |
+| `keys` | Optional names inside one edge for `id`, `from`, `to`, `label`, `authorization`, `requires`, `actions` and `inputs`; the defaults are those names |
+| `pin` | Optional object property holding a definition id. When the object carries a value there, that definition is read and `match` and `where` are not; a pin that names no readable definition refuses every move |
+| `defaults` | Optional values for `label`, `authorization`, `requires`, `actions` and `inputs`, used for every edge that does not set that key itself (for example one app guard on every edge, or a comment every move may carry) |
+
+Each edge becomes a transition keyed by its `id` (or `edge-<position>` when it
+has none), with the same shape as an entry of the static `transitions` map. So
+everything a static transition does, an edge does too, on both routes: the
+`authorization` gate, the `requires` guard and the `actions[]` on a named move
+through `POST /api/objects/{id}/transition` and on a plain save of the field.
+
+It fails closed. With no matching definition, every move is refused with
+`lifecycle-edges-no-definition`; with two, with
+`lifecycle-edges-ambiguous-definition` (OpenRegister never picks one). An edge
+without `from` or `to`, or with an id used before, is skipped and logged; a list
+with no usable edge counts as no definition. The definition is read as the
+system, so a caller who cannot read it still has its moves enforced.
+
+`edges` is a mode of its own: beside a non-empty `transitions`, `graph` or
+`provider` the schema save is refused with `lifecycle-edges-mode-conflict`.
+`initial` still seeds the field on create.
+
+### Moving an object off its transitions (apps only)
+
+Sometimes an object has to reach a state that no transition from its current
+state reaches, for example when an administrator corrects a stuck case. An
+ordinary save of that state is refused with `lifecycle-invalid-transition`.
+An app that checked its caller itself can make the move through the PHP
+contract `LifecycleOffEdgeMoveInterface::moveOffTheEdges($objectId, $toState,
+$app, $reason)`. There is no HTTP route for it.
+
+- It writes only the lifecycle field, as the system for `$app` (OpenRegister's
+  own read and update checks are skipped, as for `transitionAsSystem()`).
+- The state must be one the lifecycle knows: a constant `initial`, a key of
+  `states`, or a `from` or `to` of a transition (in edges mode, of the
+  object's resolved edges).
+- It is refused with `lifecycle-off-edge-refused` and a reason when the schema
+  has no lifecycle, the state is empty, current or unknown, or the app or the
+  reason is empty.
+- No guard, no action and no `ObjectTransitionedEvent` run. The caller records
+  what it needs itself.
+- The audit row carries `offEdge` with the app and the reason, beside
+  `transitionAsSystem`.
 
 ### Auto-seed on create (object-form `initial`)
 

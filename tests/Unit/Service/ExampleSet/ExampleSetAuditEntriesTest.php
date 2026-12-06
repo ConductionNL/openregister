@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A fragment gives a case history by a named person, once, marked as seeded, and remove leaves it.
@@ -100,9 +101,8 @@ class ExampleSetAuditEntriesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedEntries
 	 */
+	#[DataProvider('refusedEntries')]
 	public function testACheckRefusesAFaultyEntry(array $data, string $reason): void {
 		$this->caseWithEntries(rows: [['key' => 'bad', 'data' => $data]]);
 
