@@ -222,19 +222,47 @@ class PersonalStateMigrator implements IMigrator {
 		}
 
 		$report = new ImportReport();
-		foreach (self::listIn(source: $importSource, path: self::VIEWS) as $view) {
-			$this->restoreView(data: $view, userId: $user->getUID(), report: $report);
+		$this->restoreAll(source: $importSource, userId: $user->getUID(), report: $report);
+		self::reportSkipped(source: $importSource, report: $report);
+
+		foreach ($report->lines() as $line) {
+			$output->writeln($line);
+		}
+	}//end import()
+
+	/**
+	 * Restore the views, watches and notification preferences the export holds.
+	 *
+	 * @param IImportSource $source The export.
+	 * @param string        $userId The user on this instance.
+	 * @param ImportReport  $report The report to add to.
+	 *
+	 * @return void
+	 */
+	private function restoreAll(IImportSource $source, string $userId, ImportReport $report): void {
+		foreach (self::listIn(source: $source, path: self::VIEWS) as $view) {
+			$this->restoreView(data: $view, userId: $userId, report: $report);
 		}
 
-		foreach (self::listIn(source: $importSource, path: self::WATCHES) as $watch) {
-			$this->restoreWatch(data: $watch, userId: $user->getUID(), report: $report);
+		foreach (self::listIn(source: $source, path: self::WATCHES) as $watch) {
+			$this->restoreWatch(data: $watch, userId: $userId, report: $report);
 		}
 
-		foreach (self::listIn(source: $importSource, path: self::NOTIFICATION_PREFERENCES) as $preference) {
-			$this->restorePreference(data: $preference, userId: $user->getUID(), report: $report);
+		foreach (self::listIn(source: $source, path: self::NOTIFICATION_PREFERENCES) as $preference) {
+			$this->restorePreference(data: $preference, userId: $userId, report: $report);
 		}
+	}//end restoreAll()
 
-		$recents = count(self::listIn(source: $importSource, path: self::RECENTS));
+	/**
+	 * Report what the export holds that is not restored: recents, feed tokens, notes and timeline entries.
+	 *
+	 * @param IImportSource $source The export.
+	 * @param ImportReport  $report The report to add to.
+	 *
+	 * @return void
+	 */
+	private static function reportSkipped(IImportSource $source, ImportReport $report): void {
+		$recents = count(self::listIn(source: $source, path: self::RECENTS));
 		if ($recents > 0) {
 			$report->skipped(
 				what: $recents . ' recently opened objects',
@@ -242,25 +270,21 @@ class PersonalStateMigrator implements IMigrator {
 			);
 		}
 
-		foreach (self::listIn(source: $importSource, path: self::FEED_TOKENS) as $token) {
+		foreach (self::listIn(source: $source, path: self::FEED_TOKENS) as $token) {
 			$report->skipped(
 				what: 'calendar feed token "' . self::reference(value: ($token['label'] ?? '')) . '"',
 				reason: 'a token is not migrated; create a new one on this instance'
 			);
 		}
 
-		$archived = (count(self::listIn(source: $importSource, path: self::NOTES)) + count(self::listIn(source: $importSource, path: self::TIMELINE)));
+		$archived = (count(self::listIn(source: $source, path: self::NOTES)) + count(self::listIn(source: $source, path: self::TIMELINE)));
 		if ($archived > 0) {
 			$report->skipped(
 				what: $archived . ' notes and timeline entries',
 				reason: 'they are kept in the export as an archive; the objects they were written on are not in it'
 			);
 		}
-
-		foreach ($report->lines() as $line) {
-			$output->writeln($line);
-		}
-	}//end import()
+	}//end reportSkipped()
 
 	/**
 	 * The migrator's id.
