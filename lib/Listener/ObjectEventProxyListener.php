@@ -177,6 +177,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	public function handle(Event $event): void {
 		$subscriptions = ObjectEventSubscription::subscriptionsFor($event::class);
@@ -420,6 +422,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param ObjectEventFilterRun $run    The written object's (non-null) id and which filter this is.
 	 *
 	 * @return boolean
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function tokensMatch(array $tokens, ObjectEventFilterRun $run): bool {
 		$slugs = [];
@@ -522,6 +526,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * @param boolean $isSchema True for schemas, false for registers.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function declaredTokens(bool $isSchema): array {
 		if ($isSchema === true) {
@@ -740,6 +746,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * This request's trace counters as one log line.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectEventSubscription is the request-wide subscription table every listener shares by design.
 	 */
 	private function traceLine(): string {
 		$trace = $this->trace;

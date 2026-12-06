@@ -253,6 +253,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * Reads an object for a relation link, with RBAC on; null without an object service.
 	 *
 	 * @return Closure|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function objectReader(): ?Closure {
 		if ($this->objectService === null) {
@@ -830,6 +833,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient; receives the channels kept.
 	 *
 	 * @return bool False when the recipient switched the rule off.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NotificationPreferenceService is a stateless helper over its arguments; there is nothing to
+	 * inject.
 	 */
 	private function applyPreference(RuleFiring $firing, RecipientDelivery $delivery): bool {
 		$delivery->channels = $firing->channels;
@@ -866,6 +872,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param RecipientDelivery $delivery The recipient.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function emitToRecipient(RuleFiring $firing, RecipientDelivery $delivery): void {
 		$subject = (string)$delivery->subject;
@@ -1047,6 +1055,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param OutboundTransportRun $run The firing and the transport.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function runAndRecordTransport(OutboundTransportRun $run): void {
 		$failure = $this->runOneOutboundTransport(run: $run);
@@ -1220,6 +1230,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param HoldDecision    $hold Why the delivery waits, and since when.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromFormat is PHP's own static constructor.
 	 */
 	private function keepHeldRow(HeldDeliveryRun $run, HoldDecision $hold): void {
 		$entity = $this->queuedNotificationFor(firing: $run->firing, delivery: $run->delivery);
@@ -1538,6 +1550,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @param string     $channel 'webhook' | 'talk'.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function dispatchBroadcastChannel(RuleFiring $firing, string $channel): void {
 		$recipientKey = '__'.$channel.'__';
@@ -2119,6 +2133,8 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 * @return void
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-group-or-a-declared-role-is-a-recipient-req-nrg-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DeliveryOrigin is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function recordUnresolvedRecipients(RuleFiring $firing, array $unresolved): void {
 		$origin = DeliveryOrigin::ofFiring(firing: $firing);

@@ -475,6 +475,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, string> Needle to placeholder.
 	 *
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderIdTranslator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function replacementsForRequest(DocumentAnonymisationRequest $request, int $fileId): array {
 		// Skipped relations are never redacted, whatever the caller passes
@@ -522,6 +524,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RedactionOutputMode is a stateless helper over its arguments; there is nothing to inject.
+	 * RedactionVerdictStore is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function verifyWrittenCopy(File $output, array $replacements): void {
 		try {
@@ -829,6 +834,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm is a stateless helper over its arguments; there is nothing to inject. PlaceholderText
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function placeholderFor(array $entity, PlaceholderLookup $lookup): string {
 		$entityType = ($entity['entityType'] ?? 'UNKNOWN');
@@ -877,6 +885,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, array<int, string>> Trimmed value to grounds.
 	 *
 	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-the-placeholder-carries-the-exception-ground-where-it-applies-req-pis-011
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function groundsByValue(int $fileId): array {
 		try {
@@ -990,6 +1000,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @param string|null $fileKey Stable folder id, or null to use the parent folder.
 	 *
 	 * @return PlaceholderIdTranslator Seeded with the dossier map.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderIdTranslator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function recomputeFileTranslator(Node $node, ?string $fileKey): PlaceholderIdTranslator {
 		$folder = $this->resolveFileFolder(node: $node, fileKey: $fileKey);
@@ -1103,6 +1115,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, array{form: string, n?: int}>
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function maskFormsFor(DocumentAnonymisationOptions $options): array {
 		return array_merge(
@@ -1762,6 +1776,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @param array<string, string> $replacements Map: entity-text => placeholder.
 	 *
 	 * @return array<int, array{text: string, type: string, id: string}> The records.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PlaceholderText is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function residualEntityRecords(array $needles, array $replacements): array {
 		$records = [];
