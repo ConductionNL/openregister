@@ -86,3 +86,4 @@ DONE
 - 2026-12-06T20:32:01Z PR OVERFLOW dossiq#8600 (local green; MERGE PLEASE queued). dossiq's other '{days} days ...' strings are guarded by a '1 day' branch already. NOTE: development's generated l10n/<locale>.json slices were stale (check:l10n-js red); #8600 rebuilds them.
 - 2026-12-06T20:36:12Z START OVERFLOW opencatalogi/count-nouns-word-forms pass 2 (mass publish/depublish 'object(s)', uploads) branch app-lane/integriq-4/count-nouns-word-forms-opencatalogi-2 (lease overflow-opencatalogi-count-nouns-word-forms-2)
 - 2026-12-06T20:36:12Z PR OVERFLOW opencatalogi#3594 (local green; MERGE PLEASE queued). Left in opencatalogi: FacetComponent '{count} items', 'Publish {count} of {total} publications'. NOTE: opencatalogi l10n/source/en.json holds duplicate keys (json.dumps round-trip drops entries; edit line by line).
+- 2026-12-06T20:36:47Z MERGED (coordinator 20:36Z) dossiq#8575. Every PR of this lane's overflow runs is merged; none open, no leases held.
