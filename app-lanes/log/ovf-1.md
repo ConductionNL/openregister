@@ -31,3 +31,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T20:08:23Z MERGED (coordinator) buildiq#2125. Lease released.
 - 2026-12-06T20:09:06Z MERGED (coordinator) learniq#3168. Lease released.
 - 2026-12-06T20:23:41Z MERGED (coordinator) opencatalogi#3593. All ovf-1 PRs of this run merged; no ovf-1 leases held.
+- 2026-12-06T20:34:24Z OVERFLOW run start (ovf-1)
