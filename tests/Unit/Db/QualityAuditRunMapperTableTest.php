@@ -56,6 +56,7 @@ class QualityAuditRunMapperTableTest extends TestCase {
 	}//end auditRun()
 
 	public function testANewRunGetsAUuidAndReadsBackById(): void {
+		$this->mapper->persist($this->auditRun(4, '2026-12-05 09:00:00'));
 		$stored = $this->mapper->persist($this->auditRun(3, '2026-12-06 10:00:00'));
 
 		$this->assertNotNull($stored->getId());
