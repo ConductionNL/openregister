@@ -114,3 +114,4 @@
 - 2026-12-06T03:16:21Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12681 (21348ad7): IndexStateFlowGraphAndDocxRunTest SearchIndexState/FlowGraph/DocxSanitizationRun (7 tests, 19/19 mutations).
 - 2026-12-06T03:17:53Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12682 (b68e7b7b): ListRequestListingAndWrittenValueTest GraphQL ListRequest/FileExtractionListing/ExampleSetWrittenValue (8 tests, 22/22 mutations).
 - 2026-12-06T03:19:48Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12684 (12e9de62): AudienceReadResultAndStreamEntriesTest TimelineAudience/ObjectReadResult/FlowStreamEntries (8 tests, 32/32 mutations).
+- 2026-12-06T03:21:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12685 (80eeb2b9): BulkGuardsRunStartAndWindowedTotalTest BulkJobGuards/FlowRunStart/NativeAggregationStatement (7 tests, 18/18 mutations).
