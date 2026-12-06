@@ -104,6 +104,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveCascadeState;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
@@ -255,14 +256,11 @@ class SaveObject implements SaveObjectInterface {
 	private ObjectSlugHandler $slugHandler;
 
 	/**
-	 * Cache for sub-objects created during cascade operations.
+	 * What the cascades of the running save collect (created sub-objects, permission modes, pending orphans). Read it through cascade().
 	 *
-	 * Stores created sub-objects indexed by their UUID for inclusion in @self.objects.
-	 * This allows the parent object response to include the full sub-object data.
-	 *
-	 * @var array<string, array>
+	 * @var SaveCascadeState|null
 	 */
-	private array $createdSubObjects = [];
+	private ?SaveCascadeState $cascade = null;
 
 	/**
 	 * How the most recently completed `saveObject()` actually resolved.
@@ -303,20 +301,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @var boolean
 	 */
 	private bool $previewing = false;
-
-	/**
-	 * Permission mode of each save whose cascades are running, outermost first.
-	 *
-	 * @var list<bool>
-	 */
-	private array $cascadeScopes = [];
-
-	/**
-	 * Orphans found while a parent is prepared, per parent uuid, settled after its write.
-	 *
-	 * @var array<string, list<array{0: string[], 1: array}>>
-	 */
-	private array $pendingOrphans = [];
 
 	/**
 	 * Runs a save that writes nested objects as one database transaction.
@@ -685,7 +669,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function getCreatedSubObjects(): array {
-		return $this->createdSubObjects;
+		return $this->cascade()->createdSubObjects;
 	}//end getCreatedSubObjects()
 
 	/**
@@ -699,7 +683,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function clearCreatedSubObjects(): void {
-		$this->createdSubObjects = [];
+		$this->cascade()->createdSubObjects = [];
 	}//end clearCreatedSubObjects()
 
 	/**
@@ -717,9 +701,18 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function clearAllCaches(): void {
-		$this->createdSubObjects = [];
+		$this->cascade()->createdSubObjects = [];
 		$this->lookups()->clear();
 	}//end clearAllCaches()
+
+	/**
+	 * What the cascades of the running save collect; a handler made without its constructor gets an empty one.
+	 *
+	 * @return SaveCascadeState The cascade state.
+	 */
+	private function cascade(): SaveCascadeState {
+		return $this->cascade ??= new SaveCascadeState();
+	}//end cascade()
 
 	/**
 	 * The helpers built on first use; a handler made without its constructor gets an empty memo.
@@ -934,7 +927,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function trackCreatedSubObject(string $uuid, array $objectData): void {
-		$this->createdSubObjects[$uuid] = $objectData;
+		$this->cascade()->createdSubObjects[$uuid] = $objectData;
 	}//end trackCreatedSubObject()
 
 	/**
@@ -1417,7 +1410,7 @@ class SaveObject implements SaveObjectInterface {
 			return;
 		}
 
-		$this->pendingOrphans[(string)$run->parent->getUuid()][] = [
+		$this->cascade()->pendingOrphans[(string)$run->parent->getUuid()][] = [
 			$uuids,
 			$this->orphanScope(objectEntity: $run->parent, definition: $run->definition),
 		];
@@ -1772,7 +1765,7 @@ class SaveObject implements SaveObjectInterface {
 	private function recordCreatedSubObject(ObjectEntity $savedObject): string|null {
 		$savedUuid = $savedObject->getUuid();
 		if ($savedUuid !== null) {
-			$this->createdSubObjects[$savedUuid] = $savedObject->jsonSerialize();
+			$this->cascade()->createdSubObjects[$savedUuid] = $savedObject->jsonSerialize();
 		}
 
 		return $savedUuid;
@@ -1953,11 +1946,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function settleOrphans(string $parent): void {
-		foreach (($this->pendingOrphans[$parent] ?? []) as [$orphanedUuids, $scope]) {
+		foreach (($this->cascade()->pendingOrphans[$parent] ?? []) as [$orphanedUuids, $scope]) {
 			$this->deleteOrphanedRelatedObjects(orphanedUuids: $orphanedUuids, scope: $scope);
 		}
 
-		unset($this->pendingOrphans[$parent]);
+		unset($this->cascade()->pendingOrphans[$parent]);
 	}//end settleOrphans()
 
 	/**
@@ -2151,8 +2144,8 @@ class SaveObject implements SaveObjectInterface {
 			);
 		} catch (\Throwable $e) {
 			if ($this->nestedSave->isOpen() === false) {
-				$this->createdSubObjects = [];
-				$this->pendingOrphans = [];
+				$this->cascade()->createdSubObjects = [];
+				$this->cascade()->pendingOrphans = [];
 			}
 
 			throw $e;
@@ -2947,7 +2940,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function enterCascadeScope(bool $_rbac): void {
-		$this->cascadeScopes[] = $_rbac;
+		$this->cascade()->cascadeScopes[] = $_rbac;
 	}//end enterCascadeScope()
 
 	/**
@@ -2958,7 +2951,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function leaveCascadeScope(): void {
-		array_pop($this->cascadeScopes);
+		array_pop($this->cascade()->cascadeScopes);
 	}//end leaveCascadeScope()
 
 	/**
@@ -2983,7 +2976,7 @@ class SaveObject implements SaveObjectInterface {
 			schema: $schema,
 			action: 'create',
 			options: new PermissionCheckOptions(register: $register),
-			_rbac: in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false
+			_rbac: in_array(needle: false, haystack: $this->cascade()->cascadeScopes, strict: true) === false
 		);
 	}//end assertMayCascadeCreate()
 
@@ -3005,7 +2998,7 @@ class SaveObject implements SaveObjectInterface {
 			$register = (string)$register;
 		}
 
-		$rbac = in_array(needle: false, haystack: $this->cascadeScopes, strict: true) === false;
+		$rbac = in_array(needle: false, haystack: $this->cascade()->cascadeScopes, strict: true) === false;
 		$this->permissionHandler->checkPermission(
 			schema: $this->getCachedSchema(schemaId: (string)$target->getSchema()),
 			action: 'update',
@@ -3525,7 +3518,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareUpdatedObject(ObjectSaveCall $call, ObjectEntity $existingObject): ObjectEntity {
-		unset($this->pendingOrphans[(string)$existingObject->getUuid()]);
+		unset($this->cascade()->pendingOrphans[(string)$existingObject->getUuid()]);
 
 		return $this->prepareObjectForUpdate(
 			preparation: new UpdatePreparation(
