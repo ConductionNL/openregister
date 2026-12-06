@@ -8896,3 +8896,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-06T22:39:59Z session-20261206T205509-30baa408 live-pipelinq-2 MERGED pipelinq#4724 (c524afe2): PqOrganisation 'Rechtsvorm Vereniging' (facts map from legalForm codes to the schema's labels); vitest 20 [skip ci]
 2026-12-06T22:46:43Z session-20261206T205509-30baa408 live-pipelinq-2 MERGED pipelinq#4725 (3fe1ee9a): Contracts status pills 'Verlengd'/'Opgezegd'/... (salesContract.status x-enum-labels + enumLabel); vitest 141, e2e 34 [skip ci]
 2026-12-06T22:58:51Z precheck-20261206T225825-323bcf96 CONFLICT-DEV #11622 808ec08e
+2026-12-06T23:00:12Z integrator-20261206T204805-c32c6704 RED tree 49041af0cc prs 4 front=skip: Tests: 78521, Assertions: 298494, Failures: 5, Warnings: 2, Deprecations: 4, PHPUnit Depre; first failures: OCA\OpenRegister\Tests\Unit\Db\EntitySnapshotGoldenTest::testSnapshotIsUnchanged with data set "Endpoint" ('OC
