@@ -23,11 +23,15 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use OCP\AppFramework\Controller;
+use OCP\BackgroundJob\Job;
+use OCP\EventDispatcher\IEventListener;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use ReflectionClass;
 use ReflectionNamedType;
+use Symfony\Component\Console\Command\Command;
 
 /**
  * Structural: the autowire graph against the container's bindings.
@@ -94,12 +98,35 @@ class AutowiredInterfacesAreBoundTest extends TestCase
             }
 
             $class = self::NS.str_replace('/', '\\', substr($relative, 0, -4));
-            if (class_exists($class) === true) {
+            if (class_exists($class) === true && self::isAutowired(class: $class) === true) {
                 $classes[] = $class;
             }
         }
 
         return array_values(array_unique($classes));
+    }
+
+    /**
+     * Whether Nextcloud builds the class itself: a controller, background job, console command or event listener.
+     * Value objects that share those folders are built with `new` and stay out of the walk.
+     *
+     * @param string $class The class.
+     *
+     * @return bool Whether it is an entry point.
+     */
+    private static function isAutowired(string $class): bool
+    {
+        if ((new ReflectionClass($class))->isInstantiable() === false) {
+            return false;
+        }
+
+        foreach ([Controller::class, Job::class, Command::class, IEventListener::class] as $kind) {
+            if (is_a($class, $kind, true) === true) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -168,7 +195,7 @@ class AutowiredInterfacesAreBoundTest extends TestCase
             $this->walk(class: $class);
         }
 
-        self::assertGreaterThan(500, count($entryPoints), 'The entry points are found.');
+        self::assertGreaterThan(300, count($entryPoints), 'The entry points are found.');
         self::assertGreaterThan(1000, count($this->seen), 'The graph is walked past the entry points.');
         self::assertSame([], $this->unbound);
     }
