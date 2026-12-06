@@ -48,7 +48,7 @@ final class InstanceSetLoaderTest extends TestCase {
 	/** @var array<string, mixed> */
 	private array $config = [];
 
-	private function loader(?callable $import=null): InstanceSetLoader {
+	private function loader(?callable $import=null, ?\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface $objects=null): InstanceSetLoader {
 		$transfer = $this->createMock(ConfigurationTransferInterface::class);
 		$transfer->method('importFromJson')->willReturnCallback(
 			$import ?? static function (array $data): array {
@@ -91,7 +91,7 @@ final class InstanceSetLoaderTest extends TestCase {
 			}
 		);
 
-		return new InstanceSetLoader($transfer, $configurations, $files, $appConfig);
+		return new InstanceSetLoader($transfer, $configurations, $files, $appConfig, $objects);
 	}
 
 	private function set(): array {
@@ -187,5 +187,45 @@ final class InstanceSetLoaderTest extends TestCase {
 		});
 
 		$this->assertSame([6], $seen);
+	}
+
+	/**
+	 * An object without a slug, which the configuration import leaves alone, is saved by its uuid; a failed save is named.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
+	 */
+	public function testAnObjectWithoutASlugIsSavedByItsUuid(): void {
+		$set = [
+			'format' => InstanceSetSerialiser::FORMAT,
+			'version' => 1,
+			'registers' => [
+				'school' => [
+					'components' => [
+						'objects' => [
+							['@self' => ['id' => 'u-2', 'schema' => 'leerling', 'slug' => null], 'id' => 'u-2', 'naam' => 'Sanne'],
+							['@self' => ['id' => 'u-3', 'schema' => 'leerling'], 'naam' => 'Kapot'],
+						],
+					],
+				],
+			],
+		];
+		$saved   = [];
+		$objects = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object, $options, bool $_rbac, bool $_multitenancy) use (&$saved): ObjectEntity {
+				if ($options->uuid === 'u-3') {
+					throw new RuntimeException('invalid');
+				}
+
+				$saved[] = [$object, $options->uuid, $options->target->register, $_rbac, $_multitenancy];
+				return new ObjectEntity();
+			}
+		);
+
+		$rows = $this->loader(objects: $objects)->load(set: $set);
+
+		$this->assertSame([[['naam' => 'Sanne'], 'u-2', 7, false, false]], $saved);
+		$this->assertContains(['kind' => 'object', 'item' => 'u-2', 'status' => 'loaded'], $rows);
+		$this->assertContains(['kind' => 'object', 'item' => 'u-3', 'status' => 'failed', 'error' => 'invalid'], $rows);
 	}
 }

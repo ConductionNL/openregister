@@ -66,14 +66,14 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @var bool
 	 */
-	private bool $defaultOrganisationRead = false;
+	private bool $defaultOrgRead = false;
 
 	/**
 	 * The Default Organisation's UUID, once looked up.
 	 *
 	 * @var string|null
 	 */
-	private ?string $defaultOrganisationUuid = null;
+	private ?string $defaultOrgUuid = null;
 
 	/**
 	 * Constructor for MagicOrganizationHandler.
@@ -262,17 +262,17 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
 	public function defaultOrganisation(): ?string {
-		if ($this->defaultOrganisationRead === true) {
-			return $this->defaultOrganisationUuid;
+		if ($this->defaultOrgRead === true) {
+			return $this->defaultOrgUuid;
 		}
 
-		$this->defaultOrganisationRead = true;
+		$this->defaultOrgRead = true;
 		try {
 			$organisations = $this->container->get(OrganisationMapperInterface::class);
 			if (($organisations instanceof OrganisationMapperInterface) === true) {
 				$uuid = $organisations->getDefaultOrganisationFromConfig();
 				if (is_string($uuid) === true && $uuid !== '') {
-					$this->defaultOrganisationUuid = $uuid;
+					$this->defaultOrgUuid = $uuid;
 				}
 			}
 		} catch (\Throwable $e) {
@@ -282,7 +282,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 			);
 		}
 
-		return $this->defaultOrganisationUuid;
+		return $this->defaultOrgUuid;
 	}//end defaultOrganisation()
 
 	/**
@@ -342,7 +342,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return bool True for a member of the admin group.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isAdmin(?\OCP\IUser $user): bool {
 		if ($user === null) {
@@ -453,7 +453,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return array{mode: string, uuids: array<int, string>} SCOPE_IN, or SCOPE_NONE when the organisation is unknown.
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function contextOrganizationScope(OrganisationScopeTable $table): array {
 		$orgUuids = $this->getActiveOrganizationUuids();

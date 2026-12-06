@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
@@ -189,12 +190,12 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 		$this->withViews(views: [$view]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
 		$this->assertSame(
-			expected: [['group' => 'demo-staff', 'mode' => 'read'], ['user' => 'sanne.devries', 'mode' => 'write']],
-			actual: $this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
+			[['group' => 'demo-staff', 'mode' => 'read'], ['user' => 'sanne.devries', 'mode' => 'write']],
+			$this->savedViews[ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan')]->getSharedWith()
 		);
 	}//end testAViewIsWrittenWithItsShares()
 
@@ -219,15 +220,15 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->savedViews, message: 'the check writes no view');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->savedViews, 'the check writes no view');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$this->assertSame(
-			expected: '[{"id":"'.ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
-			actual: $this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
+			'[{"id":"'.ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan').'","page":"Search","name":"Lindelaan"}]',
+			$this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
 		);
 	}//end testAPreferenceQuotesAViewOfItsFragment()
 
@@ -249,8 +250,8 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 		]);
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'cannot resolve', haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('cannot resolve', $refusals[0]);
 	}//end testAPreferenceQuotingAnUnknownViewIsRefused()
 
 	/**
@@ -302,11 +303,11 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 	}
 
 	/**
-	 * @dataProvider refusedViews
 	 *
 	 * @param array<string, mixed> $data   The view's fields.
 	 * @param string               $reason A part of the refusal.
 	 */
+	#[DataProvider('refusedViews')]
 	public function testACheckRefusesAFaultyViewAndWritesNothing(array $data, string $reason): void {
 		$this->withViews([['key' => 'bad', 'data' => $data]]);
 

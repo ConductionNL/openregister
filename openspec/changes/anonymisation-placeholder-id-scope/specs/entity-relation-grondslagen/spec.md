@@ -1,3 +1,8 @@
+## RENAMED Requirements
+
+- FROM: `### Requirement: The DI anonymise path MUST substitute each entity using the stable `[<TYPE>: <entity_id>]` placeholder format`
+- TO: `### Requirement: The DI anonymise path MUST substitute each entity using a scope-local `[<TYPE>: <number>]` placeholder format`
+
 ## MODIFIED Requirements
 
 ### Requirement: The DI anonymise path MUST substitute each entity using a scope-local `[<TYPE>: <number>]` placeholder format
@@ -11,6 +16,8 @@
 The global entity id (`e.id`, looked up via `EntityRelationMapper::findEntityIdsByValueForFile($fileId)`) MUST be retained as the INTERNAL identity key — it is how the implementation knows that the same person detected in file A and file B is the same logical entity. The scope-local number is computed by TRANSLATING that internal `e.id` to a per-scope sequence number when the emitted placeholder is built; the catalogue, detection, and dedup behaviour are unchanged.
 
 The emitted number MUST never be a cross-scope linking key. The hard rule is: the counter is never global, never carried across dossiers, never carried across separate publications.
+
+Fallback: when an entity in the substitution map has no matching row in `openregister_entities` for the file (an edge case for DI callers that bypass the standard detection path), the implementation MAY use the caller-supplied `key`, or else a per-call 8-character UUID fragment, as `<number>`. This is not stable across calls but preserves the placeholder shape. Implementations SHOULD log a warning when this fallback is invoked.
 
 #### Scenario: Placeholder uses a scope-local number, not the global entity id
 
@@ -26,6 +33,30 @@ The emitted number MUST never be a cross-scope linking key. The hard rule is: th
 - **WHEN** the anonymise pass runs
 - **THEN** "Jan Jansen" MUST map to number `1`, "Acme B.V." to `2`, "Den Haag" to `3`
 - **AND** the emitted placeholders MUST be `[PERSON: 1]`, `[ORGANIZATION: 2]`, `[LOCATION: 3]` (in the acting user's language) regardless of the underlying `e.id` values
+
+#### Scenario: Stable placeholder uses the entity catalogue id
+
+- **GIVEN** an `openregister_entities` row with `id=7`, `value="Jan Jansen"`, `type="PERSON"`
+- **AND** an `EntityRelation` referencing that entity on a file
+- **WHEN** `DocumentProcessingHandler::anonymizeDocument` runs for that file with `{ text: "Jan Jansen", entityType: "PERSON" }`
+- **THEN** the catalogue id `7` MUST be the key under which the run records the emitted placeholder
+- **AND** the emitted number MUST be the scope-local number translated from that id, not the id itself
+
+#### Scenario: Re-anonymising the same file is byte-identical
+
+- **GIVEN** a file whose anonymised output was produced via this path at time T₁
+- **WHEN** the same file is re-anonymised at time T₂ with the same entity catalogue state, the same scope and the same acting-user language
+- **THEN** the anonymised output at T₂ MUST be byte-identical to the output at T₁
+- **AND** every placeholder MUST carry the same scope-local number it had at T₁
+
+#### Scenario: Missing entity row falls back to per-call UUID fragment
+
+- **GIVEN** a DI caller passes an entity `{ text: "Jane Doe", entityType: "PERSON" }` with no `key` that does NOT correspond to any row in `openregister_entities` for this file
+- **WHEN** the anonymise path runs
+- **THEN** the placeholder MUST follow the shape `[<TYPE>: <8-char-hex>]`, with the localized type label and a UUID v4 fragment as the number
+- **AND** the value MUST still be replaced, so no original text remains
+
+## ADDED Requirements
 
 ### Requirement: The placeholder TYPE label MUST be localized to the acting user's language
 
@@ -132,8 +163,6 @@ Because the emitted number changes from the global `e.id` to a scope-local numbe
 - **WHEN** the file is anonymised after this change under any scope
 - **THEN** the placeholder number MUST be the scope-local number (e.g. `[PERSON: 1]`), which MAY differ from the pre-change global id
 - **AND** this difference is expected and MUST NOT be treated as a regression
-
-## ADDED Requirements
 
 ### Requirement: A detection may be masked in part, with the form set per entity type (REQ-PIS-010)
 

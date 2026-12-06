@@ -67,7 +67,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 	private ObjectCalendarFeedService $service;
 
 	/**
-	 * The arguments the last searchObjects() call carried.
+	 * The arguments the last searchObjectsPaginated() call carried.
 	 *
 	 * @var array<string, mixed>|null
 	 */
@@ -106,7 +106,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 			}
 		);
 
-		$this->objects->method('searchObjects')->willReturnCallback(
+		$this->objects->method('searchObjectsPaginated')->willReturnCallback(
 			function (
 				array $query = [],
 				bool $_rbac = true,
@@ -120,7 +120,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 					'views' => $options->views,
 				];
 
-				return $this->objectsToReturn;
+				return ['results' => $this->objectsToReturn];
 			}
 		);
 
@@ -210,7 +210,7 @@ class ObjectCalendarFeedServiceTest extends TestCase {
 		$this->assertNotNull($this->searchCall, 'The feed must go through the object search path.');
 		$this->assertTrue($this->searchCall['_rbac'], 'A feed that drops RBAC lists objects its holder may not read.');
 		$this->assertTrue($this->searchCall['_multitenancy']);
-		$this->assertSame(['schema' => '9'], $this->searchCall['query']['@self']);
+		$this->assertSame(['schema' => ['9']], $this->searchCall['query']['@self']);
 	}
 
 	public function testAFeedOverASavedViewCarriesTheViewsFilters(): void {

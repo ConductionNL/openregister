@@ -9,12 +9,15 @@
 - [x] Implement: Webhook Delivery Monitoring
 - [x] Implement: Health Check Endpoint
 - [x] Implement: Readiness Endpoint
-- [ ] Implement: Structured Logging
-  - Open (5 Dec, or-11): three of four scenarios are built (eighth pass). Left: scenario "Sensitive data exclusion from logs" asks an audit of every logger call in `lib/` (about 3400) for object data; a grep of the context arrays found uuids, ids and error messages only, but no full audit has run.
+- [x] Implement: Structured Logging
+  - Three of four scenarios were built (eighth pass).
+  - Sensitive data exclusion (5 Dec, or-11): every logger call in `lib/` audited. A scan of all 3403 calls flagged 116 whose arguments name object-shaped data (`$object`, `$data`, `$row`, `$value`, `$payload`, `json_encode`, `jsonSerialize`, ...) and 107 that pass a context variable built elsewhere; all were read. They log uuids, ids, keys (`array_keys`), lengths and error messages, with one exception: `DateTimeNormalizer::logUnparseable()` logged the raw unparseable property value (and the parser's message, which quotes it). It now logs `valueLength` and `errorType` only (`DateTimeNormalizerTest::testAnUnparseableValueIsNotLogged`, red on main, green here). `tests/Unit/Architecture/LogContextPiiTest.php` now fails on any logger call that hands an object's data to the log (`getObject()`, `getObjectArray()`, `$object->jsonSerialize()`, `json_encode($object|$data)`, `=> $object`); a probe file with such a call made it fail, without it it passes over all 3400 calls. Left outside this scenario: an exception message is logged as written, and a validation message may quote a value.
+  - Done (5 Dec, lane shillinq, overflow): the audit ran over all 3433 PSR logger calls in `lib/`, each read with its full argument list (token scan), then every context value and concatenated variable that could hold object content reviewed by hand. Three calls carried object data and now log references only: the DSAR erasure warnings logged the whole match including `gdprEntities` (the BSN, names and addresses found), now `objectId` + `objectUuid` (`DsarService::logReference()`); `MigrationHandler` logged the mapped object properties, now `objectUuid` + the property names; the MCP tool call logged its arguments (an object's data on create/update tools), now `argumentNames`. The other candidates hold ids, uuids, slugs, filters or counts. `tests/Unit/Architecture/LogContextCarriesNoObjectDataTest.php` keeps it that way: it scans every logger call and refuses an object or payload variable as a context value, an object entity's `getObject()`/`jsonSerialize()`, and `gdprEntities` (mutation-checked: each of the three old calls fails it). Goldens re-recorded for the changed log context; 651 tests in the touched areas green.
 - [x] Implement: BIO2 Audit Logging Compliance
   - Verified on main (5 Dec, or-11), scenario by scenario. Mutation: `AuditTrailMapper` sets `user`, `userName`, `action`, `object`, `register`, `schema`, `changed`, `session` (`session_id()`), `ipAddress` (`IRequest::getRemoteAddress()`) and `created` on every create/update/delete entry. Immutable: `AuditTrailController::update()`, `destroy()` and `destroyMultiple()` answer 405 (`AuditTrailControllerTest::testUpdateReturns405`, `testDestroyReturns405`); only the admin-only `clearAll()` removes rows. The delta scenario said 403 and `LogService.deleteLog()`, which neither exists nor matches the canonical `audit-trail-immutable` spec (405); the delta is amended to it. Export: `GET /api/audit-trails/export` through `LogService::exportLogs()` with the list filters, in csv, json, xml or txt. Retention: `MetricsService::cleanOldMetrics()` deletes from `openregister_metrics` only.
-- [ ] Implement: Database Connection Monitoring
-  - Open (5 Dec, or-11): connection health is built. The query-duration histogram and slow-query counter need a timing hook around every query, and `OCP\IDBConnection` gives apps none; instrumenting only OpenRegister's own mappers is a design choice queued as a NOTE in COORDINATOR-QUEUE.md.
+- [x] Implement: Database Connection Monitoring
+  - Built (5 Dec, or-11): connection health was built. The query timing is taken in the application layer, as the requirement says, because `OCP\IDBConnection` gives apps no hook around every query: `DatabaseQueryTimer` times the object mapper's `find`, `searchObjects`, `insert`, `update` and `delete` (`MagicMapper::timedQuery`). Durations go through the request-metrics APCu counters into `openregister_metrics` (`db_query`, `db_query_bucket`, `db_slow_query`); `RequestMetricsProvider` renders `openregister_db_query_duration_seconds{operation}` (select, insert, update, delete) and `openregister_db_slow_queries_total{operation}`. A query at or over `db_slow_query_threshold_ms` (app config, default 1000) counts as slow and is logged at warning level with `duration_ms`, `query_type` and `table`. Unit: `DatabaseQueryTimerTest`, `RequestMetricsRecorderTest`, `RequestMetricsProviderTest` (88 tests green); MagicMapper filter 2537 green.
+  - Verified live (5 Dec, or-11; sandbox Nextcloud 34 on PostgreSQL 16, this branch): `/api/metrics` renders both families for select, insert, update and delete; after creating, updating, reading, listing and deleting one object with the threshold at 1 ms and one 60-second flush: `db_query_duration_seconds_count` select 11, insert 1, update 2 (the API delete is a soft delete, an update), `db_slow_queries_total` the same, and the log holds `[Observability] slow database query` at warning level with `duration_ms`, `query_type` and `table` `openregister_table_28_43`.
 - [x] Implement: Alerting Threshold Configuration
 - [x] Implement: Metrics Storage Strategy
 - [x] Implement: Performance Baseline Metrics
@@ -32,7 +35,14 @@ answers (the same `SELECT 1` probe as the health check); otherwise 503
 check that throws counts as not ready. It is public like health (ADR-006) and
 returns a reason code only, never an error message or a version.
 
-It is registered on OpenRegister's own route table. Offering it to leaf apps
+It is registered on OpenRegister's own route table.
+  - Correction 6 Dec 2026 (or-x2): until openregister#13010 the route did not reach the controller. Its name
+    `AppHost\Controller\GenericReadiness#index` asks the container for the literal key
+    `AppHost\Controller\GenericReadinessController`, which nothing bound (health and metrics are bound under
+    their keys in `ObservabilityWiring`), so Nextcloud answered "App controller is not enabled". #13010 binds it,
+    and `ApplicationFactoriesBuildTest::testEveryRouteReachesAPublicControllerMethod` now checks every route.
+    Live 6 Dec 2026 (or-x2, Nextcloud 34 + PostgreSQL 16, OpenRegister main 49a311a3, php -S): `GET /api/ready`
+    answers 200 `{"ready":true}`; with the wiring from before #13010 the same request answered 503 "App controller is not enabled". Offering it to leaf apps
 through `AppHost\Routes::standard()` also needs a leaf controller alias in
 `Bootstrap` (see the store-route note there for what a route without its alias
 does), so that is a follow-up.

@@ -50,7 +50,7 @@ class ExampleSetPresentRegistersTest extends TestCase {
 	public function testARegisterTheMapperFindsIsThere(): void {
 		$mapper = $this->createMock(RegisterMapperInterface::class);
 		$mapper->expects($this->once())->method('find')->with('zaken', false, false)
-			->willReturn($this->createMock(Register::class));
+			->willReturn(new Register());
 
 		$this->assertTrue($this->subject(mapper: $mapper)->exists(slug: 'zaken'));
 	}//end testARegisterTheMapperFindsIsThere()

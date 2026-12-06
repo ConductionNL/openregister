@@ -442,7 +442,7 @@ interface ObjectOperationsInterface {
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      *
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-     * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+     * @spec openspec/specs/flow-object-write-node/spec.md
      */
     public function deleteObject(ObjectDeletion $deletion, bool $_rbac=true, bool $_multitenancy=true, bool $_retentionSweep=false): bool;
 
@@ -1291,7 +1291,7 @@ interface ObjectOperationsInterface {
      *
      * @throws \Exception If patch fails
      *
-     * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+     * @spec openspec/specs/flow-object-write-node/spec.md
      */
     public function patchObject(ObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity;
 

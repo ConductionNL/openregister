@@ -33,8 +33,8 @@ final class FlowStateTest extends TestCase {
 		$entity->setFlowId('flow-1');
 		$entity->setState(['slots' => ['1' => 'job-7'], 'cursor' => 12]);
 
-		self::assertSame(expected: 'flow-1', actual: $entity->getFlowId());
-		self::assertSame(expected: ['slots' => ['1' => 'job-7'], 'cursor' => 12], actual: $entity->getState());
+		self::assertSame('flow-1', $entity->getFlowId());
+		self::assertSame(['slots' => ['1' => 'job-7'], 'cursor' => 12], $entity->getState());
 
 	}//end testStateRoundTripsAsAnArray()
 
@@ -53,7 +53,7 @@ final class FlowStateTest extends TestCase {
 
 		$json = $entity->jsonSerialize();
 
-		self::assertSame(expected: [], actual: $json['state']);
+		self::assertSame([], $json['state']);
 
 	}//end testAbsentStateSerialisesAsAnEmptyMap()
 
@@ -64,10 +64,10 @@ final class FlowStateTest extends TestCase {
 	 */
 	public function testUpdatedSerialisesAsIso8601OrNull(): void {
 		$entity = new FlowState();
-		self::assertNull(actual: $entity->jsonSerialize()['updated']);
+		self::assertNull($entity->jsonSerialize()['updated']);
 
 		$entity->setUpdated(new DateTime('2026-07-31 08:00:00+00:00'));
-		self::assertStringStartsWith(prefix: '2026-07-31T08:00:00', string: $entity->jsonSerialize()['updated']);
+		self::assertStringStartsWith('2026-07-31T08:00:00', $entity->jsonSerialize()['updated']);
 
 	}//end testUpdatedSerialisesAsIso8601OrNull()
 }//end class

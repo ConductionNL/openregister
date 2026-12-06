@@ -135,18 +135,18 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 		$this->handlers(subAdmins: ['sanne']);
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['cases-handlers / sanne.devries' => 'created'], actual: $report['subAdmins']);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->subAdmins['cases-handlers']);
-		$this->assertSame(expected: ['esra.demir'], actual: $this->accounts->groups['cases-handlers'], message: 'a sub-admin is not made a member');
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['cases-handlers / sanne.devries' => 'created'], $report['subAdmins']);
+		$this->assertSame(['sanne.devries'], $this->accounts->subAdmins['cases-handlers']);
+		$this->assertSame(['esra.demir'], $this->accounts->groups['cases-handlers'], 'a sub-admin is not made a member');
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
-		$this->assertSame(expected: ['cases-handlers / sanne.devries' => 'kept'], actual: $again['subAdmins']);
-		$this->assertSame(expected: ['sanne.devries'], actual: $this->accounts->subAdmins['cases-handlers']);
+		$this->assertSame(['cases-handlers / sanne.devries' => 'kept'], $again['subAdmins']);
+		$this->assertSame(['sanne.devries'], $this->accounts->subAdmins['cases-handlers']);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->accounts->subAdmins['cases-handlers']);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->accounts->subAdmins['cases-handlers']);
 	}//end testASubAdminIsMadeKeptAndTakenAway()
 
 	/**
@@ -161,8 +161,8 @@ class ExampleSetGroupSubAdminsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertContains(needle: 'group "cases-handlers": sub-admin "nobody" is not a cast person with an account', haystack: $report['refusals']);
-		$this->assertSame(expected: 0, actual: $this->accounts->userCreates);
-		$this->assertSame(expected: [], actual: $this->accounts->subAdmins);
+		$this->assertContains('group "cases-handlers": sub-admin "nobody" is not a cast person with an account', $report['refusals']);
+		$this->assertSame(0, $this->accounts->userCreates);
+		$this->assertSame([], $this->accounts->subAdmins);
 	}//end testAnUnknownSubAdminRefusesTheSet()
 }//end class

@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -104,7 +105,21 @@ class FlowRunRetryTest extends TestCase {
 		$this->assertSame(FlowRun::STATUS_FAILED, $source->getStatus());
 	}
 
-	/** @dataProvider terminalStatuses */
+	/**
+	 * Retried by someone else, the new run acts as that person, not as the
+	 * original trigger: a run-share recipient retrying the owner's run must
+	 * not get a run with the owner's rights.
+	 *
+	 * @return void
+	 */
+	public function testARetryActsAsWhoeverRetriesIt(): void {
+		$new = $this->service->retry(run: $this->terminalRun(), retriedBy: 'carla');
+
+		$this->assertNotNull($new);
+		$this->assertSame('carla', $new->getTriggeredBy());
+	}
+
+	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusCanBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);
@@ -121,7 +136,7 @@ class FlowRunRetryTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider nonTerminalStatuses */
+	#[DataProvider('nonTerminalStatuses')]
 	public function testANonTerminalRunCannotBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);

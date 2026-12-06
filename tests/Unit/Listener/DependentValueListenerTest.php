@@ -97,12 +97,12 @@ class DependentValueListenerTest extends TestCase {
 	 * @return DependentValueListener The listener.
 	 */
 	private function listener(Schema $schema): DependentValueListener {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('find')->willReturn($schema);
 
 		return new DependentValueListener(
 			tables: new DependentValueTable(),
-			lookup: $this->eventSchemaLookup($mapper, $this->createMock(originalClassName: LoggerInterface::class))
+			lookup: $this->eventSchemaLookup($mapper, $this->createMock(LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -183,10 +183,10 @@ class DependentValueListenerTest extends TestCase {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheGuardFailingDoesNotStopTheSave(): void {
-		$mapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$mapper = $this->createMock(SchemaMapper::class);
 		$mapper->method('find')->willThrowException(new \RuntimeException('no schema'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$listener = new DependentValueListener(

@@ -120,7 +120,7 @@ class FileSearchController extends Controller {
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#4.1
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
 	 */
 	public function semanticSearch(): JSONResponse {
 		try {
@@ -174,7 +174,7 @@ class FileSearchController extends Controller {
 	 * @return JSONResponse JSON response with hybrid search results or error
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-hybrid-document-search/tasks.md#4.2
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
 	 */
 	public function hybridSearch(): JSONResponse {
 		try {

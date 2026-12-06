@@ -6,7 +6,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'exportRegister'"
 		:name="t('openregister', 'Export Objects')"
 		size="small"
@@ -30,7 +30,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<label>{{ t('openregister', 'Export Format:') }}</label>
 				<NcSelect
 					v-model="exportFormat"
-					inputLabel="Export Format"
+					:inputLabel="t('openregister', 'Export Format:')"
 					:options="exportFormats"
 					optionLabel="label"
 					optionValue="value"
@@ -51,12 +51,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				{{ t('openregister', 'Export') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -154,7 +154,7 @@ function exportFailureMessage(error) {
 export default {
 	name: 'ExportRegister',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 		// Icons

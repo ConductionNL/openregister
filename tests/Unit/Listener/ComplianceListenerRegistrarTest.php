@@ -31,7 +31,6 @@ use OCA\OpenRegister\Listener\ArchivalNominationListener;
 use OCA\OpenRegister\Listener\ContentReportRemovalListener;
 use OCA\OpenRegister\Listener\EntityEditAuditListener;
 use OCA\OpenRegister\Listener\QualityScoreOnSaveListener;
-use OCA\OpenRegister\Listener\RecordTypeAuditListener;
 use OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar;
 use OCA\OpenRegister\Listener\RelatedRetentionRecalculationListener;
 use OCA\OpenRegister\Listener\SchemaAuthorizationAuditListener;
@@ -76,16 +75,12 @@ final class ComplianceListenerRegistrarTest extends TestCase {
 	}//end testTheSlotRegistersItsLines()
 
 	/**
-	 * The audit slot keeps today's order: authorisation, every record-type action, then the entity edits.
+	 * The audit slot keeps its order: authorisation, then the entity edits (one writer per schema or register edit).
 	 *
 	 * @return void
 	 */
 	public function testTheAuditSlotKeepsItsOrder(): void {
 		$expected = [[SchemaUpdatedEvent::class, SchemaAuthorizationAuditListener::class]];
-		foreach (array_keys(RecordTypeAuditListener::ACTIONS) as $event) {
-			$expected[] = [$event, RecordTypeAuditListener::class];
-		}
-
 		foreach ([SchemaCreatedEvent::class, SchemaUpdatedEvent::class, SchemaDeletedEvent::class, RegisterCreatedEvent::class, RegisterUpdatedEvent::class, RegisterDeletedEvent::class, OrganisationCreatedEvent::class, OrganisationUpdatedEvent::class, OrganisationDeletedEvent::class] as $event) {
 			$expected[] = [$event, EntityEditAuditListener::class];
 		}

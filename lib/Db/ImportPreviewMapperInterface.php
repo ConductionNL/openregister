@@ -65,6 +65,15 @@ interface ImportPreviewMapperInterface {
 	public function persist(ImportPreview $preview): ImportPreview;
 
 	/**
+	 * Create a preview from an array, stamping the uuid and timestamps.
+	 *
+	 * @param array<string, mixed> $data The preview fields.
+	 *
+	 * @return ImportPreview The persisted preview.
+	 */
+	public function createFromArray(array $data): ImportPreview;
+
+	/**
 	 * Find a preview by its uuid, which is the run identity.
 	 *
 	 * @param string $uuid The preview uuid.

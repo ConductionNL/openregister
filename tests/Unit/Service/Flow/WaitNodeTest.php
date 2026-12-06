@@ -64,10 +64,10 @@ final class WaitNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->node = new WaitNode($l10n, $this->createMock(originalClassName: IURLGenerator::class));
+		$this->node = new WaitNode($l10n, $this->createMock(IURLGenerator::class));
 
 	}//end setUp()
 
@@ -81,7 +81,7 @@ final class WaitNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWaitCarryingItemsStillSuspends(): void {
-		$this->expectException(exception: FlowSuspension::class);
+		$this->expectException(FlowSuspension::class);
 
 		$this->node->execute(new FlowNodeCall(items: [['json' => ['a' => 1]]], config: ['for' => '60 seconds'], context: []));
 
@@ -97,9 +97,9 @@ final class WaitNodeTest extends TestCase {
 	 */
 	public function testAnEmptyFiringDoesNotSuspendTheRun(): void {
 		$this->assertSame(
-			expected: [],
-			actual: $this->node->execute(new FlowNodeCall(items: [], config: ['for' => '60 seconds'], context: [])),
-			message: 'a branch with no work must not pause every other branch of the run'
+			[],
+			$this->node->execute(new FlowNodeCall(items: [], config: ['for' => '60 seconds'], context: [])),
+			'a branch with no work must not pause every other branch of the run'
 		);
 
 	}//end testAnEmptyFiringDoesNotSuspendTheRun()
@@ -114,9 +114,9 @@ final class WaitNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSameNodeStillSuspendsOnceItemsArrive(): void {
-		$this->assertSame(expected: [], actual: $this->node->execute(new FlowNodeCall(items: [], config: ['for' => '60 seconds'], context: [])));
+		$this->assertSame([], $this->node->execute(new FlowNodeCall(items: [], config: ['for' => '60 seconds'], context: [])));
 
-		$this->expectException(exception: FlowSuspension::class);
+		$this->expectException(FlowSuspension::class);
 		$this->node->execute(new FlowNodeCall(items: [['json' => []]], config: ['for' => '60 seconds'], context: []));
 
 	}//end testTheSameNodeStillSuspendsOnceItemsArrive()
@@ -135,8 +135,8 @@ final class WaitNodeTest extends TestCase {
 		$items = [['json' => ['a' => 1]]];
 
 		$this->assertSame(
-			expected: $items,
-			actual: $this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: ['resuming' => true]))
+			$items,
+			$this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: ['resuming' => true]))
 		);
 
 	}//end testResumingPassesItemsThrough()
@@ -163,14 +163,14 @@ final class WaitNodeTest extends TestCase {
 			$this->fail('a wait that never waited must suspend, resumed walk or not');
 		} catch (FlowSuspension $suspension) {
 			$this->assertNotNull(
-				actual: $suspension->getResumeAt(),
-				message: 'the second wait suspends on its OWN clock'
+				$suspension->getResumeAt(),
+				'the second wait suspends on its OWN clock'
 			);
 		}
 
 		$this->assertTrue(
-			condition: $slot->has(key: 'waitingUntil'),
-			message: 'the suspension marks this node as the one now waiting'
+			$slot->has(key: 'waitingUntil'),
+			'the suspension marks this node as the one now waiting'
 		);
 
 	}//end testASecondWaitInAResumedWalkStillWaits()
@@ -195,9 +195,9 @@ final class WaitNodeTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: $items,
-			actual: $this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: $context)),
-			message: 'the wait that suspended is over once the run is woken'
+			$items,
+			$this->node->execute(new FlowNodeCall(items: $items, config: ['for' => '60 seconds'], context: $context)),
+			'the wait that suspended is over once the run is woken'
 		);
 
 	}//end testAWaitWhoseOwnSlotIsHeldPassesThrough()
@@ -213,9 +213,9 @@ final class WaitNodeTest extends TestCase {
 
 		try {
 			$this->node->execute(new FlowNodeCall(items: $items, config: ['until' => '{{ payroll.payDate }}'], context: []));
-			$this->fail(message: 'a wait for a future moment must suspend');
+			$this->fail('a wait for a future moment must suspend');
 		} catch (FlowSuspension $suspension) {
-			$this->assertSame(expected: '2099-11-25', actual: $suspension->getResumeAt()?->format('Y-m-d'));
+			$this->assertSame('2099-11-25', $suspension->getResumeAt()?->format('Y-m-d'));
 		}
 
 	}//end testATemplatedUntilWaitsForTheItemsMoment()
@@ -230,8 +230,8 @@ final class WaitNodeTest extends TestCase {
 		$items = [['json' => ['payroll' => ['period' => '2026-11']]]];
 
 		$this->assertSame(
-			expected: $items,
-			actual: $this->node->execute(new FlowNodeCall(items: $items, config: ['until' => '{{ payroll.payDate }}'], context: []))
+			$items,
+			$this->node->execute(new FlowNodeCall(items: $items, config: ['until' => '{{ payroll.payDate }}'], context: []))
 		);
 
 	}//end testATemplatedUntilTheItemLeavesEmptyPassesThrough()
@@ -245,7 +245,7 @@ final class WaitNodeTest extends TestCase {
 	public function testSavingAcceptsATemplatedUntilAndRefusesNonsense(): void {
 		$this->node->validateConfig(config: ['until' => '{{ payroll.payDate }}']);
 
-		$this->expectException(exception: \UnexpectedValueException::class);
+		$this->expectException(\UnexpectedValueException::class);
 		$this->node->validateConfig(config: ['until' => 'not a time at all']);
 
 	}//end testSavingAcceptsATemplatedUntilAndRefusesNonsense()

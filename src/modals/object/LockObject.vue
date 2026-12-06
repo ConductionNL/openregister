@@ -5,22 +5,16 @@ import { objectName } from './objectName.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'lockObject'"
 		:name="'Lock ' + (objectName(objectStore.objectItem) || 'Object')"
 		size="normal"
 		noClose>
 		<p v-if="success === null">
-			Do you want to lock
-			<b>{{ objectName(objectStore.objectItem) }}</b
-			>? Locking an object prevents other users from modifying it until it is
-			unlocked. You can specify an optional process name to indicate why it's
-			locked and a duration after which it will automatically unlock. Only the
-			user who locked the object or an administrator can unlock it before the
-			duration expires.
+			{{ t('openregister', 'Do you want to lock {name}? Locking an object prevents other users from changing it until it is unlocked. You can give an optional process name to say why it is locked, and a duration after which it unlocks by itself. Only the user who locked the object or an administrator can unlock it earlier.', { name: objectName(objectStore.objectItem) }) }}
 		</p>
 		<NcNoteCard v-if="success" type="success">
-			<p>Object successfully locked</p>
+			<p>{{ t('openregister', 'Object successfully locked') }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -36,7 +30,7 @@ import { objectName } from './objectName.js'
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<LockOutline v-else :size="20" />
 				</template>
-				Lock
+				{{ t('openregister', 'Lock') }}
 			</NcButton>
 		</template>
 
@@ -51,13 +45,13 @@ import { objectName } from './objectName.js'
 				:label="t('openregister', 'Duration in seconds (optional)')"
 				:disabled="loading" />
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -68,7 +62,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 export default {
 	name: 'LockObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcLoadingIcon,

@@ -38,6 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -196,7 +197,7 @@ class ReadRuleResolverTest extends TestCase {
 	/**
 	 * An `admin` group member Nextcloud does not count as an administrator reads under the rule, which is named.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testAnAdminGroupMemberOutsideTheAllowedRangeReadsUnderTheRule(): void {
 		$this->groups = ['admin', 'behandelaars'];
@@ -213,10 +214,10 @@ class ReadRuleResolverTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unruledBlocks
 	 *
 	 * @param array<string, mixed> $authorization The block.
 	 */
+	#[DataProvider('unruledBlocks')]
 	public function testASchemaWithoutReadRulesNamesNoRule(array $authorization): void {
 		$this->schemaWith($authorization);
 

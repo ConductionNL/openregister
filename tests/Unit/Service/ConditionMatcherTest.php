@@ -123,8 +123,8 @@ class ConditionMatcherTest extends TestCase {
 			'@self' => ['organisation' => 'self-value'],
 		];
 
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'direct-value']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'self-value']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'direct-value']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'self-value']));
 	}
 
 	public function testObjectMatchesConditionsWithOperatorArray(): void {
@@ -329,10 +329,10 @@ class ConditionMatcherTest extends TestCase {
 	public function testSelfAnswersMetadataBeforeTheBody(): void {
 		$object = ['_organisation' => 'org-forged', '_owner' => 'eve', '@self' => ['organisation' => 'org-real', 'owner' => 'alice']];
 
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-forged']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-real']));
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'eve']));
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'alice']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-forged']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_organisation' => 'org-real']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'eve']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: $object, match: ['_owner' => 'alice']));
 	}//end testSelfAnswersMetadataBeforeTheBody()
 
 	/**
@@ -341,8 +341,8 @@ class ConditionMatcherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFlatRowStillAnswersMetadata(): void {
-		$this->assertTrue(condition: $this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-a']));
-		$this->assertFalse(condition: $this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-b']));
+		$this->assertTrue($this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-a']));
+		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['_organisation' => 'org-a'], match: ['_organisation' => 'org-b']));
 	}//end testAFlatRowStillAnswersMetadata()
 
 	/**

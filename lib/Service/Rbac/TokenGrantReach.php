@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * The reach of a token grant. An absent axis (null) does not narrow; a present
  * one is a closed list, so `[]` means "none", never "all".
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class TokenGrantReach {
 

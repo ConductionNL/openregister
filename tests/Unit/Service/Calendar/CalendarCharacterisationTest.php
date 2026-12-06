@@ -616,7 +616,7 @@ class CalendarCharacterisationTest extends TestCase {
 		$first = $this->dated(['a' => '2026-10-01', 'b' => '2026-10-02']);
 		$second = $this->dated(['a' => '2031-10-01', 'b' => '2031-10-02']);
 		$second->setUuid('second-uuid');
-		$objects->method('searchObjects')->willReturn([$first, $second]);
+		$objects->method('searchObjectsPaginated')->willReturn(['results' => [$first, $second]]);
 
 		$schema = new Schema();
 		$schema->setId(9);

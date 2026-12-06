@@ -179,9 +179,9 @@ final class ConfigurationValidator {
 			(new ReadOnlyQueryGuard())->assert(sql: $query, platform: 'mysql');
 		} catch (InvalidArgumentException $e) {
 			throw new ObjectSourceQueryRefusedException(
-				sprintf('%s.config.query was refused: %s', self::OBJECT_SOURCE_ANNOTATION, $e->getMessage()),
-				0,
-				$e
+				message: sprintf('%s.config.query was refused: %s', self::OBJECT_SOURCE_ANNOTATION, $e->getMessage()),
+				code: 0,
+				previous: $e
 			);
 		}
 	}//end guardSourceQuery()

@@ -32,5 +32,5 @@ final class UuidPattern {
 	 * A UUID with dashes (8-4-4-4-12) or as 32 hex characters, optionally behind
 	 * one word prefix such as `id-`; case-insensitive.
 	 */
-	public const ANY = '/^([a-z]+-)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/i';
+	public const ANY = '/^([a-z]+-)?([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})$/iD';
 }//end class

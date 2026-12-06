@@ -473,7 +473,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 	/**
 	 * Decision 180: a draft is validated even with hard validation off, with every required property excused.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+	 * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
 	 */
 	public function testADraftIsValidatedWithRequiredExcusedWhateverTheFlag(): void {
 		$object = ['@self' => ['status' => 'draft'], 'preferredDate' => '06-12345678'];

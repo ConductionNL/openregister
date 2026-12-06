@@ -16,7 +16,7 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace Unit\Service\Relation;
@@ -54,7 +54,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a symmetric relation with an inverse label is refused.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testASymmetricRelationWithAnInverseLabelIsRefused(): void {
 		$errors = $this->validator->validate(
@@ -102,7 +102,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a vocabulary key that does not exist is refused.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testATypeTheVocabularyDoesNotHoldIsRefused(): void {
 		$errors = $this->validator->validate(
@@ -127,7 +127,7 @@ class RelationAnnotationValidatorTest extends TestCase {
 	/**
 	 * Scenario: a vocabulary key is shared by two properties.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testTwoPropertiesMayShareOneVocabularyKey(): void {
 		$this->assertSame(

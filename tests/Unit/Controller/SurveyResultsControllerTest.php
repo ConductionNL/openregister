@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);

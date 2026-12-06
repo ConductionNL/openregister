@@ -159,7 +159,7 @@ that number is read, so "done" is a measurement rather than an opinion.
       - `findMultipleOptimized()`: it returns stored rows WITHOUT composition,
         the map holds composed schemas, so either way round the value changes.
 
-- [ ] **Task 3 — make the miss path cheap.**
+- [x] **Task 3 — make the miss path cheap.**
       Only for reads that genuinely miss the map:
       - stop `SELECT *` where only metadata is needed — the `properties` blob
         is ~2 KB per row and is hydrated 5,135 times today;
@@ -205,6 +205,22 @@ that number is read, so "done" is a measurement rather than an opinion.
       then slug, then uuid; uuid-shaped uuid then slug; else slug then uuid).
       This change now uses main's arms and keeps only what it adds on top:
       the row cache, the narrow probes and the `LOWER(slug)` indexes.
+      5 Dec: CLOSED without narrowing `findAll()` / `findBySlug()`, because no
+      caller can be shown to need metadata only in a way that saves a read.
+      `findBySlug()` has five callers, none on the object write path, and all
+      use the whole schema: `ManifestService` reads `configuration` and
+      returns the schemas, `RelatedRowQueryApplier` filters against the
+      returned schema, `ImportHandler` returns the candidate and assigns the
+      external schema to the seed object. Of the `findAll()` callers on the
+      write path, `CascadingHandler::findSchemaBySlug()` returns the full
+      schema and `SaveLookups::scanSchemas()` keeps every listed schema in its
+      `schemaCache`, which `schema()` hands out as a full schema later in the
+      save. The one id-and-slug-only consumer,
+      `RelationCascadeHandler::resolveSchemaReference()`'s slug fallback,
+      reads the same unpaged list that `findAll()` already memoises once per
+      request for `SaveLookups`; a narrow read there would add a query to
+      that request, not remove one. The rows of the id-set reads were already
+      narrowed (c7).
 
 - [x] **Task 4 — cross-request cache.**
       APCu layer keyed on `schema.id + schema.updated`, so a cold worker does
@@ -240,13 +256,41 @@ that number is read, so "done" is a measurement rather than an opinion.
       declared schema's table — is still worth doing for read paths, and is
       NOT done. It is folded into task 6.
 
-- [ ] **Task 6 — replace the global fan-out with an index table.**
+- [x] **Task 6 — replace the global fan-out with an index table.**
       For genuinely untyped references, `oc_openregister_object_index
       (uuid, slug, uri, register_id, schema_id, deleted_at)`, maintained on
       write, so an unknown reference is one index probe. Backfill migration +
       a repair step for existing rows. The 2,728-branch `UNION ALL` is then
       deleted, not optimised — 86 % of its cost is planning, which no index
       can touch.
+      (Done 5 Dec: `openregister_object_index (uuid, slug, uri, register_id,
+      schema_id, deleted_at)`, migration `Version1Date20261205150000`, read
+      and kept by `Db\ObjectIndexMapper`. Maintained at the SQL chokepoints
+      of the magic tables: MagicMapper's row insert, row update, claimed
+      update, slug fill, hard delete, batched and by-uuid soft delete,
+      restore, delete-all (re-copies the table) and the bulk upsert and
+      expiry purge in `MagicBulkHandler`. A maintenance write runs in a
+      savepoint inside the object write's transaction and never fails it: a
+      failure is logged and marks the index incomplete. The two raw SQL row
+      movers (`SchemaTableMigrator`, `openregister:dedup-collided-schemas`)
+      mark it incomplete too. Backfill: `Service\ObjectIndexBackfill` copies
+      every magic table (one transaction per table, resumable cursor), started
+      by the post-migration repair step `BackfillObjectIndex` (one minute),
+      finished by `ObjectIndexBackfillJob` (every ten minutes while
+      incomplete), or at once with `occ openregister:object-index:rebuild
+      [--restart]`; the last table copied marks the index complete.
+      `MagicMapper::findAcross()` probes the index (uuid, then uuid or slug,
+      then uri) and fetches from the one table it names; with a complete
+      index a miss is not found, and no union is built. Tests:
+      `ObjectIndexMapperTest` (11), `ObjectIndexBackfillTest` (5),
+      `MagicMapperObjectIndexMaintenanceTest` (4),
+      `MagicMapperFindAcrossAllMagicTablesTest` (+5, 20 in all).
+      DECISION (or-10): the `UNION ALL` scan is not deleted. It runs only
+      while the index is incomplete (before the backfill finishes, or after a
+      failed maintenance write), so no object becomes unfindable mid-upgrade,
+      and for a purely numeric identifier, which the scan also matches against
+      each table's own `_id` and the index does not hold. `object_index_reads=0`
+      switches index reads off.)
 
 ## Transaction and post-write work
 
@@ -311,20 +355,64 @@ that number is read, so "done" is a measurement rather than an opinion.
 
 ## Verification
 
-- [ ] **Task 10 — gate the budget.**
+- [x] **Task 10 — gate the budget.**
       Task 0's harness runs in CI against a seeded instance and fails the
       build when p95 exceeds 500 ms, so this cannot regress silently the way
       it accumulated.
+      (Done 5 Dec, or-10: `.github/workflows/object-write-budget.yml`
+      installs Nextcloud 34 on PostgreSQL 16, seeds register `perf-budget` /
+      schema `perf-budget-plain` with `tests/perf/seed-budget.sh`, takes an
+      app token and runs `object-create.sh -n 30` with `BUDGET_MS=500`; only
+      the absolute p95 gates, the floor and counter bounds are printed. Not
+      yet blocking, like dark-suites.yml, until it has run green on main.
+      Proven locally against the live sandbox stack with the job's exact
+      settings: p95 327 ms, PASS, exit 0; the same run with `BUDGET_MS=100`
+      FAILS with exit 1. The seed script is idempotent, run twice.)
 
-- [ ] **Task 11 — re-measure the full matrix.**
+- [x] **Task 11 — re-measure the full matrix.**
       Create/update/delete × (no relations, typed relations, untyped
       references) × (cold worker, warm worker). Record the same three counters
       per cell. Ship the table in the change's completion note.
+      (Done 5 Dec, or-10, Nextcloud 34.0.6 on PostgreSQL 16.16, php -S,
+      OpenRegister main 2.2.0-dev.68 before task 6, 92 magic tables, app
+      token. "Warm" = php -S with opcache, "cold" = a second php -S with
+      opcache off, so every request compiles. Wall ms min/median/p95; create
+      from `object-create.sh -n 20`, update/delete from `object-crud.sh -n 10`.
 
-- [ ] **Task 12 — verify through the UI, not just the API.**
+      | cell | create | update | delete | schema scans avg/worst | commits avg/worst |
+      |---|---|---|---|---|---|
+      | warm, no relations | 200/283/420 | 205/299/405 | 178/251/317 | 4.7/8 | 68/108 |
+      | warm, typed | 190/249/398 | 194/215/252 | 169/199/248 | 4.7/8 | 65/156 |
+      | warm, untyped | 223/283/318 | 205/238/298 | 167/246/295 | 4.2/7 | 55/109 |
+      | cold, no relations | 134/163/213 | 164/201/283 | 140/174/223 | 4.4/8 | 55/105 |
+      | cold, typed | 130/173/206 | 147/168/183 | 121/139/158 | 4.2/7 | 64/241 |
+      | cold, untyped | 122/157/242 | 167/289/320 | 162/216/267 | 4.4/7 | 75/223 |
+
+      Every cell is under 500 ms p95 wall. After task 6 (#12037) on the same
+      stack: create p95 388 ms (no relations) and 416 ms (untyped), schema
+      scans 4/4. Read with care: the host ran a full `check:strict` and two
+      other agents at the same time (load 5 to 7 on 4 cores), which is also
+      why "cold" came out faster than "warm". The commit counter reads
+      `pg_stat_database.xact_commit` for the whole database, so it includes
+      Nextcloud's own per-request writes (session, token activity) and other
+      clients; 46 commits per create on an otherwise idle moment says the
+      bound of 1 counts more than the object write and needs a narrower
+      counter before it can gate. NOTE in COORDINATOR-QUEUE.md.)
+
+- [x] **Task 12 — verify through the UI, not just the API.**
       An API-green measurement is not a UI-green measurement. Confirm on a
       fresh browser session against the live instance that a create through
       the actual form returns inside the budget.
+      (Done 5 Dec, or-10 run 3, Nextcloud 34 + PostgreSQL 16, OpenRegister
+      main 2.2.0-dev.70 with the object index (#12037): a fresh Playwright
+      browser context logs in, opens register Perf, schema Perf plain via
+      View objects, and creates 20 objects through Add Perf plain, filling
+      `name` in the properties table and pressing Create. Timed from the
+      request to the end of the `POST /api/v1/objects/35/100` response:
+      all 20 answered 201, median 269 ms, p95 330 ms, max 339 ms, with
+      the host at load 1.35. The same form under a loaded host (load 5 to
+      11 from other jobs) measured median 426 ms, p95 593 ms, so the
+      budget holds on an idle host and not under contention.)
 
 ## Housekeeping (independent of the budget, worth doing here)
 
@@ -334,3 +422,7 @@ that number is read, so "done" is a measurement rather than an opinion.
       with an explicit `WHERE source = '/objects/com.nextcloud.openregister
       .object.created'` predicate — SELECT and eyeball the count before
       deleting anything.
+      BLOCKED (5 Dec, or-10): the 46,227 rows live in openconnector's event
+      store on the instance the measurement was taken on, which the sandbox
+      cannot reach, and a purge deletes production data, so it is Ruben's
+      call. DECISION (lane) in COORDINATOR-QUEUE.md: not purged from here.

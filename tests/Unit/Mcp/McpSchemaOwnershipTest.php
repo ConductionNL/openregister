@@ -65,7 +65,7 @@ final class McpSchemaOwnershipTest extends TestCase {
 	 * @return McpSchemaOwnership
 	 */
 	private function ownership(): McpSchemaOwnership {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(RegisterMapperInterface::class)->willReturn($this->registers);
 
 		return new McpSchemaOwnership(run: new McpDiscoveryRun(container: $container, logger: $this->logger));
@@ -77,8 +77,8 @@ final class McpSchemaOwnershipTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->registers = $this->createMock(RegisterMapperInterface::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**

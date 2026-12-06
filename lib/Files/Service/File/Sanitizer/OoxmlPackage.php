@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use ZipArchive;
  * files, so these two sanitisers read the package into memory instead and
  * write it back in one go.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 final class OoxmlPackage {
 
@@ -75,7 +75,7 @@ final class OoxmlPackage {
 	 *
 	 * @throws SanitizationException When the file is not a readable OOXML package.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public static function read(string $path): self {
 		$zip = new ZipArchive();
@@ -113,7 +113,7 @@ final class OoxmlPackage {
 	 *
 	 * @throws SanitizationException When the package cannot be written.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function write(string $path): void {
 		$zip = new ZipArchive();
@@ -137,7 +137,7 @@ final class OoxmlPackage {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function has(string $name): bool {
 		return array_key_exists($name, $this->parts);
@@ -150,7 +150,7 @@ final class OoxmlPackage {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function get(string $name): ?string {
 		return ($this->parts[$name] ?? null);
@@ -164,7 +164,7 @@ final class OoxmlPackage {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function put(string $name, string $bytes): void {
 		$this->parts[$name] = $bytes;
@@ -177,7 +177,7 @@ final class OoxmlPackage {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function names(?string $pattern = null): array {
 		$names = array_map('strval', array_keys($this->parts));
@@ -197,7 +197,7 @@ final class OoxmlPackage {
 	 *
 	 * @throws SanitizationException When the part is not well-formed XML.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function dom(string $name): ?DOMDocument {
 		$xml = $this->get(name: $name);
@@ -223,7 +223,7 @@ final class OoxmlPackage {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function putDom(string $name, DOMDocument $dom): void {
 		$this->put(name: $name, bytes: (string) $dom->saveXML());
@@ -236,12 +236,13 @@ final class OoxmlPackage {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public static function relsName(string $part): string {
 		$directory = dirname($part);
 		$prefix    = '';
-		if ($directory !== '.') {
+		// The package itself is the part '' and dirname('') is '', not '.': its relationships live in `_rels/.rels`.
+		if ($directory !== '.' && $directory !== '') {
 			$prefix = $directory . '/';
 		}
 
@@ -255,7 +256,7 @@ final class OoxmlPackage {
 	 *
 	 * @return array<int, array{id: string, type: string, target: string|null}> `target` is null for an external one.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function relationships(string $part): array {
 		$dom = $this->dom(name: self::relsName(part: $part));
@@ -285,7 +286,7 @@ final class OoxmlPackage {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function removeRelationships(string $part, array $ids): void {
 		$relsName = self::relsName(part: $part);
@@ -312,7 +313,7 @@ final class OoxmlPackage {
 	 *
 	 * @return array<int, string> Every part removed, the given one first.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function removeTree(string $name): array {
 		if ($this->has(name: $name) === false) {
@@ -340,10 +341,10 @@ final class OoxmlPackage {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function isReferenced(string $name): bool {
-		foreach ($this->names(pattern: '#(^|/)_rels/[^/]+\.rels$#') as $relsName) {
+		foreach ($this->names(pattern: '#(^|/)_rels/[^/]*\.rels$#') as $relsName) {
 			$source = $this->sourceOf(relsName: $relsName);
 			if (in_array($name, array_column($this->relationships(part: $source), 'target'), true) === true) {
 				return true;
@@ -401,7 +402,7 @@ final class OoxmlPackage {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public static function resolve(string $source, string $target): string {
 		if (str_starts_with($target, '/') === true) {

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
  */
 
 declare(strict_types=1);
@@ -147,7 +147,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 	 */
 	public function testAnOrganisationRenameWritesOneRow(): void {
 		$this->listener()->handle(new OrganisationUpdatedEvent(self::organisation('Gemeente Noordstad'), self::organisation('Gemeente Noord')));
@@ -166,7 +166,7 @@ final class EntityEditAuditListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 	 */
 	public function testAnOrganisationCreatedByRepairNamesItsCause(): void {
 		$listener = $this->listener();

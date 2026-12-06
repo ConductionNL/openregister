@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\MigrationPack;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -62,9 +63,8 @@ class MigrationPackDefinitionTest extends TestCase {
 	 * @param string|null $definition The stored definition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider emptyDefinitions
 	 */
+	#[DataProvider('emptyDefinitions')]
 	public function testANonDocumentDefinitionDecodesEmpty(?string $definition): void {
 		$this->assertSame([], self::pack($definition)->getDefinitionArray());
 	}//end testANonDocumentDefinitionDecodesEmpty()

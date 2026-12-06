@@ -77,6 +77,21 @@ interface GdprEntityMapperInterface {
 	public function findOneByValueAndType(string $value, string $type): ?GdprEntity;
 
 	/**
+	 * Find the catalogue row for a value and type within one organisation.
+	 *
+	 * Every insert path stamps the organisation of the source the entity was
+	 * found in, so one organisation's row is never reused by another. A null
+	 * organisation matches only rows without one.
+	 *
+	 * @param string      $value        The entity value.
+	 * @param string      $type         The entity type tag.
+	 * @param string|null $organisation The organisation UUID, or null for rows without one.
+	 *
+	 * @return GdprEntity|null The matching entity, or null when no row matches.
+	 */
+	public function findOneInOrganisation(string $value, string $type, ?string $organisation): ?GdprEntity;
+
+	/**
 	 * Insert a new entity row (QBMapper).
 	 *
 	 * @param Entity $entity The entity.

@@ -39,7 +39,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation The persisted row.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function createFromArray(array $data): ObjectRelation;
 
@@ -66,7 +66,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return int The number of deleted rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function deleteByAnchor(string $sourceUuid, string $anchor): int;
 
@@ -78,7 +78,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByAnchor(string $sourceUuid, string $anchor): array;
 
@@ -90,7 +90,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findBySource(string $sourceUuid, ?string $kind = null): array;
 
@@ -101,7 +101,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByTarget(string $targetUuid): array;
 
@@ -115,7 +115,7 @@ interface ObjectRelationMapperInterface {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no row has that uuid.
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When more than one does.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findByUuid(string $uuid): ObjectRelation;
 
@@ -130,7 +130,7 @@ interface ObjectRelationMapperInterface {
 	 *
 	 * @return ObjectRelation[] The rows.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function findTouching(array $uuids): array;
 	/**

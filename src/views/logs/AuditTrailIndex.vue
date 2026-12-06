@@ -607,7 +607,7 @@ export default {
 		 * @param {string} category - `domain` or `administrative`
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)

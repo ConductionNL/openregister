@@ -132,12 +132,17 @@ The loader SHALL keep an install record per set in OpenRegister's app config, li
 
 ### Requirement: An install proves what arrived (REQ-EXS-006)
 
-After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each.
+After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each. An object whose read back failed (anything but "it does not exist") SHALL be named as missing together with the read's error.
 
 #### Scenario: A key the schema drops is named
 - **GIVEN** an object whose declared key the schema does not keep
 - **WHEN** the install reads it back
 - **THEN** the output SHALL name the object and the key, and the command SHALL exit 2
+
+#### Scenario: A failed read back names its error
+- **GIVEN** an object the install wrote whose read back fails with an error
+- **WHEN** the install proves what arrived
+- **THEN** the output SHALL name the object as missing with the read's error, and the command SHALL exit 2
 
 ### Requirement: Remove deletes exactly what the install made (REQ-EXS-007)
 
@@ -612,7 +617,12 @@ The check SHALL refuse:
 - a row without an object, a party or a role;
 - a `validFrom` or `validUntil` that is not a date.
 
-Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+Install SHALL link the party to the object in that role through the party model, with the fragment's app as the linker, and SHALL record the link. It SHALL find the object and the party without RBAC, as every other example-set read does, and without elevating to the system principal, so an install without a signed-in user (`occ`) links a party on an object whose schema refuses anonymous reads. A later install SHALL report a recorded link that is gone as missing. Remove SHALL unlink the parties the record holds, and only those.
+
+#### Scenario: An occ install on a case anonymous users may not read
+- **GIVEN** a fragment declares a party on a case whose schema refuses "Anonymous"
+- **WHEN** the set is installed through `occ`
+- **THEN** the party SHALL be linked and not reported as "no object to put the party on"
 
 #### Scenario: A representative with a mandate until the end of the year
 - **GIVEN** a fragment declares the party J. van Wijk on the Woo case in the role `gemachtigde`, valid until 31 December
@@ -756,6 +766,11 @@ with the set.
 #### Scenario: A faulty flow
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
+
+#### Scenario: A flow whose publish is refused
+- GIVEN a flow with a step the flow publish gate refuses
+- WHEN the set is installed
+- THEN the flow is reported failed and no draft of it is left behind
 
 #### Scenario: Removing the set
 - WHEN the set is removed
@@ -1319,6 +1334,20 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
 
+### Requirement: A fragment's flow may carry the templates it fills when it runs
+
+A flow step reads its item through templates such as `{{ assignee }}`, which the set cannot fill and so would refuse. Inside a fragment's flow, `{{runtime:<expression>}}` SHALL fill to the flow template `{{ <expression> }}`, which the flow then fills per item when it runs. Outside a flow, and with an empty expression, the token SHALL be refused like any unresolvable placeholder.
+
+#### Scenario: A reminder to the handler
+- **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
+- **WHEN** the set is installed
+- **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+
+#### Scenario: Outside a flow
+- **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
+- **WHEN** the set is checked
+- **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
+
 ### Requirement: A fragment's flow may name its application and be switched on
 
 A fragment's flow MAY declare `applicationSlug` (text) and `enabled` (true or false, default false). Install SHALL write the slug on the flow, publish the flow, and only then switch it on when `enabled` is true. The check SHALL refuse an `enabled` or `publish` that is not true or false, an `applicationSlug` that is not text, and a flow that is switched on but not published. A refresh SHALL leave a held flow on or off as it is.
@@ -1587,3 +1616,41 @@ fleet-wide reports such as dossiq's lead time metrics answer him.
 - GIVEN an instance that already has a group `controllers`
 - WHEN the `kvk` example set is installed and then removed
 - THEN the group `controllers` still exists
+
+### Requirement: The kvk cast carries the team lines of board Team vandaag
+
+The `kvk` example set SHALL give each staff member of team registratie the short line board kvk/LpTeamLead prints under
+their name as `department`, and a display name without a title.
+
+#### Scenario: Team vandaag lines
+- **GIVEN** the gathered `kvk` set
+- **THEN** Sanne Verhoeven reads "frontoffice · balie 2", Yusuf Demir "backoffice", Iris Brouwer "UBO-register",
+  Petra Kwakman "handhaving", Lotte de Graaf "deponeringen", Noor El Idrissi "afscherming en privacy" and
+  Thomas Akkerman "juridische zaken"
+- **AND** no staff display name starts with "mr."
+
+### Requirement: A set's objects belong to the organisation named after the set
+
+When the instance has an OpenRegister organisation whose slug is the set's id, an install MUST write every object
+it creates for that organisation, so the object carries it. When the instance has no such organisation, the install
+MUST write the object as before. Objects the install keeps or changes MUST keep their organisation.
+
+#### Scenario: Sanne's case belongs to Gemeente Zuiddrecht
+- GIVEN the set `zuiddrecht`, whose cast declares the organisation with slug `zuiddrecht`
+- WHEN an administrator installs the set with occ
+- THEN the case "Verlichting fietspad Lindelaan" carries the organisation `zuiddrecht`
+- AND the Zuiddrecht portal lists it under Sanne's Mijn zaken
+
+#### Scenario: No organisation named after the set
+- GIVEN an instance without an organisation whose slug is the set's id
+- WHEN the set is installed
+- THEN each object is written as before
+
+### Requirement: A value the store keeps in another form is kept
+
+The install's read-back, and the remove's check that a change is still in place, SHALL count a value as kept when the store holds the same number, the same moment in another offset, or null for an empty text.
+
+#### Scenario: A moment stored in UTC
+- **GIVEN** a change sets `agendaPublishedAt` to `2026-09-15T09:00:00+02:00` and the store keeps `2026-09-15T07:00:00+00:00`
+- **WHEN** the set is installed
+- **THEN** the report SHALL NOT list the field as written but not kept

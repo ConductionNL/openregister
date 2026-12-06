@@ -74,7 +74,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @param IndexReconciliationProbes|null           $indexProbes  The search index probes, added to the shipped set.
 	 * @param PublishedDigestProbes|null               $digestProbes The published file digest probe, added to the shipped set.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
@@ -156,7 +156,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 *
 	 * @throws ConsistencyCheckWouldWriteException When the probe's query would write.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function run(string $slug, array $probe): array {
 		if (is_string($probe['skip'] ?? null) === true) {
@@ -366,7 +366,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @return array<string, mixed>|null The repair plan, or null when no such probe.
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function repairPlan(string $slug): ?array {
 		if (array_key_exists($slug, $this->probes) === false) {

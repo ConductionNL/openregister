@@ -204,8 +204,8 @@ class ViewScopeApplierTest extends TestCase {
 
 		$query = $this->applier()->applyRequired(query: ['_limit' => 200], viewIds: ['view-uuid']);
 
-		$this->assertSame(expected: 'p-1', actual: $query['project']);
-		$this->assertSame(expected: 200, actual: $query['_limit']);
+		$this->assertSame('p-1', $query['project']);
+		$this->assertSame(200, $query['_limit']);
 	}//end testAnAccessLinkViewsPropertyFiltersBoundTheRows()
 
 	/**
@@ -218,7 +218,7 @@ class ViewScopeApplierTest extends TestCase {
 
 		$query = $this->applier()->applyRequired(query: ['project' => 'p-2'], viewIds: ['view-uuid']);
 
-		$this->assertSame(expected: 'p-1', actual: $query['project']);
+		$this->assertSame('p-1', $query['project']);
 	}//end testACallerValueCannotWidenTheViewsFilter()
 
 	/**
@@ -234,7 +234,7 @@ class ViewScopeApplierTest extends TestCase {
 
 		$query = $this->applier()->applyRequired(query: [], viewIds: ['view-a', 'view-b']);
 
-		$this->assertSame(expected: ['p-1', 'p-2'], actual: $query['project']);
+		$this->assertSame(['p-1', 'p-2'], $query['project']);
 	}//end testTwoViewsOnOnePropertyAreOred()
 
 	/**
@@ -249,10 +249,10 @@ class ViewScopeApplierTest extends TestCase {
 
 		$query = $this->applier()->applyRequired(query: [], viewIds: ['view-uuid']);
 
-		$this->assertArrayNotHasKey(key: '_rbac', array: $query);
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $query);
-		$this->assertArrayNotHasKey(key: 'status', array: $query);
-		$this->assertArrayNotHasKey(key: 'owner', array: $query['@self']);
+		$this->assertArrayNotHasKey('_rbac', $query);
+		$this->assertArrayNotHasKey('_unreadFor', $query);
+		$this->assertArrayNotHasKey('status', $query);
+		$this->assertArrayNotHasKey('owner', $query['@self']);
 	}//end testAStoredViewCannotSetAControlParameter()
 
 	/**
@@ -266,7 +266,7 @@ class ViewScopeApplierTest extends TestCase {
 
 		$query = $this->applier()->apply(query: ['project' => 'p-2'], viewIds: ['view-uuid']);
 
-		$this->assertSame(expected: 'p-2', actual: $query['project']);
+		$this->assertSame('p-2', $query['project']);
 	}//end testAnOrdinarySearchKeepsItsOwnPropertyFilters()
 
 	/**
@@ -275,7 +275,7 @@ class ViewScopeApplierTest extends TestCase {
 	 * @return void
 	 */
 	public function testASlugNamedViewIsReadAsIds(): void {
-		$bound = $this->createMock(originalClassName: ViewBoundIds::class);
+		$bound = $this->createMock(ViewBoundIds::class);
 		$bound->expects($this->once())->method('resolve')
 			->with(['registers' => ['planninq'], 'schemas' => ['task']])
 			->willReturn(['registers' => [27], 'schemas' => [42]]);
@@ -284,14 +284,14 @@ class ViewScopeApplierTest extends TestCase {
 		$applier = new ViewScopeApplier(
 			viewQueries: new StoredViewQueries(
 				viewMapper: $this->viewMapper,
-				views: $this->createMock(originalClassName: ViewService::class)
+				views: $this->createMock(ViewService::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			boundIds: $bound
 		);
 		$query   = $applier->applyRequired(query: [], viewIds: ['view-uuid']);
 
-		$this->assertSame(expected: [27], actual: $query['@self']['register']);
-		$this->assertSame(expected: [42], actual: $query['@self']['schema']);
+		$this->assertSame([27], $query['@self']['register']);
+		$this->assertSame([42], $query['@self']['schema']);
 	}//end testASlugNamedViewIsReadAsIds()
 }//end class

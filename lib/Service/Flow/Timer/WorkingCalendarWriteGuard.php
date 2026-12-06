@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
  */
 
 declare(strict_types=1);
@@ -79,7 +79,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @return boolean True when the object's schema is `working-calendar`.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 	 */
 	public function isWorkingCalendar(ObjectEntity $object): bool {
 		$reference = $object->getSchema();
@@ -110,7 +110,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\FlowTimerValidationException On a refused definition.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
 	 */
 	public function assertValid(array $definition, ?string $fallbackSlug = null): void {
 		if (trim((string)($definition['slug'] ?? '')) === '' && $fallbackSlug !== null) {
@@ -128,7 +128,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 * @return array{count: int, timers: array<int, string>} The number of armed
 	 *         or suspended timers and up to ten of their uuids.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
 	public function deletionBlockers(string $calendarSlug): array {
 		$count = $this->timers->countOpenByCalendarSlug(calendarSlug: $calendarSlug);
@@ -152,7 +152,7 @@ class WorkingCalendarWriteGuard implements WorkingCalendarWriteGuardInterface {
 	 *
 	 * @return string The message, naming the count and the sample.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
 	public function blockedMessage(string $calendarSlug, array $blockers): string {
 		return sprintf(

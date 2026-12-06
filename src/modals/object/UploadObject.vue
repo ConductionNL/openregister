@@ -9,9 +9,9 @@ import {
 </script>
 
 <template>
-	<NcDialog name="Upload Object" size="normal" noClose>
+	<CnDialog :name="t('openregister', 'Upload object')" size="normal" noClose>
 		<NcNoteCard v-if="success" type="success">
-			<p>Object successfully uploaded</p>
+			<p>{{ t('openregister', 'Object successfully uploaded') }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -25,7 +25,7 @@ import {
 				<template #icon>
 					<ArrowLeft :size="20" />
 				</template>
-				Back to Register
+				{{ t('openregister', 'Back to Register') }}
 			</NcButton>
 			<NcButton
 				v-if="registers.value?.id && schemas.value?.id"
@@ -34,7 +34,7 @@ import {
 				<template #icon>
 					<ArrowLeft :size="20" />
 				</template>
-				Back to Schema
+				{{ t('openregister', 'Back to Schema') }}
 			</NcButton>
 			<CloseCancelButton :label="success ? 'Close' : 'Cancel'" @click="closeModal" />
 			<NcButton
@@ -51,18 +51,18 @@ import {
 					<NcLoadingIcon v-if="loading" :size="20" />
 					<Upload v-if="!loading" :size="20" />
 				</template>
-				Upload
+				{{ t('openregister', 'Upload') }}
 			</NcButton>
 		</template>
 
 		<div v-if="!success" class="formContainer">
 			<div v-if="registers?.value?.id && success === null">
-				<b>Register:</b> {{ registers.value.label }}
-				<NcButton @click="registers.value = null"> Edit Register </NcButton>
+				<b>{{ t('openregister', 'Register:') }}</b> {{ registers.value.label }}
+				<NcButton @click="registers.value = null"> {{ t('openregister', 'Edit Register') }} </NcButton>
 			</div>
 			<div v-if="schemas.value?.id && success === null">
-				<b>Schema:</b> {{ schemas.value.label }}
-				<NcButton @click="schemas.value = null"> Edit Schema </NcButton>
+				<b>{{ t('openregister', 'Schema:') }}</b> {{ schemas.value.label }}
+				<NcButton @click="schemas.value = null"> {{ t('openregister', 'Edit Schema') }} </NcButton>
 			</div>
 
 			<!-- STAGE 1 -->
@@ -110,19 +110,19 @@ import {
 						<template #icon>
 							<AutoFix :size="20" />
 						</template>
-						Prettify
+						{{ t('openregister', 'Prettify') }}
 					</NcButton>
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -150,7 +150,7 @@ function registerUploadType(newObject) {
 export default {
 	name: 'UploadObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

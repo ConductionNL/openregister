@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -97,9 +98,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noteCases
 	 */
+	#[DataProvider('noteCases')]
 	public function testNoteRefusal(array $data, string $expected): void {
 		$notes = new ExampleSetNotes($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $notes->refusal($data, self::USERS));
@@ -129,9 +129,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readStateCases
 	 */
+	#[DataProvider('readStateCases')]
 	public function testReadStateRefusal(array $data, string $expected): void {
 		$states = new ExampleSetReadStates($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $states->refusal($data, self::USERS));
@@ -161,9 +160,8 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider watcherCases
 	 */
+	#[DataProvider('watcherCases')]
 	public function testWatcherRefusal(array $data, string $expected): void {
 		$watchers = new ExampleSetWatchers($this->createMock(ContainerInterface::class));
 		$this->assertSame($expected, $watchers->refusal($data, self::USERS));
@@ -185,7 +183,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 					$this->assertSame(['alice', 'o-1', 'r', 's', null], $args);
 					$this->assertInstanceOf(DateTime::class, $sighting->getLastSeenAt());
 					$this->assertSame('2025-03-04T05:06:07+00:00', $sighting->getLastSeenAt()->format('c'));
-					return $this->createMock(ObjectReadState::class);
+					return new ObjectReadState();
 				}
 
 				$this->assertSame(['bob', 'o-2', null, null, null], $args);
@@ -316,7 +314,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 		$entry  = ['user' => 'alice', 'objectUuid' => 'o-1'];
 		$states = $this->createMock(ObjectReadStateMapper::class);
 		$states->method('findOne')->willReturnOnConsecutiveCalls(
-			$this->createMock(ObjectReadState::class),
+			new ObjectReadState(),
 			null,
 			$this->throwException(new RuntimeException('x'))
 		);

@@ -6537,9 +6537,9 @@ class RenderObjectTest extends TestCase {
 		$rendered = $this->handler->renderEntity(entity: $entity, _extend: []);
 
 		$this->assertSame(
-			expected: [101, 102],
-			actual: $rendered->getFiles(),
-			message: 'Lightweight default must surface the integer ID list from getFileIdsForObjects.'
+			[101, 102],
+			$rendered->getFiles(),
+			'Lightweight default must surface the integer ID list from getFileIdsForObjects.'
 		);
 	}//end testRenderEntityEmitsLightweightFileIdsWhenExtendOmitsFiles()
 
@@ -6591,9 +6591,9 @@ class RenderObjectTest extends TestCase {
 		$result = $this->invokePrivate(method: 'setLightweightFileIds', args: [$subEntity]);
 
 		$this->assertSame(
-			expected: [201, 202],
-			actual: $result->getFiles(),
-			message: 'Cache-miss sub-entity must fall through to single-UUID lookup, not return [].'
+			[201, 202],
+			$result->getFiles(),
+			'Cache-miss sub-entity must fall through to single-UUID lookup, not return [].'
 		);
 	}//end testSetLightweightFileIdsCacheMissFallsThroughToSingleLookup()
 
@@ -6615,8 +6615,8 @@ class RenderObjectTest extends TestCase {
 		$resultNoFiles = $this->invokePrivate(method: 'setLightweightFileIds', args: [$entityNoFiles]);
 		$resultWithFiles = $this->invokePrivate(method: 'setLightweightFileIds', args: [$entityWithFiles]);
 
-		$this->assertSame(expected: [], actual: $resultNoFiles->getFiles());
-		$this->assertSame(expected: [7, 8], actual: $resultWithFiles->getFiles());
+		$this->assertSame([], $resultNoFiles->getFiles());
+		$this->assertSame([7, 8], $resultWithFiles->getFiles());
 	}//end testSetLightweightFileIdsCacheHitReturnsCachedValue()
 
 	/**

@@ -191,7 +191,7 @@ class RegisterCalendarSearchGoldenTest extends TestCase {
 		$events = $calendar->search(
 			($scenario['pattern'] ?? ''),
 			[],
-			($scenario['options'] ?? []),
+			($scenario['options'] ?? ['types' => []]),
 			($scenario['limit'] ?? null),
 			($scenario['offset'] ?? null)
 		);

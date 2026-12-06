@@ -4,7 +4,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editEndpoint'"
 		:name="
 			endpointStore.endpointItem?.id
@@ -32,13 +32,13 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 					maxlength="255" />
 				<NcSelect
 					v-model="endpointStore.endpointItem.method"
-					inputLabel="Endpoint Store Endpoint Item Method"
+					:inputLabel="t('openregister', 'Method*')"
 					:options="methodOptions"
 					:label="t('openregister', 'Method*')"
 					:placeholder="t('openregister', 'Select HTTP method')" />
 				<NcSelect
 					v-model="endpointStore.endpointItem.targetType"
-					inputLabel="Endpoint Store Endpoint Item Target Type"
+					:inputLabel="t('openregister', 'Target Type*')"
 					:options="targetTypeOptions"
 					:label="t('openregister', 'Target Type*')"
 					:placeholder="t('openregister', 'Select target type')" />
@@ -81,13 +81,13 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcSelect,
 	NcTextArea,
 	NcTextField,
@@ -98,7 +98,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 export default {
 	name: 'EditEndpoint',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,

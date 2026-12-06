@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\OutboundMailLinkRecorderInterface;
  * A sent mail has no Mail app message: the account and message ids are 0 and
  * the uid is the `Message-ID`, which keeps the row unique per message.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 
@@ -57,7 +57,7 @@ class OutboundMailLinkWriter implements OutboundMailLinkRecorderInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function record(MailObjectBinding $object, string $rfcMessageId, string $subject, string $recipient): void {
 		$now = new DateTime();

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
  */
 
 declare(strict_types=1);
@@ -147,8 +147,8 @@ final class DuplicateTextRuleTest extends TestCase {
 		$register->setSchemas([1]);
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-dedup' => ['matchRules' => $rules, 'threshold' => 0.9]]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-dedup' => ['matchRules' => $rules, 'threshold' => 0.9]]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findInIds')->willReturn($schema);
 

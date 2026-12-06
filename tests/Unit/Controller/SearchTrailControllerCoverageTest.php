@@ -11,6 +11,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SearchTrailControllerFactory;
@@ -104,7 +105,7 @@ class SearchTrailControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroyWithExistingTrail(): void {
-		$trailMock = $this->createMock(\OCA\OpenRegister\Db\SearchTrail::class);
+		$trailMock = new \OCA\OpenRegister\Db\SearchTrail();
 		$this->searchTrailService->method('getSearchTrail')
 			->with(1)
 			->willReturn($trailMock);
@@ -176,9 +177,7 @@ class SearchTrailControllerCoverageTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider guardedEndpointProvider
-	 */
+	#[DataProvider('guardedEndpointProvider')]
 	public function testGuardedEndpointRejectsNonAdminWith403(string $method, array $args): void {
 		$controller = $this->buildNonAdminController();
 

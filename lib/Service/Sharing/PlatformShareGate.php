@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
  * the same owner-checked path the object's own share panel uses, so the
  * object's share list and the platform see the same share, once.
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 final class PlatformShareGate {
 
@@ -77,7 +77,7 @@ final class PlatformShareGate {
 	 *
 	 * @return bool True only when the schema declares `platformSharing: true`.
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function isOffered(Schema $schema): bool {
 		return (($schema->getConfiguration() ?? [])[self::CONFIGURATION_KEY] ?? false) === true;
@@ -98,7 +98,7 @@ final class PlatformShareGate {
 	 *
 	 * @return array<string, mixed> The created grant, with the verbs its bits granted and its note.
 	 *
-	 * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+	 * @spec openspec/specs/platform-share-provider/spec.md
 	 */
 	public function share(ObjectEntity $object, Schema $schema, GrantRequest $request): array {
 		if ($this->isOffered(schema: $schema) === false) {

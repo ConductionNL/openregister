@@ -47,13 +47,13 @@ v-for="verb in verbs"
 		<table v-else class="machine-credentials__table" data-test="mc-list">
 			<thead>
 				<tr>
-					<th>{{ t('openregister', 'Name') }}</th>
-					<th>{{ t('openregister', 'Group') }}</th>
-					<th>{{ t('openregister', 'Contact name') }}</th>
-					<th>{{ t('openregister', 'Grant') }}</th>
-					<th>{{ t('openregister', 'Expires') }}</th>
-					<th>{{ t('openregister', 'Last used') }}</th>
-					<th>{{ t('openregister', 'Actions') }}</th>
+					<th scope="col">{{ t('openregister', 'Name') }}</th>
+					<th scope="col">{{ t('openregister', 'Group') }}</th>
+					<th scope="col">{{ t('openregister', 'Contact name') }}</th>
+					<th scope="col">{{ t('openregister', 'Grant') }}</th>
+					<th scope="col">{{ t('openregister', 'Expires') }}</th>
+					<th scope="col">{{ t('openregister', 'Last used') }}</th>
+					<th scope="col">{{ t('openregister', 'Actions') }}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -96,7 +96,7 @@ const ENDPOINT = '/apps/openregister/api/admin/machine-credentials'
  *
  * The token is shown once, right after it is created; the list never carries it.
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+ * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
  */
 export default {
 	name: 'MachineCredentials',
@@ -130,6 +130,7 @@ export default {
 		/**
 		 * The verbs a grant can carry.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @return {Array<{id: string, label: string}>} The verbs
 		 */
 		verbs() {
@@ -152,9 +153,12 @@ export default {
 	},
 
 	methods: {
+		t,
+
 		/**
 		 * A blank form.
 		 *
+		 * @spec exclude UI plumbing — a blank form for the template.
 		 * @return {object} The form
 		 */
 		emptyForm() {
@@ -164,6 +168,7 @@ export default {
 		/**
 		 * Read every service account.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -181,6 +186,7 @@ export default {
 		/**
 		 * Switch a verb on the grant on or off.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @param {string} verb The verb
 		 * @param {boolean} on Whether it is granted
 		 * @return {void}
@@ -193,6 +199,7 @@ export default {
 		/**
 		 * The request body for the form.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @return {object} The body
 		 */
 		payload() {
@@ -217,6 +224,7 @@ export default {
 		/**
 		 * Create the credential and show its token once.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @return {Promise<void>}
 		 */
 		async create() {
@@ -238,6 +246,7 @@ export default {
 		/**
 		 * Revoke a service account's credentials.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @param {object} account The account
 		 * @return {Promise<void>}
 		 */
@@ -254,6 +263,7 @@ export default {
 		/**
 		 * The account's first token, or an empty one.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @param {object} account The account
 		 * @return {object} The token
 		 */
@@ -264,6 +274,7 @@ export default {
 		/**
 		 * The grant's verbs and schemas in one line.
 		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 		 * @param {object} account The account
 		 * @return {string} The summary
 		 */
@@ -277,6 +288,7 @@ export default {
 		/**
 		 * An ISO date in the viewer's locale.
 		 *
+		 * @spec exclude UI plumbing — date formatting for display.
 		 * @param {string|null} iso The date
 		 * @return {string} The date to show
 		 */
@@ -291,6 +303,7 @@ export default {
 		/**
 		 * A Unix timestamp in the viewer's locale, or never.
 		 *
+		 * @spec exclude UI plumbing — time formatting for display.
 		 * @param {number|null} timestamp The time
 		 * @return {string} The time to show
 		 */

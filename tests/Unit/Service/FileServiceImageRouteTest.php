@@ -30,7 +30,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\OpenRegister\Service\FileService
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */
 final class FileServiceImageRouteTest extends TestCase {
 	use PdfAnonymiseHarness;

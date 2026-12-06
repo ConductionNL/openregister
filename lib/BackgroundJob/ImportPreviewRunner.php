@@ -34,12 +34,15 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Service\Import\ImportCommit;
+use OCA\OpenRegister\Service\Import\BaseImportRun;
 use OCA\OpenRegister\Service\Import\ImportJobTracker;
 use OCA\OpenRegister\Db\ImportPreviewFinderInterface;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
+use OCP\IUserManager;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -65,6 +68,13 @@ class ImportPreviewRunner extends QueuedJob {
 	public const PHASE_COMMIT = 'commit';
 
 	/**
+	 * Write a confirmed whole base: its register, schemas and every table.
+	 *
+	 * @var string
+	 */
+	public const PHASE_BASE = 'base';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                  $time          Time factory.
@@ -72,6 +82,9 @@ class ImportPreviewRunner extends QueuedJob {
 	 * @param ImportPreviewServiceInterface $service       The preview lifecycle.
 	 * @param LoggerInterface               $logger        Logger.
 	 * @param ImportJobTracker|null         $tracker       The bulk job each phase runs as.
+	 * @param BaseImportRun|null            $baseRun       Writes a confirmed whole base.
+	 * @param IUserManager|null             $userManager   Finds the administrator who confirmed a base.
+	 * @param IUserSession|null             $userSession   The session a base import acts in.
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -79,6 +92,9 @@ class ImportPreviewRunner extends QueuedJob {
 		private readonly ImportPreviewServiceInterface $service,
 		private readonly LoggerInterface $logger,
 		private readonly ?ImportJobTracker $tracker=null,
+		private readonly ?BaseImportRun $baseRun=null,
+		private readonly ?IUserManager $userManager=null,
+		private readonly ?IUserSession $userSession=null,
 	) {
 		parent::__construct(time: $time);
 
@@ -96,6 +112,11 @@ class ImportPreviewRunner extends QueuedJob {
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
 	 */
 	protected function run($argument): void {
+		if ($this->phase(argument: $argument) === self::PHASE_BASE) {
+			$this->runBase(argument: $argument);
+			return;
+		}
+
 		$preview = $this->loadPreview(argument: $argument);
 		if ($preview === null) {
 			return;
@@ -111,6 +132,33 @@ class ImportPreviewRunner extends QueuedJob {
 			$this->logFailure(argument: $argument, exception: $exception);
 		}
 	}//end run()
+
+	/**
+	 * Write a confirmed whole base as the administrator who confirmed it.
+	 *
+	 * @param mixed $argument The job argument: job_id.
+	 *
+	 * @return void
+	 */
+	private function runBase(mixed $argument): void {
+		if ($this->baseRun === null) {
+			return;
+		}
+
+		$job = $this->baseRun->runnable(id: (int) ($argument['job_id'] ?? 0));
+		if ($job === null) {
+			$this->logger->warning(message: '[ImportPreviewRunner] Base import job '.(string) ($argument['job_id'] ?? '?').' is gone or not running');
+			return;
+		}
+
+		$user = $this->userManager?->get((string) $job['startedBy']);
+		$this->userSession?->setUser($user);
+		try {
+			$this->baseRun->run(job: $job, user: $user);
+		} finally {
+			$this->userSession?->setUser(null);
+		}
+	}//end runBase()
 
 	/**
 	 * The preview named by the job argument, or null when it is missing or gone.

@@ -7,8 +7,9 @@
  * @e2e anonymisation-disclosure::an-operator-sees-a-step-that-is-off
  * @e2e anonymisation-disclosure::an-administrator-reads-the-measured-figures
  * @e2e anonymisation-disclosure::an-external-endpoint-is-unknown-until-someone-states-it
+ * @e2e anonymisation-disclosure::an-officer-sees-where-the-text-went
  *
- * Two parts, from the two changes of this chain.
+ * Three parts, from the two changes of this chain.
  *
  * 1. anonymisation-discloses-itself-pipeline 2.3 (REQ-ADI-006): the page lists
  *    every step that changes a document's content with its state, and a step
@@ -29,6 +30,14 @@
  *    come from `occ openregister:anonymisation:evaluate --method regex`, which
  *    `seed.sh` runs. Without it the first test of this part fails and names that
  *    command.
+ *
+ * 3. anonymisation-discloses-itself-pipeline 2.4 (REQ-ADI-005, "an officer sees
+ *    where the text went"): a file whose text went to Presidio lists that
+ *    disclosure (service, host, size) in the Files sidebar's Extraction tab,
+ *    and a file extracted with the regex detector says its text was not sent
+ *    outside this server. The disclosure is recorded BEFORE the text is sent,
+ *    so an endpoint nobody listens on (port 9) still produces one, which is the
+ *    point: a failed send is still text that left for somewhere.
  *
  * The other scenarios of these requirements are excluded in the spec delta and
  * covered by PHPUnit.
@@ -166,6 +175,10 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 			},
 		})
 		expect(prepared.status(), `preparing the file settings failed: ${await prepared.text()}`).toBe(200)
+
+		// The backend state is cached for 60 s; probe Presidio afresh, as the page's connection test does.
+		const probed = await admin.post(`${API}/admin/anonymisation/test-connection`, { data: { method: 'presidio' } })
+		expect(probed.status(), `probing Presidio failed: ${await probed.text()}`).toBe(200)
 	})
 
 	test.afterAll(async () => {
@@ -247,5 +260,107 @@ test.describe.serial('anonymisation-discloses-itself: the detector on the file c
 		await openEntityRecognition(page)
 		await expect(page.locator('#training-use-presidio')).toHaveValue('excluded', { timeout: 30_000 })
 		await expect(page.locator('#retention-presidio')).toHaveValue('P30D')
+	})
+})
+
+test.describe.serial('anonymisation-discloses-itself-pipeline: an officer sees where the text went', () => {
+	const RUN = Math.random().toString(36).slice(2, 10)
+	const KEYS = ['entityRecognitionEnabled', 'entityRecognitionMethod', 'presidioApiEndpoint']
+	const found: Record<string, unknown> = {}
+	let api: APIRequestContext
+	const paths: string[] = []
+
+	/**
+	 * Upload a text file to the administrator's Files and extract it.
+	 *
+	 * @param name The file name
+	 * @return The file id
+	 */
+	async function extractedFile(name: string): Promise<number> {
+		const dav = `/remote.php/dav/files/${ADMIN}/${name}`
+		const put = await api.put(dav, { data: 'Melding van Jan Jansen, jan.jansen@example.org, 06-12345678. Lantaarnpaal kapot.\n' })
+		expect(put.status(), `uploading ${name} failed`).toBeLessThan(300)
+		paths.push(dav)
+		const found = await api.fetch(dav, {
+			method: 'PROPFIND',
+			headers: { Depth: '0', 'Content-Type': 'application/xml' },
+			data: '<?xml version="1.0"?><d:propfind xmlns:d="DAV:" xmlns:oc="http://owncloud.org/ns"><d:prop><oc:fileid/></d:prop></d:propfind>',
+		})
+		const id = Number(/<oc:fileid>(\d+)</.exec(await found.text())?.[1])
+		expect(id, `no file id for ${name}`).toBeGreaterThan(0)
+		const extracted = await api.post(`${API}/files/${id}/extract`)
+		expect(extracted.status(), `extracting ${name} failed: ${await extracted.text()}`).toBe(200)
+		return id
+	}
+
+	/**
+	 * Open a file's Files sidebar on the Extraction tab.
+	 *
+	 * @param page The browser page
+	 * @param id The file id
+	 * @return The tab's disclosure block
+	 */
+	async function disclosuresOf(page: Page, id: number) {
+		await page.goto(`/index.php/apps/files/files/${id}?dir=/&opendetails=true`, { waitUntil: 'domcontentloaded' })
+		const tab = page.getByRole('tab', { name: 'Extraction' })
+		await expect(tab, 'the Files sidebar has no Extraction tab').toBeVisible({ timeout: 30_000 })
+		await tab.click()
+		const block = page.locator('.text-disclosures')
+		await expect(block).toBeVisible({ timeout: 20_000 })
+		return block
+	}
+
+	test.beforeAll(async () => {
+		api = await pwRequest.newContext({
+			baseURL: BASE,
+			extraHTTPHeaders: {
+				Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}`,
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+		const settings = await (await api.get(`${API}/settings/files`)).json()
+		for (const key of KEYS) {
+			found[key] = settings[key]
+		}
+	})
+
+	test.afterAll(async () => {
+		await api.patch(`${API}/settings/files`, { data: found })
+		for (const path of paths) {
+			await api.delete(path).catch(() => {})
+		}
+		await api.dispose()
+	})
+
+	test.use({ storageState: STORAGE_STATE })
+
+	test('a file whose text went to Presidio lists that disclosure in its Extraction tab', async ({ page }) => {
+		const set = await api.patch(`${API}/settings/files`, {
+			data: { entityRecognitionEnabled: true, entityRecognitionMethod: 'presidio', presidioApiEndpoint: PRESIDIO_ENDPOINT },
+		})
+		expect(set.status()).toBe(200)
+		const id = await extractedFile(`disclosed-${RUN}.txt`)
+
+		const listed = await (await api.get(`${API}/files/${id}/anonymisation/disclosures`)).json()
+		expect(listed.disclosures, 'the extraction recorded no disclosure').toHaveLength(1)
+
+		const block = await disclosuresOf(page, id)
+		await expect(block).toContainText('Text sent outside this server')
+		const item = block.locator('.text-disclosures__item')
+		await expect(item).toHaveCount(1)
+		await expect(item.locator('.text-disclosures__service')).toHaveText('Presidio')
+		await expect(item.locator('.text-disclosures__host')).toHaveText('127.0.0.1:9')
+		await expect(item).toContainText(`${listed.disclosures[0].bytes}`)
+	})
+
+	test('a file extracted with the regex detector says its text stayed on this server', async ({ page }) => {
+		const set = await api.patch(`${API}/settings/files`, { data: { entityRecognitionEnabled: true, entityRecognitionMethod: 'regex' } })
+		expect(set.status()).toBe(200)
+		const id = await extractedFile(`kept-${RUN}.txt`)
+
+		const block = await disclosuresOf(page, id)
+		await expect(block).toContainText('The text of this file was not sent outside this server.')
+		await expect(block.locator('.text-disclosures__item')).toHaveCount(0)
 	})
 })

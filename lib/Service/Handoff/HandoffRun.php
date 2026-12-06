@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Handoff;
  * Built by {@see HandoffService} after the target create and passed to its
  * provenance, audit and event helpers; it never leaves that class (ADR-011 Rule 3).
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 final class HandoffRun {
 
@@ -42,7 +42,7 @@ final class HandoffRun {
 	 * @param HandoffPlan   $plan   The plan (request, source, source schema, declared entry).
 	 * @param HandoffTarget $target The created target object, in its magic-table context.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	public function __construct(
 		public readonly HandoffPlan $plan,

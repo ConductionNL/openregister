@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+ * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use Closure;
  * The declaration reader, closed vocabulary, fallback and field name that
  * FlowNodeTaxonomyResolver checks one declared value against.
  *
- * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+ * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
  */
 final class FlowTaxonomyVocabulary {
 	/**
@@ -40,7 +40,7 @@ final class FlowTaxonomyVocabulary {
 	 * @param string             $fallback    What an undeclared node reports.
 	 * @param string             $what        The field name, for the log.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-both-are-optional-and-a-node-that-declares-neither-still-works
 	 */
 	public function __construct(
 		public readonly Closure $declaration,

@@ -163,7 +163,7 @@ class UserTaskNodeTest extends TestCase {
 				function (array $config, FlowTimerAct $act) use (&$armed) {
 					$armed = $config;
 
-					return $this->createMock(FlowTimer::class);
+					return new FlowTimer();
 				}
 			);
 
@@ -213,7 +213,7 @@ class UserTaskNodeTest extends TestCase {
 				function (array $config, FlowTimerAct $act) use (&$armed) {
 					$armed = $config;
 
-					return $this->createMock(FlowTimer::class);
+					return new FlowTimer();
 				}
 			);
 
@@ -678,6 +678,30 @@ class UserTaskNodeTest extends TestCase {
 		$this->assertSame(Task::STATE_TERMINATED, $bag['state']);
 	}//end testATerminatedTaskIsDistinguishableFromARejection()
 
+	/**
+	 * A step that opts in with failOnWithdraw fails on a terminated task; a completed one still answers.
+	 */
+	public function testAFlowThatOptsInStopsOnAWithdrawnTask(): void {
+		$state = new FlowResumeState();
+		$state->forNode(nodeId: 'ask')->set(key: FlowTaskBridge::SLOT_TASK_UUID, value: 't-1');
+		$this->bridge->method('taskOrNull')->willReturnOnConsecutiveCalls(
+			$this->task(state: Task::STATE_TERMINATED),
+			$this->task(state: Task::STATE_COMPLETED)
+		);
+
+		try {
+			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $this->config(['failOnWithdraw' => true]), context: $this->context($state)));
+			$this->fail('Expected a FlowStop.');
+		} catch (FlowStop $stop) {
+			$this->assertTrue($stop->isError());
+			$this->assertStringContainsString('Withdrawn', $stop->getMessage());
+			$this->assertStringContainsString(Task::STATE_TERMINATED, $stop->getMessage());
+		}
+
+		$out = $this->node->execute(new FlowNodeCall(items: $this->items(), config: $this->config(['failOnWithdraw' => true]), context: $this->context($state)));
+		$this->assertTrue($out[0][FlowItems::JSON]['task']['decided']);
+	}//end testAFlowThatOptsInStopsOnAWithdrawnTask()
+
 	// ---- Independence of several nodes -------------------------------------
 
 	/**
@@ -851,7 +875,7 @@ class UserTaskNodeTest extends TestCase {
 			$this->assertContains($key, $keys, 'a form field over a key the node ignores looks like it works and changes nothing');
 		}
 
-		foreach (['title', 'description', 'candidateUsers', 'candidateGroups', 'candidateRole', 'routingStrategy', 'routingFallback', 'priority', 'dueAt', 'expiresAt', 'outcomes', 'outcomeKey', 'failOnReject', 'heartbeatMinutes', 'advance'] as $required) {
+		foreach (['title', 'description', 'candidateUsers', 'candidateGroups', 'candidateRole', 'routingStrategy', 'routingFallback', 'priority', 'dueAt', 'expiresAt', 'outcomes', 'outcomeKey', 'failOnReject', 'failOnWithdraw', 'heartbeatMinutes', 'advance'] as $required) {
 			$this->assertContains($required, $formKeys);
 		}
 

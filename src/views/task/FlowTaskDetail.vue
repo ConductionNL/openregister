@@ -125,6 +125,34 @@
 						{{ completeLabel(outcome) }}
 					</NcButton>
 				</section>
+
+				<section
+					v-if="audit.length > 0"
+					class="taskAudit"
+					data-testid="task-audit">
+					<h2>{{ t('openregister', 'Audit trail') }}</h2>
+					<table class="taskAuditTable">
+						<thead>
+							<tr>
+								<th scope="col">{{ t('openregister', 'Date') }}</th>
+								<th scope="col">{{ t('openregister', 'Action') }}</th>
+								<th scope="col">{{ t('openregister', 'User') }}</th>
+								<th scope="col">{{ t('openregister', 'Reason') }}</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr
+								v-for="entry in audit"
+								:key="entry.id"
+								:data-action="entry.action">
+								<td>{{ formatDateTime(entry.created) }}</td>
+								<td>{{ entry.action }}</td>
+								<td>{{ auditActor(entry) }}</td>
+								<td>{{ entry.reason || '' }}</td>
+							</tr>
+						</tbody>
+					</table>
+				</section>
 			</template>
 		</div>
 	</NcAppContent>
@@ -170,6 +198,7 @@ export default {
 			loading: true,
 			notFound: false,
 			acting: false,
+			audit: [],
 		}
 	},
 
@@ -433,6 +462,45 @@ export default {
 			} finally {
 				this.loading = false
 			}
+			await this.loadAudit(uuid)
+		},
+
+		/**
+		 * Read the task's audit trail. It is a supplement to the page: when it
+		 * cannot be read the section stays hidden and the task still shows.
+		 *
+		 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/tasks.md#task-4.2
+		 * @param {string} uuid The task uuid.
+		 * @return {Promise<void>} Resolves when the read settled.
+		 */
+		async loadAudit(uuid) {
+			this.audit = []
+			if (this.task === null || uuid === '') {
+				return
+			}
+			try {
+				const response = await axios.get(flowTaskUrl(`${uuid}/audit`))
+				const results = response.data?.results
+				this.audit = Array.isArray(results) ? results : []
+			} catch (error) {
+				// eslint-disable-next-line no-console
+				console.warn('[FlowTaskDetail] audit read failed', error)
+			}
+		},
+
+		/**
+		 * Who took an audit step, and for whom when it was on someone's behalf.
+		 *
+		 * @spec exclude UI wording — joins the actor and onBehalfOf fields
+		 * @param {object} entry The audit entry.
+		 * @return {string} The label.
+		 */
+		auditActor(entry) {
+			const actor = String(entry?.actor || '')
+			const onBehalfOf = String(entry?.onBehalfOf || '')
+			return onBehalfOf !== '' && onBehalfOf !== actor
+				? `${actor} (${onBehalfOf})`
+				: actor
 		},
 
 		/**
@@ -517,6 +585,23 @@ export default {
 		},
 
 		/**
+		 * A locale date and time for an audit entry.
+		 *
+		 * @spec exclude UI wording — audit timestamp formatting only
+		 * @param {string|null} value The ISO timestamp.
+		 * @return {string} The formatted date and time, or ''.
+		 */
+		formatDateTime(value) {
+			if (!value) {
+				return ''
+			}
+			const parsed = new Date(value)
+			return Number.isNaN(parsed.getTime())
+				? String(value)
+				: parsed.toLocaleString()
+		},
+
+		/**
 		 * A locale date for a due value the temporal projection could not
 		 * turn into day counts.
 		 *
@@ -568,6 +653,27 @@ export default {
 
 .taskFactsTable td.overdue {
 	color: var(--color-error-text);
+	font-weight: 600;
+}
+
+.taskAudit {
+	margin-top: 24px;
+}
+
+.taskAuditTable {
+	border-collapse: collapse;
+	width: 100%;
+}
+
+.taskAuditTable th,
+.taskAuditTable td {
+	text-align: start;
+	padding: 6px 16px 6px 0;
+	vertical-align: top;
+	border-bottom: 1px solid var(--color-border);
+}
+
+.taskAuditTable th {
 	font-weight: 600;
 }
 

@@ -10,15 +10,15 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 		<!-- Loading and error states -->
 		<div v-if="dashboardStore.loading" class="error">
 			<NcEmptyContent
-				name="Loading"
-				description="Loading schema statistics...">
+				:name="t('openregister', 'Loading…')"
+				:description="t('openregister', 'Loading schema statistics…')">
 				<template #icon>
 					<NcLoadingIcon :size="64" />
 				</template>
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent name="Error" :description="dashboardStore.error">
+			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>
@@ -38,7 +38,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Pencil :size="20" />
 							</template>
-							Edit
+							{{ t('openregister', 'Edit') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -61,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							Add Property
+							{{ t('openregister', 'Add Property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -69,7 +69,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Upload
+							{{ t('openregister', 'Upload') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -79,7 +79,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download
+							{{ t('openregister', 'Download') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -87,7 +87,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<TrashCanOutline :size="20" />
 							</template>
-							Delete
+							{{ t('openregister', 'Delete') }}
 						</NcActionButton>
 					</NcActions>
 				</div>
@@ -384,7 +384,7 @@ export default {
 		/**
 		 * Whether the signed-in user is an administrator: the edit history is theirs only.
 		 *
-		 * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
 		 * @return {boolean}
 		 */
 		isAdmin() {
@@ -453,7 +453,7 @@ export default {
 		/**
 		 * The schema's catalogue description as label and value rows (OrSchema board).
 		 *
-		 * @spec openspec/changes/modelling-type-catalogue-metadata/tasks.md#4.2
+		 * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
 		 */
 		catalogueRowsOf: catalogueRows,
 

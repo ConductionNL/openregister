@@ -84,11 +84,11 @@ final class LockHandlerRunLockTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->registry = $this->createMock(originalClassName: RunLockRegistry::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->groups = $this->createMock(IGroupManager::class);
+		$this->registry = $this->createMock(RunLockRegistry::class);
 	}//end setUp()
 
 	/**
@@ -144,8 +144,8 @@ final class LockHandlerRunLockTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()

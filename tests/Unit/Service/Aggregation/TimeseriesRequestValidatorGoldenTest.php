@@ -101,8 +101,8 @@ class TimeseriesRequestValidatorGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testValidate(array $input): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		try {
 			$actual = ['query' => get_object_vars((new TimeseriesRequestValidator())->validate($input, $schema))];

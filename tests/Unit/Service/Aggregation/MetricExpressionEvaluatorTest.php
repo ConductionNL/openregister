@@ -41,7 +41,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * The shapes the shillinq registers actually declare.
 	 */
 	public function testEvaluatesTheDeclaredShapes(): void {
@@ -68,7 +67,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * Precedence and parentheses, so `a - b * c` is not `(a - b) * c`.
 	 */
 	public function testPrecedenceAndParentheses(): void {
@@ -80,7 +78,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * The nested min() the innovatiebox nexus fraction needs.
 	 *
 	 * min(min(1.3 * (eigen + uitbesteed), totale) / totale, 1.0)
@@ -106,7 +103,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * An unknown alias RAISES, and names what is available.
 	 *
 	 * Resolving it to 0 would turn a typo into a plausible number: `a - typo`
@@ -124,7 +120,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * Division by zero yields null, not INF and not NAN.
 	 *
 	 * json_encode() refuses INF outright, and NAN compares false against
@@ -138,7 +133,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A null alias propagates as null rather than counting as zero.
 	 */
 	public function testNullAliasPropagates(): void {
@@ -147,7 +141,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * Anything outside the grammar is refused by name — there is no eval() here.
 	 *
 	 * These expressions come from register descriptors, which are DATA. eval()
@@ -174,7 +167,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * A non-numeric alias value raises rather than being coerced.
 	 */
 	public function testNonNumericAliasThrows(): void {
@@ -185,7 +177,6 @@ class MetricExpressionEvaluatorTest extends TestCase {
 	}
 
 	/**
-	 * @test
 	 * An empty or truncated expression raises rather than returning 0.
 	 */
 	public function testEmptyAndTruncatedExpressionsThrow(): void {

@@ -25,6 +25,8 @@ namespace OCA\OpenRegister\Service\Import;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
+use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
+use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCP\BackgroundJob\IJobList;
 use Throwable;
 
@@ -63,53 +65,96 @@ class InstanceSetJobs {
 	private const FILE_PREFIX = 'openregister-instance-set-';
 
 	/**
+	 * The extension of an encrypted set file.
+	 *
+	 * @var string
+	 */
+	public const ENCRYPTED_EXTENSION = 'orsetenc';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRecordsInterface    $records    The bulk job records.
 	 * @param IJobList               $jobList    The background job queue.
 	 * @param InstanceSetSerialiser  $serialiser Writes the set.
 	 * @param InstanceSetLoader      $loader     Loads the set.
+	 * @param InstanceSetEncryption|null $encryption Turns an encryption choice into what a job may carry.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
 		private readonly IJobList $jobList,
 		private readonly InstanceSetSerialiser $serialiser,
 		private readonly InstanceSetLoader $loader,
+		private readonly ?InstanceSetEncryption $encryption=null,
 	) {
 	}//end __construct()
 
 	/**
 	 * Queue a serialisation of this instance.
 	 *
-	 * @param string $uid The administrator asking.
+	 * With an encryption block the set is written encrypted (exchange-encrypted-instance-export
+	 * D-7); the job carries only a one-use credential id or an export key id, never a passphrase.
+	 *
+	 * @param string $uid        The administrator asking.
+	 * @param mixed  $encryption The request's `encryption` block, or null for a plain set.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
+	 * @throws InvalidArgumentException When the encryption block cannot be used.
+	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
-	public function queueSerialise(string $uid): array {
-		return $this->queue(action: self::ACTION_SERIALISE, uid: $uid, selection: ['instance' => true]);
+	public function queueSerialise(string $uid, mixed $encryption=null): array {
+		$selection = ['instance' => true];
+		$entry     = $this->encryptionFor(block: $encryption, jobName: 'instance-serialise-'.bin2hex(random_bytes(8)), uid: $uid, header: null);
+		if ($entry !== null) {
+			$selection['encryption'] = $entry;
+		}
+
+		return $this->queue(action: self::ACTION_SERIALISE, uid: $uid, selection: $selection);
 	}//end queueSerialise()
 
 	/**
 	 * Stage an uploaded set and queue its load.
 	 *
-	 * @param string $uid      The administrator asking.
-	 * @param string $filePath The uploaded file's temp path.
+	 * An encrypted set needs its passphrase or export key in `$encryption`;
+	 * the passphrase is stretched with the file's own salt before the job is queued.
+	 *
+	 * @param string $uid        The administrator asking.
+	 * @param string $filePath   The uploaded file's temp path.
+	 * @param mixed  $encryption The request's `encryption` block, or null.
 	 *
 	 * @return array<string, mixed> The running job.
 	 *
-	 * @throws InvalidArgumentException When the upload cannot be staged.
+	 * @throws InvalidArgumentException When the upload cannot be staged or an encrypted set has no usable key.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
-	public function queueLoad(string $uid, string $filePath): array {
-		$staged = self::fileFor(token: 'load-'.bin2hex(random_bytes(8)));
+	public function queueLoad(string $uid, string $filePath, mixed $encryption=null): array {
+		$token  = 'load-'.bin2hex(random_bytes(8));
+		$staged = self::fileFor(token: $token);
 		if (@copy($filePath, $staged) === false) {
 			throw new InvalidArgumentException('The instance set could not be staged for loading.');
 		}
 
-		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: ['path' => $staged]);
+		$selection = ['path' => $staged];
+		if ($this->encryption !== null && $this->encryption->isEncrypted(path: $staged) === true) {
+			try {
+				$entry = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $this->encryption->headerOf(path: $staged));
+			} catch (EncryptedSetException $error) {
+				$entry = null;
+			}
+
+			if ($entry === null) {
+				unlink($staged);
+				throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
+			}
+
+			$selection['encryption'] = $entry;
+		}
+
+		return $this->queue(action: self::ACTION_LOAD, uid: $uid, selection: $selection);
 	}//end queueLoad()
 
 	/**
@@ -229,11 +274,13 @@ class InstanceSetJobs {
 	 * @return array<string, mixed> The completed job.
 	 */
 	private function runSerialise(array $job): array {
-		$set  = $this->serialiser->serialise();
-		$path = self::fileFor(token: (string)$job['uuid']);
-		if (file_put_contents($path, json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)) === false) {
-			throw new InvalidArgumentException('The instance set could not be written.');
+		$entry = ($job['selection']['encryption'] ?? null);
+		$set   = $this->serialiser->serialise();
+		if (is_array($entry) === true) {
+			$set = $this->serialiser->serialiseEncrypted();
 		}
+		$json  = json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+		$path = $this->writtenSet(json: $json, entry: $entry, token: (string)$job['uuid']);
 
 		$rows = array_merge($set['outcome'], $set['fileOutcome']);
 
@@ -252,6 +299,7 @@ class InstanceSetJobs {
 	 * @param array<string, mixed> $job The job.
 	 *
 	 * @return array<string, mixed> The completed job.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private function runLoad(array $job): array {
 		$jobId = (int)$job['id'];
@@ -261,7 +309,8 @@ class InstanceSetJobs {
 		}
 
 		try {
-			$set  = json_decode((string)file_get_contents($path), true, 512, JSON_THROW_ON_ERROR);
+			$text  = $this->plainText(path: $path, entry: ($job['selection']['encryption'] ?? null));
+			$set   = json_decode($text, true, 512, JSON_THROW_ON_ERROR);
 			$rows = $this->loader->load(
 				set: (array)$set,
 				progress: function (array $rows) use ($jobId): void {
@@ -277,6 +326,103 @@ class InstanceSetJobs {
 			self::counts(rows: $rows) + ['state' => RunRecordsInterface::STATE_COMPLETED, 'report' => ['rows' => $rows]]
 		);
 	}//end runLoad()
+
+	/**
+	 * The job's encryption entry for a request's block, or null when it asks for none.
+	 *
+	 * @param mixed                   $block   The request's block.
+	 * @param string                  $jobName A name for a one-use key.
+	 * @param string                  $uid     The administrator asking.
+	 * @param mixed                   $header  A load's file header (EncryptedSetHeader), or null.
+	 *
+	 * @return array<string, string>|null The entry.
+	 */
+	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
+		if ($block === null || $block === '' || $block === []) {
+			return null;
+		}
+
+		if ($this->encryption === null) {
+			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
+		}
+
+		return $this->encryption->forJob(block: $block, jobName: $jobName, uid: $uid, fileHeader: $header);
+	}//end encryptionFor()
+
+	/**
+	 * Write the set, encrypted when the job carries an encryption entry.
+	 *
+	 * @param string $json  The set as JSON.
+	 * @param mixed  $entry The job's encryption entry, or null.
+	 * @param string $token What makes the file name unique.
+	 *
+	 * @return string The written file.
+	 *
+	 * @throws InvalidArgumentException When the set cannot be written.
+	 */
+	private function writtenSet(string $json, mixed $entry, string $token): string {
+		if (is_array($entry) === true) {
+			return $this->writeEncrypted(json: $json, entry: $entry, token: $token);
+		}
+
+		$path = self::fileFor(token: $token);
+		if (file_put_contents($path, $json) === false) {
+			throw new InvalidArgumentException('The instance set could not be written.');
+		}
+
+		return $path;
+	}//end writtenSet()
+
+	/**
+	 * Write the set encrypted, the key read through the broker and dropped afterwards.
+	 *
+	 * @param string                $json  The set as JSON.
+	 * @param array<string, string> $entry The job's encryption entry.
+	 * @param string                $token What makes the file name unique.
+	 *
+	 * @return string The written file.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 */
+	private function writeEncrypted(string $json, array $entry, string $token): string {
+		$path = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
+		$this->encryptionService()->writeSet(json: $json, entry: $entry, path: $path);
+
+		return $path;
+	}//end writeEncrypted()
+
+	/**
+	 * The staged set as JSON text: an encrypted one is verified to its final chunk first (D-4), then decrypted.
+	 *
+	 * @param string $path  The staged file.
+	 * @param mixed  $entry The job's encryption entry, or null for a plain set.
+	 *
+	 * @return string The set's JSON.
+	 *
+	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
+	 */
+	private function plainText(string $path, mixed $entry): string {
+		if (is_array($entry) === false) {
+			return (string)file_get_contents($path);
+		}
+
+		return $this->encryptionService()->readSet(path: $path, entry: $entry);
+	}//end plainText()
+
+	/**
+	 * The encryption service, which a job with an encryption entry needs.
+	 *
+	 * @return InstanceSetEncryption
+	 */
+	private function encryptionService(): InstanceSetEncryption {
+		if ($this->encryption === null) {
+			throw new InvalidArgumentException('Encrypted instance sets are not available here.');
+		}
+
+		return $this->encryption;
+	}//end encryptionService()
 
 	/**
 	 * The job's counters from the outcome rows.
@@ -303,11 +449,12 @@ class InstanceSetJobs {
 	/**
 	 * The temp path of one set file.
 	 *
-	 * @param string $token What makes the name unique.
+	 * @param string $token     What makes the name unique.
+	 * @param string $extension The file extension.
 	 *
 	 * @return string The path.
 	 */
-	private static function fileFor(string $token): string {
-		return rtrim(sys_get_temp_dir(), '/').'/'.self::FILE_PREFIX.preg_replace('/[^A-Za-z0-9-]/', '', $token).'.json';
+	private static function fileFor(string $token, string $extension='json'): string {
+		return rtrim(sys_get_temp_dir(), '/').'/'.self::FILE_PREFIX.preg_replace('/[^A-Za-z0-9-]/', '', $token).'.'.$extension;
 	}//end fileFor()
 }//end class

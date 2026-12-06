@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
  */
 
 declare(strict_types=1);
@@ -141,7 +141,7 @@ final class ExtractionCeilingTest extends TestCase {
 			}
 		}
 
-		$this->fail(message: 'no metadata chunk was stored');
+		$this->fail('no metadata chunk was stored');
 	}//end metadataChunk()
 
 	/**
@@ -152,7 +152,7 @@ final class ExtractionCeilingTest extends TestCase {
 	public function testAFileOverTheCeilingIsNotOpened(): void {
 		$this->service(size: 1001, node: null)->extractFile(7);
 
-		$this->assertCount(expectedCount: 1, haystack: $this->inserted, message: 'only the metadata chunk');
+		$this->assertCount(1, $this->inserted, 'only the metadata chunk');
 	}//end testAFileOverTheCeilingIsNotOpened()
 
 	/**
@@ -164,10 +164,10 @@ final class ExtractionCeilingTest extends TestCase {
 		$this->service(size: 300000000, node: null)->extractFile(7);
 
 		$metadata = $this->metadataChunk();
-		$this->assertSame(expected: ExtractionCeiling::SKIPPED_TOO_LARGE, actual: $metadata['extraction_status']);
-		$this->assertSame(expected: 1000, actual: $metadata['ceiling_bytes']);
-		$this->assertSame(expected: 'raadsdossier-2024.txt', actual: $metadata['file_metadata']['file_name']);
-		$this->assertSame(expected: 300000000, actual: $metadata['file_metadata']['file_size']);
+		$this->assertSame(ExtractionCeiling::SKIPPED_TOO_LARGE, $metadata['extraction_status']);
+		$this->assertSame(1000, $metadata['ceiling_bytes']);
+		$this->assertSame('raadsdossier-2024.txt', $metadata['file_metadata']['file_name']);
+		$this->assertSame(300000000, $metadata['file_metadata']['file_size']);
 	}//end testAFileOverTheCeilingGetsItsMetadataChunk()
 
 	/**
@@ -181,8 +181,8 @@ final class ExtractionCeilingTest extends TestCase {
 
 		$this->service(size: 1000, node: $node)->extractFile(7);
 
-		$this->assertGreaterThan(expected: 1, actual: count($this->inserted));
-		$this->assertArrayNotHasKey(key: 'extraction_status', array: $this->metadataChunk());
+		$this->assertGreaterThan(1, count($this->inserted));
+		$this->assertArrayNotHasKey('extraction_status', $this->metadataChunk());
 	}//end testAFileAtTheCeilingIsExtracted()
 
 	/**
@@ -191,11 +191,11 @@ final class ExtractionCeilingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCeilingComesFromTheSettings(): void {
-		$this->assertSame(expected: 5000, actual: ExtractionCeiling::fromSettings(fileSettings: ['textExtraction' => ['maxBytes' => 5000], 'maxFileSizeMB' => 50])->maxBytes);
-		$this->assertSame(expected: 52428800, actual: ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => 50])->maxBytes);
-		$this->assertSame(expected: 104857600, actual: ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => 100])->maxBytes);
-		$this->assertSame(expected: ExtractionCeiling::DEFAULT_BYTES, actual: ExtractionCeiling::fromSettings(fileSettings: ['textExtraction' => ['maxBytes' => 0], 'maxFileSizeMB' => 'abc'])->maxBytes);
-		$this->assertSame(expected: ExtractionCeiling::DEFAULT_BYTES, actual: ExtractionCeiling::fromSettings(fileSettings: [])->maxBytes);
+		$this->assertSame(5000, ExtractionCeiling::fromSettings(fileSettings: ['textExtraction' => ['maxBytes' => 5000], 'maxFileSizeMB' => 50])->maxBytes);
+		$this->assertSame(52428800, ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => 50])->maxBytes);
+		$this->assertSame(104857600, ExtractionCeiling::fromSettings(fileSettings: ['maxFileSizeMB' => 100])->maxBytes);
+		$this->assertSame(ExtractionCeiling::DEFAULT_BYTES, ExtractionCeiling::fromSettings(fileSettings: ['textExtraction' => ['maxBytes' => 0], 'maxFileSizeMB' => 'abc'])->maxBytes);
+		$this->assertSame(ExtractionCeiling::DEFAULT_BYTES, ExtractionCeiling::fromSettings(fileSettings: [])->maxBytes);
 	}//end testTheCeilingComesFromTheSettings()
 
 	/**
@@ -206,10 +206,10 @@ final class ExtractionCeilingTest extends TestCase {
 	public function testTheBoundaryIsInclusive(): void {
 		$ceiling = new ExtractionCeiling(maxBytes: 1000);
 
-		$this->assertTrue(condition: $ceiling->admits(size: 1000));
-		$this->assertTrue(condition: $ceiling->admits(size: '1000'));
-		$this->assertFalse(condition: $ceiling->admits(size: 1001));
-		$this->assertTrue(condition: $ceiling->admits(size: null));
+		$this->assertTrue($ceiling->admits(size: 1000));
+		$this->assertTrue($ceiling->admits(size: '1000'));
+		$this->assertFalse($ceiling->admits(size: 1001));
+		$this->assertTrue($ceiling->admits(size: null));
 	}//end testTheBoundaryIsInclusive()
 
 	/**
@@ -220,6 +220,6 @@ final class ExtractionCeilingTest extends TestCase {
 	public function testUnreadableSettingsUseTheDefault(): void {
 		$this->service(size: ExtractionCeiling::DEFAULT_BYTES + 1, node: null, unreadable: true)->extractFile(7);
 
-		$this->assertSame(expected: ExtractionCeiling::DEFAULT_BYTES, actual: $this->metadataChunk()['ceiling_bytes']);
+		$this->assertSame(ExtractionCeiling::DEFAULT_BYTES, $this->metadataChunk()['ceiling_bytes']);
 	}//end testUnreadableSettingsUseTheDefault()
 }//end class

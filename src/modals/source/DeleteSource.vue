@@ -6,7 +6,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSource'"
-		name="Delete Source"
+		:name="t('openregister', 'Delete Source')"
 		:success="success"
 		:error="error"
 		:loading="loading"
@@ -17,9 +17,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 		@cancel="closeDialog"
 		@confirm="deleteSource()">
 		<p v-if="!success">
-			Do you want to permanently delete
-			<b>{{ sourceStore.sourceItem?.title }}</b
-			>? This action cannot be undone.
+			{{ t('openregister', 'Do you want to permanently delete {name}? This action cannot be undone.', { name: sourceStore.sourceItem?.title }) }}
 		</p>
 	</ConfirmDialogFrame>
 </template>

@@ -445,7 +445,7 @@ class ViewService {
 	 *
 	 * @throws InvalidArgumentException If the presentation cannot render
 	 *
-	 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-tables-page-switches-the-open-views-presentation-req-view-pres-07
 	 */
 	public function withSessionPresentation(View $view, array $presentation): View {
 		$this->validatePresentationConfig(presentation: $presentation, query: ($view->getQuery() ?? []));

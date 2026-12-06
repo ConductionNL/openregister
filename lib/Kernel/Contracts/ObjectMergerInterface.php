@@ -73,6 +73,7 @@ interface ObjectMergerInterface {
 	 * @return array<string, mixed> The updated `mergeOperation` row.
 	 *
 	 * @throws \RuntimeException When the operation is missing or no longer reversible.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
 	 */
 	public function reverseMerge(string $mergeOperationId, string $reversedBy): array;
 }//end interface

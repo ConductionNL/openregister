@@ -688,6 +688,73 @@ class FlowRunControllerTest extends TestCase {
 		$this->assertStringContainsString('No such flow', $response->getData()['error']);
 	}//end testRetryIsNotFoundWhenTheCallerMayNotSeeTheFlow()
 
+	/**
+	 * A flow whose state refuses a new run answers 409 with the reason.
+	 *
+	 * Measured live: retrying a run of a never-published flow threw
+	 * `FlowLifecycleRefused` out of the controller as an HTML 500.
+	 *
+	 * @return void
+	 */
+	public function testRetryOfAnUnpublishedFlowConflictsWithTheReason(): void {
+		$this->mapper->method('findByUuid')->willReturn($this->finishedRun());
+		$this->runner->method('retry')->willThrowException(new FlowLifecycleRefused(
+			reason: FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION,
+			flowId: 'flow-1',
+			state: null
+		));
+
+		$response = $this->controller->retry('run-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertSame(FlowLifecycleRefused::REASON_NO_PUBLISHED_VERSION, $response->getData()['reason']);
+	}//end testRetryOfAnUnpublishedFlowConflictsWithTheReason()
+
+	public function testRetryOfADeadEndedFlowConflictsNamingTheNode(): void {
+		$this->mapper->method('findByUuid')->willReturn($this->finishedRun());
+		$this->runner->method('retry')->willThrowException(new FlowDeadEnd(nodeIds: ['loose-end']));
+
+		$response = $this->controller->retry('run-1');
+
+		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		$this->assertStringContainsString('loose-end', $response->getData()['error']);
+	}//end testRetryOfADeadEndedFlowConflictsNamingTheNode()
+
+	/**
+	 * The retried run acts as the caller, never as the original's trigger.
+	 *
+	 * @return void
+	 */
+	public function testRetryActsAsTheCaller(): void {
+		$run = $this->finishedRun();
+		$run->setTriggeredBy('owner');
+		$this->mapper->method('findByUuid')->willReturn($run);
+
+		$queued = new FlowRun();
+		$queued->setUuid('run-2');
+		$this->runner->expects($this->once())->method('retry')
+			->with($run, 'alice')
+			->willReturn($queued);
+
+		$response = $this->controller->retry('run-1');
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}//end testRetryActsAsTheCaller()
+
+	/**
+	 * A finished run of flow-1, which the default guard lets the caller run.
+	 *
+	 * @return FlowRun
+	 */
+	private function finishedRun(): FlowRun {
+		$run = new FlowRun();
+		$run->setUuid('run-1');
+		$run->setFlowId('flow-1');
+		$run->setStatus(FlowRun::STATUS_FAILED);
+
+		return $run;
+	}//end finishedRun()
+
 	public function testResumeConflictsWhenTheRunIsNotSuspended(): void {
 		$run = new FlowRun();
 		$run->setUuid('run-1');

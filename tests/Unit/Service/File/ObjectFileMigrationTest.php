@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-files-follow-object-access/specs/file-actions/spec.md#requirement-existing-files-move-into-openregisters-own-account-req-ofoa-004
+ * @spec openspec/specs/file-actions/spec.md#requirement-existing-files-move-into-openregisters-own-account-req-ofoa-004
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Files\Service\File\ObjectFileMigration;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationFiles;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
 use OCA\OpenRegister\Files\Service\File\ObjectFileShareReowner;
+use OCA\OpenRegister\Service\File\DocumentStore;
 use OCP\Encryption\IManager as IEncryptionManager;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -192,6 +193,12 @@ class ObjectFileMigrationTest extends TestCase {
 				return true;
 			}
 		);
+		$appConfig->method('setValueBool')->willReturnCallback(
+			function (string $app, string $key, bool $value): bool {
+				$this->appConfigValues[$key] = $value;
+				return true;
+			}
+		);
 
 		$encryption = $this->createMock(IEncryptionManager::class);
 		$encryption->method('isEnabled')->willReturnCallback(fn (): bool => $this->encrypted);
@@ -320,4 +327,35 @@ class ObjectFileMigrationTest extends TestCase {
 		$this->assertFalse($tally['refused']);
 		$this->assertArrayNotHasKey(ObjectFileMigration::REFUSAL_KEY, $this->appConfigValues);
 	}//end testAClearRunForgetsAnEarlierRefusal()
+
+	public function testAClearRunMarksTheMoveDone(): void {
+		$this->add('/alice/files/Open Registers', true);
+		$this->add('/alice/files/Open Registers/zaken', true);
+
+		$this->migration()->run();
+
+		$this->assertTrue($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
+	}//end testAClearRunMarksTheMoveDone()
+
+	public function testAFolderLeftBehindKeepsTheMoveOpen(): void {
+		$this->appConfigValues[DocumentStore::MOVE_DONE_KEY] = true;
+		$this->add('/openregister/files/Open Registers', true);
+		$this->add('/openregister/files/Open Registers/zaken', false);
+		$this->add('/alice/files/Open Registers', true);
+		$this->add('/alice/files/Open Registers/zaken', true);
+
+		$tally = $this->migration()->run();
+
+		$this->assertSame(1, $tally['foldersLeft']);
+		$this->assertFalse($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
+	}//end testAFolderLeftBehindKeepsTheMoveOpen()
+
+	public function testARefusedMoveIsNotDone(): void {
+		$this->appConfigValues[DocumentStore::MOVE_DONE_KEY] = true;
+		$this->encrypted = true;
+
+		$this->migration()->run();
+
+		$this->assertFalse($this->appConfigValues[DocumentStore::MOVE_DONE_KEY]);
+	}//end testARefusedMoveIsNotDone()
 }//end class

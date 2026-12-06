@@ -382,7 +382,7 @@ class ObjectSharingController extends Controller {
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the grant may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(ObjectEntity $object, int $permissions): ?JSONResponse {
 		$ceiling = $this->services->ceiling;

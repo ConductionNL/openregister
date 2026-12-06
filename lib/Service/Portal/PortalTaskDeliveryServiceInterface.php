@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ interface PortalTaskDeliveryServiceInterface {
 	 *
 	 * @return array<int, PortalTaskDelivery> The pending rows.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function pending(int $limit = 100): array;
 
@@ -50,7 +50,7 @@ interface PortalTaskDeliveryServiceInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function markDelivered(string $uuid): PortalTaskDelivery;
 
@@ -64,7 +64,7 @@ interface PortalTaskDeliveryServiceInterface {
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no such request exists.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-delivery-rides-the-portal-contribution-surface-and-nothing-else
 	 */
 	public function markFailed(string $uuid, string $error): PortalTaskDelivery;
 }//end interface

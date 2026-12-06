@@ -70,6 +70,11 @@ export default {
 	watch: {
 		fileId: {
 			immediate: true,
+			/**
+			 * Read the disclosures again for every file the sidebar shows.
+			 *
+			 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
+			 */
 			handler() {
 				this.load()
 			},
@@ -107,6 +112,7 @@ export default {
 		 *
 		 * @param {string} at The ISO 8601 moment
 		 * @return {string} The moment as the reader reads dates
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 		 */
 		formatMoment(at) {
 			const moment = new Date(at)
@@ -121,6 +127,7 @@ export default {
 		 *
 		 * @param {number} bytes The byte count
 		 * @return {string} The readable size
+		 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-every-external-call-that-carries-a-documents-text-is-recorded-per-document-req-adi-005
 		 */
 		formatSize(bytes) {
 			const units = ['byte', 'kilobyte', 'megabyte', 'gigabyte']

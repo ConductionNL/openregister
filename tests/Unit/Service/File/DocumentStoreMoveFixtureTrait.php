@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -138,7 +138,16 @@ trait DocumentStoreMoveFixtureTrait {
 		$versions = $this->createMock(DocumentVersions::class);
 		$versions->method('keepsVersions')->willReturnCallback(fn () => $this->keepsVersions);
 		$versions->method('versionsOf')->willReturnCallback(fn (File $file) => ($this->versionsByFile[$file->getId()] ?? $this->copiedVersions(file: $file)));
-		$versions->method('read')->willReturnCallback(fn (object $version) => self::stream(bytes: $version->bytes));
+		$versions->method('read')->willReturnCallback(
+			function (object $version) {
+				if ($version->bytes === null) {
+					$saved = gmdate(DATE_ATOM, $version->time);
+					throw new \RuntimeException('An earlier version cannot be read (saved ' . $saved . '): its copy is missing.');
+				}
+
+				return self::stream(bytes: $version->bytes);
+			}
+		);
 
 		return new DocumentStoreMove(
 			store: new DocumentStore(appConfig: $appConfig, rootFolder: $rootFolder),
@@ -169,9 +178,9 @@ trait DocumentStoreMoveFixtureTrait {
 		return array_map(fn (string $bytes) => self::version(time: 0, bytes: $bytes), $writes);
 	}//end copiedVersions()
 
-	private static function version(int $time, string $bytes): object {
+	private static function version(int $time, ?string $bytes): object {
 		return new class($time, $bytes) {
-			public function __construct(public int $time, public string $bytes) {
+			public function __construct(public int $time, public ?string $bytes) {
 			}
 
 			public function getTimestamp(): int {

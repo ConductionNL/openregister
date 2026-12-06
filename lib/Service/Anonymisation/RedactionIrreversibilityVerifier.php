@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\Anonymisation;
  * - A finding names the route and how many values were found on it, never a
  *   value, so a result can be logged and returned as it is.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 class RedactionIrreversibilityVerifier {
 
@@ -76,7 +76,7 @@ class RedactionIrreversibilityVerifier {
 	 * @return array<string, mixed> `verdict`, `outputMode`, `routesChecked`, `findings` (route, description, count),
 	 *                              `mayBePublished`, and `reason` when unverifiable.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
 	public function verify(string $bytes, array $redactedValues, string $outputMode): array {
 		$needles = $this->needles(values: $redactedValues);
@@ -113,7 +113,7 @@ class RedactionIrreversibilityVerifier {
 	 *
 	 * @return bool True only when the copy was examined and found clean.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
 	public function mayBePublished(array $result): bool {
 		return (($result['verdict'] ?? '') === self::CLEAN && ($result['mayBePublished'] ?? false) === true);

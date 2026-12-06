@@ -92,8 +92,13 @@ final class FlowSendItem
 	/**
 	 * A lightweight object reference for the item, for a notification's object link.
 	 *
-	 * An item read from a register carries its uuid; an item built mid-flow
-	 * may not, and then the notification simply carries no object deeplink.
+	 * An item read from a register carries its uuid, and its `@self` envelope
+	 * names the register and schema it lives in. The notifier links to the
+	 * object only when it knows all three (the owning app's detail page from
+	 * the deep link registry, else OpenRegister's object view), so a flow
+	 * notification about a stored object opens that object on a click. An
+	 * item built mid-flow may carry none of them, and then the notification
+	 * simply carries no object deeplink.
 	 *
 	 * @return ObjectEntity The reference.
 	 *
@@ -101,16 +106,50 @@ final class FlowSendItem
 	 */
 	public function objectReference(): ObjectEntity {
 		$object = new ObjectEntity();
-		$uuid = ($this->json['uuid'] ?? ($this->json['id'] ?? null));
+		$self = ($this->json['@self'] ?? null);
+		if (is_array($self) === false) {
+			$self = [];
+		}
+
+		$uuid = ($this->json['uuid'] ?? ($this->json['id'] ?? ($self['id'] ?? null)));
 		if (is_string($uuid) === true && $uuid !== '') {
 			$object->setUuid($uuid);
 		}
 
-		$name = ($this->json['name'] ?? ($this->json['title'] ?? null));
+		$name = ($this->json['name'] ?? ($this->json['title'] ?? ($self['name'] ?? null)));
 		if (is_string($name) === true && $name !== '') {
 			$object->setName($name);
 		}
 
+		$register = self::scalarText(value: ($self['register'] ?? null));
+		if ($register !== null) {
+			$object->setRegister($register);
+		}
+
+		$schema = self::scalarText(value: ($self['schema'] ?? null));
+		if ($schema !== null) {
+			$object->setSchema($schema);
+		}
+
 		return $object;
 	}//end objectReference()
+
+	/**
+	 * A non-empty string or integer as text, else null.
+	 *
+	 * @param mixed $value The `@self` value.
+	 *
+	 * @return string|null The text, or null.
+	 */
+	private static function scalarText(mixed $value): ?string {
+		if (is_int($value) === true) {
+			return (string)$value;
+		}
+
+		if (is_string($value) === true && trim($value) !== '') {
+			return trim($value);
+		}
+
+		return null;
+	}//end scalarText()
 }//end class

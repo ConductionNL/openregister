@@ -1,4 +1,5 @@
 <script setup>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * The frame of a bulk object dialog: the selection to review with its
  * explanation, the outcome, and the cancel and action buttons.
@@ -8,7 +9,7 @@
  * @copyright 2026 Conduction B.V.
  */
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import Cancel from 'vue-material-design-icons/Cancel.vue'
 import SelectedObjectsList from '../../components/shared/SelectedObjectsList.vue'
 
@@ -43,7 +44,7 @@ defineEmits(['close', 'remove', 'submit'])
 </script>
 
 <template>
-	<NcDialog :name="name" noClose size="normal">
+	<CnDialog :name="name" noClose size="normal">
 		<!-- Object Selection Review -->
 		<div v-if="success === null" :class="stepClass">
 			<h3 class="step-title">
@@ -92,7 +93,7 @@ defineEmits(['close', 'remove', 'submit'])
 				{{ actionLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <style scoped lang="scss">

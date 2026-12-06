@@ -249,7 +249,10 @@ class OAuth2ConnectService implements OAuth2ConnectServiceInterface {
 			redemption: new OAuth2CodeRedemption(provider: $provider, grant: $grant, client: $client, instanceBaseUrl: $instanceBaseUrl)
 		);
 
-		$tokenSet = OAuth2TokenSet::fromResponse(response: $response, options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider)));
+		$tokenSet = OAuth2TokenSet::fromResponse(
+			response: $response,
+			options: new TokenResponseOptions(requestedScopes: $flow->scopes(provider: $provider))
+		);
 
 		return $this->writer->store(
 			connection: new RedeemedConnection(provider: $provider, flow: $flow, existing: $existing, tokenSet: $tokenSet)

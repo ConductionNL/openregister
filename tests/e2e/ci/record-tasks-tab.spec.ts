@@ -16,7 +16,7 @@
  * Complete button nobody had to be given. Admin only builds and removes the
  * fixture.
  *
- * @e2e openspec/changes/record-tasks-tab/specs
+ * @e2e openspec/specs/flow-tasks/spec.md#requirement-a-records-page-lists-and-creates-the-flow-tasks-anchored-on-it
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 

@@ -127,8 +127,7 @@ final class FlowShares {
 		}
 
 		$id = ($entry['id'] ?? null);
-		// A comma would break the `,a,b,` column the list query matches on.
-		if (is_string($id) === false || trim($id) === '' || strlen($id) > 255 || str_contains($id, ',') === true) {
+		if (self::isPrincipalName(value: $id) === false) {
 			throw new InvalidArgumentException(sprintf('Share entry %d: id must be a non-empty name without commas.', $index));
 		}
 
@@ -139,6 +138,25 @@ final class FlowShares {
 
 		return ['type' => $type, 'id' => trim($id), 'permission' => $permission];
 	}//end entry()
+
+	/**
+	 * Whether a value is a principal name the share columns can hold: a non-blank string of at most 255
+	 * characters without a comma (a comma would break the `,a,b,` column the list query matches on).
+	 *
+	 * @param mixed $value The id as sent.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $value
+	 * @psalm-assert-if-true string $value
+	 */
+	private static function isPrincipalName(mixed $value): bool {
+		if (is_string($value) === false || trim($value) === '') {
+			return false;
+		}
+
+		return strlen($value) <= 255 && str_contains($value, ',') === false;
+	}//end isPrincipalName()
 
 	/**
 	 * The `,a,b,` column of one principal type, or null when none.
@@ -209,7 +227,7 @@ final class FlowShares {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	public static function withEveryone(array $groupIds): array {
-		$groups   = array_values(array_filter($groupIds, static fn (mixed $g): bool => is_string($g) === true && $g !== ''));
+		$groups   = array_values(array_filter($groupIds, static fn (mixed $groupId): bool => is_string($groupId) === true && $groupId !== ''));
 		$groups[] = self::EVERYONE;
 
 		return array_values(array_unique($groups));

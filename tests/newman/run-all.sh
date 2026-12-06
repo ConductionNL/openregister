@@ -97,6 +97,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 ##
 DOMAIN_ORDER=(
     "crud"
+    "resource-lifecycle"
+    "resource-routes"
     "unified-search"
     "jsonld"
     "register-resolver"
@@ -108,15 +110,24 @@ DOMAIN_ORDER=(
     "platform-annotations"
     "auth-matrix"
     "error-matrix"
+    "list-paging"
+    "tenant-isolation"
+    "file-transfer"
+    "settings-coverage"
+    "search-filtering"
+    "concurrency"
     "files"
+    "file-text-anonymisation"
     "file-text-read"
     "frozen-files"
+    "files-create-from-url"
     "referential-integrity"
     "schema-migration"
     "flow-engine"
     "flow-subjects"
     "delegation"
     "task-delegation-mandate"
+    "token-row-condition"
     "register-descriptors"
     "working-calendars"
     "object-watchers"
@@ -141,10 +152,18 @@ DOMAIN_ORDER=(
     "run-migration"
     "lifecycle-side-moves"
     "import-run-readback"
+    "app-harvest"
+    "semantic-object-handoff"
+    "organisation-from-property"
+    "webhook-lifecycle"
 )
 
 declare -A DOMAIN_COLLECTIONS=(
     [crud]="$REPO_ROOT/tests/integration/openregister-crud.postman_collection.json"
+    [resource-lifecycle]="$REPO_ROOT/tests/integration/openregister-resource-lifecycle.postman_collection.json"
+    # The custom routes of the resource groups (register export/stats, schema drafts and exploration,
+    # source sync, endpoint logs, federation shares, credentials, setup), with success and error cases.
+    [resource-routes]="$REPO_ROOT/tests/integration/openregister-api-registers-schemas.postman_collection.json"
     [unified-search]="$REPO_ROOT/tests/integration/openregister-unified-search.postman_collection.json"
     [jsonld]="$REPO_ROOT/tests/integration/openregister-jsonld.postman_collection.json"
     [register-resolver]="$REPO_ROOT/tests/integration/openregister-register-resolver.postman_collection.json"
@@ -156,7 +175,16 @@ declare -A DOMAIN_COLLECTIONS=(
     [platform-annotations]="$REPO_ROOT/tests/integration/openregister-platform-annotations.postman_collection.json"
     [auth-matrix]="$REPO_ROOT/tests/integration/openregister-auth-matrix.postman_collection.json"
     [error-matrix]="$REPO_ROOT/tests/integration/openregister-error-matrix.postman_collection.json"
+    [list-paging]="$REPO_ROOT/tests/integration/openregister-list-paging.postman_collection.json"
+    [tenant-isolation]="$REPO_ROOT/tests/integration/openregister-tenant-isolation.postman_collection.json"
+    [file-transfer]="$REPO_ROOT/tests/integration/openregister-file-transfer.postman_collection.json"
+    [settings-coverage]="$REPO_ROOT/tests/integration/openregister-settings-coverage.postman_collection.json"
+    [search-filtering]="$REPO_ROOT/tests/integration/openregister-search-filtering.postman_collection.json"
+    [concurrency]="$REPO_ROOT/tests/integration/openregister-concurrency.postman_collection.json"
     [files]="$REPO_ROOT/tests/integration/openregister-files-domain.postman_collection.json"
+    # Extraction, file text, manual entities and anonymisation on an object's file;
+    # a reader without update or addFiles is refused (needs files_antivirus).
+    [file-text-anonymisation]="$REPO_ROOT/tests/integration/openregister-file-text-anonymisation.postman_collection.json"
     # A file's extracted text goes to whoever can open the file: the owner
     # reads it (200), a stranger gets the same 404 as for an id that does not
     # exist (search-file-text-and-vector-facade 4.1).
@@ -165,7 +193,17 @@ declare -A DOMAIN_COLLECTIONS=(
     # readable, and after an unfreeze the upload goes through (object-archive-state W.4).
     # Needs files_antivirus with a working scanner, as every upload does.
     [frozen-files]="$REPO_ROOT/tests/integration/openregister-frozen-files.postman_collection.json"
+    # A file created on an object from a URL: stored with sourceUrl, fetchedAt and sha256,
+    # a loopback address refused 422, content with source 400 (files-create-from-url 1.3).
+    # Fetches `sourceFileUrl` (default: a public raw.githubusercontent.com file), so it needs outbound HTTPS.
+    [files-create-from-url]="$REPO_ROOT/tests/integration/openregister-files-create-from-url.postman_collection.json"
     [agent-cms]="$REPO_ROOT/tests/newman/agent-cms-testing.postman_collection.json"
+    # Needs an embedding endpoint (tests/integration/stubs/ollama-embed-stub.py stands in) and a
+    # malware scanner for its uploads; not in DOMAIN_ORDER, run with COLLECTIONS=vector-search.
+    [vector-search]="$REPO_ROOT/tests/integration/openregister-vector-search.postman_collection.json"
+    # Response-time thresholds (api-test-coverage); numbers only count on a production-like
+    # stack (nginx, php-fpm, opcache, Redis), so not in DOMAIN_ORDER: COLLECTIONS=performance-baseline.
+    [performance-baseline]="$REPO_ROOT/tests/integration/openregister-performance-baseline.postman_collection.json"
     [federation]="$REPO_ROOT/tests/federation/federation-tests.postman_collection.json"
     [schema-migration]="$REPO_ROOT/tests/integration/openregister-schema-migration.postman_collection.json"
     [schema-import]="$REPO_ROOT/tests/integration/openregister-schema-import.postman_collection.json"
@@ -175,6 +213,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # through Nextcloud's own out-of-office API
     # (tasks-delegation-and-substitution 4.1).
     [task-delegation-mandate]="$REPO_ROOT/tests/integration/openregister-task-delegation-mandate.postman_collection.json"
+    # A scoped token's grant with a row condition (match) through the route
+    # (scoped-api-tokens W.1, row 12.19).
+    [token-row-condition]="$REPO_ROOT/tests/integration/openregister-token-row-condition.postman_collection.json"
     # A reviewer owns their decision on a relation on an object's file:
     # one decides, a second is refused 403 decision-owned, the decision
     # reads back (reviewer-owns-their-decisions 1.3).
@@ -305,6 +346,17 @@ declare -A DOMAIN_COLLECTIONS=(
     # a written row naming its object, refused rows with their reasons, the failing rows as CSV, the created
     # object's audit entry naming the run, and a retry naming the original. Uploads the two CSVs beside it.
     [import-run-readback]="$REPO_ROOT/tests/integration/openregister-import-run-readback.postman_collection.json"
+    # app-harvest-fetchers-and-flow-node 8.2: source types, a scheduled source refused without runAs (422),
+    # the source's flow and sync now returning a run id, the conflicts list, a resolve and its refusals.
+    [app-harvest]="$REPO_ROOT/tests/newman/openregister-app-harvest.postman_collection.json"
+    # semantic-object-handoff-engine 6.2: availability and execute: available, executed with provenance both
+    # ways, unavailable (409), queued (202 parked), not declared (404), forbidden (403).
+    [semantic-object-handoff]="$REPO_ROOT/tests/newman/openregister-semantic-object-handoff.postman_collection.json"
+    # object-organisation-from-a-property 1.3: an object takes its organisation from the property its schema
+    # names; a user of only the other organisation does not see it; the 403 non-member and 422 unknown bodies.
+    [organisation-from-property]="$REPO_ROOT/tests/newman/openregister-organisation-from-property.postman_collection.json"
+    # Webhook lifecycle: CRUD, a logged test delivery (refused by the loopback guard), stats, delete.
+    [webhook-lifecycle]="$REPO_ROOT/tests/integration/openregister-webhook-lifecycle.postman_collection.json"
 )
 
 echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"

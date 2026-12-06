@@ -223,8 +223,8 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	}
 
 	private function schemaWith(mixed $configuration): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}

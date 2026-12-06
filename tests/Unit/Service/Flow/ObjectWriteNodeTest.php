@@ -29,6 +29,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -189,10 +190,10 @@ class ObjectWriteNodeTest extends TestCase {
 	// ── validateConfig (REQ-OWN-009, REQ-OWN-012, REQ-OWN-015) ──────────
 
 	/**
-	 * @dataProvider unusableConfigurations
 	 *
 	 * @param array<string, mixed> $config
 	 */
+	#[DataProvider('unusableConfigurations')]
 	public function testAnUnusableConfigurationIsRefused(array $config, string $because): void {
 		$this->expectException(UnexpectedValueException::class);
 		$this->node->validateConfig($config);
@@ -959,18 +960,18 @@ class ObjectWriteNodeTest extends TestCase {
 		));
 
 		$this->assertFalse(
-			condition: $out[0]['json']['deleted'],
-			message: 'the output item must not claim a removal that failed'
+			$out[0]['json']['deleted'],
+			'the output item must not claim a removal that failed'
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'write' => [
 					'created' => ['count' => 0],
 					'updated' => ['count' => 0],
 					'deleted' => ['count' => 0],
 				],
 			],
-			actual: $report->take()
+			$report->take()
 		);
 
 	}//end testADeleteTheServiceReportsAsFailedIsNotCountedAsDeleted()
@@ -1297,7 +1298,7 @@ class ObjectWriteNodeTest extends TestCase {
 
 		$records = array_fill(start_index: 0, count: 20, value: ['retiredId' => 'r1']);
 
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 		try {
 			$this->node->execute(new FlowNodeCall(
 				items: $this->items(records: $records),
@@ -1305,7 +1306,7 @@ class ObjectWriteNodeTest extends TestCase {
 				context: $this->registerContext
 			));
 		} finally {
-			$this->assertSame(expected: 5, actual: $attempts, message: 'the sixth attempt is refused, failed or not');
+			$this->assertSame(5, $attempts, 'the sixth attempt is refused, failed or not');
 		}
 
 	}//end testFailedDeletesStillCountAgainstTheCap()
@@ -1520,13 +1521,13 @@ class ObjectWriteNodeTest extends TestCase {
 	 * Bulk is refused at save time wherever the bulk path's semantics are
 	 * narrower than the per-item path's.
 	 *
-	 * @dataProvider refusedBulkConfigurations
 	 *
 	 * @param array<string, mixed> $overrides Config overrides.
 	 * @param string $because Expected message fragment.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedBulkConfigurations')]
 	public function testBulkIsRefusedWhereItsSemanticsAreNarrower(array $overrides, string $because): void {
 		$config = $this->config($overrides);
 		foreach ($config as $key => $value) {

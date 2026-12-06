@@ -114,14 +114,10 @@ class McpResourcesServiceGoldenTest extends TestCase {
 	 * @return Register
 	 */
 	private function register(int $id, array $schemas): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getSchemas'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn('Register '.$id);
-		$register->method('getSchemas')->willReturn($schemas);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle('Register '.$id);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end register()
 
@@ -133,14 +129,10 @@ class McpResourcesServiceGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(int $id): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getTitle')->willReturn('Schema '.$id);
-		$schema->method('jsonSerialize')->willReturn(['schema' => $id]);
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setTitle('Schema '.$id);
+
 		return $schema;
 	}//end schema()
 
@@ -241,7 +233,7 @@ class McpResourcesServiceGoldenTest extends TestCase {
 
 		self::assertSame('[]', $this->service->readResource(uri: 'openregister://registers')['contents'][0]['text']);
 		self::assertSame(
-			json_encode(['schema' => 7], JSON_PRETTY_PRINT),
+			json_encode($this->schema(7)->jsonSerialize(), JSON_PRETTY_PRINT),
 			$this->service->readResource(uri: 'openregister://schemas/7')['contents'][0]['text']
 		);
 

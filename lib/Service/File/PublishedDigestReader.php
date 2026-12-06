@@ -61,7 +61,8 @@ class PublishedDigestReader {
 	 *
 	 * @param File $file The file, which the caller may read.
 	 *
-	 * @return array{recorded: string, current: string, verdict: string, auditRow: array{uuid: string|null, hash: string|null, previousHash: string|null}}|null
+	 * @return array{recorded: string, current: string, verdict: string, auditRow: array{uuid: string|null, hash: string|null,
+	 *                         previousHash: string|null}}|null
 	 *         The answer, or null when the file is not published.
 	 *
 	 * @throws Exception When the file cannot be read.

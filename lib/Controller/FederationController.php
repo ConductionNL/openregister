@@ -308,7 +308,7 @@ class FederationController extends Controller {
 	 *       another organisation's id is a 404, and the change goes through `setStatus()` with
 	 *       the same rights check as a revoke.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function acceptShare(int $id): JSONResponse {
@@ -325,7 +325,7 @@ class FederationController extends Controller {
 	 * @no-admin-idor-exempt The id IS caller-supplied, and it is checked one layer down, as for
 	 *       {@see acceptShare()}.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
 	public function declineShare(int $id): JSONResponse {
@@ -605,7 +605,7 @@ class FederationController extends Controller {
 
 		$share = $target['share'];
 		try {
-			$ok = $this->objectService->deleteObject(
+			$deleted = $this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
 					uuid: $target['uuid'],
 					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
@@ -621,7 +621,7 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Could not delete object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: ['deleted' => $ok]);
+		return new JSONResponse(data: ['deleted' => $deleted]);
 	}//end deleteObject()
 
 	/**
@@ -1126,6 +1126,8 @@ class FederationController extends Controller {
 	 * @param ObjectEntity   $object The object.
 	 *
 	 * @return array<string, mixed> The rendered object.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function rendered(FederatedShare $share, ObjectEntity $object): array {
 		$rendered = $object->jsonSerialize();

@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal's rules are pure functions.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 class ExplicitRevealMasker {
 
@@ -70,7 +70,7 @@ class ExplicitRevealMasker {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<int, string>} The object and the masked property names.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maskObject(?Schema $schema, array $object, array $objectIds = []): array {
 		return $this->mask(run: new RevealMaskRun(schema: $schema, object: $object, objectIds: $objectIds));
@@ -149,7 +149,10 @@ class ExplicitRevealMasker {
 			return false;
 		}
 
-		return $this->properties->canReadProperty(property: new SchemaProperty(schema: $run->schema, name: $property), request: new PropertyAccessRequest(object: $run->object));
+		return $this->properties->canReadProperty(
+			property: new SchemaProperty(schema: $run->schema, name: $property),
+			request: new PropertyAccessRequest(object: $run->object)
+		);
 	}//end mayReveal()
 
 	/**

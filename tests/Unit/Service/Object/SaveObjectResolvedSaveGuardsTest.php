@@ -102,9 +102,7 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 		);
 		$reflection->getProperty('container')->setValue($handler, $container);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn($source);
-		$schema->method('hasPropertyAuthorization')->willReturn($guarded);
+		$schema = new Schema();
 		$call = new ObjectSaveCall();
 		$call->schema = $schema;
 		$call->data = ['title' => 'x'];

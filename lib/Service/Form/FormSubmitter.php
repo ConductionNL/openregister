@@ -28,7 +28,7 @@ use OCP\IUser;
 /**
  * Who a submit is by and where it lands: the subject, the form scope, the draft and its owner.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmitter {
 
@@ -40,7 +40,7 @@ final readonly class FormSubmitter {
 	 * @param string|null     $draftId The draft saved into or left, or null.
 	 * @param DraftOwner|null $owner   The draft's asserted owner; null takes the subject.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		public ?IUser $subject = null,

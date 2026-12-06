@@ -11,7 +11,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\UserMigration
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md
+ * @spec openspec/specs/platform-user-migration/spec.md
  */
 
 declare(strict_types=1);

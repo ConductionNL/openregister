@@ -21,6 +21,7 @@ use OCA\OpenRegister\AppHost\Scheduling\IntervalCron;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleCall;
 use OCA\OpenRegister\AppHost\Scheduling\ScheduleDescriptor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,9 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
 class IntervalCronTest extends TestCase {
-	/**
-	 * @dataProvider exactIntervals
-	 */
+	#[DataProvider('exactIntervals')]
 	public function testAnExactIntervalMaps(int $seconds, string $cron): void {
 		$this->assertSame($cron, (new IntervalCron())->cronFor($seconds));
 	}
@@ -57,9 +56,7 @@ class IntervalCronTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider inexactIntervals
-	 */
+	#[DataProvider('inexactIntervals')]
 	public function testAnIntervalWithNoExactCronIsRefused(int $seconds): void {
 		$this->assertNull((new IntervalCron())->cronFor($seconds));
 	}

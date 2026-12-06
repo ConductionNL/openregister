@@ -83,7 +83,7 @@ export default {
 		 *
 		 * @return {object} The manifest CnAppNav renders.
 		 *
-		 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+		 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 		 */
 		navManifest() {
 			const runtime = this.manifest.runtime || {}

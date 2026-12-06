@@ -220,7 +220,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			$this->indexArchive(
 				source: new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant'),
 				sourceTimestamp: $sourceTimestamp,
-				entityTypes: $options->entityTypes
+				entityTypes: $options->entityTypes,
+				policyContext: $options->policyContext
 			);
 			return;
 		}
@@ -229,7 +230,11 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$payload = $this->extractSourceText(
 			source: new ExtractionSource(sourceType: 'file', sourceId: $fileId, sourceMeta: $ncFile, method: 'llphant')
 		);
-		$this->indexFilePayload(text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp), entityTypes: $options->entityTypes);
+		$this->indexFilePayload(
+			text: new SourceText(payload: $payload, sourceTimestamp: $sourceTimestamp),
+			entityTypes: $options->entityTypes,
+			policyContext: $options->policyContext
+		);
 	}//end extractFile()
 
 	/**
@@ -258,7 +263,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-text-extraction-has-a-stated-ceiling-and-a-file-above-it-stays-findable-req-lfh-001
 	 */
 	private function persistSkippedFile(int $fileId, array $ncFile, ExtractionCeiling $ceiling): void {
 		$payload = [
@@ -294,7 +299,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function extractFromProvidedText(ProvidedTextRequest $request): void {
 		$ncFile = $this->sources->storage->fileMapper->getFile($request->fileId);
@@ -312,18 +317,19 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		}
 
 		$text = new SourceText(payload: $payload, sourceTimestamp: (int)($ncFile['mtime'] ?? time()));
-		$this->indexFilePayload(text: $text, entityTypes: $request->entityTypes);
+		$this->indexFilePayload(text: $text, entityTypes: $request->entityTypes, policyContext: $request->policyContext);
 	}//end extractFromProvidedText()
 
 	/**
 	 * Chunk, store and run entity recognition over a file's text payload
 	 *
 	 * @param SourceText $text        The file's text payload and mtime.
-	 * @param array|null $entityTypes Entity types to detect, or null for all.
+	 * @param array|null           $entityTypes   Entity types to detect, or null for all.
+	 * @param array<string, mixed> $policyContext The redaction policy context, for entity recognition.
 	 *
 	 * @return void
 	 */
-	private function indexFilePayload(SourceText $text, ?array $entityTypes): void {
+	private function indexFilePayload(SourceText $text, ?array $entityTypes, array $policyContext=[]): void {
 		$fileId = $text->payload['source_id'];
 		$chunks = $this->textToChunks(
 			payload: $text->payload,
@@ -336,7 +342,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
 		$this->sources->storage->signatures?->store(fileId: (int)$fileId, text: (string)($text->payload['text'] ?? ''));
 
-		if ($this->extractFileEntities(fileId: $fileId, entityTypes: $entityTypes) === false) {
+		if ($this->extractFileEntities(fileId: $fileId, entityTypes: $entityTypes, policyContext: $policyContext) === false) {
 			return;
 		}
 
@@ -354,13 +360,14 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @param ExtractionSource $source          The archive file.
 	 * @param int              $sourceTimestamp The file's mtime.
 	 * @param array|null       $entityTypes     Entity types to detect, null for all.
+	 * @param array            $policyContext   The redaction policy context, for entity recognition.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
-	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, ?array $entityTypes): void {
+	private function indexArchive(ExtractionSource $source, int $sourceTimestamp, ?array $entityTypes, array $policyContext=[]): void {
 		$ncFile = $source->sourceMeta;
 		$mimeType = (string)($ncFile['mimetype'] ?? '');
 		$extraction = new ArchiveExtraction(archiveType: $mimeType, supported: false);
@@ -399,7 +406,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 		);
 
 		if ($chunks !== []) {
-			$this->extractFileEntities(fileId: $source->sourceId, entityTypes: $entityTypes);
+			$this->extractFileEntities(fileId: $source->sourceId, entityTypes: $entityTypes, policyContext: $policyContext);
 		}
 	}//end indexArchive()
 
@@ -435,11 +442,12 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * file's risk level. A failure is logged, not thrown.
 	 *
 	 * @param int        $fileId      The file id.
-	 * @param array|null $entityTypes Entity types to detect, or null for all.
+	 * @param array|null $entityTypes   Entity types to detect, or null for all.
+	 * @param array      $policyContext The redaction policy context, passed to recognition as `policyContext`.
 	 *
 	 * @return bool False when entity recognition is disabled.
 	 */
-	private function extractFileEntities(int $fileId, ?array $entityTypes): bool {
+	private function extractFileEntities(int $fileId, ?array $entityTypes, array $policyContext=[]): bool {
 		// Extract entities from chunks.
 		try {
 			// Get entity recognition settings.
@@ -459,6 +467,11 @@ class TextExtractionService implements TextExtractionServiceInterface {
 			$entityOptions = ['method' => $entityMethod];
 			if ($entityTypes !== null) {
 				$entityOptions['entity_types'] = array_values($entityTypes);
+			}
+
+			// The policy context reaches recognition, where `requestRef` scopes request rules (REQ-RPD-002).
+			if ($policyContext !== []) {
+				$entityOptions['policyContext'] = $policyContext;
 			}
 
 			$entityResult = $this->analysis->entityHandler->processSourceChunks(
@@ -668,7 +681,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * @throws NotFoundException If the file does not exist.
 	 * @throws Exception If the extraction fails.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public function reextractFile(int $fileId): void {
 		$this->extractFile(fileId: $fileId, options: new FileExtractionOptions(forceReExtract: true));
@@ -1163,7 +1176,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @return array<string,mixed> The position reference.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	private function metadataPositionReference(array $payload): array {
 		$reference = ['type' => 'metadata'];
@@ -1851,7 +1864,7 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MailHeader::fromHeaders is a named constructor.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
+	 * @spec openspec/specs/integration-email/spec.md#requirement-collected-mail-files-carry-their-thread-headers-req-rth-010
 	 */
 	private function storeMailHeaders(int $fileId, ?array $headers): void {
 		$mailHeaders = $this->sources->storage->mailHeaders;

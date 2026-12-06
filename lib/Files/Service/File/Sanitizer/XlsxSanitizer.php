@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
  * `xl/sharedStrings.xml`. So every shared string no remaining cell points to
  * is emptied at the end, in place, so the indexes of the others stay valid.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 
@@ -80,7 +80,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @param string $sentinel The sentinel applied to scrubbed metadata.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
@@ -95,7 +95,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return bool True for the XLSX MIME type.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function supports(string $mimeType): bool {
 		return $mimeType === self::MIME;
@@ -109,7 +109,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
 		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
@@ -124,7 +124,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = OoxmlPackage::read(path: $sourcePath);
@@ -308,25 +308,14 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 				$parts[] = $relationship['target'];
 			}
 
-			if ($type === 'comments' && $relationship['target'] !== null) {
-				$comments = $package->dom(name: $relationship['target']);
-				$count   += ($comments?->getElementsByTagNameNS(self::NS_S, 'comment')->length ?? 0);
-			}
+			$count += $this->commentsIn(package: $package, type: $type, target: $relationship['target']);
 		}
 
 		if ($ids === []) {
 			return 0;
 		}
 
-		$dom = $package->dom(name: $sheet);
-		if ($dom !== null) {
-			foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_S, 'legacyDrawing')) as $legacy) {
-				$legacy->parentNode?->removeChild($legacy);
-			}
-
-			$package->putDom(name: $sheet, dom: $dom);
-		}
-
+		$this->removeLegacyDrawings(package: $package, sheet: $sheet);
 		$package->removeRelationships(part: $sheet, ids: $ids);
 		foreach ($parts as $part) {
 			if ($package->isReferenced(name: $part) === false) {
@@ -336,6 +325,44 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 
 		return $count;
 	}//end removeSheetComments()
+
+	/**
+	 * Remove the `legacyDrawing` elements that point a sheet at its comment drawing.
+	 *
+	 * @param OoxmlPackage $package The package.
+	 * @param string       $sheet   The worksheet part.
+	 *
+	 * @return void
+	 */
+	private function removeLegacyDrawings(OoxmlPackage $package, string $sheet): void {
+		$dom = $package->dom(name: $sheet);
+		if ($dom === null) {
+			return;
+		}
+
+		foreach (iterator_to_array($dom->getElementsByTagNameNS(self::NS_S, 'legacyDrawing')) as $legacy) {
+			$legacy->parentNode?->removeChild($legacy);
+		}
+
+		$package->putDom(name: $sheet, dom: $dom);
+	}//end removeLegacyDrawings()
+
+	/**
+	 * How many comments a related comments part holds; 0 for any other part.
+	 *
+	 * @param OoxmlPackage $package The package.
+	 * @param string       $type    The relationship type's last segment.
+	 * @param string|null  $target  The related part.
+	 *
+	 * @return int
+	 */
+	private function commentsIn(OoxmlPackage $package, string $type, ?string $target): int {
+		if ($type !== 'comments' || $target === null) {
+			return 0;
+		}
+
+		return ($package->dom(name: $target)?->getElementsByTagNameNS(self::NS_S, 'comment')->length ?? 0);
+	}//end commentsIn()
 
 	/**
 	 * Clear the cells of a sheet's hidden rows and hidden columns.

@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Validate the `x-openregister-handoff` annotation on a source schema.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: `x-openregister-handoff` declarative dialect)
  */
 class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface {
@@ -87,7 +87,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, array{code: string, message: string}> Aggregated errors (empty = valid).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public function validate(array $schema): array {
@@ -154,7 +154,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, array{code: string, message: string}> The id errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function idErrors(HandoffAnnotationEntry $entry, array $earlier): array {
@@ -196,7 +196,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, array{code: string, message: string}> The target errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Target kind URI is malformed)
 	 */
 	private function targetTypeErrors(HandoffAnnotationEntry $entry): array {
@@ -229,7 +229,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, array{code: string, message: string}> The trigger errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function triggerErrors(HandoffAnnotationEntry $entry): array {
@@ -292,7 +292,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, array{code: string, message: string}> The degradation-mode errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Graceful degradation when no provider implements the kind)
 	 */
 	private function whenUnavailableErrors(HandoffAnnotationEntry $entry): array {
@@ -310,6 +310,8 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 * @param HandoffAnnotationEntry $entry The entry.
 	 *
 	 * @return HandoffMappingChecks The rules for its `mapping` block.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function mappingChecksFor(HandoffAnnotationEntry $entry): HandoffMappingChecks {
 		$kindUri = $entry->kindUri();
@@ -359,7 +361,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 *
 	 * @return array<int, string>|null The lifecycle states, or null.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	private function lifecycleStates(array $schema): ?array {

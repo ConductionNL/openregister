@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use InvalidArgumentException;
 
 /**
  * Runs one template section with the caller's rights and shapes its groups.
@@ -39,9 +40,11 @@ class ReportSectionQuery {
 	 * Constructor.
 	 *
 	 * @param AggregationControllerServices $services The aggregation runner (the caller's rights) and the series validator.
+	 * @param ReportDateDifference|null     $dates    Answers DATEDIFF in a calculated metric; without it DATEDIFF is refused.
 	 */
 	public function __construct(
 		private readonly AggregationControllerServices $services,
+		private readonly ?ReportDateDifference $dates = null,
 	) {
 	}//end __construct()
 
@@ -57,7 +60,7 @@ class ReportSectionQuery {
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read the section's schema.
 	 * @throws \RuntimeException When the section's register or schema does not exist.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period): array {
 		$type = (string)($section['type'] ?? 'grouped');
@@ -95,14 +98,20 @@ class ReportSectionQuery {
 	 *
 	 * @return array{groups: array<int, array<string, mixed>>, metric: array<string, mixed>}
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function metricData(ReportSectionSource $source, array $section, array $filter): array {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		$value = $expression->evaluate(
-			aggregate: fn (string $metric, ?string $field, array $extra): int|float => $this->scalar(
-				result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
-			)
+			aggregate: function (string $metric, ?string $field, array $extra, array $dates) use ($source, $filter): int|float|null {
+				if ($metric === ReportMetricExpression::DATEDIFF) {
+					return $this->dateDifference(source: $source, filter: $filter, dates: $dates);
+				}
+
+				return $this->scalar(
+					result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), layout: null))
+				);
+			}
 		);
 
 		$decimals = max(0, min(6, (int)($section['decimals'] ?? 1)));
@@ -121,6 +130,27 @@ class ReportSectionQuery {
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()
+
+	/**
+	 * The DATEDIFF of a calculated metric, with the caller's rights.
+	 *
+	 * @param ReportSectionSource                                 $source Where the section counts.
+	 * @param array<string, mixed>                                $filter The source filter, narrowed to the period.
+	 * @param array{later: string, earlier: string, unit: string} $dates  The two fields and the unit.
+	 *
+	 * @return float|null
+	 *
+	 * @throws \InvalidArgumentException When no date reader is wired.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function dateDifference(ReportSectionSource $source, array $filter, array $dates): ?float {
+		if ($this->dates === null) {
+			throw new InvalidArgumentException('DATEDIFF is not available here');
+		}
+
+		return $this->dates->average(source: $source, filter: $filter, dates: $dates);
+	}//end dateDifference()
 
 	/**
 	 * A series section: one labelled bucket per interval of the period, none missing.

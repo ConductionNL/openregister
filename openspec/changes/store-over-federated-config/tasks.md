@@ -40,24 +40,24 @@
 
 ## 5. First consumer
 
-- [ ] 5.1 Decidiq declares `store.types` and a Store menu entry at footer 92
-      - blocked: decidiq's own repository, outside the OpenRegister lane (NOTE in COORDINATOR-QUEUE.md, or-03).
-- [ ] 5.2 Decidiq marks the schemas that may travel with
+- [x] 5.1 Decidiq declares `store.types` and a Store menu entry at footer 92
+      - decidiq development 75479b8: `src/manifest.json` `store.types` = `openregister.configset`, `openregister.flows`; menu `StoreMenu` (Marketplace, footer, order 92) opens page `Store` (type `store`).
+        Live 5 Dec (or-x4, NC 34.0.6 + PG 16.14, OpenRegister main 720cfab3): `GET /apps/decidiq/api/store/items` answers `ok` with kinds `openregister.configset`, `openregister.flows`.
+- [x] 5.2 Decidiq marks the schemas that may travel with
       `x-openregister-shareable`
-      - blocked: decidiq's own repository (as 5.1).
+      - decidiq marks `DecisionTemplate` (register.d/68) and `ProcessTemplate` (register.d/43). Live: `FederatedConfigService::types()` lists `decidiq.decision-template` and `decidiq.process-template` beside the three built-in types.
 - [ ] 5.3 A default gemeente configuration set is published and installs onto a
       clean instance
-      - blocked: needs 5.1 and 5.2 in decidiq first.
-- [ ] 5.4 The four example sets in `lib/Settings/profiles/` are offered as
+      - Installs, live 5 Dec (or-x4, same stack): decidiq's `profiles/municipality.json`, signed with the instance key (key trusted, publisher `ConductionNL` allowlisted), installed through `FederatedConfigService::install('openregister.configset', ...)` onto an instance with decidiq and no example data: 305 objects, 4 workflows, 3 processing activities. A source off the allowlist and a tampered bundle are refused with nothing written; a second install adds no objects.
+      - Open: published. No repository carries the `openregister-configset` topic yet (GitHub search: 0), and publishing needs an instance with a brokered GitHub credential, which a lane sandbox does not have.
+- [x] 5.4 The four example sets in `lib/Settings/profiles/` are offered as
       built-in store items, so the store names what decidiq already ships
       rather than rendering blank without a registry
-      - blocked: the profiles live in decidiq's `lib/Settings/profiles/`; the
-        engine side (a `store.builtIn` block served as `builtIn`) is on main.
-- [ ] 5.5 An example set serialises to a configuration set, so the seed data an
+      - decidiq's `store.builtIn` names municipality, association, corporate and works-council. Live: the store answer carries `builtIn` with those four slugs, which `CnStorePage` renders while no registry answers.
+- [x] 5.5 An example set serialises to a configuration set, so the seed data an
       app bundles and the configuration it publishes are one artefact rather
       than two formats holding the same thing
-      - blocked: needs the decidiq store declaration of 5.1 to name the type a
-        serialised example set belongs to.
+      - An example set already is one: a decidiq profile (OpenAPI document, `x-openregister.seedData`) installs unchanged as an `openregister.configset` bundle (5.3 above), and `serialise()` with `includeObjects` emits the same shape. Re-installing the same set no longer adds a second Configuration (or-x4: `installedBefore()`, `ConfigSetShareableConfigTypeTest::testInstallingTheSameSetAgainReusesItsConfiguration`, red without the fix; live, a third install kept the existing record).
 
 ## 6. Verification
 
@@ -85,3 +85,5 @@ refuses a source `isSourceAllowed()` rejects before any fetch and names it
 `GenericStoreControllerTest::testAStoreWithoutTypesNeverAsksTheConfigurationCatalogue`
 (3.1: no discovery, resolve or catalogue install for an app without types).
 
+
+> 5 Dec (or-04): the apphost-store-plane delta archives now: its MODIFIED block keeps the canonical descriptor text and the scenario "Two apps reach two different remote schemas" (scoped to descriptors without type ids) beside the type-ids paragraph. `openspec archive` dry run on a copy: + 3, ~ 1, applied. 5.3 and 6.3 stay open.

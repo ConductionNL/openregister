@@ -122,7 +122,9 @@ test.describe('object list ordered by a column header', () => {
 		await expect(page.locator('table tbody tr')).toHaveCount(TITLES.length)
 
 		const header = page.locator('table thead th', { hasText: 'title' })
-		const ascending = page.waitForRequest((req) => req.url().includes(`/api/objects/${registerId}/${schemaId}`))
+		// The list reads the versioned route (`/api/v1/objects/...`); the unversioned one is accepted too.
+		const listUrl = new RegExp(`/api/(v1/)?objects/${registerId}/${schemaId}\\b`)
+		const ascending = page.waitForRequest((req) => listUrl.test(req.url()))
 		await header.click()
 		const sent = decodeURIComponent((await ascending).url())
 		expect(sent, 'the sort goes out as _order').toContain('_order={"title":"asc"}')

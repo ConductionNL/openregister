@@ -89,6 +89,13 @@ class FlowLifecycleRefused extends RuntimeException implements FlowLifecycleRefu
 	public const REASON_UNKNOWN_CHANGED_FIELD = 'unknown-changed-field';
 
 	/**
+	 * Publishing a graph with a step the preflight says cannot run.
+	 *
+	 * @var string
+	 */
+	public const REASON_BLOCKING_FINDINGS = 'blocking-findings';
+
+	/**
 	 * The sentence each reason reads as.
 	 *
 	 * @var array<string, string>
@@ -109,6 +116,7 @@ class FlowLifecycleRefused extends RuntimeException implements FlowLifecycleRefu
 			. 'finished. Wait for the run to finish or cancel it first.',
 		self::REASON_UNKNOWN_CHANGED_FIELD => 'This version cannot be published while a trigger watches a '
 			. 'field its schema does not have: that trigger would never start.',
+		self::REASON_BLOCKING_FINDINGS => 'This version cannot be published while a step cannot run.',
 	];
 
 	/**

@@ -19,7 +19,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 /**
- * One lookup of a single object by identifier: the identifier, whether soft-deleted objects count and, for a scan across magic tables, the register it is narrowed to.
+ * One lookup of a single object by identifier: the identifier, whether soft-deleted objects count and, for a scan across magic tables, the
+ * register it is narrowed to.
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  */

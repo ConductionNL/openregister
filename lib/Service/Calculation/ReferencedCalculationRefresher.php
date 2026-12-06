@@ -12,8 +12,9 @@
  * one of their materialised calculations reads a field that changed. The
  * save path then materialises the new value.
  *
- * At most SYNC_LIMIT objects per dependency are re-saved in the request; a
- * larger set is logged with the command that refreshes the rest.
+ * At most SYNC_LIMIT objects per dependency are re-saved in the request; for a
+ * larger set one recorded recompute run over all of them is queued, once per
+ * updated object while it is pending, and the operations console lists it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -90,11 +92,13 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 * @param SchemaCatalogInterface $catalog   The registers, the schemas and the rows that find the referring objects.
 	 * @param ContainerInterface     $container Hands out the object service on first use.
 	 * @param LoggerInterface        $logger    The logger.
+	 * @param CalculationRecomputeQueueInterface|null $recomputeQueue Queues the recompute of a set larger than SYNC_LIMIT; null only logs it.
 	 */
 	public function __construct(
 		private readonly SchemaCatalogInterface $catalog,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
+		private readonly ?CalculationRecomputeQueueInterface $recomputeQueue=null,
 	) {
 	}//end __construct()
 
@@ -108,6 +112,7 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-referenced-change-refreshes-the-materialised-values-that-read-it
 	 */
+	#[\Override]
 	public function refresh(ObjectEntity $updated, ?ObjectEntity $old): int {
 		$uuid = (string) $updated->getUuid();
 		if ($this->mayRefresh(uuid: $uuid) === false) {
@@ -485,16 +490,43 @@ class ReferencedCalculationRefresher implements ReferencedCalculationRefresherIn
 			return 0;
 		}
 
-		if (count($rows) >= self::SYNC_LIMIT) {
+		if (count($rows) >= self::SYNC_LIMIT && $this->queueRecompute(table: $table, pointer: $pointer) === true) {
+			return 0;
+		}
+
+		return $this->resaveRows(schema: $table->schema, rows: $rows);
+	}//end resave()
+
+	/**
+	 * Queue one recorded recompute over every object that points at the updated one, unless one is pending.
+	 *
+	 * Ten quick edits of a parent make one run: the argument names the parent,
+	 * so the queue finds a run still waiting for it and does not add it again.
+	 *
+	 * @param RegisterSchema   $table   The register and the pointing schema.
+	 * @param ReferencePointer $pointer The pointing field and the updated object's uuid.
+	 *
+	 * @return bool True when a run covers the set (queued now or pending); false when nothing can queue it.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md
+	 */
+	private function queueRecompute(RegisterSchema $table, ReferencePointer $pointer): bool {
+		if ($this->recomputeQueue === null) {
 			$this->logger->warning(
 				'[ReferencedCalculationRefresher] more objects point at '.$pointer->uuid
 					.' than one save refreshes; run occ openregister:rematerialise-calculations for the rest',
 				['register' => $table->register->getSlug(), 'schema' => $table->schema->getSlug()]
 			);
+			return false;
 		}
 
-		return $this->resaveRows(schema: $table->schema, rows: $rows);
-	}//end resave()
+		$argument = array_merge(
+			RecomputeSelection::ofFilters(filters: $pointer->filters(), actor: null)->toArgument(),
+			['register' => $table->register->getId(), 'schema' => $table->schema->getId(), 'dryRun' => false]
+		);
+		$this->recomputeQueue->queue(argument: $argument);
+		return true;
+	}//end queueRecompute()
 
 	/**
 	 * The objects of a schema whose field points at the updated object, at most SYNC_LIMIT of them.

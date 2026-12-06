@@ -219,17 +219,30 @@ class MessageDispatchController extends Controller {
 			$body['html'] = $html;
 		}
 
-		$replyTo = $this->request->getParam('replyTo', null);
-		if ($replyTo !== null && $replyTo !== '') {
-			if (is_string($replyTo) === false || filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) === false) {
-				return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
-			}
+		return $this->withReplyTo(body: $body, replyTo: $this->request->getParam('replyTo', null));
+	}//end composedEmail()
 
-			$body['replyTo'] = trim($replyTo);
+	/**
+	 * The body with its reply-to address when one is given, or the 400 when it is not an address.
+	 *
+	 * @param array<string,mixed> $body    The body so far.
+	 * @param mixed               $replyTo The `replyTo` parameter.
+	 *
+	 * @return array<string,mixed>|JSONResponse
+	 */
+	private function withReplyTo(array $body, mixed $replyTo): array|JSONResponse {
+		if ($replyTo === null || $replyTo === '') {
+			return $body;
 		}
 
+		if (is_string($replyTo) === false || filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) === false) {
+			return new JSONResponse(['error' => 'replyTo must be an e-mail address'], 400);
+		}
+
+		$body['replyTo'] = trim($replyTo);
+
 		return $body;
-	}//end composedEmail()
+	}//end withReplyTo()
 
 	/**
 	 * One address or a list of them, each a valid address; null when any is not.

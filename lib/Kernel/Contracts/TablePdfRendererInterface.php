@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * RowsTable value. Bound to Service\ExportService, so the same office server, house
  * style, row cap and cell escaping apply.
  *
- * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+ * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
  */
 interface TablePdfRendererInterface {
 	/**
@@ -52,7 +52,7 @@ interface TablePdfRendererInterface {
 	 * @throws \OCA\OpenRegister\Exception\ExportTooLargeException When there are more rows than the PDF export allows.
 	 * @throws \OCA\OpenRegister\Exception\OfficeServerRequiredException When no office server converts to PDF.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function renderRowsToPdf(string $title, array $columns, array $rows, bool $wholeCells=false): string;
 }//end interface

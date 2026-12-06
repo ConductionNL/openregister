@@ -180,7 +180,7 @@ class PublishedDigestService {
 	 */
 	public function closePublication(int $fileId): void {
 		try {
-			$this->digests->closeOpenForFile(fileId: $fileId, at: new DateTime());
+			$this->digests->closeOpenForFile(fileId: $fileId, moment: new DateTime());
 			$this->removeMetadata(fileId: $fileId);
 		} catch (Throwable $e) {
 			$this->logger->error(
@@ -300,7 +300,7 @@ class PublishedDigestService {
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function flagMismatch(FileDigest $record, string $current): void {
-		$this->digests->flagMismatch(id: (int)$record->getId(), at: new DateTime(), current: $current);
+		$this->digests->flagMismatch(id: (int)$record->getId(), moment: new DateTime(), current: $current);
 	}//end flagMismatch()
 
 	/**
@@ -400,7 +400,7 @@ class PublishedDigestService {
 	private function recordDigest(FileDigest $record): FileDigest {
 		try {
 			$record = $this->digests->insert(entity: $record);
-			$this->digests->closeOpenForFile(fileId: (int)$record->getFileId(), at: $record->getPublishedAt(), keepId: $record->getId());
+			$this->digests->closeOpenForFile(fileId: (int)$record->getFileId(), moment: $record->getPublishedAt(), keepId: $record->getId());
 
 			$metadata = $this->metadataManager->getMetadata((int)$record->getFileId(), true);
 			$metadata->setString(self::METADATA_KEY, (string)$record->getSha256());

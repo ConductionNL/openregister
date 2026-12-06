@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
 
@@ -38,6 +39,8 @@ final class ManualEntityRecording {
 	 * @param AuditTrailMapperInterface $auditTrailMapper Audit-trail persistence.
 	 * @param IRootFolder               $rootFolder       Nextcloud root folder (for file-write access check).
 	 * @param IDBConnection             $db               Connection for explicit transaction control.
+	 * @param ReviewPolicyFileOwners|null $fileOwners     The object an object's file belongs to.
+	 * @param ObjectFileAccess|null     $objectFileAccess The object's read and update rule for its files.
 	 *
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
 	 */
@@ -45,6 +48,8 @@ final class ManualEntityRecording {
 		public readonly AuditTrailMapperInterface $auditTrailMapper,
 		public readonly IRootFolder $rootFolder,
 		public readonly IDBConnection $db,
+		public readonly ?ReviewPolicyFileOwners $fileOwners = null,
+		public readonly ?ObjectFileAccess $objectFileAccess = null,
 	) {
 	}//end __construct()
 }//end class

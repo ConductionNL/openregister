@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
  * {@see ExportKeyService}. The recovery string is in the answer to create and
  * rotate only, with `Cache-Control: no-store`, and never in the list.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 class ExportKeysController extends Controller {
 
@@ -96,7 +96,8 @@ class ExportKeysController extends Controller {
 	 *
 	 * @return JSONResponse `{results: [{id, fingerprint, createdAt}], organisation}`
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The guard passes the uid to every action; listing keys needs only the organisation.
 	 */
 	public function index(): JSONResponse {
 		return $this->guarded(
@@ -111,7 +112,7 @@ class ExportKeysController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{id, fingerprint, recovery}`
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function create(): JSONResponse {
 		return $this->guarded(
@@ -129,7 +130,7 @@ class ExportKeysController extends Controller {
 	 *
 	 * @return JSONResponse 201 `{id, fingerprint, recovery, previousId}`
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function rotate(string $id): JSONResponse {
 		return $this->guarded(
@@ -148,7 +149,7 @@ class ExportKeysController extends Controller {
 	 *
 	 * @return JSONResponse `{id, removed}`, or 500 when the key could only be partly removed.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function destroy(string $id): JSONResponse {
 		return $this->guarded(

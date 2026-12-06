@@ -74,8 +74,10 @@
       `SchemasController::updateBodyRefusal`). An organisation's administrator is its owner, which no
       update path clears. Tests: `LastAdministratorGuardTest`, `RegistersControllerWritesGoldenTest`
       (the two cases that emptied a manage rule now record the refusal).
-- [ ] 5.2 A grant over the administered share is held for a second administrator, both attempt and outcome recorded (D-5).
-      Open (5 Dec, or-11): the spec does not say what a grant's share of a register is measured in (objects, schemas, or members of the granted group). A group rule on a schema reaches every object of it, so every unconditional grant would be 100 per cent. Queued as a DECISION in COORDINATOR-QUEUE.md; built once the measure is named.
+- [x] 5.2 A grant over the administered share is held for a second administrator, both attempt and outcome recorded (D-5).
+      DECISION (5 Dec, or-11, run 5; conservative, no answer came): the share is measured in objects of the register. A grant on a schema counts every object of that schema (a conditional rule counts as the whole schema, an upper bound; in several registers the largest share counts); a grant on the register counts all its objects; share = counted objects / the register's objects, before the write. The threshold is the app config `grant_hold_share_percent`; unset or 0 means no hold, so no existing register changes behaviour until an administrator sets it.
+      Built (5 Dec, or-11 run 6): `GrantShare` measures, `GrantHold` decides and keeps the held grants (app config `hardening_held_grants`). A register or schema update whose authorization adds an entry to a rule and whose share is above the threshold answers 202 with the held grant and writes nothing (`HeldGrantAnswer`, called from `RegistersController::update` and `SchemasController::updateBodyRefusal`). `GET /api/hardening/held-grants`, `POST /api/hardening/held-grants/{id}/confirm|reject` (administrator-only, elevated session, a different administrator than the author; confirm re-checks the last administrator and applies the authorization as asked). Attempt, confirmation and rejection are audit trail rows (`grant.held`, `grant.confirmed`, `grant.rejected`); the applied grant is also an access change log row like any authorization edit. Tests: `GrantHoldTest`, `GrantShareTest`, `HardeningHeldGrantControllerTest`; `RegistersControllerWritesGoldenTest` re-recorded (one added lookup per update).
+      Live (NC 34.0.6 + PostgreSQL 16, this branch): register of 10 objects, schema with 4; threshold 10. Granting `read` to a new group on the schema answered 202 (share 40, nothing stored); the author's confirm 403, a second administrator's confirm 200 and the rule stored; a register grant (share 100) held and rejected by the second administrator, nothing stored; `grant.held` and `grant.confirmed` rows on the audit trail.
 - [x] 5.3 An expression resolves only allowlisted environment variables; anything else is absent and logged (D-7).
 - [x] 5.4 A reversible bar with a reason, keeping what the principal already wrote (D-6).
       `PrincipalBars` (app config `hardening_principal_bars`, one bar per account with reason, by and
@@ -101,7 +103,8 @@
       declaration are read without a second factor, and a definition without a manage rule may
       empty its authorization. The form robots answer and the unverified-address pointer have
       their own undeclared cases (`PublicFormPageControllerTest`, `testAVerifiedAddressGetsTheMessage`).
-- [ ] 6.4 `openspec validate instance-hardening-controls --strict`.
+- [x] 6.4 `openspec validate instance-hardening-controls --strict`.
+  - 5 Dec, or-11: valid. It failed on two warnings (REQ-IHC-005 and REQ-IHC-006 requirement text over 500 characters); both shortened without changing a SHALL, the details stay in their scenarios.
 
 ## 7. Hand over
 

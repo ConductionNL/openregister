@@ -38,6 +38,8 @@ jest.mock('@conduction/nextcloud-vue', () => {
 	return {
 		__esModule: true,
 		SchemaBreakingChangeError,
+		// The dialog shell, served the NcDialog stand-in under its own name.
+		CnDialog: mockNcStubs().CnDialog,
 		describeSchemaChange: jest.fn((change) => `described:${change.path}`),
 		CnSchemaFormDialog: {
 			name: 'CnSchemaFormDialog',
@@ -55,19 +57,21 @@ jest.mock('@nextcloud/vue', () => ({ __esModule: true, ...mockNcStubs() }))
 jest.mock('vue', () => ({ ...jest.requireActual('vue'), ...mockNcStubs() }))
 
 /**
- * Stand-ins for NcDialog and NcButton (a hoisted declaration, so the hoisted
+ * Stand-ins for NcDialog (also as CnDialog) and NcButton (a hoisted declaration, so the hoisted
  * module factories above can call it).
  *
  * @return {object}
  */
 function mockNcStubs() {
+	const NcDialog = {
+		name: 'NcDialog',
+		props: ['name'],
+		emits: ['closing'],
+		template: '<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
+	}
 	return {
-		NcDialog: {
-			name: 'NcDialog',
-			props: ['name'],
-			emits: ['closing'],
-			template: '<section class="nc-dialog-stub"><h2>{{ name }}</h2><slot /><slot name="actions" /></section>',
-		},
+		NcDialog,
+		CnDialog: { ...NcDialog, name: 'CnDialog' },
 		NcButton: {
 			name: 'NcButton',
 			props: ['disabled'],

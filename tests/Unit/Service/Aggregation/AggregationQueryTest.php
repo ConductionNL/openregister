@@ -411,7 +411,7 @@ class AggregationQueryTest extends TestCase {
 		$q = AggregationQuery::create(metric: 'sum', field: 'price', filter: ['status' => 'open']);
 
 		$this->assertSame(
-			expected: [
+			[
 				'metric' => 'sum',
 				'field' => 'price',
 				'filter' => ['status' => 'open'],
@@ -420,11 +420,11 @@ class AggregationQueryTest extends TestCase {
 				'metrics' => null,
 				'cumulative' => false,
 			],
-			actual: $q->toArray()
+			$q->toArray()
 		);
-		$this->assertFalse(condition: $q->isGrouped());
-		$this->assertFalse(condition: $q->hasDateBucket());
-		$this->assertFalse(condition: $q->isCumulative());
+		$this->assertFalse($q->isGrouped());
+		$this->assertFalse($q->hasDateBucket());
+		$this->assertFalse($q->isCumulative());
 	}//end testCreateWithoutLayoutIsUngroupedSingleValue()
 
 	/**
@@ -440,11 +440,11 @@ class AggregationQueryTest extends TestCase {
 			layout: new AggregationLayout(dateBucket: $bucket, cumulative: true)
 		);
 
-		$this->assertSame(expected: $bucket, actual: $q->dateBucket);
-		$this->assertTrue(condition: $q->hasDateBucket());
-		$this->assertTrue(condition: $q->isCumulative());
-		$this->assertNull(actual: $q->groupBy);
-		$this->assertNull(actual: $q->metrics);
+		$this->assertSame($bucket, $q->dateBucket);
+		$this->assertTrue($q->hasDateBucket());
+		$this->assertTrue($q->isCumulative());
+		$this->assertNull($q->groupBy);
+		$this->assertNull($q->metrics);
 	}//end testLayoutSlotsAnswerThroughTheQuery()
 
 	/**
@@ -465,14 +465,14 @@ class AggregationQueryTest extends TestCase {
 		$rebuilt  = AggregationQuery::create(metric: $original->metric, field: $original->field, filter: $original->filter, layout: $layout);
 
 		$this->assertEquals(
-			expected: new AggregationLayout(
+			new AggregationLayout(
 				groupBy: ['fields' => ['status', 'kind']],
 				metrics: [['metric' => 'count'], ['metric' => 'sum', 'field' => 'price']]
 			),
-			actual: $layout
+			$layout
 		);
-		$this->assertSame(expected: $original->toArray(), actual: $rebuilt->toArray());
-		$this->assertSame(expected: get_object_vars($original), actual: get_object_vars($rebuilt));
+		$this->assertSame($original->toArray(), $rebuilt->toArray());
+		$this->assertSame(get_object_vars($original), get_object_vars($rebuilt));
 	}//end testLayoutRoundTripsIntoAnEquivalentQuery()
 
 	/**
@@ -481,8 +481,8 @@ class AggregationQueryTest extends TestCase {
 	 * @return void
 	 */
 	public function testLayoutIsValidatedByCreate(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'cumulative MUST only be combined with a dateBucket (time-bucket) aggregation');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('cumulative MUST only be combined with a dateBucket (time-bucket) aggregation');
 		AggregationQuery::create(metric: 'count', layout: new AggregationLayout(cumulative: true));
 	}//end testLayoutIsValidatedByCreate()
 

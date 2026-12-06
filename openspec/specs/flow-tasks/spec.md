@@ -742,8 +742,9 @@ in `OCA\OpenRegister\Contract`, answering every task on that object, open and
 finished, oldest first, as `ObjectTaskRecord` values carrying the task's uuid,
 title, workflow step, state, whether it is finished, its outcome, its current
 assignee, who finished it, the original performer of a delegated task
-(`onBehalfOf`), the mandate the delegation relied on, and when it was finished
-and created. The read SHALL apply no rights of its own (its caller checks the
+(`onBehalfOf`), the mandate the delegation relied on, when it was finished
+and created, its kind (null for an unkinded task), when it is due, and the
+metadata its creator stored, handed back as stored (an empty list when none). The read SHALL apply no rights of its own (its caller checks the
 object), and an object without tasks, or a blank uuid, SHALL answer an empty
 list.
 
@@ -757,6 +758,18 @@ list.
 
 - **GIVEN** an open step held by Lars
 - **THEN** its record is not terminal, names Lars as assignee and has no `decidedBy`, `decidedAt` or outcome
+
+#### Scenario: An app picks out one kind of work
+
+- **GIVEN** a case with an advice task due 20 November and an unkinded task
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record has `kind` advice and `dueAt` 20 November, and the other has neither
+
+#### Scenario: An app finds its own record again
+
+- **GIVEN** an advice task whose creator stored `legacyRef` `adviesAanvraag/a-1` and `externalParty` Welstandscommissie, and a task created without metadata
+- **WHEN** the app asks `tasksOnObject` for the case
+- **THEN** the advice task's record carries that metadata as stored, and the other carries an empty list
 
 ### Requirement: The task subject context carries the subject's identifier
 
@@ -790,3 +803,215 @@ order `sort` asks. Without `openFirst` the order SHALL be as before.
 - **GIVEN** a finished task due 6 October and an open task due 7 October
 - **WHEN** the inbox is read with `sort=dueAt&openFirst=true`
 - **THEN** the open task comes first
+
+### Requirement: The external performer type is portal-scoped and never pooled
+
+The performer model SHALL additionally accept `performer_type: external`
+(ADR-098 Decision 3 as amended 2026-08-31): a party outside the Nextcloud
+instance, referenced by a party reference that resolves to a portal
+subject, never by a Nextcloud uid, group or role.
+
+An external task SHALL always be ASSIGNED to its stored party reference at
+creation. The verbs `claim`, `unclaim` and `delegate` SHALL be refused for
+external tasks with an error naming the performer type: there is no
+candidate pool to claim from and no mandate model for parties outside the
+instance.
+
+An external task SHALL NOT appear in any Nextcloud user's or group's inbox
+query, SHALL NOT be counted in any inbox total, and SHALL NOT be projected
+by the Nextcloud-facing notification or calendar projections. Its
+visibility inside the instance is through the task's subject object
+(tasks anchored to a case remain readable to the case's authorized
+caseworkers); its visibility outside the instance is the portal seam
+specified by `flow-portal-task`.
+
+Completion authorization for an external task SHALL compare the acting
+portal subject to the stored party reference and SHALL deny when the
+comparison cannot be evaluated. The audit SHALL record performer type
+`external` and the acting subject reference on every verb, exactly as it
+records the other performer types.
+
+#### Scenario: An external task is absent from every Nextcloud inbox
+
+- **GIVEN** an external task anchored to a case
+- **WHEN** any Nextcloud user requests their inbox
+- **THEN** the task MUST NOT appear
+- **AND** it MUST NOT be counted in the total
+- @e2e exclude covered by TaskInboxService unit tests over an external task
+
+#### Scenario: Claim and delegate are refused on an external task
+
+- **GIVEN** an external task
+- **WHEN** claim or delegate is called by any caller
+- **THEN** the verb MUST be refused with an error naming the performer type
+- @e2e exclude covered by TaskService verb unit tests
+
+#### Scenario: The caseworker still sees the ask on the case
+
+- **GIVEN** an external task anchored to a case and a caseworker authorized
+  on that case
+- **WHEN** the caseworker requests the tasks anchored to that object
+- **THEN** the external task MUST appear with its delivery state
+- @e2e the case detail lists the outstanding portal task for the caseworker
+
+#### Scenario: The audit names the external performer
+
+- **GIVEN** an external task completed by its matched portal subject
+- **WHEN** the audit is read
+- **THEN** the completion entry MUST record performer type `external` and
+  the acting subject reference
+- @e2e exclude covered by task-audit unit tests
+
+### Requirement: A task may name the mandate its performer needs
+
+A task SHALL accept an optional `requiredMandate` naming one permission from
+the instance's permission catalogue. Creating a task, over the API or from a
+user-task node, with a verb the catalogue does not hold SHALL be refused with
+the verb named.
+
+#### Scenario: an unknown mandate verb is refused at creation
+
+- **GIVEN** a caseworker who may create tasks on a case
+- **WHEN** they call `POST /api/flow-tasks` with `requiredMandate: "decidee"`
+- **THEN** the response is 400 and its message names `decidee`
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+### Requirement: A delegate must hold the task's mandate
+
+Delegating a task SHALL check that the delegate holds the task's
+`requiredMandate` on the task's subject object, using the same per-user
+permission check the object endpoints use. A task without a `requiredMandate`
+SHALL require the delegate to be able to read the subject. A delegate who
+fails the check SHALL be refused, the task SHALL be unchanged, and the refusal
+SHALL name the verb. A successful delegation SHALL record, on the task and its
+audit entry, the verb and the rule that granted it.
+
+#### Scenario: delegation to a colleague without the mandate is refused
+
+- **GIVEN** a task on a permit case with `requiredMandate: "decide"`, assigned to caseworker Anna
+- **AND** colleague Bram who can read the case but holds no `decide` grant
+- **WHEN** Anna calls `POST /api/flow-tasks/{uuid}/delegate` with `delegate: "bram"` and a mandate sentence
+- **THEN** the response is 422 and its message names `decide` and `bram`
+- **AND** the task is still assigned to Anna and its audit has no `delegate` entry
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+#### Scenario: delegation to a mandated colleague records the evidence
+
+- **GIVEN** the same task and colleague Chris who holds `decide` on the permit schema until 2026-12-31
+- **WHEN** Anna delegates the task to Chris
+- **THEN** the response is 200, the task's assignee is `chris` and `onBehalfOf` is `anna`
+- **AND** `GET /api/flow-tasks/{uuid}/audit` shows a `delegate` entry whose `mandateEvidence` names `decide`, the schema rule and `until` 2026-12-31
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+### Requirement: A task goes to the stand-in of an absent assignee
+
+When a task's user assignee has a Nextcloud absence in effect that names a
+replacement, the task SHALL be assigned to that replacement on every path that
+sets an assignee and when the absence starts, provided the replacement holds
+the task's mandate. The task SHALL name the absent person in `onBehalfOf`, and
+the audit SHALL carry a `substitute` entry naming the absence period. Pool
+routing SHALL NOT pick a member whose absence is in effect while a present
+member is available.
+
+#### Scenario: a new task reaches the stand-in
+
+- **GIVEN** caseworker Anna with an absence from 2026-10-05 to 2026-10-16 naming Chris as replacement, and today is 2026-10-07
+- **WHEN** a flow creates a task assigned to Anna
+- **THEN** the task's assignee is `chris` and `onBehalfOf` is `anna`
+- **AND** the task's audit has a `substitute` entry with actor `absence:<id>` naming 2026-10-05 to 2026-10-16
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+#### Scenario: a stand-in without the mandate is not used
+
+- **GIVEN** the same absence and a task with `requiredMandate: "decide"` that Chris does not hold
+- **WHEN** the task is assigned to Anna
+- **THEN** the task stays assigned to Anna and its audit has a `substitute-refused` entry naming `decide`
+- **AND** the task row in `GET /api/flow-tasks` carries `assigneeAbsent: true` and `absentUntil` 2026-10-16
+- @e2e exclude {specified only; task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+### Requirement: Untouched tasks return when the absence ends
+
+When an absence ends, a task substituted for it that the stand-in has not acted
+on SHALL return to the original assignee with a `substitute-return` audit
+entry. A task the stand-in has acted on SHALL stay with the stand-in.
+
+#### Scenario: the stand-in keeps work they started
+
+- **GIVEN** two tasks substituted from Anna to Chris for one absence, and Chris has added a checklist tick on the first
+- **WHEN** the absence ends and the substitution job runs
+- **THEN** the first task stays with Chris and the second is assigned to Anna again with a `substitute-return` audit entry
+- @e2e exclude {specified only; task 3.3 adds TaskSubstitutionJobTest, task 4.1 adds tests/e2e/ci/task-delegation-mandate.spec.ts}
+
+### Requirement: A record's page lists and creates the flow tasks anchored on it
+
+OpenRegister's record page SHALL have a Tasks tab that lists the flow tasks whose anchor is the record, with title, assignee, due date, state and an overdue mark, open tasks first and finished ones folded away. The tab SHALL create a task on the record with a title, an assignee that is a user or a group, an optional due date and an optional description. Each row SHALL offer exactly the verbs in that row's `can` list, and the tab SHALL show the number of open tasks as its badge.
+
+#### Scenario: a caseworker hands a callback to a colleague
+
+- **GIVEN** a caseworker who may read a record and a colleague `jan`
+- **WHEN** the caseworker adds a task "Bel aanvrager terug" for `jan`, due Friday, on the record's Tasks tab
+- **THEN** a flow task exists with that assignee, due date and the record as anchor
+- **AND** it appears on the tab and in `jan`'s task inbox
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
+
+#### Scenario: an overdue task stands out
+
+- **GIVEN** an open task on the record whose due date has passed
+- **WHEN** a user opens the Tasks tab
+- **THEN** the task's due date is marked overdue
+- @e2e exclude {specified only; covered by the component test in nextcloud-vue}
+
+#### Scenario: a verb the user may not run is not offered
+
+- **GIVEN** a task assigned to another user, which the current user may see but not complete
+- **WHEN** the current user opens the Tasks tab
+- **THEN** the row offers no Complete action
+- @e2e exclude {specified only; task 2.2 covers it}
+
+### Requirement: The Tasks tab creates a task with the task entity's own keys
+
+The Tasks tab SHALL create a task through `POST /api/flow-tasks` with the task entity's own flat keys: `title`, `description`, `dueAt`, `objectUuid`, `registerId`, `schemaId`, and either `assignee` (a uid) or `performerType: "group"` with `candidateGroups`. It SHALL NOT send `requester` or `state`.
+
+#### Scenario: a task for a group is a pool
+
+- **GIVEN** a caseworker on a record's Tasks tab
+- **WHEN** the caseworker adds a task for the group `backoffice`
+- **THEN** the create body carries `performerType: "group"`, `candidateGroups: ["backoffice"]`, no `assignee`, and the record's `objectUuid`, `registerId` and `schemaId`
+- **AND** the task appears on the tab with no assignee, and a member of `backoffice` sees Claim on it
+- @e2e exclude {specified only; task 2.2 adds tests/e2e/ci/record-tasks-tab.spec.ts}
+
+### Requirement: Each task row says which verbs the caller may run on it
+
+Every row that `GET /api/flow-tasks` returns SHALL carry `can`, a list of the lifecycle verbs (`claim`, `unclaim`, `assign`, `reassign`, `delegate`, `offer`, `resolve`, `complete`, `cancel`) the caller may run on that task now. `GET /api/flow-tasks/{uuid}` SHALL carry the same list. The list SHALL NOT change what the verb endpoints decide: a listed verb the endpoint refuses SHALL still be refused.
+
+#### Scenario: the assignee may complete
+
+- **GIVEN** an open task assigned to `jan`, requested by `annemarie`
+- **WHEN** `jan` lists `/api/flow-tasks?objectUuid=<record>`
+- **THEN** the row's `can` contains `complete`, `unclaim` and `delegate` and does not contain `cancel` or `reassign`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row and the Newman request in task 1.3}
+
+#### Scenario: the requester may cancel and reassign
+
+- **GIVEN** the same task
+- **WHEN** `annemarie` lists it
+- **THEN** the row's `can` contains `cancel`, `reassign` and `assign` and does not contain `complete`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+### Requirement: A verb is listed only when the caller and the task's state admit it
+
+A verb SHALL be listed in a row's `can` only when `TaskAuthorizationService::assertMay` admits the caller for it and the task's state admits the verb: a terminal task SHALL list none, `claim` and `offer` SHALL require no assignee, `unclaim` and `delegate` SHALL require one.
+
+#### Scenario: a pool member may claim
+
+- **GIVEN** an open task with `candidateGroups: ["backoffice"]` and no assignee
+- **WHEN** a member of `backoffice` lists it
+- **THEN** the row's `can` is `["claim"]`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}
+
+#### Scenario: a finished task offers nothing
+
+- **GIVEN** a completed task
+- **WHEN** its requester or an administrator lists it
+- **THEN** the row's `can` is `[]`
+- @e2e exclude {backend list; covered by a unit test on TaskInboxService::row}

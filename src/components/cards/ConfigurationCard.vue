@@ -29,7 +29,7 @@
 					</template>
 					<span v-else class="configBadge configBadge--external">
 						<Cloud :size="16" />
-						External
+						{{ t('openregister', 'External') }}
 					</span>
 					<span
 						v-if="
@@ -52,13 +52,13 @@
 						v-if="hasUpdateAvailable"
 						class="configBadge configBadge--update">
 						<Update :size="16" />
-						Update Available
+						{{ t('openregister', 'Update available') }}
 					</span>
 					<span
 						v-if="isPublished"
 						class="configBadge configBadge--published">
 						<CloudUploadOutline :size="16" />
-						Published
+						{{ t('openregister', 'Published') }}
 					</span>
 				</template>
 				<template v-else>
@@ -70,7 +70,7 @@
 					</span>
 					<span class="configBadge configBadge--discovered">
 						<Magnify :size="16" />
-						Discovered
+						{{ t('openregister', 'Discovered') }}
 					</span>
 				</template>
 			</h2>
@@ -137,9 +137,9 @@
 					"
 					class="metaItem">
 					<Tag :size="16" />
-					v{{
-						displayConfiguration.version
-						|| displayConfiguration.localVersion
+					{{
+						'v' + (displayConfiguration.version
+							|| displayConfiguration.localVersion)
 					}}
 				</span>
 
@@ -152,7 +152,7 @@
 					"
 					class="metaItem">
 					<Update :size="16" />
-					v{{ displayConfiguration.remoteVersion }} available
+					{{ t('openregister', '{version} available', { version: 'v' + displayConfiguration.remoteVersion }) }}
 				</span>
 			</div>
 		</div>
@@ -611,6 +611,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		getSourceTypeLabel: sourceTypeLabel,
 		getSyncStatusText: syncStatusText,
 

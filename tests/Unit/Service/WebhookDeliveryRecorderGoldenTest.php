@@ -12,6 +12,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
+use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use GuzzleHttp\Psr7\Response as GuzzleResponse;
@@ -254,6 +255,28 @@ final class WebhookDeliveryRecorderGoldenTest extends TestCase {
 		$this->assertNotNull($delivery->log->getNextRetryAt());
 		$this->assertSame('[WebhookService] Scheduling webhook retry', $this->logLines[1]['message']);
 		$this->assertSame(240, $this->logLines[1]['context']['delay']);
+	}
+
+	public function testARefusedConnectionIsRetried(): void {
+		// Guzzle 7's ConnectException is not a RequestException; a refused port is still a failed delivery.
+		$delivery = $this->delivery($this->webhook(), 1);
+		$exception = new ConnectException('Failed to connect to peer port 9', new GuzzleRequest('PUT', 'https://example.test/hook'));
+
+		$this->assertFalse($this->recorder->recordRequestFailure($delivery, $exception));
+
+		$log = $delivery->log;
+		$this->assertFalse($log->getSuccess());
+		$this->assertNull($log->getStatusCode());
+		$this->assertSame('Failed to connect to peer port 9', $log->getErrorMessage());
+		$this->assertSame('{"a":1}', $log->getRequestBody());
+		$this->assertNotNull($log->getNextRetryAt());
+		$this->assertSame([false], $this->statistics);
+		$this->assertSame([$log], $this->inserted);
+		$this->assertSame(
+			['connection_error' => true, 'request_url' => 'https://example.test/hook', 'request_method' => 'PUT', 'timeout' => 12],
+			$this->logLines[0]['context']['error_details']
+		);
+		$this->assertSame('[WebhookService] Scheduling webhook retry', $this->logLines[1]['message']);
 	}
 
 	public function testErrorResponseBodies(): void {

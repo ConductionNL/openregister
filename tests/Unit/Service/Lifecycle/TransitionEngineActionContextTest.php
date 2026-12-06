@@ -78,8 +78,8 @@ class TransitionEngineActionContextTest extends TestCase {
 		$this->objectService->method('find')->willReturn($object);
 
 		// Two transitions sharing a from/to pair: the case the declaration exists for.
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',

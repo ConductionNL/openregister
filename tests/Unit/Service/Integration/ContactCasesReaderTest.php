@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\Integration\ContactCasesPanel;
@@ -58,7 +58,7 @@ final class ContactCasesReaderTest extends TestCase {
 
 		$caseSchema = new Schema();
 		$caseSchema->setTitle('Zaak');
-		$schemas = $this->createMock(SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->exactly(2))->method('find')->willReturnCallback(
 			static function ($id) use ($caseSchema): Schema {
 				if ((string)$id === '7') {
@@ -112,7 +112,7 @@ final class ContactCasesReaderTest extends TestCase {
 			contacts: $contacts,
 			resolver: new ContactCasesResolver(new ContactCasesPanel(), $this->createMock(LoggerInterface::class)),
 			objects: $this->createMock(MagicObjectFinderInterface::class),
-			schemas: $this->createMock(SchemaMapper::class)
+			schemas: $this->createMock(SchemaMapperInterface::class)
 		))->forContact(contactUid: 'nobody');
 
 		$this->assertSame(['groups' => [], 'unreadable' => 0, 'total' => 0, 'truncated' => false], $panel);

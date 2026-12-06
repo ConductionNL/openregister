@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\BulkJobMemberMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -107,9 +108,7 @@ class RestorePriorValuesActionBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider jobParameterProvider
-	 */
+	#[DataProvider('jobParameterProvider')]
 	public function testOnlyAPositiveIntegerJobIdIsAccepted(array $parameters, string $expected): void {
 		try {
 			$this->action()->validateParameters($parameters);

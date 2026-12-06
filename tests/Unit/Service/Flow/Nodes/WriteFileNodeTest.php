@@ -34,7 +34,7 @@ use RuntimeException;
  * `openregister.write-file` writes one file per item onto an object, and fails
  * the step, writing nothing, when it cannot.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
+ * @spec openspec/specs/flow-rule-parity/spec.md#requirement-a-node-that-cannot-run-says-so
  */
 class WriteFileNodeTest extends TestCase {
 

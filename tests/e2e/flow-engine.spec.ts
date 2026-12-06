@@ -638,6 +638,16 @@ test.describe('running a flow', () => {
  *
  * Run them with OR_UI_E2E=1 against an instance provisioned from this checkout.
  */
+/**
+ * Open the flow's verbs: Publish, Create draft version and Deprecate live in the
+ * sidebar header's action menu (CnFlowSidebar #secondary-actions), not as buttons.
+ *
+ * @param {import('@playwright/test').Page} page The page on a flow's editor.
+ */
+async function openFlowActions(page) {
+	await page.locator('.app-sidebar-header').getByRole('button', { name: 'Actions' }).click({ timeout: 15000 })
+}
+
 test.describe('the Flows page', () => {
 	test.skip(
 		process.env.OR_UI_E2E !== '1',
@@ -816,8 +826,9 @@ test.describe('the Flows page', () => {
 		// it teaches everyone to re-run rather than to look.
 		const settle = { timeout: 15000 }
 
+		// A published version shows its semantic version.
 		await expect(page.locator('[data-testid="flow-version"]')).toHaveText(
-			'v1',
+			'v1.0.0',
 			settle,
 		)
 		await expect(page.locator('[data-testid="flow-lifecycle"]')).toHaveText(
@@ -826,6 +837,7 @@ test.describe('the Flows page', () => {
 		)
 
 		// A published version offers a draft, and does NOT offer Publish again.
+		await openFlowActions(page)
 		await expect(page.locator('[data-testid="flow-create-draft"]')).toBeVisible(
 			settle,
 		)
@@ -861,10 +873,13 @@ test.describe('the Flows page', () => {
 			{ timeout: 15000 },
 		)
 
+		await openFlowActions(page)
 		await expect(page.locator('[data-testid="flow-publish"]')).toBeVisible({
 			timeout: 15000,
 		})
 		await page.locator('[data-testid="flow-publish"]').click()
+		// Publishing confirms the version number in a dialog first.
+		await page.locator('[data-testid="flow-publish-confirm"]').click({ timeout: 15000 })
 
 		// 🔑 ASSERT THE BADGE, NOT THE CLICK. A button that posts and silently
 		// fails looks exactly like one that worked; the badge only says
@@ -891,7 +906,8 @@ test.describe('the Flows page', () => {
 
 		// The header-actions slot renders. It was documented from the start and
 		// wired to nothing — this button shipped into the void on hermiq.
-		await expect(page.getByRole('button', { name: 'New flow' })).toBeVisible({
+		// The primary action links to the new-flow route, so it renders as a link styled as a button.
+		await expect(page.getByRole('link', { name: 'New flow' }).or(page.getByRole('button', { name: 'New flow' }))).toBeVisible({
 			timeout: 15000,
 		})
 	})

@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Settings;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
-use OCP\IL10N;
 use OCP\Settings\IDelegatedSettings;
 use OCP\Settings\ISettings;
 
@@ -40,13 +39,6 @@ use OCP\Settings\ISettings;
  * @package  OCA\OpenRegister\Settings
  */
 class OpenRegisterAdmin implements IDelegatedSettings {
-
-	/**
-	 * Localization helper
-	 *
-	 * @var IL10N $l Localization helper
-	 */
-	private IL10N $l;
 
 	/**
 	 * Config service
@@ -73,7 +65,6 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 * Constructor
 	 *
 	 * @param IConfig $config Config service
-	 * @param IL10N $l Localization helper
 	 * @param PushStatusSources $pushStatus App manager and app config for the push status
 	 * @param IInitialState $initialState Initial state service for Vue data
 	 *
@@ -82,12 +73,10 @@ class OpenRegisterAdmin implements IDelegatedSettings {
 	 */
 	public function __construct(
 		IConfig $config,
-		IL10N $l,
 		PushStatusSources $pushStatus,
 		IInitialState $initialState,
 	) {
 		$this->config = $config;
-		$this->l = $l;
 		$this->pushStatus = $pushStatus;
 		$this->initialState = $initialState;
 	}//end __construct()

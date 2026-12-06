@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
  * The probes only read; repairing what they find is an administrator's act on
  * the operations console, never this job's.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class IndexReconciliationJob extends RecordedTimedJob {
 
@@ -65,7 +65,7 @@ class IndexReconciliationJob extends RecordedTimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	protected function runRecorded(mixed $argument): void {
 		$this->report->run(ranAt: $this->time->getDateTime());

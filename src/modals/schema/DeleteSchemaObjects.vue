@@ -7,7 +7,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSchemaObjects'"
-		name="Delete Schema Objects"
+		:name="t('openregister', 'Delete Objects')"
 		:loading="loading"
 		:closeLabel="success ? 'Close' : 'Cancel'"
 		confirmLabel="Delete All Objects"
@@ -17,9 +17,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		<!-- Confirmation State -->
 		<div v-if="!success && !loading">
 			<p>
-				Are you sure you want to delete <strong>all objects</strong> in the
-				schema <strong>{{ schemaStore.schemaItem?.title }}</strong
-				>?
+				{{ t('openregister', 'Are you sure you want to delete all objects in the schema {schema}?', { schema: schemaStore.schemaItem?.title }) }}
 			</p>
 
 			<!-- Dynamic Warning/Danger Messages -->
@@ -109,28 +107,27 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 		<div v-if="loading" class="loading-container">
 			<NcLoadingIcon :size="40" />
 			<p>
-				Deleting objects from schema '{{ schemaStore.schemaItem?.title }}'...
+				{{ t('openregister', 'Deleting objects from schema {schema}…', { schema: schemaStore.schemaItem?.title }) }}
 			</p>
 			<p class="loading-subtitle">
-				This may take a moment for large datasets.
+				{{ t('openregister', 'This may take a moment for large datasets.') }}
 			</p>
 		</div>
 
 		<!-- Success State -->
 		<div v-if="success" class="success-container">
 			<NcNoteCard type="success">
-				<h3>Deletion Completed Successfully</h3>
+				<h3>{{ t('openregister', 'Deletion completed successfully') }}</h3>
 				<p>
-					<strong>Objects deleted:</strong>
-					{{ deletionResult?.deleted_count || 0 }}
+					{{ t('openregister', 'Objects deleted: {count}', { count: deletionResult?.deleted_count || 0 }) }}
 				</p>
-				<p><strong>Schema:</strong> {{ schemaStore.schemaItem?.title }}</p>
+				<p><strong>{{ t('openregister', 'Schema') }}:</strong> {{ schemaStore.schemaItem?.title }}</p>
 			</NcNoteCard>
 		</div>
 
 		<!-- Error State -->
 		<NcNoteCard v-if="error" type="error">
-			<h3>Deletion Failed</h3>
+			<h3>{{ t('openregister', 'Deletion failed') }}</h3>
 			<p>{{ error }}</p>
 		</NcNoteCard>
 

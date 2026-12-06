@@ -71,7 +71,7 @@ final class CalculationRecomputer {
 	 *
 	 * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-deadline-escalation/spec.md
 	 *   (Scenario: Tier crossing notifies exactly once)
-	 * @spec openspec/changes/calculations-resolve-references-regardless-of-saver/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function changes(ObjectEntity $object, SweepTarget $target): bool {
 		$run = new RecomputeRun(object: $object, payload: $this->payloadBuilder->build(object: $object, schema: $target->schema));

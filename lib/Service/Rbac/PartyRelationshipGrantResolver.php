@@ -113,6 +113,27 @@ class PartyRelationshipGrantResolver {
 	}//end grantFor()
 
 	/**
+	 * Whether any schema declares relationship grants, so a relationship can grant anything at all.
+	 *
+	 * Fail closed: schemas that cannot be read count as no declaration.
+	 *
+	 * @return bool True when at least one well-formed declaration exists.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-a-party-relationship-may-grant-dated-access-to-the-other-partys-records-req-gsr-002
+	 */
+	public function declaresAny(): bool {
+		try {
+			return $this->declaredSchemas() !== [];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[PartyRelationshipGrantResolver] Could not read the relationship declarations; no relationship grants access',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+			return false;
+		}
+	}//end declaresAny()
+
+	/**
 	 * The relationships granting each verb, keyed by the verbs some relationship grants.
 	 *
 	 * @param string|null        $userId  The caller.

@@ -27,7 +27,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -625,7 +625,7 @@ class HandoffServiceTest extends TestCase {
 		$entry = $this->queueEntry();
 		$this->queueMapper->method('findParked')->willReturn([$entry]);
 
-		$requester = $this->createMock(originalClassName: IUser::class);
+		$requester = $this->createMock(IUser::class);
 		$requester->method('getUID')->willReturn('alice');
 		$this->userManager->method('get')->willReturn($requester);
 
@@ -635,8 +635,8 @@ class HandoffServiceTest extends TestCase {
 
 		$summary = SystemOperationContext::run(fn () => $this->service->drainParked());
 
-		$this->assertSame(expected: ['drained' => 0, 'failed' => 0, 'skipped' => 1], actual: $summary);
-		$this->assertSame(expected: HandoffQueueEntry::STATUS_PARKED, actual: $entry->getStatus());
+		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $summary);
+		$this->assertSame(HandoffQueueEntry::STATUS_PARKED, $entry->getStatus());
 
 	}//end testDrainInsideASystemScopeLeavesEntriesParked()
 

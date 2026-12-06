@@ -6,7 +6,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteEndpoint'"
-		name="Delete Endpoint"
+		:name="t('openregister', 'Delete endpoint')"
 		size="small"
 		closable
 		closeLabel="Cancel"
@@ -16,9 +16,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 		@confirm="deleteEndpoint()">
 		<div class="modal">
 			<p>
-				Are you sure you want to delete the endpoint
-				<b>{{ endpointStore.endpointItem?.name }}</b
-				>?
+				{{ t('openregister', 'Are you sure you want to delete the endpoint {name}?', { name: endpointStore.endpointItem?.name }) }}
 			</p>
 			<p>{{ t('openregister', 'This action cannot be undone.') }}</p>
 		</div>

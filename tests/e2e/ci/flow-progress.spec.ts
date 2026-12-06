@@ -4,13 +4,13 @@
  *
  * HOW A WORKFLOW'S WORK IS GOING — end to end.
  *
- * openspec/changes/tasks-progress-report task 4.2. A two-step flow (two
+ * openspec/changes/archive/2026-12-05-tasks-progress-report task 4.2. A two-step flow (two
  * people's tasks, the first already past its due date) runs three times; two
  * runs get past the first step and one stays there, overdue. The progress
  * API and the progress page both say: one open and overdue at the first
  * step, two open at the second. The overdue count equals what the task
- * inbox's overdue filter returns, and the page's overdue link names that
- * flow, step and filter.
+ * inbox's overdue filter returns, and the page's overdue link opens the
+ * inbox narrowed to that flow, step and filter.
  *
  * THE WORKER ADVANCES A RUN PAST A COMPLETED TASK. Completing a task parks its
  * run as due; the FlowRunWorker background job moves it to the next step. The
@@ -189,11 +189,17 @@ test.describe.serial('the progress of a workflow (tasks-progress-report 4.2)', (
 			await expect(page.getByTestId('flow-progress-overdue-decide')).toHaveCount(0)
 			await expect(page.getByTestId('flow-progress-open-decide')).toHaveText('2')
 
-			// The link names the flow, the step and the overdue filter. Whether the
-			// inbox applies them is the inbox's part (tasks.md 4.2 names it open).
+			// The link names the flow, the step and the overdue filter.
 			const target = new URL(String(await overdue.getAttribute('href')), BASE)
 			expect(target.pathname).toMatch(/\/apps\/openregister\/flow-tasks$/)
 			expect(Object.fromEntries(target.searchParams)).toMatchObject({ flow: flowId, node: 'check', overdue: 'true' })
+
+			// Following it, the inbox lists that one overdue task and nothing of the
+			// flow's other step: the inbox reads flow, node and overdue from its address.
+			await overdue.click()
+			await expect(page).toHaveURL(/\/flow-tasks\?/)
+			await expect(page.getByText(`${RUN} check`, { exact: true })).toHaveCount(1, { timeout: 30_000 })
+			await expect(page.getByText(`${RUN} decide`, { exact: true })).toHaveCount(0)
 		})
 	})
 })

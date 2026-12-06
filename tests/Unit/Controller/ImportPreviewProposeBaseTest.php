@@ -85,9 +85,9 @@ class ImportPreviewProposeBaseTest extends TestCase {
 		self::assertSame(401, $this->controller(uid: null, admin: false, upload: null)->proposeBase()->getStatus());
 		self::assertSame(400, $this->controller(uid: 'beheerder', admin: true, upload: null)->proposeBase()->getStatus());
 
-		$response = $this->controller(uid: 'beheerder', admin: true, upload: ['tmp_name' => self::FIXTURE], format: 'nocodb')->proposeBase();
+		$response = $this->controller(uid: 'beheerder', admin: true, upload: ['tmp_name' => self::FIXTURE], format: 'grist')->proposeBase();
 		self::assertSame(400, $response->getStatus());
-		self::assertStringContainsString('readable formats: baserow', $response->getData()['error']);
+		self::assertStringContainsString('readable formats: baserow, airtable, nocodb', $response->getData()['error']);
 	}//end testMissingSessionFileOrFormatAreRefused()
 
 	/**

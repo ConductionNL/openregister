@@ -43,6 +43,7 @@ use OCP\IUserManager;
 use OCP\Share\IAttributes;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -150,9 +151,7 @@ class SharerFolderAccessTest extends TestCase {
 		];
 	}//end heldRights()
 
-	/**
-	 * @dataProvider heldRights
-	 */
+	#[DataProvider('heldRights')]
 	public function testANewViewCarriesTheHeldRightsMarkedAndTheShareBit(bool $add, bool $delete, int $expected): void {
 		$this->holds(read: true, add: $add, delete: $delete);
 

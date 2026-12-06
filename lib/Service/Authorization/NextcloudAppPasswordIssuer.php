@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+ * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * it, and a server that renames it fails here with a clear message instead
  * of at boot.
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+ * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
  */
 class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 
@@ -81,7 +81,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @return array{token: string, tokenId: string} The password, shown once, and its token id.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	#[\Override]
 	public function issue(string $uid, string $name): array {
@@ -109,7 +109,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @return int|null A Unix timestamp, or null when the token is unknown.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	#[\Override]
 	public function lastUsed(string $tokenId): ?int {
@@ -133,7 +133,7 @@ class NextcloudAppPasswordIssuer implements AppPasswordIssuerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
+	 * @spec openspec/specs/auth-system/spec.md#requirement-an-administrator-provisions-lists-and-revokes-machine-credentials-with-a-named-owner-req-sat-007
 	 */
 	#[\Override]
 	public function revokeAll(string $uid): void {

@@ -35,12 +35,14 @@ final class FileExtractionOptions {
 	 *
 	 * @param bool                    $forceReExtract Re-extract even when the chunks are up to date.
 	 * @param array<int, string>|null $entityTypes    Entity types to detect; null for all.
+	 * @param array<string, mixed>    $policyContext  The redaction policy context (`requestRef` scopes request rules).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly bool $forceReExtract = false,
 		public readonly ?array $entityTypes = null,
+		public readonly array $policyContext = [],
 	) {
 	}//end __construct()
 }//end class

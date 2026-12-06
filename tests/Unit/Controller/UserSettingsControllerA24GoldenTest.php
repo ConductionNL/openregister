@@ -35,6 +35,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -116,9 +117,8 @@ class UserSettingsControllerA24GoldenTest extends TestCase {
 	 * @param string $method The endpoint.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testNoSessionIsRefusedWith401(string $method): void {
 		$this->userSession->method('getUser')->willReturn(null);
 		$this->gitHub->expects($this->never())->method('setUserToken');
@@ -186,9 +186,8 @@ class UserSettingsControllerA24GoldenTest extends TestCase {
 	 * @param array $params The request parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingTokens
 	 */
+	#[DataProvider('missingTokens')]
 	public function testSetRequiresAToken(array $params): void {
 		$this->signedIn();
 		$this->request->method('getParams')->willReturn($params);

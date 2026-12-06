@@ -33,14 +33,17 @@ use Exception;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Exception\SearchTermSyntaxException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
+use OCA\OpenRegister\Service\Search\SearchFieldTerms;
 use OCA\OpenRegister\Service\SearchMeasurement;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedFilterExpander;
 use OCA\OpenRegister\Support\FilterParams;
 use OCP\IUserSession;
+use OCP\L10N\IFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -126,6 +129,7 @@ class SearchQueryHandler {
 	 * @param SearchReferenceResolver|null $referenceResolver Resolves a register/schema slug or uuid to its id.
 	 * @param ReadHistoryInterface|null $readHistory The read history behind the `_recent` lens.
 	 * @param RegisterMapperInterface|null $registerMapper Scopes a schema slug to the searched register.
+	 * @param IFactory|null $l10nFactory The active language a field term's name is read in.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 *
@@ -156,6 +160,9 @@ class SearchQueryHandler {
 		// Nullable and last for the same reason; absent, a slug resolves
 		// globally, as before.
 		private readonly ?RegisterMapperInterface $registerMapper = null,
+		// The active language, for a field term named in it (`behandelaar:me`).
+		// Nullable and last for the same reason; absent, only `_lang` names one.
+		private readonly ?IFactory $l10nFactory = null,
 	) {
 	}//end __construct()
 
@@ -270,7 +277,11 @@ class SearchQueryHandler {
 		int|string|array|null $schema = null,
 		?array $ids = null,
 	): array {
-		$params = $this->searchableParams(requestParams: $requestParams, schema: $schema, register: $register);
+		$params = $this->withFieldTerms(
+			params: $this->searchableParams(requestParams: $requestParams, schema: $schema, register: $register),
+			schema: $schema,
+			register: $register
+		);
 		$scope = (new SearchScopeFilters(resolver: $this->referenceResolver))->forScope(register: $register, schema: $schema);
 		$parts = $this->splitSearchParams(params: $params, self: $scope);
 		$query = array_merge(['@self' => $parts->self], $this->expandedFilters(filters: $parts->objectFilters, schema: $schema));
@@ -281,6 +292,83 @@ class SearchQueryHandler {
 
 		return $this->lenses()->apply(query: $this->mergeSpecialParams(query: $query, special: $parts->special));
 	}//end buildSearchQuery()
+
+	/**
+	 * Turn the field terms of `_search` (`behandelaar:me`) into property filters.
+	 *
+	 * Only for a search over one schema: the field names are that schema's. A
+	 * name resolves through the technical name and the property's name in the
+	 * active language; `me` stands for the caller. A filter given as a
+	 * parameter is not overridden: naming it twice is refused.
+	 *
+	 * @param array<string, mixed>  $params   The searchable parameters.
+	 * @param int|string|array|null $schema   The schema searched.
+	 * @param int|string|array|null $register The register searched.
+	 *
+	 * @throws SearchTermSyntaxException When a field name is ambiguous or misplaced.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function withFieldTerms(array $params, int|string|array|null $schema, int|string|array|null $register): array {
+		$search = ($params['_search'] ?? null);
+		if (is_string($search) === false || str_contains($search, ':') === false || is_array($schema) === true || $schema === null) {
+			return $params;
+		}
+
+		$properties = ($this->schemaOrNull(reference: $schema, register: $register)?->getProperties() ?? []);
+		$split      = (new SearchFieldTerms())->split(search: trim($search), properties: $properties, language: $this->activeLanguage(params: $params));
+		foreach ($split->filters as $property => $value) {
+			if (array_key_exists($property, $params) === true) {
+				throw new SearchTermSyntaxException(
+					reason: "The field '$property' is named twice",
+					position: 1,
+					term: $search
+				);
+			}
+
+			$params[$property] = $this->fieldTermValue(value: $value);
+		}
+
+		unset($params['_search']);
+		if ($split->remaining !== '') {
+			$params['_search'] = $split->remaining;
+		}
+
+		return $params;
+	}//end withFieldTerms()
+
+	/**
+	 * The language field names are read in: `_lang`, else the caller's language.
+	 *
+	 * @param array<string, mixed> $params The searchable parameters.
+	 *
+	 * @return string|null The language tag, or null when none is known.
+	 */
+	private function activeLanguage(array $params): ?string {
+		$lang = ($params['_lang'] ?? null);
+		if (is_string($lang) === true && trim($lang) !== '') {
+			return trim($lang);
+		}
+
+		return $this->l10nFactory?->findLanguage(appId: 'openregister');
+	}//end activeLanguage()
+
+	/**
+	 * A field term's value as a filter: `me` is the caller, and without a caller nobody.
+	 *
+	 * @param string $value The typed value.
+	 *
+	 * @return string The filter value.
+	 */
+	private function fieldTermValue(string $value): string {
+		if (mb_strtolower($value) !== 'me') {
+			return $value;
+		}
+
+		return ($this->userSession?->getUser()?->getUID() ?? '__no-field-term-caller__');
+	}//end fieldTermValue()
 
 	/**
 	 * The lenses of this request.

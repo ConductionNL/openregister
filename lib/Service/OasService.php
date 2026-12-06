@@ -889,7 +889,7 @@ class OasService implements OasServiceInterface {
 	 *
 	 * @return array<string, mixed> The described schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-catalogue-metadata-travels-with-the-register
 	 */
 	private static function withCatalogue(array $described, object $schema): array {
 		$serialised = SchemaCatalogue::withoutContact(schema: ['classification' => $schema->getClassification(), 'catalogue' => $schema->getCatalogue()]);
@@ -1123,7 +1123,7 @@ class OasService implements OasServiceInterface {
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
-		foreach (self::INCLUDED_EXTENDED_ENDPOINTS ?? [] as $endpoint) {
+		foreach (self::INCLUDED_EXTENDED_ENDPOINTS as $endpoint) {
 			$pathItem = $this->extendedPathItem(endpoint: $endpoint, schema: $schema);
 			if ($pathItem !== null) {
 				$this->oas['paths'][$basePath . '/{id}/' . $endpoint] = $pathItem;

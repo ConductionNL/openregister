@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/flow-designer-parallel-paths-and-waits/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
+ * @spec openspec/specs/flow-engine/spec.md#requirement-a-person-draws-parallel-paths-and-waits-in-the-flow-editor-and-the-flow-runs-as-drawn
  */
 
 declare(strict_types=1);
@@ -146,6 +146,21 @@ class ParallelGatewayImportTest extends TestCase {
 		$this->assertSame(['split', 'join'], array_column($entries, 'elementId'));
 		$this->assertSame(['mapped', 'mapped'], array_column($entries, 'verdict'));
 	}//end testTheGatewaysAreMappedNotDropped()
+
+	/**
+	 * Without a diagram, the two paths after the split are drawn side by side and the join after both.
+	 *
+	 * @return void
+	 */
+	public function testThePathsOfASplitAreDrawnSideBySide(): void {
+		$nodes = self::nodesById(result: self::imported(xml: self::process()));
+
+		$this->assertSame($nodes['budget']['position']['x'], $nodes['permit']['position']['x']);
+		$this->assertNotSame($nodes['budget']['position']['y'], $nodes['permit']['position']['y']);
+		$this->assertGreaterThan($nodes['split']['position']['x'], $nodes['budget']['position']['x']);
+		$this->assertGreaterThan($nodes['budget']['position']['x'], $nodes['join']['position']['x']);
+		$this->assertGreaterThan($nodes['join']['position']['x'], $nodes['end']['position']['x']);
+	}//end testThePathsOfASplitAreDrawnSideBySide()
 
 	/**
 	 * A gateway our own export typed keeps its type, and is not marked a join by the importer.

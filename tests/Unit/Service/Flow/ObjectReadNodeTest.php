@@ -94,7 +94,7 @@ final class ObjectReadNodeTest extends TestCase {
 		$schema->setId(2);
 		$schema->setSlug('example-lock');
 
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(ObjectService::class);
 		$this->objects->method('setRegister')->willReturnSelf();
 		$this->objects->method('setSchema')->willReturnSelf();
 		// `runAs()` scopes the acting user around the read. The double must RUN
@@ -103,14 +103,14 @@ final class ObjectReadNodeTest extends TestCase {
 			static fn (IUser $user, callable $operation) => $operation()
 		);
 
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findBySlugInIds')->willReturn($schema);
 		$schemas->method('find')->willReturn($schema);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				// `dormant` exists but is disabled — the shape of an offboarded
@@ -121,7 +121,7 @@ final class ObjectReadNodeTest extends TestCase {
 					return null;
 				}
 
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn($uid);
 				$user->method('isEnabled')->willReturn($uid === 'alice');
 
@@ -129,7 +129,7 @@ final class ObjectReadNodeTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		// The double SUBSTITUTES rather than returning the template, because a
 		// message assertion against an un-substituted `%s` proves nothing about
 		// what the caller would actually read — and worse, matches by accident:
@@ -147,7 +147,7 @@ final class ObjectReadNodeTest extends TestCase {
 		$this->node = new ObjectReadNode(
 			new ObjectNodeSources($this->objects, $registers, $schemas),
 			$users,
-			new FlowNodePresentation($l10n, $this->createMock(originalClassName: IURLGenerator::class))
+			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
 		);
 
 	}//end setUp()

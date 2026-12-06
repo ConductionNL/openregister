@@ -219,9 +219,19 @@ class SpreadsheetReportWriter {
 	 *
 	 * @param array<string, mixed> $data Resolved widget data.
 	 *
-	 * @return array<int, array{0: mixed, 1: mixed}>
+	 * @return array<int, array<int, mixed>>
 	 */
 	private function dataTable(array $data): array {
+		// A table with named columns (the Woo annual report): its header, then its rows.
+		if (is_array(($data['table']['columns'] ?? null)) === true) {
+			$rows = array_map(
+				fn (mixed $row): array => array_map(fn (mixed $cell): mixed => $this->numericOrString(value: $cell), array_values((array)$row)),
+				array_values(($data['table']['rows'] ?? []))
+			);
+
+			return array_merge([array_values($data['table']['columns'])], $rows);
+		}
+
 		$groups = ($data['groups'] ?? null);
 		if (is_array($groups) === true && $groups !== []) {
 			return array_merge([['Key', 'Value']], array_map(fn (mixed $group): array => $this->groupRow(group: $group), array_values($groups)));
@@ -259,9 +269,11 @@ class SpreadsheetReportWriter {
 			$this->writeCells(sheet: $sheet, cells: $this->rowCells(row: (4 + $offset), values: $values));
 		}
 
-		$sheet->getStyle('A4:B4')->getFont()->setBold(true);
-		$sheet->getColumnDimension('A')->setAutoSize(true);
-		$sheet->getColumnDimension('B')->setAutoSize(true);
+		$last = chr(ord('A') + max(1, (count(($table[0] ?? [])) - 1)));
+		$sheet->getStyle('A4:'.$last.'4')->getFont()->setBold(true);
+		foreach (range('A', $last) as $column) {
+			$sheet->getColumnDimension($column)->setAutoSize(true);
+		}
 	}//end writeDataTable()
 
 	/**
@@ -365,6 +377,10 @@ class SpreadsheetReportWriter {
 
 		if (is_array($data['groups'] ?? null) === true) {
 			return sprintf('%d group(s)', count($data['groups']));
+		}
+
+		if (is_array($data['table']['rows'] ?? null) === true) {
+			return sprintf('%d row(s)', count($data['table']['rows']));
 		}
 
 		$value = ($data[$widget['options']['valueField'] ?? 'value'] ?? $data['count'] ?? null);

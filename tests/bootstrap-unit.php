@@ -51,10 +51,6 @@ if ($hasRealNextcloud === false) {
 	// Load minimal Nextcloud internal-class stubs (OC\Hooks\Emitter, etc.) that
 	// the nextcloud/ocp v31 stubs reference but are not shipped by the OCP package.
 	require_once __DIR__ . '/stubs/NextcloudInternalStubs.php';
-
-	// Load the Doriath contract stubs + test fixtures for the credential-broker
-	// Doriath custody leaf (class_exists-guarded — a real Doriath install wins).
-	require_once __DIR__ . '/stubs/DoriathStubs.php';
 }
 
 // Bootstrap Nextcloud — since we run inside the Docker container,
@@ -66,6 +62,10 @@ if ($hasRealNextcloud === true) {
 // Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
 // After the Nextcloud bootstrap: the stubs extend OCP's Event, which only exists once it ran.
 require_once __DIR__ . '/stubs/IntegriqStubs.php';
+
+// The Doriath contract stubs + test fixtures for the credential-broker Doriath custody leaf,
+// with or without a real Nextcloud (class_exists-guarded, a real Doriath install wins), as tests/bootstrap.php does.
+require_once __DIR__ . '/stubs/DoriathStubs.php';
 
 // Register Test\ namespace for NC test classes.
 $serverTestsLib = __DIR__ . '/../../../tests/lib/';

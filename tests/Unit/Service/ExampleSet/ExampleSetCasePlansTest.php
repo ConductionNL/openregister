@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
@@ -187,21 +188,21 @@ class ExampleSetCasePlansTest extends ExampleSetTestCase {
 		$this->caseWithPlans(rows: [['key' => 'woo-plan', 'data' => self::plan()]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->caseItems, message: 'the check writes no item');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->caseItems, 'the check writes no item');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha'], actual: $this->casePlanActors);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha'], $this->casePlanActors);
 		$states = array_map(static fn (CaseItem $item): string => (string) $item->getState(), array_values($this->caseItems));
-		$this->assertSame(expected: ['active', 'completed', 'active', 'available', 'available'], actual: $states);
+		$this->assertSame(['active', 'completed', 'active', 'available', 'available'], $states);
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 5, haystack: $this->caseItems, message: 'a kept plan is brought in once');
+		$this->assertCount(5, $this->caseItems, 'a kept plan is brought in once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->caseItems);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->caseItems);
 	}//end testAPlanIsBroughtInOnceAndTakenAway()
 
 	/**
@@ -250,8 +251,8 @@ class ExampleSetCasePlansTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertArrayNotHasKey(key: 'task-besluit', array: $this->engineTasks, message: 'the realisation of the item put back is gone');
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertArrayNotHasKey('task-besluit', $this->engineTasks, 'the realisation of the item put back is gone');
 	}//end testARefreshTakesAwayTheTaskOfAnItemItPutsBack()
 
 	/**
@@ -268,8 +269,8 @@ class ExampleSetCasePlansTest extends ExampleSetTestCase {
 
 		$removed = $this->remover->remove(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->engineTasks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->engineTasks);
 	}//end testRemovingTheSetTakesAwayTheTasksItsItemsMade()
 
 	/**
@@ -301,16 +302,15 @@ class ExampleSetCasePlansTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedPlans
 	 */
+	#[DataProvider('refusedPlans')]
 	public function testACheckRefusesAFaultyPlan(array $data, string $reason): void {
 		$this->caseWithPlans(rows: [['key' => 'bad', 'data' => $data]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->caseItems);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->caseItems);
 	}//end testACheckRefusesAFaultyPlan()
 
 	/**
