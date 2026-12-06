@@ -95,3 +95,4 @@
 - 2026-12-06T07:06:13Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12846 (626ed8b0): UnusedFormalParameter outside the baseline 49 -> 15 (34 parent-fixed signatures, reasoned per-method suppressions)
 - 2026-12-06T07:08:48Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12850 (8155b466): UnusedFormalParameter outside the baseline 15 -> 1 (4 private params removed, trait hooks + caller-fixed closures suppressed with reason; 62 unit test files green on NC 34.0.6)
 - 2026-12-06T07:09:51Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12854 (5bd4b18f): Superglobals outside the baseline 5 -> 0 (reasoned suppressions)
+- 2026-12-06T07:11:22Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12858 (5f9ba960): ShortVariable 40 -> 0, ShortMethodName 39 -> 0 (named exceptions in phpmd.xml, DECISION queued)
