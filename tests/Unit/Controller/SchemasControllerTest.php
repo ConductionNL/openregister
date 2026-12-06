@@ -279,6 +279,86 @@ class SchemasControllerTest extends TestCase {
 	}
 
 	/**
+	 * A schema with properties and a draft, as a summary read must not send them.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schemaWithPropertiesAndDraft(): Schema {
+		$schema = new Schema();
+		$schema->setId(7);
+		$schema->setTitle('Zaak');
+		$schema->setSlug('zaak');
+		$schema->setProperties(['naam' => ['type' => 'string', 'required' => true]]);
+		$schema->setDraft(['properties' => ['naam' => ['type' => 'string']]]);
+		return $schema;
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+	 */
+	public function testIndexSummaryLeavesOutPropertiesAndDraftAndIsCachedUnderItsOwnKey(): void {
+		$schema = $this->schemaWithPropertiesAndDraft();
+		$stored = [];
+		$this->request->method('getParams')->willReturn(['_route' => 'openregister.schemas.index', '_view' => 'summary']);
+		$this->request->method('getHeader')->willReturn('');
+		$this->keepListAnswersIn(stored: $stored);
+		$this->schemaMapper->method('listAnswerKey')->with('signed-in:summary')->willReturn('list:s1');
+		$this->schemaMapper->expects($this->once())->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$first  = $this->controller->index();
+		$second = $this->controller->index();
+
+		$full = array_merge($schema->jsonSerialize(), ['@self' => ['extendedBy' => []]]);
+		unset($full['properties'], $full['draft']);
+		$built = \OCA\OpenRegister\Controller\Support\RevalidatedJson::response(data: ['results' => [$full]]);
+		foreach ([$first, $second] as $response) {
+			$this->assertSame($built->render(), $response->render());
+			$row = json_decode($response->render(), true)['results'][0];
+			$this->assertArrayNotHasKey('properties', $row);
+			$this->assertArrayNotHasKey('draft', $row);
+			$this->assertSame(['naam'], $row['required']);
+			$this->assertSame('zaak', $row['slug']);
+		}
+
+		$this->assertSame(['list:s1'], array_keys($stored));
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+	 */
+	public function testIndexSummaryWithOtherParametersIsBuiltWithoutTheCache(): void {
+		$schema = $this->schemaWithPropertiesAndDraft();
+		$this->request->method('getParams')->willReturn(['_view' => 'summary', '_limit' => '5']);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$response = $this->controller->index();
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$row = $response->getData()['results'][0];
+		$this->assertArrayNotHasKey('properties', $row);
+		$this->assertArrayNotHasKey('draft', $row);
+		$this->assertSame(7, $row['id']);
+	}
+
+	/**
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+	 */
+	public function testIndexWithAnotherViewStillSendsTheFullSchemas(): void {
+		$schema = $this->schemaWithPropertiesAndDraft();
+		$this->request->method('getParams')->willReturn(['_view' => 'full']);
+		$this->schemaMapper->expects($this->never())->method('listAnswerKey');
+		$this->schemaMapper->method('findAll')->willReturn([$schema]);
+		$this->schemaMapper->method('findAllExtendedBy')->willReturn([]);
+
+		$row = $this->controller->index()->getData()['results'][0];
+
+		$this->assertSame(['naam' => ['type' => 'string', 'required' => true]], $row['properties']);
+	}
+
+	/**
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function testIndexBuildsAParameterisedListAsBefore(): void {

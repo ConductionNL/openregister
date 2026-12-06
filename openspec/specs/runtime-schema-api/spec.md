@@ -696,6 +696,32 @@ be compressed again by Nextcloud or the web server.
 - **THEN** the next parameterless read SHALL build the list again
 - @e2e exclude {covered by SchemaListAnswerCacheTest and SchemaMapperCompositionGoldenTest}
 
+### Requirement: The schema list can be read as a summary without property definitions
+
+GET /api/schemas with `_view=summary` SHALL answer the same list as without it, each schema
+without its `properties` and its `draft`; every other field (`required` included) SHALL be as in
+the full list. A summary read with no other parameter by a signed-in reader SHALL be served from
+the stamp-keyed answer cache under a key of its own, so it never answers a full read and a full
+read never answers it. Any other `_view` value SHALL answer the full list.
+
+OpenRegister's own pages SHALL read the boot schema list as a summary only on pages whose view
+and sidebar read the list for names and ids alone (Dashboard, Deleted, Audit trails, Search
+trails). Every other page, and every modal or dialog opened on a summary page, SHALL read the full
+list before it needs a schema's properties, and the registers joined with the summary list SHALL
+take the full schemas when they arrive.
+
+#### Scenario: an Audit trails page on a fleet install
+- **GIVEN** 407 schemas and a signed-in reader on the Audit trails page
+- **WHEN** the page boots
+- **THEN** it SHALL read `GET /api/schemas?_view=summary`, which carries no `properties` or `draft`
+- @e2e exclude {a transfer-size change with no visible difference; covered by SchemasControllerTest, schemaListMode.spec.js and the live byte and timing comparison}
+
+#### Scenario: the reader moves on to the Schemas page
+- **GIVEN** the summary list is loaded
+- **WHEN** the reader opens a page outside the summary set, or a modal or dialog on a summary page
+- **THEN** the full list SHALL be read once and replace the summary in the schema store and in the registers' schemas
+- @e2e exclude {covered by schemaListMode.spec.js and schema store tests}
+
 ### Requirement: Schema-wide object deletion is available as a bulk operation
 
 The system SHALL provide a working schema-wide object delete that removes every

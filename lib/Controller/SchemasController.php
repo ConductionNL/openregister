@@ -196,6 +196,15 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	private const NO_LOG_STATS = ['total' => 0, 'size' => 0];
 
 	/**
+	 * What a summary list (`?_view=summary`) leaves out of each schema: the property
+	 * definitions and the draft that may carry its own. They are most of a fleet list's
+	 * bytes, and the pages that read the list for names and ids never show them.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+	 */
+	private const SUMMARY_LEFT_OUT = ['properties' => true, 'draft' => true];
+
+	/**
 	 * The shared register-scoped schema resolver.
 	 *
 	 * Built here rather than injected: it is a stateless collaborator over the
@@ -405,6 +414,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param mixed                $extend The `_extend` list.
 	 *
 	 * @return array<int, array<string, mixed>> The serialized schemas.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
 	 */
 	private function listedSchemas(array $params, mixed $extend): array {
 		$schemas    = $this->visibleSchemas(schemas: $this->linkedTypeListing(params: $params));
@@ -415,8 +426,25 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$schemasArr = $this->withSchemaStats(schemasArr: $schemasArr);
 		}
 
+		if (self::isSummaryView(params: $params) === true) {
+			return array_map(static fn (array $schema): array => array_diff_key($schema, self::SUMMARY_LEFT_OUT), $schemasArr);
+		}
+
 		return $schemasArr;
 	}//end listedSchemas()
+
+	/**
+	 * Whether the list is asked for as a summary (`?_view=summary`): every schema without its property definitions.
+	 *
+	 * @param array<string, mixed> $params The request parameters.
+	 *
+	 * @return bool True for a summary.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+	 */
+	private static function isSummaryView(array $params): bool {
+		return ($params['_view'] ?? null) === 'summary';
+	}//end isSummaryView()
 
 	/**
 	 * The parameterless list of a signed-in reader, from the host-local answer cache.
@@ -432,17 +460,30 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return Response|null The answer, or null to build it.
 	 *
+	 * A summary read (`?_view=summary` and nothing else) is kept beside it under its own key.
+	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RevalidatedJson is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cachedPlainList(array $params): ?Response {
 		unset($params['_route']);
+		$summary = self::isSummaryView(params: $params);
+		if ($summary === true) {
+			unset($params['_view']);
+		}
+
 		if ($params !== [] || $this->isAnonymousRequest() === true) {
 			return null;
 		}
 
-		$key = $this->schemaMapper->listAnswerKey(caller: 'signed-in');
+		$view = [];
+		if ($summary === true) {
+			$view = ['_view' => 'summary'];
+		}
+
+		$key = $this->schemaMapper->listAnswerKey(caller: 'signed-in' . ($summary === true ? ':summary' : ''));
 		if ($key === null) {
 			return null;
 		}
@@ -450,7 +491,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$encoded = $this->schemaMapper->cachedListAnswer(key: $key);
 		if ($encoded === null) {
 			try {
-				$encoded = (new EncodedJsonResponse(data: ['results' => $this->listedSchemas(params: [], extend: [])]))->encoded();
+				$encoded = (new EncodedJsonResponse(data: ['results' => $this->listedSchemas(params: $view, extend: [])]))->encoded();
 			} catch (\JsonException) {
 				return null;
 			}
