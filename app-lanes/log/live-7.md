@@ -5,3 +5,5 @@
 - 2026-12-06T16:41:13Z CONTINUE live-7 run 1 (the 16:40Z RUN END was early): OVERFLOW live check of humaniq dependabot #1425 (dialogs 8, waits live pass; humaniq is in no live lane), then decidiq #2623 if time
 - 2026-12-06T16:45:13Z LIVE humaniq dependabot #1425 (dialogs 8) on NC 34.0.6 + PG16, OR main 5fd955dc, nl: build green; Trainings bulk 'Registreren als gevolgd' error toast (already Gevolgd, 422) and success toast ('Trainingen geregistreerd: 1.') render; test:js 284 passed. Noted: after the success toast the row still read Gepland until reload (list not refreshed; not dialogs-related)
 - 2026-12-06T16:45:13Z PR humaniq#1439 opened, merge refused (outside lane repos) -> MERGE PLEASE in COORDINATOR-QUEUE
+- 2026-12-06T16:50:25Z LIVE decidiq dependabot #2623 (dialogs 8) on NC 34.0.6 + PG16, nl: build green; dashboard 0 console errors; Burgerparticipatie success toast renders; vitest 265 files 3405 passed. Same stale style.css alias as hermiq, fixed
+- 2026-12-06T16:50:25Z PR decidiq#2745 -> MERGE PLEASE in COORDINATOR-QUEUE
