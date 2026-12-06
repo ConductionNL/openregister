@@ -75,7 +75,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @var string
 	 */
-	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/D';
 
 	/**
 	 * The property whose value splits the counter, or null for one counter.
