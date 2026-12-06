@@ -160,3 +160,4 @@
 - 2026-12-06T08:10:11Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12958 (8814a389; branch app-lane/or-x10/utc-graphql-object-types, same sub-lease): ObjectTypesDirectTest (7); 8/8 mutations.
 - 2026-12-06T08:11:07Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12959 (844ad0c6; branch app-lane/or-x10/utc-graphql-service-bounded, same sub-lease): GraphQLServiceGoldenTest +5 (executeRequest, executeBounded); 7/7 mutations.
 - 2026-12-06T08:11:52Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12962 (d397ab12; branch app-lane/or-x10/utc-report-render-content, same sub-lease): ReportRenderServiceCharacterisationTest +3 (renderContent); 4/4 mutations.
+- 2026-12-06T08:12:51Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12963 (27b73ff1; branch app-lane/or-x10/utc-view-reads-tasks-name, same sub-lease): ViewReadsAndAccessDirectTest (4) + FlowTasksProviderTest +1; 5/5 mutations.
