@@ -151,6 +151,28 @@ class ControllerSupportLookupsDirectTest extends TestCase {
 		$this->assertSame(['register:zaken', 'schema:zaak', 'object:u-1'], $calls);
 	}
 
+	public function testScopingAloneSetsRegisterAndSchemaWithoutReadingAnObject(): void {
+		$service = $this->createMock(ObjectOperationsInterface::class);
+		$calls   = [];
+		$service->method('setRegister')->willReturnCallback(
+			function (mixed $register) use (&$calls, $service) {
+				$calls[] = 'register:'.$register;
+				return $service;
+			}
+		);
+		$service->method('setSchema')->willReturnCallback(
+			function (mixed $schema) use (&$calls, $service) {
+				$calls[] = 'schema:'.$schema;
+				return $service;
+			}
+		);
+		$service->expects($this->never())->method('setObject');
+		$service->expects($this->never())->method('getObject');
+
+		(new RelationsObjectLookup($service))->scope('zaken', 'zaak');
+		$this->assertSame(['register:zaken', 'schema:zaak'], $calls);
+	}
+
 	public function testTheSharingEndpointAnswersAResultWithItsStatus(): void {
 		$endpoint = $this->endpoint();
 		$this->assertSame(200, $endpoint->answer(static fn () => ['a' => 1], 'ctx')->getStatus());
