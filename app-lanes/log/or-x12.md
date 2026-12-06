@@ -13,3 +13,4 @@
 - 2026-12-06T16:48:23Z MERGED openregister#13390 (coordinator). All six or-x12 run-1 PRs merged: #13383 #13385 #13386 #13388 #13389 #13390. Nothing open, no lease held. [skip ci]
 - 2026-12-06T16:48:34Z RUN START or-x12 run 2 (session-20261206T164818-9555d9e2). MERGED openregister#13390 (own merge call accepted this run). Surveying for unleased OR/overflow work. [skip ci]
 - 2026-12-06T16:49:22Z START OVERFLOW openregister/unit-test-coverage (slice: public controller methods no unit test calls) branch app-lane/or-x12/unit-test-coverage-controller-uncalled (lease overflow-openregister-unit-test-coverage-controller-uncalled-or-x12) [skip ci]
+- 2026-12-06T16:58:38Z PR openregister#13399 (unit-test-coverage controller slice): measured all 683 lib/Controller files, one uncalled public method (RelationsObjectLookup::scope) now tested directly; other unleased folders give 2 more, left with reasons in tasks.md. Merge refused -> MERGE PLEASE. Slice complete. [skip ci]
