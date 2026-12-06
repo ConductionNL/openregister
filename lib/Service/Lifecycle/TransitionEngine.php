@@ -1007,7 +1007,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return $available;
 		}
 
-		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId);
+		$declared = [];
+		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
+			$declared[(string)$action] = array_map('strval', array_keys($this->normaliseDeclaredInputs(inputs: (array)($spec['inputs'] ?? []))));
+		}
+
+		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId, declared: $declared);
 	}//end withEdgeVerdicts()
 
 	/**
