@@ -64,3 +64,5 @@ DONE
 - 2026-12-06T20:04:37Z OVERFLOW run start
 - 2026-12-06T20:09:58Z START OVERFLOW planninq/count-nouns-word-forms pass 2 (filter bar 'Showing 1 of 1 tasks', report hidden-projects note, timetable 'of 1 lessons placed') branch app-lane/integriq-4/count-nouns-word-forms-planninq-2 (lease overflow-planninq-count-nouns-word-forms-2)
 - 2026-12-06T20:09:58Z PR OVERFLOW planninq#1474 (count-nouns pass 2, local green vs development baseline; merge refused, MERGE PLEASE queued). Left: 'Imported {columns} columns and {tasks} tasks.' (two counts). Singular-key pairs (1 project hidden, 1 risk uses, 1 task past due) already read right in English; Slavic locales use count-neutral 'Label: {count}' phrasing there.
+- 2026-12-06T20:11:50Z START OVERFLOW planninq/count-nouns-word-forms pass 3 (board import 'Imported 1 columns and 1 tasks.') branch app-lane/integriq-4/count-nouns-word-forms-planninq-3 (lease overflow-planninq-count-nouns-word-forms-3)
+- 2026-12-06T20:11:50Z PR OVERFLOW planninq#1475 (count-nouns pass 3, local green; MERGE PLEASE queued). planninq '(s)'/'{count} <nouns>' list from 19:15Z now fully covered by #1473/#1474/#1475.
