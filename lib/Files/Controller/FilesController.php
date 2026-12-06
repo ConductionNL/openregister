@@ -2169,7 +2169,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The verdict, or the refusal.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -2234,7 +2234,7 @@ class FilesController extends Controller {
 	 * @throws NotFoundException When the storage no longer holds the file.
 	 * @throws Exception When the file service fails.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function streamById(int $fileId): \OCP\AppFramework\Http\StreamResponse {
 		$file = $this->fileService->getFileById($fileId);

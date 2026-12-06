@@ -75,7 +75,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 * @param PublishedDigestProbes|null               $digestProbes The published file digest probe, added to the shipped set.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -101,6 +101,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 */
+	#[\Override]
 	public function check(): array {
 		$findings = [];
 

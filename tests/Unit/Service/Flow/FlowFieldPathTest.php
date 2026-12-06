@@ -1,104 +1,71 @@
 <?php
 
 /**
- * FlowFieldPathTest
- *
- * Direct tests of {@see \OCA\OpenRegister\Service\Flow\FlowFieldPath::assign}:
- * a bare key is written at the top level, a dotted path creates the missing
- * branches, a scalar in the way is replaced by a branch, and siblings stay.
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Test
- * @package  OCA\OpenRegister\Tests
+ * FlowFieldPath::assign directly: a dotted path builds nested containers, replacing a scalar on the way, and a plain path writes a top-level key.
  *
- * @author    Conduction Development Team <dev@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
+ * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Service\Flow\FieldAssignment;
 use OCA\OpenRegister\Service\Flow\FlowFieldPath;
 use PHPUnit\Framework\TestCase;
 
-/**
- * Writes of one value at a dotted path.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowFieldPath
- * @uses   \OCA\OpenRegister\Service\Flow\FieldAssignment
- */
-final class FlowFieldPathTest extends TestCase {
+class FlowFieldPathTest extends TestCase
+{
+    public function testPlainPathWritesATopLevelKey(): void
+    {
+        $json = ['title' => 'old', 'keep' => 1];
 
-	/**
-	 * A key without a dot is written at the top level, a dot-free key is never split.
-	 *
-	 * @return void
-	 */
-	public function testBareKeyIsWrittenAtTheTopLevel(): void {
-		$json = ['status' => 'open', 'title' => 'Aanvraag'];
+        FlowFieldPath::assign($json, new FieldAssignment(path: 'title', value: 'new'));
 
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'status', value: 'closed'));
+        $this->assertSame(['title' => 'new', 'keep' => 1], $json);
+    }
 
-		$this->assertSame(['status' => 'closed', 'title' => 'Aanvraag'], $json);
-	}//end testBareKeyIsWrittenAtTheTopLevel()
+    public function testDottedPathBuildsNestedContainers(): void
+    {
+        $json = [];
 
-	/**
-	 * A dotted path creates every branch it needs.
-	 *
-	 * @return void
-	 */
-	public function testDottedPathCreatesMissingBranches(): void {
-		$json = [];
+        FlowFieldPath::assign($json, new FieldAssignment(path: 'entry.owner.name', value: 'Ines'));
 
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'address.city.name', value: 'Zuiddrecht'));
+        $this->assertSame(['entry' => ['owner' => ['name' => 'Ines']]], $json);
+        $this->assertArrayNotHasKey('entry.owner.name', $json);
+    }
 
-		$this->assertSame(['address' => ['city' => ['name' => 'Zuiddrecht']]], $json);
-	}//end testDottedPathCreatesMissingBranches()
+    public function testDottedPathKeepsSiblingsOfAnExistingContainer(): void
+    {
+        $json = ['entry' => ['id' => 7, 'owner' => ['mail' => 'i@example.org']]];
 
-	/**
-	 * Siblings in an existing branch are kept.
-	 *
-	 * @return void
-	 */
-	public function testExistingBranchKeepsItsSiblings(): void {
-		$json = ['address' => ['street' => 'Kerkstraat', 'city' => 'Oud']];
+        FlowFieldPath::assign($json, new FieldAssignment(path: 'entry.owner.name', value: 'Ines'));
 
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'address.city', value: 'Zuiddrecht'));
+        $this->assertSame(['entry' => ['id' => 7, 'owner' => ['mail' => 'i@example.org', 'name' => 'Ines']]], $json);
+    }
 
-		$this->assertSame(['address' => ['street' => 'Kerkstraat', 'city' => 'Zuiddrecht']], $json);
-	}//end testExistingBranchKeepsItsSiblings()
+    public function testScalarOnThePathIsReplacedByAContainer(): void
+    {
+        $json = ['entry' => 'flat'];
 
-	/**
-	 * A scalar where a branch is needed is replaced by that branch.
-	 *
-	 * @return void
-	 */
-	public function testScalarInTheWayBecomesABranch(): void {
-		$json = ['address' => 'Kerkstraat 1', 'title' => 'Aanvraag'];
+        FlowFieldPath::assign($json, new FieldAssignment(path: 'entry.owner', value: ['a' => 1]));
 
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'address.street', value: 'Kerkstraat'));
+        $this->assertSame(['entry' => ['owner' => ['a' => 1]]], $json);
+    }
 
-		$this->assertSame(['address' => ['street' => 'Kerkstraat'], 'title' => 'Aanvraag'], $json);
-	}//end testScalarInTheWayBecomesABranch()
+    public function testNullValueIsWrittenNotSkipped(): void
+    {
+        $json = ['a' => ['b' => 'x']];
 
-	/**
-	 * The value is written as given, null and arrays included.
-	 *
-	 * @return void
-	 */
-	public function testValueIsWrittenAsGiven(): void {
-		$json = ['meta' => ['tags' => ['a']]];
+        FlowFieldPath::assign($json, new FieldAssignment(path: 'a.b', value: null));
 
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'meta.tags', value: ['b', 'c']));
-		FlowFieldPath::assign($json, new FieldAssignment(path: 'meta.owner', value: null));
-
-		$this->assertSame(['meta' => ['tags' => ['b', 'c'], 'owner' => null]], $json);
-	}//end testValueIsWrittenAsGiven()
-}//end class
+        $this->assertArrayHasKey('b', $json['a']);
+        $this->assertNull($json['a']['b']);
+    }
+}
