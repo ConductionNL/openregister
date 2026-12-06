@@ -2596,3 +2596,24 @@ versioniq#962 already merged cloud 2026-12-06T20:56:16Z
 openregister#13499 already merged cloud 2026-12-06T20:56:16Z
 openregister#13501 commented
 decidiq#2750 commented
+launchpad#3650
+filinq#2694
+dossiq#8606
+dossiq#8611
+buildiq#2126
+buildiq#2127
+keepiq#2043
+nextcloud-vue#3138
+nextcloud-vue#3135
+decidiq#2750
+openregister#13513
+openregister#13518
+openregister#13520
+openregister#13521
+openregister#13522
+openregister#13501
+dossiq#8600
+keepiq#2044 commented
+dossiq#8616 commented
+pipelinq#3961
+pipelinq#4093

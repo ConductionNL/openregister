@@ -28,3 +28,5 @@ openregister#12195 superseded (helper-pipelinq-4 6 Dec 20:13Z); never merge; lef
 openregister#12155 superseded (helper-pipelinq-4 6 Dec 20:13Z); never merge; left open, not closed - 2026-12-06T20:27:19Z cloud coordinator
 openregister#12205 superseded (helper-pipelinq-4 6 Dec 20:13Z); never merge; left open, not closed - 2026-12-06T20:27:19Z cloud coordinator
 openregister#12003 superseded (helper-pipelinq-4 6 Dec 20:13Z); never merge; left open, not closed - 2026-12-06T20:27:19Z cloud coordinator
+pipelinq#3961 superseded by merged pipelinq#4693 (dialogs 8); left open, not closed - 2026-12-06T21:26:52Z cloud coordinator
+pipelinq#4093 superseded by merged pipelinq#4695 (pinia 4); left open, not closed - 2026-12-06T21:26:52Z cloud coordinator
