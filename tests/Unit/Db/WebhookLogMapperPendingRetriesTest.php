@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\WebhookLogMapper::countPendingRetries
+ * @uses \OCA\OpenRegister\Db\WebhookLogMapper
  */
 final class WebhookLogMapperPendingRetriesTest extends TestCase {
 

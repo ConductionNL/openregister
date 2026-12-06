@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\WebhookLogMapper::outcomesSince
+ * @uses \OCA\OpenRegister\Db\WebhookLogMapper
  */
 final class WebhookLogMapperOutcomesSinceTest extends TestCase {
 

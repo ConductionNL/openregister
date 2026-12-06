@@ -37,6 +37,7 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper::canBuildTextSearchIndex
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe
+ * @uses   \OCA\OpenRegister\Db\MagicMapper
  */
 final class MagicMapperTextSearchIndexTest extends TestCase {
 
