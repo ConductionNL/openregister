@@ -13,3 +13,4 @@
 - 2026-12-06T17:38:31Z MERGED openregister#13403 (0f7b8147): flow-subjects teardown accepts 409 runs-in-flight (answer resumes via the worker; cron.php completes the run), builder carries the hand-added prerequest event; crud 19. Delete Configuration accepts 404. Live: flow-subjects 39/39, crud only the sandbox's file 503s
 - 2026-12-06T17:38:31Z OPEN (live-6 next run): api-test-coverage PCOV task ticks once a CI run on main shows 'Server coverage of the Newman run'; other openregister/dossiq live tasks unchanged since run 1 (held by dossiq-1/live-4 leases, external, or NEEDS-DEMO-HOST already queued)
 - 2026-12-06T17:38:31Z END run 2: openregister#13401 #13403 merged; leases released
+- 2026-12-06T18:10:12Z START live-6 run 3 (live-6-20261206T181003-5726326e): repos openregister dossiq
