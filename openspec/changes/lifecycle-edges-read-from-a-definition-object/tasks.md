@@ -24,6 +24,7 @@ Asked for by dossiq `gate-23-exceptions-retired` task 4.1 (dossiq retires `Statu
 
 ## 4. Docs and proof
 
-- [ ] 4.1 `docs/` lifecycle page: the `edges` block with dossiq's `workflowTemplate` as the example.
+- [x] 4.1 `docs/` lifecycle page: the `edges` block with dossiq's `workflowTemplate` as the example.
+  - `docs/features/workflow-automation.md` "Edges mode (`edges`)", beside graph mode.
 - [ ] 4.2 Live check on Nextcloud 34 + PostgreSQL 16: a schema with `edges` over a definition object offers only the listed moves, refuses a direct write outside them and runs an edge's action.
 - [ ] 4.3 Tell dossiq (`gate-23-exceptions-retired` 4.1 ticks; its follow-up change declares `edges` on `case.status` and retires `StatusTransitionService`).
