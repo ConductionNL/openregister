@@ -2148,3 +2148,17 @@ hermiq#2189 not a merge target (mention only / base beta-main / release / draft)
 openregister#11568 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
 openregister#5968 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
 openregister#11917 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+launchpad#3653
+launchpad#3654
+nextcloud-vue#3111
+nextcloud-vue#3112
+nextcloud-vue#3113
+nextcloud-vue#3114
+nextcloud-vue#3115
+dossiq#8548
+dossiq#8551
+learniq#3155
+portaliq#3854
+portaliq#3855
+pipelinq#4685
+dossiq#8492
