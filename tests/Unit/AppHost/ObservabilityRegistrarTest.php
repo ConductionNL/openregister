@@ -53,6 +53,7 @@ class ObservabilityRegistrarTest extends TestCase {
 				'OCA\OpenRegister\AppHost\Observability\MetricsEngine',
 				'AppHost\Controller\GenericHealthController',
 				'AppHost\Controller\GenericMetricsController',
+				'AppHost\Controller\GenericReadinessController',
 			],
 			$context->services
 		);
