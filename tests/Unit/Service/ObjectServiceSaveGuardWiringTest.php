@@ -22,6 +22,8 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\UtilityHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\SaveObjects;
@@ -87,7 +89,10 @@ class ObjectServiceSaveGuardWiringTest extends TestCase {
 			validateHandler: $this->createMock(originalClassName: ValidateObjectInterface::class),
 			validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
 		));
-		(new ReflectionProperty(ObjectService::class, 'dateTimeNormalizer'))->setValue($service, $this->createMock(DateTimeNormalizer::class));
+		(new ReflectionProperty(ObjectService::class, 'shaping'))->setValue($service, new ObjectShapingServices(
+			utilityHandler: $this->createMock(originalClassName: UtilityHandler::class),
+			dateTimeNormalizer: $this->createMock(originalClassName: DateTimeNormalizer::class)
+		));
 
 		return (new ReflectionMethod(ObjectService::class, 'prepareObjectForSave'))
 			->invoke($service, $object, ['uuid' => null, 'isCreate' => true]);

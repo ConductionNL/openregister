@@ -45,7 +45,7 @@ final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 	}//end typeOf()
 
 	/**
-	 * The history bundle and ObjectService hold the save boundary as the Core port.
+	 * The history bundle holds the save boundary as the Core port, and ObjectService keeps that bundle.
 	 *
 	 * @return void
 	 */
@@ -53,7 +53,8 @@ final class SaveBoundaryAndRecentLensPortsTest extends TestCase {
 		$bundle = (new ReflectionClass(ObjectHistoryServices::class))->getConstructor()->getParameters();
 		$byName = array_column(array_map(static fn ($p): array => [$p->getName(), $p], $bundle), 1, 0);
 		$this->assertSame(SaveBoundaryInterface::class, self::typeOf($byName['autoTransitions']));
-		$this->assertSame(SaveBoundaryInterface::class, self::typeOf(new \ReflectionProperty(ObjectService::class, 'autoTransitions')));
+		$this->assertSame(SaveBoundaryInterface::class, self::typeOf(new \ReflectionProperty(ObjectHistoryServices::class, 'autoTransitions')));
+		$this->assertSame(ObjectHistoryServices::class, (string) (new \ReflectionProperty(ObjectService::class, 'history'))->getType());
 	}//end testTheSaveBoundaryIsTypedAsTheCorePort()
 
 	/**

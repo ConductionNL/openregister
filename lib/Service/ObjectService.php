@@ -38,7 +38,6 @@ use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -73,7 +72,6 @@ use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
@@ -112,7 +110,6 @@ use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
 use OCA\OpenRegister\Service\Object\ResultNameCollector;
-use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
@@ -126,7 +123,6 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
-use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
@@ -165,12 +161,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectHistoryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectShapingServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
@@ -393,18 +391,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly ObjectSearchServices $search;
 
     /**
-     * Collaborator taken from the history bundle.
+     * History collaborators (locks, the save boundary of automatic transitions), the write bundle's own group.
      *
-     * @var LockHandler
+     * @var ObjectHistoryServices
      */
-    private readonly LockHandler $lockHandler;
+    private readonly ObjectHistoryServices $history;
 
     /**
-     * Collaborator taken from the shaping bundle.
+     * Shaping collaborators (entity normalising, date-time normalising), the query bundle's own group.
      *
-     * @var UtilityHandler
+     * @var ObjectShapingServices
      */
-    private readonly UtilityHandler $utilityHandler;
+    private readonly ObjectShapingServices $shaping;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -463,25 +461,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly LoggerInterface $logger;
 
     /**
-     * Collaborator taken from the shaping bundle.
-     *
-     * @var DateTimeNormalizer
-     */
-    private readonly DateTimeNormalizer $dateTimeNormalizer;
-
-    /**
      * Collaborator taken from the runtime bundle.
      *
      * @var IAppContainer
      */
     private readonly IAppContainer $container;
-
-    /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var SaveBoundaryInterface|null
-     */
-    private readonly ?SaveBoundaryInterface $autoTransitions;
 
     /**
      * Collaborator taken from the caller bundle.
@@ -513,8 +497,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->permissionHandler = $access->authorisation->permissionHandler;
         $this->save = $write->save;
         $this->search = $query->search;
-        $this->lockHandler = $write->history->lockHandler;
-        $this->utilityHandler = $query->shaping->utilityHandler;
+        $this->history = $write->history;
+        $this->shaping = $query->shaping;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
@@ -523,9 +507,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->userManager = $access->caller->userManager;
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
-        $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
-        $this->autoTransitions = $write->history->autoTransitions;
         $this->tokenGrantSource = $access->caller->tokenGrantSource;
 
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
@@ -2474,7 +2456,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function saveAtTransitionBoundary(array | ObjectEntity $object, array $options): ObjectEntity
     {
-        $this->autoTransitions?->enter();
+        $this->history->autoTransitions?->enter();
 
         try {
             $result = $this->preservingScope(
@@ -2484,14 +2466,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // Always in a `finally`, never conditionally: an unbalanced enter
             // would leave the pass believing a boundary is still open, and
             // nothing in this request would ever drain again.
-            $automatic = ($this->autoTransitions?->leave() ?? []);
+            $automatic = ($this->history->autoTransitions?->leave() ?? []);
         }
 
-        if ($this->autoTransitions === null) {
+        if ($this->history->autoTransitions === null) {
             return $result;
         }
 
-        return $this->autoTransitions->preferAutomatic(saved: $result, applied: $automatic);
+        return $this->history->autoTransitions->preferAutomatic(saved: $result, applied: $automatic);
     }//end saveAtTransitionBoundary()
 
     /**
@@ -4131,7 +4113,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $object;
         }
 
-        return (new ObjectDateValues(dates: $this->dateTimeNormalizer))->normalize(
+        return (new ObjectDateValues(dates: $this->shaping->dateTimeNormalizer))->normalize(
             object: $object,
             properties: ($this->currentSchema->getProperties() ?? [])
         );
@@ -6348,7 +6330,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function lockObject(PublishedLockRequest $request, bool $advisory=false): array
     {
-        return $this->lockHandler->lock(request: $request, advisory: $advisory);
+        return $this->history->lockHandler->lock(request: $request, advisory: $advisory);
     }//end lockObject()
 
     /**
@@ -6371,7 +6353,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function claimObject(LockRequest $request, string $ownerId): bool
     {
-        return $this->lockHandler->claim(request: $request, ownerId: $ownerId);
+        return $this->history->lockHandler->claim(request: $request, ownerId: $ownerId);
     }//end claimObject()
 
     /**
@@ -6396,7 +6378,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new InvalidArgumentException('unlockObject() does not break locks; use breakObjectLock().');
         }
 
-        return $this->lockHandler->unlock(request: $request);
+        return $this->history->lockHandler->unlock(request: $request);
     }//end unlockObject()
 
     /**
@@ -6412,7 +6394,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function breakObjectLock(string $identifier): bool
     {
-        return $this->lockHandler->breakLock(identifier: $identifier);
+        return $this->history->lockHandler->breakLock(identifier: $identifier);
     }//end breakObjectLock()
 
     /**
@@ -6884,7 +6866,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function migrate(ObjectMigration $migration): array
     {
         $source       = $this->migrationSource(ref: $migration->source);
-        $targetSchema = $this->utilityHandler->normalizeEntity(
+        $targetSchema = $this->shaping->utilityHandler->normalizeEntity(
             entity: $migration->target->schema,
             type: 'schema',
             register: $migration->target->register
@@ -6896,7 +6878,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->permissionHandler->checkPermission(schema: $targetSchema, action: 'create');
 
         // A move removes rows from the source and writes rows into the target.
-        $targetRegister = $this->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
+        $targetRegister = $this->shaping->utilityHandler->normalizeEntity(entity: $migration->target->register, type: 'register');
         $targetRegisterId = null;
         if ($targetRegister instanceof Register) {
             $targetRegisterId = $targetRegister->getId();
@@ -6932,8 +6914,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function migrationSource(RegisterSchemaRef $ref): ?RegisterSchema
     {
-        $register = $this->utilityHandler->normalizeEntity(entity: $ref->register, type: 'register');
-        $schema   = $this->utilityHandler->normalizeEntity(entity: $ref->schema, type: 'schema', register: $register);
+        $register = $this->shaping->utilityHandler->normalizeEntity(entity: $ref->register, type: 'register');
+        $schema   = $this->shaping->utilityHandler->normalizeEntity(entity: $ref->schema, type: 'schema', register: $register);
         if (($register instanceof Register) === false || ($schema instanceof Schema) === false) {
             return null;
         }
