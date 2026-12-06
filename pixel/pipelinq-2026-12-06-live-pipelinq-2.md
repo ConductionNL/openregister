@@ -93,3 +93,15 @@ Open, needs a decision or a build:
 - Lead source is free text in two languages (telefoon, webformulier, email, Doorverwijzing ...). Labelling it needs new catalogue words: "Tender" is "Betaalwijze" and "Event" is "Gebeurtenis" in the catalogue.
 - KCC Requests table: one channel cell still reads "email", although enumLabel and the schema labels are in place. The widget's schema copy probably lacks the labels; not traced.
 - e2e contact-moment-draft.spec.ts:131 is flaky on development (1 of 2): the More-menu item detaches while it is clicked.
+
+## After (compdiff run 4, development 60dbb8dc with nextcloud-vue dev.45, same stack, ~23:55Z)
+Totals over the 42 page boards: paired -2, flagged -3, missing +1, extra -1. Per board, paired/flagged/missing/extra before -> after:
+- PqTickets 4/34/16/4 -> 4/30/16/3
+- PqContactMoments 5/25/18/3 -> 5/23/18/3
+- PqContacts 4/19/12/2 -> 4/17/12/2
+- PqLeads 2/40/22/15 -> 3/40/22/14 (the table now pairs)
+- PqContracts 8/24/7/2 -> 8/27/5/1 (the status pills now pair, flagged on house-style colour only)
+- PqQueue 5/39/8/9 -> 5/39/8/8
+- PqOperations 22/36/17/4 -> 22/42/18/7: six Complaints pills ("In behandeling", "Hoog", "Normaal") now pair with the board by label; before they were raw codes that paired with nothing. Their flags are house-style colour only. The extra rows are e2e residue from tonight's runs.
+- PqReceipts, PqTasks, PqTemplates: -1 paired each, from data that tonight's e2e runs added.
+The flag counts are dominated by fleet-wide house-style flags (Fira Sans, primary colour, header), so read the per-component reports, not the totals.
