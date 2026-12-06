@@ -734,6 +734,10 @@ class FolderManagementHandler {
 		try {
 			// Try to get existing folder first.
 			$objectFolder = $registerFolder->get($objectFolderName);
+			if ($objectFolder instanceof Folder === false) {
+				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
+			}
+
 			$this->logger->debug(
 				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
 				context: ['file' => __FILE__, 'line' => __LINE__]
@@ -1621,6 +1625,8 @@ class FolderManagementHandler {
 	 *
 	 * @psalm-return   Folder
 	 * @phpstan-return Folder
+	 *
+	 * @throws Exception When the object folder's name is taken by a file.
 	 */
 	private function createObjectFolderInRegister(Folder $registerFolder, ObjectEntity|string $objectEntity): Folder {
 		$objectFolderName = $this->getObjectFolderName(objectEntity: $objectEntity);
@@ -1628,6 +1634,10 @@ class FolderManagementHandler {
 		try {
 			// Try to get existing folder first.
 			$objectFolder = $registerFolder->get($objectFolderName);
+			if ($objectFolder instanceof Folder === false) {
+				throw new Exception('Object folder ' . $objectFolderName . ' is a file, not a folder');
+			}
+
 			$this->logger->debug(
 				message: '[FolderManagementHandler] Object folder already exists: ' . $objectFolderName,
 				context: ['file' => __FILE__, 'line' => __LINE__]
