@@ -511,7 +511,7 @@ export const useSchemaStore = defineStore('schema', {
 		 *
 		 * @param {object} schema - The schema to upload
 		 * @return {Promise} Promise with response and data
-		 * @spec exclude API passthrough to POST/PUT /api/schemas/upload
+		 * @spec exclude API passthrough to POST /api/schemas/upload and PUT /api/schemas/{id}/upload
 		 */
 		async uploadSchema(schema) {
 			if (!schema) {
@@ -521,7 +521,7 @@ export const useSchemaStore = defineStore('schema', {
 			const isNewSchema = !this.schemaItem
 			const endpoint = isNewSchema
 				? '/index.php/apps/openregister/api/v1/schemas/upload'
-				: `/index.php/apps/openregister/api/v1/schemas/upload/${this.schemaItem.id}`
+				: `/index.php/apps/openregister/api/v1/schemas/${this.schemaItem.id}/upload`
 			const method = isNewSchema ? 'POST' : 'PUT'
 
 			const response = await sendJson(endpoint, { method, body: schema })
