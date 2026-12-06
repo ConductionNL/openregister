@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\DataDownloadResponse;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -245,4 +246,22 @@ class ActivityFeedControllerTest extends TestCase {
 
 		$this->assertSame(404, $this->controller->export('reg', 'sch', 'obj')->getStatus());
 	}//end testAnExportOfAnUnreadableObjectIs404()
+
+	/**
+	 * Rows that are not a list are a 400 before the object is even read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnExportWhoseRowsAreNotAListIs400(): void {
+		$this->objectService->expects($this->never())->method('getObject');
+		$this->params = ['rows' => 'a1,a2'];
+
+		$response = $this->controller->export('reg', 'sch', 'obj');
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'rows must be a list'], $response->getData());
+	}//end testAnExportWhoseRowsAreNotAListIs400()
 }//end class
