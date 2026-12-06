@@ -152,3 +152,4 @@
 - 2026-12-06T11:03:06Z PR OVERFLOW nextcloud-vue#3103: display-names-remembered-per-tab archived (specs data-display + detail-page-record-read synced). MERGE PLEASE queued. Lease released.
 - 2026-12-06T11:04:48Z PR OVERFLOW thematiq#3071: archive-first, baarn-people-rows archived (all ticked), living spec added. Merge refused by the permission check, MERGE PLEASE queued.
 - 2026-12-06T11:05:10Z START OVERFLOW nextcloud-vue/checklist-question-board-type 1.2 (live DqInspectie: seed an inspection run with a checklist on dossiq) branch app-lane/pipelinq/checklist-question-live
+- 2026-12-06T11:10:38Z PR OVERFLOW nextcloud-vue#3104: checklist-question-board-type 1.2 live (NC34+PG16 port 54329, OR main, dossiq dev dev.23; one inspectionChecklistRun seeded via the objects API since the set seeds none), archived. MERGE PLEASE queued. Lease released.
