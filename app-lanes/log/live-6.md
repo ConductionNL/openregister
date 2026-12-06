@@ -39,3 +39,4 @@
 - 2026-12-06T20:50:24Z OPEN (live-6 next run): case-type-version-chain test 3 fixture only (raw status PATCH refused by the edges; transition-freeform answered 400 for the new v2 status, read the code at loglevel 0)
 - 2026-12-06T20:50:24Z END run 5 (final): openregister#13504, dossiq#8602 #8603 #8604 merged; leases released
 - 2026-12-06T20:51:19Z DIAGNOSED (not fixed) case-type-version-chain test 3 'a status the other version does not carry refuses the move by name': the fixture's raw status PATCH is refused by the edges, and placing it with transition-freeform is refused by OpenRegister: lifecycle-off-edge-refused '<status> is not a state this lifecycle knows' (the statusType the test creates on version 2 is not in v2's workflow template). Fix is spec-side: add the status to v2's template (or republish it) before placing the case, then move it off the edges
+- 2026-12-06T21:10:20Z START live-6 run 6 (session-20261206T211012-742f8c35): repos openregister dossiq
