@@ -156,6 +156,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       SchemaChangeNoticeService (SchemaNoticeLookup), FlowWebhookController (Controller/Support/FlowWebhookCallReaders),
       RecordImportController (Controller/Support/RecordImportTargets). Component-map rows added; the unit tests of each class and
       ControllerServicesWiringTest green; ComponentDependencyRulesTest only main's existing red, no edge from these.
+      Progress (or-x14, 6 Dec run 2): measured on main c9e7a3fa over all of lib (9,020 files, 8 chunks): the unused-params leg had 28
+      findings past the baseline, all interface- or base-mandated signatures (recorded-job `runRecorded($argument)`, flow node
+      `validateConfig`/`requiredRight`, tool providers' `$toolId`, null GDPR providers, example-set row contracts, AnonymisationTarget).
+      Each now carries a reasoned method-level `@SuppressWarnings(PHPMD.UnusedFormalParameter)`; the leg reports 0. The last
+      LongVariable baseline entry is gone (`BackendState::$recognitionEnabled`, JSON key unchanged): baseline 64 -> 63. The main
+      leg is still red past the baseline (~1,700: StaticAccess ~930, CouplingBetweenObjects ~280, BooleanArgumentFlag 170,
+      ExcessiveClassComplexity ~140, TooManyMethods ~110); a burn-down per rule of its own.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

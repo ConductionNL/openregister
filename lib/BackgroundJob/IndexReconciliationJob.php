@@ -66,6 +66,9 @@ class IndexReconciliationJob extends RecordedTimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
+	 *     this job takes none.
 	 */
 	protected function runRecorded(mixed $argument): void {
 		$this->report->run(ranAt: $this->time->getDateTime());

@@ -64,6 +64,9 @@ class SeedDirectoryJob extends RecordedTimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The recorded-job base declares the job argument;
+	 *     this job takes none.
 	 */
 	#[\Override]
 	protected function runRecorded(mixed $argument): void {

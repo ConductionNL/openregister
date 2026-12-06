@@ -122,6 +122,9 @@ class SwitchNode extends LogicNodeBase implements IFlowNode, IFlowNodeConfigKeys
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-logic/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IFlowNode::validateConfig() declares the config;
+	 *     this node takes no configuration to check.
 	 */
 	public function validateConfig(array $config): void {
 

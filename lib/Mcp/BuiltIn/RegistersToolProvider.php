@@ -109,6 +109,9 @@ class RegistersToolProvider extends AbstractBuiltInToolProvider {
 	 * @return array<string, mixed> JSON-encodable result
 	 *
 	 * @throws InvalidArgumentException If action is unknown or required params missing
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The tool-provider contract passes the tool id;
+	 *     this provider serves one tool.
 	 */
 	public function invokeTool(string $toolId, array $arguments): array {
 		$action = $arguments['action'] ?? null;

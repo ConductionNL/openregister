@@ -267,6 +267,9 @@ class SchemaMigrationService implements SchemaMigrationServiceInterface, SchemaB
 	 * @throws \InvalidArgumentException When the run is not a migration.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) SchemaMigrationServiceInterface::rollback()
+	 *     declares who started it; this implementation records no actor.
 	 */
 	public function rollback(int $runId, ?string $startedBy = null): SchemaRun {
 		$run = $this->runMapper->find($runId);
