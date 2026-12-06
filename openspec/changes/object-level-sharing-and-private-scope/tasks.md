@@ -519,7 +519,7 @@
       No page errors. One host gap found on the way: LaunchPad's picker offered the widget
       but its shipped role rules did not allow it ("Not allowed for your role"), because
       `lib/widget-types.json` lags nextcloud-vue; for this check the administrator allowed it
-      through LaunchPad's role rules, and the list is fixed in launchpad (see its PR).
+      through LaunchPad's role rules; launchpad#3625 lists them for fresh installs.
 - [x] 10.6 Assert on rendered SVGs and measured content, not on the manifest. Every grant row's
       icon is asserted from the DOM class the icon component emits — `.account-icon`,
       `.account-group-icon`, `.email-icon`, `.link-variant-icon` — for all four grant types.
