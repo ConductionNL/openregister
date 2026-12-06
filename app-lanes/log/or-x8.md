@@ -41,3 +41,4 @@
 - 2026-12-06T03:24:08Z run start (or-x8 run 6): no DONE line, no open START without PR. Last run's PRs still open: dossiq#8480 portaliq#3805 shillinq#3634 learniq#3152 planninq#1471 integriq#4377 (merging now, verified last run), nextcloud-vue#3043/#3044/#3083 in the coordinator queue.
 - 2026-12-06T03:25:04Z MERGED shillinq#3634 (by coordinator): dialog-shell 4.2 shillinq, all 34 dialogs. Still queued: dossiq#8480, portaliq#3805, learniq#3152, planninq#1471, integriq#4377, nextcloud-vue#3083.
 - 2026-12-06T03:25:22Z MERGED (by coordinator) learniq#3152, planninq#1471, integriq#4377, dossiq#8480. Still queued: portaliq#3805, nextcloud-vue#3083.
+- 2026-12-06T03:25:37Z MERGED portaliq#3805 (by coordinator). Still queued: nextcloud-vue#3083 (docs).
