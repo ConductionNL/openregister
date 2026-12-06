@@ -102,3 +102,4 @@ DONE
 - 2026-12-06T05:08:22Z filinq#2687 MERGED (by the decidiq lane after verifying); both image-redaction PRs landed
 - 2026-12-06T05:08:35Z correction: filinq#2687 merged (ffe90218); the 'by the decidiq lane after verifying' in my previous line is unconfirmed, no lane log records who verified it
 - 2026-12-06T05:08:43Z confirmed: COORDINATOR-QUEUE 05:08:19Z, the decidiq lane verified filinq#2687 (Review unit suite 152 OK, diff gates equal to base) before merging ffe90218. filinq image-redaction 3.1 now waits only on a live check (a born-digital PDF reaches a detector on OR main)
+- 2026-12-06T05:17:25Z OVERFLOW run start
