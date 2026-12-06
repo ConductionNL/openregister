@@ -19,3 +19,4 @@
 - 2026-12-06T12:30:37Z LIVE buildiq form-live-values 3/3 (was 0/3); buildiq#2116 MERGE PLEASE
 - 2026-12-06T14:44:09Z LIVE buildiq form-dutch-formats 2/2 (was 1/2); app red found: register slug resolver broken by OR RegisterMapper::find signature -> buildiq#2117 MERGE PLEASE. #2114 #2115 #2116 merged by coordinator. Worker restarted ~12:35-14:39Z; stack restarted.
 - 2026-12-06T14:49:13Z SKIP live-4 firing (session-20261206T144908-d4a128f3): lane lease app-live-4 held by live-4-20261206T114915-4f450df1 (renewed 14:44:14Z, last log line 14:44:09Z, alive); no duplicate stack, run 3 continues
+- 2026-12-06T14:56:42Z LIVE buildiq release-test-gate 6/6 (was 2 passed/1 failed/3 not reached) with openregister#13290 (verdict names missing required props) + buildiq#2118 (record tests reach the namespaced version schema); both MERGE PLEASE
