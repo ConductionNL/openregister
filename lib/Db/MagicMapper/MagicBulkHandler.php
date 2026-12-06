@@ -103,13 +103,6 @@ class MagicBulkHandler {
 	 */
 	private const PURGE_KEEPING_COLUMNS = ['_archived', '_frozen', '_locked', '_retention'];
 
-	/**
-	 * Cache for table columns to avoid repeated database queries
-	 *
-	 * @var array<string, array<string>>
-	 */
-	private array $tableColumnsCache = [];
-
 	/** @var array<string, bool> Tables whose schema has managed slugs (#4037): the upsert keeps a stored `_slug`. */
 	private array $managedSlugTables = [];
 
@@ -926,7 +919,6 @@ class MagicBulkHandler {
 				message: '[MagicBulkHandler] Retrieved columns',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'table' => $tableName, 'columns' => $columns]
 			);
-			$this->tableColumnsCache[$tableName] = $columns;
 
 			return $columns;
 		} catch (\Exception $e) {
