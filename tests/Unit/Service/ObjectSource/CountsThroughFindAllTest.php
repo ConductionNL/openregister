@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ObjectSource\CountsThroughFindAll
+ * @uses \OCA\OpenRegister\Service\ObjectSource\SourcedTable
  */
 class CountsThroughFindAllTest extends TestCase {
 

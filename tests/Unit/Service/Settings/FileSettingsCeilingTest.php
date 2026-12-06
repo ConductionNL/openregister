@@ -38,6 +38,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  */
 class FileSettingsCeilingTest extends TestCase {
 

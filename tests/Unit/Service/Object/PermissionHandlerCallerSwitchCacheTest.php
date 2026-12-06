@@ -53,6 +53,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\AppPrincipalContext
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  */
 class PermissionHandlerCallerSwitchCacheTest extends TestCase {
 

@@ -32,10 +32,15 @@ use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(BaseImportHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportHistoryTest extends TestCase {
 
 	/**

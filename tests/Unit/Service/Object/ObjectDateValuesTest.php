@@ -18,6 +18,7 @@ use Psr\Log\NullLogger;
  * The cases were recorded on the private ObjectService::normalizeDateValues().
  *
  * @covers \OCA\OpenRegister\Service\Object\ObjectDateValues
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
  */
 class ObjectDateValuesTest extends TestCase {
 	/**

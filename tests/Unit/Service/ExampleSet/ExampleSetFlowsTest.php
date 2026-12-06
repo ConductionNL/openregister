@@ -124,6 +124,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\Flow\FlowPublishOptions
  * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetFlowsTest extends ExampleSetTestCase {
 	/**

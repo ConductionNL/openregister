@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Settings\SettingsSectionDefaults
  * @uses \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
  * @uses \OCA\OpenRegister\Service\Settings\SettingsDirectory
+ * @uses \OCA\OpenRegister\Service\Audit\ReadEventVisibility
  */
 class ConfigurationSettingsHandlerGoldenTest extends TestCase {
 

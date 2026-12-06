@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\View\ViewAlert
+ * @uses \OCA\OpenRegister\Service\View\ViewAlertLine
  */
 class ViewAlertStoredShapeTest extends TestCase {
 

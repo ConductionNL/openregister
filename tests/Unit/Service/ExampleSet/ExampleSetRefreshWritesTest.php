@@ -121,6 +121,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetProofPlace
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetRefreshWritesTest extends ExampleSetTestCase {
 	/**

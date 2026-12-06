@@ -134,6 +134,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
  * @uses \OCA\OpenRegister\Service\Object\DraftSubject
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Object\WriteConstraintCheck
+ * @uses \OCA\OpenRegister\Service\Object\DeleteRowRules
  */
 class ObjectServiceHiddenRowWriteTest extends TestCase {
 

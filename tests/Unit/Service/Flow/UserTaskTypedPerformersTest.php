@@ -96,6 +96,10 @@ class KnownTypeResolver implements IPrincipalResolver {
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses \OCA\OpenRegister\Service\Task\TaskFormSources
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
 final class UserTaskTypedPerformersTest extends TestCase {
 

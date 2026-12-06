@@ -39,6 +39,8 @@ use ZipArchive;
 #[UsesClass(BaseTable::class)]
 #[UsesClass(BaseColumn::class)]
 #[CoversClass(BaserowCells::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 final class BaserowBaseReaderTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

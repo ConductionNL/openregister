@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Rbac\RevealRecording;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -58,6 +59,12 @@ use RuntimeException;
 #[CoversClass(IdentifierMatchAudit::class)]
 #[CoversClass(IdentifierMatchReveal::class)]
 #[CoversClass(IdentifierMatchService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditEntryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealFlusher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealRecording::class)]
 class IdentifierMatchAuditTest extends TestCase {
 
 	private const REQUESTER = 'https://openregister.app/ns#Requester';

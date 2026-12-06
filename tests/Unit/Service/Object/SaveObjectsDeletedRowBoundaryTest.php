@@ -123,6 +123,8 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Rbac\McpScope
  * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  */
 class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 

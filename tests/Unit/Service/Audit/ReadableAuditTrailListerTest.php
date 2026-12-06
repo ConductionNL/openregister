@@ -118,6 +118,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Audit\PurposeReadScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  */
 class ReadableAuditTrailListerTest extends TestCase {
 

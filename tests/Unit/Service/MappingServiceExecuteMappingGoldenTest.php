@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\MappingKeyRewrite
  * @uses \OCA\OpenRegister\Service\MappingTwigSandbox
  * @uses \OCA\OpenRegister\Twig\MappingTwigInstaller
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class MappingServiceExecuteMappingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/mapping-execute-golden.json';

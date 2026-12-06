@@ -21,6 +21,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Import\BaseImportPass
+ * @uses \OCA\OpenRegister\Service\Import\BaseColumn
+ * @uses \OCA\OpenRegister\Service\Import\BaseSet
+ * @uses \OCA\OpenRegister\Service\Import\BaseTable
+ * @uses \OCA\OpenRegister\Service\Import\BaseAttachments
  */
 final class BaseImportPassTest extends TestCase {
 

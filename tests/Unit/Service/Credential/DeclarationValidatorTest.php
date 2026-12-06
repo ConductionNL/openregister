@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\DeclarationValidator
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationNarrowing
  */
 class DeclarationValidatorTest extends TestCase {
 

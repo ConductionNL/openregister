@@ -23,6 +23,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationDenyValidator
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander
+ * @uses \OCA\OpenRegister\Service\Rbac\PermissionCatalogue
  */
 final class AccessDeclarationValidatorsTest extends TestCase {
 

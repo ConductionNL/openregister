@@ -52,6 +52,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Search\Service\KanbanBoardRun
  * @uses \OCA\OpenRegister\Service\Rbac\RbacRuleChecks
  * @uses \OCA\OpenRegister\Support\FilterParams
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class ViewPresentationServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/view-presentation-golden.json';

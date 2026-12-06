@@ -42,6 +42,11 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
  * @covers \OCA\OpenRegister\Files\Service\File\MaskForm
  * @covers \OCA\OpenRegister\Files\Db\AnonymisationLog
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  */
 class AnonymiseWithProfileTest extends TestCase {
 

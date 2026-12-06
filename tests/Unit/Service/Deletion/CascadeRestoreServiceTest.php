@@ -51,6 +51,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

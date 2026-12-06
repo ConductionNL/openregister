@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\PersonLinkService
+ * @uses \OCA\OpenRegister\Service\PersonLinkTargets
  */
 final class PersonLinkRoleVocabularyTest extends TestCase {
 

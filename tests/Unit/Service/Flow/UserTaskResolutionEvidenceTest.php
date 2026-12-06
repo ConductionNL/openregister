@@ -117,6 +117,11 @@ class EvidenceRoster implements IPrincipalResolver {
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Service\Flow\RunSignal
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
  */
 final class UserTaskResolutionEvidenceTest extends TestCase {
 
