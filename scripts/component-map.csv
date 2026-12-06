@@ -5477,3 +5477,6 @@ Service/Lifecycle/LifecycleOffEdgeMarks.php,93,Service,Flows,Flows/Service/Lifec
 Service/Lifecycle/LifecycleOffEdgeMove.php,190,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMove.php,0,,Processes
 Service/Lifecycle/LifecycleOffEdgeSubject.php,175,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeSubject.php,0,,Processes
 Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core
+Service/Rbac/SchemaPermissionCheck.php,,Service,,,,,Core
+Service/Rbac/PropertyReadRules.php,,Service,,,,,Core
+Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core
