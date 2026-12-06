@@ -7035,7 +7035,7 @@ class RenderObjectTest extends TestCase {
 		$exposures = ['list' => ['exposes' => ['name']], 'single' => ['exposes' => ['name']]];
 
 		// The path holds visit keys: a non-uuid id (`u3`) is qualified by its schema (dbal-virtual-registers 7.2).
-		return $this->invokePrivate('handleExtendDot', [new \OCA\OpenRegister\Service\Object\ExtendDotRequest($data, $extend, $exposures), $this->extendDotRun($allFlag, [RenderObject::visitKey($cache['u3'])])]);
+		return $this->invokePrivate('handleExtendDot', [new \OCA\OpenRegister\Service\Object\ExtendDotRequest($data, $extend, $exposures), $this->extendDotRun($allFlag, [(new \ReflectionMethod(RenderObject::class, 'visitKey'))->invoke(null, $cache['u3'])])]);
 	}
 
 	/**

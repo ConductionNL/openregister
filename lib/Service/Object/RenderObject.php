@@ -2448,7 +2448,7 @@ class RenderObject implements RenderObjectInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
 	 */
-	public static function visitKey(ObjectEntity $object): ?string {
+	private static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
 		if ($uuid === null || $uuid === '') {
 			return null;
