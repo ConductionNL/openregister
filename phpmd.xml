@@ -7,6 +7,39 @@
 
     <rule ref="vendor/conduction/hydra-gates/quality-config/phpmd.xml">
         <exclude name="StaticAccess"/>
+        <exclude name="ShortVariable"/>
+        <exclude name="ShortMethodName"/>
+    </rule>
+
+    <!-- ShortVariable and ShortMethodName: hydra-gates' own settings, plus a few
+         English particles this codebase uses as names on purpose.
+
+         ShortVariable keeps hydra's minimum and allowlist verbatim and adds
+         `at`, `ip` and `ok`. `$at` is the instant parameter of about forty
+         methods that callers pass by name (`at: $now`); renaming it touches
+         every caller for no reader's gain. `$ip` is an IP address, `$ok` a
+         boolean outcome.
+
+         ShortMethodName adds `of`, `at`, `by`, `in` and `qb`: named
+         constructors and lookups (`ApiCallKeys::of($call)`, `MomentShift::at()`),
+         which read as English at the call site, and `qb()`, the query-builder
+         accessor whose name the ShortVariable list already allows.
+
+         Same terms as the StaticAccess exceptions below: the rule stays fully
+         active for every other name, the exceptions are listed here in config
+         with the reason, not scattered as @SuppressWarnings. Proposed for
+         hydra-gates itself in COORDINATOR-QUEUE.md (or-x5, 5 Dec); drop these
+         two blocks when hydra carries them. -->
+    <rule ref="rulesets/naming.xml/ShortVariable">
+        <properties>
+            <property name="minimum" value="3" />
+            <property name="exceptions" value="id,db,qb,op,ui,io,gc,tz,pk,fk,to,ch,a,b,l,v,c,t,r,f,n,k,e,at,ip,ok" />
+        </properties>
+    </rule>
+    <rule ref="rulesets/naming.xml/ShortMethodName">
+        <properties>
+            <property name="exceptions" value="of,at,by,in,qb" />
+        </properties>
     </rule>
 
     <!-- StaticAccess: one exception, and only one.
