@@ -67,7 +67,10 @@ final class ConfigurationValueRulesTest extends TestCase {
 		$rules->validateBoolConfigValue('locking', false);
 		$rules->validateBoolConfigValue('locking', null);
 		foreach ([1, 0, 'true', ''] as $value) {
-			$this->assertSame("Configuration 'locking' must be a boolean or null", $this->refusal(fn () => $rules->validateBoolConfigValue('locking', $value)));
+			$this->assertSame(
+				"Configuration 'locking' must be a boolean or null",
+				$this->refusal(fn () => $rules->validateBoolConfigValue('locking', $value))
+			);
 		}
 	}//end testBoolConfigValueIsBoolOrNull()
 
@@ -85,7 +88,10 @@ final class ConfigurationValueRulesTest extends TestCase {
 		$rules->validateAllowedTagsValue(null);
 		$rules->validateAllowedTagsValue([]);
 		$rules->validateAllowedTagsValue(['urgent', 'intern']);
-		$this->assertSame("Configuration 'allowedTags' must be an array or null", $this->refusal(fn () => $rules->validateAllowedTagsValue('urgent')));
+		$this->assertSame(
+			"Configuration 'allowedTags' must be an array or null",
+			$this->refusal(fn () => $rules->validateAllowedTagsValue('urgent'))
+		);
 		$this->assertSame("All values in 'allowedTags' must be strings", $this->refusal(fn () => $rules->validateAllowedTagsValue(['urgent', 3])));
 	}//end testAllowedTagsAreStrings()
 
@@ -95,10 +101,25 @@ final class ConfigurationValueRulesTest extends TestCase {
 		$rules->validateMailObjectTemplateValue([]);
 		$rules->validateMailObjectTemplateValue(['title' => '{subject}', 'priority' => 2, 'urgent' => false]);
 
-		$this->assertSame("Configuration 'mailObjectTemplate' must be an object or null", $this->refusal(fn () => $rules->validateMailObjectTemplateValue('x')));
-		$this->assertSame("All keys in 'mailObjectTemplate' must be non-empty property names", $this->refusal(fn () => $rules->validateMailObjectTemplateValue(['{subject}'])));
-		$this->assertSame("All keys in 'mailObjectTemplate' must be non-empty property names", $this->refusal(fn () => $rules->validateMailObjectTemplateValue(['' => 'x'])));
-		$this->assertSame("Value for 'title' in 'mailObjectTemplate' must be a scalar", $this->refusal(fn () => $rules->validateMailObjectTemplateValue(['title' => ['a']])));
-		$this->assertSame("Value for 'title' in 'mailObjectTemplate' must be a scalar", $this->refusal(fn () => $rules->validateMailObjectTemplateValue(['title' => null])));
+		$this->assertSame(
+			"Configuration 'mailObjectTemplate' must be an object or null",
+			$this->refusal(fn () => $rules->validateMailObjectTemplateValue('x'))
+		);
+		$this->assertSame(
+			"All keys in 'mailObjectTemplate' must be non-empty property names",
+			$this->refusal(fn () => $rules->validateMailObjectTemplateValue(['{subject}']))
+		);
+		$this->assertSame(
+			"All keys in 'mailObjectTemplate' must be non-empty property names",
+			$this->refusal(fn () => $rules->validateMailObjectTemplateValue(['' => 'x']))
+		);
+		$this->assertSame(
+			"Value for 'title' in 'mailObjectTemplate' must be a scalar",
+			$this->refusal(fn () => $rules->validateMailObjectTemplateValue(['title' => ['a']]))
+		);
+		$this->assertSame(
+			"Value for 'title' in 'mailObjectTemplate' must be a scalar",
+			$this->refusal(fn () => $rules->validateMailObjectTemplateValue(['title' => null]))
+		);
 	}//end testMailObjectTemplateKeysAreNamesAndValuesScalars()
 }//end class
