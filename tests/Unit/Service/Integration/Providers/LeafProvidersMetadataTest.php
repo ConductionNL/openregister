@@ -451,7 +451,6 @@ class LeafProvidersMetadataTest extends TestCase {
 		$provider = new EmailProvider(
 			emailService: $service,
 			emailLinkService: $linkService,
-			appManager: $this->buildAppManager(['mail']),
 			l10n: $this->buildL10n(),
 		);
 
