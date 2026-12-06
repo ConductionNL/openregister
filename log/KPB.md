@@ -90,3 +90,4 @@
 - 2026-12-06T00:48Z KPB: run ends (lease released). Next run: read run 47587841028 (artifact compdiff-kvk; seed green = NOTE PIN kvk PORTALIQ_REF=2f87873). Then measure kvk-PtHome,kvk-PtMessages,kvk-PtCompany with portaliq_ref/thematiq_ref = #3797/#3027 merge commits (or 8d9f733/2eb4812 if not merged): check x 138 content edge, purple square 48px greeting buttons, tab bar without "Mijn zaken en verzoeken". Open next: greeting button underline, org chooser, task rows with date tiles, compact case cards with step bars, seeded tasks/cases (NOTE KH), check card "Klopt je inschrijving nog?" + aside; PtMessages, PtCompany, PtStatus.
 - 2026-12-06T00:49Z coordinator: portaliq#3797=MERGED 6df4c075e990f5d810b8fe9dbb20530a3718bac7; thematiq#3027=MERGED e67ebd7233e14cd4416ead424d300fa902fff941; [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T00:50Z KPB: next measure for PtHome uses portaliq_ref=6df4c07 (#3797) and thematiq_ref=e67ebd7 (#3027).
+- RUNNING 2026-12-06T01:18Z
