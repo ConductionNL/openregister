@@ -67,6 +67,26 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       DocumentProcessingHandler::anonymize (CC, NPath and length), CredentialBrokerService::loadAdmittedCredential (length);
       FileSettingsController::updateFileSettings answers its five setting-validation exceptions in one multi-catch. Left in the files the
       baseline names: StaticAccess, class-level size/coupling findings, and `$at`/`$isAdmin` public parameters passed by name.
+      Slices 1-6 (or-x3, 6 Dec, from the end and middle of cache/or-complexity-outside-baseline-2026-12-06.txt on the state branch;
+      #12721 #12729 #12735 #12738 #12743 and this one): 47 methods below the CC/NPath thresholds, one or two helpers extracted each,
+      behaviour kept: OwnedWebhookValidator::scope, PersonalStateMigrator::import, FileSettingsHandler::submittedAnonymisation (the
+      normalising moved to a new AnonymisationSettingsNormaliser in the Configuration component, so the handler shrinks 988 -> 938 lines
+      instead of crossing ExcessiveClassLength), SearchIndexNarrowing::narrow, SchemaCatalogue::catalogueViolation,
+      ReferenceCardDeclaration::faults, ReindexSelection::fromRequest, RequestMetricsRecorder::rowsOf, GrantRuleFit::principalOf,
+      DetectionPatternRunner::applicable, FilinqPolicyImporter::matchRules, RelatedRowQueryApplier::refuseUnreadableFilterOrSort,
+      NotificationsAnnotationInstaller::installSchema, MergeService::reverseMerge, NocoDbConnection::get and ::linked,
+      BaseImportRun::withOverrides, AdminQueryExport::firstList, FlowWebhookResponse::check, CodeRunnerClient::answerOf,
+      WriteFileNode::planFor, AllErrorsObjectSchema::doValidate, BpmnDiagramLayout::depthsOf, OdtLogo::isSafeSvg and ::pixelSize,
+      ImageRegion::fromDetector, GitHubTreeCommitter::isSafePath, OdtFont::unwrapWoff, BagExtractReader::jsonRows, BagBulkLoader::flush,
+      ReadRuleResolver::matchFor, RedactionReviewGate::assertMayAnonymise, ReportMetricLevel::thresholds,
+      StateDeleteGuardListener::refusingBlock, MaskForm::normaliseEntry, SearchIndexListener::handle, ODataService::entity,
+      AccessLinkReader::fileDescriptor, FileHitSearch::search, SearchProviderIdentities::claimsByApp, NoteService::editNote,
+      PreviewUrlTemplate::validated, FlowShares::entry, MessageDispatchController::composedEmail, SyncConfigurationsJob::refuseElevation,
+      SearchIndexSyncJob::sync, JsonArrayContainment::json, MagicTableIndexer::createOptInIndexes, XlsxSanitizer::removeSheetComments.
+      Checked per file: PHPMD against the same file on main drops only these findings, phpcs and phpstan clean, the unit tests naming
+      each class green, ComponentDependencyRulesTest at main's 33 edges. Still on the list: TiffCodec (decodePage CC 27, colourModel,
+      normalise), PdfImageBurner::raster, PdfInfoText::unescape, PdfPayloadStripper::stripCatalog, PdfReachableSerialiser::serialise,
+      ODataQueryTranslator::tokenize, MiddlewareWiring::register (length; a wiring list).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
