@@ -38,3 +38,4 @@ DONE
 - 2026-12-06T18:09:55Z PR OVERFLOW portaliq#3874 (revoked-sessions-word-forms, local green; merge refused earlier this run, MERGE PLEASE queued)
 - 2026-12-06T18:10:37Z START OVERFLOW dossiq/days-weeks-word-forms (task and dashboard due text and admin term read '1 days' / '1 weeks'; bulk document dialog 'document(s)') branch app-lane/integriq-4/task-days-word-forms (lease overflow-dossiq-days-weeks-word-forms)
 - 2026-12-06T18:13:21Z PR OVERFLOW dossiq#8570 (days-weeks-word-forms, local green; MERGE PLEASE queued)
+- 2026-12-06T18:13:45Z START OVERFLOW pipelinq/count-nouns-word-forms ('Older than 1 days', 'No activity for over 1 days', '1 queries', '1 recipients', 'loyalty 1 points', 'matching agent(s)' through t()) branch app-lane/integriq-4/count-nouns-word-forms-pipelinq (lease overflow-pipelinq-count-nouns-word-forms)
