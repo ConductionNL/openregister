@@ -82,3 +82,4 @@
 - 2026-12-06T06:56:38Z START OVERFLOW openregister/unit-test-coverage (real entities, derived answers 2) branch app-lane/or-x9/utc-real-entities-r8d
 - 2026-12-06T06:57:43Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12832 (c1ba9a51; three SearchQueryHandler lens tests on real schemas; ObjectSourceFilter (2) and DraftExpiry declare x-openregister-object-source on a real schema; 5 files green after merging main).
 - 2026-12-06T06:58:57Z START OVERFLOW openregister/unit-test-coverage (contact-linked schemas fix found by real entities) branch app-lane/or-x9/utc-real-entities-r8e
+- 2026-12-06T06:59:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12835 (eec3b838; fix: ContactMatchingService::hasContactLinkedSchemas checked linkedTypes 'contact' but a schema only stores 'contacts', so the Contacts menu never matched; three ContactMatching suites on real schemas, 35 failures without the fix).
