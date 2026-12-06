@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\AuditTrail;
  * `resultSummary['agentId']` names the agent. It sits inside the canonical
  * JSON the hash chain seals, so it MUST be applied before the row is inserted.
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 final class ActingAgentAttribution {
 
