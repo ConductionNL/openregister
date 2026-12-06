@@ -2159,3 +2159,4 @@
 12023 ea10c4a69e51c0aa8c89dc4c442692bb17016f50 RED 2026-12-06T07:59:26Z
 12023 ea10c4a69e51c0aa8c89dc4c442692bb17016f50 GREEN 2026-12-06T08:00:42Z or-fix-3: only reds were main's (ComponentDependencyRules baseline, ControllerServicesWiring UserController l10n), unparked
 12356 47ce252ca56183b03b060a7ff9db0f56a9e6ff95 RED 2026-12-06T08:04:33Z
+12356 47ce252ca56183b03b060a7ff9db0f56a9e6ff95 GREEN 2026-12-06T08:05:08Z or-fix-6: only red was main's (ControllerServicesWiring UserController l10n, fails identically on plain main d5a84812), unparked
