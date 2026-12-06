@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * Every OpenRegister entity, constructed with no arguments
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Db
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Tests\Unit\Db;
+
+use DateTimeInterface;
+use JsonSerializable;
+use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use ReflectionClass;
+
+/**
+ * The construction scenario of 'Test All Db Entities and Mapper Handlers':
+ * every concrete class under lib/ that extends Nextcloud's Entity, built with
+ * no arguments, has no id, marks no field as changed (so a mapper that inserts
+ * it writes only what the caller set), and serialises to JSON with its
+ * optional fields empty. The list is read from lib/, so a new entity is in it
+ * without a line here.
+ *
+ * @spec openspec/changes/unit-test-coverage/tasks.md
+ */
+final class EveryEntityConstructsFreshTest extends TestCase {
+
+	/**
+	 * Every concrete entity under lib/, keyed by its class name.
+	 *
+	 * @return array<string, array{0: class-string<Entity>}>
+	 */
+	public static function entities(): array {
+		$root     = dirname(__DIR__, 3).'/lib';
+		$entities = [];
+		$files    = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+		foreach ($files as $file) {
+			if ($file->getExtension() !== 'php'
+				|| preg_match('/\bextends\s+(\\\\?OCP\\\\AppFramework\\\\Db\\\\)?Entity\b/', (string) file_get_contents($file->getPathname())) !== 1
+			) {
+				continue;
+			}
+
+			$relative = substr($file->getPathname(), strlen($root) + 1, -4);
+			$class    = 'OCA\\OpenRegister\\'.str_replace('/', '\\', $relative);
+			if (is_subclass_of($class, Entity::class) === false || (new ReflectionClass($class))->isAbstract() === true) {
+				continue;
+			}
+
+			$entities[$relative] = [$class];
+		}
+
+		ksort($entities);
+		return $entities;
+	}//end entities()
+
+	/**
+	 * The scan finds the entities at all, so an emptied scan cannot pass.
+	 *
+	 * @return void
+	 */
+	public function testTheEntitiesAreFound(): void {
+		$entities = self::entities();
+
+		$this->assertGreaterThanOrEqual(expected: 100, actual: count($entities));
+		$this->assertArrayHasKey(key: 'Db/Schema', array: $entities);
+		$this->assertArrayHasKey(key: 'Notifications/Db/TimelineEntry', array: $entities);
+	}//end testTheEntitiesAreFound()
+
+	/**
+	 * A fresh entity has no id and has marked nothing as changed.
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testAFreshEntityHasNoIdAndNoChangedFields(string $class): void {
+		$entity = new $class();
+
+		$this->assertNull(actual: $entity->getId());
+		$this->assertSame(expected: [], actual: $entity->getUpdatedFields(), message: $class.' marks fields as changed in its constructor');
+	}//end testAFreshEntityHasNoIdAndNoChangedFields()
+
+	/**
+	 * A fresh entity serialises to JSON, with no date or empty value the encoder refuses.
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testAFreshEntitySerialisesToJson(string $class): void {
+		$entity = new $class();
+		if (($entity instanceof JsonSerializable) === false) {
+			$this->assertNotInstanceOf(expected: JsonSerializable::class, actual: $entity);
+			return;
+		}
+
+		$serialised = $entity->jsonSerialize();
+
+		$this->assertIsArray(actual: $serialised);
+		$this->assertNotFalse(condition: json_encode(value: $serialised), message: $class.': '.json_last_error_msg());
+		array_walk_recursive(
+			$serialised,
+			function (mixed $value, int|string $key) use ($class): void {
+				$this->assertNotInstanceOf(expected: DateTimeInterface::class, actual: $value, message: $class.'.'.$key.' leaves a DateTime unformatted');
+			}
+		);
+	}//end testAFreshEntitySerialisesToJson()
+}//end class
