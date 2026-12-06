@@ -114,7 +114,7 @@ final class FlowMomentMapperQueriesTest extends TestCase {
 	public function testAMomentIsClaimedOnceAndMarkedSkippedWhenAsked(): void {
 		$moment = $this->mapper->findMoment('flow-a', 'remind', 'obj-1');
 
-		$this->assertTrue($this->mapper->claim($moment, new DateTime('2026-12-05 12:00:00'), true));
+		$this->assertTrue($this->mapper->claimSkipped($moment, new DateTime('2026-12-05 12:00:00')));
 		$this->assertFalse($this->mapper->claim($moment, new DateTime('2026-12-05 12:05:00')), 'a second claim finds it fired');
 
 		$row = $this->row(1);

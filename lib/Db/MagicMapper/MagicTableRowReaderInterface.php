@@ -101,6 +101,8 @@ interface MagicTableRowReaderInterface {
 	 * @param bool $includeDeleted Whether to include soft-deleted rows.
 	 *
 	 * @return array<string, ObjectEntity> Found entities keyed by uuid; missing uuids are simply absent.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findObjectsByUuidsInRegisterSchema(Register $register, Schema $schema, array $uuids, bool $includeDeleted = false): array;
 

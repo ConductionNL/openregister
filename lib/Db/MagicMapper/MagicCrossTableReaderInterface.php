@@ -46,6 +46,8 @@ interface MagicCrossTableReaderInterface {
 	 * @param list<int>|null $schemaIdScope   Only look in these schemas' tables, in any register (null: every schema).
 	 *
 	 * @return ObjectEntity[] Array of found objects (may be fewer than requested if some not found).
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findMultipleAcrossAllMagicTables(
 		array $uuids,
@@ -63,6 +65,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return ObjectEntity[] The found objects (may be fewer than requested).
 	 *
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findStoredAcrossAllMagicTables(array $uuids, bool $includeDeleted = false): array;
 
@@ -177,6 +181,8 @@ interface MagicCrossTableReaderInterface {
 	 * @param bool $includeDeleted Whether to include deleted objects.
 	 *
 	 * @return ObjectEntity[] Array of found ObjectEntity objects.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findByRelationAcrossAllMagicTables(string $uuid, bool $includeDeleted = false): array;
 
