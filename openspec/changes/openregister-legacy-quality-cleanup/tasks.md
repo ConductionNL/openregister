@@ -93,6 +93,15 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
+      FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
+      DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
+      BackendState's public field), ShortVariable, Superglobals, BooleanArgumentFlag and StaticAccess is replaced by a
+      @SuppressWarnings on the one method that needs it, with its reason, so a new finding elsewhere in the file shows again. Static
+      helpers named in a 'stateless' reason were checked to hold no static property; request-wide frames (WriteCause, AfterCommitQueue,
+      SystemOperationContext, OrganisationContext, ReadOnlyStamp, ...) say so. StaticAccess is gone from the baseline. Left (67): the
+      class-level WeightedMethodCount, CouplingBetweenObjects, LongClass, TooManyFields/Methods and ExcessivePublicCount entries and BackendState,
+      which need classes split, not suppressions.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
