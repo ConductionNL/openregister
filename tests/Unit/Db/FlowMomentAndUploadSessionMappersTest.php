@@ -81,7 +81,7 @@ final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 		$this->outcomes = [1, 0];
 		$mapper = new FlowMomentMapper($this->recordingDb());
 
-		$this->assertTrue($mapper->claim($this->moment(9), $now, skip: true));
+		$this->assertTrue($mapper->claimSkipped($this->moment(9), $now));
 		$this->assertFalse($mapper->claim($this->moment(9), $now), 'another worker fired it first');
 
 		$this->assertSame(

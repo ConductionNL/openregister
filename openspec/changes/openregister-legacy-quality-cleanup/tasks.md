@@ -184,6 +184,14 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       ViewAudience), OpenConnectorHttpProvider::flags(), whose four flags are the fields of the outcome row it builds, and
       TranslationSettingsController::update's bound request field: 69 -> 56. Left (56): service, controller and interface method flags (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`,
       `$includeDeleted`, ...); each needs a split method or a parameter object, one cluster per PR.
+      Progress (or-x14, 6 Dec run 4): BooleanArgumentFlag 56 -> 42. Two flags split away: `FlowMomentMapper::claim($skip)` became
+      `claim()` and `claimSkipped()` over one private writer; `FormSubmitter::rescoped($keepOwner)` lost the flag, which changed nothing
+      (its only `false` came with an owner reference, and a reference replaces the owner anyway; the test that set it alone is gone).
+      Eleven query-scope flags (`$includeDeleted` on the cross-table and row readers, `$includeNullOrg`, `$adminBypassEnabled`,
+      `$bypassRbac`, `$systemContext`, RelativeTimeSweep's `$rbac`/`$multitenancy`) carry the query-scope suppression; the
+      AllErrorsSchemaParser override keeps opis/json-schema's `$hasRef` signature. Left (42): deletion/write/lock mode flags on the
+      MagicMapper interfaces, `$force`/`$dryRun` on import and migration services, request pass-through flags (`$refresh`, `$cascade`,
+      `$replace`, `$done`).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

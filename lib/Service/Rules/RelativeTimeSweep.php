@@ -140,6 +140,8 @@ final class RelativeTimeSweep {
 	 * @throws InvalidArgumentException  When a further filter constrains the compared property or `@self`.
 	 *
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function dueObjects(
 		int|string $register,
