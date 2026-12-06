@@ -157,8 +157,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	 * @return void
 	 */
 	private function caseLoaded(bool $mayAct=true): void {
-		$case = $this->createMock(ObjectEntity::class);
-		$case->method('getObject')->willReturn(['handler' => 'handler1']);
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1']);
 		$this->accessor->method('load')->willReturn($case);
 		$this->access->method('mayAct')->willReturn($mayAct);
 	}
@@ -421,8 +421,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testIdentityVerifyOnACaseGoneAfterTheGuardIs404(): void {
-		$case = $this->createMock(ObjectEntity::class);
-		$case->method('getObject')->willReturn(['handler' => 'handler1']);
+		$case = new ObjectEntity();
+		$case->setObject(['handler' => 'handler1']);
 		$this->accessor->method('load')->willReturnOnConsecutiveCalls($case, null);
 		$this->access->method('mayAct')->willReturn(true);
 		$this->accessor->expects($this->never())->method('save');
