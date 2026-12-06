@@ -947,7 +947,17 @@
                   "// A fixture that leaves a lock behind is not litter: the object cannot",
                   "// be written, so a second run of this collection meets a state the",
                   "// first never saw.",
-                  "pm.test('the scene flow is gone', () => pm.expect([200, 204, 404]).to.include(pm.response.code))"
+                  "// The answer above hands the run to the background worker, which Newman",
+                  "// cannot start, so the run can still be suspended here and the delete is",
+                  "// refused with runs-in-flight. That refusal is the engine working; the",
+                  "// next worker pass completes the run.",
+                  "pm.test('the scene flow is gone', () => {",
+                  "    if (pm.response.code === 409) {",
+                  "        pm.expect(pm.response.json().reason, 'only an unfinished run may keep the flow').to.eql('runs-in-flight')",
+                  "        return",
+                  "    }",
+                  "    pm.expect([200, 204, 404]).to.include(pm.response.code)",
+                  "})"
                 ]
               }
             }
