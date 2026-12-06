@@ -13,7 +13,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Contract\ActingAgentContextInterface;
  * The stack is static so every instance the container hands out, and the
  * audit mapper's attribution, see the same frames for the life of the request.
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 final class ActingAgentContext implements ActingAgentContextInterface {
 
