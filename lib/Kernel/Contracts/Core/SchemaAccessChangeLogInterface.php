@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Kernel\Contracts\SchemaGrantChangeRecorderInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 
 /**
@@ -29,7 +28,7 @@ use OCA\OpenRegister\Service\AuthorizationChange;
  *
  * @spec openspec/specs/authorization-rbac/spec.md
  */
-interface SchemaAccessChangeLogInterface extends SchemaGrantChangeRecorderInterface {
+interface SchemaAccessChangeLogInterface {
 
 	/**
 	 * The event type every authorization-change log line carries, so a reader can filter on it.

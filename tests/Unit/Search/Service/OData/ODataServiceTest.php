@@ -120,7 +120,6 @@ final class ODataServiceTest extends TestCase {
 			objects: $this->objects,
 			permissions: $this->permissions,
 			propertyRbac: $this->propertyRbac,
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
 			purposeGuard: $guard
 		);
 	}

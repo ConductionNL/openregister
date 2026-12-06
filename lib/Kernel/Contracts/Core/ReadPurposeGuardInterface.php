@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -34,7 +33,7 @@ use OCA\OpenRegister\Db\Schema;
  *
  * @spec openspec/specs/verwerkingsregister-api/spec.md
  */
-interface ReadPurposeGuardInterface extends ReadPurposeCheckInterface {
+interface ReadPurposeGuardInterface {
 
 	/**
 	 * Enforce doelbinding on a read, and remember the purpose it ran under.

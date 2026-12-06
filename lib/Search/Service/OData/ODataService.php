@@ -40,12 +40,12 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
-use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
-use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
-use OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -80,10 +80,9 @@ class ODataService {
 	 * @param RegisterMapperInterface        $registers    Finds and lists registers, with the caller's rights.
 	 * @param SchemaMapperInterface          $schemas      Finds schemas, with the caller's rights.
 	 * @param ObjectOperationsInterface      $objects      Runs the search.
-	 * @param SchemaPermissionCheckInterface $permissions  The schema-level read check.
-	 * @param PropertyReadRulesInterface     $propertyRbac The property-level read rules.
-	 * @param ExplicitRevealMaskerInterface  $masks        Masks every explicit-reveal value (no grant over OData).
-	 * @param ReadPurposeCheckInterface|null $purposeGuard The doelbinding guard, null where absent.
+	 * @param PermissionHandlerInterface     $permissions  The schema-level read check.
+	 * @param PropertyRbacHandlerInterface   $propertyRbac The property-level read rules.
+	 * @param ReadPurposeGuardInterface|null $purposeGuard The doelbinding guard, null where absent.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-an-odata-v4-endpoint-for-external-bi-tool-integration
 	 */
@@ -91,10 +90,9 @@ class ODataService {
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly SchemaPermissionCheckInterface $permissions,
-		private readonly PropertyReadRulesInterface $propertyRbac,
-		private readonly ExplicitRevealMaskerInterface $masks,
-		private readonly ?ReadPurposeCheckInterface $purposeGuard = null,
+		private readonly PermissionHandlerInterface $permissions,
+		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly ?ReadPurposeGuardInterface $purposeGuard = null,
 	) {
 	}//end __construct()
 
@@ -354,7 +352,7 @@ class ODataService {
 		$readable = fn (array $probe): array => $this->propertyRbac->filterReadableProperties($schema, $probe);
 		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
-		$data = $this->masks->masked(schema: $schema, object: $data);
+		$data = ExplicitRevealMasks::maskAll(schema: $schema, object: $data);
 
 		$entity = ['id' => (string)($meta['id'] ?? '')];
 		foreach ($data as $key => $value) {

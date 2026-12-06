@@ -497,7 +497,6 @@ final class CoreServiceBindings {
 		PermissionEnforcementInterface::class => PermissionHandler::class,
 		PermissionExplanationInterface::class => PermissionHandler::class,
 		PermissionHandlerInterface::class => PermissionHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface::class => PermissionHandler::class,
 		PermissionScopeInterface::class => PermissionHandler::class,
 		QueryHandlerInterface::class => QueryHandler::class,
 		RelationAddressRewriteInterface::class => RelationAddressRewrite::class,
@@ -530,7 +529,6 @@ final class CoreServiceBindings {
 		ShellBootReadsInterface::class => ShellBootReads::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		PropertyRbacHandlerInterface::class => PropertyRbacHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface::class => PropertyRbacHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface::class => \OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy::class,
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
@@ -637,8 +635,6 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
 		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
 			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
-		\OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface::class
-			=> \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class,
 		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
 			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
 	];

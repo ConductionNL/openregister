@@ -19,7 +19,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Kernel\Contracts\RegisterGrantChangeRecorderInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 
 /**
@@ -30,7 +29,7 @@ use OCA\OpenRegister\Service\AuthorizationChange;
  *
  * @spec openspec/specs/rbac-scopes/spec.md#requirement-register-level-authorization-cascade
  */
-interface RegisterAccessChangeLogInterface extends RegisterGrantChangeRecorderInterface {
+interface RegisterAccessChangeLogInterface {
 
 	/**
 	 * Record a change to a register's authorization.

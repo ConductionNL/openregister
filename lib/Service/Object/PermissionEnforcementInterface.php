@@ -24,14 +24,13 @@ namespace OCA\OpenRegister\Service\Object;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 
 /**
  * The throwing permission check of PermissionHandler.
  *
  * Callers that need only this role depend on it, not on the whole handler.
  */
-interface PermissionEnforcementInterface extends SchemaPermissionCheckInterface {
+interface PermissionEnforcementInterface {
 
 	/**
 	 * Check permission and throw exception if not granted

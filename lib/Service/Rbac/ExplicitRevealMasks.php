@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 
 /**
  * Each method hands its arguments, unchanged, to the ExplicitReveal method of
@@ -34,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
-final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
+final class ExplicitRevealMasks {
 
 	/**
 	 * Whether a property definition makes the property explicit-reveal.
@@ -75,18 +74,4 @@ final class ExplicitRevealMasks implements ExplicitRevealMaskerInterface {
 	public static function maskAll(?Schema $schema, array $object): array {
 		return ExplicitReveal::maskAll(schema: $schema, object: $object);
 	}//end maskAll()
-
-	/**
-	 * Mask every explicit-reveal value of an object, with no grant (the contract's instance form of maskAll()).
-	 *
-	 * @param Schema|null          $schema The object's schema.
-	 * @param array<string, mixed> $object The object.
-	 *
-	 * @return array<string, mixed> The object, masked.
-	 *
-	 * @spec openspec/specs/row-field-level-security/spec.md
-	 */
-	public function masked(?Schema $schema, array $object): array {
-		return ExplicitReveal::maskAll(schema: $schema, object: $object);
-	}//end masked()
 }//end class
