@@ -69,11 +69,7 @@ class SearchIndexListener implements IEventListener {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
 	 */
 	public function handle(Event $event): void {
-		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent || $event instanceof ObjectDeletedEvent) === false) {
-			return;
-		}
-
-		if ($this->state->enabled() === false || $this->store->supported() === false) {
+		if ($this->isIndexedWrite(event: $event) === false) {
 			return;
 		}
 
@@ -97,6 +93,21 @@ class SearchIndexListener implements IEventListener {
 			);
 		}
 	}//end handle()
+
+	/**
+	 * Whether the event is an object create, update or delete and the index is on and supported.
+	 *
+	 * @param Event $event The event.
+	 *
+	 * @return bool
+	 */
+	private function isIndexedWrite(Event $event): bool {
+		if (($event instanceof ObjectCreatedEvent || $event instanceof ObjectUpdatedEvent || $event instanceof ObjectDeletedEvent) === false) {
+			return false;
+		}
+
+		return $this->state->enabled() === true && $this->store->supported() === true;
+	}//end isIndexedWrite()
 
 	/**
 	 * Write the row of a created or updated object.

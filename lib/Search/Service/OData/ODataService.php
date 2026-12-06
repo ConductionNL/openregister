@@ -371,6 +371,18 @@ class ODataService {
 			}
 		}
 
+		return self::selected(entity: $entity, select: $select);
+	}//end entity()
+
+	/**
+	 * The entity with only its id and the `$select`ed names it has; the whole entity without a `$select`.
+	 *
+	 * @param array<string, mixed> $entity The entity.
+	 * @param list<string>|null    $select The selected names, null for all.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function selected(array $entity, ?array $select): array {
 		if ($select === null) {
 			return $entity;
 		}
@@ -383,7 +395,7 @@ class ODataService {
 		}
 
 		return $picked;
-	}//end entity()
+	}//end selected()
 
 	/**
 	 * The readable record and the metadata of one search result row.
