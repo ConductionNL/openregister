@@ -28,7 +28,6 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IAppConfig;
 use OCP\IConfig;
-use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,11 +44,6 @@ class OpenRegisterAdminTest extends TestCase {
 	 * @var IConfig&MockObject
 	 */
 	private IConfig $config;
-
-	/**
-	 * @var IL10N&MockObject
-	 */
-	private IL10N $l10n;
 
 	/**
 	 * @var IAppManager&MockObject
@@ -75,14 +69,12 @@ class OpenRegisterAdminTest extends TestCase {
 		parent::setUp();
 
 		$this->config = $this->createMock(IConfig::class);
-		$this->l10n = $this->createMock(IL10N::class);
 		$this->appManager = $this->createMock(IAppManager::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->initialState = $this->createMock(IInitialState::class);
 
 		$this->admin = new OpenRegisterAdmin(
 			$this->config,
-			$this->l10n,
 			new PushStatusSources(appManager: $this->appManager, appConfig: $this->appConfig),
 			$this->initialState
 		);
