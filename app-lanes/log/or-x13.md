@@ -7,3 +7,4 @@
 - 2026-12-06T20:26:20Z MERGED openregister#13497 (b34e0b03, coordinator). or-x13 has no open PRs, no leases. [skip ci]
 - 2026-12-06T21:16:12Z run start (or-x13 run 2, session-20261206T211600-677c7846). No DONE line, no open START. Re-surveyed the 36 open OR changes: three fully ticked already in archive PR #13520; action-refusal-carries-details 2.1 waits on learniq/release; the rest leased or blocked as written under their tasks. Nextcloud 34 download works this run. PHASE 1 BUILD
 - 2026-12-06T21:16:12Z START OVERFLOW openregister/unit-test-coverage (Use Real Entity Instances: the entity doubles left after or-x9) branch app-lane/or-x13/utc-real-entities-left [skip ci]
+- 2026-12-06T21:18:54Z PR openregister#13521 (branch app-lane/or-x13/utc-real-entities-left): seven more entity doubles real (63 -> 56 left, each read and justified in tasks.md). Merge refused -> MERGE PLEASE. [skip ci]
