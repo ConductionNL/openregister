@@ -12,7 +12,7 @@
 components:
   - name: Kernel
     include:
-      - ".*/lib/BulkAction/(BulkActionInterface|BulkStep)[.]php"
+      - ".*/lib/BulkAction/(BulkActionInterface|BulkActionOutcomeInterface|BulkActionResult|BulkStep|SelectionExportActionInterface|StepBulkActionInterface)[.]php"
       - ".*/lib/Contract/[^/]*"
       - ".*/lib/Controller/Support/RawRequestBody[.]php"
       - ".*/lib/Controller/Trait/AnswersResourceWrites[.]php"
@@ -1612,7 +1612,7 @@ components:
       - ".*/lib/BackgroundJob/Support/FlowReapRun[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionServices[.]php"
       - ".*/lib/BackgroundJob/Support/FlowRunRetentionStores[.]php"
-      - ".*/lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionOutcomeInterface|BulkActionRegistrar|BulkActionResult|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|StepBulkActionInterface|TransitionAction|TransitionActionInterface)[.]php"
+      - ".*/lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionRegistrar|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|TransitionAction|TransitionActionInterface)[.]php"
       - ".*/lib/Command/(RematerialiseCalculationsCommand|RematerialiseRun)[.]php"
       - ".*/lib/Command/Support/RematerialiseEvaluation[.]php"
       - ".*/lib/Command/Support/RematerialiseStorage[.]php"
