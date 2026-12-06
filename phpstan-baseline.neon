@@ -206,36 +206,6 @@ parameters:
 			path: lib/Service/OasService.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$auditHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$dataManipHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$metadataHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$perfOptHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$revertHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$settingsService is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/ObjectService.php
-
-		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$userManager is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ObjectService.php
