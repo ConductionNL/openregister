@@ -169,14 +169,14 @@ final class ProcessingLogServiceGoldenTest extends TestCase {
 
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);
 		$schemaMapper->method('find')->willReturnCallback(function ($id) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getConfiguration')->willReturn($this->schemaConfigs[(string) $id] ?? null);
+			$schema = new Schema();
+			$schema->setConfiguration($this->schemaConfigs[(string) $id] ?? null);
 			return $schema;
 		});
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('find')->willReturnCallback(function ($id) {
-			$register = $this->createMock(Register::class);
-			$register->method('getConfiguration')->willReturn($this->registerConfigs[(string) $id] ?? []);
+			$register = new Register();
+			$register->setConfiguration($this->registerConfigs[(string) $id] ?? []);
 			return $register;
 		});
 

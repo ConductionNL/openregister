@@ -219,8 +219,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsWithContracts(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([
+		$obj = new ObjectEntity();
+		$obj->setObject([
 			'contracts' => ['c1', 'c2', 'c3'],
 		]);
 
@@ -240,8 +240,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsWithPagination(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([
+		$obj = new ObjectEntity();
+		$obj->setObject([
 			'contracts' => ['c1', 'c2', 'c3', 'c4', 'c5'],
 		]);
 
@@ -261,8 +261,8 @@ class RelationHandlerDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsEmpty(): void {
-		$obj = $this->createMock(ObjectEntity::class);
-		$obj->method('getObject')->willReturn([]);
+		$obj = new ObjectEntity();
+		$obj->setObject([]);
 
 		$this->objectMapper->method('find')->willReturn($obj);
 

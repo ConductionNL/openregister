@@ -1896,11 +1896,11 @@ class FilePropertyHandlerTest extends TestCase {
 		$entity = $this->createObjectEntity(1, 'uuid-autoshare-schema');
 		$entity->setObject([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'document' => ['type' => 'file'],
 		]);
-		$schema->method('getConfiguration')->willReturn(['autoShare' => true]);
+		$schema->setConfiguration(['autoShare' => true]);
 
 		$content = 'some content';
 		$dataUri = 'data:text/plain;base64,' . base64_encode($content);
@@ -2571,8 +2571,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaDeclaredFilePropertyIsDetected(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['document' => ['type' => 'file']]);
+		$schema = new Schema();
+		$schema->setProperties(['document' => ['type' => 'file']]);
 
 		$this->assertTrue($this->handler->isFileInSchema($schema, 'document'));
 	}
@@ -2583,8 +2583,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPropertyAbsentFromSchemaIsNotAFileProperty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'nosuchproperty'));
 	}
@@ -2598,8 +2598,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSchemaTypeWinsOverAFileLookingValue(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['title' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['title' => ['type' => 'string']]);
 
 		$this->assertFalse(
 			$this->handler->isFileInSchema($schema, 'title')
@@ -2617,8 +2617,8 @@ class FilePropertyHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaWithNoPropertiesIsHandled(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
 		$this->assertFalse($this->handler->isFileInSchema($schema, 'document'));
 	}

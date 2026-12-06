@@ -399,8 +399,8 @@ class CrossSchemaAggregationGoldenTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($row);
+		$entity = new ObjectEntity();
+		$entity->setObject($row);
 		return $entity;
 	}//end entity()
 }//end class
