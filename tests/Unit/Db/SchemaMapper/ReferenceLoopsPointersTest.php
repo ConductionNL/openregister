@@ -82,6 +82,7 @@ class ReferenceLoopsPointersTest extends TestCase {
 		$this->assertSame([], self::loops(['$ref' => 'https://example.org/schema.json']));
 		$this->assertSame([], self::loops(['$ref' => '#/$defs/missing']));
 		$this->assertSame([], self::loops(['$ref' => 'other.json#/$defs/a']));
+		$this->assertSame([], self::loops(['$defs' => ['a' => ['$ref' => 'a#/$defs/a']]]));
 		$this->assertSame([], self::loops(['$defs' => ['a' => ['$ref' => 42]]]));
 	}//end testExternalAndDanglingReferencesAreNotLoops()
 
