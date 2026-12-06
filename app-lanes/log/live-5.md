@@ -10,3 +10,6 @@
 - 2026-12-06T10:56:39Z START live-5 run 2 (session-20261206T105628-cf45c1e7): run 1 triage stands; live work left: integriq connectors-inavigator-case-types Task 5 e2e, filinq zgw-document-bridge 2.5 push-leg verification, learniq own-conformance 1.2 scripted criteria
 - 2026-12-06T11:07:05Z LIVE integriq connectors-inavigator-case-types Task 5 Test: inavigator-case-types.spec.ts 1 passed 1 skipped (superseded scenario waits on Task 2) on NC 34.0.6 + PG 16, demo request created 2 changed 1 removed 1 unchanged 14
 - 2026-12-06T11:07:05Z MERGED integriq#4387 (a8c6043a)
+- 2026-12-06T11:22:01Z LIVE filinq zgw-document-bridge 2.5 push leg on Open Zaak 1.31.0: filinq-redacted-writeback created DOCUMENT-2026-0000000001 (geanonimiseerd, same SHA-256) but no case relation (externalDocument has zaakIdentificatie, push read only zaakUrl); fixed in integriq, then copy related to ZAAK-LIVE5-0001, unknown case writeback_failed with no document, corrected retry written_back
+- 2026-12-06T11:22:01Z MERGED integriq#4388 (6741c228): ZGW document push resolves its case by identificatie; success clears writeBackError
+- 2026-12-06T11:22:01Z MERGED filinq#2690 (8f875ab7): 2.5 ticked; zgw-document-bridge archived
