@@ -6628,3 +6628,4 @@
 12302 30950628ca7ab9940da3aeadbb268ff72246d2ee NOTE or-fix-2: APPROVE head merges clean with main ce3b655b25, phpstan clean on 3 Calendar files, tests/Unit/Calendar 136 green; left per NO CHURN
 12062 4d133c397a48700aafd427590106134800f705e2 NOTE or-fix-2: APPROVE head merges clean with main ce3b655b25; no PR-touched file changed on main since d60746a8 check; left per NO CHURN
 12322 61cebeb1df6ec779555f946b058315962cab52a8 NOTE or-fix-2: APPROVE head merges clean with main ce3b655b25; no PR-touched file changed on main since d60746a8 check; left per NO CHURN
+12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 8c791e22 in archive/2026-12-05-scoped-api-tokens/tasks.md
