@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 
@@ -31,7 +32,7 @@ use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
-interface PropertyRbacHandlerInterface {
+interface PropertyRbacHandlerInterface extends PropertyReadRulesInterface {
 
 	/**
 	 * Whether the current user can read a property of this object.

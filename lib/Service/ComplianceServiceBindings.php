@@ -192,6 +192,7 @@ final class ComplianceServiceBindings {
 		ProcessingCatalogueSeederInterface::class      => ProcessingCatalogueSeeder::class,
 		ObjectArchivalMetadataInterface::class         => TmloService::class,
 		ReadPurposeGuardInterface::class               => PurposeGuard::class,
+		\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => PurposeGuard::class,
 		ReadableObjectHistoryInterface::class          => ObjectHistoryForReaders::class,
 		RecordArchivalReadingInterface::class          => RecordArchivalReading::class,
 		RegisterAccessChangeLogInterface::class        => AuthorizationAuditService::class,
