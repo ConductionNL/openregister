@@ -52,6 +52,9 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
  * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
  * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
+ * @uses   \OCA\OpenRegister\Db\Register
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Exception\ActingHumanRefusedException
  */
 class DeleteObjectActingHumanGuardTest extends TestCase {
 
