@@ -175,3 +175,4 @@
 - 2026-12-06T09:48:14Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13040 (790d1551; branch app-lane/or-x10/utc-notifications-b, sub-lease notifications-direct): NotificationsEntitiesAndValidatorDirectTest (7); 11/11 mutations.
 - 2026-12-06T09:49:40Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13041 (15df17a3; branch app-lane/or-x10/utc-notifications-c, sub-lease notifications-direct): NotificationsRendererLimiterDirectTest (7); 7/7 mutations.
 - 2026-12-06T09:51:25Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13043 (0af63a6c; branch app-lane/or-x10/utc-notifications-d, sub-lease notifications-direct): NotificationsGuardsDirectTest (8); 12/12 mutations.
+- 2026-12-06T09:52:43Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13045 (78daac37; branch app-lane/or-x10/utc-notifications-e, sub-lease notifications-direct): ReferrerRecipientsResolveTest (6); 15/15 mutations.
