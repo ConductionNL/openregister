@@ -7653,8 +7653,5 @@ DONE MERGE PLEASE planninq#1474 #1475 (b-planninq, 2026-12-06T20:34:43Z): merged
 - 2026-12-06T20:40:09Z MERGE PLEASE openregister#13505 (ovf-1: six count labels through n(), entries/searches/deletions/members/issues/locations, 37 bundles one commit per locale; test:l10n + parity + browser-en green, selfcheck pass, runtime no fail on the new keys) [skip ci]
 - 2026-12-06T20:39:56Z MERGE PLEASE ConductionNL/decidiq#2749 (integriq-4 overflow): member import 'Import 1 members' / '1 members imported.' through n(), 38 locales with getPlural arity + bare forms; test:l10n + parity OK, check:l10n-js/backend green, eslint 0 errors, 3 specs 34/34. [skip ci]
 - 2026-12-06T20:41:37Z MERGE PLEASE ConductionNL/stackiq#2446 (integriq-4 overflow): 'Checked 1 integrations.' and sync '0 of 1 items' through n(), en/nl; test:l10n OK, check:l10n-js green (test:l10n:parity red on development too: de lacks 2353 keys), eslint 0 errors, 3 specs 28/28. [skip ci]
-<<<<<<< HEAD
 - 2026-12-06T20:42:56Z MERGE PLEASE ConductionNL/decidiq#2750 (integriq-4 overflow): decision route '0 of 1 stages decided' and accessibility '1 findings' through n(), 38 locales with getPlural arity + bare forms; test:l10n + parity OK, check:l10n-js/backend green, eslint 0 errors, 2 specs 12/12. Independent of #2749. [skip ci]
-=======
 - 2026-12-06T20:42:40Z MERGE PLEASE openregister#13506 (ovf-1: rule replay 'This would touch {count} objects.' through n(), 36 locales, builds on #13505 so merge that first; test:l10n + parity + browser-en green, runtime no fail on the key) [skip ci]
->>>>>>> e3d4ca471fbba360ed8dc11220d1e0e24896cf90
