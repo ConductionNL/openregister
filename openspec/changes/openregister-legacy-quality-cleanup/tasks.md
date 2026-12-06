@@ -99,6 +99,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       baseline (cache/or-phpmd-outside-baseline-2026-12-06T07.txt): StoreManifest 17 (flat readonly manifest projection read
       by name), ScheduledReportService 17 and FilesController 19 (injected collaborators), AggregationRunner 19, RenderObject 19,
       SaveObject 42, ObjectService 42; NumberOfChildren on TargetedMigrationStep and LogicNodeBase (base classes by design).
+      Slices 4-8 (or-x8 run 14, 6 Dec; #13187 #13189 #13197 #13200 #13221): TooManyFields. A service that copied a bundle's members
+      into fields keeps the bundle: ScheduledReportService 17 -> 14 (ScheduledReportOwnerServices), FilesController 19 -> 12
+      (FileGuards), AggregationRunner 19 -> 14 (AggregationAccess, AggregationCaller). RenderObject 19 -> 12: eight page-scoped
+      memos into RenderPageMemo behind a lazy memo(). StoreManifest is a reasoned suppression (flat readonly projection read by
+      name). Left outside the baseline: SaveObject 42 and ObjectService 42, RenderObject TooManyPublicMethods 11, NumberOfChildren x2.
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
