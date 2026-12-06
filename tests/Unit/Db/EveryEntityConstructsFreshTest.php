@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
+use DateTime;
 use DateTimeInterface;
 use JsonSerializable;
 use OCP\AppFramework\Db\Entity;
@@ -36,12 +37,24 @@ use ReflectionClass;
  * every concrete class under lib/ that extends Nextcloud's Entity, built with
  * no arguments, has no id, marks no field as changed (so a mapper that inserts
  * it writes only what the caller set), and serialises to JSON with its
- * optional fields empty. The list is read from lib/, so a new entity is in it
- * without a line here.
+ * optional fields empty. Its field types name its own properties, and each
+ * typed field reads back what its setter was given. The list is read from
+ * lib/, so a new entity is in it without a line here.
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 final class EveryEntityConstructsFreshTest extends TestCase {
+
+	/**
+	 * Setters with a rule of their own, so the value read back is not the one
+	 * written: entity => field => why.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	private const NORMALISING_SETTERS = [
+		'Db/ObjectEntity' => ['object' => 'getObject() carries the uuid as id'],
+		'Db/Schema'       => ['configuration' => 'setConfiguration() keeps only the keys it validates'],
+	];
 
 	/**
 	 * Every concrete entity under lib/, keyed by its class name.
@@ -126,4 +139,55 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 			}
 		);
 	}//end testAFreshEntitySerialisesToJson()
+
+	/**
+	 * Every registered field type names a property the entity declares, so
+	 * Nextcloud casts and binds the field by it (a column name registers a type
+	 * nothing reads).
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testEveryFieldTypeNamesADeclaredProperty(string $class): void {
+		foreach (array_keys((new $class())->getFieldTypes()) as $field) {
+			$this->assertTrue(
+				condition: property_exists(object_or_class: $class, property: $field),
+				message: $class.' types `'.$field.'`, which is no property'
+			);
+		}
+	}//end testEveryFieldTypeNamesADeclaredProperty()
+
+	/**
+	 * Every typed field reads back through its getter what its setter was given.
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testEveryFieldRoundTripsThroughItsSetter(string $class): void {
+		$entity     = array_search(needle: [$class], haystack: self::entities(), strict: true);
+		$normalised = (self::NORMALISING_SETTERS[$entity] ?? []);
+		$samples    = [
+			'string'   => 'value-1',
+			'integer'  => 7,
+			'boolean'  => true,
+			'float'    => 1.5,
+			'json'     => ['key' => 1],
+			'datetime' => new DateTime('2026-01-02T03:04:05+00:00'),
+		];
+
+		foreach ((new $class())->getFieldTypes() as $field => $type) {
+			if (array_key_exists(key: $type, array: $samples) === false || array_key_exists(key: $field, array: $normalised) === true) {
+				continue;
+			}
+
+			$fresh = new $class();
+			$fresh->{'set'.ucfirst($field)}($samples[$type]);
+
+			$this->assertEquals(expected: $samples[$type], actual: $fresh->{'get'.ucfirst($field)}(), message: $class.'::'.$field.' ('.$type.')');
+		}
+	}//end testEveryFieldRoundTripsThroughItsSetter()
 }//end class

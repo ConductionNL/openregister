@@ -122,11 +122,11 @@ class TenantUsage extends Entity implements JsonSerializable {
 	 * Constructor
 	 */
 	public function __construct() {
-		$this->addType(fieldName: 'organisation_uuid', type: 'string');
+		$this->addType(fieldName: 'organisationUuid', type: 'string');
 		$this->addType(fieldName: 'period', type: 'datetime');
-		$this->addType(fieldName: 'request_count', type: 'integer');
-		$this->addType(fieldName: 'bandwidth_bytes', type: 'integer');
-		$this->addType(fieldName: 'storage_bytes', type: 'integer');
+		$this->addType(fieldName: 'requestCount', type: 'integer');
+		$this->addType(fieldName: 'bandwidthBytes', type: 'integer');
+		$this->addType(fieldName: 'storageBytes', type: 'integer');
 		$this->addType(fieldName: 'created', type: 'datetime');
 		$this->addType(fieldName: 'updated', type: 'datetime');
 	}//end __construct()
