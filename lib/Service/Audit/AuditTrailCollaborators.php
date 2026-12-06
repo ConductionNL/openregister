@@ -131,4 +131,17 @@ final class AuditTrailCollaborators {
 	public static function lifecycleActionContextFrom(ContainerInterface $container): mixed {
 		return $container->get(TransitionInFlightInterface::class);
 	}//end lifecycleActionContextFrom()
+
+	/**
+	 * The moves off the declared transitions in flight, read by the audit trail.
+	 *
+	 * @param ContainerInterface $container The app container.
+	 *
+	 * @return mixed The shared LifecycleOffEdgeMarks.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public static function offEdgeMarksFrom(ContainerInterface $container): mixed {
+		return $container->get(\OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class);
+	}//end offEdgeMarksFrom()
 }//end class
