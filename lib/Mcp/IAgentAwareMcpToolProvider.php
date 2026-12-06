@@ -43,6 +43,8 @@ interface IAgentAwareMcpToolProvider extends IMcpToolProvider {
 	 * @param Agent|null $agent The acting agent, or null when no agent is involved.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/ai-mcp/spec.md
 	 */
 	public function setAgent(?Agent $agent): void;
 }//end interface
