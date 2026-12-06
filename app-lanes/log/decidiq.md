@@ -48,3 +48,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T02:17:56Z MERGED OVERFLOW openregister#12628 (52252baa): 72 short half-Russian uk values rewritten in Ukrainian, corrections recorded, selfcheck uk ALL PASS. ~73 longer ones left (queue NOTE 02:16Z stands). [skip ci]
 - 2026-12-06T02:19:12Z MERGED OVERFLOW openregister#12631 (07303362): 40 more half-Russian uk values rewritten, placeholders kept, selfcheck uk ALL PASS. 33 longer ones left. [skip ci]
 - 2026-12-06T02:20:12Z MERGED OVERFLOW openregister#12633 (b443f481): 14 long half-Russian uk values rewritten; selfcheck uk ALL PASS. 19 left. [skip ci]
+- 2026-12-06T02:21:13Z MERGED OVERFLOW openregister#12636 (94b89a74): last 19 half-Russian uk values; detector (Russian-only endings/words) finds 0 left in uk.js. uk total today: 186 values fixed across #12622 #12628 #12631 #12633 #12636. [skip ci]
