@@ -33,3 +33,4 @@ PHASE 1 BUILD
 - 2026-12-06T19:03:29Z START OVERFLOW nextcloud-vue archive board-shell-no-backdrop-blur + first-content-frame-callback-time (all ticked, merged as #3124 #3125) branch app-lane/dossiq-5/archive-perf-k1-nextcloud-vue
 - 2026-12-06T19:04:15Z PR nextcloud-vue#3127 (archive board-shell-no-backdrop-blur + first-content-frame-callback-time), MERGE PLEASE queued (nc-vue merge queue).
 - 2026-12-06T19:05:13Z START OVERFLOW nextcloud-vue/screens-relation-pages task 7 dossiq half (DqContact/DqOrganisation zuiddrecht compdiff, live NC34+PG16), notes on branch app-lane/dossiq-5/screens-relation-pages-dossiq
+- 2026-12-06T19:14:45Z PR nextcloud-vue#3128 (screens-relation-pages task 7 dossiq half measured, not ticked), MERGE PLEASE queued.
