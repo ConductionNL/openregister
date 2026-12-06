@@ -97,4 +97,53 @@ class KvkMockRegisterTest extends TestCase {
 		$this->assertSame('Groenwerk BV', $rows[0]['naam']);
 		$this->assertSame('Ja', $rows[0]['actief']);
 	}//end testByNumberReadsTheCompanyThroughTheObjectInterface()
+
+	/**
+	 * A search pages the companies with limit 1 to 100 and page 1 or more, trims the text, and reads each company's main branch.
+	 *
+	 * @return void
+	 */
+	public function testSearchPagesTheCompaniesAndAddsTheMainBranch(): void {
+		$configs = [];
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$configs): array {
+				if ($config['filters']['schema'] === KvkMockRegister::SCHEMA) {
+					$configs[] = $config;
+					return [
+						['kvkNummer' => '12345678', 'naam' => 'Groenwerk BV', 'actief' => false, 'rechtsvorm' => 'BV', 'extra' => 'x'],
+						['naam' => 'Zonder nummer'],
+					];
+				}
+
+				return [
+					['kvkNummer' => '12345678', 'indHoofdvestiging' => 'Nee', 'vestigingsnummer' => '1'],
+					['kvkNummer' => '12345678', 'indHoofdvestiging' => 'Ja', 'vestigingsnummer' => '2', 'adressen' => [['plaats' => 'Zuiddrecht']]],
+				];
+			}
+		);
+		$mock = new KvkMockRegister(container: $this->container($this->createMock(RegisterMapperInterface::class), $objects));
+
+		$rows = $mock->search(text: '  groen ', limit: 500, page: 3);
+		$mock->search(text: ' ', limit: 0, page: 0);
+
+		$this->assertSame(
+			['filters' => ['register' => 'kvk', 'schema' => KvkMockRegister::SCHEMA], 'limit' => 100, 'offset' => 200, 'search' => 'groen'],
+			$configs[0]
+		);
+		$this->assertSame(['filters' => ['register' => 'kvk', 'schema' => KvkMockRegister::SCHEMA], 'limit' => 1, 'offset' => 0], $configs[1]);
+		$this->assertSame(
+			[
+				'kvkNummer' => '12345678',
+				'naam' => 'Groenwerk BV',
+				'type' => 'rechtspersoon',
+				'actief' => 'Nee',
+				'rechtsvorm' => 'BV',
+				'vestigingsnummer' => '2',
+				'adres' => ['binnenlandsAdres' => ['plaats' => 'Zuiddrecht']],
+			],
+			$rows[0]
+		);
+		$this->assertSame(['kvkNummer' => '', 'naam' => 'Zonder nummer', 'type' => 'rechtspersoon', 'actief' => 'Ja'], $rows[1]);
+	}//end testSearchPagesTheCompaniesAndAddsTheMainBranch()
 }//end class
