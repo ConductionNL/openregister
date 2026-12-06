@@ -8825,3 +8825,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-06T16:13:36Z session-20261206T142842-3a61796a live-launchpad-2 e2e second half on launchpad development 4232fc9d: no app reds (sandbox: Deck, integriq, php -S perf; spec red lpvandaag-start-page:328 already fixed in #3649); e2e-red/launchpad-2026-12-06-live-launchpad-2.txt. Now first half (lease e2e-launchpad-first-half) [skip ci]
 2026-12-06T16:25:27Z precheck-20261206T162456-d58f53aa CONFLICT-DEV #11705 b6eabe67
 2026-12-06T16:25:42Z precheck-20261206T162456-d58f53aa CONFLICT-DEV #12155 f1303354
+2026-12-06T16:25:59Z precheck-20261206T162456-d58f53aa CONFLICT-DEV #12195 246e2491
