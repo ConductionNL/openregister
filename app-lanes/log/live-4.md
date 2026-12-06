@@ -3,3 +3,4 @@
 - 2026-12-06T09:55:06Z LIVE re-check (no tick) openregister object-actions-declared-and-run 6.1, external-register-view-leaf 3.1, feature-toggle-surface 3.1, contacts-leaf-cases-panel 3.2, macro-flows-with-next-item 4.1: still no host page (evidence in the tasks.md lines)
 - 2026-12-06T09:55:06Z MERGED openregister#13047 (86a68053): dated re-check lines on those five tasks
 - 2026-12-06T09:55:06Z BLOCKED opencatalogi council-documents 4.2 (api.notubiz.nl and api.ibabs.eu refused by the sandbox network proxy, 000); publications 13 left: tilburg-woo-ui is the Softwarecatalogus UI (modules, koppelingen, beheer), out of bounds
+- 2026-12-06T09:59:09Z END run 1: stack verified (OR 2.2.0-dev.72 + opencatalogi enabled, status/registers/catalogi 200); no live task in openregister or opencatalogi is runnable on a sandbox stack today (host-app, demo-host, network or Softwarecatalogus blocks, all recorded); leases released
