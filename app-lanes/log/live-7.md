@@ -50,3 +50,5 @@
 - 2026-12-06T22:24:51Z MERGED hermiq#2240 (3540144f): agent card with an empty tools list says 'No tools' (empty grants resolve to none, OR ToolGrantResolver); helper-filinq-1 22:15Z finding; vitest 17/17, l10n gates green
 - 2026-12-06T22:25:22Z START OVERFLOW or-fix-attribute-tool-double-audit (coordinator 22:00:52Z, unleased) branch app-lane/live-7/attribute-tool-double-audit
 - 2026-12-06T22:27:32Z MERGED openregister#13542 (4e3de844): AttributeToolProvider/recorder share answerSummary (refusal envelope -> isError+code, wrapped record id -> row objectUuid); unit Mcp 937 green
+- 2026-12-06T22:30:23Z LIVE double-audit fix on NC 34 + PG16 (OR with #13542, opencatalogi fa52d6ad): agent createDraftPublication -> one mcp row (objectUuid = draft id, agentId); invalid depublish -> one row isError true error invalid_arguments
+- 2026-12-06T22:30:23Z MERGED opencatalogi#3599 (fa52d6ad): PublicationAgentTools drops recorded(); unit Mcp 23/23 + Service 9/9
