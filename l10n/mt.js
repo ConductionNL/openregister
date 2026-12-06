@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Politika tat-tqabbil",
     "Hit rate" : "Rata ta' suċċess",
     "Hit rate:" : "Rata ta' suċċess:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "Indiċi HNSW",
     "Host" : "Host",
     "Host *" : "Host *",
     "Host key fingerprint" : "Marka tas-swaba' taċ-ċavetta tal-host",
