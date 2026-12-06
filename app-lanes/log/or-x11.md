@@ -4,3 +4,4 @@
 PHASE 1 BUILD
 - 2026-12-06T16:36:19Z PR openregister#13393 (1df8e174) MagicMapperCarrierEntriesDirectTest 8 tests, 3/3 mutations; merge refused, MERGE PLEASE queued. Next: second batch of carrier entry points on branch app-lane/or-x11/unit-test-coverage-db-uncalled-2
 - 2026-12-06T16:37:40Z PR openregister#13394 (contains #13393) second file 6 tests, 3/3 mutations; merge refused, MERGE PLEASE queued
+- 2026-12-06T16:39:18Z PR openregister#13394 (8812d250) third file MagicMapperCarrierReadsAndRefusalsDirectTest 8 tests, 4/4 mutations; Db folder 2584 OK; uncalled lib/Db 24 -> 8; MERGE PLEASE updated
