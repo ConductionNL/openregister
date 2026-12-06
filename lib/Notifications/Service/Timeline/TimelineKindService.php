@@ -81,7 +81,8 @@ class TimelineKindService {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function get(string $slug): ?TimelineKind {
-		return $this->kindMapper->findBySlug(slug: $slug);
+		// Declarations store the slug lower-cased and trimmed; the mapper matches exactly.
+		return $this->kindMapper->findBySlug(slug: strtolower(trim($slug)));
 	}//end get()
 
 	/**
