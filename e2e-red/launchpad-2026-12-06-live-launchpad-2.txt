@@ -7,3 +7,9 @@
 - SANDBOX: header-search-is-core:135 (Deck not installed), integrations-page (integriq not installed), nc-vue testing/performance.js (php -S).
 - SPEC RED: lpvandaag-start-page:328 (stable alone): nc-vue batches the feed's OpenRegister reads into POST /apps/openregister/api/v1/objects/reads, the spec mocks only the GET, so both widgets read 'Could not check: dossiq'. Already fixed by live-launchpad-1 in launchpad#3649 (MERGE PLEASE).
 # Result second half on 4232fc9d: no app reds.
+# First half (active-dashboard-resolution .. groupfolder-storage-backend + ci/, 182 files), lease e2e-launchpad-first-half, same instance B, development 4232fc9d:
+- pass 1 --workers=2 --global-timeout=0 (44.8 min): 1271 passed, 35 red, 24 skipped, 122 not run (33 files; the known parallel cluster: admin-settings/templates instance state, files-widget, footer).
+- pass 2 --workers=1 (the 33 files, 292 tests, 21.9 min): 285 passed, 2 red, 1 skipped, 4 not run.
+- RIG STATE: footer-customization-render:172 (untouched instance answers footerEnabled=false; the instance has run the suite).
+- SPEC RED: admin-templates-ui:401 (3/3 red alone on 4232fc9d): the page carries the absent register's answer, so the 500 route never applies. Already fixed on development by #3654 (80e6553e); that spec is 11/11 green twice on this stack.
+# Result whole suite on 4232fc9d: no app reds; two spec reds, both already fixed on development (#3649, #3654); the rest sandbox or rig.
