@@ -1,0 +1,2 @@
+# or-x1 .. or-x6: OpenRegister overflow lanes (second account)
+# No fixed list. Take any open change in openregister/openspec/changes/ that is NOT listed in app-lanes/or-01.txt .. or-12.txt of a lane whose log already has a START line for it, and on which no other lane holds a lease (HELPER-LANE.md lease rule). Prefer changes from the END of the or-12, or-11, ... lists (the 12 OR lanes work their lists from the top), and lease each change before you start it. Same phases and rules as every app lane.
