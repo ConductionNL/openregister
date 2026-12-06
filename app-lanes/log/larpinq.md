@@ -45,3 +45,4 @@ DONE
 - 2026-12-06T00:00:50Z nextcloud-vue#3045 +3842be52: linked-row-hidden-checkbox-input live note (fix holds: input absolute, row 67px with and without the selection column; not ticked, board says 66px). Lease taken and released.
 - 2026-12-06T00:05:21Z nextcloud-vue#3045 +3deff5b8: body-tabs-in-the-address 4 and index-page-keeps-its-place-on-back 4 ticked (dossiq e2e case-page-and-list-as-a-place 8 passed / 1 skipped / 0 failed on NC34+PG16 :8095), both archived with new capability specs; MERGE PLEASE refreshed
 - 2026-12-06T00:05:46Z OVERFLOW run end: nextcloud-vue#3045 (six changes live-verified and archived, one live note) and dossiq#8452 (Tasks Overdue lens open tasks only) wait on MERGE PLEASE (merges refused by the permission check / nc-vue merge queue). No lease held. larpinq itself: no open PR to merge on development, no open change.
+- 2026-12-06T05:23:38Z MERGED OVERFLOW dossiq#8452 (Tasks Overdue lens open tasks only), merged by the coordinator
