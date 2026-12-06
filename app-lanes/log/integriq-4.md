@@ -116,3 +116,4 @@ DONE
 - 2026-12-06T22:27:03Z MERGED (coordinator) dossiq#8631 (backend-count-nouns) too: both PRs of this run are merged, nothing open, no leases held.
 - 2026-12-06T23:04:29Z OVERFLOW run start
 - 2026-12-06T23:07:12Z START OVERFLOW filinq/count-nouns-word-forms ('Send {count} documents', 'You signed {count} documents.', '{count} terms', '{count} recipient(s)' and similar read wrong at one) branch app-lane/integriq-4/count-nouns-word-forms-filinq (lease overflow-filinq-count-nouns-word-forms)
+- 2026-12-06T23:12:06Z PR OVERFLOW filinq#2700 (count-nouns-word-forms, local green vs development baseline; merge refused, MERGE PLEASE queued). Left in filinq: '{done} of {total} documents reached.', '{done} of {accepted} rows processed', '{after} of {before} tags kept' (totals, rarely 1).
