@@ -30,3 +30,4 @@
 - 2026-12-06T17:45Z movie session: handled log/KPB.md line 302 (#13b). DISPATCHED kvk FINAL run 47679008253 on e1a9f94. Do not dispatch for this line.
 - 2026-12-06T18:00Z movie session: rule added to LANE-MOV.md: #13c only on the coordinator's combined line, never on a single KPS/KPB line.
 - 2026-12-06T18:40Z movie session: PUBLISHED kvk 47679008253 (#13b). Open runs: none. Next: coordinator combined #13c line -> kvk take.
+- 2026-12-06T18:19Z MOV cloud (:17): nothing open, nothing new. No new FOR workspace-demo lines (KC 53, KPB 315 backlog round/measuring, no coordinator #13c combined line yet, BHP 533, RHP 341, FD3 396). Open runs: none.
