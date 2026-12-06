@@ -168,3 +168,4 @@
 - 2026-12-06T10:13:04Z MERGED openregister#13083 (904a2577): unit-test-coverage indirect-only 19: DbalStatement on in-memory SQLite (bound values), DbalObjectRef, SchemaObjectTally, StateFieldRuleScope, IterationRun (10 tests, mutations caught)
 - 2026-12-06T10:15:04Z MERGED openregister#13085 (fa7a8dba): unit-test-coverage indirect-only 20: ReferencePointer, ChainPosition, RelatedRowBlockField, PollOptionRow, RegisterSchemaFilter (12 tests, mutations caught)
 - 2026-12-06T10:16:09Z MERGED openregister#13087 (b7bee418): unit-test-coverage indirect-only 21: ConditionUser, OrganisationlessAdmission, TaskProjectionState, LocalFile (10 tests, mutations caught)
+- 2026-12-06T10:17:19Z MERGED openregister#13089 (481474c1): unit-test-coverage indirect-only 22: DbalListClauses on a real SQLite table (9 tests, 6 mutations caught)
