@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  * @uses   \OCA\OpenRegister\Db\ConfigurationValue
+ * @uses   \OCA\OpenRegister\Db\HydrationKey
  */
 final class ConfigurationValueMapperLayerTest extends TestCase {
 
