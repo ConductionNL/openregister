@@ -155,11 +155,23 @@ class StateDeleteGuardListener implements IEventListener {
 			return null;
 		}
 
+		return ['state' => $state, 'message' => self::messageOf(block: $block, state: $state)];
+	}//end refusingBlock()
+
+	/**
+	 * The block's own refusal message, else the default naming the state.
+	 *
+	 * @param array<string, mixed> $block The state's block.
+	 * @param string               $state The state.
+	 *
+	 * @return string
+	 */
+	private static function messageOf(array $block, string $state): string {
 		$message = ($block[self::REFUSES_DELETE_MESSAGE] ?? null);
 		if (is_string($message) === false || $message === '') {
-			$message = sprintf('An object in state "%s" cannot be deleted.', $state);
+			return sprintf('An object in state "%s" cannot be deleted.', $state);
 		}
 
-		return ['state' => $state, 'message' => $message];
-	}//end refusingBlock()
+		return $message;
+	}//end messageOf()
 }//end class
