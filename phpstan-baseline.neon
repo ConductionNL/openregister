@@ -17,7 +17,7 @@ parameters:
 
 		-
 			message: "#^Dead catch \\- OCA\\\\OpenRegister\\\\Exception\\\\NotAuthorizedException is never thrown in the try block\\.$#"
-			count: 2
+			count: 1
 			path: lib/Controller/MergeController.php
 
 		-
