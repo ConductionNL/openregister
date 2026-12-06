@@ -160,3 +160,4 @@
 - 2026-12-06T09:47:05Z MERGED nextcloud-vue#3082 (by coordinator): PtAccount halves; screens-detail-header-row-parity, screens-detail-labels-parity, screens-tab-counts-parity archived
 - 2026-12-06T09:47:21Z MERGED nextcloud-vue#3050 (coordinator); PR nextcloud-vue#3099 ARCHIVES its five ticked changes (MERGE PLEASE queued)
 - 2026-12-06T09:47:26Z MERGED nextcloud-vue#3086 (by coordinator): index-export-follows-the-page archived
+- 2026-12-06T10:05:51Z run 19 start (overflow); continuing openregister/unit-test-coverage slice indirect-only under lease overflow-openregister-unit-test-coverage-indirect-only-or-x2 (re-taken)
