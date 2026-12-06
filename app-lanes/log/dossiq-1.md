@@ -94,3 +94,4 @@ DONE
 - 2026-12-06T03:19:26Z START OVERFLOW openregister/an-app-declares-object-access-rather-than-guarding-it (6.2 zaakafhandelapp adopter off-limits: DECISION to move it out, then archive) branch app-lane/dossiq-1/an-app-declares-object-access-rather-than-guarding-it
 - 2026-12-06T03:22:10Z MERGED OVERFLOW openregister#12686 (5f8d3d5e): an-app-declares-object-access-rather-than-guarding-it ARCHIVED (6.2 zaakafhandelapp adopter decided out, DECISION queued; specs/object-access-contract created +5; 2 scenarios cite the shipped e2e spec; 18 @spec tags repointed)
 - 2026-12-06T03:23:52Z MERGED OVERFLOW openregister#12689 (0c9748b6): or-flow-engine delta archivable (REQ-FE-002/003/005/004 out, DECISION queued); 4.2/4.4 stay blocked
+- 2026-12-06T04:25:31Z OVERFLOW run start (dossiq-1-20261206T0419)
