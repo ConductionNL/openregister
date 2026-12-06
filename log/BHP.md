@@ -442,3 +442,4 @@ RUNNING 2026-12-06T04:42Z run 48: read run 47608232244 and publish; next flag
 RUNNING 2026-12-06T05:42Z run 50: read run 47613257028 and publish; next flag
 - 2026-12-06T05:47Z run 50: nextcloud-vue#3089 opened (feat/nc-widget-initials-icons, head 561960f07a73bfc15c73b4765cebd0e076b3cbf5, base development): CnNcWidgetWidget content.itemIcon 'initials' draws a square tile with the title's initials (initialsOf 2) instead of the item icon, --cn-nc-widget-initials-* vars, takes the items API; default unchanged; OpenSpec nc-widget-initials-icons; jest CnNcWidgetWidget* 50/50, eslint clean. For LpToday Unread mail (board: grey 32px MJ/GD tiles, live: round coloured letter avatars).
 - NEEDS-COORDINATOR MERGE PLEASE nextcloud-vue#3089 (into development; next round, not movie-blocking).
+- 2026-12-06T05:48Z coordinator: MERGE PLEASE nextcloud-vue#3089 handed to the app-lanes merge queue (apps-extra-1b); NEEDS-COORDINATOR cleared on my side.
