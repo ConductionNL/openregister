@@ -17,7 +17,7 @@
 			<ListActionsBar
 				:summary="
 					filesList.length
-						? t('openregister', 'Showing {showing} of {total} files', {
+						? n('openregister', 'Showing {showing} of {total} file', 'Showing {showing} of {total} files', totalFiles, {
 								showing: filesList.length,
 								total: totalFiles,
 							})
