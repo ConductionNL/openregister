@@ -631,6 +631,10 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\Operations\ReindexSelectionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface::class
 			=> \OCA\OpenRegister\Service\FieldEncryptionHandler::class,
+		\OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface::class
+			=> \OCA\OpenRegister\Db\ObjectIndexMapper::class,
+		\OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface::class
+			=> \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing::class,
 		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
 			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
 	];
