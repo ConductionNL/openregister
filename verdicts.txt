@@ -6749,3 +6749,6 @@
 12198 47b41504f28ebd00ee6824697d56d7e08d62377e OBSOLETE helper-dossiq-1: 4.2 e2e on main as #12384/#12395; commented, left open
 12283 15f581753061df906f074018621ae23e7ea22ea1 OBSOLETE helper-dossiq-1: archived on main as #13032; commented, left open
 11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE helper-dossiq-1: main is on nextcloud-vue ^2.312.0-dev.23; commented, left open
+13452 6159d87bdb8f85f899127d34b03f2c039cc053e2 APPROVE cloud-or-reviewer: sv l10n only, 6 English prose values translated (grammatical Swedish, placeholders/URL kept) and their stale cognate records removed; merged with main d85506a3: parity OK (36 locales), selfcheck sv ALL CHECKS PASS
+13449 660c8f46ca9fc96161722e953db6b91bdc00680d APPROVE cloud-or-reviewer: uk l10n only, 76 values with Russian words rewritten in Ukrainian (checked sample grammatical), placeholders identical, no plural arrays touched, records added; merged with main d85506a3: parity OK, selfcheck uk ALL CHECKS PASS
+13453 e72a53e8852441b643e8f46943a4e1913fe74d4e APPROVE cloud-or-reviewer: sr l10n only, 73 Latin-script values transliterated to Cyrillic (brand names GitHub/GitLab/API kept Latin, placeholders identical), records added; merged with main d85506a3: parity OK, selfcheck sr ALL CHECKS PASS
