@@ -2119,3 +2119,5 @@ thematiq#2858 coordinator skipped cloud 2026-12-06T11:09:43Z (already closed/mer
 thematiq#2979 coordinator skipped cloud 2026-12-06T11:09:43Z (already closed/merged or not found)
 thematiq#333 coordinator skipped cloud 2026-12-06T11:09:43Z (already closed/merged or not found)
 thematiq#7 coordinator skipped cloud 2026-12-06T11:09:43Z (already closed/merged or not found)
+launchpad#3644 coordinator merged cloud 2026-12-06T12:08:21Z
+nextcloud-vue#3105 coordinator merged cloud 2026-12-06T12:08:21Z
