@@ -83,3 +83,4 @@
 - 2026-12-06T09:44:25Z MERGED nextcloud-vue#3044 (by coordinator): CnDialog danger dialog returns focus to its trigger, e2e/dialog-shell.e2e.js (dialog-shell 5.3), the two development jest reds (5.1).
 - 2026-12-06T09:46:05Z MERGED openregister#13037 (legacy-quality-cleanup 3.2 ExcessiveParameterList: OpenRegisterMetricsProvider 11 -> 9 args via WebhookMetricSources/RequestMetricSources; Observability unit 89/89, wiring 4/4, phpstan/phpcs/phpmd clean; ComponentDependencyRulesTest red on main with 34 edges, none from this diff).
 - 2026-12-06T09:47:20Z MERGED nextcloud-vue#3083 (by coordinator). All seven run-5 PRs merged; none queued.
+- 2026-12-06T09:53:41Z MERGED openregister#13046 (legacy-quality-cleanup 3.2 ExcessiveParameterList: BaseImportRun 10 -> 8 args via BaseImportExtras; Import unit 397/397, ImportPreviewController 11/11, ComponentDefinition green, yaml regenerated).
