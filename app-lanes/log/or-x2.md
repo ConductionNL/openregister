@@ -129,3 +129,9 @@
 - 2026-12-06T07:11:51Z MERGED openregister#12859 (e8fc0d4e): unit-test-coverage slice never-named: EntityFieldTypeTablesTest (all 39 FieldTypes tables vs their entity, mutation-checked), IntegrationDashboardWidgetTest, CarriersNamedInNoTestTest (7 carriers); 131 tests OK, phpcs/phpstan clean
 - 2026-12-06T07:13:16Z MERGED openregister#12862 (054794ac): unit-test-coverage never-named 2: DangerousFileExtensionsTest (60 tests); all 41 classes no test named are now covered
 - 2026-12-06T07:15:56Z START OVERFLOW openregister/unit-test-coverage slice indirect-only (classes tests only mock or reach through another class: AddressListSplitter, RecurrenceOccurrences, ...) branch app-lane/or-x2/unit-test-coverage-indirect-only
+- 2026-12-06T07:17:49Z MERGED openregister#12870 (89498cf0): unit-test-coverage indirect-only 1: AddressListSplitter, RecurrenceOccurrences, ViewPatch, DocxTextReplacer direct (29 tests). Inventory: 515 lib classes tests name but never construct/@covers; list regenerable with the python scan in this run
+- 2026-12-06T07:19:22Z MERGED openregister#12875 (dcac08f0): unit-test-coverage indirect-only 2: MappingTwigSandbox (real Twig, refusals), DeferredChunkPacking, SlideParagraphReader (16 tests)
+- 2026-12-06T07:20:45Z MERGED openregister#12879 (ffee64b7): unit-test-coverage indirect-only 3: RuleTraceValue, VtodoScope, DbalColumnCriterion (20 tests)
+- 2026-12-06T07:21:58Z MERGED openregister#12882 (21249845): unit-test-coverage indirect-only 4: RecipientEntry, ObjectChange, RegisterSchemaPair (9 tests)
+- 2026-12-06T07:23:18Z MERGED openregister#12884 (2867a4e5): unit-test-coverage indirect-only 5: ExpressionDefaultDeclarations direct (5 tests)
+- 2026-12-06T07:24:14Z MERGED openregister#12886 (8c791e22): unit-test-coverage indirect-only 6: DeclaredActionCheck direct (5 tests)
