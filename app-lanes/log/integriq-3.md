@@ -37,3 +37,4 @@ DONE
 - 2026-12-06T01:38:43Z PR OVERFLOW launchpad#3592: work-packages-status-variants + work-packages-open-count-note archived (specs synced, @spec repointed, vitest 10/10); own merge refused, MERGE PLEASE queued.
 - 2026-12-06T01:41:15Z PR OVERFLOW launchpad#3594: people-birthday-sort day-chip task ticked (nc-vue #2939 shipped in dev.23, launchpad lock + seed carry it), measure stays open behind #3578; MERGE PLEASE queued (own merges refused in this session).
 - 2026-12-06T01:45:15Z PR OVERFLOW nextcloud-vue#3071: header funnel options on a named source translated (dossiq DqTaken Prioriteit read Low/Normal/High/Urgent in nl); red-first test, 1206 CnIndexPage tests green; MERGE PLEASE queued (nc-vue merge queue rule).
+- 2026-12-06T01:47:02Z PR OVERFLOW design-system#1391: English weekday labels in the screens i18n common catalogue (LpToday en said Donderdag); MERGE PLEASE queued.
