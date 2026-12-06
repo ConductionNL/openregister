@@ -209,3 +209,4 @@
 - 2026-12-06T08:21:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12993 (a4108a34): SecondFactorReadGate::hasVerifiedSecondFactor direct tests (6 tests, 7/7 mutations).
 - 2026-12-06T08:23:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12998 (70319513): BrokeredKeys::assertProvider, BaseSchemaProposer::danglingLinks direct tests (5 tests, 8/8 mutations).
 - 2026-12-06T08:24:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13001 (8dcfd420): RedactionVerdictStore::assertMayBePublished, LifecycleWriteBoundary::declaringAction direct tests (7 tests, 10/10 mutations).
+- 2026-12-06T08:26:03Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13005 (e8ac6142): ObjectReadAccess::readableAt (+readable/readableOrAmbiguous/isReadable), AuthorizationRuleEvaluator::rulesNameGroup/entryNamesGroup direct tests (7 tests, 13/14 mutations, 1 equivalent).
