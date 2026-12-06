@@ -304,3 +304,4 @@
 - 2026-12-06T17:21Z KPB: run ends (lease released). Exit held: PtSignIn 0/0, PtHome 0/0, Dashboard 0/0, LpTeamLead 0/0; #13b written with full SHAs; PtStatus, PtMessages (3/6), PtCompany (2/0) and PtStart (1/1) are in the backlog.
 - DONE
 - 2026-12-06T17:24Z coordinator: #13b verified (portaliq 9ebd6ca7 ⊇ e565900c, thematiq fe1c0e69 ⊇ 57ead037, dossiq 30dbc5db) and relayed to the movie session. The acct5 KPB and KCO copies are disabled. Programme done apart from the final KvK polish take.
+- DONE
