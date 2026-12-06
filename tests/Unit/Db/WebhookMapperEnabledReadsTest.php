@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * find(), findAll(), findEnabled(), findEnabledForInterceptionScan() and findForEvent().
+ * find(), findAll(), findEnabled(), findEnabledForInterceptionScan(), findForEvent() and the array writes.
  *
  * @coversNothing
  */
@@ -143,4 +143,42 @@ final class WebhookMapperEnabledReadsTest extends TestCase {
 		$this->expectExceptionMessage('Webhook table does not exist. Please run migrations.');
 		$mapper->find(5);
 	}//end testAMissingTableReadsAsNoWebhooksAndFindSaysToMigrate()
+
+	public function testTheArrayWritesHydrateAndInsertOrUpdateTheStoredWebhook(): void {
+		$stored = new Webhook();
+		$stored->setId(5);
+		$stored->setName('Oud');
+		$stored->setUrl('https://receiver.example/oud');
+		$writes = [];
+		$mapper = $this->getMockBuilder(WebhookMapper::class)
+			->setConstructorArgs([
+				$this->recordingDb(),
+				new TenancyServices($this->createMock(OrganisationMapper::class), $this->createMock(IUserSession::class), $this->createMock(IGroupManager::class)),
+				$this->createMock(IAppConfig::class),
+			])
+			->onlyMethods(['find', 'insert', 'update'])
+			->getMock();
+		$mapper->method('find')->with(5)->willReturn($stored);
+		$mapper->method('insert')->willReturnCallback(
+			function (Webhook $webhook) use (&$writes): Webhook {
+				$writes[] = 'insert';
+				return $webhook;
+			}
+		);
+		$mapper->method('update')->willReturnCallback(
+			function (Webhook $webhook) use (&$writes): Webhook {
+				$writes[] = 'update';
+				return $webhook;
+			}
+		);
+
+		$created = $mapper->createFromArray(['name' => 'Nieuw', 'url' => 'https://receiver.example/nieuw']);
+		$updated = $mapper->updateFromArray(5, ['name' => 'Hernoemd']);
+
+		$this->assertSame('Nieuw', $created->getName());
+		$this->assertSame($stored, $updated);
+		$this->assertSame('Hernoemd', $updated->getName());
+		$this->assertSame('https://receiver.example/oud', $updated->getUrl(), 'a field not given stays');
+		$this->assertSame(['insert', 'update'], $writes);
+	}//end testTheArrayWritesHydrateAndInsertOrUpdateTheStoredWebhook()
 }//end class

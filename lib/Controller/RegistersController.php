@@ -2393,7 +2393,12 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *     array{
 	 *         error?: string,
 	 *         register?: array<string, mixed>,
-	 *         message?: 'Stats calculation not yet implemented'
+	 *         objectCount?: int,
+	 *         objects_count?: int,
+	 *         objects?: array<string, int>,
+	 *         logs?: array<string, mixed>,
+	 *         files?: array{total: int, size: int},
+	 *         schemas?: int
 	 *     },
 	 *     array<never, never>
 	 * >
@@ -2411,22 +2416,28 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	#[NoCSRFRequired]
 	public function stats(int $id): JSONResponse {
 		try {
-			// Get the register with stats.
 			$register = $this->registerService->find($id);
+			$objects  = array_merge(
+				['total' => 0, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0],
+				$this->statistics->objectTotals(registerId: (int)$register->getId(), schemaStats: null)
+			);
 
-			// Calculate statistics for this register.
-			// Note: calculateStats method doesn't exist, using getStats or similar if available.
-			// For now, return basic register info.
-			$stats = [
-				'register' => $register->jsonSerialize(),
-				'message' => 'Stats calculation not yet implemented',
-			];
-
-			return new JSONResponse(data: $stats);
+			// The same envelope SchemasController::stats answers, plus the register itself.
+			return new JSONResponse(
+				data: [
+					'register' => $register->jsonSerialize(),
+					'objectCount' => $objects['total'],
+					'objects_count' => $objects['total'],
+					'objects' => $objects,
+					'logs' => $this->auditLogStats(registerId: (int)$register->getId()),
+					'files' => ['total' => 0, 'size' => 0],
+					'schemas' => count($register->getSchemas() ?? []),
+				]
+			);
 		} catch (DoesNotExistException $e) {
 			return new JSONResponse(data: ['error' => 'Register not found'], statusCode: 404);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 500);
+			return $this->handleApiException(e: $e, context: 'Register stats read failed');
 		}
 	}//end stats()
 

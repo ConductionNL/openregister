@@ -41,12 +41,15 @@ final class TransitionDispatch {
 	 * @param LifecycleEdgeResolver|null      $edgeResolver     Reads an edges-mode lifecycle's transitions off the
 	 *                                                          object's definition; without it such a lifecycle offers
 	 *                                                          and allows no move.
+	 * @param LifecycleEdgeVerdicts|null      $edgeVerdicts     Marks an edges-mode move its guard refuses the reader
+	 *                                                          as blocked in the available actions.
 	 */
 	public function __construct(
 		public readonly IEventDispatcher $eventDispatcher,
 		public readonly LifecycleWriteBoundary $writeBoundary,
 		public readonly LifecycleActionProviderRegistry $providerRegistry,
 		public readonly ?LifecycleEdgeResolver $edgeResolver=null,
+		public readonly ?LifecycleEdgeVerdicts $edgeVerdicts=null,
 	) {
 	}//end __construct()
 }//end class
