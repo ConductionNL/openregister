@@ -217,6 +217,25 @@ class MappingsControllerTest extends TestCase {
 		$this->assertSame(500, $result->getStatus());
 	}
 
+	public function testPatchIsAnUpdateOfTheSameMapping(): void {
+		$mapping = new Mapping();
+
+		$this->request->method('getParams')->willReturn(['name' => 'patched']);
+		$this->mappingMapper->expects($this->once())->method('updateFromArray')
+			->with(7, $this->anything())
+			->willReturn($mapping);
+
+		$this->assertSame(200, $this->controller->patch(7)->getStatus());
+	}
+
+	public function testPatchOfAnUnknownMappingIs404(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'patched']);
+		$this->mappingMapper->method('updateFromArray')
+			->willThrowException(new DoesNotExistException('Not found'));
+
+		$this->assertSame(404, $this->controller->patch(999)->getStatus());
+	}
+
 	public function testDestroyReturnsEmptyOnSuccess(): void {
 		$mapping = new Mapping();
 
