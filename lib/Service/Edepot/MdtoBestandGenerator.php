@@ -175,8 +175,8 @@ class MdtoBestandGenerator {
 		$checks = [
 			'name' => ($file['name'] ?? '') !== '',
 			'format' => ($file['format'] ?? '') !== '',
-			'size (a non-negative integer)' => preg_match('/^\d+$/', (string)($file['size'] ?? '')) === 1,
-			'checksum (a SHA-256)' => preg_match('/^[0-9a-fA-F]{64}$/', (string)($file['checksum'] ?? '')) === 1,
+			'size (a non-negative integer)' => preg_match('/^\d+$/D', (string)($file['size'] ?? '')) === 1,
+			'checksum (a SHA-256)' => preg_match('/^[0-9a-fA-F]{64}$/D', (string)($file['checksum'] ?? '')) === 1,
 			'checksumDate (an xsd:dateTime)' => self::isXsdDateTime(value: ($file['checksumDate'] ?? null)),
 		];
 		$missing = [];
@@ -265,6 +265,6 @@ class MdtoBestandGenerator {
 			return false;
 		}
 
-		return preg_match('/^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/', $value) === 1;
+		return preg_match('/^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/D', $value) === 1;
 	}//end isXsdDateTime()
 }//end class
