@@ -124,6 +124,17 @@ class FlowWebhookSecretsTest extends TestCase {
 		$this->assertSame($second, $secrets->find(token: str_repeat('ab', 16))['secret'], 'the old secret is no longer the one checked');
 	}//end testRotationReplacesTheSecretAndTakesTheAskOffTheDocument()
 
+	public function testATokenWithATrailingNewlineIsReissuedAndNeverFound(): void {
+		$secrets = $this->secrets();
+		$flow = self::flow(config: ['runAs' => 'betalingen', 'token' => str_repeat('ab', 16) . "\n"]);
+
+		$secrets->stamp(flow: $flow);
+		$token = $flow->getNodes()[0]['config']['token'];
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $token, 'a malformed stored token is replaced');
+		$secrets->provision(flow: $flow);
+		$this->assertNull($secrets->find(token: $token . "\n"), 'an address with a trailing newline names no trigger');
+	}//end testATokenWithATrailingNewlineIsReissuedAndNeverFound()
+
 	public function testATokenCopiedFromAnotherFlowIsReissuedAndTheOriginalKeepsItsTrigger(): void {
 		$secrets = $this->secrets();
 		$token = str_repeat('ab', 16);
