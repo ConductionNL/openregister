@@ -132,13 +132,13 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 class ObjectServiceSharedMasterDataDeleteTest extends TestCase {
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&UtilityHandler */
-	private MockObject $utility;
+	private UtilityHandler&MockObject $utility;
 
 	/** @var MockObject&MigrationHandler */
-	private MockObject $migrationHandler;
+	private MigrationHandler&MockObject $migrationHandler;
 
 	/**
 	 * The schema each delete right was asked of.
