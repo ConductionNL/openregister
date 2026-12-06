@@ -128,3 +128,4 @@
 - 2026-12-06T11:58:07Z MERGED OVERFLOW openregister#13224 (d954c7fd): pcov over 17 more lib/Service folders (7230 tests): OrganisationlessRowAdoption count/adopt (3, 6/6), FileSettingsHandler::requireReview (3, 3/3), SurveyRecords answerSets/placeIn (2, 4/4) direct [skip ci]
 - 2026-12-06T12:00:30Z MERGED OVERFLOW openregister#13228 (f7ff4d5c): pcov over 13 more lib/Service folders (5655 tests): RequestMetricsStore db totals (3, 8/8), PartyService::findUnscoped (3, 6/6) direct [skip ci]
 - 2026-12-06T12:04:48Z MERGED OVERFLOW openregister#13235 (c4d122ef): pcov over 11 more lib/Service folders (7098 tests): SearchIndexStore had no executed line (every test mocks it); 9 direct tests, 12/12 [skip ci]
+- 2026-12-06T12:05:51Z MERGED OVERFLOW openregister#13236 (79107bc8): ObjectRelationService remove/relationsFor direct (4, 6/6) [skip ci]
