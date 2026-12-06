@@ -105,3 +105,4 @@
 - 2026-12-06T02:06:22Z START OVERFLOW nextcloud-vue/screens-dashboard-legacy-widgets 2 (Browser: PtDashboard live) branch app-lane/or-x2/screens-dashboard-legacy-widgets
 - 2026-12-06T02:34:08Z PR nextcloud-vue#3081 (MERGE PLEASE queued): screens-dashboard-legacy-widgets 2 live on PtDashboard + archived in the PR
 - 2026-12-06T02:35:30Z START OVERFLOW nextcloud-vue/screens-detail-header-row-parity + screens-detail-labels-parity + screens-tab-counts-parity (PtAccount halves, live on portaliq built against dev.25) branch app-lane/or-x2/screens-ptaccount-live
+- 2026-12-06T02:37:40Z PR nextcloud-vue#3082 (MERGE PLEASE queued): PtAccount halves of screens-detail-header-row-parity, screens-detail-labels-parity, screens-tab-counts-parity live + all three archived in the PR
