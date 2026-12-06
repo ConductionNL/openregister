@@ -77,8 +77,8 @@ final class SearchListenerRegistrarTest extends TestCase {
 		SearchListenerRegistrar::declarationChecks(context: $context);
 
 		$this->assertSame(
-			[['event' => SchemaDeclarationChecksEvent::class, 'listener' => SearchDeclarationChecksListener::class]],
-			$context->listeners
+			expected: [['event' => SchemaDeclarationChecksEvent::class, 'listener' => SearchDeclarationChecksListener::class]],
+			actual: $context->listeners
 		);
 	}//end testTheDeclarationChecksSlotRegistersSearchsSchemaSaveChecks()
 }//end class
