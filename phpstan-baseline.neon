@@ -276,16 +276,6 @@ parameters:
 			path: lib/Files/Service/File/FileAuditHandler.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\FolderManagementHandler\\:\\:getRegisterFolderById\\(\\) should return OCP\\\\Files\\\\Folder\\|null but returns OCP\\\\Files\\\\Node\\.$#"
-			count: 2
-			path: lib/Service/File/FolderManagementHandler.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between OCA\\\\OpenRegister\\\\Db\\\\Register and null will always evaluate to false\\.$#"
-			count: 2
-			path: lib/Service/File/FolderManagementHandler.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\IDBConnection\\:\\:getInner\\(\\)\\.$#"
 			count: 1
 			path: lib/Files/Service/FileSidebarService.php
