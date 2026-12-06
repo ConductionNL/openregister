@@ -1,1 +1,3 @@
 - 2026-12-06T10:26:34Z START live-2 run (session-20261206T102622-403723bd): repos hermiq, keepiq; first hermiq/hydra-console-agent-leaves Playwright + leaf render on NC34+PG16
+- 2026-12-06T10:45:45Z LIVE hermiq/exapp-stage-workload 9: flow start->hermiq.workload-step through AppAPI to the runner /stage on NC34+PG16 (manual-install ExApp, host node): run completed, exitCode 0, output = ref head 8b2e9d89, owner admin
+- 2026-12-06T10:45:45Z MERGED hermiq#2218 (43e6fdb7) exapp-stage-workload task 9 ticked; 10/11 stay BLOCKED-EXTERNAL
