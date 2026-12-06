@@ -105,8 +105,9 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
 		);
 
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(['registrationNumber' => self::partitionedProperty()]);
+		$schema = new Schema();
+		$schema->setProperties(['registrationNumber' => self::partitionedProperty()]);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 	}//end setUp()
@@ -211,10 +212,11 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 * @return void
 	 */
 	public function testALongUnitValueStillFitsTheScopeKeyColumn(): void {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			['registrationNumber' => self::partitionedProperty(sequence: 'filinq-post-register')]
 		);
+
 		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->listener = new GeneratedIdentifierListener(
