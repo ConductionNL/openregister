@@ -171,6 +171,70 @@ class DetectionPatternValidationListenerTest extends TestCase {
 	}//end testAProfileInAnotherRegisterIsNotJudged()
 
 	/**
+	 * A listener whose schema lookup answers with the given failure.
+	 *
+	 * @param \Throwable $failure What the schema lookup throws.
+	 *
+	 * @return DetectionPatternValidationListener The listener.
+	 */
+	private function listenerWhoseSchemaFails(\Throwable $failure): DetectionPatternValidationListener {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException($failure);
+		$register = new Register();
+		$register->setSlug('redaction-policy');
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willReturn($register);
+
+		return new DetectionPatternValidationListener(schemas: $schemas, registers: $registers);
+	}//end listenerWhoseSchemaFails()
+
+	/**
+	 * A schema that cannot be read refuses the pattern rather than saving it unchecked; one that does not exist is no pattern.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSchemaRefusesAndAMissingOneIsNotJudged(): void {
+		$dangerous = ['kind' => 'regex', 'pattern' => '(a+)+$', 'entityType' => 'X'];
+
+		$unreadable = new ObjectCreatingEvent($this->object(data: $dangerous));
+		$this->listenerWhoseSchemaFails(new RuntimeException('database gone'))->handle($unreadable);
+		self::assertTrue($unreadable->isPropagationStopped());
+		self::assertStringContainsString('could not be read', $unreadable->getErrors()['message']);
+
+		$missing = new ObjectCreatingEvent($this->object(data: $dangerous));
+		$this->listenerWhoseSchemaFails(new \OCP\AppFramework\Db\DoesNotExistException('no schema 7'))->handle($missing);
+		self::assertFalse($missing->isPropagationStopped());
+	}//end testAnUnreadableSchemaRefusesAndAMissingOneIsNotJudged()
+
+	/**
+	 * An object naming no schema is not judged.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectWithoutASchemaIsNotJudged(): void {
+		$object = $this->object(data: ['kind' => 'regex', 'pattern' => '(a+)+$', 'entityType' => 'X']);
+		$object->setSchema('');
+		$event = new ObjectCreatingEvent($object);
+
+		$this->listenerWhoseSchemaFails(new RuntimeException('must not be asked'))->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnObjectWithoutASchemaIsNotJudged()
+
+	/**
+	 * Without a profile source, a redaction profile is saved unchecked: there is nothing to compare it with.
+	 *
+	 * @return void
+	 */
+	public function testAProfileIsSavedWhenNoProfileSourceIsWired(): void {
+		$event = new ObjectCreatingEvent($this->object(data: self::besluiten(), uuid: 'p-2'));
+
+		$this->listener(schemaSlug: 'redactionProfile')->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAProfileIsSavedWhenNoProfileSourceIsWired()
+
+	/**
 	 * The profile already bound to `besluit`.
 	 *
 	 * @return array<string, mixed>
