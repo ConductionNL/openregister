@@ -215,3 +215,4 @@
 - 2026-12-06T08:31:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13013 (cdc9664d): FlowRunVersionPin::publishedVersionOf, ObjectActionGate::selfAssignOpen direct tests (6 tests, 9/9 mutations).
 - 2026-12-06T08:32:16Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13015 (21353475): LinkExposure::declarationRefusal/declaresExposure direct tests (3 tests, 5/7 mutations, 2 equivalent).
 - 2026-12-06T08:33:20Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13018 (e2602015): GroupRuleEntries::slotGrants direct tests (5 tests, 6/8 mutations, 2 equivalent).
+- 2026-12-06T09:11:25Z RUN START or-x7 run 12 (session-20261206T091125-a67fb24e); run 11 (a2b13f13) left no RUN END: all 14 run-11 branches merged (#12968..#13018), nothing open; lease taken over from it (same lane, run over). Continue OVERFLOW openregister/unit-test-coverage, method-level sweep; branches app-lane/or-x7/utc-run12-<n>
