@@ -133,9 +133,15 @@ final class MdtoDocumentWriterBuildersTest extends TestCase {
 		$verwijzing = $this->writer->element(parent: $this->content, name: 'doel');
 		$this->writer->fillVerwijzing(element: $verwijzing, verwijzing: new MdtoVerwijzing(naam: 'Archief', kenmerk: 'A-1', bron: 'NA'));
 
-		$this->assertSame(['eerder' => 'x', 'begripLabel' => 'Besluit', 'begripCode' => 'B1', 'begripBegrippenlijst' => 'Lijst'], $this->children(element: $begrip));
-		$this->assertSame(['verwijzingNaam' => 'Archief', 'verwijzingIdentificatie' => 'A-1NA'], $this->children(element: $verwijzing));
-		$this->assertSame(2, $this->content->childNodes->length);
+		$this->assertSame(
+			expected: ['eerder' => 'x', 'begripLabel' => 'Besluit', 'begripCode' => 'B1', 'begripBegrippenlijst' => 'Lijst'],
+			actual: $this->children(element: $begrip)
+		);
+		$this->assertSame(
+			expected: ['verwijzingNaam' => 'Archief', 'verwijzingIdentificatie' => 'A-1NA'],
+			actual: $this->children(element: $verwijzing)
+		);
+		$this->assertSame(expected: 2, actual: $this->content->childNodes->length);
 	}//end testFillWritesIntoTheGivenElement()
 
 	/**
