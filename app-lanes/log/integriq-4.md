@@ -5,3 +5,4 @@ DONE
 - 2026-12-06T16:07:17Z OVERFLOW run start
 - 2026-12-06T16:07:17Z START OVERFLOW dossiq/party-list-view-all-singular (pipelinq lane NOTE 15:21:36Z: ContactDetail Tickets card reads 'View all 1 tickets'; same for Cases) branch app-lane/integriq-4/party-list-view-all-singular (lease overflow-dossiq-party-list-view-all-singular)
 - 2026-12-06T16:09:15Z PR OVERFLOW dossiq#8554 (party-list-view-all-singular, local green; merge refused by permission check, MERGE PLEASE queued)
+- 2026-12-06T16:09:54Z START OVERFLOW nextcloud-vue/parties-link-word-forms (CnObjectPartiesWidget foot link fills {total} without word forms: dossiq OrganisationDetail reads 'All 1 contact persons') branch app-lane/integriq-4/parties-link-word-forms-nextcloud-vue (lease xrepo-nextcloud-vue-parties-link-word-forms)
