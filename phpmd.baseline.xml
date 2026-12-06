@@ -263,7 +263,6 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="dispatchQueued"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="dispatchQueued"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="matches"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="resolveRelationDeeplink"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="buildObjectDetailLink"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="emitNotification"/>
