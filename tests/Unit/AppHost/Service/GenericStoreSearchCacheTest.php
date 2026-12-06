@@ -26,6 +26,7 @@ use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreRegistryAccess;
+use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -205,4 +206,31 @@ final class GenericStoreSearchCacheTest extends TestCase {
 
 		$this->assertSame(2, $this->requests);
 	}//end testWithoutACacheEverySearchAsksTheRegistry()
+	/**
+	 * Called directly, searchStore answers not_configured for a blank registry URL without a request,
+	 * and otherwise searches with the given terms through the cache.
+	 *
+	 * @return void
+	 */
+	public function testSearchStoreAndIsConfiguredCalledDirectly(): void {
+		$blank = $this->service(url: '  ', body: '{"results":[]}');
+		$this->assertFalse($blank->isConfigured(descriptor: self::store()));
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED, 'cards' => []],
+			$blank->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'))
+		);
+		$this->assertSame(0, $this->requests);
+
+		$body    = '{"results":[{"slug":"leave-policy","title":"Leave policy"}]}';
+		$service = $this->service(url: 'https://93.184.216.34/', body: $body);
+		$this->assertTrue($service->isConfigured(descriptor: self::store()));
+		$first = $service->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'));
+		$again = $service->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'));
+		$other = $service->searchStore(descriptor: self::store(), search: new StoreSearch(kind: 'app'));
+
+		$this->assertSame('ok', $first['outcome']);
+		$this->assertSame($first, $again);
+		$this->assertSame('ok', $other['outcome']);
+		$this->assertSame(2, $this->requests);
+	}//end testSearchStoreAndIsConfiguredCalledDirectly()
 }//end class
