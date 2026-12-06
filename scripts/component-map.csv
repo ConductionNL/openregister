@@ -317,6 +317,7 @@ Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
+Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
