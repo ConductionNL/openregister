@@ -65,6 +65,11 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Service\Search\SearchTermParser
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermNode
+ * @uses \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
+ * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
+ * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
  *
  * @spec openspec/specs/zoeken-filteren/spec.md
  */

@@ -376,7 +376,7 @@ describe('DashboardIndex — Objects by Schema rows in batches', () => {
 		delete window.cancelIdleCallback
 	})
 
-	/** @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
 	it('hands the first 24 rows to the table at once and the rest in idle-time batches', () => {
 		const ctx = withSchemaRows(60)
 
@@ -389,7 +389,7 @@ describe('DashboardIndex — Objects by Schema rows in batches', () => {
 		expect(ctx.shownSchemaRows).toEqual(ctx.schemaData)
 	})
 
-	/** @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
 	it('keeps the rows it showed when the chart data is read again, and stops on unmount', () => {
 		const ctx = withSchemaRows(60)
 		ctx.schemaRowCount = 48
@@ -401,7 +401,7 @@ describe('DashboardIndex — Objects by Schema rows in batches', () => {
 		expect(window.cancelIdleCallback).toHaveBeenCalledWith(3)
 	})
 
-	/** @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches */
 	it('watches the rows from the start, so data already in the store is shown', () => {
 		expect(DashboardIndex.watch.schemaData.immediate).toBe(true)
 	})

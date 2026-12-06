@@ -982,10 +982,12 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
-		$schema2 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema2->method('jsonSerialize')->willReturn(['id' => 20, 'title' => 'Schema B']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
+		$schema2 = new \OCA\OpenRegister\Db\Schema();
+		$schema2->setId(20);
+		$schema2->setTitle('Schema B');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1, $schema2) {
@@ -1012,8 +1014,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema1 = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema1->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema1 = new \OCA\OpenRegister\Db\Schema();
+		$schema1->setId(10);
+		$schema1->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')
 			->willReturnCallback(function ($id) use ($schema1) {
@@ -1032,7 +1035,8 @@ class RegistersControllerTest extends TestCase {
 		// than dropping it), so typed JSON clients still see the reference.
 		// Expect both entries: the expanded object (10) and the orphan ID (999).
 		$this->assertCount(2, $data['results'][0]['schemas']);
-		$this->assertSame(['id' => 10, 'title' => 'Schema A'], $data['results'][0]['schemas'][0]);
+		$this->assertSame(10, $data['results'][0]['schemas'][0]['id']);
+		$this->assertSame('Schema A', $data['results'][0]['schemas'][0]['title']);
 		$this->assertSame(999, $data['results'][0]['schemas'][1]);
 	}
 
@@ -1065,8 +1069,9 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setId(10);
+		$schema->setTitle('Schema A');
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->registerService->method('getSchemaObjectCounts')->willReturn([
