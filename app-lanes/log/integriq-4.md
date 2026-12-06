@@ -51,3 +51,4 @@ DONE
 - 2026-12-06T18:32:13Z START OVERFLOW portaliq/traffic-visits-word-forms (path explorer and heatmap '1 visits', 'last 1 days') branch app-lane/integriq-4/traffic-visits-word-forms-portaliq (lease overflow-portaliq-traffic-visits-word-forms)
 - 2026-12-06T18:33:26Z PR OVERFLOW portaliq#3881 (traffic-visits-word-forms, local green vs development baseline; MERGE PLEASE queued)
 - 2026-12-06T18:33:59Z START OVERFLOW pipelinq/points-stages-word-forms (payment dialog '1 points', delete pipeline '1 stages' / '1 leads/requests', 'subscription(s)', '(1 entries)', '1 items currently use', '1 seconds') branch app-lane/integriq-4/points-stages-word-forms-pipelinq (lease overflow-pipelinq-points-stages-word-forms)
+- 2026-12-06T18:41:36Z PR OVERFLOW pipelinq#4694 (points-stages-word-forms, full vitest green vs development baseline; MERGE PLEASE queued)
