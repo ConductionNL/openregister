@@ -169,6 +169,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       EntityRecognitionBackends `anonymiser`, CompanyLookupControllerServices `openCorporates`, ViewsControllerServices
       `viewPresentation`) and KeywordChunkSearch `unrankedFallback`. All are in-process DTOs autowired by type; no JSON or
       route key changes. Left (11): the sanitization report value objects, whose property names are the report's JSON keys.
+      Progress (or-x14, 6 Dec run 3): BooleanArgumentFlag past the baseline 170 -> 133. The 37 findings on constructors of
+      parameter objects (26 classes: *Options, *Request, *Filter, SearchTermLiteral, ImportMapping, NoteEdit, KeywordChunkSearch,
+      TranslationSearch) carry a reasoned method-level `@SuppressWarnings(PHPMD.BooleanArgumentFlag)`: a parameter object whose
+      flags are named readonly fields is the remedy the rule asks for. Left (133): flags on interface and service method
+      signatures (77 on interfaces, MagicMapper's readers/finders first); each needs a split method or a parameter object.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

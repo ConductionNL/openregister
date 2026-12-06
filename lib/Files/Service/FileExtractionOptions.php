@@ -38,6 +38,8 @@ final class FileExtractionOptions {
 	 * @param array<string, mixed>    $policyContext  The redaction policy context (`requestRef` scopes request rules).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly bool $forceReExtract = false,

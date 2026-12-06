@@ -44,6 +44,8 @@ final class SearchOptions {
 	 *                                                   `_includeDeleted` query key.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ObjectSelection $selection = new ObjectSelection(),
