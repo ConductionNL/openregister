@@ -834,7 +834,9 @@ class SaveObjectCoverageTest extends TestCase {
 
 		$guard = $this->createMock(\OCA\OpenRegister\Service\Object\OrphanDeletionGuard::class);
 		$guard->method('allows')->willReturn(true);
-		(new \ReflectionProperty(SaveObject::class, 'orphanGuard'))->setValue($this->saveObject, $guard);
+		$memo = new \OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo();
+		$memo->orphanGuard = $guard;
+		(new \ReflectionProperty(SaveObject::class, 'memo'))->setValue($this->saveObject, $memo);
 
 		return ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => 'p-1'];
 	}//end orphanScope()
