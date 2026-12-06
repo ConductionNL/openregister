@@ -36,3 +36,4 @@ DONE
 - 2026-12-05T20:48:31Z OVERFLOW run start
 - 2026-12-05T20:55:53Z START OVERFLOW nextcloud-vue/runtime-detail-layout (built by dossiq-3 in #2905, merge refused there): verify, merge, archive; branch app-lane/buildiq/runtime-detail-layout-archive (lease overflow-nextcloud-vue-runtime-detail-layout)
 - 2026-12-05T20:55:53Z MERGED OVERFLOW nextcloud-vue#2905 (05e17539) after merging development in (layoutLeaf moved to manifest schema 2.238.0, hash recorded): CnDetailPageLayoutLeaf 10/10, CnDetailPage*/CnPageRenderer*/schemas 148 suites 1552 tests green, eslint 0 errors, check:docs green (check:jsdoc needs docusaurus deps, not run). MERGED archive nextcloud-vue#3022 (eedf6fda): runtime-detail-layout archived as specs/detail-page-layout-provider, @spec repointed. Lease released.
+- 2026-12-06T19:50:05Z OVERFLOW run start
