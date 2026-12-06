@@ -32,3 +32,4 @@
 - 2026-12-06T02:29:43Z run start (or-x9 run 5, or-x9-20261206T0229-run5). No DONE line; no open START without merge. Surveying.
 - 2026-12-06T02:30:59Z START OVERFLOW openregister/unit-test-coverage (Db entity field-type tables + MagicMapper carriers no test named; sub-lease overflow-openregister-unit-test-coverage-db, disjoint from or-x7's Service sweep) branch app-lane/or-x9/utc-db-field-types
 - 2026-12-06T02:33:54Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12647 (3438d5d0; MagicMapperCarriersTest 5 tests over six carriers no test named, mutation caught; EntityFieldTypesTest reverse check: every own protected property has a field-type row, 37 entities, mutation caught).
+- 2026-12-06T02:37:47Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12650 (5bfd7bff; AreaCarriersTest 7 tests: the fifteen classes outside Service/Db/Support/Migration no test named; 2/2 mutations).
