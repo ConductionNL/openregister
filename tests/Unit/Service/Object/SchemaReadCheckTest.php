@@ -35,7 +35,7 @@ class SchemaReadCheckTest extends TestCase {
 		$permissions = $this->createMock(PermissionCheckInterface::class);
 		$permissions->method('hasPermission')->willReturn(false);
 
-		$this->assertFalse((new SchemaReadCheck(permissions: $permissions))->canReadSchema(schema: $this->createMock(Schema::class), register: '4'));
+		$this->assertFalse((new SchemaReadCheck(permissions: $permissions))->canReadSchema(schema: new Schema(), register: '4'));
 	}
 
 	public function testASchemaThatIsNotAStoredSchemaIsRefusedWithoutAsking(): void {

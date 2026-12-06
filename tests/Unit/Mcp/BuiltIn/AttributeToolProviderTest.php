@@ -261,7 +261,7 @@ class AttributeToolProviderTest extends TestCase {
 				$this->assertSame('pipelinq.createLead', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
 				$this->assertSame('lead-1', $invocation->about->objectUuid);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.createLead', ['email' => 'a@example.com']);

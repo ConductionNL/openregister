@@ -457,7 +457,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 				$capturedDigest = $invocation->paramsDigest;
 				$this->assertSame('pipelinq.lead.search', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.lead.search', ['filters' => ['status' => 'open']]);
