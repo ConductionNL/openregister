@@ -75,6 +75,9 @@ use RuntimeException;
 #[UsesClass(AnonymisationAuthority::class)]
 #[UsesClass(AuditDiffRedactionTarget::class)]
 #[UsesClass(AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ArchivalTargetsDirectTest extends TestCase {
 
 	private const UUID = 'c0ffee00-0000-4000-8000-000000000042';
