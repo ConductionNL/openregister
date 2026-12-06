@@ -33,3 +33,4 @@
 - 2026-12-06T19:11:50Z PR openregister#13439 (branch app-lane/or-x12/l10n-backend-sync, stacked on all my l10n PRs): backend json catalogues synced to the audited .js values in 15 locales (strings only). MERGE PLEASE (merge order: #13427-#13436, #13437, #13438, #13439). [skip ci]
 - 2026-12-06T19:12:26Z openregister#13439 +nl.json (172). [skip ci]
 - 2026-12-06T19:13:55Z openregister#13439 +sr 28 / be 8 backend-only values. [skip ci]
+- 2026-12-06T19:15:49Z PR openregister#13440 (branch app-lane/or-x12/l10n-uk-russian): 73 uk values freed of Russian words; uk.json same values on #13439. MERGE PLEASE. [skip ci]
