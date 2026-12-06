@@ -170,14 +170,7 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 	public function testEveryFieldRoundTripsThroughItsSetter(string $class): void {
 		$entity     = array_search(needle: [$class], haystack: self::entities(), strict: true);
 		$normalised = (self::NORMALISING_SETTERS[$entity] ?? []);
-		$samples    = [
-			'string'   => 'value-1',
-			'integer'  => 7,
-			'boolean'  => true,
-			'float'    => 1.5,
-			'json'     => ['key' => 1],
-			'datetime' => new DateTime('2026-01-02T03:04:05+00:00'),
-		];
+		$samples    = self::samples();
 
 		foreach ((new $class())->getFieldTypes() as $field => $type) {
 			if (array_key_exists(key: $type, array: $samples) === false || array_key_exists(key: $field, array: $normalised) === true) {
@@ -190,4 +183,53 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 			$this->assertEquals(expected: $samples[$type], actual: $fresh->{'get'.ucfirst($field)}(), message: $class.'::'.$field.' ('.$type.')');
 		}
 	}//end testEveryFieldRoundTripsThroughItsSetter()
+
+	/**
+	 * An entity with every typed field set still serialises to JSON, its dates formatted.
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testAFullyPopulatedEntitySerialisesToJson(string $class): void {
+		$entity = new $class();
+		if (($entity instanceof JsonSerializable) === false) {
+			$this->assertNotInstanceOf(expected: JsonSerializable::class, actual: $entity);
+			return;
+		}
+
+		$samples = self::samples();
+		foreach ($entity->getFieldTypes() as $field => $type) {
+			if (array_key_exists(key: $type, array: $samples) === true) {
+				$entity->{'set'.ucfirst($field)}($samples[$type]);
+			}
+		}
+
+		$serialised = $entity->jsonSerialize();
+
+		$this->assertNotFalse(condition: json_encode(value: $serialised), message: $class.': '.json_last_error_msg());
+		array_walk_recursive(
+			$serialised,
+			function (mixed $value, int|string $key) use ($class): void {
+				$this->assertNotInstanceOf(expected: DateTimeInterface::class, actual: $value, message: $class.'.'.$key.' leaves a DateTime unformatted');
+			}
+		);
+	}//end testAFullyPopulatedEntitySerialisesToJson()
+
+	/**
+	 * One value per field type the setters cast.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function samples(): array {
+		return [
+			'string'   => 'value-1',
+			'integer'  => 7,
+			'boolean'  => true,
+			'float'    => 1.5,
+			'json'     => ['key' => 1],
+			'datetime' => new DateTime('2026-01-02T03:04:05+00:00'),
+		];
+	}//end samples()
 }//end class
