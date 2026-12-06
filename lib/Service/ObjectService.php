@@ -121,7 +121,6 @@ use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
-use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCA\OpenRegister\Service\Object\CrudHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourcePageReader;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
@@ -132,8 +131,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
-use OCA\OpenRegister\Service\Object\CascadingHandler;
-use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Exception\AppendOnlyException;
@@ -173,6 +170,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
@@ -353,11 +351,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private ?NotSuppliedHandler $notSuppliedHandler = null;
 
     /**
-     * Collaborator taken from the removal bundle.
+     * Removal collaborators (delete, cascade, merge, migrate), the write bundle's own group.
      *
-     * @var DeleteObject
+     * @var ObjectRemovalServices
      */
-    private readonly DeleteObject $deleteHandler;
+    private readonly ObjectRemovalServices $removal;
 
     /**
      * Collaborator taken from the read bundle.
@@ -423,13 +421,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly RelationHandler $relationHandler;
 
     /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var MergeHandler
-     */
-    private readonly MergeHandler $mergeHandler;
-
-    /**
      * Collaborator taken from the shaping bundle.
      *
      * @var UtilityHandler
@@ -442,20 +433,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var ValidationHandler
      */
     private readonly ValidationHandler $validationHandler;
-
-    /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var CascadingHandler
-     */
-    private readonly CascadingHandler $cascadingHandler;
-
-    /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var MigrationHandler
-     */
-    private readonly MigrationHandler $migrationHandler;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -579,7 +556,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->deleteHandler = $write->removal->deleteHandler;
+        $this->removal = $write->removal;
         $this->getHandler = $query->read->getHandler;
         $this->permissionHandler = $access->authorisation->permissionHandler;
         $this->renderHandler = $query->read->renderHandler;
@@ -589,11 +566,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
         $this->relationHandler = $query->read->relationHandler;
-        $this->mergeHandler = $write->removal->mergeHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
-        $this->cascadingHandler = $write->removal->cascadingHandler;
-        $this->migrationHandler = $write->removal->migrationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
@@ -3608,7 +3582,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $currentRegisterId = $this->currentRegister->getId();
         }
 
-        $cascadeResult = $this->cascadingHandler->handlePreValidationCascading(
+        $cascadeResult = $this->removal->cascadingHandler->handlePreValidationCascading(
             object: $object,
             schema: $parentSchema,
             uuid: $uuid,
@@ -4508,7 +4482,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -4997,7 +4971,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $request->rbac
         );
 
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $this->currentRegister,
                 schema: $schema,
@@ -6332,7 +6306,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getDeleteHandler(): DeleteObject
     {
-        return $this->deleteHandler;
+        return $this->removal->deleteHandler;
     }//end getDeleteHandler()
 
     /**
@@ -6988,7 +6962,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->rejectSharedMasterDataDelete(registerId: $targetRegisterId, schemaId: $targetSchema->getId());
 
         $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
-        $report    = $this->migrationHandler->migrateObjects(
+        $report    = $this->removal->migrationHandler->migrateObjects(
             migration: new ObjectMigration(
                 source: $migration->source,
                 target: $migration->target,
@@ -7381,7 +7355,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function callDeleteHandler(array $scope, array $run): bool
     {
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $scope['register'],
                 schema: $scope['schema'],
@@ -7649,7 +7623,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function recordBulkDeleted(array $scope, array &$run): void
     {
         $run['deleted'][]     = $scope['uuid'];
-        $run['cascadeCount'] += $this->deleteHandler->getLastCascadeCount();
+        $run['cascadeCount'] += $this->removal->deleteHandler->getLastCascadeCount();
         if ($scope['schemaId'] === null || $scope['schemaId'] === '') {
             return;
         }
@@ -8344,7 +8318,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function mergeObjects(string $sourceObjectId, array $mergeData): array
     {
-        return $this->mergeHandler->mergeObjects(sourceObjectId: $sourceObjectId, mergeData: $mergeData);
+        return $this->removal->mergeHandler->mergeObjects(sourceObjectId: $sourceObjectId, mergeData: $mergeData);
     }//end mergeObjects()
 
     /**

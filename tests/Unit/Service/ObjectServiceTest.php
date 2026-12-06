@@ -269,6 +269,10 @@ class ObjectServiceTest extends TestCase {
 	 * Get a private/protected property via reflection.
 	 */
 	private function getProperty(string $name): mixed {
+		if ($this->reflection->hasProperty($name) === false) {
+			return $this->getProperty(name: 'removal')->$name;
+		}
+
 		$property = $this->reflection->getProperty($name);
 		$property->setAccessible(true);
 		return $property->getValue($this->service);
