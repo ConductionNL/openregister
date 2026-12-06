@@ -148,3 +148,4 @@
 - 2026-12-06T08:14:42Z START OVERFLOW nextcloud-vue/people-list-initials-picture (fully ticked, archive) branch app-lane/or-x2/people-list-initials-picture-archive
 - 2026-12-06T08:15:46Z PR nextcloud-vue#3097 (MERGE PLEASE queued): ARCHIVED people-list-initials-picture (jest 3/3)
 - 2026-12-06T08:17:31Z MERGED openregister#12976 (a52469f8): unit-test-coverage indirect-only 15: CaseEnsuredHistory direct (12 tests, optional-zone mutation caught)
+- 2026-12-06T08:19:21Z MERGED openregister#12981 (d506d87f): unit-test-coverage indirect-only 16: ObservabilityWiring, every factory built once against a resolving container (arg-rename and appName mutations caught)
