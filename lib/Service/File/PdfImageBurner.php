@@ -433,13 +433,7 @@ class PdfImageBurner {
 		[$width, $height, $components] = $size;
 		$filters = $this->filters(image: $image);
 		if ($filters === ['DCTDecode']) {
-			$raster = @imagecreatefromstring((string)$image->get_stream(true));
-			if (($raster instanceof GdImage) === false || imagesx($raster) !== $width || imagesy($raster) !== $height) {
-				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the JPEG image of the page does not decode.', region: $region);
-			}
-
-			imagepalettetotruecolor($raster);
-			return $raster;
+			return self::jpegRaster(image: $image, width: $width, height: $height, fileName: $fileName, region: $region);
 		}
 
 		$samples = false;
@@ -455,6 +449,44 @@ class PdfImageBurner {
 			);
 		}
 
+		return self::pixelRaster(samples: $samples, width: $width, height: $height, components: $components);
+	}//end raster()
+
+	/**
+	 * Decode a JPEG image XObject into a truecolour raster of the declared size.
+	 *
+	 * @param PDFObject   $image    The image XObject.
+	 * @param int         $width    The declared width.
+	 * @param int         $height   The declared height.
+	 * @param string      $fileName The file, for the refusal.
+	 * @param ImageRegion $region   The region, for the refusal.
+	 *
+	 * @throws ImageRegionNotBurnableException When the JPEG does not decode or has another size.
+	 *
+	 * @return GdImage The raster.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
+	 */
+	private static function jpegRaster(PDFObject $image, int $width, int $height, string $fileName, ImageRegion $region): GdImage {
+		$raster = @imagecreatefromstring((string)$image->get_stream(true));
+		if (($raster instanceof GdImage) === false || imagesx($raster) !== $width || imagesy($raster) !== $height) {
+			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the JPEG image of the page does not decode.', region: $region);
+		}
+
+		imagepalettetotruecolor($raster);
+		return $raster;
+	}//end jpegRaster()
+
+	/**
+	 * A truecolour raster drawn from raw samples, one (grey) or three (RGB) components per pixel.
+	 *
+	 * @param string $samples    The samples, row by row.
+	 * @param int    $width      The width.
+	 * @param int    $height     The height.
+	 * @param int    $components 1 or 3.
+	 *
+	 * @return GdImage The raster.
+	 */
+	private static function pixelRaster(string $samples, int $width, int $height, int $components): GdImage {
 		$raster = imagecreatetruecolor($width, $height);
 		$offset = 0;
 		for ($y = 0; $y < $height; $y++) {
@@ -473,7 +505,7 @@ class PdfImageBurner {
 		}
 
 		return $raster;
-	}//end raster()
+	}//end pixelRaster()
 
 	/**
 	 * The samples of a raster, row by row, in the image's own component count.
