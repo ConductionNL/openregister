@@ -282,26 +282,6 @@ parameters:
 			path: lib/Middleware/TenantQuotaMiddleware.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Migration\\\\Version1Date20250102000001\\:\\:\\$connection is never read, only written\\.$#"
-			count: 1
-			path: lib/Migration/Version1Date20250102000001.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Migration\\\\Version1Date20250123120000\\:\\:\\$connection is never read, only written\\.$#"
-			count: 1
-			path: lib/Migration/Version1Date20250123120000.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Migration\\\\Version1Date20250723110323\\:\\:\\$connection is never read, only written\\.$#"
-			count: 1
-			path: lib/Migration/Version1Date20250723110323.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Migration\\\\Version1Date20250801000000\\:\\:\\$connection is never read, only written\\.$#"
-			count: 1
-			path: lib/Migration/Version1Date20250801000000.php
-
-		-
 			message: "#^Access to undefined constant OCP\\\\DB\\\\Types\\:\\:DATETIME_MUTABLE\\.$#"
 			count: 2
 			path: lib/Migration/Version1Date20260325120000.php
