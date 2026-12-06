@@ -48,3 +48,4 @@ DONE
 - 2026-12-06T18:29:03Z START OVERFLOW integriq/rules-endpoints-logs-word-forms ('Rule(s) added to endpoint.', 'Endpoint(s) added', retention '1 logs read') branch app-lane/integriq-4/rules-endpoints-logs-word-forms (lease overflow-integriq-rules-endpoints-logs-word-forms)
 - 2026-12-06T18:30:42Z PR OVERFLOW integriq#4401 (rules-endpoints-logs-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T18:31:22Z dossiq#8560 dirty again: development merged in (key-wise driver, no conflict), l10n gates + searchIndexFacts vitest 19/19 green, pushed; MERGE PLEASE stands.
+- 2026-12-06T18:32:13Z START OVERFLOW portaliq/traffic-visits-word-forms (path explorer and heatmap '1 visits', 'last 1 days') branch app-lane/integriq-4/traffic-visits-word-forms-portaliq (lease overflow-portaliq-traffic-visits-word-forms)
