@@ -4,3 +4,4 @@
 - 2026-12-06T09:55:06Z MERGED openregister#13047 (86a68053): dated re-check lines on those five tasks
 - 2026-12-06T09:55:06Z BLOCKED opencatalogi council-documents 4.2 (api.notubiz.nl and api.ibabs.eu refused by the sandbox network proxy, 000); publications 13 left: tilburg-woo-ui is the Softwarecatalogus UI (modules, koppelingen, beheer), out of bounds
 - 2026-12-06T09:59:09Z END run 1: stack verified (OR 2.2.0-dev.72 + opencatalogi enabled, status/registers/catalogi 200); no live task in openregister or opencatalogi is runnable on a sandbox stack today (host-app, demo-host, network or Softwarecatalogus blocks, all recorded); leases released
+- 2026-12-06T10:52:59Z START live-4 run 2: repos openregister opencatalogi; stack NC 34.0.6 + PG 16.16 (embedded), OR main 1fb79120; taking store-over-federated-config 6.3 (two instances + local GitHub-API fixture as registry)
