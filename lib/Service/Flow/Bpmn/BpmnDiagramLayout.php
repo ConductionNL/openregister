@@ -192,16 +192,7 @@ class BpmnDiagramLayout {
 	 */
 	private static function depthsOf(array $nodes, array $edges): array {
 		$ids = array_map(static fn (array $node): string => (string)($node['id'] ?? ''), $nodes);
-		$known = array_flip($ids);
-		$links = [];
-		foreach ($edges as $edge) {
-			$from = (string)($edge['from'] ?? '');
-			$to = (string)($edge['to'] ?? '');
-			if (isset($known[$from], $known[$to]) === true && $from !== $to) {
-				$links[] = [$from, $to];
-			}
-		}
-
+		$links = self::linksBetween(known: array_flip($ids), edges: $edges);
 		if ($links === []) {
 			return [];
 		}
@@ -230,5 +221,26 @@ class BpmnDiagramLayout {
 
 		return $depths;
 	}//end depthsOf()
+
+	/**
+	 * The edges as from/to pairs between known nodes, without self-loops.
+	 *
+	 * @param array<string, int>               $known The node ids, as keys.
+	 * @param array<int, array<string, mixed>> $edges The edges.
+	 *
+	 * @return array<int, array{0: string, 1: string}>
+	 */
+	private static function linksBetween(array $known, array $edges): array {
+		$links = [];
+		foreach ($edges as $edge) {
+			$from = (string)($edge['from'] ?? '');
+			$to = (string)($edge['to'] ?? '');
+			if (isset($known[$from], $known[$to]) === true && $from !== $to) {
+				$links[] = [$from, $to];
+			}
+		}
+
+		return $links;
+	}//end linksBetween()
 
 }//end class

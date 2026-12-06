@@ -85,7 +85,19 @@ final class FlowWebhookResponse {
 			throw new InvalidArgumentException('A webhook response "status" must be a whole number from 200 to 599.');
 		}
 
-		$headers = ($response['headers'] ?? []);
+		self::checkHeaders(headers: ($response['headers'] ?? []));
+	}//end check()
+
+	/**
+	 * Refuse response headers that are not an object of header names to text values, or that set a reserved header.
+	 *
+	 * @param mixed $headers The declared headers.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the headers are malformed or reserved.
+	 */
+	private static function checkHeaders(mixed $headers): void {
 		if (is_array($headers) === false) {
 			throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
 		}
@@ -99,7 +111,7 @@ final class FlowWebhookResponse {
 				throw new InvalidArgumentException(sprintf('A webhook response may not set the "%s" header.', $name));
 			}
 		}
-	}//end check()
+	}//end checkHeaders()
 
 	/**
 	 * Refuse a flow that declares a response but would be queued.

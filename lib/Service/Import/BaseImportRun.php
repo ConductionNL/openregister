@@ -359,6 +359,18 @@ class BaseImportRun {
 		}
 
 		// A renamed schema keeps the references other schemas make to it.
+		return self::withRenamedReferences(proposal: $proposal, renamed: $renamed);
+	}//end withOverrides()
+
+	/**
+	 * The proposal with every `$ref` and `items.$ref` to a renamed schema pointing at its new slug.
+	 *
+	 * @param array<string, mixed>  $proposal The proposal.
+	 * @param array<string, string> $renamed  Old schema slug to new.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withRenamedReferences(array $proposal, array $renamed): array {
 		foreach ($proposal['schemas'] as $table => $schema) {
 			foreach ($schema['properties'] as $property => $definition) {
 				if (isset($definition['$ref']) === true) {
@@ -373,7 +385,7 @@ class BaseImportRun {
 		}
 
 		return $proposal;
-	}//end withOverrides()
+	}//end withRenamedReferences()
 
 	/**
 	 * Write the register and the schemas through the configuration import.
