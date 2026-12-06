@@ -30,9 +30,6 @@ use PHPUnit\Framework\TestCase;
  */
 final class TaskBlockerGuardDirectTest extends TestCase {
 
-	/**
-	 * @param array<string, Task> $byUuid
-	 */
 	private function guard(array $byUuid): TaskBlockerGuard {
 		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('findByUuid')->willReturnCallback(static function (string $uuid) use ($byUuid): Task {
@@ -93,15 +90,15 @@ final class TaskBlockerGuardDirectTest extends TestCase {
 		$this->assertTrue($this->guard(['open' => $blocker])->isHeldBack($this->task('t', 'open')));
 	}//end testANullTerminalFlagStillHoldsBack()
 
-	/**
-	 * A chain t -> c1 -> ... -> cN -> t.
-	 *
-	 * @return array<string, Task>
-	 */
+	// A chain c1 -> ... -> cN -> t, keyed by uuid.
 	private function chainBackTo(int $links): array {
 		$byUuid = [];
 		for ($i = 1; $i <= $links; $i++) {
-			$next = ($i === $links) ? 't' : 'c'.($i + 1);
+			$next = 'c'.($i + 1);
+			if ($i === $links) {
+				$next = 't';
+			}
+
 			$byUuid['c'.$i] = $this->task('c'.$i, $next);
 		}
 
@@ -121,9 +118,6 @@ final class TaskBlockerGuardDirectTest extends TestCase {
 		$this->expectLoop(['c1' => $this->task('c1', 't')], true);
 	}//end testAChainThatEndsOrBreaksIsNoLoop()
 
-	/**
-	 * @param array<string, Task> $byUuid
-	 */
 	private function expectLoop(array $byUuid, bool $loop): void {
 		$guard = $this->guard($byUuid);
 		try {
