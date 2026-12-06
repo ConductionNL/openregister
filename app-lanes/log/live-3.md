@@ -7,3 +7,4 @@
 - 2026-12-06T10:32:03Z MERGED portaliq#3836 (7dd53cc1): kvk-PtSignIn 0 flagged, ground meets footer (1086/1083, was 1194); kvk-PtStart band 1440/inset 114, tabs 0 flags; archived sign-in-edge-and-full-bleed-band, block-button-height, sign-in-card-text-own-row, header-nav-bar-full-width, header-nav-item-measures
 - 2026-12-06T10:32:14Z NOTE previous line: portaliq#3836 merged as 61496d9c
 - 2026-12-06T10:37:17Z MERGED portaliq#3837 (f62c6a32): row-spacing tokens (defaults unchanged); thematiq#3065 MERGE PLEASE sets kvk 32/56/56; kvk-PtStart 3->1 flagged, all cards within 1px
+- 2026-12-06T10:37:24Z NOTE previous line: portaliq#3837 merged as 52625487
