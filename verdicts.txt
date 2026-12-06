@@ -6659,3 +6659,4 @@
 12155 f130335434da8e994e5c894a4135f079c0973ebb NOTE or-fix-5: obsolete, the task is ticked and the change archived on main (#12094 removed the alias scan); commented, not pushed
 12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE or-fix-5: obsolete, 5.4 ticked on main with or-10's live notify_push run; commented, not pushed
 12205 50d60aed9eb86b97ec5f7a1b184266123a238e0a NOTE or-fix-5: obsolete, archived on main via #12207 with V.2 ticked and REQ-OFAE-001 in file-actions spec; commented, not pushed
+12062 4d133c397a48700aafd427590106134800f705e2 NOTE or-fix-2: APPROVE head merges clean with main ed84e49071 (main touched only component-map/yaml rows); merged tree component-patterns --check 0, yaml not stale; left per NO CHURN
