@@ -122,3 +122,4 @@
 - 2026-12-06T07:00:31Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12837 (30fd2ac2; branch app-lane/or-x10/utc-shown-entity, same sub-lease): ShownEntityExtrasTest (5); 5/5 mutations.
 - 2026-12-06T07:01:45Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12839 (a46e49d9; branch app-lane/or-x10/utc-link-journey-gate, same sub-lease): LinkJourneyGateTest (9); 7/7 mutations.
 - 2026-12-06T07:02:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12840 (ce8f8021; branch app-lane/or-x10/utc-mappings-patch, same sub-lease): MappingsController::patch (2 tests); mutation caught.
+- 2026-12-06T07:03:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12842 (4a6ca746; branch app-lane/or-x10/utc-org-isolation, same sub-lease): OrganisationControllerIsolationTest (3); 5/5 mutations.
