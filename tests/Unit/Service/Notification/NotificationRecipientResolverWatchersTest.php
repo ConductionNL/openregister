@@ -69,8 +69,8 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->object = $this->createMock(originalClassName: ObjectEntity::class);
-		$this->object->method('getUuid')->willReturn('uuid-case-1');
+		$this->object = new ObjectEntity();
+		$this->object->setUuid('uuid-case-1');
 
 		$this->watchers = $this->createMock(originalClassName: ObjectWatchersInterface::class);
 		$this->permissions = $this->createMock(originalClassName: PermissionHandlerInterface::class);

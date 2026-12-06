@@ -226,8 +226,11 @@ class QueryHandlerSearchObjectsGoldenTest extends TestCase {
 					throw new Exception('no schema ' . (string) $id);
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('hasPropertyAuthorization')->willReturn($this->setup['schemas'][(string) $id]);
+				$schema = new Schema();
+				if ($this->setup['schemas'][(string) $id] === true) {
+					$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
+				}
+
 				return $schema;
 			}
 		);
