@@ -24,3 +24,4 @@ PHASE 1 BUILD
 - 2026-12-06T17:48:15Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13406 (351af9c1): ObjectHistorySearchMatchesDirectTest 9, FlowStreamAdvanceFiringsDirectTest 6, SmallReadHelpersDirectTest 3; 10/10 mutations
 - 2026-12-06T17:51:45Z MERGED OVERFLOW openregister/unit-test-coverage #13407 (docs: tasks.md progress note), #13408 (80ab5c75; FlowStreamPassDirectTest 5, 4/4), #13409 (a2ab3285; FlowStepFailureOfDirectTest 5, 6/6); Service/Flow 3661 OK
 - 2026-12-06T17:53:14Z MERGED OVERFLOW openregister/unit-test-coverage #13410 (dd220d33; FlowHopRoutingDirectTest 3, 5/5; Service/Flow 3664 OK)
+- 2026-12-06T17:58:39Z MERGED OVERFLOW openregister/unit-test-coverage #13411 (03edffbd; FlowProgressOpenTasks 2 + BpmnExportGraphOf 2; 8/8), #13412 (docs: tasks.md note 2), #13413 (b49c7c87; RegisterResolverClearCache 1; 2/2), #13414 (5ed31685; SchemaSlugRenamePreview 5; 5/5), #13415 (9ad790bd; JourneyRunResolve 9; 5/5)
