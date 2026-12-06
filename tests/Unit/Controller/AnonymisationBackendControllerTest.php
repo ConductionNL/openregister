@@ -71,7 +71,7 @@ class AnonymisationBackendControllerTest extends TestCase {
 
 	private function sampleState(): BackendState {
 		return new BackendState(
-			entityRecognitionEnabled: true,
+			recognitionEnabled: true,
 			activeMethod: BackendState::METHOD_OPENANONYMISER,
 			effectiveMethod: BackendState::METHOD_OPENANONYMISER,
 			backends: [

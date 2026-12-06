@@ -125,7 +125,7 @@ class AnonymisationBackendServiceTest extends TestCase {
 
 		$state = $this->makeService()->getState();
 
-		$this->assertFalse($state->entityRecognitionEnabled);
+		$this->assertFalse($state->recognitionEnabled);
 		$this->assertSame(BackendState::METHOD_REGEX, $state->effectiveMethod);
 	}
 
