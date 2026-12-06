@@ -160,3 +160,4 @@
 - 2026-12-06T11:37:49Z MERGED OVERFLOW nextcloud-vue#3104 (11:37Z): checklist-question-board-type archived on development. MERGED OVERFLOW launchpad#3640 (11:37Z): compact Wiki search field 36/14 under baarn, wiki-compact-search-field archived. launchpad#3642 (notes) still open, MERGE PLEASE queued.
 - 2026-12-06T11:38:01Z MERGED OVERFLOW launchpad#3642 (11:37Z): blocker notes for attention-rows-layout and seed-work-packages-project on development. All five PRs of this run are merged.
 - 2026-12-06T11:59:44Z OVERFLOW run start
+- 2026-12-06T12:01:45Z START OVERFLOW nextcloud-vue/lean-web-history task 4 (fleet apps still on vue-router's plain createWebHistory switch to createLeanWebHistory: openregister, integriq, portaliq, opencatalogi, buildiq, decidiq, humaniq, learniq, planninq, shillinq, stackiq) branches app-lane/pipelinq/lean-web-history-<repo> (lease overflow-nextcloud-vue-lean-web-history)
