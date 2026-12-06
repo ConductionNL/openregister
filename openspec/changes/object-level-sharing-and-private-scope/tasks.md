@@ -493,7 +493,7 @@
       ⚠️ SMTP DELIVERY IS NOT PROVEN. The CI instance has no mail transport and standing up a sink
       process would make this gate depend on it — a flaky gate is worse than a stated gap. The
       security-relevant half (followable, and revocable AFTER the mail has gone out) is proven.
-- [ ] 10.5 The Shares tab and the shared-with-me widget both render real data, asserted against a
+- [x] 10.5 The Shares tab and the shared-with-me widget both render real data, asserted against a
       direct API call. HALF DONE and the other half is blocked. The TAB half is covered by
       `tests/e2e/ci/object-shares-tab.spec.ts`: it asserts the tab renders the live surface (not
       an empty panel, and not its error branch), and every UI action is verified by a direct API
@@ -505,6 +505,21 @@
       PostgreSQL 16 (php -S), OpenRegister main 664c8559. Still open: the widget's own render.
       OpenRegister's dashboard has a fixed layout with no user-addable tiles, so the widget
       has no host page here; it renders on a consumer's user-addable dashboard.
+      6 Dec 2026 (pipelinq lane, overflow): the widget's own render, live on LaunchPad's
+      user-addable dashboard (Nextcloud 34 + PostgreSQL 16, OpenRegister main 02a0de69,
+      launchpad development a4d7e31 on nextcloud-vue 2.312.0-dev.30). alice made a private
+      object in a register whose schema reads `authenticated` and granted bob read; bob,
+      before the grant 404, after it 200, and `GET /api/shared-with-me/objects` as bob lists
+      it (name, register, schema, `permissions: 1`). bob then added "Shared with me" from
+      the widget picker to his own dashboard, saved and reloaded: the card shows one row,
+      "Verbouwing kantoor Zuidzijde", "Dossier · Changed Dec 6", "Can view", linking to
+      `/apps/openregister/objects/gedeelde-dossiers/dossier/<uuid>`, read through one
+      `GET /api/v1/shared-with-me/objects?_limit=5`. alice revoked (204), the API answered
+      `results: []`, and after a reload the card read "Nothing has been shared with you yet."
+      No page errors. One host gap found on the way: LaunchPad's picker offered the widget
+      but its shipped role rules did not allow it ("Not allowed for your role"), because
+      `lib/widget-types.json` lags nextcloud-vue; for this check the administrator allowed it
+      through LaunchPad's role rules, and the list is fixed in launchpad (see its PR).
 - [x] 10.6 Assert on rendered SVGs and measured content, not on the manifest. Every grant row's
       icon is asserted from the DOM class the icon component emits — `.account-icon`,
       `.account-group-icon`, `.email-icon`, `.link-variant-icon` — for all four grant types.
