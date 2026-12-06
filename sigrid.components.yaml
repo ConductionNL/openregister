@@ -175,6 +175,7 @@ components:
       - ".*/lib/Controller/Support/GitHubIssueListing[.]php"
       - ".*/lib/Controller/Support/GitHubTokenFailure[.]php"
       - ".*/lib/Controller/Support/HeldGrantAnswer[.]php"
+      - ".*/lib/Controller/Support/LazyObjectTransfer[.]php"
       - ".*/lib/Controller/Support/LinkJourneyGate[.]php"
       - ".*/lib/Controller/Support/LinkRemoval[.]php"
       - ".*/lib/Controller/Support/LinkedDataServices[.]php"
