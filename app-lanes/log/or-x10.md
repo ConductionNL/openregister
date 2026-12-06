@@ -60,3 +60,4 @@
 - 2026-12-06T02:12:45Z START+MERGED OVERFLOW openregister#12619 (d8cfd120; branch app-lane/or-x10/openregister-legacy-quality-cleanup-30; 3.2 ShortVariable: TiffCodec private $at -> $position; phpcs 0, phpstan clean, 85 tests OK).
 - 2026-12-06T02:14:30Z START+MERGED OVERFLOW openregister#12620 (57248ebb; branch app-lane/or-x10/openregister-legacy-quality-cleanup-31; 3.2 ErrorControlOperator outside baseline 25 -> 13: reasoned method-level suppressions on 6 temp-file cleanups, 2 checked copies, 4 regex validators; docblocks only; phpmd/phpcs clean).
 - 2026-12-06T02:15:04Z MERGED OVERFLOW openregister#12621 (b14f3415; tasks.md 3.2 progress line for slices 10-16, docs only).
+- 2026-12-06T02:16:00Z START+MERGED OVERFLOW openregister#12625 (fe4641cc; branch app-lane/or-x10/openregister-legacy-quality-cleanup-33; 3.2 ElseExpression outside baseline: ODataService::entity via recordAndMeta(); Else and NPath gone, cyclomatic 13 -> 10; phpcs 0, phpstan clean, 23 tests OK).
