@@ -167,3 +167,4 @@
 - 2026-12-06T08:19:59Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12984 (3fe6f51a; branch app-lane/or-x10/utc-workflow-entity-identity, small-surfaces sub-lease): RegisterObjectEntityIdentityTest (4); 4/4 mutations.
 - 2026-12-06T08:20:35Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12987 (dc5aa90f; branch app-lane/or-x10/utc-mapping-twig-installer, small-surfaces sub-lease): MappingTwigInstallerTest (1); 2/2 mutations.
 - 2026-12-06T08:21:24Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12991 (fcfa5bcc; branch app-lane/or-x10/utc-repair-step-names, small-surfaces sub-lease): RepairStepNamesTest (19, 18 repair steps); sampled mutations 2/2.
+- 2026-12-06T08:22:11Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12994 (d9393b37; branch app-lane/or-x10/utc-v1-chain-verdict, small-surfaces sub-lease): V1ChainVerificationRunTest (3); 3/3 mutations.
