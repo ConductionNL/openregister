@@ -17,3 +17,5 @@
 - 2026-12-06T12:13:32Z LIVE hermiq/tools-agent-workspace-and-installed-tools: still blocked; the workspace scope is entered only on McpRunController (CLI runner path), so an http-mode turn has no workspace and a pinned build is never restored; needs the CLI runner + Claude token
 - 2026-12-06T12:20:57Z LIVE hermiq/tools-deep-research-report: run on NC34+PG16 (Qwen2.5-7B local, SearXNG/Bing): 12 tool calls, 5 sources, report in Files Hermiq/Onderzoek, checked 9 unverified 9, spot-checked by hand (invented passages correctly removed)
 - 2026-12-06T12:20:57Z MERGED hermiq#2226 (342b8806) citation prompt shows a numbered example (the literal [n: ...] made the model write n); tools-deep-research-report ticked and ARCHIVED, parity dm-deep-research built
+- 2026-12-06T12:23:59Z LIVE hermiq/chat-translate-a-recording: pinned speaches sidecar (whisper base + Kokoro, offline) + local Qwen: English clip -> French text + French WAV in Files (Hermiq/Translations), played back: whisper detects fr
+- 2026-12-06T12:23:59Z MERGED hermiq#2227 chat-translate-a-recording ticked and ARCHIVED, parity dm-speech-translate built
