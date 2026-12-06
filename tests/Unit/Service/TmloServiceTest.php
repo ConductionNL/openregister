@@ -148,19 +148,19 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsMergesSchemaDefaults(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'classification' => '1.1',
 					'archiefnominatie' => 'vernietigen',
 					'bewaarTermijn' => 'P7Y',
 				],
 			]);
+
 
 		$object = new ObjectEntity();
 
@@ -222,17 +222,17 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testPopulateDefaultsCalculatesArchiefactiedatum(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')
-			->willReturn(['tmloEnabled' => true]);
+		$register = new Register();
+		$register->setConfiguration(['tmloEnabled' => true]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'bewaarTermijn' => 'P1Y',
 				],
 			]);
+
 
 		$object = new ObjectEntity();
 
@@ -431,14 +431,14 @@ class TmloServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetSchemaDefaults(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')
-			->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 				'tmloDefaults' => [
 					'classification' => '1.1',
 					'bewaarTermijn' => 'P5Y',
 				],
 			]);
+
 
 		$defaults = $this->service->getSchemaDefaults($schema);
 
