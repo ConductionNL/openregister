@@ -14,7 +14,7 @@ one. The list SHALL contain only objects the current user may read.
 - **GIVEN** a contact linked to two objects of schema `case` with role `requester`
 - **WHEN** the user opens the contact's detail surface
 - **THEN** the cases panel lists both objects under the heading of schema `case`, each with role `requester` and its status
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/contacts-leaf-cases-panel.spec.ts when the surface ships}
+- @e2e tests/e2e/ci/contacts-leaf-cases-panel.spec.ts
 
 #### Scenario: an object the user may not read stays out of the panel
 
@@ -35,4 +35,4 @@ result.
 - **GIVEN** a readable address book holding a contact named "Jansen, Piet"
 - **WHEN** the user types "jans" in the name search
 - **THEN** the result list shows that contact and opening it shows the detail surface
-- @e2e exclude {proposal only; task 3.2 adds tests/e2e/ci/contacts-leaf-cases-panel.spec.ts when the surface ships}
+- @e2e tests/e2e/ci/contacts-leaf-cases-panel.spec.ts
