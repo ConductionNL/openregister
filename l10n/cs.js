@@ -487,7 +487,7 @@ OC.L10N.register(
     "Broken link" : "Nefunkční vazba",
     "Browser notification client is still loading. Please try again in a moment." : "Klient oznámení prohlížeče se stále načítá — zkuste to prosím za okamžik znovu.",
     "Browser notifications" : "Oznámení v prohlížeči",
-    "Browser Web Push (VAPID)" : "Browser Web Push (VAPID)",
+    "Browser Web Push (VAPID)" : "Web Push v prohlížeči (VAPID)",
     "Browser web push is configured" : "Web push v prohlížeči je nakonfigurován",
     "Browser web push is not configured" : "Web push v prohlížeči není nakonfigurován",
     "Bucket" : "Bucket",
