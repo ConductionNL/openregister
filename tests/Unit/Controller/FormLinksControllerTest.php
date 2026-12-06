@@ -110,8 +110,8 @@ class FormLinksControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(string $uuid): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 		$this->objectService->method('getObject')->willReturn($object);
 	}//end resolvesTo()
 
