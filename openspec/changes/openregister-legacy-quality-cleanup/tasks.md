@@ -45,6 +45,15 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 9 (or-x5, 5 Dec run 8): LongVariable outside the baseline 33 -> 28. Three locals and two private properties renamed
       (LeafRegistration, CoreListenerRegistrar, ConnectionHealthReportBuilder, ObjectsController, ConfigPublishTarget). The other
       28 are constructor-promoted or public properties and parameters passed by name; renaming them breaks callers.
+      Slices 10-16 (or-x10, 6 Dec): phpmd.baseline.xml 399 -> 385. ElseExpression is gone from the baseline (AggregationController,
+      FileService, RenderObject x3, AnnotationNotificationDispatcher x3, MagicMapper: match arms, exclusive ifs, an early return, two
+      small helpers); 9 file-level ShortVariable entries dropped after renaming their locals. Outside the baseline (a full `phpmd lib`
+      scan of main takes ~24 min in the sandbox and reported 1,976 findings, StaticAccess 943, CouplingBetweenObjects 274,
+      BooleanArgumentFlag 168, ExcessiveClassComplexity 143, TooManyMethods 113): MissingImport 4 -> 0, UnusedLocalVariable 1 -> 0,
+      ShortVariable 61 -> ~44 (the rest are `$at` and other public parameters passed by name), ErrorControlOperator 25 -> 13 (reasoned
+      suppressions on temp-file cleanups, checked copies and regex validators; the bundled-file reads, image/PDF decoders and
+      inet_pton are left, removing their @ is a behaviour choice per site). ElseExpression outside: DeletedController::restoreFound and
+      ODataService::entity.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
