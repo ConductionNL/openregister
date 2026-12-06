@@ -771,7 +771,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	private static function assertKnownPlaceholders(string $format, string $path): void {
 		preg_match_all('/\{([^}]*)\}/', $format, $matches);
 		foreach ($matches[1] as $placeholder) {
-			if (preg_match('/^(seq(?::\d+)?|year|month)$/', $placeholder) !== 1) {
+			if (preg_match('/^(seq(?::\d+)?|year|month)$/D', $placeholder) !== 1) {
 				$message = '%s.format at \'%s\' uses unknown placeholder \'{%s}\'. It accepts {seq}, {seq:n}, {year} and {month}.';
 				throw self::refusal(message: sprintf($message, self::ANNOTATION, $path, $placeholder), path: $path);
 			}
