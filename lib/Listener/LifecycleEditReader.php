@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateMove;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 
 /**
@@ -157,6 +158,78 @@ class LifecycleEditReader {
 
 		return new LifecycleAttempt(edit: $edit, action: $matched[0], spec: $matched[1]);
 	}//end attemptOf()
+
+	/**
+	 * The declared transition a committed plain save moved the object along, or null.
+	 *
+	 * Null when the save did not change the lifecycle field to a text value,
+	 * when the engine named the move (it announces its own), when it was the
+	 * system writing declared state, or when no declared transition matches.
+	 * The match is the one the save path judged the move by.
+	 *
+	 * @param ObjectEntity      $saved  The object as stored now.
+	 * @param ObjectEntity|null $stored The object as it was before the save.
+	 *
+	 * @return TransitionMove|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function committedMoveOf(ObjectEntity $saved, ?ObjectEntity $stored): ?TransitionMove {
+		$move = $this->stateChangeOf(saved: $saved, stored: $stored);
+		if ($move === null || $this->engineOrSystemWrites(uuid: $move['move']->uuid) === true) {
+			return null;
+		}
+
+		$matched = $this->transitionResolver->resolve(transitions: $move['transitions'], move: $move['move']);
+		if ($matched === null) {
+			return null;
+		}
+
+		return new TransitionMove(action: $matched[0], from: $move['move']->from, to: $move['move']->to);
+	}//end committedMoveOf()
+
+	/**
+	 * The change of a declared lifecycle field to a text value, with the transitions that could explain it.
+	 *
+	 * @param ObjectEntity      $saved  The object as stored now.
+	 * @param ObjectEntity|null $stored The object as it was before the save.
+	 *
+	 * @return array{move: StateMove, transitions: array<array-key, mixed>}|null
+	 */
+	private function stateChangeOf(ObjectEntity $saved, ?ObjectEntity $stored): ?array {
+		$declaration = null;
+		if ($stored !== null) {
+			$declaration = $this->declarationOf(object: $saved);
+		}
+
+		if ($declaration === null || $declaration->edgesRefusal !== null || $declaration->hasTransitions() === false) {
+			return null;
+		}
+
+		$field = $declaration->field();
+		$from = (($stored->getObject() ?? [])[$field] ?? null);
+		$target = (($saved->getObject() ?? [])[$field] ?? null);
+		if (is_string($from) === false || is_string($target) === false || $target === '' || $from === $target) {
+			return null;
+		}
+
+		return [
+			'move' => new StateMove(uuid: (string)$saved->getUuid(), from: $from, to: $target),
+			'transitions' => (array)$declaration->transitions(),
+		];
+	}//end stateChangeOf()
+
+	/**
+	 * Whether the write in flight is the engine's named move or the system writing declared state.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 */
+	private function engineOrSystemWrites(string $uuid): bool {
+		return $this->transitionResolver->namesTransition(uuid: $uuid) === true
+			|| $this->transitionResolver->writesDeclaredState(uuid: $uuid) === true;
+	}//end engineOrSystemWrites()
 
 	/**
 	 * Whether this edit is the in-flight write of declared state (a seed or example-set refresh).
