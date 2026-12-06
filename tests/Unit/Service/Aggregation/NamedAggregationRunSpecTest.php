@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRun;
@@ -28,11 +30,11 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 *
 	 * @return NamedAggregationRun
 	 */
-	private function run(array $spec): NamedAggregationRun {
+	private function aggregation(array $spec): NamedAggregationRun {
 		$run       = new NamedAggregationRun(new Register(), new Schema(), 'perStatus');
 		$run->spec = $spec;
 		return $run;
-	}//end run()
+	}//end aggregation()
 
 	/**
 	 * An empty spec reads as empty everywhere.
@@ -40,7 +42,7 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptySpecReadsAsEmpty(): void {
-		$run = $this->run([]);
+		$run = $this->aggregation([]);
 
 		$this->assertSame('', $run->getMetric());
 		$this->assertNull($run->getMetrics());
@@ -61,8 +63,8 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetricWinsOverSelect(): void {
-		$this->assertSame('sum', $this->run(['metric' => 'sum', 'select' => 'count'])->getMetric());
-		$this->assertSame('count', $this->run(['select' => 'count'])->getMetric());
+		$this->assertSame('sum', $this->aggregation(['metric' => 'sum', 'select' => 'count'])->getMetric());
+		$this->assertSame('count', $this->aggregation(['select' => 'count'])->getMetric());
 	}//end testMetricWinsOverSelect()
 
 	/**
@@ -71,9 +73,9 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testMetricsMustBeANonEmptyArray(): void {
-		$this->assertSame([['metric' => 'count']], $this->run(['metrics' => [['metric' => 'count']]])->getMetrics());
-		$this->assertNull($this->run(['metrics' => []])->getMetrics());
-		$this->assertNull($this->run(['metrics' => 'count'])->getMetrics());
+		$this->assertSame([['metric' => 'count']], $this->aggregation(['metrics' => [['metric' => 'count']]])->getMetrics());
+		$this->assertNull($this->aggregation(['metrics' => []])->getMetrics());
+		$this->assertNull($this->aggregation(['metrics' => 'count'])->getMetrics());
 	}//end testMetricsMustBeANonEmptyArray()
 
 	/**
@@ -82,12 +84,12 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testFieldReaders(): void {
-		$text = $this->run(['field' => 'bedrag']);
+		$text = $this->aggregation(['field' => 'bedrag']);
 		$this->assertSame('bedrag', $text->getField());
 		$this->assertSame('bedrag', $text->getStringField());
 		$this->assertSame(['bedrag'], $text->getFieldNames());
 
-		$number = $this->run(['field' => 7]);
+		$number = $this->aggregation(['field' => 7]);
 		$this->assertSame(7, $number->getField());
 		$this->assertNull($number->getStringField());
 		$this->assertSame(['7'], $number->getFieldNames());
@@ -99,11 +101,11 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroupByAndJoinArgumentsAreArraysOnly(): void {
-		$listed = $this->run(['groupBy' => ['status'], 'join' => ['schema' => 'klant']]);
+		$listed = $this->aggregation(['groupBy' => ['status'], 'join' => ['schema' => 'klant']]);
 		$this->assertSame(['status'], $listed->getGroupByArg());
 		$this->assertSame(['schema' => 'klant'], $listed->getJoinArg());
 
-		$text = $this->run(['groupBy' => 'status', 'join' => 'klant']);
+		$text = $this->aggregation(['groupBy' => 'status', 'join' => 'klant']);
 		$this->assertSame('status', $text->getGroupBy());
 		$this->assertNull($text->getGroupByArg());
 		$this->assertSame('klant', $text->getJoin());
@@ -116,9 +118,9 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredFilterPrefersFilterOverWhere(): void {
-		$this->assertSame(['status' => 'open'], $this->run(['filter' => ['status' => 'open'], 'where' => ['x' => 1]])->getDeclaredFilter());
-		$this->assertSame(['x' => 1], $this->run(['where' => ['x' => 1]])->getDeclaredFilter());
-		$this->assertSame(['open'], $this->run(['filter' => 'open'])->getDeclaredFilter());
+		$this->assertSame(['status' => 'open'], $this->aggregation(['filter' => ['status' => 'open'], 'where' => ['x' => 1]])->getDeclaredFilter());
+		$this->assertSame(['x' => 1], $this->aggregation(['where' => ['x' => 1]])->getDeclaredFilter());
+		$this->assertSame(['open'], $this->aggregation(['filter' => 'open'])->getDeclaredFilter());
 	}//end testDeclaredFilterPrefersFilterOverWhere()
 
 	/**
@@ -127,9 +129,9 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testFromSchemaIsNonEmptyTextOnly(): void {
-		$this->assertSame('klant', $this->run(['from' => 'klant'])->getFromSchema());
-		$this->assertNull($this->run(['from' => ''])->getFromSchema());
-		$this->assertNull($this->run(['from' => 12])->getFromSchema());
+		$this->assertSame('klant', $this->aggregation(['from' => 'klant'])->getFromSchema());
+		$this->assertNull($this->aggregation(['from' => ''])->getFromSchema());
+		$this->assertNull($this->aggregation(['from' => 12])->getFromSchema());
 	}//end testFromSchemaIsNonEmptyTextOnly()
 
 	/**
@@ -138,7 +140,7 @@ final class NamedAggregationRunSpecTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnvelope(): void {
-		$run            = $this->run(['select' => 'avg', 'field' => ['nested']]);
+		$run            = $this->aggregation(['select' => 'avg', 'field' => ['nested']]);
 		$run->truncated = true;
 
 		$this->assertSame(

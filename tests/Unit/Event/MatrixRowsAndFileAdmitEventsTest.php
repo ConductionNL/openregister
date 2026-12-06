@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Event;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\FileRestrictionAdmitEvent;
 use OCA\OpenRegister\Event\MatrixRowsRequestedEvent;

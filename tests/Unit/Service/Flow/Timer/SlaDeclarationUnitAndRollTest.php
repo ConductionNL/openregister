@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Timer;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration;
@@ -48,6 +50,7 @@ final class SlaDeclarationUnitAndRollTest extends TestCase {
 			'null' => [null],
 			'list' => [['hours']],
 			'integer' => [1],
+			'true (loosely equal to any text)' => [true],
 		];
 	}//end refusedUnits()
 
@@ -95,6 +98,7 @@ final class SlaDeclarationUnitAndRollTest extends TestCase {
 			'whitespace only' => [' '],
 			'false' => [false],
 			'zero' => [0],
+			'true (loosely equal to any text)' => [true],
 		];
 	}//end refusedRolls()
 
