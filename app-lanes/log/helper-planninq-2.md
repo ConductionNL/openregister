@@ -1,0 +1,1 @@
+- 2026-12-06T20:54:03Z OVERFLOW run start (helper-planninq-2: planninq has no open change; dossiq/shillinq/learniq open tasks all gated or leased). START OVERFLOW openregister/unit-test-coverage (OutboundHttpClient async methods + head by name) branch app-lane/helper-planninq-2/utc-outbound-async (lease overflow-openregister-unit-test-coverage-helper-planninq-2)
