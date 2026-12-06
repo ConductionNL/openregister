@@ -112,6 +112,7 @@ final class SearchWiring {
 		StoredViewQueriesInterface::class => StoredViewQueries::class,
 		ViewNamingDocumentsInterface::class => ViewNamingDocuments::class,
 		\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class => \OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class,
+		\OCA\OpenRegister\Kernel\Contracts\ViewCreatorInterface::class => \OCA\OpenRegister\Search\Service\ViewService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class => \OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class,
 	];
 

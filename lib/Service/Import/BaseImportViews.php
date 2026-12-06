@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
+use OCA\OpenRegister\Kernel\Contracts\ViewCreatorInterface;
 use OCA\OpenRegister\Search\Service\ViewAudience;
 use OCA\OpenRegister\Search\Service\ViewDefinition;
 use OCA\OpenRegister\Search\Service\ViewEdit;
-use OCA\OpenRegister\Search\Service\ViewService;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,11 +45,11 @@ class BaseImportViews {
 	/**
 	 * Constructor.
 	 *
-	 * @param ViewService     $views  Saves the views.
+	 * @param ViewCreatorInterface $views  Saves the views.
 	 * @param LoggerInterface $logger Notes a view that could not be saved.
 	 */
 	public function __construct(
-		private readonly ViewService $views,
+		private readonly ViewCreatorInterface $views,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
