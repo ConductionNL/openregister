@@ -85,6 +85,8 @@ final class PathJsonDocxAndDefaultsObjectsTest extends TestCase {
 	}//end testTypedFieldsJsonInsertedPlacesEntriesAfterTheirKey()
 
 	/**
+	 * @param string ...$texts The text of each run.
+	 *
 	 * @return list<DOMElement>
 	 */
 	private function runs(string ...$texts): array {

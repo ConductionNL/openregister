@@ -164,7 +164,8 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 	public function testReadableFileIdsCap(): void {
 		$scope = new NearDuplicateScope($this->files());
 
-		$this->assertCount(NearDuplicateScope::MAX_FILES, $scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES)));
+		// File 9 is the one the stub refuses.
+		$this->assertCount(NearDuplicateScope::MAX_FILES - 1, $scope->readableFileIds([], null, range(1, NearDuplicateScope::MAX_FILES)));
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A near-duplicate scope may hold at most 5000 files');
