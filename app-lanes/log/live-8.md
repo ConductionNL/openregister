@@ -1,2 +1,4 @@
 - 2026-12-06T22:28:12Z START live-8 run 1 (live-8-20261206T222717-f19b83ce): repos thematiq filinq shillinq decidiq learniq
 - 2026-12-06T22:31:28Z START learniq/own-conformance-record-passes-wcag-aa branch app-lane/live-8/own-conformance-record-passes-wcag-aa (1.2 judgement pass: 2.4.2 shared titles first)
+- 2026-12-06T22:59:36Z LIVE learniq/own-conformance-record-passes-wcag-aa 1.2 judgement pass as admin (NC34+PG16, OR main, ci-seed+mbo): wcag-judgement.spec.ts 190/190, 3 fails fixed (2.4.2 shared titles, 4.1.2 toggles without aria-pressed, 2.4.4 two 'Optional lessons' menu entries), rerun 0 findings, 190 distinct titles
+- 2026-12-06T22:59:36Z MERGED learniq#3171 (d401da17)
