@@ -882,6 +882,9 @@ class RenderObject implements RenderObjectInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-nested-writeonly-paths-must-never-be-returned-on-any-read
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	public function redactWriteOnlyFromRows(array &$rows, bool $_rbac = true): void {
 		if (empty($rows) === true) {
@@ -1181,6 +1184,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @param Schema|null $schema The schema.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function masksReveals(?Schema $schema): bool {
 		return $schema !== null
@@ -2827,6 +2832,9 @@ class RenderObject implements RenderObjectInterface {
 	 * @return ObjectEntity[] The readable objects.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function readableExtendTargets(array $objects): array {
 		if ($this->runtime->container === null || $this->extendReads()->checked() === false || SystemOperationContext::isActive() === true) {
@@ -3307,6 +3315,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VirtualCalculations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRequestedCalculations(RenderRun $run): array {
 		$extend    = $run->context->selection->extend;
@@ -4403,6 +4413,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array The rendered object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderExtendedObject(ExtendDotRun $run, ObjectEntity $object): array {
 		$subExtend = $run->keyExtends;
@@ -4983,6 +4995,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return mixed The rendered row, or the raw key.
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveSourceRef(SourceRefRun $run, mixed $identifier): mixed {
 		if (is_scalar($identifier) === false) {
@@ -5127,6 +5141,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @return array The rendered data.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderRelated(ObjectEntity $object): array {
 		return $this->render(entity: $object, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 1, visitedIds: [])))->jsonSerialize();
@@ -5667,6 +5683,8 @@ class RenderObject implements RenderObjectInterface {
 	 * @psalm-return list<ObjectEntity>
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderPage(PageRender $page, array $entities): array {
 		$renderedEntities = [];

@@ -310,6 +310,8 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 * @param HandoffAnnotationEntry $entry The entry.
 	 *
 	 * @return HandoffMappingChecks The rules for its `mapping` block.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function mappingChecksFor(HandoffAnnotationEntry $entry): HandoffMappingChecks {
 		$kindUri = $entry->kindUri();

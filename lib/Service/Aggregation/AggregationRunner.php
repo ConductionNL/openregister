@@ -544,6 +544,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
 		$declared = $this->placeholders->resolveArray($run->getDeclaredFilter());
@@ -972,6 +974,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return AggregationQuery
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveAdhocQuery(AggregationQuery $query, Schema $schema): AggregationQuery {
 		return AggregationQuery::create(
@@ -2134,6 +2139,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param array<string, mixed> $entry The metric entry.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function metricEntryKey(array $entry): string {
 		$alias = ($entry['as'] ?? null);
@@ -2163,6 +2170,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return array<int, string> Ordered, de-duplicated group field names.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveGroupFields(mixed $groupBy): array {
 		$fields = [];
@@ -2473,6 +2482,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function criterionMatches(mixed $value, mixed $criterion): bool {
 		// `IS NULL` / `IS NOT NULL` / `{isnull: bool}`, the list endpoint's
@@ -2576,6 +2587,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * The implemented operators, each as a check of (row value, operand).
 	 *
 	 * @return array<string, \Closure(mixed, mixed): bool>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function operatorChecks(): array {
 		return $this->operatorChecks ??= [
@@ -3333,6 +3346,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function addNativeFilterPredicates(NativeAggregationQuery $query, array $filter): void {
 		foreach ($filter as $name => $value) {
@@ -3439,6 +3454,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param NativeOperatorTerm $term   The operator and its operand
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function addOperatorPredicate(NativeFilterColumn $target, NativeOperatorTerm $term): void {
 		if ($term->operator === 'in' || $term->operator === 'notIn') {
@@ -3853,6 +3870,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param NativeAggregationRequest $request The register, schema and aggregation asked.
 	 *
 	 * @return list<array{0: string, 1: array<string, mixed>}>|null Response key and native result per entry.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function nativePerMetric(NativeAggregationRequest $request): ?array {
 		$spec = $request->spec;
