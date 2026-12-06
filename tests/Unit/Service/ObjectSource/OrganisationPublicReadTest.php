@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\OrganisationPublication;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\EventDispatcher\Event;
@@ -47,6 +48,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
  * @covers \OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent
+ * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationPublication
  * @uses   \OCA\OpenRegister\Db\Organisation
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\RegisterSchema
@@ -118,12 +120,12 @@ final class OrganisationPublicReadTest extends TestCase {
 	/**
 	 * Build the provider with a dispatcher that plays one publishing app.
 	 *
-	 * @param bool $withDispatcher False to build it without a dispatcher.
+	 * @param bool $withDispatcher False to build it without the publication question.
 	 *
 	 * @return OrganisationObjectSourceProvider The provider under test.
 	 */
 	private function provider(bool $withDispatcher = true): OrganisationObjectSourceProvider {
-		$dispatcher = null;
+		$publication = null;
 		if ($withDispatcher === true) {
 			$dispatcher = $this->createMock(IEventDispatcher::class);
 			$dispatcher->method('dispatchTyped')->willReturnCallback(
@@ -142,6 +144,11 @@ final class OrganisationPublicReadTest extends TestCase {
 					}
 				}
 			);
+			$publication = new OrganisationPublication(
+				organisationMapper: $this->organisationMapper,
+				eventDispatcher: $dispatcher,
+				logger: $this->createMock(LoggerInterface::class)
+			);
 		}
 
 		return new OrganisationObjectSourceProvider(
@@ -149,7 +156,7 @@ final class OrganisationPublicReadTest extends TestCase {
 			actingUser: new OrganisationActingUser(userSession: $this->userSession, groupManager: $this->groupManager),
 			logger: $this->createMock(LoggerInterface::class),
 			organisationService: $this->createMock(OrganisationService::class),
-			eventDispatcher: $dispatcher
+			publication: $publication
 		);
 	}//end provider()
 

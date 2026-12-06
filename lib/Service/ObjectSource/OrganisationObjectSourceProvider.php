@@ -74,12 +74,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\SourcedObjectNotFoundException;
 use RuntimeException;
@@ -130,8 +128,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *                                                          which owns slug generation,
 	 *                                                          owner assignment and the
 	 *                                                          admin-group RBAC grant.
-	 * @param IEventDispatcher|null        $eventDispatcher     Asks the apps which organisations
-	 *                                                          they publish (REQ-ORP-108); without
+	 * @param OrganisationPublication|null $publication         Which organisations the apps
+	 *                                                          publish (REQ-ORP-108); without
 	 *                                                          it nothing is published.
 	 *
 	 * @return void
@@ -141,7 +139,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly OrganisationActingUser $actingUser,
 		private readonly LoggerInterface $logger,
 		private readonly OrganisationServiceInterface $organisationService,
-		private readonly ?IEventDispatcher $eventDispatcher=null,
+		private readonly ?OrganisationPublication $publication=null,
 	) {
 	}//end __construct()
 
@@ -587,9 +585,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			return true;
 		}
 
-		$uuid = (string)$organisation->getUuid();
-
-		return in_array($uuid, $this->publishedUuids(candidates: [$uuid]), true);
+		return $this->publication?->isPublished(uuid: (string)$organisation->getUuid()) === true;
 	}//end mayRead()
 
 	/**
@@ -617,66 +613,6 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 			return false;
 		}
 	}//end mayReadAsMember()
-
-	/**
-	 * The organisations an app has published, failing closed to none.
-	 *
-	 * Asks every listener of {@see OrganisationPublicationRequestedEvent}. No
-	 * dispatcher, a listener that throws, or no listener at all: nothing is
-	 * published, so the projection answers exactly as it did without this.
-	 *
-	 * @param array<int, string>|null $candidates The uuids asked about, or null for all published.
-	 *
-	 * @return array<int, string> The published uuids.
-	 *
-	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
-	 */
-	private function publishedUuids(?array $candidates): array {
-		if ($this->eventDispatcher === null) {
-			return [];
-		}
-
-		$event = new OrganisationPublicationRequestedEvent(candidates: $candidates);
-		try {
-			$this->eventDispatcher->dispatchTyped($event);
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:organisation-source] publication question failed, nothing published: ' . $e->getMessage());
-			return [];
-		}
-
-		return $event->getPublished();
-	}//end publishedUuids()
-
-	/**
-	 * The published organisations a non-administrator may list besides their own.
-	 *
-	 * @param array<int, Organisation> $own The organisations the caller already sees.
-	 *
-	 * @return array<int, Organisation> The published ones not among them, failing closed to none.
-	 *
-	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
-	 */
-	private function publishedOrganisations(array $own): array {
-		$seen = [];
-		foreach ($own as $organisation) {
-			$seen[(string)$organisation->getUuid()] = true;
-		}
-
-		$uuids = array_values(array_filter(
-			$this->publishedUuids(candidates: null),
-			static fn (string $uuid): bool => isset($seen[$uuid]) === false
-		));
-		if ($uuids === []) {
-			return [];
-		}
-
-		try {
-			return array_values($this->organisationMapper->findMultipleByUuid($uuids));
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:organisation-source] could not read published organisations: ' . $e->getMessage());
-			return [];
-		}
-	}//end publishedOrganisations()
 
 	/**
 	 * The organisations visible to the acting user, failing closed to an empty list.
@@ -711,7 +647,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 
 		// Anyone who is not an administrator also lists what an app has
 		// published (REQ-ORP-108): an anonymous caller sees only that.
-		$organisations = array_merge(array_values($organisations), $this->publishedOrganisations(own: $organisations));
+		$published     = ($this->publication?->publishedOrganisations(own: $organisations) ?? []);
+		$organisations = array_merge(array_values($organisations), $published);
 		$visible       = array_values(self::matching(organisations: $organisations, search: $search));
 
 		if ($acting === null) {
