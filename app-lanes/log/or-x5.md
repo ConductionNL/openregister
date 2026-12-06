@@ -130,3 +130,4 @@
 - 2026-12-06T11:12:11Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13163 (da37058e; FlowItemPlacement::pinnedItems 6, OasValidationReport::referenceRepair 3, OwnedWebhookView::holdsTheRight 3; 9/9 mutations killed). Closed my own #13162: opened on run 17's reused branch utc-uncalled-methods-3 (stale remote) [skip ci]
 - 2026-12-06T11:13:23Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13165 (b708d564; GitHubRepoReader::blobPaths 6 tests, 6/6 mutations killed) [skip ci]
 - 2026-12-06T11:14:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13168 (7fd9f69c; CalculationRematerialiser::countUpTo 4, HarvestPipelineService::protectedFieldsOf 3; 5/5 mutations killed) [skip ci]
+- 2026-12-06T11:16:00Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13170 (d33678cf; PublicFormDefinition::fieldsFromSchema 5, FileInputReader::detectMimeType 2; 7/7 mutations killed) [skip ci]
