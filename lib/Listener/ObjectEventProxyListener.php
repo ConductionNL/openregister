@@ -694,6 +694,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * Shares the write-path probe's flag file so one `touch` arms both, and
 	 * costs a single `file_exists` per process when off.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A diagnostics flag; a path outside open_basedir reads as off without a warning.
+	 *
 	 * @return boolean
 	 */
 	private function traceEnabled(): bool {
@@ -720,6 +722,8 @@ final class ObjectEventProxyListener implements IEventListener {
 	 * time spent inside the listener handlers it invoked. That is the number
 	 * the mechanism has to beat, since a filter that costs more than the
 	 * handlers it skips is a net loss.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
 	 *
 	 * @return void
 	 */

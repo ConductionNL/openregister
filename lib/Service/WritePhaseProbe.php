@@ -107,6 +107,8 @@ final class WritePhaseProbe {
 	/**
 	 * Whether tracing is on, resolved from the flag file once per process.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A diagnostics flag; a path outside open_basedir reads as off without a warning.
+	 *
 	 * @return bool
 	 */
 	private static function enabled(): bool {
@@ -223,6 +225,8 @@ final class WritePhaseProbe {
 	 * nothing, which is exactly why search and single-read looked
 	 * unmeasurable.
 	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A best-effort diagnostics write; a failed write must not break the request.
+	 *
 	 * @return void
 	 */
 	public static function flush(): void {
@@ -287,6 +291,8 @@ final class WritePhaseProbe {
 
 	/**
 	 * The opcache statistics, when opcache reports them.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) opcache_get_status warns when restricted; that reads as no statistics.
 	 *
 	 * @return string Empty when opcache is absent or reports nothing.
 	 */
