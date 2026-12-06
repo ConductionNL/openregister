@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use DateTime;
+use RuntimeException;
 
 /**
  * Runs the gather -> fetch -> import pipeline for one source.
@@ -139,7 +141,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 	 */
 	public function runBatch(HarvestRun $harvest, IBatchSourceFetcher $fetcher): array {
 		if ($this->http === null) {
-			throw new \RuntimeException('A batch fetcher needs the harvest HTTP client; none is configured.');
+			throw new RuntimeException('A batch fetcher needs the harvest HTTP client; none is configured.');
 		}
 
 		$batch = $fetcher->gatherItems(source: $harvest->source, since: $harvest->since, http: $this->http)
@@ -815,7 +817,7 @@ class HarvestPipelineService implements HarvestPipelineServiceInterface {
 		$item->record->setObjectUuid($objectUuid);
 		$item->record->setConflictReason(null);
 		// The harvest's own write: a later local edit is one after this moment.
-		$item->record->setLastAppliedAt(new \DateTime());
+		$item->record->setLastAppliedAt(new DateTime());
 		$this->syncRecordMapper->transitionStatus(record: $item->record, newStatus: SyncRecordStatus::IMPORTED);
 	}//end settleImported()
 

@@ -105,8 +105,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-		$rbac = ($query['_rbac'] ?? true);
-		if ($rbac === false || $rbac === 'false' || $rbac === '0' || $rbac === 0
+		if (self::rbacOff(value: ($query['_rbac'] ?? true)) === true
 			|| SystemOperationContext::isActive() === true
 			|| $schema->hasPropertyAuthorization() === false
 		) {
@@ -127,6 +126,17 @@ class RelatedRowQueryApplier {
 			}
 		}
 	}//end refuseUnreadableFilterOrSort()
+
+	/**
+	 * Whether a query's `_rbac` value switches RBAC off: false, 'false', '0' or 0.
+	 *
+	 * @param mixed $value The `_rbac` value.
+	 *
+	 * @return bool
+	 */
+	private static function rbacOff(mixed $value): bool {
+		return in_array($value, [false, 'false', '0', 0], true);
+	}//end rbacOff()
 
 	/**
 	 * Narrow a query by every `_related` block it carries.
@@ -271,12 +281,12 @@ class RelatedRowQueryApplier {
 		);
 		$subquery = $this->subquery(run: $run, source: $source);
 		$clause   = new RelatedRowExistsClause();
-		$on       = $clause->joinOn(filter: $filter, subquery: $subquery);
-		foreach ($on['parameters'] as $name => $value) {
+		$joinOn   = $clause->joinOn(filter: $filter, subquery: $subquery);
+		foreach ($joinOn['parameters'] as $name => $value) {
 			$target->qb->setParameter($name, $value);
 		}
 
-		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $on['sql']);
+		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
 
 		return $clause->innerFieldExpression(subquery: $subquery, field: $field);
 	}//end joinReferenceForFacet()
@@ -540,7 +550,7 @@ class RelatedRowQueryApplier {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findSchema(string $name, ?Register $register = null): ?Schema {
 		$scoped = (new SchemaRefInRegister(schemas: $this->lookups->schemaMapper))->findInRegister(schemaRef: $name, register: $register);

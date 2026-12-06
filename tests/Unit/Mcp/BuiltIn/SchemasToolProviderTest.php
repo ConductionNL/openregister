@@ -62,10 +62,24 @@ class SchemasToolProviderTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function mockSchema(array $data): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn($data);
+		$schema = new Schema();
+		foreach ($data as $field => $value) {
+			$schema->{'set' . ucfirst($field)}($value);
+		}
+
 		return $schema;
 	}//end mockSchema()
+
+	/**
+	 * The id and title of a serialised schema, the part of the real serialisation these tests check.
+	 *
+	 * @param array<string, mixed> $serialised The tool's answer for one schema.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shown(array $serialised): array {
+		return array_filter(['id' => $serialised['id'] ?? null, 'title' => $serialised['title'] ?? null], static fn ($value): bool => $value !== null);
+	}//end shown()
 
 	/**
 	 * A provider acting for a plain user in the given groups.
@@ -257,7 +271,7 @@ class SchemasToolProviderTest extends TestCase {
 			->with(limit: null, offset: null)
 			->willReturn([$this->mockSchema(['id' => 1]), $this->mockSchema(['id' => 2])]);
 
-		$this->assertSame([['id' => 1], ['id' => 2]], $this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'list']));
+		$this->assertSame([['id' => 1], ['id' => 2]], array_map(self::shown(...), $this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'list'])));
 
 	}//end testListReturnsSerializedSchemas()
 
@@ -279,7 +293,7 @@ class SchemasToolProviderTest extends TestCase {
 	public function testGetReturnsSerializedSchema(): void {
 		$this->schemaMapper->expects($this->once())->method('find')->with(11)->willReturn($this->mockSchema(['id' => 11]));
 
-		$this->assertSame(['id' => 11], $this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'get', 'id' => 11]));
+		$this->assertSame(['id' => 11], self::shown($this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'get', 'id' => 11])));
 
 	}//end testGetReturnsSerializedSchema()
 
@@ -298,7 +312,7 @@ class SchemasToolProviderTest extends TestCase {
 			->with(object: ['title' => 'S'])
 			->willReturn($this->mockSchema(['id' => 12, 'title' => 'S']));
 
-		$this->assertSame(['id' => 12, 'title' => 'S'], $this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'create', 'data' => ['title' => 'S']]));
+		$this->assertSame(['id' => 12, 'title' => 'S'], self::shown($this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'create', 'data' => ['title' => 'S']])));
 
 	}//end testCreateReturnsSerializedSchema()
 
@@ -317,7 +331,7 @@ class SchemasToolProviderTest extends TestCase {
 			->with(id: 5, object: ['title' => 'Edited'])
 			->willReturn($this->mockSchema(['id' => 5, 'title' => 'Edited']));
 
-		$this->assertSame(['id' => 5, 'title' => 'Edited'], $this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'update', 'id' => 5, 'data' => ['title' => 'Edited']]));
+		$this->assertSame(['id' => 5, 'title' => 'Edited'], self::shown($this->provider->invokeTool(SchemasToolProvider::TOOL_ID, ['action' => 'update', 'id' => 5, 'data' => ['title' => 'Edited']])));
 
 	}//end testUpdateReturnsSerializedSchema()
 

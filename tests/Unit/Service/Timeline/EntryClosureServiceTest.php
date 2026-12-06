@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
  * A record closed to new entries (object-archive-state C29.4, REQ-OAS-006): closing needs the manage
  * right and a reason and is audited; a closed record refuses a new entry naming the closure.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 #[CoversClass(EntryClosureService::class)]
 #[CoversClass(EntriesClosedException::class)]

@@ -168,7 +168,11 @@ final class FormBodyValidator {
 			return $this->validator;
 		}
 
-		$raw    = @file_get_contents(self::SCHEMA_FILE);
+		$raw = false;
+		if (is_readable(self::SCHEMA_FILE) === true) {
+			$raw = file_get_contents(self::SCHEMA_FILE);
+		}
+
 		$schema = json_decode((string)$raw);
 		if ($raw === false || ($schema instanceof stdClass) === false || is_string($schema->{'$id'} ?? null) === false) {
 			throw new RuntimeException('The manifest schema is missing; run scripts/sync-manifest-schema.sh.');

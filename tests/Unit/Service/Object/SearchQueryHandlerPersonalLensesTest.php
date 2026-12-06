@@ -55,9 +55,9 @@ class SearchQueryHandlerPersonalLensesTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(?string $uid = 'alice', ?ReadHistoryService $readHistory = null): SearchQueryHandler {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
+
 
 		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);

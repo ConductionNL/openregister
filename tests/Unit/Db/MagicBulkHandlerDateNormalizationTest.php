@@ -41,7 +41,6 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -66,7 +65,6 @@ class MagicBulkHandlerDateNormalizationTest extends TestCase {
 		// A REAL normaliser: the point of this test is the stored format.
 		$this->handler = new MagicBulkHandler(
 			sql: new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $logger),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			dateTimeNormalizer: new DateTimeNormalizer($logger)
 		);
 

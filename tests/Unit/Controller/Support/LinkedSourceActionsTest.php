@@ -75,7 +75,7 @@ class LinkedSourceActionsTest extends TestCase {
 	}
 
 	public function testLinkByIdPassesTheObjectAndTheIntegerId(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$seen   = [];
 		$action = (new LinkedSourceActions($this->request(['cardId' => '42'])))->linkById(
 			'cardId',
@@ -101,7 +101,7 @@ class LinkedSourceActionsTest extends TestCase {
 		};
 
 		foreach ([[], ['cardId' => '0'], ['cardId' => 'abc']] as $params) {
-			$response = (new LinkedSourceActions($this->request($params)))->linkById('cardId', $link)($this->createMock(ObjectEntity::class));
+			$response = (new LinkedSourceActions($this->request($params)))->linkById('cardId', $link)(new ObjectEntity());
 			$this->assertSame(400, $response->getStatus());
 			$this->assertSame(['error' => 'cardId is required'], $response->getData());
 		}
@@ -119,7 +119,7 @@ class LinkedSourceActionsTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(201, $action($this->createMock(ObjectEntity::class))->getStatus());
+		$this->assertSame(201, $action(new ObjectEntity())->getStatus());
 		$this->assertSame(['https://x', 'X'], $seen);
 	}
 
@@ -129,7 +129,7 @@ class LinkedSourceActionsTest extends TestCase {
 			static fn (): JsonSerializable => throw new \LogicException('must not link')
 		);
 
-		$response = $action($this->createMock(ObjectEntity::class));
+		$response = $action(new ObjectEntity());
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => 'url is required'], $response->getData());
@@ -138,12 +138,12 @@ class LinkedSourceActionsTest extends TestCase {
 			['url', 'title'],
 			static fn (): JsonSerializable => throw new \LogicException('must not link')
 		);
-		$this->assertSame(['error' => 'title is required'], $second($this->createMock(ObjectEntity::class))->getData());
+		$this->assertSame(['error' => 'title is required'], $second(new ObjectEntity())->getData());
 	}
 
 	public function testUnlinkPassesTheObjectUuid(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-1');
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-1');
 		$seen = null;
 
 		$response = LinkedSourceActions::unlink(static function (string $uuid) use (&$seen): void {

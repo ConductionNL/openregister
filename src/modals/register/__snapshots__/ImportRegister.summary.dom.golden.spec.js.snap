@@ -2,19 +2,19 @@
 
 exports[`ImportRegister import summary lists the supported file types before a file is picked 1`] = `
 "<div class="fileTypes">
-  <p class="fileTypesTitle">Supported file types:</p>
+  <p class="fileTypesTitle">t:Supported file types:</p>
   <ul class="fileTypesList">
     <li><strong>JSON</strong> - Register configuration and objects.<br><em>You can create or update objects for multiple schemas at once.</em></li>
     <li><strong>Excel</strong> (.xlsx, .xls) - Objects data.<br><em>You can create or update objects for multiple schemas at once.</em></li>
     <li><strong>CSV</strong> - Objects data.<br><em>You can only update one schema within a register.</em></li>
   </ul>
   <div class="importRequirements">
-    <p class="requirementsTitle"><strong>Import Requirements:</strong></p>
+    <p class="requirementsTitle"><strong>t:Import requirements:</strong></p>
     <ul class="requirementsList">
-      <li> Every sheet must have an <strong>"id"</strong> column for object identification </li>
-      <li> Empty "id" values create new objects, existing "id" values update objects </li>
-      <li> ID values must be valid UUID format (e.g., 123e4567-e89b-12d3-a456-426614174000) </li>
-      <li> Metadata columns (starting with "_") are automatically ignored </li>
+      <li>t:Every sheet needs an "id" column that identifies the object</li>
+      <li>t:An empty "id" creates a new object, an existing "id" updates it</li>
+      <li>t:An "id" must be a valid UUID, for example {example}</li>
+      <li>t:Metadata columns (starting with "_") are ignored</li>
     </ul>
   </div>
 </div>"
@@ -24,17 +24,17 @@ exports[`ImportRegister import summary renders the summary rows and every expand
 "<div class="importResults">
   <!-- Summary Table -->
   <div class="summaryTable">
-    <h3>Import Summary</h3>
+    <h3>t:Import summary</h3>
     <table class="sheetSummaryTable">
       <thead>
         <tr>
-          <th scope="col">Sheet</th>
-          <th scope="col">Found</th>
+          <th scope="col">t:Sheet</th>
+          <th scope="col">t:Found</th>
           <th scope="col">t:Created</th>
           <th scope="col">t:Updated</th>
           <th scope="col">t:Unchanged</th>
           <th scope="col">t:Invalid</th>
-          <th scope="col">Errors</th>
+          <th scope="col">t:Errors</th>
           <th scope="col">t:Total</th>
         </tr>
       </thead>
@@ -42,7 +42,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
         <tr>
           <td class="sheetName">Missing
             <!--v-if-->
-            <div class="errorInfo"><small class="errorText">Missing required "id" column</small></div>
+            <div class="errorInfo"><small class="errorText">t:Missing required "id" column</small></div>
             <!--v-if-->
             <!--v-if-->
             <!--v-if-->
@@ -65,8 +65,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
               <table class="errorTable">
                 <thead>
                   <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Error Type</th>
+                    <th scope="col">t:Row</th>
+                    <th scope="col">t:Error type</th>
                     <th scope="col">t:Error Message</th>
                     <th scope="col">t:Data</th>
                   </tr>
@@ -78,7 +78,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                     <td class="errorMessage">no id
                       <!--v-if-->
                     </td>
-                    <td class="errorData"><span class="noData">No data</span></td>
+                    <td class="errorData"><span class="noData">t:No data</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -88,7 +88,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
         <tr>
           <td class="sheetName">BadUuid
             <!--v-if-->
-            <div class="errorInfo"><small class="errorText">Invalid UUID format in ID column</small></div>
+            <div class="errorInfo"><small class="errorText">t:Invalid UUID format in the id column</small></div>
             <!--v-if-->
             <!--v-if-->
             <!--v-if-->
@@ -111,8 +111,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
               <table class="errorTable">
                 <thead>
                   <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Error Type</th>
+                    <th scope="col">t:Row</th>
+                    <th scope="col">t:Error type</th>
                     <th scope="col">t:Error Message</th>
                     <th scope="col">t:Data</th>
                   </tr>
@@ -135,8 +135,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
           </td>
         </tr>
         <tr>
-          <td class="sheetName">Invalid <div class="schemaInfo"><small>Schema: Person</small></div>
-            <div class="errorInfo"><small class="errorText">1 objects failed validation</small></div>
+          <td class="sheetName">Invalid <div class="schemaInfo"><small>t:Schema: Person</small></div>
+            <div class="errorInfo"><small class="errorText">t:Objects that failed validation: {count}</small></div>
             <!--v-if-->
             <!--v-if-->
             <!--v-if-->
@@ -159,8 +159,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
               <table class="errorTable">
                 <thead>
                   <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Error Type</th>
+                    <th scope="col">t:Row</th>
+                    <th scope="col">t:Error type</th>
                     <th scope="col">t:Error Message</th>
                     <th scope="col">t:Data</th>
                   </tr>
@@ -169,9 +169,9 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr class="errorRow">
                     <td class="errorRowNumber">3</td>
                     <td class="errorType">ValidationException</td>
-                    <td class="errorMessage">nope <div class="errorDebugInfo"><small>File: f</small><br><small>Line: 4</small><br><small>Class: C</small></div>
+                    <td class="errorMessage">nope <div class="errorDebugInfo"><small>t:File: f</small><br><small>t:Line: 4</small><br><small>t:Class: C</small></div>
                     </td>
-                    <td class="errorData"><span class="noData">No data</span></td>
+                    <td class="errorData"><span class="noData">t:No data</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -183,8 +183,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
             <!--v-if-->
             <!--v-if-->
             <!--v-if-->
-            <div class="infoInfo"><small class="infoText">Sheet appears empty or has no matching data</small></div>
-            <div class="debugInfo"><small class="debugText"> Headers: a, b<br> Schema properties: c</small></div>
+            <div class="infoInfo"><small class="infoText">t:The sheet is empty or has no matching data</small></div>
+            <div class="debugInfo"><small class="debugText">t:Headers: a, b<br> t:Schema properties: c</small></div>
           </td>
           <td class="statCell found">0</td>
           <td class="statCell created">0</td>
@@ -202,7 +202,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
         <tr>
           <td class="sheetName">NoMatch
             <!--v-if-->
-            <div class="errorInfo"><small class="errorText">No data found - check schema matching or cache issues</small></div>
+            <div class="errorInfo"><small class="errorText">t:No data found. Check the schema matching or the cache.</small></div>
             <!--v-if-->
             <!--v-if-->
             <!--v-if-->
@@ -225,8 +225,8 @@ exports[`ImportRegister import summary renders the summary rows and every expand
               <table class="errorTable">
                 <thead>
                   <tr>
-                    <th scope="col">Row</th>
-                    <th scope="col">Error Type</th>
+                    <th scope="col">t:Row</th>
+                    <th scope="col">t:Error type</th>
                     <th scope="col">t:Error Message</th>
                     <th scope="col">t:Data</th>
                   </tr>
@@ -238,7 +238,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                     <td class="errorMessage">cache miss
                       <!--v-if-->
                     </td>
-                    <td class="errorData"><span class="noData">No data</span></td>
+                    <td class="errorData"><span class="noData">t:No data</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -269,6 +269,6 @@ exports[`ImportRegister import summary renders the summary rows and every expand
       </tbody>
     </table>
   </div>
-  <x-closecancelbutton label="Close" variant="secondary" style="margin-top: 1rem;"></x-closecancelbutton>
+  <x-closecancelbutton label="t:Close" variant="secondary" style="margin-top: 1rem;"></x-closecancelbutton>
 </div>"
 `;

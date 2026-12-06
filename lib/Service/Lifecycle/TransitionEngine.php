@@ -170,6 +170,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Reads an edges-mode lifecycle's transitions off the object's definition.
+	 *
+	 * @var LifecycleEdgeResolver|null
+	 */
+	private readonly ?LifecycleEdgeResolver $edgeResolver;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
@@ -197,6 +204,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->graphMoves = new GraphMoveCatalogue();
 	}//end __construct()
 
@@ -567,7 +575,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			throw new RuntimeException(
 				sprintf('Schema "%s" does not declare x-openregister-lifecycle.', (string)$schema->getSlug())
@@ -1079,7 +1087,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			return [];
 		}
@@ -2166,6 +2174,37 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return null;
 		}
 	}//end loadSchema()
+
+	/**
+	 * The lifecycle annotation as it applies to one object.
+	 *
+	 * In edges mode the object's definition's edges stand in for `transitions`,
+	 * so the named move and the available actions are the static path's own
+	 * code. No definition, two, or no resolver leave `transitions` empty: no
+	 * action is offered and a named move is "not declared". The listeners on
+	 * the save path refuse the write with the specific code.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array<string, mixed>|null The annotation, or null when absent.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function lifecycleAnnotationFor(Schema $schema, ObjectEntity $object): ?array {
+		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === false || $edges === []) {
+			return $annotation;
+		}
+
+		$annotation['transitions'] = [];
+		if ($this->edgeResolver !== null) {
+			$annotation['transitions'] = $this->edgeResolver->transitionsFor(object: $object, edges: $edges)['transitions'];
+		}
+
+		return $annotation;
+	}//end lifecycleAnnotationFor()
 
 	/**
 	 * Pull the `x-openregister-lifecycle` annotation off a schema.

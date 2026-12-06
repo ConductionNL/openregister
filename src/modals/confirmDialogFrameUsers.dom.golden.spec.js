@@ -372,7 +372,8 @@ function dom(wrapper) {
  * @return {Array} The NcButton wrappers
  */
 function buttons(wrapper) {
-	return wrapper.findAllComponents({ name: 'NcButton' })
+	// The footer's buttons: the dialog shell's header close button is not one of them.
+	return wrapper.findAllComponents({ name: 'NcButton' }).filter((b) => b.attributes('data-testid') !== 'cn-dialog-close')
 }
 
 /**

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * that is not a plain lower-case identifier is ignored in favour of the
  * default; a submitted one is refused unless `pg_ts_config` lists it.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 class TextSearchConfiguration {
 
@@ -92,7 +92,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return bool True on PostgreSQL.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function isPostgres(): bool {
 		return stripos($this->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -103,7 +103,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The configuration name, a plain identifier.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function configured(): string {
 		$stored = strtolower(trim($this->appConfig->getValueString(self::APP, self::KEY, self::DEFAULT)));
@@ -119,7 +119,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string|null The configuration name, or null when this database does not stem.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function active(): ?string {
 		if ($this->isPostgres() === false) {
@@ -134,7 +134,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string|false The configuration on PostgreSQL, false elsewhere.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function stemming(): string|false {
 		return ($this->active() ?? false);
@@ -145,7 +145,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return list<string> The names, sorted.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function available(): array {
 		if ($this->isPostgres() === false) {
@@ -172,7 +172,7 @@ class TextSearchConfiguration {
 	 *
 	 * @throws InvalidArgumentException When this database does not stem, or does not list the name.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function save(mixed $name): string {
 		$name = $this->validated(name: $name);
@@ -190,7 +190,7 @@ class TextSearchConfiguration {
 	 *
 	 * @throws InvalidArgumentException When it is not usable here.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function validated(mixed $name): string {
 		if ($this->isPostgres() === false) {
@@ -219,7 +219,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The SQL expression.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function vector(string $config, string $column): string {
 		return "to_tsvector('".$config."', COALESCE(CAST(".$column." AS TEXT), ''))";
@@ -233,7 +233,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The SQL expression.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function metadataVector(string $config, string $prefix=''): string {
 		$parts = [];
@@ -253,7 +253,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The `CREATE INDEX IF NOT EXISTS` statement.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function metadataIndexSql(string $config, string $tableName, string $fullTableName): string {
 		return 'CREATE INDEX IF NOT EXISTS '.$tableName.'_tsv_idx ON '.$fullTableName
@@ -268,7 +268,7 @@ class TextSearchConfiguration {
 	 *
 	 * @return string The SQL expression.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function query(string $config, string $quotedTerm): string {
 		return "plainto_tsquery('".$config."', ".$quotedTerm.")";

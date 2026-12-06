@@ -1,7 +1,7 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
-		name="Confirm Rebase Operation"
+		:name="t('openregister', 'Confirm rebase')"
 		@closing="$emit('closing')">
 		<div class="rebase-dialog-content">
 			<h3>⚠️ {{ t('openregister', 'Confirm rebase') }}</h3>
@@ -20,18 +20,18 @@
 				</template>
 			</SettingsDialogActions>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcDialog } from '@nextcloud/vue'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
 
 export default {
 	name: 'RebaseConfirmationDialog',
-	components: { NcDialog, Refresh, SettingsDialogActions },
+	components: { CnDialog, Refresh, SettingsDialogActions },
 	props: {
 		open: { type: Boolean, required: true },
 		rebasing: { type: Boolean, default: false },

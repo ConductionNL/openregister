@@ -78,12 +78,9 @@ class ArchivalNominationServiceTest extends TestCase {
 	 * @return Schema&MockObject The schema.
 	 */
 	private function schema(array $archive, array $configuration = []): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getArchive', 'getConfiguration'])
-			->getMock();
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}

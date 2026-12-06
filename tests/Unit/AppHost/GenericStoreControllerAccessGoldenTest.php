@@ -88,7 +88,7 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
         $service = $this->getMockBuilder(GenericStoreService::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'publish'])->getMock();
         $service->method('resolve')->willReturnCallback($resolver);
         $service->method('search')->willReturnCallback($searcher);
-        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes'])->getMock();
+        $catalog = $this->getMockBuilder(FederatedStoreCatalog::class)->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes', 'typeNames'])->getMock();
         // Every declared type is owned here: this golden records access outcomes, not ownership.
         $catalog->method('ownedTypes')->willReturnCallback(static fn (array $typeIds): array => $typeIds);
         $catalog->method('resolve')->willReturnCallback($resolver);
@@ -222,6 +222,12 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
         if (array_key_exists(key: 'installed', array: $data) === true) {
             $this->assertSame(expected: [], actual: $data['installed']);
             unset($data['installed']);
+        }
+
+        // Kind names ride along too; the catalogue mock names no type, so it is an empty object.
+        if (array_key_exists(key: 'kindNames', array: $data) === true) {
+            $this->assertEquals(expected: new \stdClass(), actual: $data['kindNames']);
+            unset($data['kindNames']);
         }
 
         $this->assertSame($body, $data);

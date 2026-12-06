@@ -915,7 +915,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return PropertyAccessRequest The request with the user, their groups and Nextcloud's administrator verdict
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function forCurrentUser(PropertyAccessRequest $request): PropertyAccessRequest {
 		$user = $this->caller->userSession->getUser();
@@ -1010,7 +1012,9 @@ class PropertyRbacHandler implements PropertyRbacHandlerInterface {
 	 *
 	 * @return bool True if user is in admin group
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function isAdmin(): bool {
 		$user = $this->caller->userSession->getUser();

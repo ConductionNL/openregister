@@ -204,11 +204,12 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 		$errors = $this->validate(object: $object, schema: $batch->schema);
 		if (count($errors) === 0) {
 			$batch->tally(key: 'valid');
-		} else {
-			$batch->tally(key: 'invalid');
-			$this->recordEntry(run: $batch->run, entry: $this->invalidEntry(object: $object, errors: $errors));
+			$batch->markProcessed();
+			return;
 		}
 
+		$batch->tally(key: 'invalid');
+		$this->recordEntry(run: $batch->run, entry: $this->invalidEntry(object: $object, errors: $errors));
 		$batch->markProcessed();
 	}//end revalidateOne()
 

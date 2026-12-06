@@ -4,7 +4,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			schemaStore.schemaPropertyKey
 				? t('openregister', 'Edit Property \'{key}\' of \'{title}\'', {
@@ -133,12 +133,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="typeOptions"
 					v-model="properties.type"
-					inputLabel="Properties Type" />
+					:inputLabel="t('openregister', 'Type')" />
 
 				<NcSelect
 					v-bind="propertyFormatOptions"
 					v-model="properties.format"
-					inputLabel="Properties Format"
+					:inputLabel="t('openregister', 'Format')"
 					:disabled="formatDisabled" />
 			</div>
 			<!-- TYPE : OBJECT -->
@@ -161,7 +161,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="fileConfiguration.handling"
 					v-model="properties.fileConfiguration.handling"
-					inputLabel="Properties File Configuration Handling"
+					:inputLabel="t('openregister', 'File Handling')"
 					:label="t('openregister', 'File Handling')" />
 				<NcSelect
 					v-model="properties.fileConfiguration.allowedMimeTypes"
@@ -867,7 +867,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					<NcSelect
 						v-bind="itemsTypeOptions"
 						v-model="properties.items.type"
-						inputLabel="Properties Items Type" />
+						:inputLabel="t('openregister', 'Item type')" />
 				</div>
 
 				<!-- type array and sub type object only -->
@@ -965,18 +965,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
+import { CnDialog, CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePicker,
-	NcDialog,
 	NcInputField,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1168,7 +1167,7 @@ function requestState() {
 export default {
 	name: 'EditSchemaProperty',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,

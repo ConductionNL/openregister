@@ -168,6 +168,8 @@ class LoopNode extends ObjectNodeBase implements IFlowNode, LoopNodeInterface, I
 	 * @param integer $size  The batch size, at least 1.
 	 *
 	 * @return array One item per batch; none for no input.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function batched(array $items, int $size): array {
 		$batches = array_chunk($items, $size);

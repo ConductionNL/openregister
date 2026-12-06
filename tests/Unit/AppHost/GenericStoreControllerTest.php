@@ -130,7 +130,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->installer = $this->getMockBuilder(GenericStoreInstaller::class)
 			->disableOriginalConstructor()->onlyMethods(['install'])->getMock();
 		$this->catalog = $this->getMockBuilder(FederatedStoreCatalog::class)
-			->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes'])->getMock();
+			->disableOriginalConstructor()->onlyMethods(['search', 'resolve', 'install', 'ownedTypes', 'typeNames'])->getMock();
 		$this->gitHubSource = $this->getMockBuilder(GitHubStoreSource::class)
 			->disableOriginalConstructor()->onlyMethods(['search', 'sourceId'])->getMock();
 		$this->actionAuthorizer = $this->getMockBuilder(StoreActionAuthorizer::class)
@@ -429,6 +429,32 @@ class GenericStoreControllerTest extends TestCase {
 
 		$this->assertSame($declared, $response->getData()['kinds']);
 	}//end testAnOwnedOptionalTypeIsOffered()
+
+	/**
+	 * A federated store names its offered kinds, so a chip reads "NL Design
+	 * theme" before anyone has published a theme (no card carries the name).
+	 *
+	 * @return void
+	 */
+	public function testAFederatedStoreNamesItsKinds(): void {
+		$this->signIn();
+		$declared = ['openregister.configset', 'nldesign.theme'];
+		$this->manifestLoader->method('loadStore')->willReturn(
+			StoreManifest::fromManifest(appId: 'openregister', manifest: ['store' => ['types' => $declared]])
+		);
+		$this->catalog->method('ownedTypes')->willReturn($declared);
+		$this->catalog->method('typeNames')->with($declared)->willReturn(
+			['openregister.configset' => 'Configuration set', 'nldesign.theme' => 'NL Design theme']
+		);
+		$this->catalog->method('search')->willReturn(['outcome' => 'ok', 'cards' => []]);
+
+		$response = $this->controller(appId: 'openregister')->search();
+
+		$this->assertSame(
+			['openregister.configset' => 'Configuration set', 'nldesign.theme' => 'NL Design theme'],
+			$response->getData()['kindNames']
+		);
+	}//end testAFederatedStoreNamesItsKinds()
 
 	/**
 	 * A store that owns none of its declared types keeps them, so it stays on
@@ -868,6 +894,18 @@ class GenericStoreControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}//end testInstallRejectsAMalformedSlug()
+
+	/**
+	 * A slug with a trailing line ending is malformed too.
+	 *
+	 * @return void
+	 */
+	public function testInstallRejectsASlugWithALineEnding(): void {
+		$this->signIn(isAdmin: true);
+		$this->storeService->expects($this->never())->method('resolve');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->install(slug: "vth\n")->getStatus());
+	}//end testInstallRejectsASlugWithALineEnding()
 
 	/**
 	 * An unresolvable item is a 404, not a partial install.

@@ -6,8 +6,8 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
  */
 
 declare(strict_types=1);
@@ -378,7 +378,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
 	 */
 	public function testEveryRouteReachesAPublicControllerMethod(): void {
 		$unreachable = [];
@@ -400,7 +400,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testEveryPublicMethodNamesWhatGuardsIt(): void {
 		$unlisted = [];
@@ -422,7 +422,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testThePublicListHasNoStaleEntry(): void {
 		$routed = $this->routedMethods();
@@ -444,7 +444,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testEveryRoutedMethodHasAPostureNextcloudEnforces(): void {
 		$counts = ['public' => 0, 'signed-in' => 0, 'administrator' => 0];
@@ -463,7 +463,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testThePostureReaderReadsMarkersTheWayNextcloudDoes(): void {
 		$fixture = new ReflectionClass(RoutePostureFixture::class);
@@ -480,7 +480,7 @@ final class RoutePostureTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testOnlyTheLoginRouteCreatesASession(): void {
 		$writers  = [];

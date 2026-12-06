@@ -244,7 +244,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -358,7 +358,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -431,7 +431,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -483,7 +483,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -581,7 +581,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -665,7 +665,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -753,7 +753,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -827,7 +827,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -865,7 +865,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -901,7 +901,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -937,7 +937,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -984,7 +984,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1032,7 +1032,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1122,7 +1122,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1171,7 +1171,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1205,7 +1205,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1241,7 +1241,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1303,7 +1303,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1421,7 +1421,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",
@@ -1466,7 +1466,7 @@
             ],
             [
                 "container",
-                "OCA\\OpenRegister\\Service\\Hardening\\GrantHold"
+                "OCA\\OpenRegister\\Kernel\\Contracts\\GrantHoldInterface"
             ],
             [
                 "updateFromArray",

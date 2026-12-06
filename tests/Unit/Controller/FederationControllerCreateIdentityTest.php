@@ -127,7 +127,7 @@ class FederationControllerCreateIdentityTest extends TestCase {
 				// saveObject is called with named arguments; the object is the
 				// first, however PHPUnit hands it back.
 				$this->written = (array)($args[0] ?? []);
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 		$this->objectService->method('deleteObject')->willReturnCallback(

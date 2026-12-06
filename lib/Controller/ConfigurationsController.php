@@ -241,7 +241,7 @@ class ConfigurationsController extends Controller {
 	 * @return bool True when sourceType is missing, null or empty.
 	 */
 	private static function hasNoSourceType(array $data): bool {
-		return isset($data['sourceType']) === false || $data['sourceType'] === null || $data['sourceType'] === '';
+		return isset($data['sourceType']) === false || $data['sourceType'] === '';
 	}//end hasNoSourceType()
 
 	/**

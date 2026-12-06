@@ -79,8 +79,8 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getSystemValueString')->with('secret', '')->willReturn($secret);
 
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'identifier' => [
 					'type' => 'string',
@@ -88,6 +88,7 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 				],
 			]
 		);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		return new GeneratedIdentifierListener(

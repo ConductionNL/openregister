@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Dumber da port da Zookeeper (opziunal, standard 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVISO DE ELIMINAÇÃO PERMANENTE \\u26A0\\uFE0F\n\nEstá prestes a eliminar PERMANENTEMENTE TODOS os objetos do esquema \"{schema}\":\n\n\\u2022 Objetos ativos: {active}\n\\u2022 Objetos eliminados de forma reversível: {deleted}\n\\u2022 Total: {total}\n\nEstes objetos serão completamente removidos da base de dados e NÃO PODEM ser recuperados.\n\nTem a certeza absoluta?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVISO DE ELIMINAÇÃO PERMANENTE \\u26A0\\uFE0F\n\nEstá prestes a eliminar PERMANENTEMENTE {count} objetos eliminados de forma reversível do esquema \"{schema}\".\n\nEstes objetos serão completamente removidos da base de dados e NÃO PODEM ser recuperados.\n\nTem a certeza absoluta?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n endataziun n'ha anc nagin hash",
-            "%n endataziuns n'han anc nagin hash"
-        ],
         "across {count} registers": "sur {count} Registers",
         "and accessible to all users in selected groups (or all users if no groups selected).": "e acessível a todos os utilizadores nos grupos selecionados (ou a todos os utilizadores se nenhum grupo for selecionado).",
         "and add the files there.": "e adicione os ficheiros aí.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Avrir Flussins en il menu",
         "Copied": "Copià",
         "Creating…": "Vegn creà…",
-        "_object_::_objects_": [
-            "object",
-            "objects"
-        ],
-        "_log_::_logs_": [
-            "protocol",
-            "protocols"
-        ],
-        "_file_::_files_": [
-            "datoteca",
-            "datotecas"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registers"
-        ],
-        "_schema_::_schemas_": [
-            "schema",
-            "schemas"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} schema",
-            "{count} schemas"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register mancha",
-            "%n registers manchan"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n è antiquad",
-            "%n èn antiquads"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declarà en total",
-            "%n declarads en total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Eliminar {count} objeto",
-            "Eliminar {count} objetos"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objeto eliminado com sucesso",
-            "Objetos eliminados com sucesso"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Expurgar {count} objeto da base de dados",
-            "Expurgar {count} objetos da base de dados"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restaurar {count} objeto",
-            "Restaurar {count} objetos"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objeto restaurado com sucesso",
-            "{count} objetos restaurados com sucesso"
-        ],
         "A message identity the notification subsystem resolves.": "In'identitad da messadi che il sistem da notificaziuns resolva.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Reglas calculadas dals dis betg da lavur. Gener fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Gener easter: {offset, name}, spostament en dis a partir da la dumengia da Pasca. Gener observedShift: ina data fixa cun spostament obligatoric.",
         "Date": "Data",
@@ -2904,10 +2840,6 @@
         "Open settings": "Avrir ils parameters",
         "Add integration": "Agiuntar ina integraziun",
         "Last checked": "L'ultima controlla",
-        "_%n day left_::_%n days left_": [
-            "Anc %n di",
-            "Anc %n dis"
-        ],
         "A date every year": "Ina data mintga onn",
         "Accept only the most specific value": "Acceptar mo la valur la pli specifica",
         "Add a calendar": "Agiuntar in chalender",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Sche questa enquista vegn tramessa.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Tgi ch'ha respundì. Manca dal tuttafatg tar ina enquista anonima, betg vid.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Pertge ch'ella n'è mai vegnida tramessa, en pleds. In status bloccà senza motiv è ina largia che nagin na po declerar.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n incarica(s) en segund plaun senza resultat registrà, uschia che questa glista na po betg mussar co ch'igl è ì.",
-            "%n incaricas en segund plaun na registreschan nagin resultat, uschia che questa glista na po betg mussar co ch'igl è ì."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "In'egliada è necessaria per %n.",
-            "In'egliada è necessaria per %n."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "A %n eveniment(s) da plattafurma manca il text: la lantschada capita senza insatge da dir.",
-            "A %n eveniments da plattafurma manca il text: els vegnan lantschads senza insatge da dir."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Quintà sur in temp da %n ura(s).",
-            "Quintà sur las ultimas %n uras."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Ina colliaziun dat ad insatgi senza conto access a quest object. Ella scada a la data tschernida e mintga utilisaziun vegn registrada.",
         "Access links": "Colliaziuns d'access",
         "Comment": "Commentari",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Voss export dal protocol da revisiun cun %1$s endataziuns è vegnì memorisà en %2$s%3$s.",
         "Open Files": "Avrir Datotecas",
         "Its ancestor %1$s has appraisal %2$s": "Ses antenat %1$s ha la valitaziun %2$s",
-        "Its ancestor %s could not be read": "Ses antenat %s n'ha betg pudì vegnir legì"
+        "Its ancestor %s could not be read": "Ses antenat %s n'ha betg pudì vegnir legì",
+        "OpenRegister operations": "Funcziun dad OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Mo ils administraturs vesan las cifras da funcziun dad OpenRegister.",
+        "Server errors in the last %s minutes": "Errurs dal server en ils ultims %s minutas",
+        "no requests": "naginas dumondas",
+        "Average response time in the last %s minutes": "Temp da resposta mesaun en ils ultims %s minutas",
+        "No OpenRegister figures are available yet.": "I na dat anc naginas cifras dad OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "La quota d'errurs dad OpenRegister è sur il limit d'alarm",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% da las dumondas en ils ultims %2$s minutas han fallì cun ina errur dal server; il limit è %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Il temp da resposta dad OpenRegister è sur il limit d'alarm",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Il temp da resposta al 95avel percentil era %2$s ms en ils ultims %1$s minutas; il limit è %3$s ms.",
+        "This file changed after it was published and is not served": "Questa datoteca è vegnida midada suenter la publicaziun e na vegn betg furnida",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Il schema \"%1$s\" è vegnì midà en ina moda che po rumper Vossa utilisaziun (versiun %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Ina midada incumpatibla dal schema \"%1$s\" è vegnida applitgada sco versiun %2$s. Controllai il protocol da midadas avant Voss proxim clom.",
+        "Note from the administrator: %s": "Remartga da l'administratur: %s",
+        "Open changelog": "Avrir il protocol da midadas",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vossas vistas memorisadas ed ils objects che Vus suandais. Ils objects sezs restan tar Vossa organisaziun.",
+        "Scheduled report \"%s\"": "Rapport planisà \"%s\"",
+        "all schemas": "tut ils schemas",
+        "Source: %1$s / %2$s.": "Funtauna: %1$s / %2$s.",
+        "Schedule: %s.": "Plan: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "L'export (%1$s) surpassa il limit da %2$s MB per agiuntas dad e-mail ed n'è betg vegnì agiuntà. El è vegnì memorisà empè en Vossas datotecas da Nextcloud sut %3$s%4$s.",
+        "LICENSE_PLATE": "NUMER DA NUMERAZIUN",
+        "New note on \"%1$s\"": "Nova notizia tar \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nova notizia tar \"%1$s\" en il register \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Voss rapport planisà \"%s\" è vegnì exequì ed ha furnì %n lingia.",
+            "Voss rapport planisà \"%s\" è vegnì exequì ed ha furnì %n lingias."
+        ],
+        "_%n record_::_%n records_": [
+            "%n endataziun",
+            "%n endataziuns"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n categoria",
+            "%n categorias"
+        ],
+        "Awaiting approval": "Spetga sin l'approvaziun",
+        "Awaiting second approval": "Spetga sin la segunda approvaziun",
+        "Destroyed": "Destruì",
+        "Transferring": "Vegn transferì",
+        "Transferred": "Transferì",
+        "Partly failed": "Parzialmain betg reussì",
+        "Stored": "Memorisà",
+        "Destruction list": "Glista da destrucziun",
+        "Destruction list of %s": "Glista da destrucziun dals %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

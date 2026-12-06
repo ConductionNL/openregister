@@ -72,11 +72,28 @@ final class ReportPeriod {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function previousYear(): self {
-		return new self(
-			from: (new DateTimeImmutable($this->from))->modify('-1 year')->format('Y-m-d'),
-			to: (new DateTimeImmutable($this->to))->modify('-1 year')->format('Y-m-d')
-		);
+		return new self(from: self::oneYearEarlier(date: $this->from), to: self::oneYearEarlier(date: $this->to));
 	}//end previousYear()
+
+	/**
+	 * The same calendar day one year earlier; 29 February becomes 28 February.
+	 *
+	 * `modify('-1 year')` would roll 29 February over to 1 March, so the year
+	 * before a February ending on the 29th would reach into March.
+	 *
+	 * @param string $date A Y-m-d date.
+	 *
+	 * @return string The Y-m-d date one year earlier.
+	 */
+	private static function oneYearEarlier(string $date): string {
+		$year = ((int) substr($date, 0, 4) - 1);
+		$monthDay = substr($date, 5);
+		if ($monthDay === '02-29') {
+			$monthDay = '02-28';
+		}
+
+		return sprintf('%04d-%s', $year, $monthDay);
+	}//end oneYearEarlier()
 
 	/**
 	 * The day after the last day: the exclusive end a bucketed series takes.

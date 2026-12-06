@@ -37,7 +37,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
+ * @spec openspec/specs/mcp-discovery/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ class RegisterMcpToolProvidersEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
+	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	public function registerProvider(IMcpToolProvider $provider): void {
 		$this->providers[] = $provider;
@@ -77,7 +77,7 @@ class RegisterMcpToolProvidersEvent extends Event {
 	 *
 	 * @return array<int, IMcpToolProvider> The providers.
 	 *
-	 * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
+	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	public function getProviders(): array {
 		return $this->providers;

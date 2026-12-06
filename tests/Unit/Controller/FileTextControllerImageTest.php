@@ -40,7 +40,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */
 final class FileTextControllerImageTest extends TestCase {
 	use PdfAnonymiseHarness;

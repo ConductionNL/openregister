@@ -94,8 +94,22 @@ class AppPrincipalContextTest extends TestCase {
 			'upper case'   => ['PortalIQ'],
 			'wildcard'     => ['*'],
 			'leading digit' => ['1app'],
+			'trailing newline' => ["portaliq\n"],
+			'a hyphen'     => ['portal-iq'],
+			'65 characters' => ['a' . str_repeat(string: 'b', times: 64)],
 		];
 	}//end invalidAppIds()
+
+	/**
+	 * A lower-case letter, then up to 63 letters, digits or underscores.
+	 *
+	 * @return void
+	 */
+	public function testTheLongestValidAppIdIsSixtyFourCharacters(): void {
+		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'a' . str_repeat(string: 'b', times: 63)));
+		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'open_register2'));
+		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'a'));
+	}//end testTheLongestValidAppIdIsSixtyFourCharacters()
 
 	/**
 	 * @dataProvider invalidAppIds

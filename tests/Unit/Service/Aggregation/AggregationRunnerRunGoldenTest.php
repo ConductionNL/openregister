@@ -343,8 +343,8 @@ class AggregationRunnerRunGoldenTest extends TestCase {
 	 * @param array<string, mixed> $row
 	 */
 	private function entity(array $row): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($row);
+		$entity = new ObjectEntity();
+		$entity->setObject($row);
 		return $entity;
 	}//end entity()
 }//end class

@@ -91,8 +91,8 @@ class ContactMatchingServiceBehaviourTest extends TestCase
 
     private function linked(bool $linked = true): void
     {
-        $schema = $this->createMock(Schema::class);
-        $schema->method('getLinkedTypes')->willReturn($linked ? ['contact'] : ['document']);
+        $schema = new Schema();
+        $schema->setConfiguration(['linkedTypes' => $linked ? ['contacts'] : ['files']]);
         $this->schemas->method('findAll')->willReturn([$schema]);
     }//end linked()
 

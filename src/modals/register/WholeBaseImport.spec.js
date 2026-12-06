@@ -54,6 +54,32 @@ describe('wholeBase helpers', () => {
 		expect(planRows(null)).toEqual([])
 	})
 
+	it('shows a history table as skipped, becoming the audit trail of its parent', () => {
+		const plan = { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 1350 } } }
+		const rows = planRows(plan)
+
+		expect(rows.map((row) => row.table)).toEqual(['Wijken', 'Meldingen', 'Statushistorie'])
+		expect(rows[2]).toEqual({ table: 'Statushistorie', type: '', isNew: false, rows: 1350, links: [], attachments: { count: 0, bytes: 0 }, historyOf: 'Meldingen' })
+	})
+
+	it('reports the audit trail entries a history table became once the import is done', () => {
+		const plan = { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 3 } } }
+		const running = { state: 'running', report: { tables: [] } }
+		const done = {
+			state: 'completed',
+			report: {
+				tables: [
+					{ table: 'Wijken', pass: 'rows', created: 12 },
+					{ table: 'Meldingen', pass: 'rows', created: 4812 },
+				],
+				history: [{ table: 'Statushistorie', parent: 'Meldingen', entries: 2, skipped: 1 }],
+			},
+		}
+
+		expect(jobTables(plan, running)[2]).toMatchObject({ table: 'Statushistorie', status: 'waiting', historyOf: 'Meldingen' })
+		expect(jobTables(plan, done)[2]).toMatchObject({ table: 'Statushistorie', status: 'done', records: 2, failed: 1, historyOf: 'Meldingen' })
+	})
+
 	it('turns the checkbox into a policy', () => {
 		expect(policyFor(true)).toBe('upsert')
 		expect(policyFor(false)).toBe('create-only')
@@ -122,6 +148,32 @@ describe('WholeBaseImport', () => {
 
 		await wrapper.find('[data-test="base-product-file"]').trigger('click')
 		expect(wrapper.emitted('chooseFile')).toHaveLength(1)
+	})
+
+	it('reads a NocoDB base by its id and a personal token, without an export', async () => {
+		axios.post.mockResolvedValueOnce({ data: PLAN })
+		const wrapper = mount(WholeBaseImport)
+
+		expect(wrapper.find('[data-test="base-token"]').exists()).toBe(false)
+		await wrapper.find('[data-test="base-product-nocodb"]').trigger('click')
+		expect(wrapper.find('[data-test="base-token"]').attributes('type')).toBe('password')
+		expect(wrapper.text()).toContain('Only used for this import and forgotten afterwards.')
+		expect(wrapper.find('[data-test="base-read"]').attributes('disabled')).toBeDefined()
+
+		await wrapper.find('[data-test="base-address"]').setValue('https://noco.example.org')
+		await wrapper.find('[data-test="base-id"]').setValue(' pbase1 ')
+		await wrapper.find('[data-test="base-token"]').setValue('secret')
+		expect(wrapper.find('[data-test="base-read"]').attributes('disabled')).toBeUndefined()
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+
+		const form = axios.post.mock.calls[0][1]
+		expect(form.get('format')).toBe('nocodb')
+		expect(form.get('address')).toBe('https://noco.example.org')
+		expect(form.get('baseId')).toBe('pbase1')
+		expect(form.get('token')).toBe('secret')
+		expect(form.get('file')).toBeNull()
+		expect(wrapper.find('[data-test="base-summary"]').text()).toContain('Tables: 2')
 	})
 
 	it('reads the base, shows what it becomes, imports it and follows the task per table', async () => {
@@ -351,5 +403,40 @@ describe('attachments become files (tasks 2.1, 2.2)', () => {
 		expect(outcome).toContain('files')
 		expect(outcome).toContain('attachments too large (skipped)')
 		expect(outcome).not.toContain('not written')
+	})
+})
+
+describe('a history table becomes the audit trail of its parent (task 2.1)', () => {
+	it('shows it as skipped with the board\'s remark, and what it became in the outcome', async () => {
+		axios.post.mockReset()
+		axios.post.mockResolvedValueOnce({ data: { ...PLAN, history: { Statushistorie: { parent: 'Meldingen', rows: 1350 } } } }).mockResolvedValueOnce({
+			data: {
+				id: 9,
+				state: 'completed',
+				report: {
+					tables: [{ table: 'Wijken', pass: 'rows', created: 12 }, { table: 'Meldingen', pass: 'rows', created: 4812 }],
+					history: [{ table: 'Statushistorie', parent: 'Meldingen', entries: 1350, skipped: 0 }],
+				},
+			},
+		})
+		const wrapper = mount(WholeBaseImport)
+		const file = new File(['{}'], 'base.json', { type: 'application/json' })
+		const input = wrapper.find('[data-test="base-file"]')
+		Object.defineProperty(input.element, 'files', { value: [file] })
+		await input.trigger('change')
+		await wrapper.find('[data-test="base-read"]').trigger('click')
+		await flushPromises()
+
+		const row = wrapper.find('[data-test="base-table-Statushistorie"]').text()
+		expect(row).toContain('skipped')
+		expect(row).toContain('becomes audit trail on Meldingen')
+		expect(row).not.toContain('(new)')
+
+		await wrapper.find('[data-test="base-confirm"]').trigger('click')
+		await flushPromises()
+
+		const outcome = wrapper.find('[data-test="base-outcome-Statushistorie"]').text()
+		expect(outcome).toContain('records')
+		expect(outcome).toContain('becomes audit trail on Meldingen')
 	})
 })

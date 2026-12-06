@@ -112,11 +112,14 @@ export async function saveChat({ metadata } = {}) {
 	}
 	// The picker, its dialog and the toasts load on first use, so Talk's
 	// page stays light for everyone who never runs the action.
-	const [{ spawnDialog }, { default: AttachToObjectDialog }, { showError, showSuccess }] = await Promise.all([
+	const [{ spawnDialog }, { default: AttachToObjectDialog }, { showError, showSuccess }, { registerLibraryTranslations }] = await Promise.all([
 		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/vue/functions/dialog'),
 		import(/* webpackChunkName: "talk-actions-app" */ '../dialogs/files/AttachToObjectDialog.vue'),
 		import(/* webpackChunkName: "talk-actions-app" */ '@nextcloud/dialogs'),
+		import(/* webpackChunkName: "talk-actions-app" */ '../services/libraryTranslations.js'),
 	])
+	// The dialog shell draws nextcloud-vue's own labels (Close, Cancel).
+	registerLibraryTranslations()
 	let messages
 	try {
 		messages = await fetchConversationMessages(token)

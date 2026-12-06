@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use ZipArchive;
  * re-encoded in its own format under its own name, so the document's
  * references to it stay valid; every other part is copied unchanged.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class OfficeMediaBurner {
 
@@ -75,7 +75,7 @@ class OfficeMediaBurner {
 	 *
 	 * @return bool True for DOCX and ODT.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public static function handles(string $mimeType): bool {
 		return isset(self::MEDIA_FOLDERS[$mimeType]);
@@ -92,7 +92,7 @@ class OfficeMediaBurner {
 	 *
 	 * @return list<string> The part names; position n-1 is page n.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function mediaParts(string $bytes, string $mimeType, string $fileName): array {
 		$zip = $this->open(bytes: $bytes, fileName: $fileName);
@@ -116,7 +116,7 @@ class OfficeMediaBurner {
 	 *
 	 * @return string The office file with the affected media replaced.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		$folder = (self::MEDIA_FOLDERS[$mimeType] ?? null);

@@ -901,7 +901,7 @@ class DatabaseIntrospectionService implements DatabaseIntrospectionServiceInterf
 	 *
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
-	private function toSchemaDefinition(array $record, bool $writable = false): array {
+	private function toSchemaDefinition(array $record, bool $writable): array {
 		return [
 			'title' => $record['title'],
 			'slug' => $record['slug'],

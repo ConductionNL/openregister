@@ -320,14 +320,9 @@ class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 			['enableMagicMapping' => true, 'magicMappingSchemas' => ['213', 'source']]
 		);
 
-		$schemaEntity = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getSlug'])
-			->getMock();
-		$schemaEntity->method('getId')->willReturn(213);
-		$schemaEntity->method('getSlug')->willReturn('source');
-		$schemaEntity->method('jsonSerialize')->willReturn(['id' => 213, 'slug' => 'source']);
+		$schemaEntity = new Schema();
+		$schemaEntity->setId(213);
+		$schemaEntity->setSlug('source');
 
 		$this->objectService->method('getCurrentRegisterEntity')->willReturn($register);
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn($schemaEntity);

@@ -188,6 +188,8 @@ class ContactCasesPanel {
 	 * @param array<string,mixed> $right The other group.
 	 *
 	 * @return int The comparison.
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Passed to usort as a callable.
 	 */
 	private static function compareGroups(array $left, array $right): int {
 		// The biggest group first, because that is where a reader

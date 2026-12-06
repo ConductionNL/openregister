@@ -240,7 +240,7 @@ class DsarDpiaDetectionJobTest extends TestCase {
 				return $saved;
 			}
 		);
-		$this->auditTrailMapper->method('recordObjectEvent')->willReturn($this->createMock(\OCA\OpenRegister\Db\AuditTrail::class));
+		$this->auditTrailMapper->method('recordObjectEvent')->willReturn(new \OCA\OpenRegister\Db\AuditTrail());
 
 		$this->runJob();
 

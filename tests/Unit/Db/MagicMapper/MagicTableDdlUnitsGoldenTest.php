@@ -264,7 +264,7 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	/**
 	 * PostgreSQL reads the same catalogue, scoped to the connection's own schema.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	public function testExistingRegisterSchemaTablesOnPostgresReadTheCurrentSchema(): void {
 		$statement = $this->createMock(IPreparedStatement::class);
@@ -285,7 +285,7 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	/**
 	 * A driver that answers the alias upper-cased still yields the tables.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	public function testExistingRegisterSchemaTablesAcceptAnUpperCasedColumn(): void {
 		$statement = $this->createMock(IPreparedStatement::class);

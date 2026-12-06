@@ -16,7 +16,7 @@
   @spec openspec/specs/file-actions/spec.md
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="dialogName"
 		size="normal"
 		class="or-attach-dialog"
@@ -50,14 +50,15 @@
 		<p v-else-if="searched" class="or-attach-dialog__empty">
 			{{ t('openregister', 'No objects found') }}
 		</p>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcTextField } from '@nextcloud/vue'
 import { loadDeclaredAttachTargets } from '../../services/attachTargets.js'
 
 /** How long typing must pause before the picker searches, in ms. */
@@ -65,7 +66,7 @@ export const SEARCH_DELAY = 300
 
 export default {
 	name: 'AttachToObjectDialog',
-	components: { NcButton, NcDialog, NcLoadingIcon, NcTextField },
+	components: { NcButton, CnDialog, NcLoadingIcon, NcTextField },
 	props: {
 		/** The Files node id to attach (a file, or a folder of files); null when saving a chat. */
 		nodeId: {

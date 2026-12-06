@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
 use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -128,8 +129,7 @@ final class ReferenceCardFormattingTest extends TestCase {
 	 * @return void
 	 */
 	private function serve(array $objectData, mixed $card): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($objectData);
+		$object = RealObjectEntity::fromSerialised($objectData);
 		$this->objects->method('find')->willReturn($object);
 
 		$schema = new Schema();

@@ -141,7 +141,7 @@ final class AuditReportFile {
 		$cells = [];
 		foreach (AuditReport::COLUMNS as $column) {
 			$value = (string)($entry[$column] ?? '');
-			if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+			if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 				$value = "'".$value;
 			}
 

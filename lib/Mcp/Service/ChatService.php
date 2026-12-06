@@ -75,12 +75,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChatMessageRequest;
  * separate concern extracted per SOLID, and removing any would lose a capability.
  */
 class ChatService implements ChatServiceInterface {
-	/**
-	 * Number of recent messages to keep in context
-	 *
-	 * @var int
-	 */
-	private const RECENT_MESSAGES_COUNT = 10;
 
 	/**
 	 * Constructor
@@ -446,26 +440,10 @@ class ChatService implements ChatServiceInterface {
 
 		// Simplified test method for facade.
 		// Full implementation available in backup if needed.
-		try {
-			return [
-				'success' => true,
-				'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
-				'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
-			];
-		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ChatService] Chat test failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'error' => $e->getMessage(),
-				]
-			);
-			return [
-				'success' => false,
-				'error' => $e->getMessage(),
-				'message' => 'Failed to test chat: ' . $e->getMessage(),
-			];
-		}//end try
+		return [
+			'success' => true,
+			'message' => 'Chat testing method simplified in facade. Use ResponseGenerationHandler for detailed testing.',
+			'note' => 'Full testChat implementation preserved in ChatService_ORIGINAL_2156.php backup.',
+		];
 	}//end simplifiedChatTest()
 }//end class

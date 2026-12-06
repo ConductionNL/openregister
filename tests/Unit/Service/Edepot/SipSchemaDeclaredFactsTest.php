@@ -200,8 +200,8 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 			]
 		);
 
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-archival' => [
 					'retention' => ['default' => 'P10Y'],
@@ -215,6 +215,7 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 				],
 			]
 		);
+
 
 		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);

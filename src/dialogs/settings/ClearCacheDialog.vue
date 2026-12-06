@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('openregister', 'Clear cache')"
 		:noClose="clearing"
@@ -61,18 +61,19 @@
 				</template>
 			</SettingsDialogActions>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
 
 export default {
 	name: 'ClearCacheDialog',
-	components: { NcCheckboxRadioSwitch, NcDialog, Delete, SettingsDialogActions },
+	components: { NcCheckboxRadioSwitch, CnDialog, Delete, SettingsDialogActions },
 	props: {
 		open: { type: Boolean, required: true },
 		clearing: { type: Boolean, default: false },

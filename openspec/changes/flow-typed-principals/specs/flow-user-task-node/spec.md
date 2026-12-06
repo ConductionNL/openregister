@@ -44,7 +44,25 @@ the editor SHALL continue to need no change to draw a field the node adds.
 - **WHEN** the step is loaded
 - **THEN** its candidates MUST include `{type: 'group', id: 'juristen'}`
 
----
+#### Scenario: The catalog serves the node's form
+
+- **GIVEN** an authenticated caller requesting the flow node catalog
+- **WHEN** the response is read
+- **THEN** it MUST contain an entry for `openregister.user-task` carrying a
+  non-empty form description
+- @e2e the node catalog offers the user-task node with its form
+
+#### Scenario: A task with no possible performer is refused at save time
+
+- **GIVEN** a user-task node configured with no candidate user, group or role
+  and no routing fallback
+- **WHEN** its configuration is validated
+- **THEN** validation MUST fail with an error saying no performer can be
+  resolved
+- @e2e exclude covered by UserTaskNode config-validation unit tests
+
+
+## ADDED Requirements
 
 ### Requirement: An agent is a performer of this node, asked with a prompt
 
@@ -83,8 +101,6 @@ was ever asked.
 - **WHEN** it is reassigned to `{type: 'user', id: 'alice'}`
 - **THEN** alice MUST be able to answer it
 - **AND** the reassignment MUST be recorded on the task's audit
-
----
 
 ### Requirement: A step that names nobody is refused before it can run
 

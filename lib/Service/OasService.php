@@ -1123,7 +1123,7 @@ class OasService implements OasServiceInterface {
 	 */
 	private function addExtendedPaths(object $register, object $schema): void {
 		$basePath = $this->basePathOf(register: $register, schema: $schema);
-		foreach (self::INCLUDED_EXTENDED_ENDPOINTS ?? [] as $endpoint) {
+		foreach (self::INCLUDED_EXTENDED_ENDPOINTS as $endpoint) {
 			$pathItem = $this->extendedPathItem(endpoint: $endpoint, schema: $schema);
 			if ($pathItem !== null) {
 				$this->oas['paths'][$basePath . '/{id}/' . $endpoint] = $pathItem;

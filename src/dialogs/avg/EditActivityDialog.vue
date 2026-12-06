@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="dialogTitle"
 		size="large"
 		:noClose="saving"
@@ -100,13 +100,13 @@
 				"
 				@close="$emit('close')" />
 		</form>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -122,7 +122,7 @@ export default {
 
 	components: {
 		AvgFormFooter,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 	},

@@ -5,7 +5,7 @@ import { objectName } from './objectName.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'copyObject'"
 		:name="'Copy ' + (objectName(objectStore.objectItem) || 'Object')"
 		size="normal"
@@ -47,13 +47,13 @@ import { objectName } from './objectName.js'
 				{{ t('openregister', 'Copy') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -69,7 +69,7 @@ import {
 export default {
 	name: 'CopyObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

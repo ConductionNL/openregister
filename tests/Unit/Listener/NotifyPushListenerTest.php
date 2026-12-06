@@ -172,17 +172,13 @@ class NotifyPushListenerTest extends TestCase {
 	 */
 	private function expectSlugLookups(string $registerSlug = 'my-register', string $schemaSlug = 'my-schema'): void {
 		// Register::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$register = $this->getMockBuilder(Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$register->method('getSlug')->willReturn($registerSlug);
+		$register = new Register();
+		$register->setSlug($registerSlug);
 		$this->registerMapper->method('find')->willReturn($register);
 
 		// Schema::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$schema = $this->getMockBuilder(Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn($schemaSlug);
+		$schema = new Schema();
+		$schema->setSlug($schemaSlug);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end expectSlugLookups()
 
@@ -512,15 +508,15 @@ class NotifyPushListenerTest extends TestCase {
 		$this->expectQueueResolvable();
 
 		// Distinct slugs per register/schema UUID.
-		$registerA = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$registerA->method('getSlug')->willReturn('reg-a');
-		$registerB = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$registerB->method('getSlug')->willReturn('reg-b');
+		$registerA = new Register();
+		$registerA->setSlug('reg-a');
+		$registerB = new Register();
+		$registerB->setSlug('reg-b');
 		$this->registerMapper->method('find')
 			->willReturnCallback(fn (string $id) => $id === 'reg-uuid-a' ? $registerA : $registerB);
 
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('items');
+		$schema = new Schema();
+		$schema->setSlug('items');
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->assertFalse(NotifyPushListener::hasBatchedCollections());

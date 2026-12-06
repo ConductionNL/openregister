@@ -127,7 +127,7 @@ class CrossRegisterReportControllerTest extends TestCase {
 		$this->stubParams(
 			['registers' => 'zaken,klanten', 'groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-04-01']
 		);
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$query = AggregationQuery::create(metric: 'count');
 		$this->runner->expects($this->once())->method('findSchema')->with('20', '2')->willReturn($schema);
 		$this->validator->expects($this->once())->method('validate')->with(

@@ -30,7 +30,7 @@ use OCP\Files\File;
 /**
  * Saves a file on an object through FileService's upsert.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+ * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
  */
 class ObjectFileWriter implements ObjectFileWriterInterface {
 
@@ -56,7 +56,7 @@ class ObjectFileWriter implements ObjectFileWriterInterface {
 	 *
 	 * @throws InvalidArgumentException When the object is not a stored OpenRegister object.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
+	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The share toggle of the upload.
 	 */

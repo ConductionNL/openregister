@@ -86,7 +86,7 @@ class EventCollectorBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormDependentsAreCollectedInOrder(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$event  = new FormDestinationDependentsEvent($schema);
 
 		$this->assertSame([], $event->getForms());

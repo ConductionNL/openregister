@@ -89,6 +89,7 @@ class ImportProgressTest extends TestCase {
 		$this->assertNull(ImportProgress::key(userId: 'alice', token: 'short'));
 		$this->assertNull(ImportProgress::key(userId: 'alice', token: str_repeat('a', 65)));
 		$this->assertNull(ImportProgress::key(userId: 'alice', token: 'has a space'));
+		$this->assertNull(ImportProgress::key(userId: 'alice', token: "abc-DEF_123\n"));
 		$this->assertNull(ImportProgress::key(userId: 'alice', token: '../../etc'));
 		$this->assertNull(ImportProgress::key(userId: '', token: 'abcdefgh'));
 		$this->assertNotNull(ImportProgress::key(userId: 'alice', token: str_repeat('a', 64)));

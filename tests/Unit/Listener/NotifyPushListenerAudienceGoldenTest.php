@@ -223,10 +223,10 @@ class NotifyPushListenerAudienceGoldenTest extends TestCase {
 	 * @return array{0: RegisterMapperInterface, 1: SchemaMapperInterface}
 	 */
 	private function mappers(bool $resolve): array {
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('reg-slug');
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('schema-slug');
+		$register = new Register();
+		$register->setSlug('reg-slug');
+		$schema = new Schema();
+		$schema->setSlug('schema-slug');
 
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('find')->willReturnCallback(

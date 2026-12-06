@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editWebhook'"
 		:name="
 			webhookItem?.id
@@ -53,7 +53,7 @@
 									'HTTP method used to send webhook requests',
 								)
 							"
-							inputLabel="Selected Method"
+							:inputLabel="t('openregister', 'HTTP Method')"
 							:options="httpMethodOptions"
 							label="label"
 							trackBy="value"
@@ -89,7 +89,7 @@
 									'Select the event this webhook should listen to',
 								)
 							"
-							inputLabel="Selected Event"
+							:inputLabel="t('openregister', 'Event')"
 							:options="eventOptions"
 							label="label"
 							trackBy="value"
@@ -135,7 +135,7 @@
 									'Select which property from the event should be used as the webhook payload data',
 								)
 							"
-							inputLabel="Selected Event Property"
+							:inputLabel="t('openregister', 'Event Property for Payload')"
 							:options="eventPropertyOptions"
 							label="label"
 							trackBy="value"
@@ -230,7 +230,7 @@
 									'How to handle retries for failed webhook deliveries',
 								)
 							"
-							inputLabel="Selected Retry Policy"
+							:inputLabel="t('openregister', 'Retry Policy')"
 							:options="retryPolicyOptions"
 							label="label"
 							trackBy="value"
@@ -409,10 +409,11 @@
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
@@ -420,7 +421,6 @@ import { t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -478,7 +478,7 @@ function scopeId(item) {
 export default {
 	name: 'EditWebhook',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

@@ -86,10 +86,11 @@ class ReadStateServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function makeObject(array $body = []): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-case-1');
-		$object->method('getSchema')->willReturn('777');
-		$object->method('getObject')->willReturn($body);
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-case-1');
+		$object->setSchema('777');
+		$object->setObject($body);
+
 
 		return $object;
 

@@ -84,8 +84,8 @@ class MagicSearchHandlerTest extends TestCase {
 		object $connection,
 		bool $isPostgres = true,
 	): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql');
 		$method->setAccessible(true);
@@ -327,8 +327,8 @@ class MagicSearchHandlerTest extends TestCase {
 		bool $isPostgres,
 		array $query = [],
 	): ?string {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildSearchConditionSql');
 		$method->setAccessible(true);
@@ -482,9 +482,9 @@ class MagicSearchHandlerTest extends TestCase {
 	 * @return array<string,mixed> The hydrated object data.
 	 */
 	private function invokeConvertRow(array $row, array $properties): array {
-		$register = $this->createMock(Register::class);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$register = new Register();
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'convertRowToObjectEntity');
 		$method->setAccessible(true);

@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'importConfiguration'"
 		name="importConfiguration"
 		:title="t('openregister', 'Import Configuration')"
@@ -30,12 +30,11 @@ import {
 				<AppTab active>
 					<template #title>
 						<Magnify :size="16" />
-						<span>Discover</span>
+						<span>{{ t('openregister', 'Discover') }}</span>
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							Search GitHub and GitLab for OpenRegister configurations
-							created by the community.
+							{{ t('openregister', 'Search GitHub and GitLab for OpenRegister configurations created by the community.') }}
 						</p>
 
 						<!-- Token Warning -->
@@ -55,7 +54,7 @@ import {
 										color: var(--color-primary-element);
 										font-weight: 600;
 									">
-									→ Configure API Tokens in Settings
+									→ {{ t('openregister', 'Configure API tokens in settings') }}
 								</a>
 							</p>
 						</NcNoteCard>
@@ -111,17 +110,11 @@ import {
 							class="token-warnings">
 							<div v-if="!hasGithubToken" class="token-warning-item">
 								<Github :size="16" />
-								<span
-									>GitHub token not configured - Search
-									disabled</span
-								>
+								<span>{{ t('openregister', 'GitHub token not configured, search disabled') }}</span>
 							</div>
 							<div v-if="!hasGitlabToken" class="token-warning-item">
 								<Gitlab :size="16" />
-								<span
-									>GitLab token not configured - Search
-									disabled</span
-								>
+								<span>{{ t('openregister', 'GitLab token not configured, search disabled') }}</span>
 							</div>
 						</div>
 
@@ -129,7 +122,7 @@ import {
 
 						<!-- Search Error -->
 						<NcNoteCard v-else-if="searchError" type="error">
-							<p><strong>Search Failed</strong></p>
+							<p><strong>{{ t('openregister', 'Search failed') }}</strong></p>
 							<p>{{ searchError }}</p>
 						</NcNoteCard>
 
@@ -146,8 +139,8 @@ import {
 
 						<NcEmptyContent
 							v-else-if="hasSearched"
-							name="No configurations found"
-							description="Try adjusting your search terms or browse a different source.">
+							:name="t('openregister', 'No configurations found')"
+							:description="t('openregister', 'Try other search terms or another source.')">
 							<template #icon>
 								<Magnify :size="64" />
 							</template>
@@ -159,29 +152,29 @@ import {
 				<AppTab>
 					<template #title>
 						<Github :size="16" />
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- two product names -->
 						<span>GitHub / GitLab</span>
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							Import a configuration from a specific GitHub or GitLab
-							repository and branch.
+							{{ t('openregister', 'Import a configuration from a specific GitHub or GitLab repository and branch.') }}
 						</p>
 
 						<NcSelect
 							v-model="repoSource"
 							:options="['GitHub', 'GitLab']"
-							inputLabel="Source Platform" />
+							:inputLabel="t('openregister', 'Source platform')" />
 
 						<NcTextField
 							v-if="repoSource === 'GitHub'"
 							v-model="repoOwner"
-							label="Repository Owner"
+							:label="t('openregister', 'Repository owner')"
 							placeholder="e.g., ConductionNL" />
 
 						<NcTextField
 							v-if="repoSource === 'GitLab'"
 							v-model="repoNamespace"
-							label="Namespace"
+							:label="t('openregister', 'Namespace')"
 							placeholder="e.g., conduction" />
 
 						<NcTextField
@@ -199,14 +192,14 @@ import {
 							<template #icon>
 								<SourceBranch :size="20" />
 							</template>
-							Load Branches
+							{{ t('openregister', 'Load branches') }}
 						</NcButton>
 
 						<NcSelect
 							v-if="branches.length !== 0"
 							v-model="selectedBranch"
 							:options="branches"
-							inputLabel="Branch"
+							:inputLabel="t('openregister', 'Branch')"
 							@update:modelValue="fetchConfigurationFiles" />
 
 						<div v-if="configFiles.length > 0" class="filesGrid">
@@ -226,9 +219,8 @@ import {
 									{{ file.config.description || 'No description' }}
 								</p>
 								<span class="filePath">{{ file.path }}</span>
-								<span class="fileVersion"
-									>v{{ file.config.version }}</span
-								>
+								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the version prefix, not prose -->
+								<span class="fileVersion">v{{ file.config.version }}</span>
 							</div>
 						</div>
 					</div>
@@ -238,17 +230,16 @@ import {
 				<AppTab>
 					<template #title>
 						<LinkVariant :size="16" />
-						<span>Import from URL</span>
+						<span>{{ t('openregister', 'Import from URL') }}</span>
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							Import a configuration from a direct URL. The URL must
-							point to a valid OpenRegister JSON file.
+							{{ t('openregister', 'Import a configuration from a direct URL. The URL must point to a valid OpenRegister JSON file.') }}
 						</p>
 
 						<NcTextField
 							v-model="importUrl"
-							label="Configuration URL"
+							:label="t('openregister', 'Configuration URL')"
 							placeholder="https://example.com/config.json"
 							@update:modelValue="urlError = null" />
 
@@ -262,11 +253,11 @@ import {
 				<AppTab>
 					<template #title>
 						<FileUpload :size="16" />
-						<span>Import from File</span>
+						<span>{{ t('openregister', 'Import from file') }}</span>
 					</template>
 					<div class="tabContent">
 						<p class="tabDescription">
-							Upload a configuration JSON file from your computer.
+							{{ t('openregister', 'Upload a configuration JSON file from your computer.') }}
 						</p>
 
 						<!-- Only a button while the zone is empty: once a file is picked the
@@ -299,9 +290,8 @@ import {
 							<FileUpload :size="48" class="uploadIcon" />
 
 							<p v-if="!selectedUploadFile" class="uploadText">
-								<strong>Drop your configuration file here</strong
-								><br />
-								or click anywhere to browse
+								<strong>{{ t('openregister', 'Drop the configuration file here') }}</strong><br />
+								{{ t('openregister', 'or click anywhere to browse') }}
 							</p>
 
 							<div v-else class="selectedFileInfo">
@@ -316,7 +306,7 @@ import {
 									<template #icon>
 										<Cancel :size="20" />
 									</template>
-									Clear
+									{{ t('openregister', 'Clear') }}
 								</NcButton>
 							</div>
 						</div>
@@ -343,7 +333,7 @@ import {
 				v-if="syncEnabled"
 				v-model="syncInterval"
 				type="number"
-				label="Sync Interval (hours)"
+				:label="t('openregister', 'Sync interval (hours)')"
 				placeholder="24"
 				:min="1"
 				:max="168">
@@ -371,16 +361,16 @@ import {
 				{{ t('openregister', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -479,7 +469,7 @@ function branchOption(branch) {
 export default {
 	name: 'ImportConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

@@ -85,7 +85,7 @@ class AccessLinkReaderTest extends TestCase {
 		$this->timeline = $this->createMock(PublicTimeline::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$this->schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemas->method('find')->willReturn(new Schema());
 		$this->users = $this->createMock(IUserManager::class);
 
 		$this->reader = new AccessLinkReader(

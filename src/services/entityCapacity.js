@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -31,7 +31,7 @@ export const CAPACITIES = ['public-office', 'professional', 'private', 'unknown'
  *
  * @param {string} capacity The capacity
  * @return {string} The label
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export function capacityLabel(capacity) {
 	switch (capacity) {
@@ -54,7 +54,7 @@ export function capacityLabel(capacity) {
  *
  * @param {object} relation The serialised entity relation
  * @return {string|null} The line, or null when the relation carries no capacity
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export function capacityLine(relation) {
 	if (relation?.capacityApplied) {
@@ -72,7 +72,7 @@ export function capacityLine(relation) {
  *
  * @param {object} relation The serialised entity relation
  * @return {boolean} True when the suggestion can be confirmed
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export function canConfirmCapacity(relation) {
 	return Boolean(relation)
@@ -88,7 +88,7 @@ export function canConfirmCapacity(relation) {
  *
  * @param {object} relation The serialised entity relation
  * @return {Promise<object>} The server's answer
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 export async function confirmCapacity(relation) {
 	const url = generateUrl('/apps/openregister/api/v1/entity-relations/{id}', { id: relation.id })

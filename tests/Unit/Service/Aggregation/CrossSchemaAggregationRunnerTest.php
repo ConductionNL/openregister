@@ -202,11 +202,11 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The object data.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function makeEntityStub(array $data): ObjectEntity&MockObject {
-		$e = $this->createMock(ObjectEntity::class);
-		$e->method('getObject')->willReturn($data);
+	private function makeEntityStub(array $data): ObjectEntity {
+		$e = new ObjectEntity();
+		$e->setObject($data);
 		return $e;
 	}//end makeEntityStub()
 
@@ -284,7 +284,7 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 * A cross-schema `from:` slug two registers share resolves to the run's own
 	 * register's schema, and the aggregate runs on that register's table.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function testCrossSchemaFromSlugResolvesInsideTheRunsRegisterFirst(): void {
 		$parentSchema = $this->makeSchema('regulation', 10, [

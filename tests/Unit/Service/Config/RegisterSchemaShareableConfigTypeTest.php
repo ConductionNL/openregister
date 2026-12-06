@@ -40,7 +40,7 @@ class RegisterSchemaShareableConfigTypeTest extends TestCase {
 	}
 
 	public function testSerialiseExportsTheNamedRegister(): void {
-		$this->registers->method('find')->with('flows')->willReturn($this->createMock(Register::class));
+		$this->registers->method('find')->with('flows')->willReturn(new Register());
 		$this->config->expects($this->once())->method('exportConfig')
 			->willReturn(['openapi' => '3.0.0', 'components' => ['registers' => ['flows' => []]]]);
 

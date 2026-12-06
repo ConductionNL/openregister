@@ -544,16 +544,12 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The record.
 	 */
-	private function recordEntity(string $uuid, string $title, array $retention): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid', 'getObject'])
-			->addMethods(['getRetention', 'getTmlo'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getObject')->willReturn(['title' => $title]);
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getTmlo')->willReturn([]);
+	private function recordEntity(string $uuid, string $title, array $retention): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setObject(['title' => $title]);
+		$object->setRetention($retention);
+		$object->setTmlo([]);
 
 		return $object;
 	}//end recordEntity()
@@ -599,16 +595,12 @@ class MdtoXmlGeneratorXsdTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The mock.
 	 */
-	private function objectEntity(array $retention, array $tmlo): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid', 'getObject'])
-			->addMethods(['getRetention', 'getTmlo'])
-			->getMock();
-		$object->method('getUuid')->willReturn('0b1e9c52-5f3a-4f9e-9d0a-2b6c1d7e8f90');
-		$object->method('getObject')->willReturn(['title' => 'Besluit omgevingsvergunning Kerkstraat 1']);
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getTmlo')->willReturn($tmlo);
+	private function objectEntity(array $retention, array $tmlo): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('0b1e9c52-5f3a-4f9e-9d0a-2b6c1d7e8f90');
+		$object->setObject(['title' => 'Besluit omgevingsvergunning Kerkstraat 1']);
+		$object->setRetention($retention);
+		$object->setTmlo($tmlo);
 
 		return $object;
 	}//end objectEntity()

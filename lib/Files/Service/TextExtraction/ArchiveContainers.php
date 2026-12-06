@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use ZipArchive;
  * The archive being read and the zips nested in it, opened from temporary
  * copies, so a member is read by the path the enumerator listed it under.
  *
- * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
  */
 final class ArchiveContainers {
 
@@ -63,7 +63,7 @@ final class ArchiveContainers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
 	 */
 	public function openNested(string $path): void {
 		$source = $this->outer->getStream($path);
@@ -95,7 +95,7 @@ final class ArchiveContainers {
 	 *
 	 * @return string|null The bytes, or null when the member cannot be read.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
 	 */
 	public function read(string $path): ?string {
 		if ($this->outer->locateName($path) !== false) {
@@ -116,7 +116,7 @@ final class ArchiveContainers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
 	 */
 	public function close(): void {
 		foreach ($this->nested as $inner) {

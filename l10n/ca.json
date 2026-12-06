@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Número de port de Zookeeper (opcional, per defecte 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVÍS D'ELIMINACIÓ PERMANENT \\u26A0\\uFE0F\n\nEsteu a punt d'ELIMINAR PERMANENTMENT TOTS els objectes per a l'esquema \"{schema}\":\n\n\\u2022 Objectes actius: {active}\n\\u2022 Objectes eliminats suaument: {deleted}\n\\u2022 Total: {total}\n\nAquests objectes s'eliminaran completament de la base de dades i NO ES PODEN recuperar.\n\nEsteu absolutament segur?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F AVÍS D'ELIMINACIÓ PERMANENT \\u26A0\\uFE0F\n\nEsteu a punt d'ELIMINAR PERMANENTMENT {count} objectes eliminats suaument per a l'esquema \"{schema}\".\n\nAquests objectes s'eliminaran completament de la base de dades i NO ES PODEN recuperar.\n\nEsteu absolutament segur?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n entrada encara no té resum",
-            "%n entrades encara no tenen resum"
-        ],
         "across {count} registers": "en {count} registres",
         "and accessible to all users in selected groups (or all users if no groups selected).": "i accessible per a tots els usuaris dels grups seleccionats (o tots els usuaris si no s'ha seleccionat cap grup).",
         "and add the files there.": "i afegiu els fitxers allà.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Obriu Fluxos al menú",
         "Copied": "Copiat",
         "Creating…": "S'està creant…",
-        "_object_::_objects_": [
-            "objecte",
-            "objectes"
-        ],
-        "_log_::_logs_": [
-            "registre d'activitat",
-            "registres d'activitat"
-        ],
-        "_file_::_files_": [
-            "fitxer",
-            "fitxers"
-        ],
-        "_register_::_registers_": [
-            "registre",
-            "registres"
-        ],
-        "_schema_::_schemas_": [
-            "esquema",
-            "esquemes"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} esquema",
-            "{count} esquemes"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "falta %n registre",
-            "falten %n registres"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n està desactualitzat",
-            "%n estan desactualitzats"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n declarat en total",
-            "%n declarats en total"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} correu electrònic",
-            "{count} correus electrònics"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Elimina {count} objecte",
-            "Elimina {count} objectes"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objecte eliminat correctament",
-            "Objectes eliminats correctament"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Purga {count} objecte de la base de dades",
-            "Purga {count} objectes de la base de dades"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Restaura {count} objecte",
-            "Restaura {count} objectes"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objecte restaurat correctament",
-            "{count} objectes restaurats correctament"
-        ],
         "A message identity the notification subsystem resolves.": "Una identitat de missatge que resol el sistema de notificacions.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Regles calculades de dies no laborables. Tipus fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Tipus easter: {offset, name}, desplaçament en dies des del Diumenge de Pasqua. Tipus observedShift: una data fixa amb trasllat obligatori.",
         "Date": "Data",
@@ -2904,10 +2840,6 @@
         "Open settings": "Obre la configuració",
         "Add integration": "Afegeix una integració",
         "Last checked": "Última comprovació",
-        "_%n day left_::_%n days left_": [
-            "Queda %n dia",
-            "Queden %n dies"
-        ],
         "A date every year": "Una data cada any",
         "Accept only the most specific value": "Accepta només el valor més específic",
         "Add a calendar": "Afegeix un calendari",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Si aquesta enquesta s'està enviant.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Qui ha respost. En una enquesta anònima el camp no hi és, no hi és buit.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Per què no es va enviar mai, en paraules. Un estat de bloquejat sense cap motiu és un buit que ningú no pot explicar.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n tasca en segon pla no registra cap resultat, de manera que aquesta llista no pot mostrar com ha anat.",
-            "%n tasques en segon pla no registren cap resultat, de manera que aquesta llista no pot mostrar com han anat."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n necessita una ullada.",
-            "%n necessiten una ullada."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n esdeveniment de plataforma no té text. Es dispara sense res a dir.",
-            "%n esdeveniments de plataforma no tenen text. Es disparen sense res a dir."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Comptat durant l'última hora.",
-            "Comptat durant les últimes %n hores."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Un enllaç dona accés a aquest objecte a algú sense compte. Caduca en la data triada i cada ús queda registrat.",
         "Access links": "Enllaços d'accés",
         "Comment": "Comentari",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "La vostra exportació del registre d'auditoria amb %1$s entrades s'ha desat a %2$s%3$s.",
         "Open Files": "Obre Fitxers",
         "Its ancestor %1$s has appraisal %2$s": "El seu avantpassat %1$s té la valoració %2$s",
-        "Its ancestor %s could not be read": "No s'ha pogut llegir el seu avantpassat %s"
+        "Its ancestor %s could not be read": "No s'ha pogut llegir el seu avantpassat %s",
+        "OpenRegister operations": "Operació d'OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Només els administradors veuen les xifres d'operació d'OpenRegister.",
+        "Server errors in the last %s minutes": "Errors del servidor en els darrers %s minuts",
+        "no requests": "cap sol·licitud",
+        "Average response time in the last %s minutes": "Temps mitjà de resposta en els darrers %s minuts",
+        "No OpenRegister figures are available yet.": "Encara no hi ha xifres d'OpenRegister disponibles.",
+        "OpenRegister error rate is over its alert threshold": "La taxa d'errors d'OpenRegister supera el llindar d'alerta",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "El %1$s%% de les sol·licituds dels darrers %2$s minuts ha fallat amb un error del servidor; el llindar és del %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "El temps de resposta d'OpenRegister supera el llindar d'alerta",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "El temps de resposta del percentil 95 va ser de %2$s ms en els darrers %1$s minuts; el llindar és de %3$s ms.",
+        "This file changed after it was published and is not served": "Aquest fitxer ha canviat després de publicar-se i no se serveix",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "L'esquema \"%1$s\" ha canviat d'una manera que pot trencar el vostre ús (versió %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "S'ha aplicat un canvi incompatible a l'esquema \"%1$s\" com a versió %2$s. Consulteu el registre de canvis abans de la vostra propera crida.",
+        "Note from the administrator: %s": "Nota de l'administrador: %s",
+        "Open changelog": "Obre el registre de canvis",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Les vostres vistes desades i els objectes que seguiu. Els objectes mateixos es queden a la vostra organització.",
+        "Scheduled report \"%s\"": "Informe programat \"%s\"",
+        "all schemas": "tots els esquemes",
+        "Source: %1$s / %2$s.": "Origen: %1$s / %2$s.",
+        "Schedule: %s.": "Programació: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "L'exportació (%1$s) supera el límit de %2$s MB per als adjunts de correu i no s'ha adjuntat. En lloc d'això, s'ha desat als vostres Fitxers de Nextcloud a %3$s%4$s.",
+        "LICENSE_PLATE": "MATRÍCULA",
+        "New note on \"%1$s\"": "Nota nova a \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nota nova a \"%1$s\" del registre \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "El vostre informe programat \"%s\" s'ha executat i ha lliurat %n fila.",
+            "El vostre informe programat \"%s\" s'ha executat i ha lliurat %n files."
+        ],
+        "_%n record_::_%n records_": [
+            "%n registre",
+            "%n registres"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n categoria",
+            "%n categories"
+        ],
+        "Awaiting approval": "Pendent d'aprovació",
+        "Awaiting second approval": "Pendent de la segona aprovació",
+        "Destroyed": "Destruït",
+        "Transferring": "S'està transferint",
+        "Transferred": "Transferit",
+        "Partly failed": "Ha fallat parcialment",
+        "Stored": "Emmagatzemat",
+        "Destruction list": "Llista de destrucció",
+        "Destruction list of %s": "Llista de destrucció del %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

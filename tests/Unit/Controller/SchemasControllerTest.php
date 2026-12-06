@@ -203,8 +203,7 @@ class SchemasControllerTest extends TestCase {
 	}//end setUp()
 
 	public function testIndexReturnsSchemas(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);
@@ -329,8 +328,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithPagination()
 
 	public function testShowReturnsSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParam')->willReturn([]);
 		$this->schemaMapper->method('find')->willReturn($schema);
@@ -496,7 +494,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager who is not an administrator may not let a rule cross organisations.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerWhoIsNotAnAdminCannotAddACrossOrganisationMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -514,7 +512,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager may change the other rules and keep a marker an administrator set.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerMayChangeOtherRulesAndKeepAMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -643,7 +641,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may add the marker.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAdministratorMayAddACrossOrganisationMarker(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -657,7 +655,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema is held to the same rule.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadByAManagerWhoIsNotAnAdminCannotAddTheMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -697,7 +695,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A marker sent as JSON text is judged as the block the entity would store.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAMarkerSentAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -714,7 +712,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An external grant sent as JSON text meets the same refusal as the array form.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnExternalGrantSentAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -730,7 +728,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Publishing a draft that holds a marker as JSON text is refused, and the draft stays.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testPublishingADraftWithAMarkerAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -746,7 +744,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Other spellings of a guarded key reach nothing through an upload.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotStoreAGuardedFieldUnderAnotherSpelling(): void {
 		$this->currentUserIsAdmin = false;
@@ -775,7 +773,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot move it, whichever user sends it.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotMoveASchemaToAnotherOrganisationOrOwner(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -798,7 +796,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A new schema uploaded by an administrator keeps the organisation the document names.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testANewUploadKeepsItsOrganisation(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -820,7 +818,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -837,7 +835,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal in the JSON text form too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -1405,8 +1403,7 @@ class SchemasControllerTest extends TestCase {
 
 	// ── index() branch coverage ──
 	public function testIndexWithPageBasedPagination(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1457,8 +1454,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithExtendStats()
 
 	public function testIndexWithExtendStatsDefaultsForMissingSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 99, 'title' => 'Orphan']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[

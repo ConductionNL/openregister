@@ -81,7 +81,7 @@ class DeclarationValidator {
 	 *
 	 * @var string
 	 */
-	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/';
+	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/D';
 
 	/**
 	 * The narrowing test an `extends` declaration must pass.
@@ -275,7 +275,7 @@ class DeclarationValidator {
 
 		$header = ($scheme['header'] ?? null);
 		$template = ($scheme['template'] ?? null);
-		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/', $header) !== 1
+		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/D', $header) !== 1
 			|| is_string($template) === false || str_contains($template, '{secret}') === false
 		) {
 			return 'the authScheme must name a header and a template carrying {secret}';
@@ -319,7 +319,7 @@ class DeclarationValidator {
 		}
 
 		$method = ($rule['method'] ?? null);
-		if (is_string($method) === false || preg_match('/^[A-Z]+$/', $method) !== 1) {
+		if (is_string($method) === false || preg_match('/^[A-Z]+$/D', $method) !== 1) {
 			return 'an allow-rule must name an upper-case method';
 		}
 

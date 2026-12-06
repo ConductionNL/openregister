@@ -84,6 +84,20 @@ use OCP\AppFramework\Db\Entity;
  * @method void setOrganisation(?string $organisation)
  * @method bool|null getPublishedOnly()
  * @method void setPublishedOnly(?bool $publishedOnly)
+ * @method int|null getLimit()
+ * @method void setLimit(?int $limit)
+ * @method int|null getOffset()
+ * @method void setOffset(?int $offset)
+ * @method bool|null getFacetsRequested()
+ * @method void setFacetsRequested(?bool $facetsRequested)
+ * @method bool|null getFacetableRequested()
+ * @method void setFacetableRequested(?bool $facetableRequested)
+ * @method void setFilters(?array $filters)
+ * @method void setSortParameters(?array $sortParameters)
+ * @method string|null getExecutionType()
+ * @method void setExecutionType(?string $executionType)
+ * @method int|null getSize()
+ * @method void setSize(?int $size)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */

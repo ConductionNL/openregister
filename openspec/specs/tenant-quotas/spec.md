@@ -83,6 +83,8 @@ APCu-based counters MUST be flushed to the `openregister_tenant_usage` database 
 
 ### Requirement: Database migration MUST create tenant usage tracking table
 
+The database migration MUST create the `openregister_tenant_usage` table, which counts usage per organisation and period.
+
 #### Scenario: Migration creates usage table
 - **WHEN** the database migration runs
 - **THEN** a table `openregister_tenant_usage` MUST be created with columns: `id` (bigint, primary key), `organisation_uuid` (varchar, indexed), `period` (datetime, indexed), `request_count` (bigint, default 0), `bandwidth_bytes` (bigint, default 0), `storage_bytes` (bigint, default 0), `created` (datetime), `updated` (datetime)

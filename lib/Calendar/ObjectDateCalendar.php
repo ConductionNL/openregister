@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\Constants;
  * overwritten at the next read while the caseworker believed the edit held;
  * a write is therefore refused outright, never accepted.
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
  */
 class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 
@@ -54,7 +54,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 * @param ObjectDateCalendarScope $scope  What the calendar holds and for whom.
 	 * @param DeclaredDateCalendars   $source Answers the calendar's events.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function __construct(
 		private readonly ObjectDateCalendarScope $scope,
@@ -67,7 +67,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function getKey(): string {
 		return $this->scope->key;
@@ -78,7 +78,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return string The URI.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function getUri(): string {
 		return $this->scope->key;
@@ -89,7 +89,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return string|null The name.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function getDisplayName(): ?string {
 		return $this->scope->displayName;
@@ -100,7 +100,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return string|null The CSS hex colour.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function getDisplayColor(): ?string {
 		return $this->scope->color;
@@ -117,7 +117,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return array The VEVENT search results; VEVENT components for Nextcloud's CalDAV wrapper.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function search(
 		string $pattern = '',
@@ -146,7 +146,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return int The permission bitmask.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function getPermissions(): int {
 		return Constants::PERMISSION_READ;
@@ -157,7 +157,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function isDeleted(): bool {
 		return false;
@@ -168,7 +168,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function isWritable(): bool {
 		return false;
@@ -186,7 +186,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function createFromString(string $name, string $calendarData): void {
 		throw new CalendarException(self::READ_ONLY_MESSAGE);
@@ -204,7 +204,7 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The interface fixes the signature.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-the-platform-calendar-is-read-only-and-resolved-per-principal-req-pcb-002
 	 */
 	public function createFromStringMinimal(string $name, string $calendarData): void {
 		throw new CalendarException(self::READ_ONLY_MESSAGE);

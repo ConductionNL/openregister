@@ -173,8 +173,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsRegisters(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->registerService->method('findAll')->willReturn([$register]);
@@ -198,8 +197,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsRegister(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		// Authenticated caller (setUp default) — the read-visibility guard does not apply.
 		$this->request->method('getParam')->willReturn([]);
@@ -458,8 +456,7 @@ class RegistersControllerTest extends TestCase {
 		$register = $this->createRealRegister(1, 'Test');
 		$this->registerService->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Schema']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->registerMapper->method('getSchemasByRegisterId')->willReturn([$schema]);
 
@@ -1051,8 +1048,7 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		// Return empty counts — schema 10 is not in the map
@@ -1369,7 +1365,7 @@ class RegistersControllerTest extends TestCase {
 
 	public function testImportCsvWithSchemaSuccess(): void {
 		$register = $this->createRealRegister(1, 'Test');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->request->method('getUploadedFile')->willReturn([
 			'name' => 'data.csv',
@@ -2317,7 +2313,7 @@ class RegistersControllerTest extends TestCase {
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setSlug('zaak');
 
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->exportService->expects($this->once())
@@ -2364,7 +2360,7 @@ class RegistersControllerTest extends TestCase {
 	public function testRollbackImportSoftDeletesTheJobsObjectsForAnAdmin(): void {
 		$this->stubParams(['importJobId' => 'job-1']);
 
-		$auditRow = $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+		$auditRow = new \OCA\OpenRegister\Db\AuditTrail();
 		$this->auditTrailMapper->method('findByImportJobId')->willReturn([$auditRow]);
 
 		$this->importService->expects($this->once())

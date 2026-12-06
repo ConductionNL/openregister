@@ -555,6 +555,8 @@ class ManualEntityService {
 	 * @param string|null $organisation The organisation the entity is looked up in and stamped with.
 	 *
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function lookupOrCreateEntity(string $value, string $type, ?string $organisation=null): array {
 		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
@@ -588,6 +590,8 @@ class ManualEntityService {
 	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches Output of `ChunkTextMatcher::match`.
 	 *
 	 * @return array{0: EntityRelation[], 1: int} Tuple of (insertedRelations, matchesSkipped).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
 		$fileId = $placement->fileId;
@@ -632,7 +636,7 @@ class ManualEntityService {
 	 *
 	 * @return callable|null The suggester, or null.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 	 */
 	private function capacitySuggester(GdprEntity $entity): ?callable {
 		if ($this->personCapacity === null || $entity->getType() !== EntityRecognitionHandler::ENTITY_TYPE_PERSON) {

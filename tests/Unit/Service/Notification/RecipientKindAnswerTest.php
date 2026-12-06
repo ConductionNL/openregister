@@ -188,10 +188,10 @@ class RecipientKindAnswerTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function schema(string $slug, array $notifications): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->disableOriginalConstructor()->addMethods(['getSlug', 'getId'])->onlyMethods(['getConfiguration'])->getMock();
-		$schema->method('getSlug')->willReturn($slug);
-		$schema->method('getId')->willReturn(1);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-notifications' => $notifications]);
+		$schema = new Schema();
+		$schema->setSlug($slug);
+		$schema->setId(1);
+		$schema->setConfiguration(['x-openregister-notifications' => $notifications]);
 
 		return $schema;
 	}//end schema()

@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog name="Upload Object" size="normal" noClose>
+	<CnDialog :name="t('openregister', 'Upload object')" size="normal" noClose>
 		<NcNoteCard v-if="success" type="success">
 			<p>{{ t('openregister', 'Object successfully uploaded') }}</p>
 		</NcNoteCard>
@@ -115,14 +115,14 @@ import {
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -150,7 +150,7 @@ function registerUploadType(newObject) {
 export default {
 	name: 'UploadObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

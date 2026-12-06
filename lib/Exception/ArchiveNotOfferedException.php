@@ -49,7 +49,7 @@ use Exception;
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 class ArchiveNotOfferedException extends Exception {
 
@@ -69,7 +69,7 @@ class ArchiveNotOfferedException extends Exception {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(string $message='This schema does not offer archiving') {
 		parent::__construct(message: $message, code: self::HTTP_STATUS);

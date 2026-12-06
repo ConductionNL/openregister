@@ -86,8 +86,8 @@ final class PlatformShareGateTest extends TestCase {
 	}
 
 	public function testANonBooleanDeclarationDoesNotOptIn(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['platformSharing' => 'yes']);
+		$schema = new Schema();
+		$schema->setConfiguration(['platformSharing' => 'yes']);
 
 		$this->assertFalse((new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class)))->isOffered(schema: $schema));
 	}

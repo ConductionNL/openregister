@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Contract;
  * OpenRegister matches on that property and answers only where the row lives
  * and its display name: never the number, never another field.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 interface IdentifierMatchInterface {
 
@@ -57,13 +57,17 @@ interface IdentifierMatchInterface {
 	 * @param string             $identifier One of {@see self::KINDS}; any other answers nothing.
 	 * @param string             $value      The number, exactly as stored (no normalisation).
 	 * @param array<int, string> $kindUris   The semantic kinds to search (absolute IRIs).
+	 * @param string             $callingApp The app that asks (its app id). A match on a reveal-only
+	 *                                       identifier (a BSN) is written to the audit trail as a reveal
+	 *                                       naming the user, this app, the schema and whether it matched;
+	 *                                       without that row it answers no match.
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string, url?: string}>
 	 *         One entry per matching row: owning app, register and schema slugs, uuid and display name,
 	 *         and `url`, the owning app's own page for the row, when that app claimed the register and
 	 *         schema with a deep link (resolved from the row's uuid only, never from its fields).
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
-	public function findByIdentifier(string $identifier, string $value, array $kindUris): array;
+	public function findByIdentifier(string $identifier, string $value, array $kindUris, string $callingApp=''): array;
 }//end interface

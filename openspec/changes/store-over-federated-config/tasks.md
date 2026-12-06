@@ -85,3 +85,5 @@ refuses a source `isSourceAllowed()` rejects before any fetch and names it
 `GenericStoreControllerTest::testAStoreWithoutTypesNeverAsksTheConfigurationCatalogue`
 (3.1: no discovery, resolve or catalogue install for an app without types).
 
+
+> 5 Dec (or-04): the apphost-store-plane delta archives now: its MODIFIED block keeps the canonical descriptor text and the scenario "Two apps reach two different remote schemas" (scoped to descriptors without type ids) beside the type-ids paragraph. `openspec archive` dry run on a copy: + 3, ~ 1, applied. 5.3 and 6.3 stay open.

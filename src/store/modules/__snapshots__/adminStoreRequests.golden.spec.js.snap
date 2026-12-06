@@ -4734,6 +4734,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4783,6 +4785,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4885,6 +4889,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -4934,6 +4940,8 @@ exports[`admin store requests golden schema.getSchema(["x1",{"setItem":true}]): 
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
@@ -5410,6 +5418,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
       "data": {
         "archive": {},
         "authorization": {},
+        "catalogue": null,
+        "classification": null,
         "configuration": {
           "allowFiles": false,
           "allowedTags": [],
@@ -5463,6 +5473,8 @@ exports[`admin store requests golden schema.uploadSchema([{"title":"Up"}]): ok o
     "schemaItem": {
       "archive": {},
       "authorization": {},
+      "catalogue": null,
+      "classification": null,
       "configuration": {
         "allowFiles": false,
         "allowedTags": [],
