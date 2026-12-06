@@ -1,3 +1,5 @@
 - 2026-12-06T09:33:44Z START live-3 run 1 (live-3-20261206T093333-06f84f13): repos portaliq launchpad pipelinq; archive first (launchpad 8 fully ticked), then live tasks
 - 2026-12-06T09:35:08Z MERGED launchpad#3627 (81bb9cf8): archived 8 fully ticked changes; widgets spec requirements moved back under ## Requirements so openspec can sync
 - 2026-12-06T09:37:10Z MERGED launchpad#3628 (dcd56e74): lock tasks ticked on evidence (lock 2.312.0-dev.30, gitHead 4e47fec5 contains nc-vue #3085 #3089 #2939): start-stat-card-board-header 5, people-birthday-sort 6, today-mail-initials 4 (archived)
+- 2026-12-06T10:12:43Z MERGED launchpad#3632 (1ca5cfde): carries #3578; LpToday baarn compdiff 13->10 flagged (Intranet menu 0, Birthdays 0, weather 0 inset 69.8/69.8), LpIntranet1440 Intranet menu 0 flags; archived weather-row-layout, demo-seed-user-profile; people-birthday-sort waits on thematiq#3061 (MERGE PLEASE). nextcloud-vue#3100 MERGE PLEASE (menu item expanded).
+- 2026-12-06T10:12:43Z LIVE launchpad people-birthday-sort 7 Birthdays 0 flags; weather-row-layout 5 card@1595 0 flags; demo-seed-user-profile 5 New colleagues profile lines as board (4 avatar flags noted)
