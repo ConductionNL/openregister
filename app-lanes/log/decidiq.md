@@ -51,3 +51,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T02:21:13Z MERGED OVERFLOW openregister#12636 (94b89a74): last 19 half-Russian uk values; detector (Russian-only endings/words) finds 0 left in uk.js. uk total today: 186 values fixed across #12622 #12628 #12631 #12633 #12636. [skip ci]
 - 2026-12-06T02:23:03Z MERGED OVERFLOW openregister#12637 (c2b40c07): 71 half-Russian be values rewritten in Belarusian, corrections recorded, selfcheck be ALL PASS. [skip ci]
 - 2026-12-06T02:24:16Z MERGED OVERFLOW openregister#12639 (b1c9afbb): 35 more be values (every 'Не удалось' now 'Не ўдалося'); selfcheck be ALL PASS. be total today 110 values (#12623 #12637 #12639). [skip ci]
+- 2026-12-06T02:25:24Z MERGED OVERFLOW openregister#12641 (3f02f1d7): 8 Croatian-contaminated sl values (nidan/SVI/obrisan) rewritten in Slovenian; selfcheck sl ALL PASS. [skip ci]
