@@ -2,10 +2,11 @@
 
 ## 1. Build
 
-- [ ] 1.1 A post-save listener on `ObjectUpdatedEvent`: lifecycle field changed, not declared by `transition()`, exactly one matching transition, then dispatch `ObjectTransitionedEvent` (D-1, D-2, D-3); a throwing listener is logged, never rethrown (D-5); unit tests for each scenario.
-- [ ] 1.2 Actor and `automatic` as the engine sets them (D-4); unit test.
-- [ ] 1.3 Check that `runningAsSystem()` declares the action like `declaringAction()`; make it so if not, with a unit test.
-- [ ] 1.4 Docs: `docs/features/workflow-automation.md` says the event fires for plain saves too.
+- [x] 1.1 A post-save listener on `ObjectUpdatedEvent`: lifecycle field changed, not declared by `transition()`, exactly one matching transition, then dispatch `ObjectTransitionedEvent` (D-1, D-2, D-3); a throwing listener is logged, never rethrown (D-5); unit tests for each scenario.
+- [x] 1.2 Actor and `automatic` as the engine sets them (D-4); unit test.
+- [x] 1.3 Check that `runningAsSystem()` declares the action like `declaringAction()`; make it so if not, with a unit test.
+  - Checked: the system path (`runningAsSystem()`) wraps `applyToSubject()`, whose save runs inside `declaringAction()`, so it declares already; provider mode declares nothing but has no `transitions`, so the listener matches nothing (`testALifecycleWithoutTransitionsFiresNothing`). No change needed.
+- [x] 1.4 Docs: `docs/features/workflow-automation.md` says the event fires for plain saves too.
 
 ## 2. Verify
 
