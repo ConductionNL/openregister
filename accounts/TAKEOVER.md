@@ -16,3 +16,4 @@ Routines belong to the account that created them. After an account switch, Remot
 - acct5 already runs 13 app-lane routines (minutes 03, 04, 19, 23, 24, 28, 29, 33, 39, 43, 45, 54 and 57), so "Too many tasks" is likely: retry once.
 - 6 Dec 16:24 UTC: Danny's KPB wrote nothing at 16:17 (most likely out of budget). The acct5 KPB copy trig_01VFVBYjduMpUf8rfzj3Qxsi and the acct5 KCO trig_01RkfFuqesZKrN4hAXCLecP4 are ENABLED (:17 and :27), and KPB was run once at 16:23. The Lease rule guards against a double run if Danny revives.
 - 6 Dec 17:24 UTC: KPB DONE. The acct5 KPB trig_01VFVBYjduMpUf8rfzj3Qxsi and KCO trig_01RkfFuqesZKrN4hAXCLecP4 are disabled again.
+- 6 Dec 17:46 UTC, backlog round (Ruben): new lane KPS trig_01JpehCwYbmNjkQMFuaeRgFf (:07, acct5, enabled). KPB trig_01VFVBYjduMpUf8rfzj3Qxsi and KCO trig_01RkfFuqesZKrN4hAXCLecP4 re-enabled; KCO now reads log/KPB.md and log/KPS.md and keeps DONE as the last line.
