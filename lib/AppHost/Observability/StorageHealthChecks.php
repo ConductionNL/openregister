@@ -65,6 +65,7 @@ class StorageHealthChecks {
 	 * @return array{0: bool, 1: string}
 	 *
 	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-2.1
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function filesystem(): array {
 		$path = $this->tempManager->getTemporaryFile('-apphost-health');

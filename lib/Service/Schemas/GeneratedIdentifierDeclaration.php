@@ -454,6 +454,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @return void
 	 *
 	 * @throws GeneratedIdentifierException When the entry is unusable.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function assertReservedEntry(mixed $entry, string $path): void {
 		if (is_string($entry) === false || $entry === '') {

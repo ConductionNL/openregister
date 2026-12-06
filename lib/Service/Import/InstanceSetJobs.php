@@ -129,6 +129,7 @@ class InstanceSetJobs {
 	 * @throws InvalidArgumentException When the upload cannot be staged or an encrypted set has no usable key.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	public function queueLoad(string $uid, string $filePath, mixed $encryption=null): array {
 		$token  = 'load-'.bin2hex(random_bytes(8));
@@ -298,6 +299,7 @@ class InstanceSetJobs {
 	 * @param array<string, mixed> $job The job.
 	 *
 	 * @return array<string, mixed> The completed job.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private function runLoad(array $job): array {
 		$jobId = (int)$job['id'];
