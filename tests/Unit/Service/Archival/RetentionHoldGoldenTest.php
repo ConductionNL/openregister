@@ -279,8 +279,11 @@ class RetentionHoldGoldenTest extends TestCase {
 
 	public function testTheGuardRefusesHeldArchivalAndUnreadableRecordsOnly(): void {
 		$schema = function (bool $archival, int $id, ?string $slug): Schema {
-			$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['hasArchivalAnnotation'])->getMock();
-			$schema->method('hasArchivalAnnotation')->willReturn($archival);
+			$schema = new Schema();
+			if ($archival === true) {
+				$schema->setConfiguration(['x-openregister-archival' => []]);
+			}
+
 			$schema->setId($id);
 			$schema->setSlug($slug);
 			return $schema;
