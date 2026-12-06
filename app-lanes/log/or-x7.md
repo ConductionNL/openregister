@@ -102,3 +102,4 @@
 - 2026-12-06T02:43:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12654 (e2416a4c): MagicTableIdentityIndexNamesTest columns/name/stale (5 tests, 7/7 mutations).
 - 2026-12-06T02:44:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12655 (d1833b56): ZaaktypeStageBuilderTest stageFor full shape, previous-milestone entry, slug fallback/cut (3 tests, 7/7 mutations).
 - 2026-12-06T02:45:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12656 (bb17840c): DeletionWalkAndCoSubjectTest DeletionGraphWalk + CoSubjectProbe::otherSubjectsOn (unreadable index assumes shared) (4 tests, 8/8 mutations).
+- 2026-12-06T02:47:00Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12658 (ba670725): ErasureHoldAndProviderSetTest ErasureProtectionResolver (unresolvable hold counts as protected) + ProviderSet resolveOr (6 tests, 8/8 mutations).
