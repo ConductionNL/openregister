@@ -8,7 +8,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			applicationStore.applicationItem?.uuid
 				? t('openregister', 'Edit Application')
@@ -178,13 +178,13 @@ import {
 				{{ applicationStore.applicationItem?.uuid ? 'Save' : 'Create' }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -238,7 +238,7 @@ export default {
 	name: 'EditApplication',
 	components: {
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,
