@@ -74,3 +74,4 @@ DONE
 - 2026-12-06T20:20:06Z PR OVERFLOW larpinq#1237 (count-nouns-word-forms, local green; MERGE PLEASE queued). larpinq's check-l10n.js used to demand the two bare n() source strings as keys (the bare-singular trap); now records the _singular_::_plural_ key.
 - 2026-12-06T20:22:45Z START OVERFLOW pipelinq/count-nouns-word-forms pass 3 (routing items, mail sync, export files, prospects header, POS history) branch app-lane/integriq-4/count-nouns-word-forms-pipelinq-3 (lease overflow-pipelinq-count-nouns-word-forms-3)
 - 2026-12-06T20:22:45Z PR OVERFLOW pipelinq#4701 (count-nouns pass 3, local green; MERGE PLEASE queued). Not taken: 'Found on the number, {count} contacts' (branch is count > 1), '{minutes} minutes' (15/30/60), '{count} residents, businesses and contacts' (needs rewording).
+- 2026-12-06T20:23:40Z MERGED (coordinator 20:23Z) pipelinq#4694. Still open: dossiq#8575 #8560 (MERGE PLEASE).
