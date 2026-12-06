@@ -17,7 +17,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
- * @spec openspec/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,8 @@ use Psr\Log\LoggerInterface;
  *
  * Idempotent, and never throws: a table that cannot be altered is logged and
  * the sweep continues, because one table must not abort an app upgrade.
+ *
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 class AddObjectStateColumns implements IRepairStep {
 
