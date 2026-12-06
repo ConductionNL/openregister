@@ -125,6 +125,7 @@ final class ObjectSourceWiring {
 			'actingUser'          => OrganisationActingUser::class,
 			'logger'              => 'Psr\Log\LoggerInterface',
 			'organisationService' => 'OCA\OpenRegister\Service\OrganisationService',
+			'eventDispatcher'     => 'OCP\EventDispatcher\IEventDispatcher',
 		],
 		ContactsObjectSourceProvider::class => [
 			'contactsManager' => 'OCP\Contacts\IManager',

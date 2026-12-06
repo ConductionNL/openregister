@@ -77,13 +77,15 @@
             "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
             "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
             "Psr\\Log\\LoggerInterface",
-            "OCA\\OpenRegister\\Service\\OrganisationService"
+            "OCA\\OpenRegister\\Service\\OrganisationService",
+            "OCP\\EventDispatcher\\IEventDispatcher"
         ],
         "params": {
             "organisationMapper": "OCA\\OpenRegister\\Db\\OrganisationMapperInterface",
             "actingUser": "OCA\\OpenRegister\\Service\\ObjectSource\\OrganisationActingUser",
             "logger": "Psr\\Log\\LoggerInterface",
-            "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService"
+            "organisationService": "OCA\\OpenRegister\\Service\\OrganisationService",
+            "eventDispatcher": "OCP\\EventDispatcher\\IEventDispatcher"
         }
     },
     "OCA\\OpenRegister\\Service\\ObjectSource\\ContactsObjectSourceProvider": {

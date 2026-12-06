@@ -74,10 +74,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ObjectSource;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\OrganisationPublicationRequestedEvent;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Exception\SourcedObjectNotFoundException;
 use RuntimeException;
@@ -128,6 +130,9 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 *                                                          which owns slug generation,
 	 *                                                          owner assignment and the
 	 *                                                          admin-group RBAC grant.
+	 * @param IEventDispatcher|null        $eventDispatcher     Asks the apps which organisations
+	 *                                                          they publish (REQ-ORP-108); without
+	 *                                                          it nothing is published.
 	 *
 	 * @return void
 	 */
@@ -136,6 +141,7 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		private readonly OrganisationActingUser $actingUser,
 		private readonly LoggerInterface $logger,
 		private readonly OrganisationServiceInterface $organisationService,
+		private readonly ?IEventDispatcher $eventDispatcher=null,
 	) {
 	}//end __construct()
 
@@ -223,7 +229,8 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * {@inheritDoc}
 	 *
 	 * Honours `filters.search` / `_search`, `limit` and `offset`. An admin sees
-	 * every organisation; anyone else sees only the ones they belong to.
+	 * every organisation; anyone else sees the ones they belong to plus the ones
+	 * an app has published (REQ-ORP-108), and an anonymous caller only the latter.
 	 *
 	 * @param SourcedTable $source The register, the sourced schema and its object-source `config` block.
 	 * @param array<string, mixed> $query    Query (filters/search/limit/offset).
@@ -576,6 +583,25 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
 	 */
 	private function mayRead(Organisation $organisation): bool {
+		if ($this->mayReadAsMember(organisation: $organisation) === true) {
+			return true;
+		}
+
+		$uuid = (string)$organisation->getUuid();
+
+		return in_array($uuid, $this->publishedUuids(candidates: [$uuid]), true);
+	}//end mayRead()
+
+	/**
+	 * Whether the acting user is an administrator or a member of this organisation.
+	 *
+	 * @param Organisation $organisation The organisation being read.
+	 *
+	 * @return bool True for an administrator or a member, false otherwise and on any failure.
+	 *
+	 * @spec openspec/changes/organisations-are-objects/specs/organisation-projection/spec.md#requirement-the-projection-is-not-an-enumeration-oracle-req-orp-103
+	 */
+	private function mayReadAsMember(Organisation $organisation): bool {
 		$acting = $this->actingUser->userSession->getUser();
 		if ($acting === null) {
 			return false;
@@ -590,7 +616,67 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 		} catch (Throwable $e) {
 			return false;
 		}
-	}//end mayRead()
+	}//end mayReadAsMember()
+
+	/**
+	 * The organisations an app has published, failing closed to none.
+	 *
+	 * Asks every listener of {@see OrganisationPublicationRequestedEvent}. No
+	 * dispatcher, a listener that throws, or no listener at all: nothing is
+	 * published, so the projection answers exactly as it did without this.
+	 *
+	 * @param array<int, string>|null $candidates The uuids asked about, or null for all published.
+	 *
+	 * @return array<int, string> The published uuids.
+	 *
+	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+	 */
+	private function publishedUuids(?array $candidates): array {
+		if ($this->eventDispatcher === null) {
+			return [];
+		}
+
+		$event = new OrganisationPublicationRequestedEvent(candidates: $candidates);
+		try {
+			$this->eventDispatcher->dispatchTyped($event);
+		} catch (Throwable $e) {
+			$this->logger->warning('[ObjectSource:organisation-source] publication question failed, nothing published: ' . $e->getMessage());
+			return [];
+		}
+
+		return $event->getPublished();
+	}//end publishedUuids()
+
+	/**
+	 * The published organisations a non-administrator may list besides their own.
+	 *
+	 * @param array<int, Organisation> $own The organisations the caller already sees.
+	 *
+	 * @return array<int, Organisation> The published ones not among them, failing closed to none.
+	 *
+	 * @spec openspec/changes/organisation-public-read/specs/organisation-projection/spec.md#requirement-an-organisation-an-app-has-published-is-readable-by-anyone-req-orp-108
+	 */
+	private function publishedOrganisations(array $own): array {
+		$seen = [];
+		foreach ($own as $organisation) {
+			$seen[(string)$organisation->getUuid()] = true;
+		}
+
+		$uuids = array_values(array_filter(
+			$this->publishedUuids(candidates: null),
+			static fn (string $uuid): bool => isset($seen[$uuid]) === false
+		));
+		if ($uuids === []) {
+			return [];
+		}
+
+		try {
+			return array_values($this->organisationMapper->findMultipleByUuid($uuids));
+		} catch (Throwable $e) {
+			$this->logger->warning('[ObjectSource:organisation-source] could not read published organisations: ' . $e->getMessage());
+			return [];
+		}
+	}//end publishedOrganisations()
 
 	/**
 	 * The organisations visible to the acting user, failing closed to an empty list.
@@ -603,27 +689,36 @@ class OrganisationObjectSourceProvider implements WritableObjectSourceProvider {
 	 */
 	private function readOrganisations(array $query): array {
 		$acting = $this->actingUser->userSession->getUser();
-		if ($acting === null) {
-			return [];
-		}
 
 		$search = (string)($query['filters']['search'] ?? $query['_search'] ?? $query['search'] ?? '');
 		$limit = (int)($query['limit'] ?? 200);
 		$offset = (int)($query['offset'] ?? 0);
 
-		try {
-			if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
-				$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset, filters: []);
-				return array_values(self::matching(organisations: $organisations, search: $search));
-			}
+		$organisations = [];
+		if ($acting !== null) {
+			try {
+				if ($this->actingUser->groupManager->isAdmin($acting->getUID()) === true) {
+					$organisations = $this->organisationMapper->findAll(limit: $limit, offset: $offset, filters: []);
+					return array_values(self::matching(organisations: $organisations, search: $search));
+				}
 
-			$organisations = $this->organisationMapper->findByUserId($acting->getUID());
-		} catch (Throwable $e) {
-			$this->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
-			return [];
+				$organisations = $this->organisationMapper->findByUserId($acting->getUID());
+			} catch (Throwable $e) {
+				$this->logger->warning('[ObjectSource:organisation-source] could not list organisations: ' . $e->getMessage());
+				return [];
+			}
 		}
 
-		return array_values(self::matching(organisations: $organisations, search: $search));
+		// Anyone who is not an administrator also lists what an app has
+		// published (REQ-ORP-108): an anonymous caller sees only that.
+		$organisations = array_merge(array_values($organisations), $this->publishedOrganisations(own: $organisations));
+		$visible       = array_values(self::matching(organisations: $organisations, search: $search));
+
+		if ($acting === null) {
+			return array_slice($visible, max(0, $offset), max(0, $limit));
+		}
+
+		return $visible;
 	}//end readOrganisations()
 
 	/**
