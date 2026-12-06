@@ -770,6 +770,31 @@ class NotifierTest extends TestCase {
 	}
 
 	/**
+	 * Emergency self-granted access is announced with who, what, which verbs, until when and why.
+	 *
+	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 */
+	public function testPrepareBreakGlassTaken(): void {
+		$parsed = $this->renderSubject(
+			'break_glass_taken',
+			['grantee' => 'Jan de Vries', 'objectTitle' => 'Bezwaar 2026-114', 'verbs' => 'read, update', 'until' => '2026-12-06 18:00', 'reason' => 'Spoedzaak']
+		);
+
+		$this->assertSame('Jan de Vries took emergency access to "Bezwaar 2026-114"', $parsed[0]);
+		$this->assertSame('Access: read, update, until 2026-12-06 18:00. Reason: Spoedzaak', $parsed[1]);
+	}
+
+	/**
+	 * Without its parameters the announcement still renders, with empty values.
+	 */
+	public function testPrepareBreakGlassTakenWithoutParameters(): void {
+		$parsed = $this->renderSubject('break_glass_taken', []);
+
+		$this->assertSame(' took emergency access to ""', $parsed[0]);
+		$this->assertSame('Access: , until . Reason: ', $parsed[1]);
+	}
+
+	/**
 	 * A falling count reads as falling, not as the same sentence with the numbers swapped.
 	 */
 	public function testPrepareViewAlertCrossedBelow(): void {
