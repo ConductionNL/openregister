@@ -103,6 +103,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\FieldDecryptionScope
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;

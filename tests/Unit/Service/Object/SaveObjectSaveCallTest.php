@@ -138,6 +138,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
  * @uses \OCA\OpenRegister\Service\Quality\UniqueHintScope
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\ClassificationFloorGuard
+ * @uses   \OCA\OpenRegister\Exception\PropertyWriteNotAuthorizedException
  */
 final class SaveObjectSaveCallTest extends TestCase {
 

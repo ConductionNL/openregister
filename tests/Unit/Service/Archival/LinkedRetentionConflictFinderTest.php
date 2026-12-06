@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Archival\ReferencingSchema
  * @uses \OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator
  * @uses \OCA\OpenRegister\Service\Archival\LegalHoldService
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class LinkedRetentionConflictFinderTest extends TestCase {
 

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\EntityLink;
  * @uses \OCA\OpenRegister\Service\LinkedEntityIntegrations
  * @uses \OCA\OpenRegister\Service\LinkedEntityMappers
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class LinkedEntityServiceTest extends TestCase {
 

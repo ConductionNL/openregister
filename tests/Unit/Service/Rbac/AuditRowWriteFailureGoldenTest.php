@@ -58,6 +58,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Rbac\SettingsChange
  * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  * @uses \OCA\OpenRegister\Service\Rbac\AuditEntryRecorder
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
  */
 class AuditRowWriteFailureGoldenTest extends TestCase {
 

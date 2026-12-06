@@ -79,6 +79,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 

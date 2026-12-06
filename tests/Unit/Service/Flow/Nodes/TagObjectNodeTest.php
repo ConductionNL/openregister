@@ -67,6 +67,8 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
  *
  * @spec openspec/specs/flow-engine/spec.md
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class TagObjectNodeTest extends TestCase {
 

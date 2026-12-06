@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowRunPass
+ * @uses   \OCA\OpenRegister\Db\FlowRun
  */
 final class FlowRunPassTest extends TestCase {
 

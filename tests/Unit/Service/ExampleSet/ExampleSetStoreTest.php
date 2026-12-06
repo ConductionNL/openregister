@@ -66,6 +66,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Rbac\OwnershipReassignment
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftOwner
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 class ExampleSetStoreTest extends TestCase {
 	/**
