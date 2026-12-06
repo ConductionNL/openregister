@@ -402,13 +402,19 @@ class TaskFormResolver implements TaskFormResolverInterface {
 		$fields = [];
 		foreach ($declared as $order => $field) {
 			$reason = $this->reader->unrenderableReason(schema: $schema, field: $field['field']);
-			$fields[] = [
+			$described = [
 				'field' => $field['field'],
 				'required' => $field['required'],
 				'order' => $order,
 				'renderable' => ($reason === null),
 				'reason' => $reason,
 			];
+			if (($field['answer'] ?? false) === true) {
+				// Kept on the task, not written to the subject.
+				$described['answer'] = true;
+			}
+
+			$fields[] = $described;
 		}
 
 		return $fields;
