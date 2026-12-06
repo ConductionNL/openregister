@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapper;
@@ -72,7 +74,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$this->locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $this->publishedVersions()),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 
@@ -144,7 +146,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $versions),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 
@@ -172,7 +174,7 @@ class FlowLocatorTriggerCutoverTest extends TestCase {
 
 		$locator = new FlowLocator(
 			stores: new FlowLocatorStores(mapper: $this->mapper, triggerMapper: $this->triggerMapper, versions: $versions),
-			objectService: $this->createMock(ObjectService::class),
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			logger: $this->logger
 		);
 

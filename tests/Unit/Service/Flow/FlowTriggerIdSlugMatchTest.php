@@ -35,6 +35,8 @@ declare(strict_types=1);
 
 namespace Unit\Service\Flow;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Flow;
@@ -145,7 +147,7 @@ class FlowTriggerIdSlugMatchTest extends TestCase {
 
 		$locator = new FlowLocator(
 			new FlowLocatorStores($flowMapper, $triggerMapper, $versionMapper),
-			$this->createMock(ObjectService::class),
+			new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectService::class)),
 			new NullLogger()
 		);
 
