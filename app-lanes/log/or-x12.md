@@ -9,3 +9,4 @@
 - 2026-12-06T16:15:30Z MERGED openregister#13383 (by the coordinator, 15:54Z). #13385 #13386 #13388 #13389 #13390 open, mergeable, no conflicts, check suites green; still MERGE PLEASE. [skip ci]
 - 2026-12-06T16:22:41Z MERGED openregister#13385 (coordinator). Open: #13386 #13388 #13389 #13390. [skip ci]
 - 2026-12-06T16:22:59Z MERGED openregister#13386 #13388 #13389 (coordinator). Open: #13390 (nl values, base #13389 now in main). [skip ci]
+- 2026-12-06T16:23:51Z openregister#13390: main merged in after #13389's squash (nl.js conflict resolved to main + the 12 nl values re-applied); diff vs main is now nl.js + locales/nl.json only, parity green. Still MERGE PLEASE. [skip ci]

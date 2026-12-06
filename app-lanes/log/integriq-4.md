@@ -10,3 +10,4 @@ DONE
 - 2026-12-06T16:16:31Z PR OVERFLOW integriq#4397 (plural-counts-in-n, branch app-lane/integriq-4/plural-counts-in-n, local green; merge refused, MERGE PLEASE queued)
 - 2026-12-06T16:18:32Z START OVERFLOW dossiq/days-left-singular (case terms tab 'daysLeftSentence' reads '1 days left' / '1 days over') branch app-lane/integriq-4/days-left-singular (lease overflow-dossiq-days-left-singular)
 - 2026-12-06T16:23:11Z PR OVERFLOW dossiq#8557 (days-left-singular, local green; MERGE PLEASE queued)
+- 2026-12-06T16:23:43Z START OVERFLOW dossiq/bulk-dialog-singular (BulkTransitionDialog titles/eyebrow/headings read '1 cases') branch app-lane/integriq-4/bulk-dialog-singular (lease overflow-dossiq-bulk-dialog-singular)
