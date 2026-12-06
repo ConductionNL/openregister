@@ -19,6 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\AuditTrail\ActionLookupOptions;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -30,7 +31,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
- * find(), findChangesForObject() and findByObjectUntil() with a moment.
+ * find(), findChangesForObject(), findByObjectUntil() with a moment and findObjectActions().
  *
  * @coversNothing
  */
@@ -92,4 +93,20 @@ final class AuditTrailMapperObjectHistoryReadsTest extends TestCase {
 		);
 		$this->assertSame(['2026-12-01 08:30:00', IQueryBuilder::PARAM_STR], $this->params[':p1']);
 	}//end testAnObjectsEntriesSinceAMomentNewestFirst()
+
+	public function testAnObjectsActionsNewestFirstLimitedAndOptionallyOfSomeActions(): void {
+		$mapper = $this->mapper();
+		$mapper->findObjectActions('o-1', new ActionLookupOptions());
+		$mapper->findObjectActions('o-1', new ActionLookupOptions(actions: ['lock', 'unlock'], limit: 5));
+
+		$this->assertSame(
+			'select(*) from(openregister_audit_trails) where(eq(object_uuid, :p0)) orderBy(created, DESC) setMaxResults(50) executeQuery()',
+			$this->sql(0)
+		);
+		$this->assertSame(
+			'select(*) from(openregister_audit_trails) where(eq(object_uuid, :p1)) orderBy(created, DESC) setMaxResults(5) andWhere(in(action, :p2)) executeQuery()',
+			$this->sql(1)
+		);
+		$this->assertSame([['lock', 'unlock'], IQueryBuilder::PARAM_STR_ARRAY], $this->params[':p2']);
+	}//end testAnObjectsActionsNewestFirstLimitedAndOptionallyOfSomeActions()
 }//end class
