@@ -382,6 +382,15 @@ class SearchIndexMaintenanceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAnIndexNameWithALineEndingIsNotQuoted(): void {
+		$maintenance = (new \ReflectionClass(SearchIndexMaintenance::class))->newInstanceWithoutConstructor();
+		$quote = new \ReflectionMethod(SearchIndexMaintenance::class, 'quoteIdentifier');
+		$this->assertSame('"oc_or_t1_tsv_idx"', $quote->invoke($maintenance, 'oc_or_t1_tsv_idx'));
+
+		$this->expectException(\InvalidArgumentException::class);
+		$quote->invoke($maintenance, "oc_or_t1_tsv_idx\n");
+	}//end testAnIndexNameWithALineEndingIsNotQuoted()
+
 	public function testAFileThatIsNotASnapshotIsRefused(): void {
 		$service = $this->makeService(isPostgres: true);
 
