@@ -129,3 +129,4 @@
 - 2026-12-06T11:50:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13210 (6a59acb1; MagicBulkHandlerPurgeExpiredTest 2 tests; 2 mutations caught).
 - 2026-12-06T11:51:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13212 (4e70e38d; SharesAndGroupsDirectTest 3 tests: FederatedShareMapper insert, MagicRbacHandler getCurrentUserGroups; 2 mutations caught).
 - 2026-12-06T11:53:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13213 (90d88e41; MagicMapperCachesAndPacketTest 3 tests: static cache seams, getMaxAllowedPacketSize; 2 mutations caught).
+- 2026-12-06T11:53:56Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13214 (92759362; EmptyTablesForgetTest 2 tests; mutation caught).
