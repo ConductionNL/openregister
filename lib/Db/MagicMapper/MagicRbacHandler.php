@@ -858,6 +858,21 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 			return;
 		}
 
+		$this->applyCallerNarrowing(call: $call);
+	}//end applyRbacFilters()
+
+	/**
+	 * Narrow a non-admin caller's query: classification, confidentiality, the schema's authorization, deny rules, access conditions.
+	 *
+	 * The checks run in order, and each one that clamps the query ends it.
+	 *
+	 * @param RbacFilterCall $call The query, schema, action and table being filtered.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function applyCallerNarrowing(RbacFilterCall $call): void {
 		// Classification is final: it narrows ahead of every grant and schema
 		// rule, and holds even where an undecidable posture leaves the rest open.
 		if ($this->applyClassification(call: $call) === false) {
@@ -876,7 +891,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 		}
 
 		$this->applyAccessConditions(call: $call);
-	}//end applyRbacFilters()
+	}//end applyCallerNarrowing()
 
 	/**
 	 * Resolve the call's effective authorization onto the call.
