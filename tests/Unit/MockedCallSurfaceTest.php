@@ -109,12 +109,12 @@ class MockedCallSurfaceTest extends TestCase {
 			->getMock();
 		FIXTURE;
 
-		$sites = $this->sitesInSource($fixture, 'fixture.php');
+		$sites = $this->sitesInSource(source: $fixture, path: 'fixture.php');
 
 		$this->assertSame(
-			[['fixture.php', 6, 'OCA\\OpenRegister\\Db\\Schema', ['getTags', 'getRegister']]],
-			$sites,
-			'The addMethods() scanner no longer recognises a double, so it is measuring itself, not the suite'
+			expected: [['fixture.php', 6, 'OCA\\OpenRegister\\Db\\Schema', ['getTags', 'getRegister']]],
+			actual: $sites,
+			message: 'The addMethods() scanner no longer recognises a double, so it is measuring itself, not the suite'
 		);
 	}//end testTheScannerFindsDoublesToCheck()
 
@@ -192,7 +192,7 @@ class MockedCallSurfaceTest extends TestCase {
 
 			$sites = array_merge(
 				$sites,
-				$this->sitesInSource($source, str_replace($root . '/', '', $file->getPathname()))
+				$this->sitesInSource(source: $source, path: str_replace($root . '/', '', $file->getPathname()))
 			);
 		}
 
