@@ -151,11 +151,6 @@ parameters:
 			path: lib/Db/RegisterMapper.php
 
 		-
-			message: "#^Dead catch \\- Exception is never thrown in the try block\\.$#"
-			count: 1
-			path: lib/Db/Schema.php
-
-		-
 			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: lib/Db/Schema.php
@@ -334,16 +329,6 @@ parameters:
 			message: "#^Empty array passed to foreach\\.$#"
 			count: 1
 			path: lib/Service/OasService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Object\\\\CacheHandler\\:\\:\\$nameDistributedCache \\(OCP\\\\IMemcache\\|null\\) does not accept OCP\\\\ICache\\.$#"
-			count: 1
-			path: lib/Service/Object/CacheHandler.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Object\\\\CacheHandler\\:\\:\\$queryCache \\(OCP\\\\IMemcache\\|null\\) does not accept OCP\\\\ICache\\.$#"
-			count: 1
-			path: lib/Service/Object/CacheHandler.php
 
 		-
 			message: "#^Call to an undefined method Twig\\\\Loader\\\\LoaderInterface\\:\\:setTemplate\\(\\)\\.$#"
