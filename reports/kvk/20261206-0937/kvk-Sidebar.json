@@ -1,0 +1,3698 @@
+{
+ "board": "kvk-Sidebar",
+ "url": "/apps/dossiq/cases?savedView=default:werkvoorraad",
+ "chrome": [
+  "nav"
+ ],
+ "region": {
+  "board": "kvk-Sidebar",
+  "region": null,
+  "state": null,
+  "live": "#app-navigation-vue",
+  "boardRect": null,
+  "liveRect": {
+   "x": 0,
+   "y": 75,
+   "w": 263,
+   "h": 810
+  }
+ },
+ "height": 810,
+ "measuredAt": "2026-12-06T09:38:36.768Z",
+ "exempted": {
+  "kinds": [
+   "banner"
+  ],
+  "board": [],
+  "live": []
+ },
+ "counts": {
+  "boardComponents": 18,
+  "liveComponents": 18,
+  "paired": 18,
+  "missingOnLive": 0,
+  "extraOnLive": 0,
+  "flaggedComponents": 1
+ },
+ "page": {
+  "board": {
+   "background": "rgb(255, 255, 255)",
+   "share": 100
+  },
+  "live": null
+ },
+ "components": [
+  {
+   "name": "nav: panel",
+   "role": "chrome",
+   "matchedBy": "part order",
+   "board": {
+    "role": "chrome",
+    "part": "nav: panel",
+    "title": "nav: panel",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 264,
+     "h": 810
+    },
+    "props": {
+     "w": 264,
+     "background": "rgb(255, 255, 255)",
+     "borderRight": 1,
+     "borderRightColor": "rgb(217, 217, 217)"
+    },
+    "cls": "nav",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: panel",
+    "title": "nav: panel",
+    "label": null,
+    "rect": {
+     "x": 0,
+     "y": 0,
+     "w": 264,
+     "h": 810
+    },
+    "props": {
+     "w": 264,
+     "background": "rgb(255, 255, 255)",
+     "borderRight": 1,
+     "borderRightColor": "rgb(217, 217, 217)"
+    },
+    "cls": "app-navigation",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: panel",
+     "live": "nav: panel",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 264,
+     "live": 264,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRight",
+     "board": 1,
+     "live": 1,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRightColor",
+     "board": "rgb(217, 217, 217)",
+     "live": "rgb(217, 217, 217)",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: create button Nieuwe zaak",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: create button",
+    "title": "nav: create button Nieuwe zaak",
+    "label": "Nieuwe zaak",
+    "rect": {
+     "x": 14,
+     "y": 20,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "w": 235,
+     "h": 42,
+     "insetLeft": 14,
+     "borderRadius": 4,
+     "background": "rgb(170, 65, 140)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "color": "rgb(255, 255, 255)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "icon": "icon",
+     "boxShadow": "none"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: create button",
+    "title": "nav: create button Nieuwe zaak",
+    "label": "Nieuwe zaak",
+    "rect": {
+     "x": 14,
+     "y": 20,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "w": 235,
+     "h": 42,
+     "insetLeft": 14,
+     "borderRadius": 4,
+     "background": "rgb(170, 65, 140)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "color": "rgb(255, 255, 255)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "icon": "icon",
+     "boxShadow": "none"
+    },
+    "cls": "button-vue.button-vue--size-normal",
+    "libClass": "cn-action-buttons"
+   },
+   "cropMismatchPct": 2.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: create button",
+     "live": "nav: create button",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Nieuwe zaak",
+     "live": "Nieuwe zaak",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(170, 65, 140)",
+     "live": "rgb(170, 65, 140)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(255, 255, 255)",
+     "live": "rgb(255, 255, 255)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.icon",
+     "board": "icon",
+     "live": "icon",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.boxShadow",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Dashboard",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Dashboard",
+    "label": "Dashboard",
+    "rect": {
+     "x": 14,
+     "y": 84,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Dashboard",
+    "label": "Dashboard",
+    "rect": {
+     "x": 14,
+     "y": 84,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.7,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Dashboard",
+     "live": "Dashboard",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Mijn werk",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Mijn werk",
+    "label": "Mijn werk",
+    "rect": {
+     "x": 14,
+     "y": 128,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "count",
+     "count": {
+      "text": "7",
+      "h": 22,
+      "minWidth": 22,
+      "borderRadius": 11,
+      "background": "rgb(255, 147, 0)",
+      "color": "rgb(52, 52, 52)",
+      "fontSize": 12,
+      "fontWeight": 700
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Mijn werk",
+    "label": "Mijn werk",
+    "rect": {
+     "x": 14,
+     "y": 129,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "count",
+     "count": {
+      "text": "7",
+      "h": 22,
+      "minWidth": 22,
+      "borderRadius": 11,
+      "background": "rgb(255, 147, 0)",
+      "color": "rgb(52, 52, 52)",
+      "fontSize": 12,
+      "fontWeight": 700
+     }
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.3,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Mijn werk",
+     "live": "Mijn werk",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "count",
+     "live": "count",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.text",
+     "board": "7",
+     "live": "7",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.h",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.minWidth",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.borderRadius",
+     "board": 11,
+     "live": 11,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.background",
+     "board": "rgb(255, 147, 0)",
+     "live": "rgb(255, 147, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Werkvoorraad",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Werkvoorraad",
+    "label": "Werkvoorraad",
+    "rect": {
+     "x": 14,
+     "y": 172,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgb(230, 242, 245)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "color": "rgb(0, 82, 110)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": true,
+     "accent": {
+      "width": 3,
+      "color": "rgb(0, 82, 110)"
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(0, 82, 110)",
+     "iconStyle": "outline",
+     "badge": "count",
+     "count": {
+      "text": "42",
+      "h": 22,
+      "minWidth": 25.8,
+      "borderRadius": 11,
+      "background": "rgb(255, 147, 0)",
+      "color": "rgb(52, 52, 52)",
+      "fontSize": 12,
+      "fontWeight": 700
+     }
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Werkvoorraad",
+    "label": "Werkvoorraad",
+    "rect": {
+     "x": 14,
+     "y": 174,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgb(230, 242, 245)",
+     "fontSize": 15,
+     "fontWeight": 500,
+     "color": "rgb(0, 82, 110)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": true,
+     "accent": {
+      "width": 3,
+      "color": "rgb(0, 82, 110)"
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(0, 82, 110)",
+     "iconStyle": "outline",
+     "badge": "count",
+     "count": {
+      "text": "43",
+      "h": 22,
+      "minWidth": 25.8,
+      "borderRadius": 11,
+      "background": "rgb(255, 147, 0)",
+      "color": "rgb(52, 52, 52)",
+      "fontSize": 12,
+      "fontWeight": 700
+     }
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 5.7,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Werkvoorraad",
+     "live": "Werkvoorraad",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgb(230, 242, 245)",
+     "live": "rgb(230, 242, 245)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": true,
+     "live": true,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 3,
+     "live": 3,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(0, 82, 110)",
+     "live": "rgb(0, 82, 110)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "count",
+     "live": "count",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.text",
+     "board": "42",
+     "live": "43",
+     "delta": null,
+     "flag": "state"
+    },
+    {
+     "prop": "props.count.h",
+     "board": 22,
+     "live": 22,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.minWidth",
+     "board": 25.8,
+     "live": 25.8,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.borderRadius",
+     "board": 11,
+     "live": 11,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.background",
+     "board": "rgb(255, 147, 0)",
+     "live": "rgb(255, 147, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.count.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.count.fontWeight",
+     "board": 700,
+     "live": 700,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 1,
+   "score": 1
+  },
+  {
+   "name": "nav: item Alle zaken",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Alle zaken",
+    "label": "Alle zaken",
+    "rect": {
+     "x": 14,
+     "y": 258,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Alle zaken",
+    "label": "Alle zaken",
+    "rect": {
+     "x": 14,
+     "y": 256,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 3.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Alle zaken",
+     "live": "Alle zaken",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Werkbord",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Werkbord",
+    "label": "Werkbord",
+    "rect": {
+     "x": 14,
+     "y": 302,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Werkbord",
+    "label": "Werkbord",
+    "rect": {
+     "x": 14,
+     "y": 301,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.2,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Werkbord",
+     "live": "Werkbord",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Taken",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Taken",
+    "label": "Taken",
+    "rect": {
+     "x": 14,
+     "y": 346,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Taken",
+    "label": "Taken",
+    "rect": {
+     "x": 14,
+     "y": 346,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 2.4,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Taken",
+     "live": "Taken",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Zaaktypen",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Zaaktypen",
+    "label": "Zaaktypen",
+    "rect": {
+     "x": 14,
+     "y": 390,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Zaaktypen",
+    "label": "Zaaktypen",
+    "rect": {
+     "x": 14,
+     "y": 391,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.2,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Zaaktypen",
+     "live": "Zaaktypen",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "filled",
+     "live": "filled",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Ondernemingen",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Ondernemingen",
+    "label": "Ondernemingen",
+    "rect": {
+     "x": 14,
+     "y": 476,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Ondernemingen",
+    "label": "Ondernemingen",
+    "rect": {
+     "x": 14,
+     "y": 473,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 6.4,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Ondernemingen",
+     "live": "Ondernemingen",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Personen",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Personen",
+    "label": "Personen",
+    "rect": {
+     "x": 14,
+     "y": 520,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Personen",
+    "label": "Personen",
+    "rect": {
+     "x": 14,
+     "y": 518,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 3.5,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Personen",
+     "live": "Personen",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "filled",
+     "live": "filled",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Inschrijvingen vandaag",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Inschrijvingen vandaag",
+    "label": "Inschrijvingen vandaag",
+    "rect": {
+     "x": 14,
+     "y": 606,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Inschrijvingen vandaag",
+    "label": "Inschrijvingen vandaag",
+    "rect": {
+     "x": 14,
+     "y": 600,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 9.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Inschrijvingen vandaag",
+     "live": "Inschrijvingen vandaag",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Termijn deze week",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Termijn deze week",
+    "label": "Termijn deze week",
+    "rect": {
+     "x": 14,
+     "y": 650,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Termijn deze week",
+    "label": "Termijn deze week",
+    "rect": {
+     "x": 14,
+     "y": 645,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-entry-wrapper",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 6.8,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Termijn deze week",
+     "live": "Termijn deze week",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Hulp en werkinstructies",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Hulp en werkinstructies",
+    "label": "Hulp en werkinstructies",
+    "rect": {
+     "x": 14,
+     "y": 706,
+     "w": 235,
+     "h": 40
+    },
+    "props": {
+     "h": 40,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 4,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Hulp en werkinstructies",
+    "label": "Hulp en werkinstructies",
+    "rect": {
+     "x": 14,
+     "y": 704,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 40,
+     "borderRadius": 4,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "outline",
+     "badge": "absent"
+    },
+    "cls": "app-navigation-list.cn-app-nav__footer-list",
+    "libClass": "cn-app-nav__footer-list"
+   },
+   "cropMismatchPct": 10.2,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Hulp en werkinstructies",
+     "live": "Hulp en werkinstructies",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 40,
+     "live": 42,
+     "delta": 2,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 4,
+     "live": 4,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "outline",
+     "live": "outline",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: item Geavanceerd",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Geavanceerd",
+    "label": "Geavanceerd",
+    "rect": {
+     "x": 14,
+     "y": 748,
+     "w": 235,
+     "h": 42
+    },
+    "props": {
+     "h": 42,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "a",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: item",
+    "title": "nav: item Geavanceerd",
+    "label": "Geavanceerd",
+    "rect": {
+     "x": 14,
+     "y": 750,
+     "w": 235,
+     "h": 40
+    },
+    "props": {
+     "h": 40,
+     "w": 235,
+     "insetLeft": 14,
+     "textInsetLeft": 42,
+     "borderRadius": 0,
+     "background": "rgba(0, 0, 0, 0)",
+     "fontSize": 15,
+     "fontWeight": 400,
+     "color": "rgb(52, 52, 52)",
+     "textTransform": "none",
+     "letterSpacing": 0,
+     "current": false,
+     "accent": {
+      "width": 0,
+      "color": null
+     },
+     "iconSize": 20,
+     "iconColor": "rgb(52, 52, 52)",
+     "iconStyle": "filled",
+     "badge": "absent"
+    },
+    "cls": "_container_LBvcy",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 4.9,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: item",
+     "live": "nav: item",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Geavanceerd",
+     "live": "Geavanceerd",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.h",
+     "board": 42,
+     "live": 40,
+     "delta": -2,
+     "flag": null
+    },
+    {
+     "prop": "props.w",
+     "board": 235,
+     "live": 235,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 14,
+     "live": 14,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.textInsetLeft",
+     "board": 42,
+     "live": 42,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.borderRadius",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.background",
+     "board": "rgba(0, 0, 0, 0)",
+     "live": "rgba(0, 0, 0, 0)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 15,
+     "live": 15,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 400,
+     "live": 400,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "none",
+     "live": "none",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.current",
+     "board": false,
+     "live": false,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.width",
+     "board": 0,
+     "live": 0,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.accent.color",
+     "board": null,
+     "live": null,
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconSize",
+     "board": 20,
+     "live": 20,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.iconColor",
+     "board": "rgb(52, 52, 52)",
+     "live": "rgb(52, 52, 52)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.iconStyle",
+     "board": "filled",
+     "live": "filled",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.badge",
+     "board": "absent",
+     "live": "absent",
+     "delta": null,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: caption Handelsregister",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Handelsregister",
+    "label": "Handelsregister",
+    "rect": {
+     "x": 14,
+     "y": 236,
+     "w": 235,
+     "h": 20
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Handelsregister",
+    "label": "Handelsregister",
+    "rect": {
+     "x": 24,
+     "y": 236,
+     "w": 215,
+     "h": 14
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "app-navigation-caption__name",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 15.6,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: caption",
+     "live": "nav: caption",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Handelsregister",
+     "live": "Handelsregister",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(117, 117, 117)",
+     "live": "rgb(117, 117, 117)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "uppercase",
+     "live": "uppercase",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0.72,
+     "live": 0.72,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: caption Relaties",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Relaties",
+    "label": "Relaties",
+    "rect": {
+     "x": 14,
+     "y": 454,
+     "w": 235,
+     "h": 20
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Relaties",
+    "label": "Relaties",
+    "rect": {
+     "x": 24,
+     "y": 453,
+     "w": 215,
+     "h": 14
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "app-navigation-caption__name",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 8.4,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: caption",
+     "live": "nav: caption",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Relaties",
+     "live": "Relaties",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(117, 117, 117)",
+     "live": "rgb(117, 117, 117)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "uppercase",
+     "live": "uppercase",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0.72,
+     "live": 0.72,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  },
+  {
+   "name": "nav: caption Mijn weergaven",
+   "role": "chrome",
+   "matchedBy": "part",
+   "board": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Mijn weergaven",
+    "label": "Mijn weergaven",
+    "rect": {
+     "x": 14,
+     "y": 584,
+     "w": 235,
+     "h": 20
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "span",
+    "libClass": null
+   },
+   "live": {
+    "role": "chrome",
+    "part": "nav: caption",
+    "title": "nav: caption Mijn weergaven",
+    "label": "Mijn weergaven",
+    "rect": {
+     "x": 24,
+     "y": 580,
+     "w": 215,
+     "h": 14
+    },
+    "props": {
+     "fontSize": 12,
+     "fontWeight": 500,
+     "color": "rgb(117, 117, 117)",
+     "textTransform": "uppercase",
+     "letterSpacing": 0.72,
+     "insetLeft": 24
+    },
+    "cls": "app-navigation-caption__name",
+    "libClass": "cn-look-board"
+   },
+   "cropMismatchPct": 16.7,
+   "rows": [
+    {
+     "prop": "part",
+     "board": "nav: caption",
+     "live": "nav: caption",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "label",
+     "board": "Mijn weergaven",
+     "live": "Mijn weergaven",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.fontSize",
+     "board": 12,
+     "live": 12,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.fontWeight",
+     "board": 500,
+     "live": 500,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.color",
+     "board": "rgb(117, 117, 117)",
+     "live": "rgb(117, 117, 117)",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.textTransform",
+     "board": "uppercase",
+     "live": "uppercase",
+     "delta": null,
+     "flag": null
+    },
+    {
+     "prop": "props.letterSpacing",
+     "board": 0.72,
+     "live": 0.72,
+     "delta": 0,
+     "flag": null
+    },
+    {
+     "prop": "props.insetLeft",
+     "board": 24,
+     "live": 24,
+     "delta": 0,
+     "flag": null
+    }
+   ],
+   "flagged": 0,
+   "score": 0
+  }
+ ],
+ "elements": [],
+ "missingElements": [],
+ "extraElements": [],
+ "notMeasured": [],
+ "icons": [],
+ "missingOnLive": [],
+ "blockedWrites": [
+  "PUT /ocs/v2.php/apps/user_status/api/v1/heartbeat?format=json",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "POST /apps/openregister/api/v1/objects/counts",
+  "PUT /apps/dossiq/api/preferences/cn_saved_view_menu"
+ ],
+ "extraOnLive": [],
+ "timings": {
+  "launch": 129,
+  "board": 1533,
+  "login": 208,
+  "load": 9400,
+  "steps": 0,
+  "settle": 1529,
+  "tables": 2040,
+  "screenshot": 736,
+  "extract": 267,
+  "compare": 161,
+  "write": 6,
+  "total": 16009
+ }
+}

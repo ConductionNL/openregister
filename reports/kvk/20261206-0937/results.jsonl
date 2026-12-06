@@ -1,0 +1,9 @@
+{"board":"kvk-Header","boardComponents":20,"liveComponents":41,"paired":20,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":22278}
+{"board":"kvk-Sidebar","boardComponents":18,"liveComponents":18,"paired":18,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":1,"ms":16009}
+{"board":"kvk-AppMenu","boardComponents":21,"liveComponents":21,"paired":21,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":23497}
+{"board":"kvk-SignIn","boardComponents":6,"liveComponents":6,"paired":6,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":8146}
+{"board":"kvk-Dashboard","boardComponents":26,"liveComponents":28,"paired":26,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":11224}
+{"board":"kvk-LpStart","boardComponents":42,"liveComponents":42,"paired":41,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":11416}
+{"board":"kvk-LpTeamLead","boardComponents":33,"liveComponents":32,"paired":32,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":13394}
+{"board":"kvk-CreateMenu","boardComponents":26,"liveComponents":26,"paired":26,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":13287}
+{"board":"kvk-DqCaseSoleProprietorship","boardComponents":51,"liveComponents":60,"paired":44,"missingOnLive":3,"extraOnLive":7,"flaggedComponents":8,"ms":28748}
