@@ -1,8 +1,6 @@
 <template>
-	<NcModal :name="t('openregister', 'Scope an app password')" @close="$emit('close')">
+	<CnDialog :name="title" @closing="$emit('close')">
 		<div class="token-grant-modal">
-			<h3>{{ title }}</h3>
-
 			<div v-if="token === null" class="token-grant-modal__find">
 				<p>{{ t('openregister', 'Paste the app password once. It is only used to find the token and is not stored.') }}</p>
 				<label class="token-grant-modal__field">
@@ -34,19 +32,20 @@
 				{{ error }}
 			</p>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcModal } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import TokenGrantEditor from '../../components/tokens/TokenGrantEditor.vue'
 
 export default {
 	name: 'TokenGrantModal',
-	components: { NcButton, NcModal, TokenGrantEditor },
+	components: { CnDialog, NcButton, TokenGrantEditor },
 
 	props: {
 		/** A token that already carries a grant (`{tokenId, label, grant}`), or null to find one. */

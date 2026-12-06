@@ -1,8 +1,6 @@
 <template>
-	<NcModal :name="consumer.name || t('openregister', 'Grant')" @close="$emit('close')">
+	<CnDialog :name="consumer.name || t('openregister', 'Grant')" @closing="$emit('close')">
 		<div class="consumer-grant-modal">
-			<h3>{{ consumer.name }}</h3>
-
 			<TokenGrantEditor
 				:grant="grant"
 				:busy="busy"
@@ -23,19 +21,19 @@
 				</ul>
 			</section>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcModal } from '@nextcloud/vue'
 import TokenGrantEditor from '../../components/tokens/TokenGrantEditor.vue'
 
 export default {
 	name: 'ConsumerGrantModal',
-	components: { NcModal, TokenGrantEditor },
+	components: { CnDialog, TokenGrantEditor },
 
 	props: {
 		/** The consumer whose grant is edited, as `/api/consumers` returns it. */
