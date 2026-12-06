@@ -517,7 +517,7 @@ export default {
 		 * @return {string} The label
 		 */
 		searchesLabel(count) {
-			return t('openregister', '{count} searches', { count })
+			return n('openregister', '{count} search', '{count} searches', count, { count })
 		},
 
 		/**

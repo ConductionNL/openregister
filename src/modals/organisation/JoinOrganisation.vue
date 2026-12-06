@@ -60,7 +60,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 									{{ description }}
 								</p>
 								<span class="organisation-meta">{{
-									t('openregister', '{count} members', {
+									n('openregister', '{count} member', '{count} members', users?.length || 0, {
 										count: users?.length || 0,
 									})
 								}}</span>
