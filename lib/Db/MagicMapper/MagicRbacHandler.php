@@ -75,7 +75,6 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Rbac\TokenGrantNarrower;
 use Psr\Container\ContainerInterface;
@@ -155,13 +154,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	private readonly IGroupManager $groupManager;
 
 	/**
-	 * User manager for user operations.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
 	 * App configuration for RBAC settings.
 	 *
 	 * @var IAppConfig
@@ -219,7 +211,6 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	) {
 		$this->userSession = $identity->userSession;
 		$this->groupManager = $identity->groupManager;
-		$this->userManager = $identity->userManager;
 		$this->appConfig = $settings->appConfig;
 		$this->denyEnforcementMode = $settings->denyEnforcementMode;
 		$this->metadataColumns = $settings->metadataColumns;
