@@ -26,11 +26,6 @@ parameters:
 			path: lib/Controller/ObjectsController.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Controller\\\\UserController\\:\\:\\$l10n is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/UserController.php
-
-		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 2
 			path: lib/Db/AuditTrailMapper.php
