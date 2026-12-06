@@ -103,3 +103,4 @@
 - 2026-12-06T08:14:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12967 (049971e7; BrokeredKeysDirectTest 8 tests: provider check, removal with partial failures, decode refusals; mutation-checked)
 - 2026-12-06T08:15:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12970 (d14868b8; SchemaTeardownGuardDirectTest 6 tests: orphaned-table counts fail closed, forced-teardown audit line; mutation-checked)
 - 2026-12-06T08:16:36Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12973 (1992c95b; PersonLinkEventsTest: one typed event per call; mutation-checked)
+- 2026-12-06T08:17:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12977 (2a484ed1; MdtoDocumentWriterBuildersTest 5 tests: text/textsIfPresent/begrip/verwijzing builders; mutation-checked)
