@@ -172,4 +172,39 @@ class CompanyLookupControllerTest extends TestCase {
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame('upstream-service-down', $response->getData()['details']['cause']);
 	}//end testOpenCorporatesSearchRelaysADegradedProviderAs503WithCause()
+
+	/**
+	 * A blank or missing KvK number is a 400 and the KvK source is never asked.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testKvkCompanyWithoutANumberIs400(): void {
+		$this->withParams(['kvkNumber' => '   ']);
+		$this->kvk->expects($this->never())->method('lookupByKvkNumber');
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['error' => 'kvkNumber is required'], $response->getData());
+	}//end testKvkCompanyWithoutANumberIs400()
+
+	/**
+	 * A KvK number is looked up trimmed and the provider's answer relayed as is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testKvkCompanyLooksUpTheTrimmedNumber(): void {
+		$this->withParams(['kvkNumber' => ' 12345678 ']);
+		$this->kvk->expects($this->once())->method('lookupByKvkNumber')->with('12345678')
+			->willReturn(['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.']);
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.'], $response->getData());
+	}//end testKvkCompanyLooksUpTheTrimmedNumber()
 }//end class

@@ -151,6 +151,36 @@ class ControllerSupportLookupsDirectTest extends TestCase {
 		$this->assertSame(['register:zaken', 'schema:zaak', 'object:u-1'], $calls);
 	}
 
+	/**
+	 * Scoping sets register then schema and selects no object.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testScopeSetsRegisterThenSchemaAndNoObject(): void {
+		$calls   = [];
+		$service = $this->createMock(ObjectOperationsInterface::class);
+		$service->method('setRegister')->willReturnCallback(
+			function (mixed $register) use (&$calls, $service) {
+				$calls[] = 'register:'.$register;
+				return $service;
+			}
+		);
+		$service->method('setSchema')->willReturnCallback(
+			function (mixed $schema) use (&$calls, $service) {
+				$calls[] = 'schema:'.$schema;
+				return $service;
+			}
+		);
+		$service->expects($this->never())->method('setObject');
+		$service->expects($this->never())->method('getObject');
+
+		(new RelationsObjectLookup($service))->scope('zaken', 'zaak');
+
+		$this->assertSame(['register:zaken', 'schema:zaak'], $calls);
+	}
+
 	public function testTheSharingEndpointAnswersAResultWithItsStatus(): void {
 		$endpoint = $this->endpoint();
 		$this->assertSame(200, $endpoint->answer(static fn () => ['a' => 1], 'ctx')->getStatus());

@@ -714,6 +714,29 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame([], $stub->deleteCalled);
 	}//end testAnObjectWithoutAUuidIsNotFound()
 
+	/**
+	 * A provider refusing an argument answers 400 with the provider's own message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testAnInvalidArgumentFromTheProviderAnswers400(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new class('stub') extends _ControllerStubProvider {
+				public function get(ObjectRef $ref, string $entityId): array {
+					throw new \InvalidArgumentException('entityId must be numeric');
+				}//end get()
+			}
+		);
+
+		$response = $this->buildController($registry)->show('r', 's', 'o', 'stub', 'not-a-number');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['message' => 'entityId must be numeric'], $response->getData());
+	}//end testAnInvalidArgumentFromTheProviderAnswers400()
+
 	public function testUnknownIntegrationReturns404(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$controller = $this->buildController($registry);
