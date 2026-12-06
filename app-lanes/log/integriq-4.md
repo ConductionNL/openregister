@@ -109,3 +109,4 @@ DONE
 - 2026-12-06T22:19:01Z PR OVERFLOW dossiq#8629 (advice-overdue-expired; local unit green; merge refused, MERGE PLEASE queued). e2e markers spec not run live this run.
 - 2026-12-06T22:19:38Z START OVERFLOW dossiq/backend-count-nouns (QuotaLimitLabel '%s users' / '%s cases per month', ReviewBatches 'Recall sample of %d documents' / '%1$d documents to review' to $l->n(), from dossiq-6 21:58Z note) branch app-lane/integriq-4/backend-count-nouns-dossiq (lease overflow-dossiq-backend-count-nouns)
 - 2026-12-06T22:23:30Z PR OVERFLOW dossiq#8631 (backend-count-nouns; local green; merge refused, MERGE PLEASE queued)
+- 2026-12-06T22:26:09Z START OVERFLOW buildiq/list-word-forms ('Invalid route(s):', 'Step references removed field(s)') branch app-lane/integriq-4/list-word-forms-buildiq (lease overflow-buildiq-list-word-forms)
