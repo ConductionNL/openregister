@@ -22,7 +22,7 @@
 
 namespace OCA\OpenRegister\Files\Service\TextExtraction;
 
-use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCA\OpenRegister\Files\Db\EntityMention;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use DateTime;
@@ -1920,7 +1920,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 		}
 
 		try {
-			$resolver = $this->backends->container->get(EntityOrganisationResolver::class);
+			$resolver = $this->backends->container->get(EntityOrganisationResolverInterface::class);
 		} catch (\Throwable $e) {
 			return $organisation;
 		}

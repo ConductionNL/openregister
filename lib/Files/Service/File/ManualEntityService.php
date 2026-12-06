@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -149,14 +149,14 @@ class ManualEntityService {
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
 	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
-	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
 	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
 		LoggerInterface $logger,
-		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
 		private readonly ?PersonCapacity $personCapacity = null,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;

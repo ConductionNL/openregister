@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\GdprEntity;
@@ -75,7 +75,7 @@ class ImageRedactionService {
 	 * @param ImageBurner                 $burner    Burns regions into pixels.
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
-	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
 	 * @param PdfImageBurner|null         $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
@@ -91,7 +91,7 @@ class ImageRedactionService {
 		private readonly ImageBurner $burner,
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
-		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
 		private readonly ?PdfImageBurner $pdfImages = null,
 	) {
 	}//end __construct()
