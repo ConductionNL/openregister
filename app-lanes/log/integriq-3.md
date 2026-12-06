@@ -32,3 +32,4 @@ DONE
 - 2026-12-06T00:56:40Z ARCHIVED OVERFLOW integriq/sandboxed-tenant-scripts: integriq#4374 (ab99037b): REQ-GTP-004..007 synced into specs/rule-pipeline, @spec repointed. Lease released.
 - 2026-12-06T00:56:40Z OVERFLOW run end: merged integriq#4373 (script rule item is the request itself; live AppAPI run of flow-code-runner on NC34+PG16 found and fixed it) and #4374 (sandboxed-tenant-scripts ARCHIVED). Survey this run: dossiq unscoped changes leased/blocked; OR or-12..or-09 tails all blocked (external, drains, check:strict tree-wide, zaakafhandelapp). No leases held.
 - 2026-12-06T00:57:10Z after run end: checked unleased nextcloud-vue changes with open tasks (agenda-empty-one-day-text, avatar-cell-group-fallback, board-* r25/r30/r31 measurements): each needs a dossiq/launchpad live stack after a lock bump or a release; not startable in the time left. Run over, no leases held.
+- 2026-12-06T01:35:31Z OVERFLOW run start
