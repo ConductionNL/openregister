@@ -171,12 +171,12 @@ class ReferrerRecipients {
 	 * @return array<int, string>
 	 */
 	private function referredUuids(array $entry, RecipientSource $source): array {
-		$of = $entry['of'] ?? null;
-		if (is_string($of) === false || $of === '') {
+		$property = $entry['of'] ?? null;
+		if (is_string($property) === false || $property === '') {
 			return array_filter([(string)($source->object?->getUuid() ?? '')], static fn (string $uuid): bool => $uuid !== '');
 		}
 
-		$value = ($source->data[$of] ?? null);
+		$value = ($source->data[$property] ?? null);
 		$uuids = array_values(array_unique(array_filter((array)$value, static fn ($uuid): bool => is_string($uuid) === true && $uuid !== '')));
 
 		return array_slice($uuids, 0, self::MAX_REFERRED);

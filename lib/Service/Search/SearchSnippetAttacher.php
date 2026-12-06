@@ -91,10 +91,10 @@ final class SearchSnippetAttacher {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public static function asked(array $query): bool {
-		$flag = ($query[self::FLAG] ?? false);
-		$on   = ($flag === true || $flag === 1 || (is_string($flag) === true && in_array(strtolower($flag), ['true', '1'], true) === true));
+		$flag    = ($query[self::FLAG] ?? false);
+		$enabled = ($flag === true || $flag === 1 || (is_string($flag) === true && in_array(strtolower($flag), ['true', '1'], true) === true));
 
-		return $on === true && is_string($query['_search'] ?? null) === true && trim($query['_search']) !== '';
+		return $enabled === true && is_string($query['_search'] ?? null) === true && trim($query['_search']) !== '';
 	}//end asked()
 
 	/**
