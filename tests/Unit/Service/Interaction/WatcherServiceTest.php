@@ -81,10 +81,11 @@ class WatcherServiceTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function makeObject(?string $owner = 'owner'): ObjectEntity {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-case-1');
-		$object->method('getSchema')->willReturn('777');
-		$object->method('getOwner')->willReturn($owner);
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-case-1');
+		$object->setSchema('777');
+		$object->setOwner($owner);
+
 
 		return $object;
 	}//end makeObject()

@@ -83,8 +83,9 @@ class ObjectReadStateControllerTest extends TestCase {
 		$objectService = $this->createMock(originalClassName: ObjectService::class);
 
 		if ($resolves === true) {
-			$object = $this->createMock(originalClassName: ObjectEntity::class);
-			$object->method('getUuid')->willReturn('uuid-case-1');
+			$object = new ObjectEntity();
+			$object->setUuid('uuid-case-1');
+
 			$objectService->method('getObject')->willReturn($object);
 		} else {
 			// An object the caller cannot READ never resolves, which is how the

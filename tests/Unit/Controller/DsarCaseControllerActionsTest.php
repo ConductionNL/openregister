@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Controller\DsarCaseController;
 use OCA\OpenRegister\Controller\Support\DsarCaseCases;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
@@ -164,16 +165,14 @@ final class DsarCaseControllerActionsTest extends TestCase {
 	}
 
 	/**
-	 * A saved entity serialising to the given data.
+	 * A real saved entity whose data is the given payload.
 	 *
 	 * @param array<string, mixed> $data The serialised form.
 	 *
 	 * @return ObjectEntity
 	 */
 	private function savedEntity(array $data): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn($data);
-		return $entity;
+		return RealObjectEntity::fromSerialised($data);
 	}
 
 	/**
@@ -203,7 +202,7 @@ final class DsarCaseControllerActionsTest extends TestCase {
 		)->create();
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['uuid' => 'case-new', 'subject' => 'Piet'], $response->getData());
+		$this->assertSame(['uuid' => 'case-new', 'subject' => 'Piet'], array_diff_key($response->getData(), ['@self' => true]));
 		$this->assertSame(
 			[['subject' => 'Piet', '@self' => ['owner' => 'handler1']], true, true],
 			$captured
@@ -268,7 +267,7 @@ final class DsarCaseControllerActionsTest extends TestCase {
 		$response = $this->controller(['action' => 'assign'])->transition('case-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
-		$this->assertSame(['uuid' => 'case-1', 'status' => 'assigned'], $response->getData());
+		$this->assertSame(['uuid' => 'case-1', 'status' => 'assigned'], array_diff_key($response->getData(), ['@self' => true]));
 	}
 
 	/**
