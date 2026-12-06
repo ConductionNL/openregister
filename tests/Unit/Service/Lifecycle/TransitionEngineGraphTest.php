@@ -167,9 +167,9 @@ class TransitionEngineGraphTest extends TestCase {
 		];
 	}//end graphAnnotation()
 
-	private function schema(array $annotation): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+	private function schema(array $annotation): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		return $schema;
 	}//end schema()
 

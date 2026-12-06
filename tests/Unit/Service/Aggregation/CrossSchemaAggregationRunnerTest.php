@@ -202,11 +202,11 @@ class CrossSchemaAggregationRunnerTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $data The object data.
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
-	private function makeEntityStub(array $data): ObjectEntity&MockObject {
-		$e = $this->createMock(ObjectEntity::class);
-		$e->method('getObject')->willReturn($data);
+	private function makeEntityStub(array $data): ObjectEntity {
+		$e = new ObjectEntity();
+		$e->setObject($data);
 		return $e;
 	}//end makeEntityStub()
 

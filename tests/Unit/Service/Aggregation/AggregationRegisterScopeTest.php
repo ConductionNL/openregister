@@ -192,11 +192,11 @@ class AggregationRegisterScopeTest extends TestCase {
 	 *
 	 * @param array $data The object data.
 	 *
-	 * @return ObjectEntity&MockObject The stub row.
+	 * @return ObjectEntity The stub row.
 	 */
-	private function row(array $data): ObjectEntity&MockObject {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($data);
+	private function row(array $data): ObjectEntity {
+		$entity = new ObjectEntity();
+		$entity->setObject($data);
 
 		return $entity;
 	}//end row()
