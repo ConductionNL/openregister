@@ -100,4 +100,28 @@ class AuditTrailToolInvocationInsertTest extends TestCase {
 
 		$this->assertSame(['count' => 3, 'organisationContext' => 'org-a'], json_decode((string) $rows[0]['result_summary'], true));
 	}//end testARowInsideAnOrganisationContextNamesTheOrganisation()
+
+	/**
+	 * A call an agent made names the agent in the row's sealed summary; a call without one stays as it was.
+	 */
+	public function testAnAgentsCallNamesTheAgentInTheSealedSummary(): void {
+		$byAgent = $this->mapper->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: 'shillinq.receipt.book', paramsDigest: hash('sha256', '{}'), resultSummary: ['id' => 'rcp-1'], agentId: 'agent-7')
+		);
+		$byUser  = $this->mapper->recordToolInvocation(
+			invocation: new ToolInvocation(toolId: 'shillinq.receipt.book', paramsDigest: hash('sha256', '{}'), resultSummary: ['id' => 'rcp-2'])
+		);
+
+		$summaries = [];
+		foreach ([$byAgent, $byUser] as $entry) {
+			$rows        = $this->database->connection()->fetchAllAssociative(
+				'SELECT result_summary FROM openregister_audit_trails WHERE id = ?',
+				[$entry->getId()]
+			);
+			$summaries[] = json_decode((string) $rows[0]['result_summary'], true);
+		}
+
+		$this->assertSame(['id' => 'rcp-1', 'agentId' => 'agent-7'], $summaries[0]);
+		$this->assertSame(['id' => 'rcp-2'], $summaries[1]);
+	}//end testAnAgentsCallNamesTheAgentInTheSealedSummary()
 }//end class

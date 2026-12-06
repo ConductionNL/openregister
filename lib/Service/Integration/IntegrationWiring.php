@@ -25,6 +25,8 @@ use OCA\OpenRegister\Service\Observability\RequestMetricsRecorder;
 use OCA\OpenRegister\Contract\EmailLinkReaderInterface;
 use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
 use OCA\OpenRegister\Contract\ToolInvocationRecorderInterface;
+use OCA\OpenRegister\Contract\ActingAgentContextInterface;
+use OCA\OpenRegister\Mcp\ActingAgentContext;
 use OCA\OpenRegister\Controller\IntegrationControllersRegistrar;
 use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
 use OCA\OpenRegister\Event\ObjectWriteRequestEvent;
@@ -140,6 +142,7 @@ final class IntegrationWiring {
 		ScheduledMessageDeliveryInterface::class => ScheduledMessageDelivery::class,
 		ObjectTimelineLinksInterface::class => ObjectRelationCleanupService::class,
 		ToolInvocationRecorderInterface::class => ToolInvocationRecorder::class,
+		ActingAgentContextInterface::class => ActingAgentContext::class,
 		ToolReachLevels::class => ToolReachResolver::class,
 		WebhookInterceptionCacheInterface::class => WebhookInterceptionCache::class,
 		\OCA\OpenRegister\Kernel\Contracts\SourceHarvesterInterface::class => \OCA\OpenRegister\Service\Sync\SourceHarvester::class,

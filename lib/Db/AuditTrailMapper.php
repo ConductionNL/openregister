@@ -3290,11 +3290,36 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setChanged([]);
 		$auditTrail->setToolId($invocation->toolId);
 		$auditTrail->setParamsDigest($invocation->paramsDigest);
-		$auditTrail->setResultSummary($invocation->resultSummary);
+		$auditTrail->setResultSummary(self::withActingAgent(summary: $invocation->resultSummary, agentId: $invocation->agentId));
 		self::stampTarget(auditTrail: $auditTrail, target: $invocation->about);
 
 		return $this->insertHashChained(auditTrail: $auditTrail);
 	}//end recordToolInvocation()
+
+	/**
+	 * A tool invocation's summary with the acting agent, when an agent made the call.
+	 *
+	 * Kept in `resultSummary` (inside the canonical JSON the sweep seals), like
+	 * the purpose, token and organisation-context attributions, so the agent is
+	 * covered by the row's hash and no column or sealed-form change is needed.
+	 * A call without an agent leaves the summary exactly as it was.
+	 *
+	 * @param array       $summary The invocation's outcome summary.
+	 * @param string|null $agentId The acting agent's id, or null.
+	 *
+	 * @return array
+	 *
+	 * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+	 */
+	private static function withActingAgent(array $summary, ?string $agentId): array {
+		if ($agentId === null || $agentId === '') {
+			return $summary;
+		}
+
+		$summary['agentId'] = $agentId;
+
+		return $summary;
+	}//end withActingAgent()
 
 	/**
 	 * The verb of a namespaced tool id: the part after the last dot, or the whole id without one.

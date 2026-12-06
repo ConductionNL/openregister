@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Mcp\BuiltIn;
 use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\ToolInvocation;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Mcp\ActingAgentContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -105,7 +106,8 @@ final class ToolInvocationAudit {
 					toolId: $target->toolId,
 					paramsDigest: $outcome->paramsDigest,
 					resultSummary: $outcome->resultSummary,
-					about: new AuditedObject(register: $target->register, schema: $target->schema, objectUuid: $outcome->objectUuid())
+					about: new AuditedObject(register: $target->register, schema: $target->schema, objectUuid: $outcome->objectUuid()),
+					agentId: ActingAgentContext::active()
 				)
 			);
 		} catch (Throwable $e) {

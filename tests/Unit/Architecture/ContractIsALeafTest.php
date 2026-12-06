@@ -38,6 +38,7 @@ class ContractIsALeafTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private const PUBLISHED = [
+		'ActingAgentContextInterface.php',
 		'BulkBatchDefaults.php',
 		'BulkSaveOptions.php',
 		'EmailLinkReaderInterface.php',

@@ -36,12 +36,14 @@ final class ToolInvocation {
 	 * @param string        $paramsDigest  SHA-256 hex digest of the invocation's canonical arguments (never raw values).
 	 * @param array         $resultSummary Structured outcome summary (count/ids/isError/errorClass).
 	 * @param AuditedObject $about         The register, schema and object the invocation touched, each when known.
+	 * @param string|null   $agentId       The acting agent's id when an agent made the call, else null.
 	 */
 	public function __construct(
 		public readonly string $toolId,
 		public readonly string $paramsDigest,
 		public readonly array $resultSummary,
 		public readonly AuditedObject $about = new AuditedObject(),
+		public readonly ?string $agentId = null,
 	) {
 	}//end __construct()
 }//end class
