@@ -414,7 +414,7 @@ export default {
 		 */
 		objectsSub() {
 			if (this.totalRegisters <= 0) return ''
-			return t('openregister', 'across {count} registers', {
+			return n('openregister', 'across {count} register', 'across {count} registers', this.totalRegisters, {
 				count: this.totalRegisters.toLocaleString(),
 			})
 		},
