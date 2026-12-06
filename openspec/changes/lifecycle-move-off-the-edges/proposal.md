@@ -37,7 +37,7 @@ declared action.
 
 ## Impact
 
-New `Kernel/Contracts/Compliance/LifecycleOffEdgeMoveInterface`, a service that
+New `Kernel/Contracts/Processes/LifecycleOffEdgeMoveInterface`, a service that
 implements it, a mark on `LifecycleActionContext` that `LifecycleValidationListener`
 reads, the audit trail row, unit tests, a docs section in
 `docs/features/workflow-automation.md`.

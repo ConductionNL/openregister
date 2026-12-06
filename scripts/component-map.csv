@@ -1114,6 +1114,7 @@ Exception/InvalidTransitionInputException.php,19,Exception,Exception,Exception/I
 Exception/InvalidViewAlertException.php,21,Exception,Exception,Exception/InvalidViewAlertException.php,0,,Kernel
 Exception/JobRunRefusedException.php,19,Exception,Exception,Exception/JobRunRefusedException.php,0,,Configuration
 Exception/LifecycleProviderException.php,6,Exception,Exception,Exception/LifecycleProviderException.php,20,,Processes
+Exception/LifecycleOffEdgeRefusedException.php,57,Exception,Exception,Exception/LifecycleOffEdgeRefusedException.php,0,,Processes
 Exception/LifecycleSubjectNotFoundException.php,6,Exception,Exception,Exception/LifecycleSubjectNotFoundException.php,6,,Processes
 Exception/LockedException.php,38,Exception,Exception,Exception/LockedException.php,3,,Kernel
 Exception/ManualEntityException.php,22,Exception,Exception,Exception/ManualEntityException.php,0,,Files
@@ -5472,4 +5473,6 @@ Controller/Support/RecordImportTargets.php,,Controller,,,,,Core
 Db/AuditTrail/ObjectAuditSeal.php,,Db,,,,,Core
 Db/SchemaMapper/SchemaRequestMemo.php,,Db,,,,,Core
 Service/Lifecycle/LifecycleOffEdgeMarks.php,93,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMarks.php,0,,Processes
+Service/Lifecycle/LifecycleOffEdgeMove.php,190,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMove.php,0,,Processes
+Service/Lifecycle/LifecycleOffEdgeSubject.php,175,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeSubject.php,0,,Processes
 Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core

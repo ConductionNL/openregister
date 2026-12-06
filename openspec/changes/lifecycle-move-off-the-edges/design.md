@@ -33,6 +33,6 @@ app and the reason.
 
 ## D-4 Published contract
 
-`OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleOffEdgeMoveInterface`,
+`OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface`,
 bound in OpenRegister's container to the service. Apps type-hint the interface
 (dossiq ADR-084).
