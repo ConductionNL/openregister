@@ -2,7 +2,7 @@
 
 ### Requirement: A born-digital PDF's embedded images reach the detectors (REQ-AIS-005)
 
-`ImageRedactionService::detectImage()` SHALL hand every installed detector the image of each PDF page that holds exactly one image XObject the burn can read, as PNG, with the 1-based page number, whether or not the file has OCR words. Every region a detector answers for that image SHALL be stored on that page, its box relative to the page's image, which is the image `PdfImageBurner` burns. A PDF without OCR words SHALL be detected only when it has at least one such page image and at least one chunk; its regions SHALL be stored on its first chunk. A PDF with neither SHALL still be reported not detected with the missing OCR step named. `ImageRedactionService::detectsPdfPageImages()` SHALL answer true when this applies, so a consuming app can tell an OpenRegister that looks at a born-digital PDF from one that does not.
+Detection SHALL hand every installed detector the image of each PDF page that holds exactly one readable image XObject, as PNG with its 1-based page, with or without OCR words. A region found in it SHALL be stored on that page, its box relative to that image, which is the image the burn replaces. A PDF without OCR words SHALL be detected only when it has such a page image and a chunk to store regions on, and `detectsPdfPageImages()` SHALL answer true so a consuming app can tell.
 
 #### Scenario: a signature in a born-digital PDF is found
 <!-- @e2e exclude Needs a detector ExApp; covered by PHPUnit ImageRedactionServiceTest::testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage. -->

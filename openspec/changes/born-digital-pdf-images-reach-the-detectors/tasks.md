@@ -9,6 +9,7 @@
 ## 2. Verify
 
 - [ ] 2.1 phpcs and phpstan on the changed files; `openspec validate born-digital-pdf-images-reach-the-detectors --strict`.
+  - 6 Dec 2026 (dossiq-1): `openspec validate --strict` valid; `php -l` clean on the 5 PHP files. phpcs, phpstan and PHPUnit not run: composer could not install the vendor tree in this sandbox (GitHub dist downloads refused).
 - [ ] 2.2 filinq `image-redaction` 3.1: the scenario "Born-digital PDF with an embedded image is reached" ticked against this (filinq's `ImageRedactionService::detect()` stops flagging such a PDF `embedded_images_unsupported` once OpenRegister detects it).
 
 ## 3. Archive
