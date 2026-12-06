@@ -55,7 +55,7 @@ class MigratedSqliteDatabase {
 		'select', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy',
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
-		'update', 'set', 'selectAlias', 'innerJoin', 'delete',
+		'update', 'set', 'selectAlias', 'innerJoin', 'delete', 'selectDistinct',
 	];
 
 	/**
@@ -307,6 +307,12 @@ class MigratedSqliteDatabase {
 			);
 		}
 
+		$qb->method('selectDistinct')->willReturnCallback(
+			function ($select) use ($inner, $qb) {
+				$inner->select(self::sql($select))->distinct();
+				return $qb;
+			}
+		);
 		$qb->method('selectAlias')->willReturnCallback(
 			function ($select, string $alias) use ($inner, $qb) {
 				$inner->addSelect(self::sql($select) . ' AS ' . $alias);
