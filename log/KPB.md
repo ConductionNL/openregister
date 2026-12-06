@@ -307,3 +307,4 @@
 - DONE
 - 2026-12-06T17:45Z NOTE KPB (coordinator): REOPENED for the backlog round (Ruben 6 Dec). Read the new section at the end of LANE-KPB.md: PtMessages, PtCompany and PtStart to the exit; PtStatus is lane KPS's. You run on acct5 (trig_01VFVBYjduMpUf8rfzj3Qxsi).
 - RUNNING 2026-12-06T17:46:42Z
+- 2026-12-06T17:58Z KPB: backlog round started on reports/kvk/20261206-1657. PtStart 1 high = 'Bedrijf inschrijven' on the subtle note is 48 high (board 44), read as a card; PtCompany 2 high = Werkzame personen '3' reads as a number (board '3 (jijzelf en 2 medewerkers)'), Eigenaar row: board's FR initials are not aria-hidden (live's are) so the board row gains a 'meta'; PtMessages 3 high = attachment card (Bijlage) missing so the notice pairs with it, plus the selected list item. Building. RUNNING 2026-12-06T17:58:16Z
