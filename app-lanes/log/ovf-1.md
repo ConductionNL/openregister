@@ -12,3 +12,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:48:11Z SKIP keepiq bulk dialogs (14 '{count} secrets' strings x 37 locales: too big for this run, left as a candidate). START OVERFLOW filinq/count-nouns-word-forms (three 'item(s)' strings in My documents bulk delete through n(), 6 locales) branch app-lane/ovf-1/count-nouns-word-forms-filinq (lease overflow-filinq-count-nouns-word-forms)
 - 2026-12-06T19:49:23Z PR OVERFLOW filinq#2691 (count-nouns-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T19:50:25Z MERGED (coordinator) stackiq#2445. Lease overflow-stackiq-count-nouns-word-forms released.
+- 2026-12-06T19:51:17Z START OVERFLOW learniq/count-nouns-word-forms ('month(s)' after the sanction duration, '{remaining} of {capacity} seat(s) remaining' through n(); en/nl only carry them) branch app-lane/ovf-1/count-nouns-word-forms-learniq (lease overflow-learniq-count-nouns-word-forms)
