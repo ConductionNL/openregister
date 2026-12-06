@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCA\OpenRegister\Service\Rbac\SpecialRightGrant;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -132,11 +133,11 @@ class OrganisationSpecialRightsTest extends TestCase {
 	}//end testAnotherRightDoesNotCount()
 
 	/**
-	 * @dataProvider narrowedEntries
 	 *
 	 * @param array<string, mixed> $entry The stored entry.
 	 * @param bool $expected Whether it admits the record of schema `reviewBatch` in register `dossiq`.
 	 */
+	#[DataProvider('narrowedEntries')]
 	public function testANarrowedEntryHoldsOnlyForTheRegisterAndSchemasItNames(array $entry, bool $expected): void {
 		$this->organisationWith([$entry]);
 

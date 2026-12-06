@@ -35,6 +35,7 @@ use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -437,9 +438,8 @@ final class ArchiveHandlerTest extends TestCase {
 	 * @param string $schema The schema as the url spells it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider routeSpellings
 	 */
+	#[DataProvider('routeSpellings')]
 	public function testBothRouteSpellingsAreInScope(string $register, string $schema): void {
 		$this->resolvesTo(object: $this->object());
 		$this->persistsVerbatim();

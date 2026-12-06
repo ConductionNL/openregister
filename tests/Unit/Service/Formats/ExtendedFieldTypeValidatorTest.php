@@ -24,6 +24,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Formats\ExtendedFieldTypeValidator;
 use OCA\OpenRegister\Formats\FormattedProperty;
 use OCA\OpenRegister\Formats\RecurrenceWindow;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,9 +46,7 @@ class ExtendedFieldTypeValidatorTest extends TestCase {
 	 * color — REQ-EFT-005
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider colorProvider
-	 */
+	#[DataProvider('colorProvider')]
 	public function testValidateColor(mixed $value, ?string $format, ?string $expected, string $message): void {
 		$this->assertSame($expected, $this->validator->validateColorProperty($value, new FormattedProperty('accent', $format)), $message);
 	}//end testValidateColor()

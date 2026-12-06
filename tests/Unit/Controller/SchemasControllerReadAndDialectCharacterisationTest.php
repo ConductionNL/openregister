@@ -50,6 +50,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -273,9 +274,7 @@ class SchemasControllerReadAndDialectCharacterisationTest extends TestCase {
 		$this->assertSame($document, $this->applyDialect($this->controller(), $document));
 	}//end testWithoutAnImportServiceTheDocumentIsUnchanged()
 
-	/**
-	 * @dataProvider passThroughDialects
-	 */
+	#[DataProvider('passThroughDialects')]
 	public function testJsonSchemaAndOpenapiPassThrough(string $dialect): void {
 		$import = $this->createMock(SchemaImportService::class);
 		$import->method('resolveUploadDialect')->willReturn($dialect);
@@ -289,9 +288,7 @@ class SchemasControllerReadAndDialectCharacterisationTest extends TestCase {
 		return ['json-schema' => ['json-schema'], 'openapi' => ['openapi']];
 	}//end passThroughDialects()
 
-	/**
-	 * @dataProvider explicitDialectParams
-	 */
+	#[DataProvider('explicitDialectParams')]
 	public function testTheExplicitDialectIsPassedOnlyWhenANonEmptyString(mixed $param, ?string $expected): void {
 		$this->params = ['dialect' => $param];
 		$import = $this->createMock(SchemaImportService::class);
@@ -431,9 +428,7 @@ class SchemasControllerReadAndDialectCharacterisationTest extends TestCase {
 
 	// ---- resolveSchema ambiguity diagnostics --------------------------------
 
-	/**
-	 * @dataProvider ambiguityCases
-	 */
+	#[DataProvider('ambiguityCases')]
 	public function testOnlyAnUnscopedSlugIsCheckedForAmbiguity(mixed $id, array $params, int $checks): void {
 		$this->params = $params;
 		$this->schemaMapper->method('find')->willReturn($this->schema(1));

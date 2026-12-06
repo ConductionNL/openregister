@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\DeclaredErrorMessage;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -98,9 +99,8 @@ class DeclaredErrorMessageTest extends TestCase {
 	 * @param string      $expected The message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider languages
 	 */
+	#[DataProvider('languages')]
 	public function testLanguageFallbackOrder(?string $language, string $expected): void {
 		$error = $this->error(self::multilingual(), ['naam' => 'ab']);
 
@@ -153,9 +153,8 @@ class DeclaredErrorMessageTest extends TestCase {
 	 * @param array<string, mixed> $definition The property definition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider undeclared
 	 */
+	#[DataProvider('undeclared')]
 	public function testNothingDeclaredAnswersNull(array $definition): void {
 		$error = $this->error(self::withProperty($definition), ['naam' => 'ab']);
 

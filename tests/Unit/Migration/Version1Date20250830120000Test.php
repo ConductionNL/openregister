@@ -12,6 +12,7 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,9 +53,8 @@ class Version1Date20250830120000Test extends TestCase {
 	 * @param array<int, string> $columns The columns present.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompleteProvider
 	 */
+	#[DataProvider('incompleteProvider')]
 	public function testATableMissingEitherColumnIsLeftAlone(array $columns): void {
 		$connection = $this->createMock(IDBConnection::class);
 		$connection->expects($this->never())->method('executeStatement');

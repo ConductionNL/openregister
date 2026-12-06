@@ -20,6 +20,7 @@ use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Settings\OpenRegisterAdmin;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\Settings\IDelegatedSettings;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -80,9 +81,8 @@ class AdminSettingDelegationTest extends TestCase {
 	 * @param int|string $key        The argument key the attribute is written with.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider adminOnlyEndpoints
 	 */
+	#[DataProvider('adminOnlyEndpoints')]
 	public function testTheEndpointIsDelegatedThroughTheAdminPanel(string $controller, string $method, int|string $key): void {
 		$endpoint   = new ReflectionMethod(objectOrMethod: $controller, method: $method);
 		$attributes = $endpoint->getAttributes(name: AuthorizedAdminSetting::class);

@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,9 +69,8 @@ class CreateOnlyMigrationsTest extends TestCase {
 	 * @param class-string $class The migration step.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createOnlyProvider
 	 */
+	#[DataProvider('createOnlyProvider')]
 	public function testOnAnEmptySchemaEveryCreatedTableIsWellFormed(string $class): void {
 		$schema = $this->runStep(class: $class, existing: null);
 
@@ -98,9 +98,8 @@ class CreateOnlyMigrationsTest extends TestCase {
 	 * @param class-string $class The migration step.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createOnlyProvider
 	 */
+	#[DataProvider('createOnlyProvider')]
 	public function testOnAFullyMigratedSchemaNothingIsCreated(string $class): void {
 		$schema = $this->runStep(class: $class, existing: true);
 

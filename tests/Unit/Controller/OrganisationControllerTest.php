@@ -22,6 +22,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -2300,9 +2301,7 @@ class OrganisationControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider lifecycleFailures
-	 */
+	#[DataProvider('lifecycleFailures')]
 	public function testLifecycleFailureAnswersTheErrorWithItsStatus(string $action, int $code, int $status): void {
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \Exception('no such organisation', $code));
 

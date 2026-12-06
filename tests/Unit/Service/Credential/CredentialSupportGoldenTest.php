@@ -46,6 +46,7 @@ use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use OCP\Security\ICredentialsManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Credential\BrokerTokenBinding;
@@ -139,11 +140,11 @@ class CredentialSupportGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedTokens
 	 *
 	 * @param callable $make Builds the token, method and path.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('refusedTokens')]
 	public function testRefusedTokens(callable $make, string $message): void {
 		$service = $this->tokens();
 		$service->registerApp(appId: 'hermiq');
@@ -235,7 +236,6 @@ class CredentialSupportGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider doriathCases
 	 *
 	 * @param bool $enabled Whether the credential app is enabled.
 	 * @param bool $loadable Whether its ApplicationService resolves.
@@ -244,6 +244,7 @@ class CredentialSupportGoldenTest extends TestCase {
 	 * @param string|null $description The manifest description.
 	 * @param array<int, mixed>|null $expected The register() arguments, or null for none.
 	 */
+	#[DataProvider('doriathCases')]
 	public function testDoriathRegistration(bool $enabled, bool $loadable, string $persisted, ?bool $live, ?string $description, ?array $expected): void {
 		$service = new class ($live) {
 			/** @var array<int, array<int, mixed>> */
@@ -384,12 +385,12 @@ class CredentialSupportGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider updates
 	 *
 	 * @param array<string, mixed> $params The request params.
 	 * @param array<string, mixed> $stored The stored bag.
 	 * @param array<string, mixed> $expected The edited bag.
 	 */
+	#[DataProvider('updates')]
 	public function testUpdateEdits(array $params, array $stored, array $expected): void {
 		$this->assertSame($expected, $this->update(params: $params)->applyTo(data: $stored));
 	}

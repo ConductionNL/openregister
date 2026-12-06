@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -301,10 +302,10 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 *
 	 * @param mixed $partitionBy The value declared.
 	 *
-	 * @dataProvider refusedPartitions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedPartitions')]
 	public function testAMalformedPartitionByIsRefused(mixed $partitionBy): void {
 		$this->expectException(exception: GeneratedIdentifierException::class);
 		$this->expectExceptionMessage(message: 'partitionBy');

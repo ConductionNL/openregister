@@ -35,6 +35,7 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Listener\FlowRunLockReleaseListener;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -71,9 +72,8 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @param string $status The terminal status.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider terminalStatuses
 	 */
+	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusReleasesTheRunsLocks(string $status): void {
 		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
 		$locks->expects($this->once())

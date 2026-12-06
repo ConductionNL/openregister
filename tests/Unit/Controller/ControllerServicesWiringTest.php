@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -62,9 +63,8 @@ class ControllerServicesWiringTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testEveryBundledServiceReachesTheController(string $class): void {
 		$leaves = [];
 		$args   = [];

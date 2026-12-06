@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20260326100001;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -41,9 +42,8 @@ class Version1Date20260326100001Test extends TestCase {
 	 * @param array<int, string> $present The tables the schema holds.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider presentProvider
 	 */
+	#[DataProvider('presentProvider')]
 	public function testExistingLinkTablesAreDropped(array $present): void {
 		$dropped = [];
 		$schema  = $this->createMock(ISchemaWrapper::class);

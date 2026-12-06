@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdTrigger;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,7 +71,6 @@ class ThresholdTriggerTest extends TestCase {
 	/**
 	 * Each operator compares the value numerically to a threshold of 10.
 	 *
-	 * @dataProvider comparisons
 	 *
 	 * @param string    $op       The operator.
 	 * @param int|float $actual   The value.
@@ -78,6 +78,7 @@ class ThresholdTriggerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('comparisons')]
 	public function testEachOperatorComparesNumerically(string $op, int|float $actual, bool $expected): void {
 		$this->assertSame($expected, (new ThresholdTrigger(aggregation: 'a', op: $op, threshold: 10))->isMetBy(actual: $actual));
 	}//end testEachOperatorComparesNumerically()

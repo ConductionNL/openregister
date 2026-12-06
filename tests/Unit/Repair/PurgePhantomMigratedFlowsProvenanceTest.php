@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\MigratedFlowOrigins;
 use OCA\OpenRegister\Repair\PurgePhantomMigratedFlows;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -208,10 +209,10 @@ class PurgePhantomMigratedFlowsProvenanceTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider missingSchemaRefProvider
 	 *
 	 * @param string|null $schemaRef The object's schema reference.
 	 */
+	#[DataProvider('missingSchemaRefProvider')]
 	public function testAnObjectWithoutASchemaReferenceIsReported(?string $schemaRef): void {
 		$this->tableHolds([$this->shell('no-ref')]);
 		$this->objectCarries($schemaRef);
@@ -249,10 +250,10 @@ class PurgePhantomMigratedFlowsProvenanceTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider missingSlugProvider
 	 *
 	 * @param string|null $slug The schema's slug.
 	 */
+	#[DataProvider('missingSlugProvider')]
 	public function testASchemaWithoutASlugIsReported(?string $slug): void {
 		$this->tableHolds([$this->shell('no-slug')]);
 		$this->objectCarries('schema-3');

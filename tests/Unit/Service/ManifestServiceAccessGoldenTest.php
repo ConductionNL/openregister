@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\ManifestService;
 use OCA\OpenRegister\Service\ManifestSources;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -289,10 +290,10 @@ class ManifestServiceAccessGoldenTest extends TestCase {
 	 *
 	 * @param mixed $slug The slug.
 	 *
-	 * @dataProvider invalidSlugs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidSlugs')]
 	public function testInvalidSlugIsRefusedBeforeLookup(mixed $slug): void {
 		$result = $this->enrich(service: $this->service(uid: 'alice', config: [], profile: $this->profile()), slug: $slug);
 

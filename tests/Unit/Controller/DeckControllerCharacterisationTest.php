@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\DeckCardServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -204,12 +205,12 @@ class DeckControllerCharacterisationTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider createFailures
 	 *
 	 * @param Exception $failure The failure.
 	 * @param int       $status  The status.
 	 * @param string    $error   The error text.
 	 */
+	#[DataProvider('createFailures')]
 	public function testCreateMapsFailures(Exception $failure, int $status, string $error): void {
 		$this->objects->method('getObject')->willReturn($this->object());
 		$this->cards->method('linkOrCreateCard')->willThrowException($failure);

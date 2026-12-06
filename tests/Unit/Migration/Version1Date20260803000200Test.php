@@ -16,6 +16,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -162,9 +163,8 @@ class Version1Date20260803000200Test extends TestCase {
 	 * @param boolean     $held Whether the flow must land disabled.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cronProvider
 	 */
+	#[DataProvider('cronProvider')]
 	public function testAnEnabledFlowOnAnEveryMinuteCronLandsDisabled(?string $cron, bool $held): void {
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->exactly((int) $held))->method('warning')
@@ -233,9 +233,8 @@ class Version1Date20260803000200Test extends TestCase {
 	 * @param boolean $expected The enabled state written.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider enabledProvider
 	 */
+	#[DataProvider('enabledProvider')]
 	public function testTheStoredEnabledValueIsReadAcrossPlatforms(mixed $stored, bool $expected): void {
 		$this->runBackfill(
 			tables: [$this->table('oc_openregister_table_7_12', self::FLOW_COLUMNS)],
@@ -274,9 +273,8 @@ class Version1Date20260803000200Test extends TestCase {
 	 * @param integer           $lookups How many slug lookups ran.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider appProvider
 	 */
+	#[DataProvider('appProvider')]
 	public function testTheOwningAppFallsBackToOpenregister(string $table, array $slugs, string $app, int $lookups): void {
 		$this->runBackfill(
 			tables: [$this->table($table, self::FLOW_COLUMNS)],

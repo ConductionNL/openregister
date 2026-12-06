@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -68,9 +69,8 @@ final class MagicSearchHandlerDeletedLensTest extends TestCase {
 	 * @param string $expected The mode.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testTheQueryNamesItsMode(array $query, string $expected): void {
 		$this->assertSame($expected, (new DeletedLens())->mode(query: $query));
 	}//end testTheQueryNamesItsMode()

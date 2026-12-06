@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\DeclarationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -107,9 +108,7 @@ class DeclarationValidatorTest extends TestCase {
 		$this->assertTrue($this->check($entry)['valid']);
 	}
 
-	/**
-	 * @dataProvider unsoundEntries
-	 */
+	#[DataProvider('unsoundEntries')]
 	public function testAnUnsoundEntryIsRefusedWithItsReason(array $entry, string $reason): void {
 		$outcome = $this->check($entry);
 
@@ -218,9 +217,7 @@ class DeclarationValidatorTest extends TestCase {
 		$this->assertSame('extends names a provider that cannot be narrowed', $this->check($injectOnly)['reason']);
 	}
 
-	/**
-	 * @dataProvider coverCases
-	 */
+	#[DataProvider('coverCases')]
 	public function testCoversOnlyWhatItCanProve(string $base, string $declared, bool $expected): void {
 		$this->assertSame($expected, $this->validator->covers(basePattern: $base, declaredPattern: $declared));
 	}

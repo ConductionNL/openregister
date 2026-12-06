@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -125,9 +126,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         $this->assertNull($this->ensure($user));
     }
 
-    /**
-     * @dataProvider noBindingProvider
-     */
+    #[DataProvider('noBindingProvider')]
     public function testNoNumericBindingMeansNothingToCheck(?string $folder): void
     {
         $this->stored($folder);

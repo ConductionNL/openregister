@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -430,11 +431,11 @@ class RetentionHoldGoldenTest extends TestCase {
 	}//end refusedAnnotations()
 
 	/**
-	 * @dataProvider refusedAnnotations
 	 *
 	 * @param array<string, mixed> $annotation The annotation.
 	 * @param string               $message    The start of the refusal.
 	 */
+	#[DataProvider('refusedAnnotations')]
 	public function testEvaluationRefuses(array $annotation, string $message): void {
 		try {
 			(new RetentionEvaluator())->evaluate(subject: new AnnotatedRow(annotation: $annotation, row: [], createdAt: new DateTimeImmutable('2020-01-01T00:00:00+00:00')));
@@ -467,12 +468,12 @@ class RetentionHoldGoldenTest extends TestCase {
 	}//end conditions()
 
 	/**
-	 * @dataProvider conditions
 	 *
 	 * @param string               $condition The condition.
 	 * @param array<string, mixed> $row       The row.
 	 * @param bool|string          $expected  The outcome, or the refusal message.
 	 */
+	#[DataProvider('conditions')]
 	public function testConditionLiterals(string $condition, array $row, bool|string $expected): void {
 		$evaluator = new RetentionConditionEvaluator();
 		if (is_string($expected) === true) {

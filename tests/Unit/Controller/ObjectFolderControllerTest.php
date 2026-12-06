@@ -61,6 +61,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -387,9 +388,7 @@ class ObjectFolderControllerTest extends TestCase {
 		];
 	}//end escapingPaths()
 
-	/**
-	 * @dataProvider escapingPaths
-	 */
+	#[DataProvider('escapingPaths')]
 	public function testAPathThatCouldLeaveTheFolderIs400BeforeAnyLookup(string $path): void {
 		$this->root->expects($this->never())->method('get');
 
@@ -457,9 +456,7 @@ class ObjectFolderControllerTest extends TestCase {
 		];
 	}//end badNames()
 
-	/**
-	 * @dataProvider badNames
-	 */
+	#[DataProvider('badNames')]
 	public function testANameThatIsNotOneSegmentIs400(string $name): void {
 		$this->root->expects($this->never())->method('newFolder');
 
@@ -489,9 +486,8 @@ class ObjectFolderControllerTest extends TestCase {
 	/**
 	 * A non-string name or path is refused with 400 before the access check, so even someone
 	 * who may not read the object gets 400, and nothing is written.
-	 *
-	 * @dataProvider nonStringParams
 	 */
+	#[DataProvider('nonStringParams')]
 	public function testANonStringNameOrPathIs400BeforeTheAccessCheck(string $action, string $param, mixed $value): void {
 		$this->fileService->expects($this->never())->method('getObjectFolder');
 		$this->root->expects($this->never())->method('newFolder');
@@ -680,9 +676,8 @@ class ObjectFolderControllerTest extends TestCase {
 	 * @param array<string, mixed> $marker The marker the object carries.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider markedObjects
 	 */
+	#[DataProvider('markedObjects')]
 	public function testEveryChangeOnAFrozenOrArchivedObjectIs409(string $state, array $marker): void {
 		if ($state === 'frozen') {
 			$this->object->setFrozen($marker);

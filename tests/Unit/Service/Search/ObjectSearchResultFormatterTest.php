@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Search\SearchResultEntry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -534,12 +535,12 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	 * nothing and return `/apps/dossiq/cases/`, a broken link with no brace
 	 * left to catch it. The registry's real substitution runs here.
 	 *
-	 * @dataProvider emptyOwnValues
 	 *
 	 * @param mixed $value The own property's value.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('emptyOwnValues')]
 	public function testAnEmptyOwnPropertyFallsBackToTheOpenRegisterRoute(mixed $value): void {
 		$registration = new DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '/apps/dossiq/cases/{case}');
 		$this->schemaMapper->method('find')->willReturn(new Schema());

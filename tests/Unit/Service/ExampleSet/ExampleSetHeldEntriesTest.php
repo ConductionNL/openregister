@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A held change proves only the fields it still declares and a refresh puts back what an import undid; a held
@@ -121,9 +122,8 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 	 * @param bool $reordered Whether the store gives the rules back with their keys in another order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider storedOrders
 	 */
+	#[DataProvider('storedOrders')]
 	public function testARefreshWritesAFieldWhoseDeclarationChanged(bool $reordered): void {
 		$this->store->offer(register: 'int', schema: 'connection');
 		$id  = $this->store->seed(register: 'int', schema: 'connection', data: ['key' => 'stuf', 'rules' => null]);

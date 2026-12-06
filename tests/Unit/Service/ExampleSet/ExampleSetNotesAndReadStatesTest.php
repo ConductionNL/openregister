@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes
@@ -313,9 +314,8 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedRows
 	 */
+	#[DataProvider('refusedRows')]
 	public function testACheckRefusesAFaultyRowAndWritesNothing(string $part, array $data, string $reason): void {
 		$row = [['key' => 'bad', 'data' => $data]];
 		if ($part === 'notes') {

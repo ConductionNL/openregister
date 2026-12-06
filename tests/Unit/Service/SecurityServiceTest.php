@@ -12,6 +12,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -535,12 +536,12 @@ class SecurityServiceTest extends TestCase {
 	/**
 	 * The fetch guard refuses an internal address in any notation.
 	 *
-	 * @dataProvider internalFetchUrls
 	 *
 	 * @param string $url The URL to check.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('internalFetchUrls')]
 	public function testAssertSafeFetchUrlRefusesInternalAddressInAnyForm(string $url): void {
 		$this->expectException(\InvalidArgumentException::class);
 		$this->expectExceptionMessage('non-public address');

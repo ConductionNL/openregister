@@ -49,6 +49,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -3354,13 +3355,13 @@ class SaveObjectTest extends TestCase {
 	/**
 	 * The saved target keeps its data and lists the source once in its inverse property.
 	 *
-	 * @dataProvider inverseValues
 	 *
 	 * @param array<string, mixed> $stored   The target's stored data.
 	 * @param array<int, string>   $expected The inverse property as saved.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('inverseValues')]
 	public function testWriteBackToTargetAddsTheSourceOnce(array $stored, array $expected): void {
 		$target = new ObjectEntity();
 		$target->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');

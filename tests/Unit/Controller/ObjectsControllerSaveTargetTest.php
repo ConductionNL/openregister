@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -178,9 +179,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		];
 	}//end identifiers()
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPutWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->update('1', '2', $identifier, $this->objectService);
 
@@ -188,9 +187,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		$this->assertSame(['uuid-b'], $this->saveTargets);
 	}
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPatchWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->patch('1', '2', $identifier, $this->objectService);
 
@@ -198,9 +195,7 @@ class ObjectsControllerSaveTargetTest extends TestCase {
 		$this->assertSame(['uuid-b'], $this->saveTargets);
 	}
 
-	/**
-	 * @dataProvider identifiers
-	 */
+	#[DataProvider('identifiers')]
 	public function testPostPatchWritesTheObjectTheCallerRead(string $identifier): void {
 		$result = $this->controller()->postPatch('1', '2', $identifier, $this->objectService);
 

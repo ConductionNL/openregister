@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflight;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use UnexpectedValueException;
@@ -198,12 +199,12 @@ class FlowNodePreflightTest extends TestCase {
 	/**
 	 * Recognition is structural, so it must not claim ordinary objects.
 	 *
-	 * @dataProvider nonFlowProvider
 	 *
 	 * @param array $data The object data.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('nonFlowProvider')]
 	public function testOnlyGraphShapedDataIsTreatedAsAFlow(array $data): void {
 		$preflight = $this->preflight(known: [], enabled: []);
 		$this->assertFalse($preflight->looksLikeFlow(data: $data));

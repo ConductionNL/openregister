@@ -44,6 +44,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -194,9 +195,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param array  $args   Its arguments.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider guardedEndpoints
 	 */
+	#[DataProvider('guardedEndpoints')]
 	public function testNoSessionIsRefusedWith401(string $method, array $args): void {
 		$this->userService->method('getCurrentUser')->willReturn(null);
 		$this->userService->expects($this->never())->method($this->logicalNot($this->equalTo('getCurrentUser')));
@@ -250,9 +250,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unexpectedFailures
 	 */
+	#[DataProvider('unexpectedFailures')]
 	public function testUnexpectedFailureIsLoggedAndHiddenBehindA500(
 		string $method,
 		array $args,
@@ -293,9 +292,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runtimeFailures
 	 */
+	#[DataProvider('runtimeFailures')]
 	public function testRuntimeFailureMapsItsCodeOnlyWhereTheEndpointDoes(
 		string $method,
 		array $args,
@@ -326,9 +324,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param string $message The response message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runtimeFailures
 	 */
+	#[DataProvider('runtimeFailures')]
 	public function testRuntimeFailureWithoutCodeBecomesA500(
 		string $method,
 		array $args,
@@ -515,9 +512,8 @@ class UserControllerA24GoldenTest extends TestCase {
 	 * @param int    $bytes The expected bytes.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider memoryLimits
 	 */
+	#[DataProvider('memoryLimits')]
 	public function testMemoryLimitConversion(string $limit, int $bytes): void {
 		$method = new ReflectionMethod(UserController::class, 'convertToBytes');
 
