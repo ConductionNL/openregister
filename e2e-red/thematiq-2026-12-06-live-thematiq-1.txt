@@ -4,3 +4,5 @@
 - first-time-setup.spec.ts:648 (zuiddrecht favicon): SANDBOX, Imagick without the SVG coder on the first pass; green on 8d3cc6c5 with php8.3-imagick + SVG.
 - performance.js:858 Files with the house style: SANDBOX (php -S; Files total 2695 vs floor 2440 +150, first content 2208 vs 2150; DAV REPORT/PROPFIND 500-900 ms each). Speed is accepted on the reference stack (4 Dec); not an app red.
 # No app red left on 8d3cc6c5.
+# Second full pass on development 8d3cc6c5 (18:42Z), same sandbox plus php8.3-imagick with the SVG coder: 662 passed, 0 failed, 16 skipped (53.2 min), performance budget included. thematiq development has no e2e red.
+# PHPUnit inside an installed NC 34 tree on 8d3cc6c5: 3369 tests, only 2 sandbox reds (unwritable-dir test as root; library-dir test from a copied app path). vitest 3094/3094.
