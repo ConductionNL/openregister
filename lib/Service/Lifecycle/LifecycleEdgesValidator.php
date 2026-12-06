@@ -123,7 +123,7 @@ final class LifecycleEdgesValidator {
 	}//end missingKeys()
 
 	/**
-	 * Refuse a `schema` or `list` that is not a string, and a `match` or `where` that is not a map of scalars.
+	 * Refuse a `schema` or `list` that is not a string, and a `match`, `where` or `matchIfEmpty` that is not a map of scalars.
 	 *
 	 * @param array<mixed> $edges The `edges` block.
 	 *
@@ -143,9 +143,11 @@ final class LifecycleEdgesValidator {
 			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
 		}
 
-		if (isset($edges['where']) === true && $this->isScalarMap(map: $edges['where']) === false) {
-			$message = 'x-openregister-lifecycle.edges.where must map definition properties to constant values.';
-			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
+		foreach (['where', 'matchIfEmpty'] as $key) {
+			if (isset($edges[$key]) === true && $this->isScalarMap(map: $edges[$key]) === false) {
+				$message = sprintf('x-openregister-lifecycle.edges.%s must map definition properties to constant values.', $key);
+				$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
+			}
 		}
 
 		return $errors;
