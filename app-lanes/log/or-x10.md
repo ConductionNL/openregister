@@ -124,3 +124,4 @@
 - 2026-12-06T07:02:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12840 (ce8f8021; branch app-lane/or-x10/utc-mappings-patch, same sub-lease): MappingsController::patch (2 tests); mutation caught.
 - 2026-12-06T07:03:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12842 (4a6ca746; branch app-lane/or-x10/utc-org-isolation, same sub-lease): OrganisationControllerIsolationTest (3); 5/5 mutations.
 - 2026-12-06T07:06:00Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12845 (5a8d09ab; branch app-lane/or-x10/utc-import-preview-index-rollback, same sub-lease): ImportPreviewIndexRollbackTest (8); 8/8 mutations.
+- 2026-12-06T07:07:21Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12849 (86b6b2d1; branch app-lane/or-x10/utc-object-create-actions, same sub-lease): ObjectCreateAndActionsSelectionTest (4); 10/10 mutations.
