@@ -174,6 +174,7 @@ class ImageBurner {
 	 * @return GdImage The image.
 	 *
 	 * @throws ImageRegionNotBurnableException When it does not decode.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decode(string $bytes, string $fileName): GdImage {
 		$image = false;
