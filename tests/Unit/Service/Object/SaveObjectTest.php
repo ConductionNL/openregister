@@ -33,6 +33,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\ObjectUpdateOptions;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\StoredObjectUpdate;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
@@ -2617,7 +2618,9 @@ class SaveObjectTest extends TestCase {
 
 		$guard = $this->createMock(\OCA\OpenRegister\Service\Object\OrphanDeletionGuard::class);
 		$guard->method('allows')->willReturn(true);
-		(new \ReflectionProperty(SaveObject::class, 'orphanGuard'))->setValue($this->handler, $guard);
+		$memo = new SaveHelperMemo();
+		$memo->orphanGuard = $guard;
+		(new \ReflectionProperty(SaveObject::class, 'memo'))->setValue($this->handler, $memo);
 
 		return ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => 'p-1'];
 	}//end orphanScope()

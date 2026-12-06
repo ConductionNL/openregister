@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceExistence;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use PHPUnit\Framework\TestCase;
@@ -68,7 +69,9 @@ class SaveObjectStreamingDryRunTest extends TestCase {
 	private function handler(array $verdicts): SaveObject {
 		$handler = $this->createPartialMock(SaveObject::class, ['saveObject']);
 		$existence = (new \ReflectionClass(ReferenceExistence::class))->newInstanceWithoutConstructor();
-		(new ReflectionProperty(SaveObject::class, 'referenceExistence'))->setValue($handler, $existence);
+		$memo = new SaveHelperMemo();
+		$memo->referenceExistence = $existence;
+		(new ReflectionProperty(SaveObject::class, 'memo'))->setValue($handler, $memo);
 		(new ReflectionProperty(SaveObject::class, 'logger'))->setValue($handler, $this->createMock(LoggerInterface::class));
 		$previewing = new ReflectionProperty(SaveObject::class, 'previewing');
 		$slot = new ReflectionProperty(SaveObject::class, 'lastSaveOutcome');
