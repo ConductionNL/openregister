@@ -37,7 +37,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	 *
 	 * @return MagicUpsertChunkRun The run, its columns and uuids collected.
 	 */
-	private function run(bool $postgres): MagicUpsertChunkRun {
+	private function chunkRun(bool $postgres): MagicUpsertChunkRun {
 		$run = new MagicUpsertChunkRun(tableName: 'openregister_table_1_2', chunkNumber: 0);
 		$run->fullTableName = 'oc_openregister_table_1_2';
 		$run->isPostgres    = $postgres;
@@ -48,7 +48,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 		$run->collectColumnsAndUuids();
 
 		return $run;
-	}//end run()
+	}//end chunkRun()
 
 	/**
 	 * MySQL quotes every column in backticks, in first-seen order.
@@ -56,7 +56,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testMysqlQuotesColumnsInBackticks(): void {
-		$this->assertSame('`_uuid`, `naam`, `status`', $this->run(postgres: false)->quotedColumnList());
+		$this->assertSame('`_uuid`, `naam`, `status`', $this->chunkRun(postgres: false)->quotedColumnList());
 	}//end testMysqlQuotesColumnsInBackticks()
 
 	/**
@@ -65,7 +65,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostgresQuotesColumnsInDoubleQuotes(): void {
-		$this->assertSame('"_uuid", "naam", "status"', $this->run(postgres: true)->quotedColumnList());
+		$this->assertSame('"_uuid", "naam", "status"', $this->chunkRun(postgres: true)->quotedColumnList());
 	}//end testPostgresQuotesColumnsInDoubleQuotes()
 
 	/**
@@ -76,7 +76,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	public function testMysqlSelectsByUuidWithOnePlaceholderPerUuid(): void {
 		$this->assertSame(
 			'SELECT `_uuid`, `naam` FROM `oc_openregister_table_1_2` WHERE `_uuid` IN (?,?)',
-			$this->run(postgres: false)->selectByUuidSql(columns: '`_uuid`, `naam`')
+			$this->chunkRun(postgres: false)->selectByUuidSql(columns: '`_uuid`, `naam`')
 		);
 	}//end testMysqlSelectsByUuidWithOnePlaceholderPerUuid()
 
@@ -88,7 +88,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	public function testPostgresSelectsByUuidWithQuotedIdentifiers(): void {
 		$this->assertSame(
 			'SELECT * FROM "oc_openregister_table_1_2" WHERE "_uuid" IN (?,?)',
-			$this->run(postgres: true)->selectByUuidSql(columns: '*')
+			$this->chunkRun(postgres: true)->selectByUuidSql(columns: '*')
 		);
 	}//end testPostgresSelectsByUuidWithQuotedIdentifiers()
 
@@ -98,7 +98,7 @@ class MagicUpsertChunkRunSqlDirectTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePlaceholdersFollowTheUuids(): void {
-		$run = $this->run(postgres: false);
+		$run = $this->chunkRun(postgres: false);
 		$run->uuids = ['a', 'b', 'c'];
 
 		$this->assertStringEndsWith('IN (?,?,?)', $run->selectByUuidSql(columns: '*'));
