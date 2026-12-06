@@ -147,3 +147,8 @@
 - 2026-12-06T08:10:02Z MERGED openregister#12957 (518a3942): unit-test-coverage indirect-only 14: NotificationContentValidator direct (10 tests, action-cap mutation caught)
 - 2026-12-06T08:14:42Z START OVERFLOW nextcloud-vue/people-list-initials-picture (fully ticked, archive) branch app-lane/or-x2/people-list-initials-picture-archive
 - 2026-12-06T08:15:46Z PR nextcloud-vue#3097 (MERGE PLEASE queued): ARCHIVED people-list-initials-picture (jest 3/3)
+- 2026-12-06T08:17:31Z MERGED openregister#12976 (a52469f8): unit-test-coverage indirect-only 15: CaseEnsuredHistory direct (12 tests, optional-zone mutation caught)
+- 2026-12-06T08:19:21Z MERGED openregister#12981 (d506d87f): unit-test-coverage indirect-only 16: ObservabilityWiring, every factory built once against a resolving container (arg-rename and appName mutations caught)
+- 2026-12-06T08:21:05Z MERGED openregister#12988 (4b408328): unit-test-coverage: WiringFactoriesBuildTest runs every factory of the 12 other *Wiring classes against a resolving container (232 assertions; HierarchyDescender arg-rename caught)
+- 2026-12-06T08:22:19Z MERGED openregister#12995 (97224b5a): unit-test-coverage: ApplicationFactoriesBuildTest builds 162 of the 163 factories Application::register records (IClientService needs OCP\Server; arg-rename in ConfigurationServiceRegistrar caught, failures listed by id)
+- 2026-12-06T08:24:02Z MERGED openregister#13000 (35313537): unit-test-coverage: AutowiredInterfacesAreBoundTest walks the autowire graph (controllers/jobs/commands/listeners, ~1370 classes); 0 unbound interfaces today, self-check drops SchemaMapperInterface alias and sees 78
