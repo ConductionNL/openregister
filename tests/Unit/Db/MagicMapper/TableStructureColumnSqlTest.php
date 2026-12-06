@@ -71,12 +71,13 @@ class TableStructureColumnSqlTest extends TestCase {
 	}//end testTheSyncQuotesItsFullTableName()
 
 	public function testTheMacroRefusalsAreTheBindingsRefusals(): void {
-		$configurations = [
-			[],
-			['x-openregister-actions' => [['id' => 'sluiten', 'macro' => 'not-a-uuid']]],
-			['x-openregister-actions' => 'sluiten'],
-		];
-		foreach ($configurations as $configuration) {
+		$refused = [MacroActionBinding::ACTION_BLOCK => ['sluiten' => ['macro' => 'yes', 'flow' => '']]];
+
+		$this->assertSame(
+			['Action "sluiten": "macro" must be true or false.', 'Action "sluiten": "flow" must name a flow.'],
+			ObjectActionDeclarations::macroRefusals($refused)
+		);
+		foreach ([[], [MacroActionBinding::ACTION_BLOCK => 'sluiten'], $refused] as $configuration) {
 			$this->assertSame(MacroActionBinding::refusals(configuration: $configuration), ObjectActionDeclarations::macroRefusals($configuration));
 		}
 	}//end testTheMacroRefusalsAreTheBindingsRefusals()
