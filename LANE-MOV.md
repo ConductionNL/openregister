@@ -28,6 +28,8 @@ It records and prepares; it does **not** publish to identity.conduction.nl (that
 
 ## Rules
 
+- KvK #13c: do NOT dispatch on a single lane's '#13c' line (KPS or KPB). Only the coordinator's combined line ('FOR workspace-demo: #13c kvk ...' written by the coordinator, every SHA checked) counts.
+
 - Merge `chore/feedback-pins` into `feat/frankendesk-movie` before a Frankendesk dispatch; keep the Frankendesk pins.
 - Never rebase a pushed branch. Never force-push.
 - Use `timeout` on every git/gh network call.
