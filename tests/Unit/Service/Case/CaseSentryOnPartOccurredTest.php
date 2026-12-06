@@ -87,6 +87,7 @@ class CaseSentryOnPartOccurredTest extends TestCase {
 		$this->assertFalse($this->onPart()->occurred(['event' => '  '], $moment));
 		$this->assertFalse($this->onPart()->occurred(['item' => 'intake'], $moment));
 		$this->assertFalse($this->onPart()->occurred('object.created', $moment));
+		$this->assertFalse($this->onPart()->occurred(['event' => ''], $this->moment('')));
 	}//end testAnOnPartWithoutAnEventNeverOccurs()
 
 	public function testAPlanItemEventOccursWhenItsItemReachedThatState(): void {
