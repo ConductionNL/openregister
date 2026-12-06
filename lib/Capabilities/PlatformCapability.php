@@ -87,6 +87,7 @@ class PlatformCapability implements IPublicCapability {
 	 * @spec openspec/specs/openapi-generation/spec.md
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-client-can-tell-whether-the-batch-is-served
+	 * @spec openspec/changes/schema-reads-in-one-request/specs/runtime-schema-api/spec.md#requirement-a-client-can-tell-whether-the-schema-batch-is-served
 	 */
 	public function getCapabilities(): array {
 		$api  = $this->apiCapabilities->publicCapabilities();
@@ -110,6 +111,8 @@ class PlatformCapability implements IPublicCapability {
 					'aggregationBatch' => true,
 					// Clients send the object list reads of one page together (POST /api/objects/reads).
 					'objectReadBatch' => true,
+					// Clients send the schema reads of one page together (POST /api/schemas/reads).
+					'schemaReadBatch' => true,
 					'deepLinks' => array_values(array_unique($patterns)),
 					'integrations' => PlatformIntegrations::switches(),
 					'apps' => $apps,
