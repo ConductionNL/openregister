@@ -37,3 +37,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T01:46:20Z START OVERFLOW nextcloud-vue/column-filter-options-translated branch app-lane/decidiq/column-filter-options-translated (pipelinq NOTE 01:30Z: dossiq DqTaken Prioriteit funnel lists Low/Normal/High/Urgent on a Dutch page) [skip ci]
 - 2026-12-06T01:47:51Z OVERFLOW nextcloud-vue/column-filter-options-translated: PR nextcloud-vue#3072 open, verified (jest 64 passed, red first, eslint clean), MERGE PLEASE queued (nc-vue merge queue). dossiq picks it up with the next -dev. [skip ci]
 - 2026-12-06T01:50:35Z OVERFLOW nextcloud-vue/board-columns-translated: PR nextcloud-vue#3074 open, verified (jest 75 passed, red first, eslint clean), MERGE PLEASE queued. [skip ci]
+- 2026-12-06T01:51:49Z OVERFLOW nextcloud-vue/bulk-edit-options-translated: PR nextcloud-vue#3075 open, verified (jest 17 passed, red first), MERGE PLEASE queued. [skip ci]
