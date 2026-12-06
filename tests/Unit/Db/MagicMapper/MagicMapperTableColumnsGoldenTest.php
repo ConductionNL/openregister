@@ -41,6 +41,11 @@ use ReflectionClass;
  * @uses   \OCA\OpenRegister\Db\ObjectHandling
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumn
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
+ * @uses   \OCA\OpenRegister\Db\Schema\LinkedTypesRule
  */
 class MagicMapperTableColumnsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/table-columns-golden.json';

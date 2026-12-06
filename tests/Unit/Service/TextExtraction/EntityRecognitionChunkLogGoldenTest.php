@@ -177,20 +177,27 @@ class EntityRecognitionChunkLogGoldenTest extends TestCase {
 	 * @param string|null $text The text, or null to make reading it fail.
 	 * @param int $index The chunk index.
 	 *
-	 * @return Chunk&MockObject
+	 * @return Chunk
 	 */
-	private function chunk(int $id, ?string $text, int $index): Chunk&MockObject {
+	private function chunk(int $id, ?string $text, int $index): Chunk {
+		if ($text !== null) {
+			$chunk = new Chunk();
+			$chunk->setId($id);
+			$chunk->setSourceType('file');
+			$chunk->setSourceId(42);
+			$chunk->setTextContent($text);
+			$chunk->setChunkIndex($index);
+			return $chunk;
+		}
+
+		// Reading the text must fail here, which only a double can do.
 		$mock = $this->getMockBuilder(Chunk::class)
 			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
 			->getMock();
 		$mock->method('getId')->willReturn($id);
 		$mock->method('getSourceType')->willReturn('file');
 		$mock->method('getSourceId')->willReturn(42);
-		if ($text === null) {
-			$mock->method('getTextContent')->willThrowException(new Exception('no text'));
-		} else {
-			$mock->method('getTextContent')->willReturn($text);
-		}
+		$mock->method('getTextContent')->willThrowException(new Exception('no text'));
 
 		$mock->method('getChunkIndex')->willReturn($index);
 		return $mock;

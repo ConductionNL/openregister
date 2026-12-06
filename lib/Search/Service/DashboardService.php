@@ -374,7 +374,7 @@ class DashboardService {
 	 * @return array Registers with their schemas and statistics for dashboard display.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the request's `_schemas=stats`, passed through.
 	 */
@@ -482,7 +482,7 @@ class DashboardService {
 	 *
 	 * @return array<int, array<string, mixed>> The dashboard entries.
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	private function dashboardEntries(DashboardScope $scope, bool $schemaStatsOnly): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
@@ -562,7 +562,7 @@ class DashboardService {
 	 *
 	 * @return array<string, mixed> The register entry.
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	private function registerEntryOrFlag(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
 		try {
@@ -596,7 +596,7 @@ class DashboardService {
 	 * @return array<string, mixed> The register entry, with `stats` and `schemas`.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-compute-profile-org/tasks.md#task-5
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	private function buildRegisterEntry(\OCA\OpenRegister\Db\Register $register, ?int $schemaId, bool $schemaStatsOnly): array {
 		$schemas = $this->mappers->catalog->registers()->getSchemasOfRegister(register: $register);
@@ -622,7 +622,7 @@ class DashboardService {
 	 *
 	 * @return array<string, mixed> The schema entry, with `stats`.
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	private function schemaEntry(\OCA\OpenRegister\Db\Schema $schema, int $registerId, bool $statsOnly): array {
 		$stats = $this->getStats(registerId: $registerId, schemaId: $schema->getId());

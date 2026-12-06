@@ -75,6 +75,17 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\File\OfficeMediaBurner
  * @uses \OCA\OpenRegister\Service\File\PdfImageBurner
  * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\ExtractedText
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfMetadataSanitizer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfRedaction
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\RedactionPlan
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\SerialisedPdf
+ * @uses \OCA\OpenRegister\Files\Service\File\Pdf\StructureMeasurement
+ * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */

@@ -313,7 +313,7 @@ export default {
 		/**
 		 * The schemas whose card is mounted so far (the cards mount in batches).
 		 *
-		 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
 		 * @return {Array<object>} The first renderedSchemaCount schemas.
 		 */
 		renderedSchemas() {
@@ -416,7 +416,7 @@ export default {
 		 * list that changes keeps at least the cards it had, so a refresh never
 		 * takes cards away and puts them back.
 		 *
-		 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
 		 * @return {void}
 		 */
 		loadedSchemas() {
@@ -450,7 +450,7 @@ export default {
 	/**
 	 * Stop mounting schema cards when the page goes away.
 	 *
-	 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
 	 * @return {void}
 	 */
 	beforeUnmount() {

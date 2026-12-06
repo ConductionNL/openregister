@@ -60,6 +60,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\SchemaSave
  * @uses \OCA\OpenRegister\Service\Rbac\StoredRuleBlocks
  * @uses \OCA\OpenRegister\Service\Rbac\UnknownRuleKeyFindings
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyCollision
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
  */
 class AuthorizationBlockCheckDirectTest extends TestCase {
 

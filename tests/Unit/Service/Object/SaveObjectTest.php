@@ -2490,13 +2490,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);
@@ -2513,13 +2508,8 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [
 			'name' => ['type' => 'string'],
 		];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn(['objectSlugField' => 'name']);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = $this->createSchemaWithSchemaObject($schemaObject);
+		$schema->setConfiguration(['objectSlugField' => 'name']);
 
 		$entity = new ObjectEntity();
 		$entity->setObject([]);

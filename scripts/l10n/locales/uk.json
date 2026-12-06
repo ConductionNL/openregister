@@ -301,7 +301,7 @@
 		"Avg Searches/Session": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
 		"Before object vectorization can work:": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
 		"Blob storage has been retired. All objects now use magic tables.": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
-		"Cache stayed the same at {size} entries.": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
+		"_Cache stayed the same at {size} entry._::_Cache stayed the same at {size} entries._": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
 		"Chat test failed: {error}": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
 		"Choose which views to include in the vectorization process. Leave empty to process all views based on your configuration.": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
 		"Configure Apache SOLR search engine for advanced search capabilities": "Russian words left in a Ukrainian value (Произошла, пользователям, не удался, журналов, ...) that no uk check flags; rewritten in Ukrainian.",
