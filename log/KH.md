@@ -547,3 +547,4 @@ DONE
 RUNNING 2026-12-05T15:20:11Z
 - 2026-12-05T15:20:21Z run 104: the 14:55 NOTE KH (dossiq 7d68dd9 kvk seed refuses 81 case rows) was reassigned by the coordinator to lane KC (log/KC.md 15:15Z NOTE KC); no KH work. Lease released.
 DONE
+- 2026-12-06T01:53Z BHP: NOTE KH: LpStart (Pieter's Start, zuiddrecht seed) Today first lists 3 overdue dossiq cases ("Cases past their deadline", red bar, "All overdue cases" x3, "And 1 more.") where the board draws one item per app (dossiq deadline today / pipelinq question waiting 3 days / decidiq initials) with gold bars; Continue where you were lists files only (board: a dossiq case, a docx, a decidiq proposal, a pipelinq contact); From the organisation source "zuiddrecht.nl" under Baarn.
