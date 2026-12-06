@@ -149,4 +149,22 @@ class DocumentStoreTest extends TestCase {
 		$this->assertFalse($described['separate']);
 		$this->assertSame(0, $described['freeBytes']);
 	}//end testDescribeNamesObjectStorage()
+
+	/**
+	 * The one-time move counts as done only when its app-config flag says so, default not done.
+	 *
+	 * @return void
+	 */
+	public function testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo(): void {
+		foreach ([true, false] as $done) {
+			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config->expects($this->once())->method('getValueBool')
+				->with('openregister', DocumentStore::MOVE_DONE_KEY, false)
+				->willReturn($done);
+
+			$store = new DocumentStore(appConfig: $config, rootFolder: $this->createMock(originalClassName: IRootFolder::class));
+
+			$this->assertSame(expected: $done, actual: $store->movedIntoTheAccount());
+		}
+	}//end testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo()
 }//end class
