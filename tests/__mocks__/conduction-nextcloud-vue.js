@@ -115,7 +115,13 @@ module.exports = {
 		name: 'CnDialog',
 		inheritAttrs: false,
 		render() {
-			return require('vue').h(require('@nextcloud/vue').NcDialog, this.$attrs, this.$slots)
+			const { h } = require('vue')
+			const NcDialog = require('@nextcloud/vue').NcDialog
+			if (NcDialog) {
+				return h(NcDialog, this.$attrs, this.$slots)
+			}
+			// A spec whose @nextcloud/vue stand-in has no NcDialog: the title, the body and the footer.
+			return h('div', { class: 'cn-dialog-stub' }, [h('h2', this.$attrs.name), this.$slots.default?.(), this.$slots.actions?.()])
 		},
 	},
 }
