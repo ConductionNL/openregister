@@ -12,3 +12,4 @@
 - 2026-12-06T16:23:51Z openregister#13390: main merged in after #13389's squash (nl.js conflict resolved to main + the 12 nl values re-applied); diff vs main is now nl.js + locales/nl.json only, parity green. Still MERGE PLEASE. [skip ci]
 - 2026-12-06T16:48:23Z MERGED openregister#13390 (coordinator). All six or-x12 run-1 PRs merged: #13383 #13385 #13386 #13388 #13389 #13390. Nothing open, no lease held. [skip ci]
 - 2026-12-06T16:48:34Z RUN START or-x12 run 2 (session-20261206T164818-9555d9e2). MERGED openregister#13390 (own merge call accepted this run). Surveying for unleased OR/overflow work. [skip ci]
+- 2026-12-06T16:49:22Z START OVERFLOW openregister/unit-test-coverage (slice: public controller methods no unit test calls) branch app-lane/or-x12/unit-test-coverage-controller-uncalled (lease overflow-openregister-unit-test-coverage-controller-uncalled-or-x12) [skip ci]
