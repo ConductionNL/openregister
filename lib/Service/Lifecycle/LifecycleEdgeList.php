@@ -58,12 +58,17 @@ final class LifecycleEdgeList {
 	 */
 	public function read(array $definition, array $edges): array {
 		$keys = $this->keyNames(declared: ($edges['keys'] ?? []));
+		$defaults = ($edges['defaults'] ?? []);
+		if (is_array($defaults) === false) {
+			$defaults = [];
+		}
+
 		$list = $this->decodedList(value: ($definition[(string)($edges['list'] ?? '')] ?? null));
 
 		$transitions = [];
 		$skipped = [];
 		foreach ($list as $position => $edge) {
-			$transition = $this->transitionOf(edge: $edge, keys: $keys);
+			$transition = $this->transitionOf(edge: $edge, keys: $keys, defaults: $defaults);
 			$id = $this->idOf(edge: $edge, key: $keys['id'], position: $position);
 			if ($transition === null || isset($transitions[$id]) === true) {
 				$skipped[] = $position;
@@ -120,12 +125,13 @@ final class LifecycleEdgeList {
 	/**
 	 * One edge in the static transition shape, null when it cannot be read.
 	 *
-	 * @param mixed                 $edge The edge.
-	 * @param array<string, string> $keys Edge key to property name.
+	 * @param mixed                 $edge     The edge.
+	 * @param array<string, string> $keys     Edge key to property name.
+	 * @param array<string, mixed>  $defaults Values for edge keys the edge does not set (`edges.defaults`).
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function transitionOf(mixed $edge, array $keys): ?array {
+	private function transitionOf(mixed $edge, array $keys, array $defaults): ?array {
 		if (is_array($edge) === false) {
 			return null;
 		}
@@ -137,9 +143,14 @@ final class LifecycleEdgeList {
 		}
 
 		$transition = ['from' => $from, 'to' => $to];
-		foreach (['label', 'authorization', 'requires', 'actions'] as $key) {
+		foreach (LifecycleEdgesValidator::DEFAULTABLE_KEYS as $key) {
 			if (isset($edge[$keys[$key]]) === true) {
 				$transition[$key] = $edge[$keys[$key]];
+				continue;
+			}
+
+			if (isset($defaults[$key]) === true) {
+				$transition[$key] = $defaults[$key];
 			}
 		}
 

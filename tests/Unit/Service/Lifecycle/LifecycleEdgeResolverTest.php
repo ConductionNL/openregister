@@ -182,4 +182,48 @@ class LifecycleEdgeResolverTest extends TestCase {
 
 		$this->assertCount(1, $seen);
 	}
+
+	/**
+	 * A pinned object reads the pinned definition, even when another one matches.
+	 */
+	public function testPinnedDefinitionWinsOverMatch(): void {
+		$seen = [];
+		$v3 = $this->entity(data: ['caseType' => 'ct-1', 'isActive' => false, 'transitions' => json_encode([['id' => 'old', 'fromStatus' => 'a', 'toStatus' => 'b']])], uuid: 'tpl-v3');
+		$v4 = $this->entity(data: ['caseType' => 'ct-1', 'isActive' => true, 'transitions' => json_encode([['id' => 'new', 'fromStatus' => 'a', 'toStatus' => 'c']])], uuid: 'tpl-v4');
+		$edges = self::EDGES + ['pin' => 'workflowTemplate'];
+		$case = $this->entity(data: ['caseType' => 'ct-1', 'workflowTemplate' => 'tpl-v3']);
+
+		$result = $this->resolver(found: [$v3, $v4], seen: $seen)->transitionsFor(object: $case, edges: $edges);
+
+		$this->assertNull($result['refusal']);
+		$this->assertSame(['old'], array_keys($result['transitions']));
+		$this->assertSame(['tpl-v3'], $seen[0]['config']['ids']);
+		$this->assertSame(['schema' => 'workflowTemplate', 'register' => '5'], $seen[0]['config']['filters']);
+	}
+
+	/**
+	 * A pin that names nothing readable refuses; it never falls back to match.
+	 */
+	public function testUnreadablePinFailsClosed(): void {
+		$v4 = $this->template(caseType: 'ct-1', status: 'published', edges: [['id' => 'new', 'fromStatus' => 'a', 'toStatus' => 'c']]);
+		$edges = self::EDGES + ['pin' => 'workflowTemplate'];
+		$case = $this->entity(data: ['caseType' => 'ct-1', 'workflowTemplate' => 'tpl-gone']);
+
+		$result = $this->resolver(found: [$v4])->transitionsFor(object: $case, edges: $edges);
+
+		$this->assertSame(LifecycleEdgeResolver::NO_DEFINITION, $result['refusal']);
+		$this->assertSame([], $result['transitions']);
+	}
+
+	/**
+	 * An object without a pin value resolves through match, as before.
+	 */
+	public function testEmptyPinFallsBackToMatch(): void {
+		$found = [$this->template(caseType: 'ct-1', status: 'published', edges: [['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b']])];
+		$edges = self::EDGES + ['pin' => 'workflowTemplate'];
+
+		$result = $this->resolver(found: $found)->transitionsFor(object: $this->entity(data: ['caseType' => 'ct-1', 'workflowTemplate' => '']), edges: $edges);
+
+		$this->assertSame(['start'], array_keys($result['transitions']));
+	}
 }

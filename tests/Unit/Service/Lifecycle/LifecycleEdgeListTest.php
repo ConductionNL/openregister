@@ -64,6 +64,27 @@ class LifecycleEdgeListTest extends TestCase {
 	}
 
 	/**
+	 * Defaults fill the keys an edge does not set and never override one it sets.
+	 */
+	public function testDefaultsFillOnlyWhatTheEdgeLeavesOut(): void {
+		$definition = ['transitions' => json_encode([
+			['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b'],
+			['id' => 'own', 'fromStatus' => 'a', 'toStatus' => 'c', 'guard' => 'own.guard'],
+		])];
+		$edges = self::EDGES + ['defaults' => ['requires' => 'app.guard', 'actions' => [['action' => 'app.effects']]]];
+
+		$result = (new LifecycleEdgeList())->read(definition: $definition, edges: $edges);
+
+		$this->assertSame(
+			[
+				'start' => ['from' => 'a', 'to' => 'b', 'requires' => 'app.guard', 'actions' => [['action' => 'app.effects']]],
+				'own' => ['from' => 'a', 'to' => 'c', 'requires' => 'own.guard', 'actions' => [['action' => 'app.effects']]],
+			],
+			$result['transitions']
+		);
+	}
+
+	/**
 	 * An array list with default keys is read as is.
 	 */
 	public function testArrayListWithDefaultKeys(): void {
