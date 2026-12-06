@@ -41,3 +41,4 @@ DONE
 - 2026-12-06T23:49:06Z openregister#13578 extended: Audit readEvents + actingAgentAttribution direct (3 tests). Four of the 17 uncalled lib public methods covered.
 - 2026-12-06T23:49:43Z openregister#13578 extended: AllErrorsObjectSchema::doValidate direct (Form 534 OK). Five of the 17 covered, 8/8 mutations.
 - 2026-12-06T23:49:43Z MERGE PLEASE note: see COORDINATOR-QUEUE
+- 2026-12-06T23:50:47Z openregister#13578 extended: FlowService::listFlows + issuedWebhookSecrets direct (Flow 3680 OK). Seven of the 17 covered, 10/10 mutations.
