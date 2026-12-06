@@ -9,3 +9,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:44:25Z START+PR OVERFLOW openregister/unit-test-coverage lib/Files slice: openregister#13395 (branch app-lane/or-x11/unit-test-coverage-files-uncalled, lease overflow-openregister-unit-test-coverage-files-uncalled-or-x11) 20 tests, 6/6 mutations; MERGE PLEASE queued
 - 2026-12-06T16:46:15Z PR openregister#13395 updated: second Files file (12 tests), lib/Files uncalled 19 -> 7; fixed UploadServiceTest red on main; tests/Unit/Files 1663 OK
 - 2026-12-06T16:49:16Z PR openregister#13395 (head e6410198) lib/Files 19 -> 2 uncalled, 7 files / 43 tests, tests/Unit/Files 1670 OK; MERGE PLEASE updated
+- 2026-12-06T16:51:10Z PR openregister#13394 (head efb18c22) + MagicMapperLinkedToDirectTest; lib/Db uncalled 24 -> 4; MagicMapper folder 2589 OK
