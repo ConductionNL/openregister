@@ -89,8 +89,8 @@ class TimeseriesRequestFieldsGoldenTest extends TestCase {
 	}//end cases()
 
 	public function testValidateMatchesGolden(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		$actual = [];
 		foreach (self::cases() as $name => $input) {

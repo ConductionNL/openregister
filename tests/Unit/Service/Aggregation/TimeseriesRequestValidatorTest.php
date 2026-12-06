@@ -62,8 +62,8 @@ class TimeseriesRequestValidatorTest extends TestCase {
 	 * @return Schema The configured schema mock.
 	 */
 	private function schemaWith(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schemaWith()
 
