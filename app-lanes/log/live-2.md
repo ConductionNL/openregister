@@ -12,3 +12,4 @@
 - 2026-12-06T11:51:12Z LIVE hermiq/tools-code-sandbox chat turn: Qwen2.5-7B local (openai-compatible) agent with only hermiq.runCode ran numpy in the sandbox container (internal network, compose posture) exit 0 stdout '11.0 5.6862'; in-container network test ok (54/55, posture test needs the compose file)
 - 2026-12-06T11:51:12Z MERGED hermiq#2222 (0698c94f) seeded model policy now allows anthropic + openai-compatible (fresh instances refused them)
 - 2026-12-06T11:51:12Z MERGED hermiq#2223 (820c0080) tools-code-sandbox ticked and ARCHIVED; parity rows tl-code-exec, fl-code-step, dm-sandbox-choice built
+- 2026-12-06T12:01:47Z MERGED hermiq#2224 (a98d6e2e) ResearchModel/ResearchTools had no container binding: ResearchJob could not be built, every research run stayed 'waiting' (found live)
