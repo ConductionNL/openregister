@@ -116,6 +116,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Superglobals outside the baseline 5 -> 0 (or-x5, 6 Dec run 16): REQUEST_TIME_FLOAT reads (AppWebhookEvents,
       RequestMetricsMiddleware; IRequest has no request start) and IncomingRequestParts, the seam over the raw request (IRequest
       cannot list every header and merges query with body), carry a reasoned per-method suppression.
+      ShortVariable 40 -> 0 and ShortMethodName 39 -> 0 (or-x5, 6 Dec run 16): phpmd.xml takes both rules out of the hydra ref and
+      re-declares them with hydra's own settings plus named exceptions (`$at`/`$ip`/`$ok`; `of()`/`at()`/`by()`/`in()`/`qb()`), the
+      reason in the file, same terms as the StaticAccess exceptions. DECISION (or-x5) in COORDINATOR-QUEUE.md; drop the two blocks once
+      hydra-gates carries them.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
