@@ -122,6 +122,57 @@ class PdfImageBurner {
 	}//end burn()
 
 	/**
+	 * The image of every page that holds exactly one decodable image, as PNG, by 1-based page.
+	 *
+	 * The same image a region's box is relative to when it is burned, so a
+	 * detector that reads it answers boxes the burn can use as they are. A page
+	 * with no image, several images or an image this burner cannot decode is
+	 * listed under `skipped` with the reason, never guessed at.
+	 *
+	 * @param string $bytes    The PDF.
+	 * @param string $fileName The file, for the reasons.
+	 *
+	 * @throws ImageRegionNotBurnableException When the PDF does not load.
+	 *
+	 * @return array{images: array<int, string>, skipped: array<int, string>} The PNG per page, and why the other pages have none.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public function pageImages(string $bytes, string $fileName): array {
+		$doc = $this->load(bytes: $bytes, fileName: $fileName);
+		$images = [];
+		$skipped = [];
+		$pageCount = (int)$doc->get_page_count();
+		for ($page = 1; $page <= $pageCount; $page++) {
+			$probe = new ImageRegion(
+				page: $page,
+				box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
+				entityType: 'IMAGE',
+				confidence: 0.0,
+				source: 'page-images'
+			);
+			try {
+				$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $probe);
+				$size = [
+					(int)(string)$image['Width'],
+					(int)(string)$image['Height'],
+					$this->components(doc: $doc, image: $image, fileName: $fileName, region: $probe),
+				];
+				$raster = $this->raster(image: $image, size: $size, fileName: $fileName, region: $probe);
+			} catch (ImageRegionNotBurnableException $e) {
+				$skipped[$page] = $e->reason;
+				continue;
+			}
+
+			ob_start();
+			imagepng($raster);
+			$images[$page] = (string)ob_get_clean();
+		}
+
+		return ['images' => $images, 'skipped' => $skipped];
+	}//end pageImages()
+
+	/**
 	 * Load the PDF.
 	 *
 	 * @param string $bytes    The PDF.
