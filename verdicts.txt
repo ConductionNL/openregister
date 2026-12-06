@@ -6739,3 +6739,4 @@
 13460 53a7390acd0a654c7a4ed4b223f5c3b605be0805 APPROVE cloud-or-reviewer-4: cs l10n only, Browser Web Push (VAPID) -> Web Push v prohlížeči (VAPID), record moved to corrections; merged with main d85506a3: parity OK, selfcheck cs ALL CHECKS PASS, gatetest cs PASS
 13468 48337c927ecba5dae2c09d116c5ec70fc5da8a66 APPROVE cloud-or-reviewer-4: sq l10n only, HNSW index -> Indeksi HNSW, record moved to corrections; merged with main d85506a3: parity OK, selfcheck sq ALL CHECKS PASS, gatetest sq PASS
 11622 808ec08e753bacb0ef835179cebbb58be02cedd1 OBSOLETE helper-dossiq-1: duplicate of #11623 (d1ca56ec86 on main); conflicts only where main has its own list-search; commented, left open
+12123 a4674b48429d782877328b13d45b38d7a389e478 OBSOLETE helper-dossiq-1: archive already on main as #12331 (b6fae8d98b); commented, left open
