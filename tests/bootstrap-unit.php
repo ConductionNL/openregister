@@ -59,6 +59,9 @@ if ($hasRealNextcloud === true) {
 	require_once $nextcloudBasePath;
 }
 
+// Nextcloud 35's OCP\DB\Schema interfaces when the booted server predates them (migration tests double them).
+require_once __DIR__ . '/stubs/OcpSchemaFallback.php';
+
 // Integriq's events, sent by class-name string; the same stubs as tests/bootstrap.php.
 // After the Nextcloud bootstrap: the stubs extend OCP's Event, which only exists once it ran.
 require_once __DIR__ . '/stubs/IntegriqStubs.php';
