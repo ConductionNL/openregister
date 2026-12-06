@@ -35,3 +35,4 @@ DONE
 - 2026-12-06T18:06:11Z START OVERFLOW integriq/event-delivery-word-forms (EventDeliveriesPage bulk prompts and toast read 'Replay 1 messages now?', '1 messages processed'; SyncDeadLetterPage was fixed in #4397) branch app-lane/integriq-4/replay-discard-word-forms (lease overflow-integriq-event-delivery-word-forms)
 - 2026-12-06T18:08:05Z PR OVERFLOW integriq#4400 (event-delivery-word-forms, local green; merge refused, MERGE PLEASE queued)
 - 2026-12-06T18:08:35Z START OVERFLOW portaliq/revoked-sessions-word-forms (admin settings read 'Revoked 1 session(s).') branch app-lane/integriq-4/revoked-sessions-word-forms-portaliq (lease overflow-portaliq-revoked-sessions-word-forms)
+- 2026-12-06T18:09:55Z PR OVERFLOW portaliq#3874 (revoked-sessions-word-forms, local green; merge refused earlier this run, MERGE PLEASE queued)
