@@ -13,7 +13,7 @@ import DeletedSideBar from './DeletedSideBar.vue'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s) => s,
+	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('vue-material-design-icons/AccountCircle.vue', () => ({}))
 jest.mock('../../components/shared/CountListItem.vue', () => ({}))

@@ -14,7 +14,7 @@ import eventBus from '../../eventBus.js'
 
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => (vars ? text.replace('{count}', vars.count) : text),
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => (count === 1 ? one : many).replace('{count}', vars ? vars.count : count),
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
@@ -251,13 +251,13 @@ describe('SearchTrailSideBar mounted', () => {
 		expect(counts(wrapper, 'popularTermsSection')).toEqual([['cats', '4 searches']])
 		expect(counts(wrapper, 'registerSchemaSection')).toEqual([
 			['Pets / Cat', '3 searches'],
-			['Register 8 / Schema 9', '1 searches'],
+			['Register 8 / Schema 9', '1 search'],
 		])
 		expect(counts(wrapper, 'userAgentSection')).toEqual([
 			['Firefox 140', '2 searches'],
-			['Safari', '1 searches'],
-			['curl/8', '1 searches'],
-			['Unknown Browser', '1 searches'],
+			['Safari', '1 search'],
+			['curl/8', '1 search'],
+			['Unknown Browser', '1 search'],
 		])
 		expect(wrapper.find('.popularTermsSection x-MagnifyPlus').exists()).toBe(true)
 		expect(wrapper.find('.registerSchemaSection x-DatabaseOutline').exists()).toBe(true)

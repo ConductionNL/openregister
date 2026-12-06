@@ -227,7 +227,7 @@ export default {
 		 * @return {string} The label
 		 */
 		deletionsLabel(count) {
-			return t('openregister', '{count} deletions', { count })
+			return n('openregister', '{count} deletion', '{count} deletions', count, { count })
 		},
 
 		/**

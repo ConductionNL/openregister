@@ -1,5 +1,5 @@
 <script setup>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
@@ -60,7 +60,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 									{{ description }}
 								</p>
 								<span class="organisation-meta">{{
-									t('openregister', '{count} members', {
+									n('openregister', '{count} member', '{count} members', users?.length || 0, {
 										count: users?.length || 0,
 									})
 								}}</span>
