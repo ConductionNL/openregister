@@ -85,3 +85,4 @@
 - 2026-12-06T09:47:20Z MERGED nextcloud-vue#3083 (by coordinator). All seven run-5 PRs merged; none queued.
 - 2026-12-06T09:53:41Z MERGED openregister#13046 (legacy-quality-cleanup 3.2 ExcessiveParameterList: BaseImportRun 10 -> 8 args via BaseImportExtras; Import unit 397/397, ImportPreviewController 11/11, ComponentDefinition green, yaml regenerated).
 - 2026-12-06T09:56:06Z MERGED openregister#13048 (legacy-quality-cleanup 3.2 ExcessiveParameterList: SchemaChangeNoticeService 10 -> 9 via SchemaNoticeLookup; Schema unit 276/276, job+controller golden 152/152).
+- 2026-12-06T09:58:22Z MERGED openregister#13052 (legacy-quality-cleanup 3.2 ExcessiveParameterList: FlowWebhookController 10 -> 9 via Controller/Support/FlowWebhookCallReaders; controller test 23/23, ControllerServicesWiring 183/183).
