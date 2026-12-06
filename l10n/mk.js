@@ -869,7 +869,7 @@ OC.L10N.register(
     "Could not load the workflow progress." : "Напредокот на работниот тек не можеше да се вчита.",
     "Could not load where the text of this file was sent" : "Не може да се вчита каде е испратен текстот на оваа датотека",
     "Could not load which notification rules reached nobody." : "Не можеше да се вчита кои правила за известувања не стигнаа до никого.",
-    "Could not load your connected accounts." : "Твоите поврзани сметки не можеа да се вчитаат.",
+    "Could not load your connected accounts." : "Вашите поврзани сметки не можеа да се вчитаат.",
     "Could not preview the payload" : "Прегледот на содржината не можеше да се прикаже",
     "Could not read the descriptor inventory: {reason}" : "Не можеше да се прочита пописот на дескриптори: {reason}",
     "Could not read the seal coverage of the audit trail." : "Не можеше да се прочита покриеноста со печати на ревизиската трага.",
