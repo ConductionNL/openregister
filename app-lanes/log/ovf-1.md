@@ -17,3 +17,16 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:53:57Z learniq#3167 extended: 'Learner(s): {ids}' through n() in 25 locales (runtime 0 blanks). MERGE PLEASE line stands.
 - 2026-12-06T19:55:04Z START OVERFLOW shillinq/count-nouns-word-forms (11 en/nl '{count} <nouns>' strings: releases, periods, months x2, rows, transactions, items x2, lines, readings, invoices) branch app-lane/ovf-1/count-nouns-word-forms-shillinq (lease overflow-shillinq-count-nouns-word-forms)
 - 2026-12-06T19:57:01Z PR OVERFLOW shillinq#3641 (count-nouns-word-forms, local green; MERGE PLEASE queued)
+- 2026-12-06T19:57:28Z MERGED (coordinator) buildiq#2123, decidiq#2746, hermiq#2234, filinq#2691, learniq#3167. Leases released.
+- 2026-12-06T19:58:26Z START OVERFLOW learniq/count-nouns-word-forms pass 2 (skills gap learners, AI review strings, timetable week lessons; en/nl) branch app-lane/ovf-1/count-nouns-word-forms-learniq-2 (lease overflow-learniq-count-nouns-word-forms-2)
+- 2026-12-06T19:59:06Z PR OVERFLOW learniq#3168 (count-nouns pass 2, local green; MERGE PLEASE queued)
+- 2026-12-06T19:59:54Z START OVERFLOW opencatalogi/count-nouns-word-forms (most viewed '{count} views' (nl had no value), harvest '{when}: {count} errors') branch app-lane/ovf-1/count-nouns-word-forms-opencatalogi (lease overflow-opencatalogi-count-nouns-word-forms)
+- 2026-12-06T20:01:37Z PR OVERFLOW opencatalogi#3593 (count-nouns-word-forms, local green vs development; MERGE PLEASE queued)
+- 2026-12-06T20:01:49Z MERGED (coordinator) shillinq#3641. Lease released.
+- 2026-12-06T20:02:25Z START OVERFLOW buildiq/count-nouns-word-forms pass 2 (SchemasWidget '{count} objects' in 29 locales, forms per getPlural; be/uk held Russian, ca Spanish) branch app-lane/ovf-1/count-nouns-word-forms-buildiq-2 (lease overflow-buildiq-count-nouns-word-forms-2)
+- 2026-12-06T20:02:59Z PR OVERFLOW buildiq#2125 (count-nouns pass 2, local green; MERGE PLEASE queued)
+- 2026-12-06T20:03:50Z START OVERFLOW keepiq/count-nouns-word-forms ('Delete {count} secrets' x2, '{count} rows match an existing secret.', 37 locales) branch app-lane/ovf-1/count-nouns-word-forms-keepiq (lease overflow-keepiq-count-nouns-word-forms)
+- 2026-12-06T20:04:02Z CORRECTION: keepiq count-nouns not started here; lease overflow-keepiq-count-nouns-word-forms is held by b-hermiq-20261206T195652 (since 19:56Z). Left to them.
+- 2026-12-06T20:04:26Z OVERFLOW run end (ovf-1): count-nouns sweep across 8 apps. MERGED by coordinator: stackiq#2445, buildiq#2123, decidiq#2746 (37 locales), hermiq#2234 (also made test:l10n green), filinq#2691, learniq#3167, shillinq#3641 (11 strings). OPEN, local green, MERGE PLEASE queued: learniq#3168, opencatalogi#3593 (check-l10n.js now scans n()), buildiq#2125 (29 locales; be/uk/ca wrong-language values fixed); their leases stay until they land (expire ~21:00Z). Left: keepiq bulk dialogs (b-hermiq holds the lease), planninq 'Showing {shown} of {total} tasks' + '{placed} of {lessons} lessons placed' (36 locales, rare one-cases). Merge calls are refused by this session's permission check; every PR went through MERGE PLEASE.
+- 2026-12-06T20:08:23Z MERGED (coordinator) buildiq#2125. Lease released.
+- 2026-12-06T20:09:06Z MERGED (coordinator) learniq#3168. Lease released.
