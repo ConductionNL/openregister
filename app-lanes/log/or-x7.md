@@ -63,3 +63,4 @@
 - 2026-12-06T00:42:59Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12564 (4d9be563): KeyMapAndDraftObjectsTest SearchReferenceKey/RelationMap/ShareGrantee/EmailMessageRef/CardDraft (8 tests, 9/9 mutations).
 - 2026-12-06T00:44:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12565 (5fa4e01a): RequestAndPlanObjectsTest GroupRuleRequest/DeletionTarget/ListedSeed/CascadeRestorePlan (6 tests, 6/6 mutations).
 - 2026-12-06T00:44:56Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12566 (c36c36e7): tasks.md progress line for #12555-#12565.
+- 2026-12-06T00:45:54Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12567 (d41c2c59): CollectorObjectsTest UniqueHintWarnings/HarvestedRecord/RelatedRowSubquery/LifecycleGraphCheck/ResolverConfigKey (6 tests, 6/6 mutations).
