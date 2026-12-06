@@ -44,6 +44,9 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use PHPUnit\Framework\TestCase;
@@ -195,7 +198,11 @@ class PaginateObjectSourceTest extends TestCase {
 		$service = $reflection->newInstanceWithoutConstructor();
 
 		foreach ([
-			'objectSourceRegistry' => $registry,
+			'storage' => new ObjectStorageServices(
+				fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+				cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
+				objectSourceRegistry: $registry
+			),
 			'logger' => new NullLogger(),
 			'currentRegister' => $register,
 			'currentSchema' => $schema,

@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -86,7 +85,6 @@ use OCA\OpenRegister\Service\Object\DeletionOptions;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis;
 use OCA\OpenRegister\Service\Object\GetObject;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
@@ -172,6 +170,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
 
@@ -358,6 +357,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly ObjectRemovalServices $removal;
 
     /**
+     * Storage collaborators (object folders, cache handler, object sources), the platform bundle's own group.
+     *
+     * @var ObjectStorageServices
+     */
+    private readonly ObjectStorageServices $storage;
+
+    /**
      * Collaborator taken from the read bundle.
      *
      * @var GetObject
@@ -455,12 +461,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private readonly MagicMapperInterface $objectMapper;
 
-    /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var ObjectFolderAccessInterface
-     */
-    private readonly ObjectFolderAccessInterface $fileService;
 
     /**
      * Collaborator taken from the caller bundle.
@@ -497,12 +497,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private readonly LoggerInterface $logger;
 
-    /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var CacheHandlerInterface
-     */
-    private readonly CacheHandlerInterface $cacheHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -518,12 +512,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private readonly IAppContainer $container;
 
-    /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var ObjectSourceRegistry
-     */
-    private readonly ObjectSourceRegistry $objectSourceRegistry;
 
     /**
      * Collaborator taken from the history bundle.
@@ -557,6 +545,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectPlatformServices $platform
     ) {
         $this->removal = $write->removal;
+        $this->storage = $platform->storage;
         $this->getHandler = $query->read->getHandler;
         $this->permissionHandler = $access->authorisation->permissionHandler;
         $this->renderHandler = $query->read->renderHandler;
@@ -571,16 +560,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
-        $this->fileService = $platform->storage->fileService;
         $this->userSession = $access->caller->userSession;
         $this->groupManager = $access->caller->groupManager;
         $this->userManager = $access->caller->userManager;
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
-        $this->cacheHandler = $platform->storage->cacheHandler;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
-        $this->objectSourceRegistry = $platform->storage->objectSourceRegistry;
         $this->autoTransitions = $write->history->autoTransitions;
         $this->tokenGrantSource = $access->caller->tokenGrantSource;
 
@@ -2598,7 +2584,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function openSaveRun(array | ObjectEntity $object, array $options): ObjectSaveRun
     {
         $this->discardPendingSchemaRef();
-        $this->fileService->resetFolderAccessRevalidationCache();
+        $this->storage->fileService->resetFolderAccessRevalidationCache();
 
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('start');
 
@@ -3015,7 +3001,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function bulkCacheInvalidator(): BulkCacheInvalidator
     {
         $this->bulkCacheInvalidator ??= new BulkCacheInvalidator(
-            cacheHandler: $this->cacheHandler,
+            cacheHandler: $this->storage->cacheHandler,
             logger: $this->logger,
             facetVersions: $this->facetCacheVersions()
         );
@@ -4301,7 +4287,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // controller layer when the acting user cannot access
             // the bound folder. The existing binding is kept, so no
             // folder id is returned (auto-create is not needed).
-            $this->fileService->assertObjectFolderAccessible(
+            $this->storage->fileService->assertObjectFolderAccessible(
                 object: $existingObject,
                 currentUser: $currentUser
             );
@@ -6045,7 +6031,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->cacheHandler))->namesFor(
+            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->storage->cacheHandler))->namesFor(
                 results: $resultsToProcess
             );
         } catch (\Throwable $e) {
@@ -6107,7 +6093,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $schema,
             query: (new ObjectSourceQuery())->forProvider(query: $query),
             config: ($source['config'] ?? []),
-            provider: $this->objectSourceRegistry->get($source['provider'])
+            provider: $this->storage->objectSourceRegistry->get($source['provider'])
         );
 
         $page = (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
@@ -6296,7 +6282,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getCacheHandler(): CacheHandlerInterface
     {
-        return $this->cacheHandler;
+        return $this->storage->cacheHandler;
     }//end getCacheHandler()
 
     /**
@@ -6597,7 +6583,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function openBulkSave(Register | string | int | null $register, Schema | string | int | null $schema): void
     {
         $this->discardPendingSchemaRef();
-        $this->fileService->resetFolderAccessRevalidationCache();
+        $this->storage->fileService->resetFolderAccessRevalidationCache();
         $this->applyScope(register: $register, schema: $schema);
     }//end openBulkSave()
 
