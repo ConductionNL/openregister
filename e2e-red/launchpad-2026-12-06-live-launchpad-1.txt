@@ -8,3 +8,37 @@
 # Second sweep: the e2e files that stage OpenRegister reads with routes (10 files, 51 tests) on the OR-main stack: 34 passed, 13 skipped (fixture hosts), 3 not run, 1 red.
 - admin-templates-ui.spec.ts:401 = SPEC RED (since #3551 the page carries sourceAnswers for an absent register, so the 500 route never applies), fixed in launchpad#3654 (11/11). (An earlier attempt run from tests/e2e as cwd gave 401/invalid-URL reds: that was a rig mistake, not counted.)
 - launchpad#3649 merged by the coordinator.
+# Full suite on development cd369396 (+#3654's spec, then merged), OR main stack, dossiq disabled, thematiq enabled (setup.skipped), :8097.
+- pass 1 --workers=2 (1.8h): 2205 passed, 148 red (103 files), 47 skipped, 259 not run. Known class: admin-settings*/admin-templates*/announcement* instance-wide state under 2 workers; nc-vue performance budget 'Workspace usable' = known speed gap (30 Nov).
+- pass 2 --workers=1 over the 102 red files, capped 55 min: 542 passed, 29 red, 11 skipped, 409 NOT RUN (cap). Reds:
+  app-tile-widget.spec.ts:85:1 | an app tile links to an app in the viewer menu and names an app outside it as not available 
+  divider-widget.spec.ts:730:2 | REQ-DIV-005 heading-break render › lineColor #00ff00 makes both lines green; the heading is centred, full width, with room around it 
+  divider-widget.spec.ts:860:2 | REQ-DIV-006 sizing › a divider added through the modal spans the full dashboard width 
+  divider-widget.spec.ts:951:2 | REQ-DIV-007 theme awareness › a line without colour uses var(--color-border) and follows a theme change 
+  divider-widget.spec.ts:980:2 | REQ-DIV-007 theme awareness › lineColor #ff9800 renders orange and ignores --color-border, even when the theme changes 
+  divider-widget.spec.ts:1015:2 | REQ-DIV-007 theme awareness › heading-break lines use --color-border without a colour, and the explicit colour when set 
+  files-widget-access.spec.ts:202:1 | upload and delete default to off, can be switched on, and only show where the viewer has the right 
+  header-search-is-core.spec.ts:135:2 | the top bar search field is Nextcloud's on every page (REQ-SRCH-014) › the field has the same box, icon and label on LaunchPad and on Deck 
+  header-widget-form.spec.ts:423:2 | REQ-HDR-002 placement configuration › height defaults to medium and a chosen preset is stored and drawn at its size 
+  header-widget.spec.ts:234:2 | REQ-HDR-006 file id image with ACL validation › a reader who cannot read the file sees the colour, with no error 
+  image-widget-scenarios.spec.ts:892:2 | image widget — a file-mode cell seen by someone who may not read the file › REQ-IMP-004: a file the viewer may not read 404s on preview and the cell falls 
+  image-widget-scenarios.spec.ts:919:2 | image widget — a file-mode cell seen by someone who may not read the file › REQ-IMP-005: after a file share is revoked the cell falls back and the rest sti
+  integrations-page.spec.ts:178:2 | Integrations over the connection registry › lists the six declared connections, all of them LaunchPad's 
+  integrations-page.spec.ts:195:2 | Integrations over the connection registry › reads Configured once a registry URL is saved 
+  integrations-page.spec.ts:203:2 | Integrations over the connection registry › reads Error naming the host once a search cannot reach the registry 
+  integrations-page.spec.ts:221:2 | Integrations over the connection registry › sends Add integration to integriq instead of offering a form 
+  launchpad-adopt-or-abstractions.spec.ts:122:2 | an OR-backed widget › a 503 shows a polite "Temporarily unavailable" state and retries on the next poll 
+  link-button-widget-list.spec.ts:573:2 | link button: list layout (REQ-LBLM-005, 008) › a list item applies its own colours as inline styles 
+  link-button-widget.spec.ts:521:2 | link button: default styling (REQ-LBN-007) › empty colours fall back to the theme primary and primary-text variables 
+  live-data-tile-widget.spec.ts:437:1 | REQ-LIVETILE-002: an off-list host is refused at save, an allowed one persists the url config 
+  live-tile-lists.spec.ts:168:1 | the server maps the fixture into two rows of the named fields 
+  more-menu-favourites.spec.ts:123:1 | the dashboard has no Dashboards panel and its header keeps only More 
+  more-menu-read-only.spec.ts:131:2 | REQ-SHELL-021: More says why a dashboard cannot be changed › the arrow keys move from the Dashboards column past the notice to Copy link 
+  more-menu.spec.ts:123:1 | the header carries only More ────────────────
+  navigation-off-the-canvas.spec.ts:124:1 | the dashboard canvas has no panel and every destination in More 
+  navigation-off-the-canvas.spec.ts:151:1 | every app page off the canvas renders the navigation with its active entry and no More 
+  navigation-off-the-canvas.spec.ts:164:1 | the Marketplace navigation: Dashboards in main, Documentation and Features & roadmap in the footer, a member's Settings 
+  navigation-off-the-canvas.spec.ts:223:1 | Dashboards in the navigation leads back to the canvas, without the navigation and with More 
+  office-tiles.spec.ts:172:1 | a New document tile is placed through the App or link tile form and a document created twice gives two files 
+  Classes seen before (rig/sandbox): integrations-page x4 (integriq absent), header-search-is-core:135 (Deck absent), live-tile-lists/live-data-tile:437 (fixture host), header-widget:234 + image-widget-scenarios:892/919 (also red in 12-05 pass 2), launchpad-adopt-or-abstractions:122. UNCLASSIFIED, next run alone one file at a time: divider-widget (5), more-menu/more-menu-favourites/more-menu-read-only/navigation-off-the-canvas (header 'only More' family, 7), link-button-widget{,-list} (2; 12-05 cause was thematiq setup dialog, setup.skipped was set here), app-tile-widget:85, files-widget-access:202, header-widget-form:423, office-tiles:172.
+- NOT RUN in pass 2 (cap): the rest of the 102 files after office-tiles alphabetically; list of red files from pass 1 in this lane's next run.
