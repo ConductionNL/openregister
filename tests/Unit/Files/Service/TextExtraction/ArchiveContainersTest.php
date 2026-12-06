@@ -57,7 +57,7 @@ class ArchiveContainersTest extends TestCase {
 		$containers = $this->containers();
 		$containers->openNested('inner.zip');
 
-		$this->assertNull($containers->read('inner.zipdocs/a.txt'));
+		$this->assertNull($containers->read('inner.zipXdocs/a.txt'));
 		$containers->close();
 	}
 
