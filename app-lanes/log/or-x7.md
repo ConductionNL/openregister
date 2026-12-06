@@ -139,3 +139,4 @@
 - 2026-12-06T04:37:52Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12710 (99f17a8a): PropertyVocabularyDirectTest hasType/constraintsFor/formatsFor/hasKey (5 tests, 9/9 mutations).
 - 2026-12-06T04:39:11Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12711 (8af2d563): RelationTablesPinnedTest pinnedForUses/UsedBy/groups (5 tests, 11/11 mutations).
 - 2026-12-06T04:40:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12712 (2bed8502): SaveLookupsCacheTest (4 tests, 7/7 mutations).
+- 2026-12-06T04:41:26Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12713 (12b79543): SurveyTrailAndBreakGlassMomentsTest (3 tests; 3/3, 3/4 +1 equiv, 4/4 mutations).
