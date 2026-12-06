@@ -166,3 +166,4 @@
 - 2026-12-06T10:10:37Z MERGED nextcloud-vue#3098 (coordinator): board-look-sheet-on-demand + board-look-sheet-in-app-bundles archived
 - 2026-12-06T10:11:28Z MERGED openregister#13079 (96b1327d): unit-test-coverage indirect-only 18: FormFinding, RenderRequest, LifecycleGuardContext, MigrationSide, GivenDecision direct (11 tests, mutations caught)
 - 2026-12-06T10:13:04Z MERGED openregister#13083 (904a2577): unit-test-coverage indirect-only 19: DbalStatement on in-memory SQLite (bound values), DbalObjectRef, SchemaObjectTally, StateFieldRuleScope, IterationRun (10 tests, mutations caught)
+- 2026-12-06T10:15:04Z MERGED openregister#13085 (fa7a8dba): unit-test-coverage indirect-only 20: ReferencePointer, ChainPosition, RelatedRowBlockField, PollOptionRow, RegisterSchemaFilter (12 tests, mutations caught)
