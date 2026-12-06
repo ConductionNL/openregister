@@ -1,0 +1,1 @@
+- 2026-12-06T22:12:58Z START OVERFLOW openregister/unit-test-coverage (Db FieldTypes parity: 25 *FieldTypes maps no test names) branch app-lane/helper-pipelinq-3/utc-fieldtypes (lease overflow-openregister-unit-test-coverage-fieldtypes-pipelinq-3); pipelinq, portaliq, shillinq, learniq: every open change branched, leased or blocked
