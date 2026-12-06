@@ -85,6 +85,27 @@ class LifecycleEdgeListTest extends TestCase {
 	}
 
 	/**
+	 * Inputs are an edge key: the default fills an edge without them, an edge's own list wins.
+	 */
+	public function testInputsComeFromTheEdgeOrTheDefaults(): void {
+		$definition = ['transitions' => [
+			['id' => 'start', 'fromStatus' => 'a', 'toStatus' => 'b'],
+			['id' => 'close', 'fromStatus' => 'b', 'toStatus' => 'c', 'inputs' => [['field' => 'result', 'required' => true]]],
+		]];
+		$edges = self::EDGES + ['defaults' => ['inputs' => [['field' => 'comment']]]];
+
+		$result = (new LifecycleEdgeList())->read(definition: $definition, edges: $edges);
+
+		$this->assertSame(
+			[
+				'start' => ['from' => 'a', 'to' => 'b', 'inputs' => [['field' => 'comment']]],
+				'close' => ['from' => 'b', 'to' => 'c', 'inputs' => [['field' => 'result', 'required' => true]]],
+			],
+			$result['transitions']
+		);
+	}
+
+	/**
 	 * An array list with default keys is read as is.
 	 */
 	public function testArrayListWithDefaultKeys(): void {
