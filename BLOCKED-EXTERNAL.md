@@ -43,6 +43,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | shillinq | leges-at-intake | 2.2 payment step kind | ADR-085 amendment (hydra, see decisions) and portaliq#617 |
 | humaniq | education-staff-deployment-and-count | 3.1-3.3 IPTO file layout (3.2/3.3 code built, left open on 3.1) | the IPTO field specification from OCW/DUO (not public; searched 14 Nov) |
 | humaniq | filings-pension-upa-message | 2.1 UPA/APG 2026 schemas, then 2.3/2.4 builders + guard, 3.1 live ABP filing | SIVI's UPA XSD and APG's ABP delivery format with licence terms (third-party files) |
+| filinq | propose-grondslag | 7.x | the OpenAnonymiser team (helper-filinq-1 2026-12-06T22:44:47Z) |
 
 ## Ruben (only he can act)
 
@@ -54,6 +55,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | keepiq / openregister | developer accounts, new client repos (above) | Ruben / org owner |
 | opencatalogi | publications 13: test with tilburg-woo-ui (the Softwarecatalogus front end, which lanes never touch) | Ruben or the repo owner runs it, or drops it from the change (decision 2026-12-06T10:12:29Z) |
 | dossiq / thematiq | zuiddrecht-team-lead-cases: measure LpDepartment in house style baarn (live-5 12:35:59Z) | an administrator confirms the restricted baarn house style's licence in Thematiq admin settings (a lane does not confirm a licence) |
+| decidiq | (main branch) | merge decidiq#2770, the revert of #1296 that promoted all of development onto main (b-decidiq 2026-12-06T22:50:54Z); no release ran | Ruben or the laptop coordinator: the cloud coordinator may not merge into an app main |
 
 ## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
 
