@@ -58,7 +58,7 @@ class FavouriteServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStarIsAQuietFollow(): void {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->watchers->expects($this->once())
 			->method('followQuietlyAt')
 			->with(new AddressedObject(object: $object, register: 'zaken', schema: 'zaak'))
@@ -74,7 +74,7 @@ class FavouriteServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnstarIsAnUnfollow(): void {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->watchers->expects($this->once())->method('unwatch')->with($object)->willReturn(true);
 
 		$this->assertTrue(condition: (new FavouriteService($this->watchers))->unstar(object: $object));

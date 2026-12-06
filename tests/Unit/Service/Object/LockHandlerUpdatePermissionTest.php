@@ -95,7 +95,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		parent::setUp();
 		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
 		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
-		$this->schema = $this->createMock(originalClassName: Schema::class);
+		$this->schema = new Schema();
 
 		$this->object = new ObjectEntity();
 		$this->object->setUuid(self::OBJ);
@@ -104,7 +104,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $this->object,
-				'register' => $this->createMock(originalClassName: Register::class),
+				'register' => new Register(),
 				'schema' => $this->schema,
 			]
 		);

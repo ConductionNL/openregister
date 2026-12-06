@@ -254,7 +254,7 @@ class MagicFacetHandlerBucketLabelTest extends TestCase {
 			$tableConfigs[] = [
 				'tableName' => 'openregister_table_1_'.($index + 2),
 				'schema' => $schema,
-				'register' => $this->createMock(Register::class),
+				'register' => new Register(),
 			];
 		}
 

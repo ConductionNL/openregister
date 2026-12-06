@@ -96,8 +96,11 @@ class MapLinksControllerActionsTest extends TestCase {
 	}
 
 	private function link(array $data): MapLink {
-		$link = $this->createMock(MapLink::class);
-		$link->method('jsonSerialize')->willReturn($data);
+		$link = new MapLink();
+		foreach ($data as $field => $value) {
+			$link->{'set' . ucfirst($field)}($value);
+		}
+
 		return $link;
 	}
 
@@ -175,7 +178,7 @@ class MapLinksControllerActionsTest extends TestCase {
 
 		$response = $this->controller()->link('r', 's', 'obj-1');
 		$this->assertSame(201, $response->getStatus());
-		$this->assertSame(['favoriteId' => 12], $response->getData());
+		$this->assertSame(12, $response->getData()['favoriteId']);
 	}
 
 	public function testALinkFailureIsMappedByItsCode(): void {
@@ -226,7 +229,7 @@ class MapLinksControllerActionsTest extends TestCase {
 
 		$response = $this->controller()->createAndLink('r', 's', 'obj-1');
 		$this->assertSame(201, $response->getStatus());
-		$this->assertSame(['name' => 'Stadhuis'], $response->getData());
+		$this->assertSame('Stadhuis', $response->getData()['name']);
 	}
 
 	public function testAPoiWithoutNotesHasNone(): void {
