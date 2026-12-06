@@ -514,6 +514,52 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	}//end testTheFilteredCountMatchesTheFilteredRows()
 
 	/**
+	 * The statistics read every table's deleted markers once and count the total and each window from them.
+	 *
+	 * @return void
+	 */
+	public function testEveryWindowIsCountedFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+
+		$tables = [
+			// The lesson table: deleted on 4, 6 and 7 October.
+			array_map(static fn (array $row): array => ['_deleted' => $row['_deleted']], self::lessonRows()),
+			// The room table: deleted in September.
+			[['_deleted' => '{"deletedAt":"2026-09-01T10:00:00+00:00"}']],
+		];
+		$builders = [];
+		foreach ($tables as $rows) {
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			foreach (['select', 'from', 'where', 'andWhere'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
+			$qb->method('executeQuery')->willReturn($result);
+			$builders[] = $qb;
+		}
+
+		// Two tables, each read once, for all three numbers.
+		$this->db->expects($this->exactly(2))->method('getQueryBuilder')->willReturnOnConsecutiveCalls(...$builders);
+
+		$counts = $mapper->countDeletedSinceAcrossAllMagicTables(
+			since: [
+				'week'  => new \DateTimeImmutable('2026-10-05T00:00:00+00:00'),
+				'today' => new \DateTimeImmutable('2026-10-07T00:00:00+00:00'),
+			],
+			_rbac: false,
+			_multitenancy: false
+		);
+
+		$this->assertSame(['total' => 4, 'since' => ['week' => 2, 'today' => 1]], $counts);
+	}//end testEveryWindowIsCountedFromOneWalk()
+
+	/**
 	 * Serve the empty-table probe: both tables estimated empty, the lesson table (3_7) holds no row, the room table (3_8) three.
 	 *
 	 * @param array<int, string> $read Receives the table each deleted-row query reads.

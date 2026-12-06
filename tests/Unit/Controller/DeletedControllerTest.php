@@ -143,33 +143,33 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	/**
-	 * Count the calls of the cross-table trash count, answering per window.
+	 * Answer the one-walk trash count and record each call's moments.
 	 *
-	 * @param int                                                             $total The total without a window.
-	 * @param int                                                             $week  The last seven days.
-	 * @param int                                                             $today Today.
-	 * @param array<int, \OCA\OpenRegister\Db\MagicMapper\DeletedFilter|null> $calls Receives each call's filter.
+	 * @param int                                          $total The total.
+	 * @param int                                          $week  The last seven days.
+	 * @param int                                          $today Today.
+	 * @param array<int, array<string, \DateTimeImmutable>> $calls Receives each call's moments.
 	 *
 	 * @return void
 	 */
 	private function trashCounts(int $total, int $week, int $today, array &$calls): void {
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (bool $_rbac = true, bool $_multitenancy = true, ?\OCA\OpenRegister\Db\MagicMapper\DeletedFilter $filter = null) use (&$calls, $total, $week, $today): int {
-				$calls[] = $filter;
-				if ($filter === null) {
-					return $total;
-				}
-
-				return ($filter->deletedSince == new \DateTimeImmutable('today')) ? $today : $week;
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')->willReturnCallback(
+			static function (array $since, bool $_rbac = true, bool $_multitenancy = true) use (&$calls, $total, $week, $today): array {
+				$calls[] = $since;
+				return ['total' => $total, 'since' => ['week' => $week, 'today' => $today]];
 			}
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
 	public function testStatisticsSuccess(): void {
-		// All three come from the cross-table trash scan (BUG-1 fix): the total
-		// without a window, this week and today with a deletion window.
+		// All three come from one walk over the magic tables: the total, and this
+		// week and today as deletion windows of that walk.
 		$calls = [];
 		$this->objectMapper->expects($this->never())->method('countAll');
+		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
 		$this->trashCounts(total: 100, week: 20, today: 5, calls: $calls);
 
 		$result = $this->controller->statistics();
@@ -180,13 +180,9 @@ class DeletedControllerTest extends TestCase {
 		$this->assertEquals(5, $data['deletedToday']);
 		$this->assertEquals(20, $data['deletedThisWeek']);
 
-		$this->assertCount(3, $calls);
-		$this->assertNull($calls[0]);
+		$this->assertCount(1, $calls);
 		$today = new \DateTimeImmutable('today');
-		$this->assertEquals($today->modify('-7 days'), $calls[1]->deletedSince);
-		$this->assertEquals($today, $calls[2]->deletedSince);
-		$this->assertNull($calls[1]->registerId);
-		$this->assertNull($calls[2]->schemaId);
+		$this->assertEquals(['week' => $today->modify('-7 days'), 'today' => $today], $calls[0]);
 	}
 
 	/**
@@ -199,13 +195,13 @@ class DeletedControllerTest extends TestCase {
 		$data = $this->controller->statistics()->getData();
 
 		$this->assertSame(['totalDeleted' => 0, 'deletedToday' => 0, 'deletedThisWeek' => 0, 'oldestDays' => 0], $data);
-		$this->assertSame([null], $calls);
+		$this->assertCount(1, $calls);
 	}
 
 	/**
-	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
 	 */
-	public function testNothingDeletedThisWeekLeavesTodayUncounted(): void {
+	public function testNothingDeletedThisWeekReadsAsZeroFromTheSameWalk(): void {
 		$calls = [];
 		$this->trashCounts(total: 7, week: 0, today: 0, calls: $calls);
 
@@ -214,11 +210,11 @@ class DeletedControllerTest extends TestCase {
 		$this->assertSame(7, $data['totalDeleted']);
 		$this->assertSame(0, $data['deletedThisWeek']);
 		$this->assertSame(0, $data['deletedToday']);
-		$this->assertCount(2, $calls);
+		$this->assertCount(1, $calls);
 	}
 
 	public function testStatisticsException(): void {
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error at db-host'));
 		$this->logger->expects($this->once())->method('error')->with(
 			'[' . DeletedController::class . '] Failed to get statistics: Error at db-host',
@@ -233,7 +229,7 @@ class DeletedControllerTest extends TestCase {
 	}
 
 	public function testStatisticsTypedFailureKeepsItsStatus(): void {
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')
+		$this->objectMapper->method('countDeletedSinceAcrossAllMagicTables')
 			->willThrowException(new \OCA\OpenRegister\Exception\NotAuthorizedException('Not allowed to read the trash'));
 
 		$result = $this->controller->statistics();

@@ -143,6 +143,23 @@ interface MagicCrossTableReaderInterface {
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int;
 
 	/**
+	 * How many soft-deleted objects the caller may read, in all and since each given moment, from one walk.
+	 *
+	 * The total is what {@see countDeletedAcrossAllMagicTables()} answers
+	 * without a filter; the count since a moment is what it answers with that
+	 * moment as the deletion window.
+	 *
+	 * @param array<string, \DateTimeImmutable> $since         The moments, by the key their count is answered under.
+	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
+	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
+	 *
+	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
+	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac = true, bool $_multitenancy = true): array;
+
+	/**
 	 * Find all objects across ALL magic tables that have the given UUID in their relations.
 	 *
 	 * This method searches across all magic tables to find objects that reference the given UUID.

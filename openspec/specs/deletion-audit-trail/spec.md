@@ -838,6 +838,21 @@ otherwise that number SHALL be 0 without a cross-table walk.
 - **WHEN** the statistics are asked
 - **THEN** all three numbers are 0 and the tables are walked once
 
+### Requirement: Trash statistics count every window in one walk
+
+`GET /api/deleted/statistics` SHALL take the total, the last seven days and
+today from one walk over the magic tables, reading each table's deleted
+markers once within the caller's read scope: the total SHALL count every
+marker, and each window the markers its deletion window admits, so every
+number equals what a separate count with that window would answer.
+
+#### Scenario: A trash with rows of this week and of today
+
+- **GIVEN** a trash with an object deleted today, one deleted three days ago and one deleted a month ago
+- **WHEN** the statistics are asked
+- **THEN** they answer 3 in all, 2 this week and 1 today, and every magic table was read once
+- @e2e exclude {asserted in tests/Unit/Db/MagicMapper/MagicMapperDeletedRestoreTest.php and tests/Unit/Controller/DeletedControllerTest.php}
+
 ## Current Implementation Status
 - **Fully implemented:**
   - `DeleteObject` (`lib/Service/Object/DeleteObject.php`) implements soft delete with:

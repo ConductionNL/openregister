@@ -6892,6 +6892,87 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	}//end countDeletedAcrossAllMagicTables()
 
 	/**
+	 * How many soft-deleted objects the caller may read, in all and since each given moment, from one walk.
+	 *
+	 * Each table is narrowed as {@see countDeletedAcrossAllMagicTables()}
+	 * narrows it, and its deleted markers are read once: the total counts
+	 * them all, and a moment counts the markers its deletion window admits,
+	 * exactly as a count with that window would. A table without any row is
+	 * passed by, as in every trash scan.
+	 *
+	 * @param array<string, \DateTimeImmutable> $since         The moments, by the key their count is answered under.
+	 * @param bool                               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
+	 * @param bool                               $_multitenancy Apply the organisation boundary for the caller.
+	 *
+	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
+	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac=true, bool $_multitenancy=true): array {
+		$windows = array_map(static fn (\DateTimeImmutable $moment): DeletedFilter => new DeletedFilter(deletedSince: $moment), $since);
+		$counts  = ['total' => 0, 'since' => array_fill_keys(array_keys($since), 0)];
+
+		$tables      = $this->discoverMagicTables();
+		$withoutRows = (new EmptyTables(db: $this->db))->tablesWithoutRows(tables: $tables);
+		foreach ($tables as $fullTableName => $info) {
+			if (isset($withoutRows[$fullTableName]) === true) {
+				continue;
+			}
+
+			try {
+				$markers = $this->deletedMarkersInTable(
+					bareTableName: substr($fullTableName, strlen($this->getTablePrefix())),
+					table: $info,
+					access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy]
+				);
+			} catch (\Exception $e) {
+				continue;
+			}
+
+			$counts['total'] += count($markers);
+			foreach ($windows as $key => $window) {
+				foreach ($markers as $marker) {
+					if ($window->admitsMarker(marker: $marker) === true) {
+						$counts['since'][$key]++;
+					}
+				}
+			}
+		}//end foreach
+
+		return $counts;
+	}//end countDeletedSinceAcrossAllMagicTables()
+
+	/**
+	 * The deleted markers of one magic table's rows the caller may read; none when the table cannot be narrowed.
+	 *
+	 * @param string                                $bareTableName The table without the prefix.
+	 * @param array{registerId: int, schemaId: int} $table         The table's register and schema.
+	 * @param array{rbac: bool, multitenancy: bool} $access        Whether to apply RBAC and multitenancy.
+	 *
+	 * @return list<mixed> The `_deleted` markers, one per deleted row.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 */
+	private function deletedMarkersInTable(string $bareTableName, array $table, array $access): array {
+		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($deletedCol)->from($bareTableName, 't')->where($qb->expr()->isNotNull($deletedCol));
+
+		if ($this->scopeDeletedScanToCaller(qb: $qb, table: $table, _rbac: $access['rbac'], _multitenancy: $access['multitenancy']) === false) {
+			return [];
+		}
+
+		$markers = [];
+		$res = $qb->executeQuery();
+		while (($row = $res->fetch()) !== false) {
+			$markers[] = ($row[self::METADATA_PREFIX . 'deleted'] ?? null);
+		}
+
+		$res->closeCursor();
+		return $markers;
+	}//end deletedMarkersInTable()
+
+	/**
 	 * The deleted rows of one magic table the caller may read, within the filter.
 	 *
 	 * Without a deletion window this is a COUNT(*). With one, the markers are
