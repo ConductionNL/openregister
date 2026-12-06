@@ -45,3 +45,4 @@ PHASE 1 BUILD
 - 2026-12-06T19:58:17Z run start (session-20261206T195808-3f2f94f6). PHASE 1 BUILD
 - 2026-12-06T20:01:30Z dossiq scope re-read: unchanged, nothing startable. START OVERFLOW dossiq DqContact Notities card (left over from 19:21Z run; lease overflow-dossiq-contact-notities-card) branch app-lane/dossiq-5/contact-notes-card
 - 2026-12-06T20:19:10Z PR dossiq#8596 (DqContact Notities card with note templates, live verified; FIX: #8585's empty cast prefixes made the zuiddrecht example set refuse on install). Merge refused -> MERGE PLEASE queued.
+- 2026-12-06T20:28:20Z PR nextcloud-vue#3132 (parties widget: primaryPill, manage.makePrimary; jest 40/40) and dossiq#8597 (org-contact-persons uses them; carries #8596; live: pill + Make main contact moves the primary party). MERGE PLEASE queued for #8596, #3132, #8597 (own merges refused this run).
