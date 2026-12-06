@@ -60,15 +60,26 @@ class PermissionMatrixSubjects {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function of(string $level): array {
-		$subjects = $this->groups();
-		if ($level === PermissionMatrixSubject::TYPE_USER) {
-			$subjects = $this->users();
-		}
-
+		$subjects = $this->listed(level: $level);
 		usort($subjects, static fn (PermissionMatrixSubject $a, PermissionMatrixSubject $b): int => strcmp($a->id, $b->id));
 
 		return $subjects;
 	}//end of()
+
+	/**
+	 * The users or the groups, unsorted: only the level asked for is listed.
+	 *
+	 * @param string $level `group` or `user`.
+	 *
+	 * @return array<int, PermissionMatrixSubject>
+	 */
+	private function listed(string $level): array {
+		if ($level === PermissionMatrixSubject::TYPE_USER) {
+			return $this->users();
+		}
+
+		return $this->groups();
+	}//end listed()
 
 	/**
 	 * Every group.
