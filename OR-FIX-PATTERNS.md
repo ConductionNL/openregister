@@ -1118,3 +1118,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: precheck parks a PR on ControllerServicesWiringTest::testEveryBundledServiceReachesTheController data set 'Controller/UserController': 'UserController loses UserPlatform::$l10n'.
 - Cause: main's #12843 (phpstan baseline 22 -> 21) dropped UserController's never-read l10n; the wiring test still expects every UserPlatform field. Red on main, not the PR.
 - Fix: none in the PR. Now in config/inherited.re; if a PR was parked on it alone, remove its parked.txt line and record GREEN (as #12023).
+## Test conflicts after main's #12969 (PHPUnit calls positional) (or-fix-2, 6 Dec)
+- Symptom: merging main conflicts in tests/Unit files on lines like createMock(originalClassName: X) vs createMock(X), willReturn(value: ...) vs willReturn(...), assertSame(expected: ..., actual: ...).
+- Cause: main #12969 (327e7c7d2a) rewrote 6,912 TestCase calls in 714 tests/Unit files to positional args (PHPUnit marks them @no-named-arguments). Any PR that edited a line in those files conflicts.
+- Fix: keep the PR's semantic change (new constructor args, new mocks) and main's positional call style: take the PR hunk and strip the PHPUnit named labels (sed 's/createMock(originalClassName: /createMock(/'); then grep the PR's added test lines for '(originalClassName|value|expected|actual|constraint):' and make them positional too. Fixed #12322.
