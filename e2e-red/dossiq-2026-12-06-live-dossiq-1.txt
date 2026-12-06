@@ -14,3 +14,9 @@ STILL RED:
 - packages/vth 'both handhaving routes': case type page Versions card (gridHeight 4) folds the 3rd flow behind a non-clickable '+1 more'; layout/board call.
 - checklist-per-status 'the button says which item is still open': guarded stage reason, dossiq-1 tracks under openregister#13355.
 - case-lifecycle-on-the-page 'the timeline offers only the moves this user may make': updateObject status off the edges (dossiq-1's spec).
+PARTIAL SWEEP 17:55Z (first 91 tests of the full suite, a-* specs, on development 312c77c7 + decidiq/integriq):
+- archive-opens-its-own-dialog + archived-cases-leave-the-lenses: POST .../finish -> 500 act-failed; CaseActsController's finish writes the final status directly and OR's edges refuse it ('No transition allows moving status from X to Y'). Same class as rebind/version-move: needs D-6 moveOffTheEdges or a template edge (handed to dossiq-1).
+- approval-chain-on-the-document x3: holding a route answered 400 (decidiq; matches the 2 Dec decidiq assignedPerson QUESTION).
+- analytics-dashboards-one-grid x2 (/termijn-dashboard, /process-mining): dossiq errors while the dashboard rendered.
+- ai-features-on-the-case x2: hermiq not installed (sandbox).
+- a-saved-view-is-not-a-place 'leaves nothing of itself behind': locator.click timeout (not triaged).
