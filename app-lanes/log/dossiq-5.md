@@ -44,3 +44,4 @@ PHASE 1 BUILD
 - 2026-12-06T19:24:54Z MERGED by coordinator: dossiq#8573 (StatusTransitionService retired). Nothing of this run left open. case-status-on-the-openregister-edges-lifecycle left: 1.2 (real instances), 5.3 psalm on development (needs PHP >= 8.3.16).
 - 2026-12-06T19:58:17Z run start (session-20261206T195808-3f2f94f6). PHASE 1 BUILD
 - 2026-12-06T20:01:30Z dossiq scope re-read: unchanged, nothing startable. START OVERFLOW dossiq DqContact Notities card (left over from 19:21Z run; lease overflow-dossiq-contact-notities-card) branch app-lane/dossiq-5/contact-notes-card
+- 2026-12-06T20:19:10Z PR dossiq#8596 (DqContact Notities card with note templates, live verified; FIX: #8585's empty cast prefixes made the zuiddrecht example set refuse on install). Merge refused -> MERGE PLEASE queued.
