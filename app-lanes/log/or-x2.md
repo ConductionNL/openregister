@@ -99,3 +99,4 @@
 - 2026-12-06T01:05:27Z run 12 start (overflow); nextcloud-vue#3050 still open (MERGE PLEASE queued), archive of its five ticked changes waits on it
 - 2026-12-06T01:06:31Z START OVERFLOW nextcloud-vue/board-look-sheet-in-app-bundles + board-look-sheet-on-demand (live measure tasks) branch app-lane/or-x2/board-look-sheet-live
 - 2026-12-06T01:30:13Z PR nextcloud-vue#3069 (MERGE PLEASE queued): board-look-sheet-in-app-bundles 2 + board-look-sheet-on-demand 2 ticked live (NC34.0.6 + PG16.15, OR main 629ffd83, dossiq dev nc-vue dev.23 + Zuiddrecht, opencatalogi dev). Both changes fully ticked; archive after merge (on-demand first).
+- 2026-12-06T01:33:29Z PR nextcloud-vue#3070 (MERGE PLEASE queued): checklist-run-keeps-answers-offline live on dossiq field inspection + ARCHIVED in the PR
