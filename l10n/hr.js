@@ -869,7 +869,7 @@ OC.L10N.register(
     "Could not load the workflow progress." : "Nije moguće učitati napredak tijeka rada.",
     "Could not load where the text of this file was sent" : "Nije moguće učitati kamo je poslan tekst ove datoteke",
     "Could not load which notification rules reached nobody." : "Nije bilo moguće učitati koja pravila obavijesti nisu nikoga dosegnula.",
-    "Could not load your connected accounts." : "Nije bilo moguće učitati tvoje povezane račune.",
+    "Could not load your connected accounts." : "Nije bilo moguće učitati vaše povezane račune.",
     "Could not preview the payload" : "Pregled sadržaja nije bilo moguće prikazati",
     "Could not read the descriptor inventory: {reason}" : "Nije moguće pročitati popis deskriptora: {reason}",
     "Could not read the seal coverage of the audit trail." : "Nije bilo moguće pročitati pokrivenost pečatima revizijskog traga.",

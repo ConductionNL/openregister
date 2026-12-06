@@ -36,7 +36,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
  * Plans, runs and rolls back a schema slug rename.
@@ -74,11 +73,11 @@ final class SchemaSlugRename {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Object counts for the preview.
+	 * The run ledger and the object population; object counts for the preview.
 	 *
-	 * @var ObjectOperationsInterface
+	 * @var SchemaPopulationRuns
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private readonly SchemaPopulationRuns $runs;
 
 	/**
 	 * Constructor.
@@ -90,7 +89,7 @@ final class SchemaSlugRename {
 	public function __construct(SchemaPopulationRuns $runs) {
 		$this->runMapper     = $runs->runMapper;
 		$this->schemaMapper  = $runs->schemaMapper;
-		$this->objectService = $runs->objectService;
+		$this->runs          = $runs;
 	}//end __construct()
 
 	/**
@@ -519,7 +518,7 @@ final class SchemaSlugRename {
 	 */
 	private function countObjects(MigrationRequest $request): int {
 		try {
-			return $this->objectService->count(config: ['filters' => ['register' => $request->registerId, 'schema' => $request->schemaId]]);
+			return $this->runs->objects()->count(config: ['filters' => ['register' => $request->registerId, 'schema' => $request->schemaId]]);
 		} catch (\Throwable $e) {
 			unset($e);
 			return 0;

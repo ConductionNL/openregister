@@ -120,7 +120,7 @@ final class BuiltinIntegrationServices {
 			'runMapper'      => \OCA\OpenRegister\Db\SchemaRunMapperInterface::class,
 			'runEntryMapper' => \OCA\OpenRegister\Db\SchemaRunEntryMapperInterface::class,
 			'schemaMapper'   => \OCA\OpenRegister\Db\SchemaMapperInterface::class,
-			'objectService'  => \OCA\OpenRegister\Service\ObjectService::class,
+			'objectSource'   => self::CONTAINER,
 		],
 	];
 
