@@ -26,3 +26,4 @@
 - 2026-12-06T15:02:56Z MERGED thematiq#3079 (c2d0f875): baarn-stat-note-accent-ink (LpStart baarn: dossiq note #7A4F00 w600, 9/9 paired) and kvk-portal-website-tokens (kvk-PtStart 17/17 0 flagged, kvk-PtSignIn 0 flagged) measured and archived
 - 2026-12-06T15:02:56Z FIX my spec sync in portaliq#3851, launchpad#3651, thematiq#3079 truncated the main specs (opened for write before read): restored byte for byte plus the added requirement in portaliq#3852 (0eb91668) registered-details 166 lines, launchpad#3652 (a99ad621) demo-seed 158, thematiq#3080 (cd4bdf50) baarn-token-set 341, token-sets 1341. site-look (portaliq) was not affected.
 - 2026-12-06T15:02:56Z END live-3 run 3 (final): merged portaliq#3851 #3852, launchpad#3651 #3652, thematiq#3079 #3080; leases released.
+- 2026-12-06T15:32:56Z START live-3 run 4 (session-20261206T153239-35109444): recheck open live tasks portaliq launchpad pipelinq, then OVERFLOW
