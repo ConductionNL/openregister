@@ -147,8 +147,8 @@ class PropertyRbacHandlerAccessGoldenTest extends TestCase {
 		);
 		$handler = new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groups), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($matcher, $this->createMock(StateFieldRuleResolver::class)), logger: $logger);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getPropertyAuthorization')->willReturnCallback(fn (string $p) => self::authorizations()[$p]);
+		$schema = new Schema();
+		$schema->setProperties(array_map(static fn (?array $authorization): array => ['type' => 'string', 'authorization' => $authorization], self::authorizations()));
 		$object = ['status' => $status, '_organisation' => 'org-1'];
 
 		$actual = [];
