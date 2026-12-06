@@ -126,3 +126,4 @@
 - 2026-12-06T11:48:13Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13206 (f8abb126; ImportExportUncalledDirectTest 4 tests: the six uncalled lib/Service/Import+Export methods (BaseImportPlanner read/proposer/formats, PublicExportResult pages, ExportRunRecorder listVisible, HtmlToOdt convert); 2 mutations caught; none left there).
 - 2026-12-06T11:49:08Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13208 (fa9402b6; ReadableExportObjectsProjectTest 3 tests; 2 mutations caught).
 - 2026-12-06T11:49:55Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13209 (7ff82588; MagicTableHandlerClearCacheTest 2 tests; mutation caught).
+- 2026-12-06T11:50:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13210 (6a59acb1; MagicBulkHandlerPurgeExpiredTest 2 tests; 2 mutations caught).
