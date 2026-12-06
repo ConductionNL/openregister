@@ -48,6 +48,8 @@ interface PortalPropertyPolicyInterface {
 	 * @param bool                      $replace    Whether the write replaces the object rather than merging.
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function refusedChanges(array $properties, array $incoming, ?array $existing, bool $replace = false): array;
 }//end interface

@@ -192,6 +192,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       AllErrorsSchemaParser override keeps opis/json-schema's `$hasRef` signature. Left (42): deletion/write/lock mode flags on the
       MagicMapper interfaces, `$force`/`$dryRun` on import and migration services, request pass-through flags (`$refresh`, `$cascade`,
       `$replace`, `$done`).
+      Then 42 -> 29: request and progress values that their one production caller always passes lose their default and become
+      plain required arguments (`ImportProgress::report($done)`, `BaseImportRun::queue($trial, $views)`,
+      `ExternalRegisterLookup(Interface)::read($refresh)`, `CascadeRestoreService::restore($cascade)`; tests pass them explicitly).
+      The Kernel ports and their implementations (`TablePdfRendererInterface`/ExportService `$wholeCells`,
+      `PortalPropertyPolicyInterface`/PortalPropertyPolicy `$replace`, StoredFileReader `$sharedFilesOnly`, ObjectFileWriter `$share`,
+      UrlFileFetch `$strict`) keep their defaults with a reasoned suppression: other components call them without the flag.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

@@ -44,6 +44,8 @@ interface UrlFileFetchInterface {
 	 * @throws \RuntimeException A UrlFetchRefused carrying the reason when no bytes can be returned.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string;
 }//end interface
