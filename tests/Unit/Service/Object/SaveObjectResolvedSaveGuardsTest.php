@@ -24,12 +24,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use PHPUnit\Framework\TestCase;
@@ -87,7 +90,14 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return $objectData + ['normalised' => true];
 			}
 		);
-		$reflection->getProperty('translationHandler')->setValue($handler, $translations);
+		$reflection->getProperty('values')->setValue(
+			$handler,
+			new SaveObjectValueHandlers(
+				translationHandler: $translations,
+				translationProjectionService: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+				translationStatusService: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+			)
+		);
 		$mapper = $this->createMock(MagicMapperInterface::class);
 		$mapper->method('find')->willThrowException(new RuntimeException('stopped at the stored-object lookup'));
 		$reflection->getProperty('objectEntityMapper')->setValue($handler, $mapper);
