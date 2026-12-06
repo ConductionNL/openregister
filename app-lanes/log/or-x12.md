@@ -34,3 +34,4 @@
 - 2026-12-06T19:12:26Z openregister#13439 +nl.json (172). [skip ci]
 - 2026-12-06T19:13:55Z openregister#13439 +sr 28 / be 8 backend-only values. [skip ci]
 - 2026-12-06T19:15:49Z PR openregister#13440 (branch app-lane/or-x12/l10n-uk-russian): 73 uk values freed of Russian words; uk.json same values on #13439. MERGE PLEASE. [skip ci]
+- 2026-12-06T19:18:04Z openregister#13440 now 178 uk values (3 batches), uk.json mirrored on #13439. [skip ci]
