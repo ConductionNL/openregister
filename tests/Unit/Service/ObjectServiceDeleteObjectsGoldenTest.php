@@ -22,6 +22,10 @@ use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\MergeHandler;
@@ -335,7 +339,11 @@ class ObjectServiceDeleteObjectsGoldenTest extends TestCase {
 			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
 			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
 		));
-		$inject('cacheHandler', $cache);
+		$inject('storage', new ObjectStorageServices(
+			fileService: $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
+			cacheHandler: $cache,
+			objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+		));
 		$inject('logger', $logger);
 		$inject('userSession', $session);
 		$inject('groupManager', $groups);
