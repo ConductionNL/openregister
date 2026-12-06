@@ -7,7 +7,7 @@
  * bulk loading, contracts, and inversedBy filter logic.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
@@ -18,7 +18,7 @@
  * @link https://www.OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
  * - InversedBy filter
  * - Related data extraction delegation
  */
-class RelationHandlerTest extends TestCase {
+class RelationHandlerBulkLoadTest extends TestCase {
 	/** @var RelationHandler */
 	private RelationHandler $handler;
 

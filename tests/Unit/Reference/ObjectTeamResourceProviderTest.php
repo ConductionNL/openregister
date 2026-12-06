@@ -399,6 +399,29 @@ final class ObjectTeamResourceProviderTest extends TestCase {
 	}//end testAFailingSchemaIsSkipped()
 
 	/**
+	 * A resource id is the entity's uuid, else the row's @self id, its own id or @self uuid, else empty.
+	 *
+	 * @return void
+	 */
+	public function testTheResourceIdIsReadFromAnEntityOrAnyRowShape(): void {
+		$entity = new \OCA\OpenRegister\Db\ObjectEntity();
+		$entity->setUuid('e-1');
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('searchObjectsPaginated')->willReturnCallback(
+			static function (array $query=[]) use ($entity): array {
+				if ($query['@self']['schema'] !== [3]) {
+					return ['results' => [], 'total' => 0];
+				}
+
+				$rows = [$entity, ['@self' => ['id' => 's-1', 'uuid' => 'u-x']], ['id' => 'p-1'], ['@self' => ['uuid' => 'u-1']], ['title' => 'no id']];
+				return ['results' => $rows, 'total' => count($rows)];
+			}
+		);
+
+		$this->assertSame(['e-1', 's-1', 'p-1', 'u-1', ''], self::ids($this->providerOver(objects: $objects)->getSharedWith(teamId: 'wijkteam')));
+	}//end testTheResourceIdIsReadFromAnEntityOrAnyRowShape()
+
+	/**
 	 * An object belongs to the teams its declared property names, and to no other.
 	 *
 	 * @return void

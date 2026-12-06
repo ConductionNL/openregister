@@ -19,7 +19,7 @@
  *     and a `for`, expressed in one node.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Flow
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes
  *
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
@@ -51,7 +51,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeInvocation
  */
-final class IterateNodeTest extends TestCase {
+final class IterateNodeRepeatTest extends TestCase {
 
 	/**
 	 * Build the node with a dispatcher whose behaviour each test defines.
@@ -75,7 +75,7 @@ final class IterateNodeTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new IterateNode(new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)), $container);
+		return new IterateNode(presentation: new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)), container: $container);
 	}
 
 	/**

@@ -79,21 +79,6 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 	}//end __construct()
 
 	/**
-	 * Validate and normalise the options of a report-template report (the contract's instance form of options()).
-	 *
-	 * @param mixed $options The submitted options.
-	 *
-	 * @return array{templateId: string, period: string, format: string} The options.
-	 *
-	 * @throws InvalidArgumentException When they are not valid.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 */
-	public function normaliseOptions(mixed $options): array {
-		return self::options(options: $options);
-	}//end normaliseOptions()
-
-	/**
 	 * Validate and normalise the options of a report-template report.
 	 *
 	 * @param mixed $options The submitted options.
@@ -126,6 +111,21 @@ class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 
 		return ['templateId' => trim((string)$templateId), 'period' => $period, 'format' => $format];
 	}//end options()
+
+	/**
+	 * Validate and normalise the options of a report-template report.
+	 *
+	 * @param mixed $options The submitted options.
+	 *
+	 * @return array{templateId: string, period: string, format: string} The options.
+	 *
+	 * @throws InvalidArgumentException When they are not valid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 */
+	public function validOptions(mixed $options): array {
+		return self::options(options: $options);
+	}//end validOptions()
 
 	/**
 	 * The period that ended the day before `$now`.

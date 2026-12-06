@@ -42,8 +42,8 @@ use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
@@ -626,6 +626,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -643,15 +644,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	}//end validateTemplateReport()
 
 	/**
-	 * Validate a report-template report's options through the wired-in kind.
-	 *
-	 * Without the kind on this instance such a report could never run, so it is refused at create time.
+	 * The validated options of a report-template report; refused when this instance cannot run one.
 	 *
 	 * @param mixed $options The submitted options.
 	 *
-	 * @return array{templateId: string, period: string, format: string} The normalised options.
+	 * @return array{templateId: string, period: string, format: string} The options.
 	 *
-	 * @throws InvalidArgumentException When the kind is not wired in or the options are not valid.
+	 * @throws InvalidArgumentException When the options are not valid or report templates are not available.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
@@ -660,7 +659,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			throw new InvalidArgumentException('Report templates are not available on this instance.');
 		}
 
-		return $this->templateReports->normaliseOptions(options: $options);
+		return $this->templateReports->validOptions(options: $options);
 	}//end templateOptions()
 
 	/**
@@ -673,6 +672,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
@@ -1390,6 +1390,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
@@ -1403,11 +1404,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		};
 
 		// A template report writes the format its options name (ods and html included).
-		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
-			$extension = (string)$report->getFormat();
-			if ($this->templateReports !== null) {
-				$extension = $this->templateReports->normaliseOptions(options: $report->getOptionsArray())['format'];
-			}
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE && $this->templateReports !== null) {
+			$extension = $this->templateReports->validOptions(options: $report->getOptionsArray())['format'];
 		}
 
 		// A profile writes its own format, and the name has to say so: a file

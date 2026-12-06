@@ -97,7 +97,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  */
-class DecisionOwnershipTest extends TestCase {
+class EntityRelationsDecisionOwnershipTest extends TestCase {
 
 	/**
 	 * The relation under review, on an object of schema 12.

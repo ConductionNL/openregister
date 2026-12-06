@@ -9,14 +9,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ListQueryTest extends TestCase {
+class ListQueryFromParamsTest extends TestCase {
 
 	/**
 	 * Without arguments the listing is the controllers' default.
