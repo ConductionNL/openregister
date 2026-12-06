@@ -21,3 +21,4 @@ DONE
 - 2026-12-06T16:53:06Z MERGED (coordinator 16:52Z) dossiq#8557 #8559. Still open: dossiq#8560, nextcloud-vue#3120 (MERGE PLEASE queued).
 - 2026-12-06T16:54:04Z dossiq#8560 went dirty after #8557/#8559 merged: development merged into the branch (key-wise l10n driver, no conflict left), l10n gates + touched vitest 74/74 green, pushed. MERGE PLEASE stands.
 - 2026-12-06T16:54:13Z MERGED (coordinator 16:53Z) nextcloud-vue#3120. Only dossiq#8560 still open (mergeable, MERGE PLEASE queued); dossiq word-form follow-up waits for the -dev carrying #3116/#3120.
+- 2026-12-06T17:04:22Z OVERFLOW run start (integriq-4-20261206T170422-20d8a400)
