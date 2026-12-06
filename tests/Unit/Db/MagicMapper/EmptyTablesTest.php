@@ -74,6 +74,36 @@ class EmptyTablesTest extends TestCase {
 		$this->assertSame(['1:10' => true], (new EmptyTables($this->db($rows, $estimate)))->ofPairs([[1, 10], [1, 11]]));
 	}
 
+	/**
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 */
+	public function testTablesWithoutRowsAreNamedByTheirFullName(): void {
+		$rows = ['openregister_table_1_10' => 0, 'openregister_table_1_11' => 4, 'openregister_table_2_10' => 0];
+		$tables = [
+			'oc_openregister_table_1_10' => ['registerId' => 1, 'schemaId' => 10],
+			'oc_openregister_table_1_11' => ['registerId' => 1, 'schemaId' => 11],
+			'oc_openregister_table_2_10' => ['registerId' => 2, 'schemaId' => 10],
+		];
+
+		$this->assertSame(
+			['oc_openregister_table_1_10' => true, 'oc_openregister_table_2_10' => true],
+			(new EmptyTables($this->db($rows, null)))->tablesWithoutRows($tables)
+		);
+	}
+
+	/**
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 */
+	public function testAFailedProbeNamesNoTableWithoutRows(): void {
+		$tables = [
+			'oc_openregister_table_1_10' => ['registerId' => 1, 'schemaId' => 10],
+			'oc_openregister_table_1_11' => ['registerId' => 1, 'schemaId' => 11],
+		];
+
+		$this->assertSame([], (new EmptyTables($this->db(null, null)))->tablesWithoutRows($tables));
+		$this->assertSame([], (new EmptyTables($this->db([], null)))->tablesWithoutRows([]));
+	}
+
 	public function testASinglePairIsNotProbed(): void {
 		$this->assertSame([], (new EmptyTables($this->db(['openregister_table_1_10' => 0])))->ofPairs([[1, 10]]));
 		$this->assertSame([], $this->statements);

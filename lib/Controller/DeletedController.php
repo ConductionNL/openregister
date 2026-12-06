@@ -532,6 +532,7 @@ class DeletedController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
 	 */
 	public function statistics(): JSONResponse {
 		try {
@@ -546,17 +547,26 @@ class DeletedController extends Controller {
 			// deletion window, so they count the rows totalDeleted counts.
 			// A filtered countAll() read one count per register/schema pair and,
 			// like every normal count, left the deleted rows out: always 0.
+			// The week's rows are among the total and today's among the week's, so a
+			// window inside an empty one is 0 without another walk over every table.
 			$today = new DateTimeImmutable('today');
-			$deletedToday = $objects->countDeletedAcrossAllMagicTables(
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				filter: new DeletedFilter(deletedSince: $today)
-			);
-			$deletedThisWeek = $objects->countDeletedAcrossAllMagicTables(
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				filter: new DeletedFilter(deletedSince: $today->modify('-7 days'))
-			);
+			$deletedThisWeek = 0;
+			if ($totalDeleted > 0) {
+				$deletedThisWeek = $objects->countDeletedAcrossAllMagicTables(
+					_rbac: $scoped,
+					_multitenancy: $scoped,
+					filter: new DeletedFilter(deletedSince: $today->modify('-7 days'))
+				);
+			}
+
+			$deletedToday = 0;
+			if ($deletedThisWeek > 0) {
+				$deletedToday = $objects->countDeletedAcrossAllMagicTables(
+					_rbac: $scoped,
+					_multitenancy: $scoped,
+					filter: new DeletedFilter(deletedSince: $today)
+				);
+			}
 
 			// Calculate oldest deletion (placeholder for now).
 			$oldestDays = 0;
