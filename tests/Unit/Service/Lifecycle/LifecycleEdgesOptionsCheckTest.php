@@ -93,7 +93,7 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 			[
 				$this->error(
 					'x-openregister-lifecycle.edges.defaults names edge key(s) from, to it cannot fill; '
-					. 'it fills label, authorization, requires, actions.'
+					. 'it fills label, authorization, requires, actions, inputs.'
 				),
 			],
 			$errors
@@ -159,24 +159,25 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 
 	public function testEveryFindingIsReportedTogetherInOrder(): void {
 		$errors = (new LifecycleEdgesOptionsCheck())->errors(
-			['pin' => '', 'defaults' => ['from' => 'a', 'label' => '', 'requires' => 3, 'actions' => 'x']]
+			['pin' => '', 'defaults' => ['from' => 'a', 'label' => '', 'requires' => 3, 'actions' => 'x', 'inputs' => ['field' => 'comment']]]
 		);
 
 		$this->assertSame(
 			[
 				self::PIN,
-				'x-openregister-lifecycle.edges.defaults names edge key(s) from it cannot fill; it fills label, authorization, requires, actions.',
+				'x-openregister-lifecycle.edges.defaults names edge key(s) from it cannot fill; it fills label, authorization, requires, actions, inputs.',
 				'x-openregister-lifecycle.edges.defaults.label must be a non-empty string.',
 				'x-openregister-lifecycle.edges.defaults.requires must be a non-empty string.',
 				'x-openregister-lifecycle.edges.defaults.actions must be a list.',
+				'x-openregister-lifecycle.edges.defaults.inputs must be a list.',
 			],
 			array_column($errors, 'message')
 		);
 		$this->assertSame(['lifecycle-edges-malformed'], array_values(array_unique(array_column($errors, 'code'))));
 	}
 
-	public function testTheDefaultableKeysAreTheFourEdgeKeys(): void {
-		$this->assertSame(['label', 'authorization', 'requires', 'actions'], LifecycleEdgesOptionsCheck::DEFAULTABLE_KEYS);
+	public function testTheDefaultableKeysAreTheFiveEdgeKeys(): void {
+		$this->assertSame(['label', 'authorization', 'requires', 'actions', 'inputs'], LifecycleEdgesOptionsCheck::DEFAULTABLE_KEYS);
 	}
 
 	/**

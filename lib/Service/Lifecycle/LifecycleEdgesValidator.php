@@ -50,7 +50,7 @@ final class LifecycleEdgesValidator {
 	 *
 	 * @var list<string>
 	 */
-	public const EDGE_KEYS = ['id', 'from', 'to', 'label', 'authorization', 'requires', 'actions'];
+	public const EDGE_KEYS = ['id', 'from', 'to', 'label', 'authorization', 'requires', 'actions', 'inputs'];
 
 	/**
 	 * The errors of an annotation that declares `edges`.
