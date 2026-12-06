@@ -122,3 +122,4 @@
 - 2026-12-06T10:24:15Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13100 (584dfc97; CalendarBlackoutsDirectTest 15 + SeedActionProviderRegistryTest 4, mutation-checked; my FlowFieldPathTest dropped for main's #13075; #13098 closed, it was opened on run 17's reused branch name)
 - 2026-12-06T10:26:03Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13102 (7765d2a7; DetectorEvaluationRunTest 4: DetectorEvaluationService evaluate/effectiveMethod direct, mutation-checked). Scan narrowed to classes with their own *Test.php (or-x2 works the indirect-only ones)
 - 2026-12-06T10:26:56Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13105 (7d6cca8f; ConfidentialityReadGateDeclaresTest 5 on real Schema entities, mutation-checked)
+- 2026-12-06T10:28:24Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13109 (c7452923; RuntimeGroupRightsAddToTest 6: addTo direct, 5 mutants caught)
