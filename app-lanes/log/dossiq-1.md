@@ -78,3 +78,6 @@ PHASE 4 ARCHIVE
 - 2026-12-06T00:31:41Z START (correction) part 36 lives on branch app-lane/dossiq-1/zgw-service-split-by-concern-p39 (p36 was taken)
 - 2026-12-06T00:33:34Z MERGED zgw-service-split-by-concern part 36 dossiq#8457 (fb1a65f2): ZgwWriteStore, BrcDocumentLinkHandler, ZrcDocumentLinkSync via MappedObjectCalls; ZrcCaseRemoval held-case code; parentState/documentLinks/caseRemoval moved ZrcCaseParts->ZrcWriteParts. 5 of 7 ZGW coupling findings gone; left DrcDocumentActs 15, ZrcController 16. Full unit: only the known 19 reds
 - 2026-12-06T00:39:55Z MERGED zgw-service-split-by-concern part 37 dossiq#8459 (c8425a1c): ZrcController takes ZrcWriteParts, DrcFileController takes DrcDocumentDownload from the container; no ZGW class over the coupling limit (phpmd lib/Controller,lib/Service/Zgw: only DashboardController, SupervisionPlanController). Full phpstan OK, full unit only the known 19. Not live-checked
+- 2026-12-06T00:43:49Z MERGED dossiq#8460 (895d89ba): zgw-service-split-by-concern ARCHIVED (task 8 ticked on its own scope, DECISION in COORDINATOR-QUEUE; REQ-DECOMP-02 synced, 21 citations repointed). Scope done: method-decomposition archived by #8274, zgw-service-split-by-concern by #8460
+PHASE 4 ARCHIVE
+DONE
