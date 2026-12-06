@@ -92,6 +92,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return ObjectEntity[] Soft-deleted objects across all magic tables.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findDeletedAcrossAllMagicTables(
 		?int $limit = null,
@@ -117,6 +119,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return array{objects: ObjectEntity[], total: int} The page and the number of deleted objects in all.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findDeletedPageAcrossAllMagicTables(
 		?int $limit = null,
@@ -139,6 +143,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return int Total soft-deleted object count.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int;
 
@@ -156,6 +162,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return array{total: int, since: array<string, int>} The total, and the count since each moment by its key.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-every-window-in-one-walk
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function countDeletedSinceAcrossAllMagicTables(array $since, bool $_rbac = true, bool $_multitenancy = true): array;
 
@@ -271,6 +279,8 @@ interface MagicCrossTableReaderInterface {
 	 * @return array{object: ObjectEntity, register: Register|null, schema: Schema|null}
 	 * @throws DoesNotExistException If the object is in no magic table.
 	 * @spec openspec/specs/magic-table-reads/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findAcross(MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array;
 }//end interface

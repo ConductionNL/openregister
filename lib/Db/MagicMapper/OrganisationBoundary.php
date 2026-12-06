@@ -50,6 +50,8 @@ final class OrganisationBoundary
 	 * @param int|null $schemaId    The schema of the table.
 	 * @param bool     $withOrgless Whether rows without an organisation are admitted.
 	 * @param mixed    $crossBranch The cross-organisation branch OR'd in; null for none.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly ?int $registerId,

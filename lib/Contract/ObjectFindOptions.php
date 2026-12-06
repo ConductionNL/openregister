@@ -42,6 +42,8 @@ class ObjectFindOptions {
 	 * @param bool                              $files    Include file information.
 	 * @param bool                              $render   Render the entity before returning it.
 	 * @param bool                              $audit    Write an audit-trail row for this read.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly RegisterInterface|string|int|null $register=null,

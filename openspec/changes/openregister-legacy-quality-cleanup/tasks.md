@@ -168,7 +168,22 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `translationStatus`, RenderReadExtensions `fieldEncryption`, DocumentRedactionServices `anonymisationLogs`,
       EntityRecognitionBackends `anonymiser`, CompanyLookupControllerServices `openCorporates`, ViewsControllerServices
       `viewPresentation`) and KeywordChunkSearch `unrankedFallback`. All are in-process DTOs autowired by type; no JSON or
-      route key changes. Left (13): the sanitization report value objects and PdfRedaction, whose property names are the report's JSON keys.
+      route key changes. Left (13): the sanitization report value objects and PdfRedaction, whose property names are the
+      report's JSON keys.
+      Progress (or-x14, 6 Dec run 3): BooleanArgumentFlag past the baseline 170 -> 133. The 37 findings on constructors of
+      parameter objects (26 classes: *Options, *Request, *Filter, SearchTermLiteral, ImportMapping, NoteEdit, KeywordChunkSearch,
+      TranslationSearch) carry a reasoned method-level `@SuppressWarnings(PHPMD.BooleanArgumentFlag)`: a parameter object whose
+      flags are named readonly fields is the remedy the rule asks for. Left (133): flags on interface and service method
+      signatures; each needs a split method or a parameter object.
+      Then 133 -> 97: the 20 interface methods (9 interfaces: MagicMapper's readers/finders/search, permission check and
+      enforcement, RenderObject, RegisterService, ObjectTree) whose flags are the query-scope `$_rbac` / `$_multitenancy`
+      (with `$includeDeleted` where present) carry the reasoned suppression SchemaMapperInterface already used for the same
+      flags. Then 97 -> 69: 26 more value objects whose flagged constructor params are promoted `readonly bool` fields
+      (checked per param) get the parameter-object suppression. Then 69 -> 57: five parameter objects with promoted public
+      (not readonly) bool fields (DictionaryStopwords, CodedValueRules, HealthResponsePolicy, AggregationLayout,
+      ViewAudience), OpenConnectorHttpProvider::flags(), whose four flags are the fields of the outcome row it builds, and
+      TranslationSettingsController::update's bound request field: 69 -> 56. Left (56): service, controller and interface method flags (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`,
+      `$includeDeleted`, ...); each needs a split method or a parameter object, one cluster per PR.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

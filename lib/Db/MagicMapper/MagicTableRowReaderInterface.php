@@ -52,6 +52,8 @@ interface MagicTableRowReaderInterface {
 	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException If multiple objects found.
 	 *
 	 * @return ObjectEntity The found object.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findInRegisterSchemaTable(
 		string|int $identifier, Register $register, Schema $schema, bool $_rbac = true, bool $_multitenancy = true,

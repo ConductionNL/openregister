@@ -39,6 +39,8 @@ final class KeywordChunkSearch {
 	 * @param array  $filters               Optional filters (source_type).
 	 * @param bool   $unrankedFallback      When true, non-PostgreSQL platforms run an unranked
 	 *                                      `LIKE` scan over `text_content` instead of returning `[]`.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $query,

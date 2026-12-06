@@ -36,6 +36,8 @@ final readonly class AggregationLayout {
 	 * @param array<string, mixed>|null                                $dateBucket Optional date-bucket spec; `{field, start, end, gap}`.
 	 * @param array<int, array{metric: string, field?: ?string}>|null $metrics    Optional multi-metric list.
 	 * @param bool                                                     $cumulative Optional running-total flag (REQ-AGG-103).
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public ?array $groupBy = null,
