@@ -10,7 +10,7 @@ import {
 } from '../../services/listPage.js'
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
-import { joinRegisterSchemas } from './registerSchemaJoin.js'
+import { isSummaryRows, joinRegisterSchemas, withFullSchemas } from './registerSchemaJoin.js'
 
 /**
  * The schema a CSV import goes into: the selected schema, for a .csv file only.
@@ -230,7 +230,7 @@ async function readRegisterList(search) {
 		if (response.ok && schemas !== null) {
 			const joined = joinRegisterSchemas((await response.json()).results, schemas)
 			if (joined !== null) {
-				return { response, data: joined }
+				return { response, data: joined, summaryJoin: isSummaryRows(schemas) }
 			}
 		}
 	}
@@ -377,8 +377,11 @@ export const useRegisterStore = defineStore('register', {
 				return inFlightRefresh
 			}
 			const work = (async () => {
-				const { response, data } = await readRegisterList(search)
+				const { response, data, summaryJoin } = await readRegisterList(search)
 				this.setRegisterList(data)
+				if (summaryJoin === true) {
+					await this.takeFullSchemasWhenRead()
+				}
 				return { response, data }
 			})()
 			if (search === null) {
@@ -388,6 +391,40 @@ export const useRegisterStore = defineStore('register', {
 				return inFlightRefresh
 			}
 			return work
+		},
+		/**
+		 * Put the full schemas into the registers joined with the summary schema list.
+		 *
+		 * @param {Array<object>} schemas The full schema list rows.
+		 * @return {void}
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+		 */
+		takeFullSchemas(schemas) {
+			if (!Array.isArray(schemas) || schemas.length === 0) {
+				return
+			}
+			if (this.registerList.length > 0) {
+				this.setRegisterList(withFullSchemas(this.registerList, schemas))
+			}
+			if (this.registerItem && typeof this.registerItem === 'object' && Array.isArray(this.registerItem.schemas)) {
+				const [item] = withFullSchemas([this.registerItem], schemas)
+				if (item !== this.registerItem) {
+					this.registerItem = new Register(item)
+				}
+			}
+		},
+		/**
+		 * After a join with the summary schema list: when the full list was read meanwhile,
+		 * take its schemas now (the upgrade ran before these registers arrived).
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+		 */
+		async takeFullSchemasWhenRead() {
+			const { fullSchemaRows, useSchemaStore } = await import('./schema.js')
+			if (useSchemaStore().schemaListHoldsSummary !== true && fullSchemaRows() !== null) {
+				this.takeFullSchemas(fullSchemaRows())
+			}
 		},
 		// New function to get a single register
 		/**

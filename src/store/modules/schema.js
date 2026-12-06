@@ -15,13 +15,47 @@ import { getJson, objectAnswer, okJson, sendJson } from '../../services/listPage
 import { withRequestToken } from '../../services/requestToken.js'
 import { listStateActions, listStateFields } from './listState.js'
 
-// Module-scoped single-flight for refreshSchemaList; same rationale as the
-// register store — AppInitializationService and every search/dashboard
-// sidebar mount calls refreshSchemaList in parallel on boot. Coalescing
-// here keeps the SearchSideBar's schemaLoading flag from racing past the
-// e2e budget. CRUD-driven callers that pass a custom `search` bypass the
+// Module-scoped single-flight for refreshSchemaList, one per form of the list
+// (summary or full); same rationale as the register store — AppInitializationService
+// and every search/dashboard sidebar mount calls refreshSchemaList in parallel on
+// boot. Coalescing here keeps the SearchSideBar's schemaLoading flag from racing
+// past the e2e budget. CRUD-driven callers that pass a custom `search` bypass the
 // cache.
-let inFlightSchemaRefresh = null
+const inFlightSchemaRefresh = { summary: null, full: null }
+
+// The one read that replaces a summary list with the full one (needFullSchemaList).
+let inFlightFullUpgrade = null
+
+// The rows of the last full parameterless list, as the server sent them: the
+// register store joins its registers with these when a summary join lost a race.
+let lastFullSchemaRows = null
+
+const SCHEMA_LIST_URL = '/index.php/apps/openregister/api/v1/schemas'
+
+/**
+ * The rows of the last full parameterless schema list read, or null before one.
+ *
+ * @return {Array<object>|null} The rows as the server sent them.
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+ */
+export function fullSchemaRows() {
+	return lastFullSchemaRows
+}
+
+/**
+ * The URL a list read asks: with a search, or as a summary, or the full list.
+ *
+ * @param {string|null} search The search text.
+ * @param {boolean} summary Whether to read the summary form.
+ * @return {string} The URL.
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+ */
+export function schemaListUrl(search, summary) {
+	if (search !== null && search !== '') {
+		return SCHEMA_LIST_URL + '?_search=' + encodeURIComponent(search)
+	}
+	return summary ? SCHEMA_LIST_URL + '?_view=summary' : SCHEMA_LIST_URL
+}
 
 /**
  * The object count the loaded schema list already holds for a schema, if any.
@@ -179,6 +213,11 @@ export const useSchemaStore = defineStore('schema', {
 		schemaItem: false,
 		schemaPropertyKey: null, // holds a UUID of the property to edit
 		schemaList: [],
+		// Read the boot list as a summary (no property definitions): set for the pages that
+		// read it for names and ids only (services/schemaListMode.js).
+		schemaListSummary: false,
+		// Whether schemaList holds the summary form; needFullSchemaList() replaces it.
+		schemaListHoldsSummary: false,
 		viewMode: 'cards',
 		// True while the editor saves to the schema's draft instead of publishing (modelling-schema-draft).
 		draftMode: false,
@@ -314,31 +353,80 @@ export const useSchemaStore = defineStore('schema', {
 		 * Refresh the schema list from the API.
 		 *
 		 * @param {string|null} search - Optional search term
+		 * Without a search it reads the form the store is set to (summary or full) and
+		 * shares one read per form.
+		 *
 		 * @return {Promise} Promise with response and data
-		 * @spec exclude API passthrough to GET /api/schemas (list)
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
 		 */
 		/* istanbul ignore next */ // ignore this for Jest until moved into a service
 		async refreshSchemaList(search = null) {
-			if (search === null && inFlightSchemaRefresh) {
-				return inFlightSchemaRefresh
-			}
-			let endpoint = '/index.php/apps/openregister/api/v1/schemas'
-			if (search !== null && search !== '') {
-				endpoint = endpoint + '?_search=' + encodeURIComponent(search)
+			const plain = search === null || search === ''
+			const summary = plain && this.schemaListSummary === true
+			const form = summary ? 'summary' : 'full'
+			if (search === null && inFlightSchemaRefresh[form]) {
+				return inFlightSchemaRefresh[form]
 			}
 			const work = (async () => {
-				const response = await fetch(endpoint, { method: 'GET' })
+				const response = await fetch(schemaListUrl(search, summary), { method: 'GET' })
 				const data = (await response.json()).results
+				if (summary && this.schemaListSummary !== true) {
+					// The full list was asked for while this summary was on its way: answer
+					// with the full one, and never put the summary over it.
+					return this.refreshSchemaList()
+				}
 				this.setSchemaList(data)
+				if (plain) {
+					this.schemaListHoldsSummary = summary
+					if (!summary) {
+						lastFullSchemaRows = data
+					}
+				}
 				return { response, data }
 			})()
 			if (search === null) {
-				inFlightSchemaRefresh = work.finally(() => {
-					inFlightSchemaRefresh = null
+				inFlightSchemaRefresh[form] = work.finally(() => {
+					inFlightSchemaRefresh[form] = null
 				})
-				return inFlightSchemaRefresh
+				return inFlightSchemaRefresh[form]
 			}
 			return work
+		},
+		/**
+		 * Read the boot schema list as a summary (no property definitions) from now on,
+		 * until needFullSchemaList(). Set before the first read, by the page that needs
+		 * only names and ids.
+		 *
+		 * @return {void}
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+		 */
+		useSummarySchemaList() {
+			this.schemaListSummary = true
+		},
+		/**
+		 * Read the full schema list from now on; when the list holds the summary, read the
+		 * full one once and put its schemas into the registers joined with the summary.
+		 *
+		 * @return {Promise<void>} Settles when the list holds the full schemas.
+		 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+		 */
+		needFullSchemaList() {
+			this.schemaListSummary = false
+			if (!this.schemaListHoldsSummary) {
+				return Promise.resolve()
+			}
+			if (!inFlightFullUpgrade) {
+				inFlightFullUpgrade = (async () => {
+					const result = await this.refreshSchemaList()
+					const { useRegisterStore } = await import('./register.js')
+					useRegisterStore().takeFullSchemas(result?.data)
+				})().catch(() => {
+					// The list keeps the summary; the next call reads the full list again.
+				}).finally(() => {
+					inFlightFullUpgrade = null
+				})
+			}
+			return inFlightFullUpgrade
 		},
 		/**
 		 * Get a single schema by id.

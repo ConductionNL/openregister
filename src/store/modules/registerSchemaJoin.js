@@ -77,3 +77,51 @@ export function joinRegisterSchemas(registers, schemas) {
 	}
 	return joined
 }
+
+/**
+ * Whether schema list rows are the summary form (`?_view=summary`): the server leaves
+ * `properties` out of every summary row and puts it on every full one.
+ *
+ * @param {Array<object>} schemas The schema list rows as the server sent them.
+ * @return {boolean} True when a row has no `properties`.
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+ */
+export function isSummaryRows(schemas) {
+	return Array.isArray(schemas) && schemas.some((schema) => schema && typeof schema === 'object' && !('properties' in schema))
+}
+
+/**
+ * The registers with each joined schema replaced by the full schema of the same id, its
+ * object total kept; a register without such a schema comes back as it was.
+ *
+ * @param {Array<object>} registers The registers, schemas joined from the summary list.
+ * @param {Array<object>} schemas The full schema list rows.
+ * @return {Array<object>} The registers.
+ * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+ */
+export function withFullSchemas(registers, schemas) {
+	if (!Array.isArray(registers) || !Array.isArray(schemas) || schemas.length === 0) {
+		return registers
+	}
+	const byId = new Map(schemas.filter((schema) => schema?.id !== undefined).map((schema) => [String(schema.id), schema]))
+	return registers.map((register) => {
+		if (!Array.isArray(register?.schemas)) {
+			return register
+		}
+		let swapped = false
+		const joined = register.schemas.map((entry) => {
+			const full = entry && typeof entry === 'object' ? byId.get(String(entry.id)) : undefined
+			if (full === undefined) {
+				return entry
+			}
+			swapped = true
+			const expanded = { ...full }
+			delete expanded['@self']
+			if (entry.stats !== undefined) {
+				expanded.stats = entry.stats
+			}
+			return expanded
+		})
+		return swapped ? { ...register, schemas: joined } : register
+	})
+}
