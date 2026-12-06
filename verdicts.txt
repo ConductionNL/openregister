@@ -6641,3 +6641,4 @@
 12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 8dcfd420 in archive/2026-12-05-dashboard-live-updates/tasks.md
 12322 fa980ba28fed5d726f385c96457c925a28ee9bf2 NOTE cloud-or-reviewer-2: no verdict, conflicts with main 9ce67652 in tests/Unit/Service/Object/ObjectCacheInvalidatorTest.php and ReferencePreviewInvalidationTest.php; PR-side diff vs APPROVE 61cebeb1 is identical apart from main's RealObjectEntity imports (fast path holds once remerged)
 12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE cloud-or-reviewer-3: no verdict, still conflicts with main b240f894 in archive/2026-12-05-scoped-api-tokens/tasks.md
+12023 ea10c4a69e51c0aa8c89dc4c442692bb17016f50 NOTE or-fix-3: APPROVE at head, merges clean with main 49ff7223eb (main touched DeletedControllerTest); merged: phpstan clean on its 3 lib files, DeletedController 30 + ReadScope 8 + Db/MagicMapper 2518 green; no churn
