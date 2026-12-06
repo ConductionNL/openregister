@@ -39,3 +39,5 @@ DONE
 - 2026-12-06T23:45:57Z START OVERFLOW openregister/unit-test-coverage (ObjectSource): direct tests for OrganisationPublication::publishedOrganisations and DbalObjectSourceProvider::aggregateMetric, two of the 17 lib public methods no test names; branch app-lane/dossiq-6/unit-test-coverage-objectsource (lease overflow-openregister-unit-test-coverage-objectsource-dossiq-6)
 - 2026-12-06T23:47:47Z PR OVERFLOW openregister#13578 (unit-test-coverage ObjectSource: OrganisationPublication::publishedOrganisations and DbalObjectSourceProvider::aggregateMetric direct, 10 tests, ObjectSource dir 485 OK, 4/4 mutations caught). Merge refused, MERGE PLEASE queued.
 - 2026-12-06T23:49:06Z openregister#13578 extended: Audit readEvents + actingAgentAttribution direct (3 tests). Four of the 17 uncalled lib public methods covered.
+- 2026-12-06T23:49:43Z openregister#13578 extended: AllErrorsObjectSchema::doValidate direct (Form 534 OK). Five of the 17 covered, 8/8 mutations.
+- 2026-12-06T23:49:43Z MERGE PLEASE note: see COORDINATOR-QUEUE
