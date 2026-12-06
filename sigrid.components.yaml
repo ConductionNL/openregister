@@ -3126,6 +3126,7 @@ components:
       - ".*/lib/Search/Service/MetricRecord[.]php"
       - ".*/lib/Search/Service/MetricSubject[.]php"
       - ".*/lib/Search/Service/MetricsService[.]php"
+      - ".*/lib/Search/Service/ObjectVectorizer[.]php"
       - ".*/lib/Search/Service/PresentationCheck[.]php"
       - ".*/lib/Search/Service/RegisterSchemaLookup[.]php"
       - ".*/lib/Search/Service/RegisterSchemaPair[.]php"

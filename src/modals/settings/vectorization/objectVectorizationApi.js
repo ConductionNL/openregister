@@ -47,13 +47,13 @@ export async function countObjects(params) {
 		generateUrl('/apps/openregister/api/v1/objects/vectorize/stats'),
 		{ params },
 	)
-	return response.data.total_objects || 0
+	return response.data?.stats?.total_objects || 0
 }
 
 /**
  * Vectorize one batch of objects.
  *
- * @param {{views: Array|null, batchSize: number}} batch The views and the batch size
+ * @param {{views: Array|null, batchSize: number, offset: number}} batch The views, the batch size and the number of objects earlier batches covered
  * @return {Promise<object>} The response
  */
 export function vectorizeObjects(batch) {

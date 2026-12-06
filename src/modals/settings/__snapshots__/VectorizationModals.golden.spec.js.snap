@@ -792,6 +792,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with allView
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -799,6 +800,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with allView
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 3,
         "views": null,
       },
     ],
@@ -806,6 +808,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with allView
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
+        "offset": 6,
         "views": null,
       },
     ],
@@ -849,6 +852,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with maxObje
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -856,6 +860,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with maxObje
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
+        "offset": 3,
         "views": null,
       },
     ],
@@ -932,6 +937,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -941,6 +947,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 3,
         "views": [
           "v1",
         ],
@@ -950,6 +957,7 @@ exports[`ObjectVectorizationModal.startVectorization runs allAtOnce with someVie
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
+        "offset": 6,
         "views": [
           "v1",
         ],
@@ -998,6 +1006,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with allVie
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1037,6 +1046,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with maxObj
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1108,6 +1118,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsPlain with someVi
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -1150,6 +1161,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with al
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1157,6 +1169,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with al
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 3,
         "views": null,
       },
     ],
@@ -1197,6 +1210,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with ma
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1204,6 +1218,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with ma
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 1,
+        "offset": 3,
         "views": null,
       },
     ],
@@ -1276,6 +1291,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with so
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -1285,6 +1301,7 @@ exports[`ObjectVectorizationModal.startVectorization runs failsWithError with so
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 3,
         "views": [
           "v1",
         ],
@@ -1322,6 +1339,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with allViews 1
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1364,6 +1382,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with maxObjects
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1438,6 +1457,7 @@ exports[`ObjectVectorizationModal.startVectorization runs noData with someViews 
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -1482,6 +1502,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with allView
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1524,6 +1545,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with maxObje
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1598,6 +1620,7 @@ exports[`ObjectVectorizationModal.startVectorization runs overshoot with someVie
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -1643,6 +1666,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with allV
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1650,6 +1674,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with allV
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 2,
         "views": null,
       },
     ],
@@ -1693,6 +1718,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with maxO
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
@@ -1700,6 +1726,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with maxO
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 2,
+        "offset": 2,
         "views": null,
       },
     ],
@@ -1775,6 +1802,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with some
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": [
           "v1",
         ],
@@ -1784,6 +1812,7 @@ exports[`ObjectVectorizationModal.startVectorization runs stopsOnEmpty with some
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 2,
         "views": [
           "v1",
         ],
@@ -1825,6 +1854,7 @@ exports[`ObjectVectorizationModal.startVectorization stops when processing is sw
       "/apps/openregister/api/v1/objects/vectorize/batch",
       {
         "batchSize": 3,
+        "offset": 0,
         "views": null,
       },
     ],
