@@ -31,3 +31,4 @@ PHASE 1 BUILD
 - 2026-12-06T18:58:38Z run start (session-20261206T185826-b537beca). PHASE 1 BUILD
 - 2026-12-06T19:02:26Z dossiq#8573 conflict fixed (development merged in, tasks.md notes kept; unit 20993, 17 sandbox-only failures); merge refused again -> MERGE PLEASE re-queued.
 - 2026-12-06T19:03:29Z START OVERFLOW nextcloud-vue archive board-shell-no-backdrop-blur + first-content-frame-callback-time (all ticked, merged as #3124 #3125) branch app-lane/dossiq-5/archive-perf-k1-nextcloud-vue
+- 2026-12-06T19:04:15Z PR nextcloud-vue#3127 (archive board-shell-no-backdrop-blur + first-content-frame-callback-time), MERGE PLEASE queued (nc-vue merge queue).
