@@ -2,3 +2,4 @@
 - 2026-12-06T19:38:43Z TAKEOVER stale lease overflow-openregister-legacy-quality-cleanup-or-x8 from or-x8-20261206T152300-run17 (silent since 15:30Z, expired 16:53Z); now lease overflow-openregister-legacy-quality-cleanup-or-x14
 - 2026-12-06T19:38:43Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 phpstan-baseline burn-down branch app-lane/or-x14/legacy-quality-phpstan-N [skip ci]
 - 2026-12-06T19:49:39Z PR openregister#13446 (branch app-lane/or-x14/legacy-quality-phpstan-1): phpstan baseline 21 -> 16 via AuditTrail::stampObjectScope; verified locally; merge refused -> MERGE PLEASE. [skip ci]
+- 2026-12-06T19:50:50Z PR openregister#13447 (branch app-lane/or-x14/legacy-quality-phpstan-2, stacked on #13446): 18 dead phpstan baseline entries dropped (53 -> 30 entries in 3 files across both PRs), jsonresponse-invariance baseline deleted. MERGE PLEASE. [skip ci]
