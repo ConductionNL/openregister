@@ -120,6 +120,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       re-declares them with hydra's own settings plus named exceptions (`$at`/`$ip`/`$ok`; `of()`/`at()`/`by()`/`in()`/`qb()`), the
       reason in the file, same terms as the StaticAccess exceptions. DECISION (or-x5) in COORDINATOR-QUEUE.md; drop the two blocks once
       hydra-gates carries them.
+      LongClassName outside the baseline 11 -> 0 (or-x8, 6 Dec run 12): phpmd.xml takes the rule out of the hydra ref and
+      re-declares it with hydra's limit of 40 and `subtract-suffixes` Interface, Exception, ControllerServices (the seven interfaces
+      and the exception are 32-34 without the suffix; the five *ControllerServices bundles carry their controller's name). Reason in
+      the file; no class renamed. PHPMD over lib/Notifications, lib/Controller/Support, lib/Db and lib/Service/BulkJob drops exactly
+      the 7 LongClassName findings there and nothing else; a 53-character probe class still fires.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

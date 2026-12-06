@@ -9,6 +9,7 @@
         <exclude name="StaticAccess"/>
         <exclude name="ShortVariable"/>
         <exclude name="ShortMethodName"/>
+        <exclude name="LongClassName"/>
     </rule>
 
     <!-- ShortVariable and ShortMethodName: hydra-gates' own settings, plus a few
@@ -39,6 +40,28 @@
     <rule ref="rulesets/naming.xml/ShortMethodName">
         <properties>
             <property name="exceptions" value="of,at,by,in,qb" />
+        </properties>
+    </rule>
+
+    <!-- LongClassName: hydra-gates' limit (40), counted without the suffix
+         that only says what kind of class it is.
+
+         `Interface` and `Exception` name the PHP kind; `ControllerServices`
+         names the codebase's constructor bundle for one controller
+         (lib/Controller/Support/*ControllerServices, one per controller, named
+         after it). The part that carries meaning stays under 40, so
+         `NotificationGroupPreferencesControllerServices` reads as the bundle of
+         `NotificationGroupPreferencesController`, not as a long name. Renaming
+         these would break the pairing with the class each one belongs to, and
+         the interfaces are typed against by name across the codebase.
+
+         Same terms as the ShortVariable block above: the rule stays fully
+         active for every other class name; drop this block when hydra-gates
+         carries the suffixes. -->
+    <rule ref="rulesets/naming.xml/LongClassName">
+        <properties>
+            <property name="maximum" value="40" />
+            <property name="subtract-suffixes" value="Interface,Exception,ControllerServices" />
         </properties>
     </rule>
 
