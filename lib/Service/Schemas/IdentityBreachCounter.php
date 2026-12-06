@@ -66,20 +66,20 @@ class IdentityBreachCounter {
 	 * duplicate the maintainer cannot see still breaks the key.
 	 *
 	 * @param Schema     $schema                The schema as saved.
-	 * @param array|null $previousConfiguration The schema's configuration before the update.
+	 * @param array|null $priorConfig The schema's configuration before the update.
 	 *
 	 * @return array{identity: string, breaches: int, capped: bool, message: string}|null The warning, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
 	 */
-	public function warningFor(Schema $schema, ?array $previousConfiguration): ?array {
+	public function warningFor(Schema $schema, ?array $priorConfig): ?array {
 		$evaluator = new UniqueConstraintEvaluator();
 		$identity  = $evaluator->identity(configuration: $schema->getConfiguration());
 		if ($identity === null) {
 			return null;
 		}
 
-		$before = $evaluator->identity(configuration: $previousConfiguration);
+		$before = $evaluator->identity(configuration: $priorConfig);
 		if ($before !== null && $before['properties'] === $identity['properties']) {
 			return null;
 		}

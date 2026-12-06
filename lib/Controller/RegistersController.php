@@ -459,7 +459,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 
 		$serialized = $this->services->registers->registerSerializer->serializePage(
 			$registers,
-			new RegisterListExtension(extend: $extend, schemaStatsByRegisterId: $statsByRegisterId, schemasById: $schemasById)
+			new RegisterListExtension(extend: $extend, statsByRegister: $statsByRegisterId, schemasById: $schemasById)
 		);
 		if ($wantsStats === false) {
 			return $serialized;
