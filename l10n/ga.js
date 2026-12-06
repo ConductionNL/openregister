@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Polasaí meaitseála",
     "Hit rate" : "Ráta aimsithe",
     "Hit rate:" : "Ráta aimsithe:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "Innéacs HNSW",
     "Host" : "Óstach",
     "Host *" : "Óstach *",
     "Host key fingerprint" : "Méarlorg na heochrach óstach",
