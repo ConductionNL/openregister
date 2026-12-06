@@ -13,3 +13,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:49:23Z PR OVERFLOW filinq#2691 (count-nouns-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T19:50:25Z MERGED (coordinator) stackiq#2445. Lease overflow-stackiq-count-nouns-word-forms released.
 - 2026-12-06T19:51:17Z START OVERFLOW learniq/count-nouns-word-forms ('month(s)' after the sanction duration, '{remaining} of {capacity} seat(s) remaining' through n(); en/nl only carry them) branch app-lane/ovf-1/count-nouns-word-forms-learniq (lease overflow-learniq-count-nouns-word-forms)
+- 2026-12-06T19:53:00Z PR OVERFLOW learniq#3167 (count-nouns-word-forms, local green vs development baseline; MERGE PLEASE queued)
