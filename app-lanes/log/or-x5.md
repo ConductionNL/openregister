@@ -131,3 +131,4 @@
 - 2026-12-06T11:13:23Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13165 (b708d564; GitHubRepoReader::blobPaths 6 tests, 6/6 mutations killed) [skip ci]
 - 2026-12-06T11:14:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13168 (7fd9f69c; CalculationRematerialiser::countUpTo 4, HarvestPipelineService::protectedFieldsOf 3; 5/5 mutations killed) [skip ci]
 - 2026-12-06T11:16:00Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13170 (d33678cf; PublicFormDefinition::fieldsFromSchema 5, FileInputReader::detectMimeType 2; 7/7 mutations killed) [skip ci]
+- 2026-12-06T11:17:36Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13172 (2eb6b10b; ViewerReachResolver::recipientReads 7 tests, 6/6 mutations killed). Scan false positive: ExportRunRecorder::listVisible (covered through listFor) [skip ci]
