@@ -44,3 +44,4 @@
 - 2026-12-06T19:51:01Z PR openregister#13448 (branch app-lane/or-x12/audit-trail-golden): golden snapshot follows #13383, fixes main jest red (integrator NOTE 19:45Z). Merge refused -> MERGE PLEASE. [skip ci]
 - 2026-12-06T19:53:58Z MERGED openregister#13439 (coordinator). All 15 run-4 PRs merged (#13426-#13440). or-x12 has no open PRs, no lease. [skip ci]
 - 2026-12-06T20:03:31Z MERGED openregister#13439 #13448 (coordinator). PRs opened this run (all MERGE PLEASE, own merge calls refused): #13449 uk Russian words (76), #13452 sv prose-as-cognate (7), #13453 sr Latin->Cyrillic (73), #13454-#13471 cognate English in 17 locales (#13465 folded into #13452), #13472 backend json half. dossiq overflow re-surveyed: all 1-open changes wait on drains/releases/lane FD. [skip ci]
+- 2026-12-06T20:06:11Z PR nextcloud-vue#3131 (branch app-lane/or-x12/pagerenderer-feature-guard): page route honours the menu's visibleIf.feature. MERGE PLEASE (nc-vue queue). [skip ci]
