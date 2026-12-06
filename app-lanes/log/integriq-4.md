@@ -87,3 +87,5 @@ DONE
 - 2026-12-06T20:36:12Z START OVERFLOW opencatalogi/count-nouns-word-forms pass 2 (mass publish/depublish 'object(s)', uploads) branch app-lane/integriq-4/count-nouns-word-forms-opencatalogi-2 (lease overflow-opencatalogi-count-nouns-word-forms-2)
 - 2026-12-06T20:36:12Z PR OVERFLOW opencatalogi#3594 (local green; MERGE PLEASE queued). Left in opencatalogi: FacetComponent '{count} items', 'Publish {count} of {total} publications'. NOTE: opencatalogi l10n/source/en.json holds duplicate keys (json.dumps round-trip drops entries; edit line by line).
 - 2026-12-06T20:36:47Z MERGED (coordinator 20:36Z) dossiq#8575. Every PR of this lane's overflow runs is merged; none open, no leases held.
+- 2026-12-06T20:37:21Z START OVERFLOW shillinq/count-nouns-word-forms pass 2 (invoice hour lines) branch app-lane/integriq-4/count-nouns-word-forms-shillinq-2 (lease overflow-shillinq-count-nouns-word-forms-2)
+- 2026-12-06T20:37:21Z PR OVERFLOW shillinq#3644 (local green; MERGE PLEASE queued).
