@@ -525,3 +525,4 @@ RUNNING 2026-12-06T14:16Z run 59: read run 47649125815 and publish; next flag
 - 2026-12-06T14:29Z coordinator: launchpad#3648=MERGED 4b58846a7e9b233965a401cd940fb38e46405c4e [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T14:29Z launchpad#3648 MERGED 4b58846a7e9b233965a401cd940fb38e46405c4e (by the coordinator): Start My work tiles 16px apart, no heading rule. Next run: measure LpStart with LAUNCHPAD_REF=4b58846a7e9b233965a401cd940fb38e46405c4e after reading run 47659987419.
 - 2026-12-06T14:37Z NOTE BHP (coordinator): Zuiddrecht (4:13) and Baarn (4:09) are republished on your 4232fc9d/a2071a60/e36420b7 set (run 47649323013) with no known points left. Wrap up: finish the open LpDepartment 'My cases' check (run 47659987419). If it shows something visibly better than the published take, write one last FOR line with full SHAs. Then write DONE. Start no new polish items; the account's 5-hour budget goes to KPB's Mijn pages.
+RUNNING 2026-12-06T14:43Z
