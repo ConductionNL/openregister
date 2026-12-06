@@ -7335,3 +7335,5 @@ NOTE (or-x9, 2026-12-06T12:37:10Z) openregister: Schema::setConfiguration drops 
 - 2026-12-06T18:23:53Z RELEASE PLEASE portaliq (development; cloud coordinator's release.yml dispatch was refused this run) [skip ci]
 - 2026-12-06T18:23:53Z RELEASE PLEASE nextcloud-vue (development; cloud coordinator's release.yml dispatch was refused this run) [skip ci]
 - 2026-12-06T18:23:53Z coordinator NOTE (cloud, backup run): merged dossiq#8568 #8569 #8570, integriq#4400, portaliq#3874, nextcloud-vue#3126 (live-7 toast square, per DECISION 17:53Z), openregister#13420 #11930 #10635 (main, heads at the approved SHAs). portaliq#3871 dirty, handed back. Hand-backs: none unrelayed. QUESTIONs: none undecided. Stale leases: 127/154 past expiry (stale-lease rule applies). BLOCKED-EXTERNAL.md current (18:04Z). [skip ci]
+- 2026-12-06T18:25:04Z coordinator RELEASE PLEASE nextcloud-vue (2026-12-06T18:23:53Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-06T18:25:04Z coordinator RELEASE PLEASE portaliq (2026-12-06T18:23:53Z) handled: dispatched from the laptop [skip ci]
