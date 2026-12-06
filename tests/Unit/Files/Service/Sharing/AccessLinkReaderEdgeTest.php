@@ -94,6 +94,8 @@ class AccessLinkReaderEdgeTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects    = $this->createMock(ObjectService::class);
+		// The reader judges properties as nobody; the double runs the callable as given.
+		$this->objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$this->schemas    = $this->createMock(SchemaMapper::class);
 		$this->properties = $this->createMock(PropertyRbacHandler::class);
 		$this->users      = $this->createMock(IUserManager::class);
