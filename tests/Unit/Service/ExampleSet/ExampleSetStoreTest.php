@@ -156,8 +156,8 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-remove-deletes-what-the-set-wrote-even-in-an-archival-schema-and-says-why-anything-stays-req-exs-022
 	 */
 	public function testAHeldRowIsNeverDeleted(): void {
-		$row = $this->createMock(ObjectEntity::class);
-		$row->method('hasActiveLegalHold')->willReturn(true);
+		$row = new ObjectEntity();
+		$row->setRetention(['legalHold' => ['active' => true]]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('find')->willReturn($row);
 		$objects->expects($this->never())->method('deleteObject');

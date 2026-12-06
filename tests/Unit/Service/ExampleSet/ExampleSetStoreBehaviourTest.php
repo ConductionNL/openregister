@@ -523,10 +523,10 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHeldRowStaysAndAnotherIsDeletedThroughTheRetentionPath(): void {
-		$held = $this->createMock(ObjectEntity::class);
-		$held->method('hasActiveLegalHold')->willReturn(true);
-		$free = $this->createMock(ObjectEntity::class);
-		$free->method('hasActiveLegalHold')->willReturn(false);
+		$held = new ObjectEntity();
+		$held->setRetention(['legalHold' => ['active' => true]]);
+		$free = new ObjectEntity();
+		$free->setRetention(['legalHold' => ['active' => false]]);
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ObjectEntity => ($id === 'held' ? $held : $free));
 		$this->objects->expects($this->once())->method('deleteObject')->with(
 			$this->callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'free' && $deletion->target->register === 'r' && $deletion->target->schema === 's'),
