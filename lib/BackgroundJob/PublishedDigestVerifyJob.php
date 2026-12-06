@@ -93,6 +93,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
 	 */
+	#[\Override]
 	protected function run($argument): void {
 		$counts = ['checked' => 0, 'changed' => 0];
 		$afterId = 0;

@@ -101,6 +101,7 @@ class ConsistencyCheckService implements ConsistencyCheckServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 */
+	#[\Override]
 	public function check(): array {
 		$findings = [];
 

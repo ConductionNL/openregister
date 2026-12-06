@@ -54,7 +54,7 @@ class FileFormattingHandler {
 	 * The publication fields of a file that was never published; an OR-side
 	 * row overwrites them.
 	 *
-	 * @var array{published: null, depublished: null, isPublished: false}
+	 * @var array{published: null, depublished: null, isPublished: false, publishedDigest: null}
 	 */
 	private const UNPUBLISHED = ['published' => null, 'depublished' => null, 'isPublished' => false, 'publishedDigest' => null];
 
