@@ -184,18 +184,18 @@ import { timestampColumns } from '../indexPageOptions.js'
  */
 function cacheChangeText(oldSize, newSize) {
 	if (newSize > oldSize) {
-		return t('openregister', 'Cache grew from {old} to {new} entries.', {
+		return n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', newSize, {
 			old: oldSize,
 			new: newSize,
 		})
 	}
 	if (newSize < oldSize) {
-		return t('openregister', 'Cache shrunk from {old} to {new} entries.', {
+		return n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', newSize, {
 			old: oldSize,
 			new: newSize,
 		})
 	}
-	return t('openregister', 'Cache stayed the same at {size} entries.', {
+	return n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', newSize, {
 		size: newSize,
 	})
 }

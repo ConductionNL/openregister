@@ -51,7 +51,7 @@
 </template>
 
 <script>
-import { translate as t, translatePlural as n } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 /**
  * MapView — the map presentation of a records list.
  *
