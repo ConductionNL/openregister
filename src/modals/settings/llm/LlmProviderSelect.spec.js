@@ -44,9 +44,9 @@ function mountColumn(modelValue = null) {
 		props: {
 			modelValue,
 			options: providers,
-			title: 'Embedding provider',
+			title: 'Embedding Provider',
 			description: 'For vector embeddings and semantic search',
-			inputLabel: 'Embedding provider',
+			inputLabel: 'Embedding Provider',
 		},
 		global: { mocks: { t: (app, text) => text } },
 	})
@@ -56,7 +56,7 @@ describe('LlmProviderSelect', () => {
 	it('renders the heading, the description and each provider option', () => {
 		const wrapper = mountColumn()
 
-		expect(wrapper.find('h3').text()).toBe('Embedding provider')
+		expect(wrapper.find('h3').text()).toBe('Embedding Provider')
 		expect(wrapper.find('.section-description').text()).toBe(
 			'For vector embeddings and semantic search',
 		)
@@ -77,7 +77,7 @@ describe('LlmProviderSelect', () => {
 		expect(select.props()).toEqual({
 			modelValue: providers[1],
 			options: providers,
-			inputLabel: 'Embedding provider',
+			inputLabel: 'Embedding Provider',
 			placeholder: 'Select provider',
 			label: 'name',
 		})

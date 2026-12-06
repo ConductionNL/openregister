@@ -202,7 +202,7 @@ describe('EntityDetail relations', () => {
 	it.each([
 		[{ fileId: 4, objectId: 5 }, 't:File', 't:File #{id}{"id":4}'],
 		[{ objectId: 5, chunkId: 6 }, 't:Object', 't:Object #{id}{"id":5}'],
-		[{ chunkId: 6 }, 't:Chunk', 't:Text Chunk #{id}{"id":6}'],
+		[{ chunkId: 6 }, 't:Chunk', 't:Text chunk #{id}{"id":6}'],
 	])('labels %j as %s', (relation, type, title) => {
 		const state = page(EntityDetail)
 		expect(state.getRelationType(relation)).toBe(type)

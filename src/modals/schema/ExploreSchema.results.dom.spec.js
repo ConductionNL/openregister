@@ -149,10 +149,10 @@ describe('ExploreSchema existing property details', () => {
 			item.find('.issue-badge').text(),
 			item.find('.issue-description').text(),
 		])).toEqual([
-			[['issue-badge', 'issue-type'], 't:Type Issue', 't:Data type does not match observed values'],
-			[['issue-badge', 'issue-constraint'], 't:Constraint Issue', 't:Maximum length constraint is missing'],
-			[['issue-badge', 'issue-enum'], 't:Enum Issue', 't:Enum constraint is missing'],
-			[['issue-badge', 'issue-general'], 't:General Issue', 't:Property can be improved'],
+			[['issue-badge', 'issue-type'], 't:Type issue', 't:Data type does not match observed values'],
+			[['issue-badge', 'issue-constraint'], 't:Constraint issue', 't:Maximum length constraint is missing'],
+			[['issue-badge', 'issue-enum'], 't:Enum issue', 't:Enum constraint is missing'],
+			[['issue-badge', 'issue-general'], 't:General issue', 't:Property can be improved'],
 		])
 	})
 

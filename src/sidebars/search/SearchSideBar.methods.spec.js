@@ -345,7 +345,7 @@ describe('SearchSideBar facets', () => {
 			},
 		})
 		expect(vm.getFacetLabel('created', {}, true)).toBe('Created at')
-		expect(vm.getFacetLabel('updatedAt', {}, true)).toBe('Updated at')
+		expect(vm.getFacetLabel('updatedAt', {}, true)).toBe('Updated At')
 		expect(vm.getFacetLabel('status', {}, false)).toBe('Status')
 		expect(vm.getFacetLabel('kind', {}, false)).toBe('Kind of thing')
 		expect(vm.getFacetLabel('tooiCategorieNaam', {}, false)).toBe('Tooi Categorie Naam')

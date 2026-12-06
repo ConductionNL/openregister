@@ -5,7 +5,7 @@ exports[`list page entities renders its header 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Entities</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Hide Filters</slot-default>
+      <slot-default> t:Hide filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -22,7 +22,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Entities</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Hide Filters</slot-default>
+<slot-default> t:Hide filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -68,7 +68,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Entities</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Hide Filters</slot-default>
+<slot-default> t:Hide filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -116,7 +116,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <th scope="col">t:Value</th>
 <th scope="col">t:Type</th>
 <th scope="col">t:Category</th>
-<th scope="col">t:Detected At</th>
+<th scope="col">t:Detected at</th>
 <th scope="col">t:Relations</th>
 <th scope="col" class="tableColumnActions">t:Actions</th>
 </tr>
@@ -168,7 +168,7 @@ exports[`list page entities renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Entities</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Hide Filters</slot-default>
+<slot-default> t:Hide filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -234,7 +234,7 @@ exports[`list page entities toggles the filters 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Entities</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Hide Filters</slot-default>
+      <slot-default> t:Hide filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -346,7 +346,7 @@ exports[`list page files renders its header 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Files</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Show Filters</slot-default>
+      <slot-default> t:Show filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -363,7 +363,7 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Files</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -403,7 +403,7 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Files</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -434,13 +434,13 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
 <table class="filesTable">
 <thead>
 <tr>
-<th scope="col" class="column-filename sortable">t:File Name </th>
+<th scope="col" class="column-filename sortable">t:File name </th>
 <th scope="col" class="column-mimetype">t:Type</th>
 <th scope="col" class="column-size sortable">t:Size </th>
 <th scope="col" class="column-chunks sortable">t:Chunks </th>
 <th scope="col" class="column-entities sortable">t:Entities </th>
-<th scope="col" class="column-risk sortable">t:Risk Level </th>
-<th scope="col" class="column-extracted sortable">t:Extracted At <span class="sort-indicator">▼</span>
+<th scope="col" class="column-risk sortable">t:Risk level </th>
+<th scope="col" class="column-extracted sortable">t:Extracted at <span class="sort-indicator">▼</span>
 </th>
 <th scope="col" class="column-actions">t:Actions</th>
 </tr>
@@ -476,7 +476,7 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:View Error</slot-default>
+<slot-default> t:View error</slot-default>
 <slot-icon>
 <x-alertcircleoutline size="20">
 </x-alertcircleoutline>
@@ -521,7 +521,7 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Files</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -571,7 +571,7 @@ exports[`list page files renders loading, empty and filled, and its menus reach 
     ],
   ],
   [
-    "t:View Error",
+    "t:View error",
     [
       "showError",
       1,
@@ -588,7 +588,7 @@ exports[`list page files toggles the filters 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Files</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Hide Filters</slot-default>
+      <slot-default> t:Hide filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -695,7 +695,7 @@ exports[`list page templates renders its header 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Templates</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Show Filters</slot-default>
+      <slot-default> t:Show filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -712,7 +712,7 @@ exports[`list page templates renders loading, empty and filled, and its menus re
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Templates</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -752,7 +752,7 @@ exports[`list page templates renders loading, empty and filled, and its menus re
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Templates</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -785,7 +785,7 @@ exports[`list page templates renders loading, empty and filled, and its menus re
 <x-th>t:Name</x-th>
 <x-th>t:Type</x-th>
 <x-th>t:Description</x-th>
-<x-th>t:Updated At</x-th>
+<x-th>t:Updated at</x-th>
 <x-th>t:Actions</x-th>
 </x-thead>
 <x-tbody>
@@ -821,7 +821,7 @@ exports[`list page templates renders loading, empty and filled, and its menus re
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Templates</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -881,7 +881,7 @@ exports[`list page templates toggles the filters 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Templates</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Hide Filters</slot-default>
+      <slot-default> t:Hide filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -990,7 +990,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhook Logs</h1>
 <x-ncbutton variant="tertiary">
-<slot-default> t:Back to Webhooks</slot-default>
+<slot-default> t:Back to webhooks</slot-default>
 <slot-icon>
 <x-arrowleft size="20">
 </x-arrowleft>
@@ -1031,7 +1031,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhook Logs</h1>
 <x-ncbutton variant="tertiary">
-<slot-default> t:Back to Webhooks</slot-default>
+<slot-default> t:Back to webhooks</slot-default>
 <slot-icon>
 <x-arrowleft size="20">
 </x-arrowleft>
@@ -1064,7 +1064,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <x-th>t:Webhook</x-th>
 <x-th>t:Event</x-th>
 <x-th>t:Status</x-th>
-<x-th>t:Status Code</x-th>
+<x-th>t:Status code</x-th>
 <x-th>t:Attempt</x-th>
 <x-th>t:Created</x-th>
 <x-th>t:Error</x-th>
@@ -1109,7 +1109,7 @@ exports[`list page webhookLogs renders loading, empty and filled, and its menus 
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhook Logs</h1>
 <x-ncbutton variant="tertiary">
-<slot-default> t:Back to Webhooks</slot-default>
+<slot-default> t:Back to webhooks</slot-default>
 <slot-icon>
 <x-arrowleft size="20">
 </x-arrowleft>
@@ -1248,7 +1248,7 @@ exports[`list page webhooks renders its header 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Webhooks</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Show Filters</slot-default>
+      <slot-default> t:Show filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>
@@ -1265,7 +1265,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhooks</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -1279,7 +1279,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 </div>
 <div class="viewActions">
 <x-ncbutton variant="primary">
-<slot-default> t:Create Webhook</slot-default>
+<slot-default> t:Create webhook</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
@@ -1312,7 +1312,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhooks</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -1327,7 +1327,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 </div>
 <div class="viewActions">
 <x-ncbutton variant="primary">
-<slot-default> t:Create Webhook</slot-default>
+<slot-default> t:Create webhook</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
@@ -1353,8 +1353,8 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 <x-th>t:URL</x-th>
 <x-th>t:Method</x-th>
 <x-th>t:Status</x-th>
-<x-th>t:Last Triggered</x-th>
-<x-th>t:Success Rate</x-th>
+<x-th>t:Last triggered</x-th>
+<x-th>t:Success rate</x-th>
 <x-th>t:Actions</x-th>
 </x-thead>
 <x-tbody>
@@ -1395,7 +1395,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:View Logs</slot-default>
+<slot-default> t:View logs</slot-default>
 <slot-icon>
 <x-filedocumentoutline size="20">
 </x-filedocumentoutline>
@@ -1456,7 +1456,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:View Logs</slot-default>
+<slot-default> t:View logs</slot-default>
 <slot-icon>
 <x-filedocumentoutline size="20">
 </x-filedocumentoutline>
@@ -1489,7 +1489,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 <div class="viewHeaderTitle">
 <h1 class="viewHeaderTitleIndented">t:Webhooks</h1>
 <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-<slot-default> t:Show Filters</slot-default>
+<slot-default> t:Show filters</slot-default>
 <slot-icon>
 <x-filtervariant size="20">
 </x-filtervariant>
@@ -1503,7 +1503,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
 </div>
 <div class="viewActions">
 <x-ncbutton variant="primary">
-<slot-default> t:Create Webhook</slot-default>
+<slot-default> t:Create webhook</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
@@ -1557,7 +1557,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
     ],
   ],
   [
-    "t:View Logs",
+    "t:View logs",
     [
       "viewLogs",
       1,
@@ -1592,7 +1592,7 @@ exports[`list page webhooks renders loading, empty and filled, and its menus rea
     ],
   ],
   [
-    "t:View Logs",
+    "t:View logs",
     [
       "viewLogs",
       2,
@@ -1623,7 +1623,7 @@ exports[`list page webhooks toggles the filters 1`] = `
   <div class="viewHeaderTitle">
     <h1 class="viewHeaderTitleIndented">t:Webhooks</h1>
     <x-ncbutton variant="tertiary" aria-label="t:Toggle search sidebar">
-      <slot-default> t:Hide Filters</slot-default>
+      <slot-default> t:Hide filters</slot-default>
       <slot-icon>
         <x-filtervariant size="20"></x-filtervariant>
       </slot-icon>

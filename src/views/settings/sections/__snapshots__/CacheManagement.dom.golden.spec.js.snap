@@ -71,7 +71,7 @@ exports[`cache management renders while busy 1`] = `
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 t:Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">3 MB</span>
 <span class="metric-label">t:Memory used</span>
@@ -259,7 +259,7 @@ exports[`cache management renders with low figures 1`] = `
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 t:Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">0 B</span>
 <span class="metric-label">t:Memory used</span>
@@ -445,7 +445,7 @@ exports[`cache management renders with statistics 1`] = `
 </div>
 </div>
 <div class="cache-overview-card">
-<h4>💾 t:Total Size</h4>
+<h4>💾 t:Total size</h4>
 <div class="cache-metric">
 <span class="metric-value">3 MB</span>
 <span class="metric-label">t:Memory used</span>

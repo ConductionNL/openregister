@@ -40,7 +40,7 @@ describe('PublishRegister', () => {
 
 	it('passes the register texts, translating the visible ones', () => {
 		expect(computed.copy.call({})).toEqual({
-			title: '[openregister] Publish Register OAS to GitHub',
+			title: '[openregister] Publish register OAS to GitHub',
 			entityHeading: '[openregister] Register',
 			filePathPlaceholder: '[openregister] e.g., lib/settings/register.json',
 			filePathHint: '[openregister] Path where the register OAS file will be saved in the repository',
