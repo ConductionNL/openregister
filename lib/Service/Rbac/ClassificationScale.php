@@ -68,6 +68,8 @@ final class ClassificationScale {
 	 * @param array<int, array{group: string, level: string}> $clearances Group to level mappings.
 	 * @param string|null                                     $default    The level of a principal no mapping names.
 	 * @param bool                                            $bindsAdmin Whether an administrator is cleared from the mappings.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		private readonly string $property,

@@ -70,6 +70,8 @@ final class ArchiveExtraction {
 	 *
 	 * @param string $archiveType The archive MIME type.
 	 * @param bool   $supported   Whether the archive type is opened at all.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly string $archiveType,

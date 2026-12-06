@@ -51,6 +51,8 @@ final class MetadataMask {
 	 * @param bool                  $active        False for the plain sanitiser run (sentinel, nothing named).
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		private readonly array $substitutions = [],
