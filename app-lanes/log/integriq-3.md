@@ -40,3 +40,4 @@ DONE
 - 2026-12-06T01:47:02Z PR OVERFLOW design-system#1391: English weekday labels in the screens i18n common catalogue (LpToday en said Donderdag); MERGE PLEASE queued.
 - 2026-12-06T01:48:29Z START OVERFLOW nextcloud-vue/people-starts-label-optional (new change: showFields.starts false hides 'Starts Thursday', board LpToday New colleagues draws none; from launchpad#3578's measurement) branch app-lane/integriq-3/people-starts-label-optional (lease overflow-nextcloud-vue-people-starts-label-optional)
 - 2026-12-06T01:49:58Z PR OVERFLOW nextcloud-vue#3073: people-starts-label-optional built (code, jest, docs; 2 tasks left: launchpad seed after -dev, LpToday re-measure); MERGE PLEASE queued. Lease released.
+- 2026-12-06T01:51:14Z CLOSED own nextcloud-vue#3071 as duplicate of #3072 (decidiq lane, same DqTaken funnel fix, broader); queue line withdrawn.
