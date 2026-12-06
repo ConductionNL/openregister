@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
 import { BATCH, FIRST_BATCH, renderInBatches, whenIdle } from './renderInBatches.js'
 
