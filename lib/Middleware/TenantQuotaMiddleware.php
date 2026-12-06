@@ -98,7 +98,7 @@ class TenantQuotaMiddleware extends Middleware {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCP\AppFramework\Http\TenantQuotaExceededException
+	 * @throws TenantQuotaExceededException
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 *
