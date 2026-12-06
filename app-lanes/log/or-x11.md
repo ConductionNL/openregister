@@ -11,3 +11,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:49:16Z PR openregister#13395 (head e6410198) lib/Files 19 -> 2 uncalled, 7 files / 43 tests, tests/Unit/Files 1670 OK; MERGE PLEASE updated
 - 2026-12-06T16:51:10Z PR openregister#13394 (head efb18c22) + MagicMapperLinkedToDirectTest; lib/Db uncalled 24 -> 4; MagicMapper folder 2589 OK
 - 2026-12-06T16:52:45Z PR openregister#13394 (head 453b4a42) + MagicMapperDeletedAcrossDirectTest; lib/Db uncalled 24 -> 3. Shards on main ad85315a: tests/Unit/Controller 10978 OK, Search 1810 OK, Notifications 1810 OK (only red found today: UploadServiceTest, fixed in #13395)
+- 2026-12-06T16:54:28Z SHARDS on main ad85315a (every tests/Unit folder except Service and Architecture, OCP-from-vendor bootstrap): all OK except Platform RoutePostureTest (fixed in PR openregister#13396) and Files UploadServiceTest (fixed in #13395). PR #13395 + extractEntities test (lib/Files uncalled 19 -> 1)
