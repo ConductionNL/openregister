@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgesOptionsCheck;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,9 +57,8 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 	 * @param mixed $pin The pin value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badPinProvider
 	 */
+	#[DataProvider('badPinProvider')]
 	public function testABadPinIsRefused(mixed $pin): void {
 		$this->assertSame([$this->error(self::PIN)], (new LifecycleEdgesOptionsCheck())->errors(['pin' => $pin]));
 	}
@@ -80,9 +80,8 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 	 * @param mixed $defaults The defaults value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badShapeProvider
 	 */
+	#[DataProvider('badShapeProvider')]
 	public function testDefaultsThatAreNotAMapAreRefused(mixed $defaults): void {
 		$this->assertSame([$this->error(self::SHAPE)], (new LifecycleEdgesOptionsCheck())->errors(['defaults' => $defaults]));
 	}
@@ -120,9 +119,8 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 	 * @param mixed  $value Its value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider wrongKindProvider
 	 */
+	#[DataProvider('wrongKindProvider')]
 	public function testLabelAndRequiresMustBeNonEmptyStrings(string $key, mixed $value): void {
 		$this->assertSame(
 			[$this->error("x-openregister-lifecycle.edges.defaults.$key must be a non-empty string.")],
@@ -146,9 +144,8 @@ class LifecycleEdgesOptionsCheckTest extends TestCase {
 	 * @param mixed $actions The actions value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badActionsProvider
 	 */
+	#[DataProvider('badActionsProvider')]
 	public function testActionsMustBeAList(mixed $actions): void {
 		$this->assertSame(
 			[$this->error('x-openregister-lifecycle.edges.defaults.actions must be a list.')],
