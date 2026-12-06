@@ -300,6 +300,11 @@ the guard refuses is listed with `blocked: true` and the guard's message as its
 click. A guard that cannot be resolved or throws leaves the edge as listed; the
 move itself is still checked when it is taken.
 
+An `inputs` entry (on a transition, an edge or `edges.defaults`) may say
+`"offer": false`: the move accepts the field, but the available actions do not
+list it, so a generic move list does not ask for it. Use it for a field an app
+fills from its own screen, such as a comment its own dialog collects.
+
 It fails closed. With no matching definition, every move is refused with
 `lifecycle-edges-no-definition`; with two, with
 `lifecycle-edges-ambiguous-definition` (OpenRegister never picks one). An edge
