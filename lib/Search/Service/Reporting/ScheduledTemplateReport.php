@@ -33,13 +33,14 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 
 /**
  * Options and run of the report-template kind.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
  */
-class ScheduledTemplateReport {
+class ScheduledTemplateReport implements ScheduledTemplateReportInterface {
 
 	/**
 	 * The kind this class runs.
@@ -76,6 +77,21 @@ class ScheduledTemplateReport {
 		private readonly MagicObjectFinderInterface $objectMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * Validate and normalise the options of a report-template report (the contract's instance form of options()).
+	 *
+	 * @param mixed $options The submitted options.
+	 *
+	 * @return array{templateId: string, period: string, format: string} The options.
+	 *
+	 * @throws InvalidArgumentException When they are not valid.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 */
+	public function normaliseOptions(mixed $options): array {
+		return self::options(options: $options);
+	}//end normaliseOptions()
 
 	/**
 	 * Validate and normalise the options of a report-template report.
