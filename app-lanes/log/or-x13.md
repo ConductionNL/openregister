@@ -13,3 +13,4 @@
 - 2026-12-06T21:25:52Z MERGED openregister#13521 (321d24a6, coordinator): eleven entity doubles real, 52 left. or-x13 has no open PRs, no leases. [skip ci]
 - 2026-12-06T22:14:41Z run start (or-x13 run 3, session-20261206T221432-fbc62954). No DONE line, no open START. Re-surveyed the 31 open OR changes on main a65ae347: all but unit-test-coverage blocked, external or leased (legacy-quality-cleanup by or-x14). PHASE 1 BUILD
 - 2026-12-06T22:14:41Z START OVERFLOW openregister/unit-test-coverage (Use Real Entity Instances: the jsonSerialize-golden entity doubles left after run 2) branch app-lane/or-x13/utc-real-entities-goldens [skip ci]
+- 2026-12-06T22:21:54Z PR openregister#13538 (branch app-lane/or-x13/utc-real-entities-goldens): thirteen more entity doubles real (43 -> 30 left; the 30 read and listed in tasks.md). Merge refused -> MERGE PLEASE. [skip ci]
