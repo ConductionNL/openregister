@@ -119,12 +119,12 @@ interface MagicTableLocatorInterface extends RegisterSchemaPairsInterface {
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
+	 * @param Register $register The register to check
 	 * @param Schema $schema The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool;
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool;
 
 	/**
 	 * BACKWARD COMPATIBILITY: Check if MagicMapper is enabled for a schema only

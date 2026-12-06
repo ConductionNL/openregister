@@ -778,47 +778,49 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
-	 * @param Schema $schema The schema to check
+	 * Answers what the read and write paths use: the register's magic-mapping
+	 * configuration for this schema (by id or slug), or the global app flag.
+	 *
+	 * @param Register $register The register to check
+	 * @param Schema   $schema   The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_register is for future per-register overrides; check uses schema config and global flag only
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool {
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
+		$schemaId = $schema->getId();
+		if ($schemaId !== null
+			&& $register->isMagicMappingEnabledForSchema(schemaId: (int) $schemaId, schemaSlug: $schema->getSlug()) === true
+		) {
+			return true;
+		}
+
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabled()
 
 	/**
 	 * BACKWARD COMPATIBILITY: Check if MagicMapper is enabled for a schema only
 	 *
+	 * Magic mapping is configured per register, so without a register only the
+	 * global app flag can answer. A schema's own configuration never holds the
+	 * switch (Schema::setConfiguration does not keep a `magicMapping` key).
+	 *
 	 * @param Schema $schema The schema to check
 	 *
 	 * @deprecated Use isMagicMappingEnabled(Register, Schema) instead
 	 * @return bool True if MagicMapper should be used for this schema
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) kept for the deprecated signature
 	 */
 	public function isMagicMappingEnabledForSchema(Schema $schema): bool {
-		// For backward compatibility, just check schema config without register context.
-		return $this->schemaOrGlobalMagicMapping(schema: $schema);
+		return $this->globalMagicMapping();
 	}//end isMagicMappingEnabledForSchema()
 
 	/**
-	 * Whether the schema's configuration enables magic mapping, else whether it is enabled globally.
+	 * Whether magic mapping is enabled globally (app config `magic_mapping_enabled`).
 	 *
-	 * @param Schema $schema The schema to check
-	 *
-	 * @return bool True if MagicMapper should be used for this schema
+	 * @return bool True when the global flag is 'true'
 	 */
-	private function schemaOrGlobalMagicMapping(Schema $schema): bool {
-		// Enable magic mapping if explicitly enabled in schema config.
-		$configuration = $schema->getConfiguration();
-		if (is_array($configuration) === true && ($configuration['magicMapping'] ?? null) === true) {
-			return true;
-		}
-
-		// Check global configuration.
-		$globalEnabled = $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false');
-
-		return $globalEnabled === 'true';
-	}//end schemaOrGlobalMagicMapping()
+	private function globalMagicMapping(): bool {
+		return $this->appConfig->getValueString('openregister', 'magic_mapping_enabled', 'false') === 'true';
+	}//end globalMagicMapping()
 }//end class

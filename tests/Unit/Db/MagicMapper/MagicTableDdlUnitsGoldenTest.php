@@ -220,16 +220,25 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 
 	public function testMagicMappingEnabled(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->expects($this->exactly(4))->method('getValueString')
+		$appConfig->expects($this->exactly(5))->method('getValueString')
 			->with('openregister', 'magic_mapping_enabled', 'false')
-			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'true');
+			->willReturnOnConsecutiveCalls('false', 'true', 'false', 'false', 'true');
 		$handler = $this->handler(appConfig: $appConfig, db: $this->createMock(IDBConnection::class));
 
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => true])));
-		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
-		$this->assertFalse($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 1])));
-		$this->assertTrue($handler->isMagicMappingEnabled(new Register(), $this->schemaWith(['magicMapping' => 'true'])));
-		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(null)));
+		$register = new Register();
+		$register->setConfiguration(['schemas' => ['7' => ['magicMapping' => true]]]);
+		$listed   = $this->schemaWith(null, id: 7, slug: 'cars');
+		$unlisted = $this->schemaWith(['magicMapping' => true], id: 8, slug: 'boats');
+
+		// The register's entry decides without reading the global flag.
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $listed));
+		// A schema's own magicMapping is not the switch: the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, $unlisted));
+		$this->assertTrue($handler->isMagicMappingEnabled($register, $unlisted));
+		// An unsaved schema (no id) falls to the global flag.
+		$this->assertFalse($handler->isMagicMappingEnabled($register, $this->schemaWith(null)));
+		// Without a register only the global flag answers.
+		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
 		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith([])));
 	}//end testMagicMappingEnabled()
 
@@ -360,9 +369,11 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	 *
 	 * @return Schema&MockObject
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
+	private function schemaWith(?array $configuration, ?int $id=null, ?string $slug=null): Schema&MockObject {
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema->method('getId')->willReturn($id);
+		$schema->method('getSlug')->willReturn($slug);
 		return $schema;
 	}//end schemaWith()
 

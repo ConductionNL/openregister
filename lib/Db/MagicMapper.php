@@ -4518,15 +4518,13 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	/**
 	 * Check if MagicMapper is enabled for a register+schema combination
 	 *
-	 * @param Register $_register The register to check
+	 * @param Register $register The register to check
 	 * @param Schema $schema The schema to check
 	 *
 	 * @return bool True if MagicMapper should be used for this register+schema
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
-	public function isMagicMappingEnabled(Register $_register, Schema $schema): bool {
-		return $this->tableHandler->isMagicMappingEnabled(_register: $_register, schema: $schema);
+	public function isMagicMappingEnabled(Register $register, Schema $schema): bool {
+		return $this->tableHandler->isMagicMappingEnabled(register: $register, schema: $schema);
 	}//end isMagicMappingEnabled()
 
 	/**
