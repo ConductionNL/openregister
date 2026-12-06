@@ -26,5 +26,7 @@ Asked for by dossiq `gate-23-exceptions-retired` task 4.1 (dossiq retires `Statu
 
 - [x] 4.1 `docs/` lifecycle page: the `edges` block with dossiq's `workflowTemplate` as the example.
   - `docs/features/workflow-automation.md` "Edges mode (`edges`)", beside graph mode.
-- [ ] 4.2 Live check on Nextcloud 34 + PostgreSQL 16: a schema with `edges` over a definition object offers only the listed moves, refuses a direct write outside them and runs an edge's action.
-- [ ] 4.3 Tell dossiq (`gate-23-exceptions-retired` 4.1 ticks; its follow-up change declares `edges` on `case.status` and retires `StatusTransitionService`).
+- [x] 4.2 Live check on Nextcloud 34 + PostgreSQL 16: a schema with `edges` over a definition object offers only the listed moves, refuses a direct write outside them and runs an edge's action.
+  - Done 6 Dec 2026 (dossiq-1) on Nextcloud 34.0 + PostgreSQL 16.15, OpenRegister main 1d6a8236: schema save accepted a `dossier` schema with `edges` over a `route` definition; with one published route (start ontvangen->in-behandeling, weiger ontvangen->buiten-behandeling, sluit in-behandeling->afgehandeld) a PUT to `afgehandeld` answered 422 `lifecycle-invalid-transition`, POST transition `sluit` answered 422 "not allowed from current state", `start` moved the case to `in-behandeling`, available-actions then listed only `sluit`; a case of a type without a route listed no actions and its PUT answered `lifecycle-edges-no-definition`; with a second published route the PUT answered `lifecycle-edges-ambiguous-definition`; nextcloud.log had no TypeError, QueryException or unresolved service. Edge actions are covered by unit tests only (no registered action on the bare instance).
+- [x] 4.3 Tell dossiq (`gate-23-exceptions-retired` 4.1 ticks; its follow-up change declares `edges` on `case.status` and retires `StatusTransitionService`).
+  - dossiq#8509, #8511 and the archive PR tick dossiq `gate-23-exceptions-retired` 4.1.
