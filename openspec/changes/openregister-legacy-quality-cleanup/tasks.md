@@ -109,6 +109,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 10 (or-x8 run 15, 6 Dec): NumberOfChildren on TargetedMigrationStep (124) and LogicNodeBase (16) is a reasoned
       class suppression: both are base classes every migration step / logic node extends by design. Left: SaveObject 42 and
       ObjectService 42 fields.
+      Slices 11-15 (or-x8 run 16, 6 Dec; #13265 #13266 #13270 #13277 #13282): SaveObject TooManyFields 42 -> 21. Collaborators it
+      copied out of its constructor bundle are read through the bundle's own groups ($properties, $values, $tenancy, $records,
+      $runtime); the six first-use helpers sit in SaveHelperMemo behind memo(), the cascade state in SaveCascadeState behind
+      cascade(). Left: SaveObject 21 (four mappers, the platform four, lookups, per-save flags, the three promoted handlers),
+      ObjectService 42.
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
