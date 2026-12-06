@@ -321,18 +321,16 @@ class DeletedController extends Controller {
 			// single table for searchObjectsPaginated() to query without a
 			// register/schema context — it always fell through to an empty
 			// result. Scan every magic table for soft-deleted rows directly.
-			$deletedObjects = $this->services->store->objectEntityMapper->findDeletedAcrossAllMagicTables(
+			// The page and its total from one walk over the magic tables.
+			$deleted = $this->services->store->objectEntityMapper->findDeletedPageAcrossAllMagicTables(
 				limit: $params['limit'],
 				offset: $params['offset'],
 				_rbac: $scoped,
 				_multitenancy: $scoped,
 				filter: $filter
 			);
-			$total = $this->services->store->objectEntityMapper->countDeletedAcrossAllMagicTables(
-				_rbac: $scoped,
-				_multitenancy: $scoped,
-				filter: $filter
-			);
+			$deletedObjects = $deleted['objects'];
+			$total          = $deleted['total'];
 
 			// Same render boundary as a live row: no write-only or unreadable property leaves.
 			$deletedObjects = array_values($deletedObjects);

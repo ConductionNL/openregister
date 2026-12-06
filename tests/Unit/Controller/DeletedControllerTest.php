@@ -100,8 +100,7 @@ class DeletedControllerTest extends TestCase {
 		// index() now scans every magic table for soft-deleted rows directly
 		// (the register/schema-less searchObjectsPaginated path always returned
 		// empty — BUG-1).
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([]);
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(0);
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 0]);
 
 		$result = $this->controller->index();
 
@@ -111,10 +110,31 @@ class DeletedControllerTest extends TestCase {
 		$this->assertArrayHasKey('total', $data);
 	}
 
+	/**
+	 * The list reads its page and its total in one walk over the magic tables: no separate count walk.
+	 *
+	 * @return void
+	 */
+	public function testIndexReadsThePageAndItsTotalInOneWalk(): void {
+		$this->request->method('getParams')->willReturn(['_limit' => '5', '_page' => '2']);
+		$this->userSession->method('getUser')->willReturn(null);
+
+		$this->objectMapper->expects($this->once())->method('findDeletedPageAcrossAllMagicTables')
+			->with(5, 5, true, true, $this->isInstanceOf(\OCA\OpenRegister\Db\MagicMapper\DeletedFilter::class))
+			->willReturn(['objects' => [], 'total' => 7]);
+		$this->objectMapper->expects($this->never())->method('findDeletedAcrossAllMagicTables');
+		$this->objectMapper->expects($this->never())->method('countDeletedAcrossAllMagicTables');
+
+		$result = $this->controller->index();
+
+		$this->assertEquals(200, $result->getStatus());
+		$this->assertSame(7, $result->getData()['total']);
+	}
+
 	public function testIndexException(): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->userSession->method('getUser')->willReturn(null);
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')
 			->willThrowException(new \Exception('Error'));
 
 		$result = $this->controller->index();
@@ -534,8 +554,7 @@ class DeletedControllerTest extends TestCase {
 		]);
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->objectMapper->method('findDeletedAcrossAllMagicTables')->willReturn([]);
-		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturn(0);
+		$this->objectMapper->method('findDeletedPageAcrossAllMagicTables')->willReturn(['objects' => [], 'total' => 0]);
 
 		$result = $this->controller->index();
 

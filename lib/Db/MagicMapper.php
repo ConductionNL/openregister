@@ -6517,7 +6517,58 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
-		$filter ??= new DeletedFilter();
+		return $this->newestFirstPage(
+			items: $this->deletedItemsAcross(access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy], filter: ($filter ?? new DeletedFilter())),
+			page: $page
+		);
+	}//end findDeletedAcross()
+
+	/**
+	 * One page of the soft-deleted objects the caller may read, with how many there are in all, from one walk.
+	 *
+	 * The page is exactly what findDeletedAcrossAllMagicTables() answers. The
+	 * total is the number of objects that walk found before it took the page,
+	 * so it never counts a row the listing would not return; the trash list
+	 * reads both with one scan of the magic tables instead of two.
+	 *
+	 * @param int|null           $limit         Maximum rows to return.
+	 * @param int|null           $offset        Rows to skip (pagination).
+	 * @param bool               $_rbac         Apply the schema's read rules for the caller (false only for an admin or system caller).
+	 * @param bool               $_multitenancy Apply the organisation boundary for the caller.
+	 * @param DeletedFilter|null $filter        Only this register, schema and deletion window; null reads the whole bin.
+	 *
+	 * @return array{objects: ObjectEntity[], total: int} The page and the number of deleted objects in all.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-the-trash-list-reads-its-page-and-its-total-in-one-walk
+	 */
+	public function findDeletedPageAcrossAllMagicTables(
+		?int $limit=null,
+		?int $offset=null,
+		bool $_rbac=true,
+		bool $_multitenancy=true,
+		?DeletedFilter $filter=null,
+	): array {
+		$items = $this->deletedItemsAcross(access: ['rbac' => $_rbac, 'multitenancy' => $_multitenancy], filter: ($filter ?? new DeletedFilter()));
+
+		return [
+			'objects' => $this->newestFirstPage(items: $items, page: new ListQuery(limit: ($limit ?? ListQuery::UNBOUNDED), offset: $offset)),
+			'total'   => count($items),
+		];
+	}//end findDeletedPageAcrossAllMagicTables()
+
+	/**
+	 * Every soft-deleted row of the magic tables the caller may read, within the filter, with its raw `_updated` sort key.
+	 *
+	 * @param array{rbac: bool, multitenancy: bool} $access Whether to apply RBAC and multitenancy.
+	 * @param DeletedFilter                         $filter The register, schema and deletion window.
+	 *
+	 * @return list<array{entity: ObjectEntity, sortKey: string}> The items, in table order.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	private function deletedItemsAcross(array $access, DeletedFilter $filter): array {
+		$_rbac = $access['rbac'];
+		$_multitenancy = $access['multitenancy'];
 		$deletedCol = 't.' . self::METADATA_PREFIX . 'deleted';
 		$updatedCol = self::METADATA_PREFIX . 'updated';
 
@@ -6569,8 +6620,8 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 			}//end try
 		}//end foreach
 
-		return $this->newestFirstPage(items: $items, page: $page);
-	}//end findDeletedAcross()
+		return $items;
+	}//end deletedItemsAcross()
 
 	/**
 	 * The deleted rows of one magic table as entities with their raw `_updated` sort key.

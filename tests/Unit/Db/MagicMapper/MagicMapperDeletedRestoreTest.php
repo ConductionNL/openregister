@@ -253,6 +253,64 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 	}//end testFindDeletedAppliesPaginationAfterMerge()
 
 	/**
+	 * One walk answers the page and the total: the total counts every deleted object the walk found, not the page.
+	 *
+	 * @return void
+	 */
+	public function testThePageAndItsTotalComeFromOneWalk(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn($this->resultReturning([['table_name' => 'oc_openregister_table_1_1']]));
+		$this->db->method('prepare')->willReturn($discoverStmt);
+
+		$qb = $this->makeSelectQbReturning(
+			[
+				['_uuid' => 'a', '_updated' => '2024-03-01T00:00:00Z', '_deleted' => '2024-03-02T00:00:00Z'],
+				['_uuid' => 'b', '_updated' => '2024-02-01T00:00:00Z', '_deleted' => '2024-02-02T00:00:00Z'],
+				['_uuid' => 'c', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z'],
+			]
+		);
+		// One table, read once: the total is not a second walk.
+		$this->db->expects($this->once())->method('getQueryBuilder')->willReturn($qb);
+
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(limit: 1, offset: 1, _rbac: false, _multitenancy: false);
+
+		$this->assertSame(3, $page['total']);
+		$this->assertCount(1, $page['objects']);
+		$this->assertSame('b', $page['objects'][0]->getUuid());
+	}//end testThePageAndItsTotalComeFromOneWalk()
+
+	/**
+	 * Without a limit the page is the whole bin and the total its size, as the list and the count answer apart.
+	 *
+	 * @return void
+	 */
+	public function testAnUnboundedPageIsTheWholeBinAndItsTotal(): void {
+		$mapper = $this->makeMapper();
+
+		$discoverStmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+		$discoverStmt->method('execute')->willReturn(
+			$this->resultReturning([['table_name' => 'oc_openregister_table_1_1'], ['table_name' => 'oc_openregister_table_1_2']])
+		);
+		$this->db->method('prepare')->willReturn($discoverStmt);
+		$this->db->method('getQueryBuilder')->willReturnOnConsecutiveCalls(
+			$this->makeSelectQbReturning([['_uuid' => 'older', '_updated' => '2024-01-01T00:00:00Z', '_deleted' => '2024-01-02T00:00:00Z']]),
+			$this->makeSelectQbReturning([['_uuid' => 'newer', '_updated' => '2024-06-01T00:00:00Z', '_deleted' => '2024-06-02T00:00:00Z']])
+		);
+		$this->schemaMapper->method('find')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no schema'));
+
+		$page = $mapper->findDeletedPageAcrossAllMagicTables(_rbac: false, _multitenancy: false);
+
+		$this->assertSame(2, $page['total']);
+		$this->assertSame(['newer', 'older'], array_map(static fn (ObjectEntity $o): string => (string) $o->getUuid(), $page['objects']));
+	}//end testAnUnboundedPageIsTheWholeBinAndItsTotal()
+
+	/**
 	 * Build a SELECT QueryBuilder mock whose executeQuery()->fetchAll()
 	 * returns the given rows; chainable methods return $this.
 	 *
