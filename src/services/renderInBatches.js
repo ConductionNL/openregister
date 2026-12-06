@@ -8,8 +8,8 @@
  * 300-700 ms task during the page load. In batches each task stays short and every
  * item still renders.
  *
- * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
- * @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
  */
 
 /** How many cards mount at once. */
@@ -24,7 +24,7 @@ export const BATCH = 24
  *
  * @param {function(): void} then What to run.
  * @return {function(): void} Cancels the call.
- * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
 export function whenIdle(then) {
 	if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
@@ -48,7 +48,7 @@ export function whenIdle(then) {
  * @param {number} [options.step] How many to add per batch.
  * @param {function(function(): void): function(): void} [options.schedule] Schedules the next batch; returns a cancel function.
  * @return {function(): void} Stops the batches.
- * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches
  */
 export function renderInBatches({ total, onCount, first = FIRST_BATCH, step = BATCH, schedule = whenIdle }) {
 	let count = Math.min(total, Math.max(first, 0))

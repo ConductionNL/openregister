@@ -166,7 +166,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	public function testIndexHandsTheSchemaStatsOnlyFlagToTheService(): void {
 		$this->request->method('getParams')->willReturn(['_schemas' => 'stats', 'schemaId' => 7]);
@@ -180,7 +180,7 @@ class DashboardControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	public function testSchemaStatsOnlyAcceptsOnlyStats(): void {
 		foreach (['stats', 'STATS', ' stats '] as $yes) {

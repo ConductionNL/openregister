@@ -331,7 +331,7 @@ function registerListScope() {
  * that read fails.
  *
  * @return {Promise<Array<object>|null>} The schema list items.
- * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 async function schemaListForJoin() {
 	try {
@@ -352,7 +352,7 @@ async function schemaListForJoin() {
  *
  * @param {object} params The register and schema filter.
  * @return {Promise<Array<object>|null>} The entries as the full read sends them, or null.
- * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 async function joinedRegisters(params) {
 	const [response, schemas] = await Promise.all([
@@ -375,7 +375,7 @@ async function joinedRegisters(params) {
  * @param {object} store The dashboard store.
  * @param {function(): object} params The register and schema filter, read on call.
  * @return {Promise<Array<object>>} The registers.
- * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 async function loadRegisters(store, params) {
 	const scope = params()

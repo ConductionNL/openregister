@@ -389,7 +389,7 @@ export default {
 		/**
 		 * The Objects by Schema rows the table has so far (handed over in batches).
 		 *
-		 * @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
 		 * @return {Array<object>}
 		 */
 		shownSchemaRows() {
@@ -459,7 +459,7 @@ export default {
 		 * change: the first batch at once, the rest when the browser is idle.
 		 * New rows keep at least the count already shown.
 		 *
-		 * @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1
+		 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
 		 */
 		schemaData: {
 			handler() {
@@ -522,7 +522,7 @@ export default {
 	/**
 	 * Stop handing rows to the table when the page goes away.
 	 *
-	 * @spec openspec/changes/or-dashboard-schema-rows-in-batches/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboards-objects-by-schema-table-gets-its-rows-in-batches
 	 * @return {void}
 	 */
 	beforeUnmount() {

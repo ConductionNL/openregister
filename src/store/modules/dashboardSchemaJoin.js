@@ -9,7 +9,7 @@
  * now asks for `_schemas=stats`, which keeps each schema as its id and its dashboard
  * statistics; this puts the schema objects back in place.
  *
- * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 
 /** Keys the schema store adds to a list item that the dashboard answer does not carry. */
@@ -57,7 +57,7 @@ function fullSchemaEntry(schema, stats) {
  * @param {Array<object>} registers The dashboard entries, schemas as `{ id, stats }`.
  * @param {Array<object>} schemas The schema list.
  * @return {Array<object>|null} The entries as the full read sent them, or null.
- * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-2.1
+ * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
  */
 export function joinDashboardSchemas(registers, schemas) {
 	if (!Array.isArray(registers) || !Array.isArray(schemas)) {

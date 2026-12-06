@@ -307,7 +307,7 @@ class DashboardController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-6
 	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.2
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -373,7 +373,7 @@ class DashboardController extends Controller {
 	 *
 	 * @return bool True for `stats` (any case).
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	public static function isSchemaStatsOnly(string $value): bool {
 		return strtolower(trim($value)) === 'stats';

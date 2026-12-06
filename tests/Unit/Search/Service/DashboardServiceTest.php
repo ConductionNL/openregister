@@ -508,7 +508,7 @@ class DashboardServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	public function testSchemaStatsOnlyKeepsEachSchemasIdAndStatistics(): void {
 		$this->registerMapper->method('findAll')->willReturn(
@@ -541,7 +541,7 @@ class DashboardServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-read-schema-stats-only/tasks.md#task-1.1
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
 	 */
 	public function testSchemaStatsOnlyHonoursTheSchemaFilter(): void {
 		$this->registerMapper->method('findAll')->willReturn([$this->createRegisterEntity(1, 'One')]);

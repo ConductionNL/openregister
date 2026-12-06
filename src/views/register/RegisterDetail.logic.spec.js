@@ -281,7 +281,7 @@ describe('RegisterDetail schema cards in batches', () => {
 		delete window.cancelIdleCallback
 	})
 
-	/** @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
 	it('mounts the first 24 cards at once and the rest in idle-time batches', () => {
 		const vm = withSchemas(60)
 
@@ -293,7 +293,7 @@ describe('RegisterDetail schema cards in batches', () => {
 		expect(vm.renderedSchemas).toHaveLength(60)
 	})
 
-	/** @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
 	it('keeps the cards it had when the schema list is refreshed', () => {
 		const vm = withSchemas(60)
 		vm.renderedSchemaCount = 60
@@ -304,7 +304,7 @@ describe('RegisterDetail schema cards in batches', () => {
 		expect(vm.renderedSchemas).toHaveLength(60)
 	})
 
-	/** @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1 */
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
 	it('stops mounting cards when the page goes away', () => {
 		const vm = withSchemas(60)
 		RegisterDetail.watch.loadedSchemas.call(vm)

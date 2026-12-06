@@ -246,3 +246,65 @@ The answers SHALL be the same as before.
 - **WHEN** the walk counts its tables
 - **THEN** every table SHALL be counted with its filters, as before
 - @e2e exclude {covered by EmptyTablesTest and MagicStatisticsHandlerEmptyTablesTest}
+
+<!-- Added by change dashboard-read-schema-stats-only (archived 2026-12-06). -->
+
+### Requirement: The dashboard read can carry schema ids with their statistics only
+
+`GET /api/dashboard` with `_schemas=stats` SHALL answer the same entries as without
+it, except that each schema in a register entry's `schemas` SHALL be only its `id`
+and its `stats`, in the same order. Without the parameter the answer SHALL be
+unchanged. The dashboard store SHALL read `_schemas=stats` and put back each schema
+from the schema list with its `stats`; when a register lists a schema the list does
+not hold, or a read fails, it SHALL read the full answer.
+
+#### Scenario: a fleet install
+- **GIVEN** 32 registers listing 405 schema entries
+- **WHEN** the dashboard store loads its registers
+- **THEN** the answer SHALL carry each schema as `{ id, stats }`
+- **AND** the store SHALL hold the same registers and schemas as the full answer gave
+- @e2e exclude {the store state has no screen of its own; covered by dashboardSchemaJoin.spec.js and the live comparison}
+
+#### Scenario: a schema the reader's list does not show
+- **GIVEN** a register lists a schema id that the schema list does not hold
+- **WHEN** the dashboard store loads its registers
+- **THEN** it SHALL read the full answer and hold it as before
+- @e2e exclude {covered by dashboardSchemaJoin.spec.js}
+
+<!-- Added by change or-dashboard-schema-rows-in-batches (archived 2026-12-06). -->
+
+### Requirement: The dashboard's Objects by Schema table gets its rows in batches
+
+The OpenRegister dashboard SHALL give its Objects by Schema table the first 24 rows when
+the chart data arrives and the remaining rows in batches of 24 when the browser is idle,
+until the table holds every row in the chart data's order. When the chart data changes,
+the table SHALL keep at least the rows it showed. Leaving the page SHALL stop the batches.
+
+#### Scenario: a fleet install with 378 schemas in the chart
+- **GIVEN** the objects-by-schema chart data holds 378 entries
+- **WHEN** an administrator opens the dashboard
+- **THEN** the table SHALL show 24 rows with the answer
+- **AND** it SHALL hold all 378 rows after the idle-time batches
+- @e2e exclude {batching is a timing property; covered by DashboardIndex.methods.spec.js and the live long-task measurement}
+
+<!-- Added by change register-detail-schema-cards-in-batches (archived 2026-12-06). -->
+
+### Requirement: The register page mounts its schema cards in batches
+
+The register detail page SHALL mount the first 24 schema cards at once and the remaining
+cards in batches of 24 when the browser is idle, until every card is mounted. When the
+schema list changes, the page SHALL keep at least the cards it showed. Leaving the page
+SHALL stop the batches.
+
+#### Scenario: a register with 198 schemas
+- **GIVEN** a register that lists 198 schemas
+- **WHEN** an administrator opens its page
+- **THEN** 24 cards SHALL mount with the page
+- **AND** the other cards SHALL mount in idle-time batches of 24 until all 198 show
+- @e2e exclude {batching is a timing property; covered by renderInBatches.spec.js, RegisterDetail.logic.spec.js and the live long-task measurement}
+
+#### Scenario: the schema list refreshes
+- **GIVEN** the page shows 60 cards
+- **WHEN** the schema list is read again
+- **THEN** the page SHALL keep showing at least those 60 cards
+- @e2e exclude {covered by RegisterDetail.logic.spec.js}
