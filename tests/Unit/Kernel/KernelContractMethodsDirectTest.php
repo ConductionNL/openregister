@@ -212,7 +212,11 @@ class KernelContractMethodsDirectTest extends TestCase {
 		);
 
 		(new EntityEventPublisher(dispatcher: $dispatcher))->entityRelationDecisionUpdated(
-			update: new RelationDecisionUpdate(relation: $relation, changedFields: ['decision' => ['previous' => null, 'new' => 'approved']], actingUser: $user)
+			update: new RelationDecisionUpdate(
+				relation: $relation,
+				changedFields: ['decision' => ['previous' => null, 'new' => 'approved']],
+				actingUser: $user
+			)
 		);
 
 		$this->assertInstanceOf(EntityRelationDecisionUpdatedEvent::class, $event);
