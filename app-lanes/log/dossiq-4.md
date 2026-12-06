@@ -98,3 +98,4 @@ PHASE 1 BUILD
 - 2026-12-06T11:09:03Z MERGED OVERFLOW openregister#13155 (7a6c5a7a): unit-test-coverage batch 9: ShareableConfigTypeIdentitiesTest (5; ids/names/topics of the shareable config types pinned).
 - 2026-12-06T11:10:17Z MERGED OVERFLOW openregister#13160 (8941ce98): unit-test-coverage batch 10: FlowHelpersDirectTest (12; FlowNodeRightsGuard::adminMap, FlowRecipientAddresses::policyFor, FlowSend::add; 10/11).
 - 2026-12-06T11:12:11Z MERGED OVERFLOW openregister#13164 (fce32b55): unit-test-coverage batch 11: ObjectReadHelpersDirectTest (14; RevealRelations, RelationScanLevel::withholds, ObjectSlugBatch::fold, RelationTables, DatabaseHealthMetricsProvider::isHealthy, TablesReadScope::sourceId, SavedScopeIds; 11/12).
+- 2026-12-06T11:14:08Z MERGED OVERFLOW openregister#13167 (62bec06e): unit-test-coverage batch 12: ReferenceFilterParserFacetTargetTest (13; facetTarget targets and every refusal; 5/6, survivor equivalent).
