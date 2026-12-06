@@ -114,8 +114,8 @@ final class RunLockRegistryTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
@@ -259,8 +259,8 @@ final class RunLockRegistryTest extends TestCase {
 				$seen = $args;
 				return [
 					'object' => $this->lockedObject(self::RUN_A),
-					'register' => $this->createMock(Register::class),
-					'schema' => $this->createMock(Schema::class),
+					'register' => new Register(),
+					'schema' => new Schema(),
 				];
 			}
 		);

@@ -130,7 +130,7 @@ class StoreInstallTargetTest extends TestCase {
 	 */
 	public function testTheInstallerStampsEachObjectOfADeclaredSchema(): void {
 		$saved   = [];
-		$entity  = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity  = new ObjectEntity();
 		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			callback: static function (array $object) use (&$saved, $entity) {
@@ -169,7 +169,7 @@ class StoreInstallTargetTest extends TestCase {
 	 */
 	public function testAnInstallWithoutATargetIsUnchanged(): void {
 		$saved   = [];
-		$entity  = $this->createMock(originalClassName: ObjectEntity::class);
+		$entity  = new ObjectEntity();
 		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
 		$objects->method('saveObject')->willReturnCallback(
 			callback: static function (array $object) use (&$saved, $entity) {
