@@ -20,3 +20,4 @@
 - 2026-12-06T17:52:55Z MERGED nextcloud-vue#3123 (dialogs 8, by the coordinator); app PRs opencatalogi#3592 keepiq#2041 integriq#4399 still in the MERGE PLEASE window
 - 2026-12-06T17:52:54Z MERGED humaniq#1439 and decidiq#2745 (dialogs 8, by the coordinator)
 - 2026-12-06T17:53:17Z MERGED opencatalogi#3592 keepiq#2041 integriq#4399 (dialogs 8, by the coordinator): the dialogs 8 fleet move is complete for every live-7 PR
+- 2026-12-06T18:20:35Z START live-7 run 3 (live-7-20261206T182025-ffa388e4): coordinator DECISION 17:53:43Z: nextcloud-vue CSS squares the dialogs 8 toast (border-radius 0, keep the coloured edge), branch app-lane/live-7/dialogs8-toast-square-nextcloud-vue
