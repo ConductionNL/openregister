@@ -130,3 +130,4 @@
 - 2026-12-06T07:12:01Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12861 (8400af8e; branch app-lane/or-x10/utc-register-github-publisher, same sub-lease): RegisterGitHubPublisherTest (5); 10/10 mutations (one survivor found the default-branch read, assertion added).
 - 2026-12-06T07:13:45Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12864 (9361554a; branch app-lane/or-x10/utc-register-downloads, same sub-lease): RegisterDownloadsTest (7); 8/8 mutations.
 - 2026-12-06T07:14:50Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12865 (1795e962; branch app-lane/or-x10/utc-read-rate-limit, same sub-lease): ObjectReadRateLimitTest (3); 4/4 mutations.
+- 2026-12-06T07:15:42Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12867 (8dec8122; branch app-lane/or-x10/utc-form-links-index, same sub-lease): FormLinksController::index (3 tests); 3/3 mutations.
