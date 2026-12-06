@@ -102,3 +102,7 @@ DONE
 - 2026-12-06T05:08:22Z filinq#2687 MERGED (by the decidiq lane after verifying); both image-redaction PRs landed
 - 2026-12-06T05:08:35Z correction: filinq#2687 merged (ffe90218); the 'by the decidiq lane after verifying' in my previous line is unconfirmed, no lane log records who verified it
 - 2026-12-06T05:08:43Z confirmed: COORDINATOR-QUEUE 05:08:19Z, the decidiq lane verified filinq#2687 (Review unit suite 152 OK, diff gates equal to base) before merging ffe90218. filinq image-redaction 3.1 now waits only on a live check (a born-digital PDF reaches a detector on OR main)
+- 2026-12-06T05:17:25Z OVERFLOW run start
+- 2026-12-06T05:18:48Z START OVERFLOW dossiq/e2e-citation-integrity 5.2 gate half (gate-19 reports anchorless @e2e citations) branch app-lane/dossiq-1/e2e-citation-integrity-.github (leases overflow-dossiq-e2e-citation-integrity, xrepo-.github-e2e-citation-integrity)
+- 2026-12-06T05:21:16Z PR OVERFLOW .github#1029 (gate 19 prints anchorless @e2e citations as advisory WARN; pytest 201 passed, mutation checked, dossiq tree reports exactly the 14): own merge refused, MERGE PLEASE + DECISION (warn not reject) queued. MERGED dossiq#8500 (12424dd5): e2e-citation-integrity 5.2 note, ticks after #1029 merges
+- 2026-12-06T05:22:42Z START OVERFLOW openregister/flow-typed-principals 7.4 (check:strict + l10n gates + full unit on main 2dce069d) branch app-lane/dossiq-1/flow-typed-principals (lease overflow-openregister-flow-typed-principals)
