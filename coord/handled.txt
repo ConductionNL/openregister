@@ -2623,3 +2623,5 @@ keepiq#2044
 openregister#13525 coordinator merged cloud 2026-12-06T21:54:15Z
 nextcloud-vue#3137 coordinator merged cloud 2026-12-06T21:54:15Z
 dossiq#8621 coordinator merged cloud 2026-12-06T21:54:15Z
+planninq#1478 coordinator merged cloud 2026-12-06T22:00:52Z
+planninq#1477 coordinator merged cloud 2026-12-06T22:00:52Z
