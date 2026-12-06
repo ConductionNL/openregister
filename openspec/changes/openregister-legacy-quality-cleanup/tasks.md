@@ -178,10 +178,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       enforcement, RenderObject, RegisterService, ObjectTree) whose flags are the query-scope `$_rbac` / `$_multitenancy`
       (with `$includeDeleted` where present) carry the reasoned suppression SchemaMapperInterface already used for the same
       flags. Then 97 -> 69: 26 more value objects whose flagged constructor params are promoted `readonly bool` fields
-      (checked per param) get the parameter-object suppression. Left (69): service, controller and interface method flags
-      (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`, ...) and five value objects whose flags are not promoted
-      readonly fields (DictionaryStopwords, CodedValueRules, HealthResponsePolicy, AggregationLayout, ViewAudience); each
-      needs a split method or a parameter object, one cluster per PR.
+      (checked per param) get the parameter-object suppression. Then 69 -> 57: five parameter objects with promoted public
+      (not readonly) bool fields (DictionaryStopwords, CodedValueRules, HealthResponsePolicy, AggregationLayout,
+      ViewAudience) and OpenConnectorHttpProvider::flags(), whose four flags are the fields of the outcome row it builds.
+      Left (57): service, controller and interface method flags (`$hardDelete`, `$force`, `$dryRun`, `$sharedFilesOnly`,
+      `$includeDeleted`, ...); each needs a split method or a parameter object, one cluster per PR.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
