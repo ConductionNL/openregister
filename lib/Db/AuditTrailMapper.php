@@ -286,6 +286,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *   that produced this row.
 	 * - Token: which token, whose, and for which consumer.
 	 * - Organisation context: the organisation code acted for.
+	 * - Acting agent: the MCP agent a tool call was made for.
 	 * - Elevation: the declared action that elevated the write, who ran it,
 	 *   and that it ran as the system (ADR-099).
 	 *
@@ -305,6 +306,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		AuditTrailCollaborators::purposeAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::tokenAttribution(container: $this->container)->apply(auditTrail: $auditTrail);
 		AuditTrailCollaborators::organisationContextAttribution()->apply(auditTrail: $auditTrail);
+		AuditTrailCollaborators::actingAgentAttribution()->apply(auditTrail: $auditTrail);
 		$this->applyElevation(auditTrail: $auditTrail);
 	}//end applyAttributions()
 
