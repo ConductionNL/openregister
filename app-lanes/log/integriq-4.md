@@ -46,3 +46,4 @@ DONE
 - 2026-12-06T18:26:56Z START OVERFLOW dossiq/progress-word-forms (checklist 'item(s)', '1 records still hold', 'of 1 pages', 'of 1 phases done', '1 conflicts') branch app-lane/integriq-4/progress-word-forms (lease overflow-dossiq-progress-word-forms)
 - 2026-12-06T18:28:32Z PR OVERFLOW dossiq#8575 (progress-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T18:29:03Z START OVERFLOW integriq/rules-endpoints-logs-word-forms ('Rule(s) added to endpoint.', 'Endpoint(s) added', retention '1 logs read') branch app-lane/integriq-4/rules-endpoints-logs-word-forms (lease overflow-integriq-rules-endpoints-logs-word-forms)
+- 2026-12-06T18:30:42Z PR OVERFLOW integriq#4401 (rules-endpoints-logs-word-forms, local green; MERGE PLEASE queued)
