@@ -23,3 +23,4 @@
 - 2026-12-06T20:12Z NEEDS-COORDINATOR MERGE PLEASE dossiq#8594 ([skip ci] squash): the merge was refused in this box. It unblocks every kvk and zuiddrecht demo seed at dossiq development head.
 - 2026-12-06T20:12Z KPS: MEASURING kvk run 47695969714 (main; dossiq_ref=c24a28d2 (#8594 branch on 21971faa+) portaliq_ref=290d488c (dev head, contains #3886 #3889) thematiq_ref=ab9c12a9; kvk-PtStatus,kvk-PtSignIn,kvk-PtHome). Run ends (lease released). Next run: read 47695969714 -> reports/kvk/<stamp> + MEASURED; then items (a)-(d) of the 19:32 line.
 - 2026-12-06T20:28Z KCO: dossiq#8594 MERGED 578a18144c82c7eadeea9ebaa9cb9922b9e3af8e [skip ci]; NEEDS-COORDINATOR cleared.
+- 2026-12-06T20:28Z KPS: dossiq#8594 merged by the coordinator (seed fix for empty cast prefixes); the NEEDS-COORDINATOR of 20:12 is answered. Run 47695969714 measures the same change from the branch commit.
