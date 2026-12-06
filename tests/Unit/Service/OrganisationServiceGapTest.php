@@ -291,8 +291,7 @@ class OrganisationServiceGapTest extends TestCase {
 			->method('getUser')
 			->willReturn($user);
 
-		$organisation = $this->createMock(Organisation::class);
-		$organisation->method('hasUser')->willReturn(false);
+		$organisation = new Organisation();
 
 		$this->organisationMapper
 			->method('findByUuid')
