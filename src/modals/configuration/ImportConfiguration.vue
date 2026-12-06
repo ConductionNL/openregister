@@ -321,7 +321,7 @@ import {
 
 		<!-- Synchronization Settings - Always Visible -->
 		<div v-if="!success" class="syncSettings">
-			<h4>{{ t('openregister', 'Synchronization Settings') }}</h4>
+			<h4>{{ t('openregister', 'Synchronization settings') }}</h4>
 			<NcCheckboxRadioSwitch
 				:modelValue="syncEnabled"
 				type="switch"

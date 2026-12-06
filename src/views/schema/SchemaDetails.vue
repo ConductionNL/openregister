@@ -61,7 +61,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 							<template #icon>
 								<PlusCircleOutline />
 							</template>
-							{{ t('openregister', 'Add Property') }}
+							{{ t('openregister', 'Add property') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -221,7 +221,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 
 				<!-- Schema Statistics -->
 				<div v-if="schemaStats" class="statsContainer">
-					<h3>{{ t('openregister', 'Schema Statistics') }}</h3>
+					<h3>{{ t('openregister', 'Schema statistics') }}</h3>
 					<table class="statisticsTable schemaStats">
 						<thead>
 							<tr>

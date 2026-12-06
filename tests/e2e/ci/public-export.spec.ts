@@ -232,7 +232,7 @@ test.describe('open-format export', () => {
 			await row.getByRole('button').last().click()
 			await page.getByRole('menuitem', { name: 'Export' }).click()
 
-			const dialog = page.getByRole('dialog', { name: 'Export Objects' })
+			const dialog = page.getByRole('dialog', { name: 'Export objects' })
 			await expect(dialog).toBeVisible()
 			await dialog.getByRole('combobox').click()
 			await page.getByRole('option', { name: 'XML' }).click()

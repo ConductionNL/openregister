@@ -119,7 +119,7 @@
 										{{ t('openregister', 'Category') }}
 									</th>
 									<th scope="col">
-										{{ t('openregister', 'Detected At') }}
+										{{ t('openregister', 'Detected at') }}
 									</th>
 									<th scope="col">
 										{{ t('openregister', 'Relations') }}

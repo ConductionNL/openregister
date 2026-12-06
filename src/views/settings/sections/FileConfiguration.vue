@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
 		id="section-text-extraction"
-		:name="t('openregister', 'Text Extraction')"
+		:name="t('openregister', 'Text extraction')"
 		:description="t('openregister', 'Configure extraction pipelines for files, objects and detected entities')"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
@@ -22,7 +22,7 @@
 							<MagnifyIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Discover Files') }}
+					{{ t('openregister', 'Discover files') }}
 				</NcActionButton>
 
 				<!-- Extract Pending Files -->
@@ -35,7 +35,7 @@
 							<FileDocumentIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Extract Pending Files') }}
+					{{ t('openregister', 'Extract pending files') }}
 				</NcActionButton>
 
 				<!-- Retry Failed Extractions -->
@@ -48,7 +48,7 @@
 							<RefreshIcon v-else :size="20" />
 						</span>
 					</template>
-					{{ t('openregister', 'Retry Failed Extractions') }}
+					{{ t('openregister', 'Retry failed extractions') }}
 				</NcActionButton>
 			</NcActions>
 		</template>
@@ -74,7 +74,7 @@
 
 		<!-- Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Text Extraction')"
+			:title="t('openregister', 'Text extraction')"
 			icon="📄"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -84,7 +84,7 @@
 					<LabeledSelect
 						v-model="fileSettings.extractionScope"
 						inputId="extraction-scope"
-						:inputLabel="t('openregister', 'Extraction Scope')"
+						:inputLabel="t('openregister', 'Extraction scope')"
 						:options="extractionScopes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
@@ -97,7 +97,7 @@
 					<LabeledSelect
 						v-model="fileSettings.textExtractor"
 						inputId="text-extractor"
-						:inputLabel="t('openregister', 'Text Extraction Engine')"
+						:inputLabel="t('openregister', 'Text extraction engine')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="textExtractors"
 						withIcon
@@ -147,11 +147,11 @@
 				</div>
 
 				<div class="setting-item">
-					<label for="extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
+					<label for="extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionMode"
 						inputId="extraction-mode"
-						:inputLabel="t('openregister', 'Extraction Mode')"
+						:inputLabel="t('openregister', 'Extraction mode')"
 						:disabled="fileSettings.extractionScope.id === 'none'"
 						:options="extractionModes"
 						@update:modelValue="saveSettings" />
@@ -163,7 +163,7 @@
 
 			<!-- Processing Limits -->
 			<div class="processing-limits-section">
-				<h5>⚙️ {{ t('openregister', 'Processing Limits') }}</h5>
+				<h5>⚙️ {{ t('openregister', 'Processing limits') }}</h5>
 
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
@@ -268,17 +268,17 @@
 
 		<!-- Object Text Extraction Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Object Text Extraction')"
+			:title="t('openregister', 'Object text extraction')"
 			icon="📦"
 			:collapsible="true"
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="object-extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
+					<label for="object-extraction-mode">{{ t('openregister', 'Extraction mode') }}</label>
 					<LabeledSelect
 						v-model="objectSettings.extractionMode"
 						inputId="object-extraction-mode"
-						:inputLabel="t('openregister', 'Object Extraction Mode')"
+						:inputLabel="t('openregister', 'Object extraction mode')"
 						:options="extractionModes"
 						@update:modelValue="saveObjectSettings" />
 					<p class="setting-description">
@@ -290,7 +290,7 @@
 
 		<!-- Entity Recognition Settings -->
 		<SettingsCard
-			:title="t('openregister', 'Entity Recognition')"
+			:title="t('openregister', 'Entity recognition')"
 			icon="🔍"
 			:collapsible="true"
 			:defaultCollapsed="true">
@@ -340,7 +340,7 @@
 					<LabeledSelect
 						v-model="fileSettings.entityRecognitionMethod"
 						inputId="entity-recognition-method"
-						:inputLabel="t('openregister', 'Entity Recognition Method')"
+						:inputLabel="t('openregister', 'Entity recognition method')"
 						:options="entityRecognitionMethods"
 						withIcon
 						@update:modelValue="saveSettings" />
@@ -745,7 +745,7 @@
 
 		<!-- Supported File Types -->
 		<SettingsCard
-			:title="t('openregister', 'Supported File Types')"
+			:title="t('openregister', 'Supported file types')"
 			icon="📎"
 			:collapsible="true"
 			:defaultCollapsed="true">

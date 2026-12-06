@@ -75,7 +75,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 									@update:modelValue="toggleSelectAll" />
 							</th>
 							<th scope="col" class="searchTermColumn">
-								{{ t('openregister', 'Search Term') }}
+								{{ t('openregister', 'Search term') }}
 							</th>
 							<th scope="col" class="timestampColumn">
 								{{ t('openregister', 'Timestamp') }}
@@ -93,7 +93,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 								{{ t('openregister', 'Results') }}
 							</th>
 							<th scope="col" class="tableColumnConstrained">
-								{{ t('openregister', 'Execution Time') }}
+								{{ t('openregister', 'Execution time') }}
 							</th>
 							<th scope="col" class="tableColumnActions">
 								{{ t('openregister', 'Actions') }}
@@ -302,7 +302,7 @@ export default {
 					hidden: selected === 0,
 				},
 				{
-					label: t('openregister', 'Cleanup Old Trails'),
+					label: t('openregister', 'Cleanup old trails'),
 					icon: Broom,
 					run: () => this.cleanupSearchTrails(),
 				},
@@ -406,13 +406,13 @@ export default {
 					run: () => this.viewDetails(searchTrail),
 				},
 				{
-					label: t('openregister', 'View Parameters'),
+					label: t('openregister', 'View parameters'),
 					icon: Cog,
 					run: () => this.viewParameters(searchTrail),
 					hidden: !this.hasParameters(searchTrail),
 				},
 				{
-					label: t('openregister', 'Rerun Search'),
+					label: t('openregister', 'Rerun search'),
 					icon: Refresh,
 					run: () => this.rerunSearch(searchTrail),
 					hidden: !searchTrail.searchTerm,
@@ -477,7 +477,7 @@ export default {
 			// Show details in a dialog
 			OC.dialogs.info(
 				details.join('\n'),
-				this.t('openregister', 'Search Trail Details'),
+				this.t('openregister', 'Search trail details'),
 				null,
 				true,
 			)

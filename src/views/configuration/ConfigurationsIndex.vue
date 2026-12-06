@@ -335,8 +335,8 @@ export default {
 			return [
 				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
 				{ key: 'sourceType', label: t('openregister', 'Source') },
-				{ key: 'localVersion', label: t('openregister', 'Local Version') },
-				{ key: 'remoteVersion', label: t('openregister', 'Remote Version') },
+				{ key: 'localVersion', label: t('openregister', 'Local version') },
+				{ key: 'remoteVersion', label: t('openregister', 'Remote version') },
 				{ key: 'status', label: t('openregister', 'Status'), cellClass: 'cn-cell--wrap' },
 				{ key: 'updated', label: t('openregister', 'Updated') },
 			]

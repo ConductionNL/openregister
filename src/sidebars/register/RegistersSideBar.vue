@@ -8,8 +8,8 @@ import { dashboardStore, navigationStore, registerStore } from '../../store/stor
 		ref="sidebar"
 		v-model="activeTab"
 		:name="t('openregister', 'Registers')"
-		:subtitle="t('openregister', 'Register Overview')"
-		:subname="t('openregister', 'Statistics and Metrics')"
+		:subtitle="t('openregister', 'Register overview')"
+		:subname="t('openregister', 'Statistics and metrics')"
 		:open="navigationStore.sidebarState.registers"
 		@update:open="
 			(e) => {
@@ -28,7 +28,7 @@ import { dashboardStore, navigationStore, registerStore } from '../../store/stor
 
 			<!-- System Totals Section -->
 			<SidebarStatsSection
-				:title="t('openregister', 'Register Totals')"
+				:title="t('openregister', 'Register totals')"
 				:loading="dashboardStore.loading">
 				<div v-if="systemTotals" class="statsStack">
 					<CnStatsBlock

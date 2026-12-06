@@ -330,7 +330,7 @@ describe('ExploreSchema selection footer', () => {
 		const wrapper = await dialog()
 		wrapper.vm.togglePropertySelection('title')
 		await flushPromises()
-		button(wrapper, 'Clear Selection').vm.$attrs.onClick()
+		button(wrapper, 'Clear selection').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual([])
 		expect(wrapper.vm.selectedPropertiesConfig).toEqual({})
@@ -347,7 +347,7 @@ describe('ExploreSchema selection footer', () => {
 				ok: true,
 				json: () => Promise.resolve({ schema: { id: 7, title: 'Updated' } }),
 			}))
-			const apply = button(wrapper, 'Apply Changes')
+			const apply = button(wrapper, 'Apply changes')
 			expect(apply.vm.$attrs.disabled).toBe(false)
 			await apply.vm.$attrs.onClick()
 			await flushPromises()

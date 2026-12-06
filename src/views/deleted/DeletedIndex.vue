@@ -15,7 +15,7 @@ import {
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Soft Deleted Items') }}
+					{{ t('openregister', 'Soft deleted items') }}
 				</h1>
 				<p>
 					{{
@@ -254,8 +254,8 @@ export default {
 				{ key: 'title', label: t('openregister', 'Title'), cellClass: 'cn-cell--wrap' },
 				{ key: 'register', label: t('openregister', 'Register'), class: 'tableColumnConstrained' },
 				{ key: 'schema', label: t('openregister', 'Schema'), class: 'tableColumnConstrained' },
-				{ key: 'deleted', label: t('openregister', 'Deleted Date') },
-				{ key: 'deletedBy', label: t('openregister', 'Deleted By') },
+				{ key: 'deleted', label: t('openregister', 'Deleted date') },
+				{ key: 'deletedBy', label: t('openregister', 'Deleted by') },
 				{ key: 'destroyableFrom', label: t('openregister', 'Destroyable from') },
 				{ key: 'daysLeft', label: t('openregister', 'Days left'), class: 'tableColumnConstrained' },
 			]
@@ -545,7 +545,7 @@ export default {
 		 * @return {string} The register name
 		 */
 		getRegisterName(registerId) {
-			if (!registerId) return t('openregister', 'Unknown Register')
+			if (!registerId) return t('openregister', 'Unknown register')
 
 			const register = registerStore.registerList.find(
 				(r) => r.id === parseInt(registerId),

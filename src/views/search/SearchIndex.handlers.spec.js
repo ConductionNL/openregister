@@ -117,7 +117,7 @@ describe('SearchIndex scope and title', () => {
 		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register One / Persons')
 
 		mockObjectStore.searchParams = { register: 8, schema: 9 }
-		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register / Schema')
+		expect(computedCall('pageTitle', { hasSelectedRegisters: true, hasSelectedSchemas: true })).toBe('Register / schema')
 	})
 
 	it('gives the selected ids as strings', () => {

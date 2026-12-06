@@ -25,7 +25,7 @@ import {
 				dashboardStore.error || t('openregister', 'Register not found')
 			"
 			:statsTitle="
-				registerStats ? t('openregister', 'Register Statistics') : ''
+				registerStats ? t('openregister', 'Register statistics') : ''
 			"
 			:statsColumns="
 				registerStats
@@ -53,7 +53,7 @@ import {
 			<!-- Error actions -->
 			<template #error-actions>
 				<NcButton @click="$router.push('/registers')">
-					{{ t('openregister', 'Back to Registers') }}
+					{{ t('openregister', 'Back to registers') }}
 				</NcButton>
 			</template>
 
@@ -146,7 +146,7 @@ import {
 							<NcButton
 								v-if="!managingConfiguration"
 								@click="showEditDialog = true">
-								{{ t('openregister', 'Add Schema') }}
+								{{ t('openregister', 'Add schema') }}
 							</NcButton>
 						</template>
 					</NcEmptyContent>
@@ -187,14 +187,14 @@ import {
 									<template #icon>
 										<Pencil :size="20" />
 									</template>
-									{{ t('openregister', 'Edit Schema') }}
+									{{ t('openregister', 'Edit schema') }}
 								</NcActionButton>
 							</NcActions>
 						</div>
 						<div class="statGrid">
 							<div class="statItem">
 								<span class="statLabel">{{
-									t('openregister', 'Total Objects')
+									t('openregister', 'Total objects')
 								}}</span>
 								<span class="statValue">{{
 									schema.stats?.objects?.total || 0
@@ -202,7 +202,7 @@ import {
 							</div>
 							<div class="statItem">
 								<span class="statLabel">{{
-									t('openregister', 'Total Size')
+									t('openregister', 'Total size')
 								}}</span>
 								<span class="statValue">{{
 									formatBytes(schema.stats?.objects?.size || 0)
@@ -499,7 +499,7 @@ export default {
 				await dashboardStore.fetchRegisters()
 			} catch (error) {
 				// Stay on the page: CnDetailPage surfaces dashboardStore.error with a
-				// "Back to Registers" action, which beats a silent redirect.
+				// "Back to registers" action, which beats a silent redirect.
 				console.error('Failed to fetch register details:', error)
 				chartsWanted = false
 			}

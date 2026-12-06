@@ -242,10 +242,10 @@ describe('ViewSource mounted', () => {
 
 	it('edits, deletes and closes through its dialog actions', async () => {
 		const wrapper = await open()
-		action(wrapper, 'Edit Source').vm.$emit('click')
+		action(wrapper, 'Edit source').vm.$emit('click')
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith('editSource')
 
-		action(wrapper, 'Delete Source').vm.$emit('click')
+		action(wrapper, 'Delete source').vm.$emit('click')
 		expect(navigationStore.setModal).toHaveBeenLastCalledWith(false)
 		expect(navigationStore.setDialog).toHaveBeenCalledWith('deleteSource')
 

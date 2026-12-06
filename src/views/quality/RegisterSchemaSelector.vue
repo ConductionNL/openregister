@@ -3,7 +3,7 @@
 		v-if="unknownRegister"
 		type="warning"
 		data-testid="mdm-unknown-register"
-		:heading="t('openregister', 'Unknown Register')">
+		:heading="t('openregister', 'Unknown register')">
 		<code>{{ unknownRegister }}</code> — {{ t('openregister', 'Choose a register') }}
 	</NcNoteCard>
 	<NcNoteCard

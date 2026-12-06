@@ -519,7 +519,7 @@ export default {
 					run: () => this.viewDetails(row),
 				},
 				{
-					label: t('openregister', 'View Changes'),
+					label: t('openregister', 'View changes'),
 					icon: CompareHorizontal,
 					run: () => this.viewChanges(row),
 					hidden: !this.hasChanges(row),
@@ -527,7 +527,7 @@ export default {
 				{
 					label: copied
 						? t('openregister', 'Copied!')
-						: t('openregister', 'Copy Data'),
+						: t('openregister', 'Copy data'),
 
 					icon: copied ? Check : ContentCopy,
 					iconClass: copied ? 'copySuccessIcon' : undefined,

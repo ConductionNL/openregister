@@ -50,7 +50,7 @@ describe('PurgeMultiple (mounted)', () => {
 		await wrapper.vm.$nextTick()
 		const attrs = dialog(wrapper).vm.$attrs
 		expect(attrs.name).toBe('Purge 2 objects from database')
-		expect(attrs.heading).toBe('Confirm Permanent Object Deletion')
+		expect(attrs.heading).toBe('Confirm permanent object deletion')
 		expect(attrs.submitLabel).toBe('Purge')
 		expect(attrs.objects).toEqual(SELECTED)
 		expect(attrs.note).toContain('This action cannot be undone.')

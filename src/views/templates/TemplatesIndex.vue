@@ -137,7 +137,7 @@ export default {
 				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
 				{ key: 'type', label: t('openregister', 'Type') },
 				{ key: 'description', label: t('openregister', 'Description'), cellClass: 'cn-cell--wrap' },
-				{ key: 'updatedAt', label: t('openregister', 'Updated At') },
+				{ key: 'updatedAt', label: t('openregister', 'Updated at') },
 			]
 		},
 	},

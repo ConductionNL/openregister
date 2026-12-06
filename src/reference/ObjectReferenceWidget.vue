@@ -111,7 +111,7 @@ export default {
 		 * @spec openspec/specs/mail-smart-picker/spec.md
 		 */
 		title() {
-			return this.richObject.title || t('openregister', 'Unknown Object')
+			return this.richObject.title || t('openregister', 'Unknown object')
 		},
 
 		/**
@@ -143,7 +143,7 @@ export default {
 		registerTitle() {
 			return (
 				this.richObject.register?.title
-				|| t('openregister', 'Unknown Register')
+				|| t('openregister', 'Unknown register')
 			)
 		},
 

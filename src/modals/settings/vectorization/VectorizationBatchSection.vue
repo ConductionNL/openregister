@@ -3,7 +3,7 @@
 		<h3>{{ t('openregister', '⚡ Batch Processing') }}</h3>
 
 		<div class="form-group">
-			<label for="batch-size">{{ t('openregister', 'Batch Size') }}</label>
+			<label for="batch-size">{{ t('openregister', 'Batch size') }}</label>
 			<input
 				id="batch-size"
 				v-model.number="size"

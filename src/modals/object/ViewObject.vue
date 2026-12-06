@@ -20,7 +20,7 @@ import {
 				<div v-if="showRegisterSchemaSelection" class="selection-step">
 					<div class="selection-container">
 						<h3>
-							{{ t('openregister', 'Select Register and Schema') }}
+							{{ t('openregister', 'Select register and schema') }}
 						</h3>
 						<p class="selection-hint">
 							{{
@@ -77,7 +77,7 @@ import {
 								<template #icon>
 									<ArrowRight :size="20" />
 								</template>
-								{{ t('openregister', 'Continue to Properties') }}
+								{{ t('openregister', 'Continue to properties') }}
 							</NcButton>
 						</div>
 					</div>

@@ -7,7 +7,7 @@
 		ref="dialog"
 		:schema="schema"
 		:item="item"
-		:dialogTitle="t('openregister', 'Edit Register')"
+		:dialogTitle="t('openregister', 'Edit register')"
 		@confirm="save"
 		@close="$emit('close')">
 		<template #form="form">

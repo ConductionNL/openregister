@@ -111,7 +111,7 @@ test.describe('a read entry names its rule', () => {
 		await row.getByRole('button').last().click()
 		await page.getByRole('menuitem', { name: 'View Details' }).click()
 
-		const dialog = page.getByRole('dialog', { name: 'Audit Trail Details' })
+		const dialog = page.getByRole('dialog', { name: 'Audit trail details' })
 		await expect(dialog).toBeVisible()
 		await expect(dialog).toContainText(String(entry.id))
 		await expect(dialog.locator('.detail-item', { hasText: 'Rule Digest' })).toContainText(entry.ruleDigest)

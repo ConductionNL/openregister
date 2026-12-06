@@ -87,13 +87,13 @@ import {
 							<template #icon>
 								<ApiIcon :size="20" />
 							</template>
-							{{ t('openregister', 'View API Documentation') }}
+							{{ t('openregister', 'View API documentation') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="downloadOas">
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							{{ t('openregister', 'Download API Specification') }}
+							{{ t('openregister', 'Download API specification') }}
 						</NcActionButton>
 					</template>
 					<NcActionButton
@@ -184,7 +184,7 @@ import {
 					<thead>
 						<tr>
 							<th scope="col">
-								{{ t('openregister', 'Schema Name') }}
+								{{ t('openregister', 'Schema name') }}
 							</th>
 							<th scope="col">
 								{{ t('openregister', 'Objects') }}
@@ -300,7 +300,7 @@ import {
 										<template #icon>
 											<Sync :size="20" />
 										</template>
-										{{ t('openregister', 'Sync Table') }}
+										{{ t('openregister', 'Sync table') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -358,7 +358,7 @@ import {
 										<template #icon>
 											<DeleteOutline :size="20" />
 										</template>
-										{{ t('openregister', 'Delete Objects') }}
+										{{ t('openregister', 'Delete objects') }}
 									</NcActionButton>
 									<NcActionButton
 										v-if="deletedCount(schema) > 0"

@@ -151,7 +151,7 @@ test.describe('a saved view shown as a board or a calendar', () => {
 		await page.getByRole('button', { name: 'Save current search as view' }).click()
 		const form = page.locator('.saveViewForm')
 		await form.getByText('Board', { exact: true }).click()
-		await form.getByLabel('View Name').fill(VIEW_NAME)
+		await form.getByLabel('View name').fill(VIEW_NAME)
 		await form.getByRole('button', { name: 'Save' }).click()
 		await expect(page.locator('.cn-object-kanban__column')).toHaveCount(2)
 		const listed = await api.get(`${API}/views`)
