@@ -28,16 +28,20 @@ namespace OCA\OpenRegister\Tests\Unit\Db\SchemaMapper;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Service\Consent\ConsentDeclarationException;
+use OCA\OpenRegister\Service\Schemas\PropertyVocabularyException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * SubjectDeclarationRefusals::checkConsent/checkRegistry and RecordAnnotationRefusals::checkExternalLinks.
+ * SubjectDeclarationRefusals::checkConsent/checkRegistry, RecordAnnotationRefusals::checkExternalLinks and
+ * PropertyDeclarationRefusals::checkExtendingForm.
  *
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals
  * @covers \OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals
+ * @covers \OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses   \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
  * @uses   \OCA\OpenRegister\Db\Schema
@@ -99,4 +103,27 @@ class SubjectAndLinkRefusalsDirectTest extends TestCase {
 		$this->expectExceptionMessage('must be a list of link declarations.');
 		(new RecordAnnotationRefusals())->checkExternalLinks($schema);
 	}//end testExternalLinksThatAreNotAListAreRefused()
+
+	public function testASchemaWithoutAnExtendingFormSaves(): void {
+		(new PropertyDeclarationRefusals())->checkExtendingForm(self::schema(['naam' => ['type' => 'string']]));
+
+		$this->addToAssertionCount(1);
+	}//end testASchemaWithoutAnExtendingFormSaves()
+
+	public function testABadExtendingFormIsRefusedNamingTheKeysAndTheVocabulary(): void {
+		try {
+			(new PropertyDeclarationRefusals())->checkExtendingForm(
+				self::schema(['adres' => ['type' => 'object', 'x-openregister-extends-form' => 'adresformulier']])
+			);
+			$this->fail('The save went through.');
+		} catch (PropertyVocabularyException $refusal) {
+			$errors = $refusal->getErrors();
+			$this->assertNotSame([], $errors);
+			$keys = implode(', ', array_map(static fn (array $error): string => $error['key'], $errors));
+			$this->assertSame(
+				"Invalid x-openregister-extends-form declaration: '{$keys}'. Read /api/schemas/property-vocabulary for the keys a form may forward.",
+				$refusal->getMessage()
+			);
+		}
+	}//end testABadExtendingFormIsRefusedNamingTheKeysAndTheVocabulary()
 }//end class
