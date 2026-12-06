@@ -53,7 +53,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: ObjectCreatedEvent dispatches to publishObjectCreated.
 	 */
 	public function testHandleObjectCreatedEvent(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$event = $this->createMock(ObjectCreatedEvent::class);
 		$event->method('getObject')->willReturn($object);
 
@@ -65,8 +65,8 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: ObjectUpdatedEvent dispatches to publishObjectUpdated with new and old objects.
 	 */
 	public function testHandleObjectUpdatedEvent(): void {
-		$newObj = $this->createMock(ObjectEntity::class);
-		$oldObj = $this->createMock(ObjectEntity::class);
+		$newObj = new ObjectEntity();
+		$oldObj = new ObjectEntity();
 		$event = $this->createMock(ObjectUpdatedEvent::class);
 		$event->method('getNewObject')->willReturn($newObj);
 		$event->method('getOldObject')->willReturn($oldObj);
@@ -79,7 +79,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: ObjectDeletedEvent dispatches to publishObjectDeleted.
 	 */
 	public function testHandleObjectDeletedEvent(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$event = $this->createMock(ObjectDeletedEvent::class);
 		$event->method('getObject')->willReturn($object);
 
@@ -91,7 +91,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: RegisterCreatedEvent dispatches to publishRegisterCreated.
 	 */
 	public function testHandleRegisterCreatedEvent(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$event = $this->createMock(RegisterCreatedEvent::class);
 		$event->method('getRegister')->willReturn($register);
 
@@ -103,7 +103,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: RegisterUpdatedEvent dispatches to publishRegisterUpdated.
 	 */
 	public function testHandleRegisterUpdatedEvent(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$event = $this->createMock(RegisterUpdatedEvent::class);
 		$event->method('getNewRegister')->willReturn($register);
 
@@ -115,7 +115,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: RegisterDeletedEvent dispatches to publishRegisterDeleted.
 	 */
 	public function testHandleRegisterDeletedEvent(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$event = $this->createMock(RegisterDeletedEvent::class);
 		$event->method('getRegister')->willReturn($register);
 
@@ -127,7 +127,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: SchemaCreatedEvent dispatches to publishSchemaCreated.
 	 */
 	public function testHandleSchemaCreatedEvent(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$event = $this->createMock(SchemaCreatedEvent::class);
 		$event->method('getSchema')->willReturn($schema);
 
@@ -139,7 +139,7 @@ class ActivityEventListenerTest extends TestCase {
 	 * Test: SchemaDeletedEvent dispatches to publishSchemaDeleted.
 	 */
 	public function testHandleSchemaDeletedEvent(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$event = $this->createMock(SchemaDeletedEvent::class);
 		$event->method('getSchema')->willReturn($schema);
 

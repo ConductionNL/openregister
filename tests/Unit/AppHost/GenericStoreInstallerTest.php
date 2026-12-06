@@ -127,7 +127,7 @@ class GenericStoreInstallerTest extends TestCase {
 				$this->equalTo('dossiq'),
 				$this->equalTo('caseType')
 			)
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
 			store: $this->store(),
@@ -198,7 +198,7 @@ class GenericStoreInstallerTest extends TestCase {
 	public function testARefusalDoesNotAbortTheAllowedComponents(): void {
 		$this->objectService->expects($this->once())
 			->method('saveObject')
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
 			store: $this->store(),
@@ -241,7 +241,7 @@ class GenericStoreInstallerTest extends TestCase {
 	public function testAcceptsAJsonEncodedComponentList(): void {
 		$this->objectService->expects($this->once())
 			->method('saveObject')
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
 			store: $this->store(),
@@ -276,7 +276,7 @@ class GenericStoreInstallerTest extends TestCase {
 	public function testNonObjectComponentEntriesAreDropped(): void {
 		$this->objectService->expects($this->once())
 			->method('saveObject')
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$result = $this->installer->install(
 			store: $this->store(),

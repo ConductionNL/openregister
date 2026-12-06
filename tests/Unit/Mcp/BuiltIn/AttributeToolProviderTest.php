@@ -284,7 +284,7 @@ class AttributeToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, null, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		try {
 			$provider->invokeTool('pipelinq.privilegedAction', ['id' => 'x']);

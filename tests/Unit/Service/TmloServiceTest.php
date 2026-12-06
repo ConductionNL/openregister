@@ -215,7 +215,7 @@ class TmloServiceTest extends TestCase {
 		$register->method('getConfiguration')
 			->willReturn(['tmloEnabled' => false]);
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$object = new ObjectEntity();
 
 		$result = $this->service->populateDefaults($object, new RegisterSchema(register: $register, schema: $schema));

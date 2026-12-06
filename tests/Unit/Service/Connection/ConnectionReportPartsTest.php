@@ -150,7 +150,7 @@ final class ConnectionReportPartsTest extends TestCase {
 		$register->setSchemas([4, 5]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->with('integriq', false, false)->willReturn($register);
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findBySlugInIds')->willReturnCallback(
 			static fn (string $slug, array $schemaIds): ?Schema => ($slug === 'synchronization_run' && $schemaIds === [4, 5] ? $schema : null)

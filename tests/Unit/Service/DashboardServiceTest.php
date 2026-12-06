@@ -176,8 +176,8 @@ class DashboardServiceTest extends TestCase {
 	}
 
 	public function testRecalculateSizesProcessesAllObjects(): void {
-		$obj1 = $this->createMock(ObjectEntity::class);
-		$obj2 = $this->createMock(ObjectEntity::class);
+		$obj1 = new ObjectEntity();
+		$obj2 = new ObjectEntity();
 
 		$this->givenPairsHolding([[1, 2]], [$obj1, $obj2]);
 
@@ -295,7 +295,7 @@ class DashboardServiceTest extends TestCase {
 	// ========== recalculateLogSizes ==========
 
 	public function testRecalculateLogSizesProcessesAllLogs(): void {
-		$log1 = $this->createMock(AuditTrail::class);
+		$log1 = new AuditTrail();
 
 		$this->auditTrailMapper
 			->expects($this->once())
@@ -410,9 +410,9 @@ class DashboardServiceTest extends TestCase {
 	}
 
 	public function testRecalculateAllSizesAggregatesProcessedAndFailed(): void {
-		$obj1 = $this->createMock(ObjectEntity::class);
-		$obj2 = $this->createMock(ObjectEntity::class);
-		$log1 = $this->createMock(AuditTrail::class);
+		$obj1 = new ObjectEntity();
+		$obj2 = new ObjectEntity();
+		$log1 = new AuditTrail();
 
 		$this->givenPairsHolding([[1, 2]], [$obj1, $obj2]);
 		$this->objectMapper
@@ -874,8 +874,8 @@ class DashboardServiceTest extends TestCase {
 	}
 
 	public function testCalculateSuccessRateWithAllSuccessful(): void {
-		$obj1 = $this->createMock(ObjectEntity::class);
-		$log1 = $this->createMock(AuditTrail::class);
+		$obj1 = new ObjectEntity();
+		$log1 = new AuditTrail();
 
 		$this->givenPairsHolding([[1, 2]], [$obj1]);
 		$this->objectMapper->method('update')->willReturnArgument(0);

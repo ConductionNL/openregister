@@ -301,8 +301,8 @@ class RelationHandlerDeepTest extends TestCase {
 
 		$this->rbacHandler->method('isAdmin')->willReturn(true);
 
-		$obj1 = $this->createMock(ObjectEntity::class);
-		$obj2 = $this->createMock(ObjectEntity::class);
+		$obj1 = new ObjectEntity();
+		$obj2 = new ObjectEntity();
 
 		$result = $filter->admitted(objects: [$obj1, $obj2]);
 		$this->assertCount(2, $result);

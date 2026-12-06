@@ -73,7 +73,7 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 		$this->timeline = $this->createMock(PublicTimeline::class);
 
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$schemas->method('find')->willReturn(new Schema());
 
 		$restrictions = $this->createMock(FileRestrictionStore::class);
 		$restrictions->method('find')->willReturnCallback(
