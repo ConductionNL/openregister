@@ -21,7 +21,7 @@
  * the app that calls it, so the shadow reaches nothing else.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Notifications\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -53,7 +53,7 @@ namespace OCA\OpenRegister\Notifications\Controller {
 
 }
 
-namespace OCA\OpenRegister\Tests\Unit\Controller {
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller {
 
 	// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 	// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
