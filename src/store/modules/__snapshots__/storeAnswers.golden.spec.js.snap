@@ -1907,7 +1907,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/v1/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2005,7 +2005,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/v1/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2031,7 +2031,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/v1/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2057,7 +2057,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/v1/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
@@ -2083,7 +2083,7 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
     {
       "calls": [
         [
-          "/index.php/apps/openregister/api/v1/schemas/upload/1",
+          "/index.php/apps/openregister/api/v1/schemas/1/upload",
           {
             "body": "{"title":"Up","id":2}",
             "headers": {
