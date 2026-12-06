@@ -6680,3 +6680,6 @@
 11916 4231467ba1281f177c36d953b537d8685451c361 NOTE or-fix-6: no file overlap with main fa9402b6e7; main since ed84e490 touches no src/ files (package-lock adds only glob dev deps); APPROVE stands, nothing to fix
 12356 47ce252ca56183b03b060a7ff9db0f56a9e6ff95 NOTE or-fix-6: no file overlap with main fa9402b6e7; main since ed84e490 adds no reference to PlatformShareRoutingListener/PlatformShareRefusal/PlatformShareGate; APPROVE stands, nothing to fix
 13182 1e8a8e1d5933de0755879a5b5fe3449acbd2e092 APPROVE cloud-or-reviewer-6: new Kernel contract EntityOrganisationResolverInterface (same forSource signature), bound to the existing resolver; 3 Files callers retyped, nullable defaults kept; removes 3 Files->Core edges, adds none; phpstan clean; Arch/Controller/Contract/Rules/File/TextExtraction green bar main's own
+12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-scoped-api-tokens/tasks.md
+12155 f130335434da8e994e5c894a4135f079c0973ebb NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-or-mcp-registration-event/tasks.md
+12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-dashboard-live-updates/tasks.md
