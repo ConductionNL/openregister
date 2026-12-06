@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Public methods other code calls directly, without the event that usually reaches them:
  * SchemaFlowImportListener::importFor (the configuration import of an unchanged schema)
- * and LifecycleEditReader::namesTransition / ::movesOffTheEdges.
+ * and LifecycleEditReader::namesTransition.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-an-import-of-an-unchanged-schema-still-installs-what-it-declares
  * @spec openspec/specs/object-lifecycle/spec.md
@@ -141,14 +141,20 @@ class ImportForAndNamesTransitionDirectTest extends TestCase {
 		$this->assertFalse($reader->namesTransition($this->edit('other')));
 	}//end testNamesTransitionAsksTheResolverForTheEditsUuid()
 
+	/**
+	 * Whether an edit moves off the declared transitions is the resolver's answer for the edit's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
 	public function testMovesOffTheEdgesAsksTheResolverForTheEditsUuid(): void {
 		$resolver = $this->createMock(LifecycleTransitionResolverInterface::class);
-		$resolver->expects($this->exactly(2))->method('movesOffTheEdges')
-			->willReturnCallback(static fn (string $uuid): bool => $uuid === 'off-edge');
+		$resolver->expects($this->exactly(2))->method('movesOffTheEdges')->willReturnCallback(static fn (string $uuid): bool => $uuid === 'strict');
 		$resolver->expects($this->never())->method('namesTransition');
 		$reader = new LifecycleEditReader(new SchemaReading($this->createMock(SchemaMapperInterface::class), $this->createMock(LoggerInterface::class)), $resolver);
 
-		$this->assertTrue($reader->movesOffTheEdges($this->edit('off-edge')));
-		$this->assertFalse($reader->movesOffTheEdges($this->edit('on-edge')));
+		$this->assertTrue($reader->movesOffTheEdges($this->edit('strict')));
+		$this->assertFalse($reader->movesOffTheEdges($this->edit('free')));
 	}//end testMovesOffTheEdgesAsksTheResolverForTheEditsUuid()
 }//end class

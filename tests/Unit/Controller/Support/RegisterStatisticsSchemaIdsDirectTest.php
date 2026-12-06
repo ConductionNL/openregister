@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
+use OCA\OpenRegister\Controller\Support\LazyObjectTransfer;
 use OCA\OpenRegister\Controller\Support\ObjectTransfer;
 use OCA\OpenRegister\Controller\Support\RegisterIntegrations;
 use OCA\OpenRegister\Controller\Support\RegisterMappers;
@@ -108,10 +109,10 @@ class RegisterStatisticsSchemaIdsDirectTest extends TestCase {
 					oasService: $this->createMock(OasService::class),
 					container: $this->createMock(ContainerInterface::class),
 				),
-				transfer: new ObjectTransfer(
+				transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
 					exportService: $this->createMock(ObjectExporterInterface::class),
 					importService: $this->createMock(ObjectImporterInterface::class),
-				),
+				)),
 			)
 		);
 	}//end statistics()

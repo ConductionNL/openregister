@@ -22,7 +22,9 @@ namespace OCA\OpenRegister\Tests\Unit\Dav;
 
 use OCA\OpenRegister\Dav\TaskVtodoWriteBackPlugin;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
+use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
@@ -51,7 +53,7 @@ final class TaskVtodoWriteBackPluginGuardsGoldenTest extends TestCase {
 	private function plugin(?object $auth, ?Tree $tree=null, bool $init=true): TaskVtodoWriteBackPlugin {
 		$gate = $this->createMock(TaskVtodoWriteBackGate::class);
 		$gate->method('isProjected')->willReturnCallback(static fn (string $ics): bool => str_contains($ics, 'X-OPENREGISTER-TASK:'));
-		$plugin = new TaskVtodoWriteBackPlugin($gate, new NullLogger());
+		$plugin = new TaskVtodoWriteBackPlugin($this->containerWith($gate), new NullLogger());
 		if ($init === false) {
 			return $plugin;
 		}
@@ -180,4 +182,16 @@ final class TaskVtodoWriteBackPluginGuardsGoldenTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}//end testOtherDeletesAreAllowed()
+	/**
+	 * A container that answers the gate, as the DI container does on first use.
+	 *
+	 * @param TaskVtodoWriteBackGateInterface $gate The gate.
+	 *
+	 * @return ContainerInterface The container.
+	 */
+	private function containerWith(TaskVtodoWriteBackGateInterface $gate): ContainerInterface {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(TaskVtodoWriteBackGateInterface::class)->willReturn($gate);
+		return $container;
+	}//end containerWith()
 }//end class
