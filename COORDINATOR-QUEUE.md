@@ -6480,3 +6480,4 @@ MERGE PLEASE nextcloud-vue#3042 (or-x9, 2026-12-05T22:36:21Z): archive dashboard
 - 2026-12-06T00:17:33Z coordinator sweep: merged: nextcloud-vue#3047 ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main) hydra#818(base main). Failed: none. Releases started: launchpad thematiq dossiq portaliq pipelinq nextcloud-vue. Non-release runs cancelled: 0.
 - 2026-12-06T00:17:46Z coordinator relayed HANDBACK app-dossiq dossiq@78443c1b to the setups session via this state branch (no movie screen changed) [skip ci]
 - 2026-12-06T00:17:46Z coordinator relayed HANDBACK kvk-movie portaliq@681034e2 to workspace-demo (apps-extra-ca): already on portaliq af12eff6 (main #158), KVK test take recording (run 47586203180); the KVK final waits for #13b (Mijn pages, Ruben) [skip ci]
+- 2026-12-06T00:18:16Z HANDBACK app-pipelinq pipelinq@4531b910 (register 1.16.0: published services carry crossOrganisation; re-import the register)
