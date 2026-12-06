@@ -42,6 +42,9 @@ class ImportExportDirectCallsTest extends TestCase
      * A recorder whose mapper keeps every outcome it is asked to record.
      *
      * @param array<int, ExportOutcome> $recorded Filled with the outcomes.
+     * @param LoggerInterface|null      $logger   The logger, a mock when null.
+     *
+     * @return ExportAuditRecorder The recorder.
      */
     private function recorder(array &$recorded, ?LoggerInterface $logger = null): ExportAuditRecorder
     {
