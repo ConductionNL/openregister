@@ -42,7 +42,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/Controller/AggregationController.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Search/Controller/AggregationController.php" method="grouped"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Search/Controller/AggregationController.php" method="grouped"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Search/Controller/AggregationController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BulkController.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Controller/BulkController.php" method="save"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Controller/ChatController.php" method="getChatStats"/>
@@ -200,7 +199,6 @@
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Files/Service/File/Pdf/PdfTextReplacer.php" method="validateOutput"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Files/Service/File/Pdf/PdfTextReplacer.php" method="validateOutput"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Service/FileService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/FileService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowExpression.php"/>
