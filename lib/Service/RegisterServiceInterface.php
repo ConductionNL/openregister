@@ -48,6 +48,8 @@ interface RegisterServiceInterface {
 	 * @throws \OCP\DB\Exception If database error occurs
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::find; no business logic.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function find(int|string $id, array $_extend = [], bool $_multitenancy = true): Register;
 
@@ -71,6 +73,8 @@ interface RegisterServiceInterface {
 	 * @psalm-return array<Register>
 	 *
 	 * @spec exclude Pure pass-through to RegisterMapper::findAll; no business logic.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Query-scope flags (RBAC, tenancy, deleted rows), passed by name.
 	 */
 	public function findAll(
 		?int $limit = null,
