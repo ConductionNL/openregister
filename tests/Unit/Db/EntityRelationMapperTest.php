@@ -337,25 +337,25 @@ class EntityRelationMapperTest extends TestCase {
 	 */
 	private function setupExistsQueryReturning(mixed $fetchResult): void {
 		$result = $this->createMock(IResult::class);
-		$result->method('fetch')->willReturn(value: $fetchResult);
+		$result->method('fetch')->willReturn($fetchResult);
 		$result->method('closeCursor');
 
 		$composite = $this->createMock(ICompositeExpression::class);
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('andX')->willReturn(value: $composite);
-		$expr->method('eq')->willReturn(value: 'eq');
+		$expr->method('andX')->willReturn($composite);
+		$expr->method('eq')->willReturn('eq');
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
 		$qb->method('setMaxResults')->willReturnSelf();
-		$qb->method('expr')->willReturn(value: $expr);
-		$qb->method('createNamedParameter')->willReturn(value: ':p');
-		$qb->method('executeQuery')->willReturn(value: $result);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeQuery')->willReturn($result);
 
-		$this->db->method('getQueryBuilder')->willReturn(value: $qb);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 	}//end setupExistsQueryReturning()
 
@@ -407,21 +407,21 @@ class EntityRelationMapperTest extends TestCase {
 	 */
 	private function setupFilesQueryReturning(array $rows): void {
 		$result = $this->createMock(IResult::class);
-		$result->method('fetchAll')->willReturn(value: $rows);
+		$result->method('fetchAll')->willReturn($rows);
 		$result->method('closeCursor');
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('in')->willReturn(value: 'in');
+		$expr->method('in')->willReturn('in');
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
-		$qb->method('expr')->willReturn(value: $expr);
-		$qb->method('createNamedParameter')->willReturn(value: ':p');
-		$qb->method('executeQuery')->willReturn(value: $result);
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
+		$qb->method('executeQuery')->willReturn($result);
 
-		$this->db->method('getQueryBuilder')->willReturn(value: $qb);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 	}//end setupFilesQueryReturning()
 

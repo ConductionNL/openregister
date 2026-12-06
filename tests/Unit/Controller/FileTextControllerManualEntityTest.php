@@ -135,9 +135,9 @@ class FileTextControllerManualEntityTest extends TestCase {
 	private function setupRequest(array $body, string $contentType = 'application/json'): void {
 		$this->request->method('getHeader')
 			->with('Content-Type')
-			->willReturn(value: $contentType);
+			->willReturn($contentType);
 
-		$this->request->method('getParams')->willReturn(value: $body);
+		$this->request->method('getParams')->willReturn($body);
 
 	}//end setupRequest()
 
@@ -148,8 +148,8 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 */
 	private function setupAuthenticatedUser(): IUser&MockObject {
 		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn(value: 'op1');
-		$this->userSession->method('getUser')->willReturn(value: $user);
+		$user->method('getUID')->willReturn('op1');
+		$this->userSession->method('getUser')->willReturn($user);
 
 		return $user;
 	}//end setupAuthenticatedUser()
@@ -160,7 +160,7 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 * @return void
 	 */
 	public function testWrongContentTypeReturns415(): void {
-		$this->request->method('getHeader')->willReturn(value: 'text/plain');
+		$this->request->method('getHeader')->willReturn('text/plain');
 
 		$this->manualEntityService->expects($this->never())->method('addManualEntity');
 
@@ -198,8 +198,8 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnauthenticatedReturns401(): void {
-		$this->request->method('getHeader')->willReturn(value: 'application/json');
-		$this->userSession->method('getUser')->willReturn(value: null);
+		$this->request->method('getHeader')->willReturn('application/json');
+		$this->userSession->method('getUser')->willReturn(null);
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 

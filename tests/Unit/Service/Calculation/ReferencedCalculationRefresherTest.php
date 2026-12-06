@@ -101,7 +101,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		$register->setSchemas([1, 2]);
 
 		$registers = $this->createMock(RegisterMapper::class);
-		$registers->method('find')->willReturn(value: $register);
+		$registers->method('find')->willReturn($register);
 
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
@@ -140,7 +140,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		);
 
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn(value: $service);
+		$container->method('get')->willReturn($service);
 
 		return new ReferencedCalculationRefresher(
 			new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registers, schemas: $schemas, tables: $rows),

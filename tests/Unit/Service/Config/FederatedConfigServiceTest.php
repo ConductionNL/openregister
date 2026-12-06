@@ -309,7 +309,7 @@ class FederatedConfigServiceTest extends TestCase {
 				return ['installed' => ['x']];
 			}
 		);
-		$this->registry->method('get')->willReturn(value: $type);
+		$this->registry->method('get')->willReturn($type);
 		$service = new FederatedConfigService(
 			new FederatedConfigTransport(
 				$this->createMock(CredentialBrokerService::class),

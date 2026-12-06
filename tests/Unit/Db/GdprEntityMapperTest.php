@@ -97,8 +97,8 @@ class GdprEntityMapperTest extends TestCase {
 		$composite = $this->createMock(ICompositeExpression::class);
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('andX')->willReturn(value: $composite);
-		$expr->method('eq')->willReturn(value: 'eq');
+		$expr->method('andX')->willReturn($composite);
+		$expr->method('eq')->willReturn('eq');
 
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
@@ -106,10 +106,10 @@ class GdprEntityMapperTest extends TestCase {
 		$qb->method('where')->willReturnSelf();
 		$qb->method('orderBy')->willReturnSelf();
 		$qb->method('setMaxResults')->willReturnSelf();
-		$qb->method('expr')->willReturn(value: $expr);
-		$qb->method('createNamedParameter')->willReturn(value: ':p');
+		$qb->method('expr')->willReturn($expr);
+		$qb->method('createNamedParameter')->willReturn(':p');
 
-		$this->db->method('getQueryBuilder')->willReturn(value: $qb);
+		$this->db->method('getQueryBuilder')->willReturn($qb);
 
 		$this->mapper = new TestableGdprEntityMapper(db: $this->db, logger: $this->logger);
 

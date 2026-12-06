@@ -150,17 +150,17 @@ class ManualEntityServiceTest extends TestCase {
 	 */
 	private function setupWritableFile(int $fileId, bool $isUpdateable = true): IUser&MockObject {
 		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn(value: 'op1');
+		$user->method('getUID')->willReturn('op1');
 
 		$file = $this->createMock(NcFile::class);
-		$file->method('isUpdateable')->willReturn(value: $isUpdateable);
+		$file->method('isUpdateable')->willReturn($isUpdateable);
 
 		$folder = $this->createMock(Folder::class);
-		$folder->method('getById')->with($fileId)->willReturn(value: [$file]);
+		$folder->method('getById')->with($fileId)->willReturn([$file]);
 
 		$this->rootFolder->method('getUserFolder')
 			->with('op1')
-			->willReturn(value: $folder);
+			->willReturn($folder);
 
 		return $user;
 	}//end setupWritableFile()
@@ -203,24 +203,24 @@ class ManualEntityServiceTest extends TestCase {
 
 		$this->chunkMapper->method('findBySource')
 			->with('file', $fileId)
-			->willReturn(value: [$this->makeChunk(id: 100, text: 'Aanvraag van Jan Jansen.')]);
+			->willReturn([$this->makeChunk(id: 100, text: 'Aanvraag van Jan Jansen.')]);
 
 		// No existing catalogue row → insert.
 		$this->gdprMapper->expects($this->once())
 			->method('findOneInOrganisation')
 			->with('Jan Jansen', 'PERSON', null)
-			->willReturn(value: null);
+			->willReturn(null);
 
 		$insertedEntity = new GdprEntity();
 		$insertedEntity->setId(7);
 		$this->gdprMapper->expects($this->once())
 			->method('insert')
-			->willReturn(value: $insertedEntity);
+			->willReturn($insertedEntity);
 
 		// No existing relation at the matched position.
 		$this->relationMapper->expects($this->once())
 			->method('existsForFileAtPosition')
-			->willReturn(value: false);
+			->willReturn(false);
 
 		$insertedRelation = new EntityRelation();
 		$insertedRelation->setId(200);
@@ -287,10 +287,10 @@ class ManualEntityServiceTest extends TestCase {
 	 */
 	private function markWithCapacity(string $type, string $value, string $text): array {
 		$actor = $this->setupWritableFile(fileId: 42);
-		$this->chunkMapper->method('findBySource')->willReturn(value: [$this->makeChunk(id: 100, text: $text)]);
-		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
+		$this->chunkMapper->method('findBySource')->willReturn([$this->makeChunk(id: 100, text: $text)]);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(null);
 		$this->gdprMapper->method('insert')->willReturnArgument(argumentIndex: 0);
-		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(false);
 		$this->auditMapper->method('insert')->willReturnArgument(argumentIndex: 0);
 
 		$seen = [];
@@ -334,7 +334,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->gdprMapper->expects($this->once())
 			->method('findOneInOrganisation')
 			->with('Jan Jansen', 'PERSON', 'org-zuiddrecht')
-			->willReturn(value: null);
+			->willReturn(null);
 		$inserted = null;
 		$this->gdprMapper->expects($this->once())->method('insert')->willReturnCallback(
 			callback: static function (GdprEntity $entity) use (&$inserted): GdprEntity {
@@ -343,8 +343,8 @@ class ManualEntityServiceTest extends TestCase {
 				return $entity;
 			}
 		);
-		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
-		$this->relationMapper->method('insertBatch')->willReturn(value: [new EntityRelation()]);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(false);
+		$this->relationMapper->method('insertBatch')->willReturn([new EntityRelation()]);
 
 		$this->service->addManualEntity(
 			request: new ManualEntityRequest(fileId: $fileId, value: 'Jan Jansen', type: 'PERSON', actor: $actor)
@@ -375,13 +375,13 @@ class ManualEntityServiceTest extends TestCase {
 		$existing->setId(7);
 		$this->gdprMapper->expects($this->once())
 			->method('findOneInOrganisation')
-			->willReturn(value: $existing);
+			->willReturn($existing);
 
 		// Insert must NOT be called when reusing.
 		$this->gdprMapper->expects($this->never())->method('insert');
 
-		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
-		$this->relationMapper->method('insertBatch')->willReturn(value: [new EntityRelation()]);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(false);
+		$this->relationMapper->method('insertBatch')->willReturn([new EntityRelation()]);
 
 		// Exactly one audit trail row.
 		$this->auditMapper->expects($this->once())
@@ -418,12 +418,12 @@ class ManualEntityServiceTest extends TestCase {
 
 		$existing = new GdprEntity();
 		$existing->setId(7);
-		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: $existing);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn($existing);
 
 		// All probes return true → every match is a skip.
 		$this->relationMapper->expects($this->exactly(3))
 			->method('existsForFileAtPosition')
-			->willReturn(value: true);
+			->willReturn(true);
 
 		// InsertBatch still called once with an empty rows array.
 		$this->relationMapper->expects($this->once())
@@ -463,12 +463,12 @@ class ManualEntityServiceTest extends TestCase {
 			value: [$this->makeChunk(id: 100, text: 'nothing relevant here')]
 		);
 
-		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(null);
 		$inserted = new GdprEntity();
 		$inserted->setId(9);
 		$this->gdprMapper->expects($this->once())
 			->method('insert')
-			->willReturn(value: $inserted);
+			->willReturn($inserted);
 
 		$this->relationMapper->expects($this->never())->method('existsForFileAtPosition');
 		$this->relationMapper->expects($this->once())
@@ -502,7 +502,7 @@ class ManualEntityServiceTest extends TestCase {
 		$fileId = 42;
 		$actor = $this->setupWritableFile(fileId: $fileId);
 
-		$this->chunkMapper->method('findBySource')->willReturn(value: []);
+		$this->chunkMapper->method('findBySource')->willReturn([]);
 
 		$this->db->expects($this->never())->method('beginTransaction');
 		$this->gdprMapper->expects($this->never())->method('findOneInOrganisation');
@@ -558,12 +558,12 @@ class ManualEntityServiceTest extends TestCase {
 	 */
 	public function testFileMissingForActor(): void {
 		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn(value: 'op1');
+		$user->method('getUID')->willReturn('op1');
 
 		$folder = $this->createMock(Folder::class);
-		$folder->method('getById')->willReturn(value: []);
+		$folder->method('getById')->willReturn([]);
 
-		$this->rootFolder->method('getUserFolder')->willReturn(value: $folder);
+		$this->rootFolder->method('getUserFolder')->willReturn($folder);
 
 		try {
 			$this->service->addManualEntity(
@@ -597,10 +597,10 @@ class ManualEntityServiceTest extends TestCase {
 
 		$existing = new GdprEntity();
 		$existing->setId(7);
-		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: $existing);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn($existing);
 
-		$this->relationMapper->method('existsForFileAtPosition')->willReturn(value: false);
-		$this->relationMapper->method('insertBatch')->willReturn(value: [new EntityRelation()]);
+		$this->relationMapper->method('existsForFileAtPosition')->willReturn(false);
+		$this->relationMapper->method('insertBatch')->willReturn([new EntityRelation()]);
 
 		$this->auditMapper->method('insert')
 			->willThrowException(exception: new RuntimeException(message: 'audit insert failed'));
@@ -636,16 +636,16 @@ class ManualEntityServiceTest extends TestCase {
 		$this->chunkMapper->method('findBySource')->willReturn(
 			value: [$this->makeChunk(id: 100, text: 'Jan Jansen en Jan Jansen.')]
 		);
-		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: null);
+		$this->gdprMapper->method('findOneInOrganisation')->willReturn(null);
 		$inserted = new GdprEntity();
 		$inserted->setId(7);
 		$inserted->setCategory('personal_data');
-		$this->gdprMapper->method('insert')->willReturn(value: $inserted);
+		$this->gdprMapper->method('insert')->willReturn($inserted);
 
 		$this->relationMapper->method('existsForFileAtPosition')->willReturnOnConsecutiveCalls(true, false);
 		$relation = new EntityRelation();
 		$relation->setId(201);
-		$this->relationMapper->method('insertBatch')->willReturn(value: [$relation]);
+		$this->relationMapper->method('insertBatch')->willReturn([$relation]);
 
 		$rows = [];
 		$this->auditMapper->expects($this->exactly(2))

@@ -57,7 +57,7 @@ class TaskAssigneeMatchTest extends TestCase {
 	 */
 	private function backend(): IGroupManager {
 		$manager = $this->createMock(IGroupManager::class);
-		$manager->method('isAdmin')->willReturn(value: false);
+		$manager->method('isAdmin')->willReturn(false);
 		$manager->method('isInGroup')->willReturnCallback(
 			callback: 
 			static fn (string $uid, string $group): bool => ($uid === 'eva' && $group === 'vergunningen')

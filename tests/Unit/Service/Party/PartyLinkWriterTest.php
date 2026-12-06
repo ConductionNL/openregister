@@ -59,27 +59,27 @@ class PartyLinkWriterTest extends TestCase {
 			$scoped = $party;
 		}
 
-		$parties->method('find')->willReturn(value: $scoped);
-		$parties->method('findUnscoped')->willReturn(value: $party);
-		$parties->method('definitionFor')->willReturn(value: new PartyDefinition(kind: 'person'));
-		$parties->method('addressesOfKind')->willReturn(value: []);
-		$parties->method('addresses')->willReturn(value: []);
+		$parties->method('find')->willReturn($scoped);
+		$parties->method('findUnscoped')->willReturn($party);
+		$parties->method('definitionFor')->willReturn(new PartyDefinition(kind: 'person'));
+		$parties->method('addressesOfKind')->willReturn([]);
+		$parties->method('addresses')->willReturn([]);
 
 		$links = $this->getMockBuilder(ContactLinkMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByObjectContactAndRole', 'insert', 'update'])
 			->getMock();
-		$links->method('findByObjectContactAndRole')->willReturn(value: null);
+		$links->method('findByObjectContactAndRole')->willReturn(null);
 		$links->method('insert')->willReturnArgument(0);
 
 		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($signedIn !== null) {
 			$user = $this->createMock(IUser::class);
-			$user->method('getUID')->willReturn(value: $signedIn);
+			$user->method('getUID')->willReturn($signedIn);
 		}
 
-		$session->method('getUser')->willReturn(value: $user);
+		$session->method('getUser')->willReturn($user);
 
 		return new PartyLinkWriter(links: $links, parties: $parties, session: $session);
 	}//end writer()
