@@ -124,6 +124,8 @@ final class WritePhaseProbe {
 	 * Milliseconds since the request began, or null when the start is unknown.
 	 *
 	 * @return float|null
+	 *
+	 * @SuppressWarnings(PHPMD.Superglobals) Reads the request start time, which only $_SERVER carries.
 	 */
 	private static function elapsedMs(): ?float {
 		$start = (float)($_SERVER['REQUEST_TIME_FLOAT'] ?? 0);

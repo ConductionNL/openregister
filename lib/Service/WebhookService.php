@@ -251,6 +251,8 @@ class WebhookService {
 	 *
 	 * The rules live in {@see OutboundUrlGuard}; this keeps the webhook-facing
 	 * entry point the address-label tests exercise.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $ip is a parameter subclasses and callers pass by name.
 	 */
 	protected function blockedIpv6Reason(string $ip): ?string {
 		return $this->urlGuard()->blockedIpv6Reason(ip: $ip);

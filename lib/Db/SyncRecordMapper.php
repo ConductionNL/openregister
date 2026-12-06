@@ -213,6 +213,8 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 * @return int How many external ids were newly tombstoned.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	public function markTombstones(int $sourceId, array $seenIds, DateTime $at): int {
 		$latest = $this->latestPerExternalId(sourceId: $sourceId);
@@ -328,6 +330,8 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 * @return list<string> The linked object uuids, without duplicates.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $at is a public parameter callers pass by name.
 	 */
 	public function objectUuidsTombstonedAt(int $sourceId, DateTime $at): array {
 		$qb = $this->db->getQueryBuilder();
