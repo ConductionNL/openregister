@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext;
@@ -337,8 +338,7 @@ class ExampleSetStoreTest extends TestCase {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-declared-object-may-name-its-owner-from-the-cast
 	 */
 	public function testTheOwnerGoesToTheSaveAndAHandOverRunsAsTheSystem(): void {
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'besluit-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'besluit-1']]);
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
 		$objects->expects($this->once())->method('saveObject')->with(
@@ -379,8 +379,7 @@ class ExampleSetStoreTest extends TestCase {
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('getSchema')->willReturn(42);
 		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $operation) => SystemOperationContext::run($operation));
-		$saved = $this->createMock(ObjectEntity::class);
-		$saved->method('jsonSerialize')->willReturn(['@self' => ['id' => 'draft-1']]);
+		$saved = RealObjectEntity::fromSerialised(['@self' => ['id' => 'draft-1']]);
 		$sent = [];
 		$objects->expects($this->once())->method('saveObject')->willReturnCallback(
 			static function (array|ObjectEntity $object, ObjectSaveOptions $options) use (&$sent, $saved): ObjectEntity {

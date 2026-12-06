@@ -257,8 +257,8 @@ class TaskEventsControllerTest extends TestCase {
 	 */
 	public function testCreateAnchorsTheEventOnTheTaskUuidAndTitle(): void {
 		$this->givenReadable();
-		$link = $this->createMock(originalClassName: CalendarLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 3]);
+		$link = new CalendarLink();
+		$link->setId(3);
 
 		$this->links->expects($this->once())->method('createLinkedEvent')->willReturnCallback(
 			function (LinkTarget $target, array $eventData) use ($link): CalendarLink {
@@ -275,7 +275,7 @@ class TaskEventsControllerTest extends TestCase {
 		$response = $this->controller(['summary' => 'Review'])->create(uuid: 't-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['id' => 3], $response->getData());
+		$this->assertSame($link->jsonSerialize(), $response->getData());
 	}//end testCreateAnchorsTheEventOnTheTaskUuidAndTitle()
 
 	/**
@@ -315,8 +315,8 @@ class TaskEventsControllerTest extends TestCase {
 	 */
 	public function testLinkAttachesTheEventToTheTaskUuid(): void {
 		$this->givenReadable();
-		$link = $this->createMock(originalClassName: CalendarLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 5]);
+		$link = new CalendarLink();
+		$link->setId(5);
 		$this->links->expects($this->once())->method('linkLocatedEvent')
 			->with((new LinkTarget(objectUuid: 't-1', registerId: 4))->inSchema(schemaId: 9), new CalendarEventKey(calendarUri: 'personal', eventUid: 'u-1'))
 			->willReturn($link);
@@ -324,7 +324,7 @@ class TaskEventsControllerTest extends TestCase {
 		$response = $this->controller(['calendarUri' => 'personal', 'eventUid' => 'u-1'])->link(uuid: 't-1');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['id' => 5], $response->getData());
+		$this->assertSame($link->jsonSerialize(), $response->getData());
 	}//end testLinkAttachesTheEventToTheTaskUuid()
 
 	/**

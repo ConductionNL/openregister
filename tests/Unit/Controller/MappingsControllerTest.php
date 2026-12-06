@@ -103,8 +103,9 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'test']);
+		$mapping = new Mapping();
+		$mapping->setId(1);
+		$mapping->setName('test');
 
 		$this->mappingMapper->method('find')->willReturn($mapping);
 

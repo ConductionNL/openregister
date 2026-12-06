@@ -163,7 +163,7 @@ class UserTaskNodeTest extends TestCase {
 				function (array $config, FlowTimerAct $act) use (&$armed) {
 					$armed = $config;
 
-					return $this->createMock(FlowTimer::class);
+					return new FlowTimer();
 				}
 			);
 
@@ -213,7 +213,7 @@ class UserTaskNodeTest extends TestCase {
 				function (array $config, FlowTimerAct $act) use (&$armed) {
 					$armed = $config;
 
-					return $this->createMock(FlowTimer::class);
+					return new FlowTimer();
 				}
 			);
 
