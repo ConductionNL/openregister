@@ -285,6 +285,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	public static function refusedPartitions(): array {
 		return [
 			'a path' => ['unit.name'],
+			'a line ending' => ["unit\n"],
 			'empty' => [''],
 			'a placeholder' => ['{unit}'],
 			'a number' => [7],
