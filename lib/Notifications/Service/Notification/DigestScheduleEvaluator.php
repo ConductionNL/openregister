@@ -82,7 +82,7 @@ class DigestScheduleEvaluator {
 	 * @return bool
 	 */
 	private function isTimeOfDay(mixed $time): bool {
-		return is_string($time) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $time) === 1;
+		return is_string($time) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/D', $time) === 1;
 	}//end isTimeOfDay()
 
 	/**
