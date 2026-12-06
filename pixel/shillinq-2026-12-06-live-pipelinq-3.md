@@ -11,6 +11,12 @@ compdiff (design-system main efa639b; all 35 Sh boards were stale in main and we
 - shillinq#3649: the set declares Pieter's AdministrationMembership in ADM-001 (role controller). Before, every user of the set (admin included) got 403 "No accessible administration" from /api/dashboard/financial-summary and financial-series; the dashboard showed the raw "Request failed with status code 403" in three widgets.
 - shillinq#3650: the set puts Pieter in shillinq_bookkeeper + shillinq_controller. Before, he read 0 of the set's FixedAsset, BtwAangifte, AnnualBudget, PaymentRun and PurchaseOrder, so the five detail boards the set exists for opened nothing (compdiff lookups found 0 records).
 - shillinq#3651: the Administrations index shows its title and count line (showTitle, countSubtitle), as board ShAdministrations draws them.
+- shillinq#3652: ShPaymentRun is titled "Betaalrun 2026-41" with a trail to Betaalruns; the payment lines span the Details card instead of breaking one character per line in a quarter column.
+- shillinq#3653: ShPurchaseOrder "Inkooporder IO-2026-0087" and ShAsset "Vrachtwagen 62-BKZ-4" titled by their record, with trails to Inkooporders / Vaste activa.
+
+## Found, not fixed (needs a library change)
+- Money in integer cents (ADR-022: PurchaseOrder totalExclVat/totalVat/totalInclVat, and other cents fields) shows raw on detail data cards: "4.860.000" for EUR 48.600,00, 100x too high. nextcloud-vue CnObjectDataWidget has no cents/money override format, and shillinq registers no formatters. Proposed: an override `format: "money-cents"` (currency from the record or EUR) in CnObjectDataWidget, then shillinq sets it on its cents fields. Same widget: the inline array table always takes the first five item keys (payee uuid shows, amounts unformatted, item titles untranslated); a per-field column list would fix ShPaymentRun's lines.
+- Enum codes without labels read as codes on detail cards (PurchaseOrder status `partial_received`, PaymentRun `concept`).
 
 ## Fleet-wide (not shillinq's to fix in its own code), same as pipelinq
 - House style not installed (thematiq not on this stack): Fira Sans -> system-ui, primary rgb(54,105,165) -> rgb(0,103,158), page background #F5F6F8 -> white.
