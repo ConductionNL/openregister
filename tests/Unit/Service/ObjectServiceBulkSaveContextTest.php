@@ -21,6 +21,10 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ValidationHandler;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\SaveObjectInterface;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
@@ -68,7 +72,12 @@ class ObjectServiceBulkSaveContextTest extends TestCase {
 
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
 		$values  = [
-			'saveObjectsHandler' => $bulk,
+			'save'               => new ObjectSaveServices(
+				saveHandler: $this->createMock(originalClassName: SaveObjectInterface::class),
+				saveObjectsHandler: $bulk,
+				validateHandler: $this->createMock(originalClassName: ValidateObjectInterface::class),
+				validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
+			),
 			'currentSchema'      => $schema,
 			'storage'            => new ObjectStorageServices(
 				fileService: $files,

@@ -33,6 +33,11 @@ use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ValidationHandler;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\SaveObjects;
+use OCA\OpenRegister\Service\Object\SaveObjectInterface;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
@@ -271,7 +276,12 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         );
 
         $service = $this->serviceWith(
-            ['saveHandler' => $save, 'currentRegister' => null, 'currentSchema' => null, 'currentSchemaRef' => null]
+            ['save' => new ObjectSaveServices(
+            	saveHandler: $save,
+            	saveObjectsHandler: $this->createMock(originalClassName: SaveObjects::class),
+            	validateHandler: $this->createMock(originalClassName: ValidateObjectInterface::class),
+            	validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
+            ), 'currentRegister' => null, 'currentSchema' => null, 'currentSchemaRef' => null]
         );
 
         $service->saveObjectsStreaming(new StreamingSave(null, null, [['title' => 'row']]));
@@ -292,7 +302,12 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         );
 
         $service = $this->serviceWith(
-            ['saveHandler' => $save, 'currentRegister' => null, 'currentSchema' => null, 'currentSchemaRef' => null]
+            ['save' => new ObjectSaveServices(
+            	saveHandler: $save,
+            	saveObjectsHandler: $this->createMock(originalClassName: SaveObjects::class),
+            	validateHandler: $this->createMock(originalClassName: ValidateObjectInterface::class),
+            	validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
+            ), 'currentRegister' => null, 'currentSchema' => null, 'currentSchemaRef' => null]
         );
 
         $service->saveObjectsStreaming(new StreamingSave(null, null, [['title' => 'row']], dryRun: true));

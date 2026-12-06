@@ -28,6 +28,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ValidationHandler;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\SaveObjects;
+use OCA\OpenRegister\Service\Object\SaveObjectInterface;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
@@ -75,7 +80,12 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 		$service    = $reflection->newInstanceWithoutConstructor();
 		foreach ([
 			'objectMapper' => $mapper,
-			'validateHandler' => $validate,
+			'save' => new ObjectSaveServices(
+				saveHandler: $this->createMock(originalClassName: SaveObjectInterface::class),
+				saveObjectsHandler: $this->createMock(originalClassName: SaveObjects::class),
+				validateHandler: $validate,
+				validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
+			),
 			'logger' => $this->createMock(LoggerInterface::class),
 			'currentSchema' => new Schema(),
 		] as $name => $value) {

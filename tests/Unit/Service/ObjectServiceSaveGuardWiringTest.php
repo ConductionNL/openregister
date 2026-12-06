@@ -22,6 +22,11 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\ValidationHandler;
+use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
+use OCA\OpenRegister\Service\Object\SaveObjects;
+use OCA\OpenRegister\Service\Object\SaveObjectInterface;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -76,7 +81,12 @@ class ObjectServiceSaveGuardWiringTest extends TestCase {
 		$service = (new ReflectionClass(ObjectService::class))->newInstanceWithoutConstructor();
 		(new ReflectionProperty(ObjectService::class, 'currentSchema'))->setValue($service, $schema);
 		(new ReflectionProperty(ObjectService::class, 'logger'))->setValue($service, $this->createMock(LoggerInterface::class));
-		(new ReflectionProperty(ObjectService::class, 'saveHandler'))->setValue($service, $handler);
+		(new ReflectionProperty(ObjectService::class, 'save'))->setValue($service, new ObjectSaveServices(
+			saveHandler: $handler,
+			saveObjectsHandler: $this->createMock(originalClassName: SaveObjects::class),
+			validateHandler: $this->createMock(originalClassName: ValidateObjectInterface::class),
+			validationHandler: $this->createMock(originalClassName: ValidationHandler::class)
+		));
 		(new ReflectionProperty(ObjectService::class, 'dateTimeNormalizer'))->setValue($service, $this->createMock(DateTimeNormalizer::class));
 
 		return (new ReflectionMethod(ObjectService::class, 'prepareObjectForSave'))

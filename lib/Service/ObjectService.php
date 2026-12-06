@@ -103,7 +103,6 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RenderRequest;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
-use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\ObjectServiceMapperAdapter;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
@@ -170,6 +169,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSaveServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
@@ -379,18 +379,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly PermissionHandlerInterface $permissionHandler;
 
     /**
-     * Collaborator taken from the save bundle.
+     * Save collaborators (save, bulk save, validate), the write bundle's own group.
      *
-     * @var SaveObjectInterface
+     * @var ObjectSaveServices
      */
-    private readonly SaveObjectInterface $saveHandler;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var SaveObjects
-     */
-    private readonly SaveObjects $saveObjectsHandler;
+    private readonly ObjectSaveServices $save;
 
     /**
      * Search collaborators (search query, query, facets), the query bundle's own group.
@@ -398,13 +391,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var ObjectSearchServices
      */
     private readonly ObjectSearchServices $search;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var ValidateObjectInterface
-     */
-    private readonly ValidateObjectInterface $validateHandler;
 
     /**
      * Collaborator taken from the history bundle.
@@ -419,13 +405,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var UtilityHandler
      */
     private readonly UtilityHandler $utilityHandler;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var ValidationHandler
-     */
-    private readonly ValidationHandler $validationHandler;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -532,13 +511,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->storage = $platform->storage;
         $this->read = $query->read;
         $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->saveHandler = $write->save->saveHandler;
-        $this->saveObjectsHandler = $write->save->saveObjectsHandler;
+        $this->save = $write->save;
         $this->search = $query->search;
-        $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
-        $this->validationHandler = $write->save->validationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
@@ -2679,7 +2655,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         );
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder.ensure');
 
-        $this->saveHandler->clearAllCaches();
+        $this->save->saveHandler->clearAllCaches();
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('folder');
     }//end settleSaveFolder()
 
@@ -2697,14 +2673,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function cascadeSave(ObjectSaveRun $run): void
     {
-        $this->saveHandler->enterCascadeScope(_rbac: $run->options['_rbac']);
+        $this->save->saveHandler->enterCascadeScope(_rbac: $run->options['_rbac']);
         try {
             [$run->object, $run->uuid] = $this->handleCascadingWithContextPreservation(
                 object: $run->object,
                 uuid: $run->uuid
             );
         } finally {
-            $this->saveHandler->leaveCascadeScope();
+            $this->save->saveHandler->leaveCascadeScope();
         }
     }//end cascadeSave()
 
@@ -2877,14 +2853,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function applySaveDefaults(array $object, bool $isCreate): array
     {
-        $object = $this->saveHandler->applyAlwaysDefaults(schema: $this->currentSchema, data: $object);
+        $object = $this->save->saveHandler->applyAlwaysDefaults(schema: $this->currentSchema, data: $object);
         if ($isCreate === true) {
-            $object = $this->saveHandler->applyExpressionDefaults(schema: $this->currentSchema, data: $object);
+            $object = $this->save->saveHandler->applyExpressionDefaults(schema: $this->currentSchema, data: $object);
         }
 
         $object = $this->normalizeDateValues(object: $object);
         if ($isCreate === true) {
-            $object = $this->saveHandler->seedLifecycleFieldOnCreate(schema: $this->currentSchema, data: $object);
+            $object = $this->save->saveHandler->seedLifecycleFieldOnCreate(schema: $this->currentSchema, data: $object);
         }
 
         return $object;
@@ -2946,7 +2922,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $actor  = new SaveActor(currentUser: $options['currentUser'], owner: $options['_owner'], unowned: $options['_unowned']);
         $target = new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema);
 
-        return $this->saveHandler->saveObject(
+        return $this->save->saveHandler->saveObject(
             data: $object,
             options: new ObjectSaveOptions(
                 target: $target,
@@ -3615,14 +3591,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $notSupplied = array_merge($draftPolicy->requiredExcusals(schema: $this->currentSchema), $notSupplied);
         }
 
-        $result = $this->validateHandler->validateObject(
+        $result = $this->save->validateHandler->validateObject(
             object: $this->notSupplied()->stripForValidation(object: $object),
             schema: $this->currentSchema,
             notSupplied: $notSupplied
         );
 
         if ($result->isValid() === false) {
-            $meaningfulMessage = $this->validateHandler->generateErrorMessage(result: $result);
+            $meaningfulMessage = $this->save->validateHandler->generateErrorMessage(result: $result);
             throw new ValidationException(message: $meaningfulMessage, errors: $result->error());
         }
     }//end validateObjectIfRequired()
@@ -3906,7 +3882,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return [];
         }
 
-        $violations = $this->validateHandler->validateReadOnlyConstraints(
+        $violations = $this->save->validateHandler->validateReadOnlyConstraints(
             check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
             schema: $this->currentSchema
         );
@@ -3936,7 +3912,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function immutableViolations(array $candidate, array $existingData): array
     {
-        return $this->validateHandler->validateImmutableConstraints(
+        return $this->save->validateHandler->validateImmutableConstraints(
             check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData),
             schema: $this->currentSchema
         );
@@ -6252,7 +6228,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getCreatedSubObjects(): array
     {
-        return $this->saveHandler->getCreatedSubObjects();
+        return $this->save->saveHandler->getCreatedSubObjects();
     }//end getCreatedSubObjects()
 
     /**
@@ -6330,7 +6306,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function clearCreatedSubObjects(): void
     {
-        $this->saveHandler->clearCreatedSubObjects();
+        $this->save->saveHandler->clearCreatedSubObjects();
     }//end clearCreatedSubObjects()
 
     /**
@@ -6347,7 +6323,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function handleValidationException(
         ValidationException|CustomValidationException $exception
     ): \OCP\AppFramework\Http\JSONResponse {
-        return $this->validateHandler->handleValidationException($exception);
+        return $this->save->validateHandler->handleValidationException($exception);
     }//end handleValidationException()
 
     /**
@@ -6538,7 +6514,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             events: $options->events,
             audit: $options->audit
         );
-        $bulkResult  = $this->saveObjectsHandler->saveObjects(
+        $bulkResult  = $this->save->saveObjectsHandler->saveObjects(
             objects: $objects,
             options: $bulkOptions,
             _rbac: $access->rbac,
@@ -6672,9 +6648,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         // The reference cache is request-scoped and this call is a logical
         // boundary: verdicts from an earlier batch must not decide this one.
-        $this->saveHandler->clearReferenceValidationCache();
+        $this->save->saveHandler->clearReferenceValidationCache();
 
-        return $this->saveHandler->saveObjectsStreaming(
+        return $this->save->saveHandler->saveObjectsStreaming(
             save: new StreamingSave(register: $this->currentRegister, schema: $this->currentSchema, rows: $objects, dryRun: $dryRun)
         );
     }//end streamIntoContext()
@@ -8300,7 +8276,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function validateObjectsBySchema(int $schemaId): array
     {
-        return $this->validationHandler->validateObjectsBySchema(schemaId: $schemaId, saveCallback: [$this, 'saveObject']);
+        return $this->save->validationHandler->validateObjectsBySchema(schemaId: $schemaId, saveCallback: [$this, 'saveObject']);
     }//end validateObjectsBySchema()
 
     /**
@@ -8315,7 +8291,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function validateAndSaveTable(RegisterSchemaRef $table, ListQuery $query): array
     {
-        return $this->validationHandler->validateAndSaveObjectsBySchema(
+        return $this->save->validationHandler->validateAndSaveObjectsBySchema(
             revalidation: new SchemaRevalidation(table: $table, query: $query, saveCallback: [$this, 'saveObject'])
         );
     }//end validateAndSaveTable()
@@ -8356,7 +8332,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getValidateHandler(): ValidateObjectInterface
     {
-        return $this->validateHandler;
+        return $this->save->validateHandler;
     }//end getValidateHandler()
 
     /**
