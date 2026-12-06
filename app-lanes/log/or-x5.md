@@ -109,3 +109,4 @@
 - 2026-12-06T08:20:50Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12986 (d3d4fe4e; UnaryTestValueTest 12 tests: DMN equality tolerance and operators; mutation-checked)
 - 2026-12-06T08:21:40Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12992 (c5eed9c3; BulkQuotaTallyTest 3 + BrokerTokenBindingTest 2; mutation-checked)
 - 2026-12-06T08:22:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12996 (1738b97f; LifecycleTerminalsTest 11 tests; mutation-checked)
+- 2026-12-06T08:23:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12999 (9ce67652; CasePlanTreeNavigationTest 6 tests on real CaseItem rows; mutation-checked)
