@@ -496,3 +496,4 @@
 2026-12-06T21:04:51Z STALE prs=11900,11917,13398,13508 main=476db895a0 integrator-cloud (tree 17cd2f22a4 GREEN front=skip, floor PASS, checker 64->92, but all four were merged by the coordinator's MERGE PLEASE sweep during the run; nothing to do)
 2026-12-06T21:15:54Z GREEN prs=13512,13515,13516 main=d9854f6011 integrator-cloud (tree 7e09bebda0 front=ok, inherited failure only, floor PASS, checker 64->92; squashed by hand oldest first with sha pins and [skip ci]: a3753ba6 bb9d4c5b 1bd89082)
 2026-12-06T21:26:39Z STALE prs=13520 main=1bd89082d9 integrator-cloud (tree 6517927fba GREEN front=ok, inherited failures only, floor PASS, checker 64->92, but #13520 was merged by its own lane during the run)
+2026-12-06T21:48:06Z LEASE-HELD prs=- main=af3020e9d9 integrator-cloud (lease held by integrator-20261206T204805-c32c6704 until 00:48:10Z; this run took nothing)
