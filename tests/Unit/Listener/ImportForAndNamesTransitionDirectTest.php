@@ -27,7 +27,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Public methods other code calls directly, without the event that usually reaches them:
  * SchemaFlowImportListener::importFor (the configuration import of an unchanged schema)
- * and LifecycleEditReader::namesTransition.
+ * and LifecycleEditReader::namesTransition / ::movesOffTheEdges.
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-an-import-of-an-unchanged-schema-still-installs-what-it-declares
  * @spec openspec/specs/object-lifecycle/spec.md
@@ -140,4 +140,15 @@ class ImportForAndNamesTransitionDirectTest extends TestCase {
 		$this->assertTrue($reader->namesTransition($this->edit('named')));
 		$this->assertFalse($reader->namesTransition($this->edit('other')));
 	}//end testNamesTransitionAsksTheResolverForTheEditsUuid()
+
+	public function testMovesOffTheEdgesAsksTheResolverForTheEditsUuid(): void {
+		$resolver = $this->createMock(LifecycleTransitionResolverInterface::class);
+		$resolver->expects($this->exactly(2))->method('movesOffTheEdges')
+			->willReturnCallback(static fn (string $uuid): bool => $uuid === 'off-edge');
+		$resolver->expects($this->never())->method('namesTransition');
+		$reader = new LifecycleEditReader(new SchemaReading($this->createMock(SchemaMapperInterface::class), $this->createMock(LoggerInterface::class)), $resolver);
+
+		$this->assertTrue($reader->movesOffTheEdges($this->edit('off-edge')));
+		$this->assertFalse($reader->movesOffTheEdges($this->edit('on-edge')));
+	}//end testMovesOffTheEdgesAsksTheResolverForTheEditsUuid()
 }//end class
