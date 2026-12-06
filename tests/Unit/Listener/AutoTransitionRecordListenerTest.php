@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\ObjectEntity;

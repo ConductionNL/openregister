@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Files\Service;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\AppFramework\Http\JSONResponse;

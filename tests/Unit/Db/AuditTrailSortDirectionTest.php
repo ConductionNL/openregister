@@ -31,7 +31,7 @@
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices;

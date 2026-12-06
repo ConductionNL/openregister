@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Service\File\ChunkSearch;

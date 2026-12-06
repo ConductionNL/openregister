@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterRiskLevelMetadata;
 use OCA\OpenRegister\Files\Service\RiskLevelService;

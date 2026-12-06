@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\Schema;
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Service\TalkLink\ExternalInvitation;
  * Minimal Talk `Manager`/`ParticipantService` stubs, aliased under Talk's own
  * class names so `resolveManager()`/`resolveParticipantService()`'s
  * `class_exists()` guard can be exercised for real. Follows the same
- * documented convention {@see \Unit\Service\Integration\Providers\TalkProviderTest}
+ * documented convention {@see \OCA\OpenRegister\Tests\Unit\Service\Integration\Providers\TalkProviderTest}
  * already uses ("these tests stub them via anonymous/named classes, no
  * upstream fork") — guarded so a real `spreed` install is never overridden,
  * matching `TalkObjectSourceProviderTest::testFailsClosedWhenTalkAbsent()`'s

@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File\Sanitizer;
+namespace OCA\OpenRegister\Tests\Unit\Service\File\Sanitizer;
 
 use DOMDocument;
 use OCA\OpenRegister\Exception\SanitizationException;

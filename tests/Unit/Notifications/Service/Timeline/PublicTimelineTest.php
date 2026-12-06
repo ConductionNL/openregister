@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Notifications\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Db\ObjectEntity;

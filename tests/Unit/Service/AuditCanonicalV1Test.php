@@ -19,7 +19,7 @@
  * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\AuditCanonicalV1;

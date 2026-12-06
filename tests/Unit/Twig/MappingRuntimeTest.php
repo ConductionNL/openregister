@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Twig;
+namespace OCA\OpenRegister\Tests\Unit\Twig;
 
 use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapper;
