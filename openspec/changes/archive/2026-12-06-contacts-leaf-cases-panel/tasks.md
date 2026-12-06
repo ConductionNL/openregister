@@ -50,7 +50,8 @@
       the constant. The readable-address-book bound itself is `ContactService`'s
       existing IDOR guard (`currentUserAddressbookIds()`), which these classes
       narrow further and widen never; its own tests cover it.
-- [ ] 3.2 `tests/e2e/ci/contacts-leaf-cases-panel.spec.ts`: link a contact (not run: e2e waits on the surfaces and needs a browser)
+- [x] 3.2 `tests/e2e/ci/contacts-leaf-cases-panel.spec.ts`: link a contact
       to two objects, open the detail surface, see both under their schema.
   > Open 5 Dec (or-06): OpenRegister places neither widget on a page of its own; the surfaces are placed by dossiq (DqContact, DqOrganisatie). The component is covered by nextcloud-vue `CnContactCasesWidget.spec.js` and the endpoint live; this e2e runs once a page declares `contact-search` or `contact-cases`.
   > 6 Dec 2026 10:15Z (live-4): re-checked, still open. dossiq ContactDetail has a widget with id `contact-cases`, but its type is `object-list` (cases filtered on `requester`), not the `contact-cases` leaf; no page declares `contact-search` or `contact-cases` as a type.
+  > Done 6 Dec 2026 (helper-pipelinq-2), on petstore as the coordinator decided (6 Dec 10:12Z): petstore#104 places `contact-search` on a Contacts page. The spec creates a contact on one pet and links the same card to a second pet through the object contacts API, finds it by the partial lower-case name "leaf contact", opens it and sees `Pet (2)` with both rows, each with role and status, and "Back to the results". `1 passed`, three runs, NC 34.0.6 + PostgreSQL 16, OpenRegister main 962a513b, petstore development with #104. Skips on an instance without the placed leaf.

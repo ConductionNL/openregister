@@ -151,13 +151,6 @@ exports[`list page action menus golden auditTrails 1`] = `
 </x-contentcopy>
 </slot-icon>
 </x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Delete</slot-default>
-<slot-icon>
-<x-delete size="20">
-</x-delete>
-</slot-icon>
-</x-ncactionbutton>
 </slot-default>
 </x-ncactions>
 </x-row>
@@ -178,13 +171,6 @@ exports[`list page action menus golden auditTrails 1`] = `
 <slot-icon>
 <x-contentcopy size="20">
 </x-contentcopy>
-</slot-icon>
-</x-ncactionbutton>
-<x-ncactionbutton closeafterclick="">
-<slot-default> Delete</slot-default>
-<slot-icon>
-<x-delete size="20">
-</x-delete>
 </slot-icon>
 </x-ncactionbutton>
 </slot-default>
@@ -229,17 +215,6 @@ exports[`list page action menus golden auditTrails 2`] = `
     "t:Copy Data",
   ],
   [
-    "Delete",
-    [
-      "auditTrailStore.setAuditTrailItem",
-      1,
-    ],
-    [
-      "navigationStore.setDialog",
-      "deleteAuditTrail",
-    ],
-  ],
-  [
     "t:View Details",
     [
       "auditTrailStore.setAuditTrailItem",
@@ -252,17 +227,6 @@ exports[`list page action menus golden auditTrails 2`] = `
   ],
   [
     "t:Copy Data",
-  ],
-  [
-    "Delete",
-    [
-      "auditTrailStore.setAuditTrailItem",
-      2,
-    ],
-    [
-      "navigationStore.setDialog",
-      "deleteAuditTrail",
-    ],
   ],
 ]
 `;

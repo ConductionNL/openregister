@@ -2134,7 +2134,7 @@ OC.L10N.register(
     "Loading RBAC settings..." : "Chargiar las configuraziuns RBAC...",
     "Loading register data..." : "Chargiar las datas dal register...",
     "Loading registers..." : "Chargiar ils Registers...",
-    "Loading retention settings…" : "A carregar definições de retenção...",
+    "Loading retention settings…" : "Chargiar las configuraziuns da conservaziun…",
     "Loading schema statistics…" : "Chargiar la statistica dal schema…",
     "Loading schemas…" : "Chargiar ils Schemas...",
     "Loading search configuration..." : "Chargiar la configuraziun da tschertga...",
