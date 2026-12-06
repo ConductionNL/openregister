@@ -1,0 +1,9 @@
+board	paired	flagged	missing	extra	worst
+kvk-Dashboard	26	0	0	4	
+kvk-LpTeamLead	32	0	1	5	
+kvk-PtCompany	17	4	4	2	card:Onderneming[structure title meta / meta number / divider / meta / divider / meta / divider / meta deadline / divider / meta deadline / divider / meta / divider / meta>title meta / meta number / divider / meta / divider / meta / divider / meta deadline / divider / meta deadline / divider / meta number / divider / meta] || card:Vestiging[structure title meta / meta / divider / meta / divider / meta deadline / divider / meta / divider / meta number / divider / meta>title meta / meta / divider / meta deadline / divider / meta number] || card:Activiteiten[structure title meta / meta / divider / meta pill / number / meta / divider / meta pill / number / meta / divider / meta pill / number / meta>title meta / meta / divider / number meta]
+kvk-PtHome	20	1	3	2	card:card@138,465[content.minInsetLeft 37.8>64.8]
+kvk-PtMessages	10	1	8	6	card:card@611,1109[props.border.top 1>0; props.border.right 1>0; props.border.bottom 1>0; props.border.left 1>0]
+kvk-PtSignIn	10	0	4	3	
+kvk-PtStart	17	0	2	2	
+kvk-PtStatus	6	2	18	1	pageHeader:Inschrijving Bakkerij De Gouden Korst ~ Mijn zaken[header.fontSize 32>36; header.lineHeight 38.4>43.2; header.titleX 167>138; header.titleY 299>215] || page:page background[background rgb(255, 255, 255)>rgb(239, 239, 239)]

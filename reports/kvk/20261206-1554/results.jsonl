@@ -1,0 +1,8 @@
+{"board":"kvk-Dashboard","boardComponents":26,"liveComponents":28,"paired":26,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":23291}
+{"board":"kvk-LpTeamLead","boardComponents":33,"liveComponents":32,"paired":32,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":0,"ms":14459}
+{"board":"kvk-PtStart","boardComponents":17,"liveComponents":18,"paired":17,"missingOnLive":0,"extraOnLive":1,"flaggedComponents":0,"ms":11797}
+{"board":"kvk-PtSignIn","boardComponents":13,"liveComponents":11,"paired":10,"missingOnLive":3,"extraOnLive":1,"flaggedComponents":0,"ms":9050}
+{"board":"kvk-PtHome","boardComponents":22,"liveComponents":20,"paired":20,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":1,"ms":15211}
+{"board":"kvk-PtMessages","boardComponents":12,"liveComponents":10,"paired":10,"missingOnLive":2,"extraOnLive":0,"flaggedComponents":1,"ms":17202}
+{"board":"kvk-PtCompany","boardComponents":17,"liveComponents":17,"paired":17,"missingOnLive":0,"extraOnLive":0,"flaggedComponents":4,"ms":14435}
+{"board":"kvk-PtStatus","boardComponents":18,"liveComponents":7,"paired":6,"missingOnLive":5,"extraOnLive":1,"flaggedComponents":1,"ms":25645}

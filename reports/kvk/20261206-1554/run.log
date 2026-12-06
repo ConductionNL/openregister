@@ -1,0 +1,1 @@
+clickIf: [data-testid=my-cases-row]:has-text("HR-2026-0412") a not shown, nothing to click
