@@ -74,3 +74,4 @@ PHASE 1 BUILD
 - 2026-12-06T09:50:52Z START OVERFLOW openregister/deleted-scans-skip-empty-tables (archive only: all tasks ticked, built by #12023 09:39Z) branch app-lane/dossiq-4/deleted-scans-skip-empty-tables
 - 2026-12-06T09:51:42Z MERGED OVERFLOW openregister#13044 (24319622): deleted-scans-skip-empty-tables ARCHIVED (2 requirements into specs/deletion-audit-trail, 10 @spec tags repointed to them).
 - 2026-12-06T09:53:43Z MERGED OVERFLOW launchpad#3631 (0d38f17f): absent-registers-answered-in-page + calendar-search-in-scope ARCHIVED (REQ-TMPL-022c into admin-templates, REQ-CAL-024 into calendar-widget, 14 @spec repointed).
+- 2026-12-06T09:54:56Z START OVERFLOW thematiq archive of 7 fully ticked changes (baarn-birthday-day, baarn-people-initials-neutral-token, baarn-status-default-grey, baarn-weather-sun, kvk-case-tiles, kvk-footer-measures, kvk-task-rows) branch app-lane/dossiq-4/thematiq-archive-ticked
