@@ -36,8 +36,14 @@ behavioural change that is no longer being made.
 
 ## 2. openbuild test follow-through
 
-- [ ] 2.1 Un-skip `versionRouting` 9.2 and the three `schema-access-scopes-rbac` (live pass, decision 139)
+- [x] 2.1 Un-skip `versionRouting` 9.2 and the three `schema-access-scopes-rbac` (live pass, decision 139)
       scenarios; add the viewer-gating assertion omitted from `save-as-template`.
+      Verified live (or-x5, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, OpenRegister main 864b3446, buildiq
+      development c3acfee + ConductionNL/buildiq#2104, seeded with `tests/e2e/ci-seed.sh`): `versionRouting`,
+      `non-admin-access`, `schema-access-scopes-rbac` and `save-as-template` 15 passed, 0 failed. The one
+      remaining red, "captures an app as an org-local template", was a buildiq bug found in run 13: the capture
+      sent each companion schema with its integer `id`, uuid and owner, and OpenRegister refused the record
+      (`companionSchemas.0.id should be type 'string'`). Fixed in buildiq#2104 (merged, 608ce3b1).
       Fixtures are already in `tests/e2e/support/appRoles.ts`; RBAC users and
       per-role sessions come from `globalSetup`.
       Partly done (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): `versionRouting` 9.2 is un-skipped in buildiq and green live (4/4, with 9.1/9.3
