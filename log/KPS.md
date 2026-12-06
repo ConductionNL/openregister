@@ -1,0 +1,1 @@
+- 2026-12-06T17:45Z coordinator: lane KPS created (LANE-KPS.md, Ruben 6 Dec): the Mijn KVK case status page via generic per-portal options.

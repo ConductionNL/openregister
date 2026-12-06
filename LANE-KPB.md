@@ -14,3 +14,11 @@ Build the in-portal sign-in from KPD's `kvk-PtSignIn` board, so that "Inloggen" 
 
 ## Also: the Mijn KVK environment (Ruben, 5 Dec 13:40)
 After KPD, wait for log/KMY.md DONE too, then build KMY's Mijn boards (PtHome, PtStatus, PtMessages, PtCompany) in the KvK portal with the kvk seed (Fenna, Bakkerij De Gouden Korst), add them to kvk.tsv and measure them. Your #13 line lists the routes, so the movie can show Fenna's Mijn KVK. It may go out in two parts: #13a for portal start + sign-in when KPD is built, #13b for the Mijn pages.
+
+## Backlog round (Ruben, 6 Dec evening): REOPENED
+Ruben asked for the whole backlog. You own the portal/theme pages: **kvk-PtMessages** (3 high / 6 medium), **kvk-PtCompany** (2 / 0) and **kvk-PtStart** (1 / 1), measured against reports/kvk/20261206-1657.
+- Each page must reach 0 high and at most 2 explained medium. PtSignIn and PtHome stay 0/0.
+- **Not yours:** kvk-PtStatus belongs to the new lane KPS (LANE-KPS.md). Do not touch dossiq's citizen case page or portaliq CitizenCase.
+- Measure only your boards (`-f boards=PtMessages,PtCompany,PtStart`). KPS measures PtStatus in parallel, so never cancel its runs.
+- Exit: write `FOR workspace-demo: #13c kvk PORTALIQ_REF=<sha> THEMATIQ_REF=<sha> DOSSIQ_REF=<sha>` with full SHAs, plus which pages changed, then `DONE` as the last line.
+- The coordinator combines your #13c and KPS's #13c into the final KvK take.
