@@ -47,6 +47,7 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -185,9 +186,7 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testRefusesAndSavesNothing(string $toState, string $app, string $reason, string $message): void {
 		$this->givenObject(state: 'a', annotation: self::lifecycle());
 		$this->objects->expects($this->never())->method('saveObject');
