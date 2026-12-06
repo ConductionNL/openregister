@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Controller\Support\LazyObjectTransfer;
 use OCA\OpenRegister\Controller\Support\ObjectTransfer;
 use OCA\OpenRegister\Controller\Support\RegisterIntegrations;
 use OCA\OpenRegister\Controller\Support\RegisterMappers;
@@ -118,10 +119,10 @@ class RegisterGitHubPublisherTest extends TestCase {
 					oasService: $this->oas,
 					container: $this->createMock(ContainerInterface::class),
 				),
-				transfer: new ObjectTransfer(
+				transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
 					exportService: $this->createMock(ObjectExporterInterface::class),
 					importService: $this->createMock(ObjectImporterInterface::class),
-				),
+				)),
 			)
 		);
 	}

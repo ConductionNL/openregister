@@ -660,8 +660,9 @@ class AuditTrailController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 * @no-admin-idor-exempt Guarded in-body and downstream: the lister reads every row's object
-	 *     through ObjectHistoryForReaders::readerEntries(), which is ObjectReadAccess::readable()
-	 *     (ObjectService::find with _rbac and _multitenancy on, as the object GET) for the SESSION's
+	 *     through ObjectHistoryForReaders::readerEntries(), which is ObjectReadAccess::readableUnlogged()
+	 *     (ObjectService::find with _rbac and _multitenancy on, as the object GET, without the `read`
+	 *     audit entry) for the SESSION's
 	 *     user, and takes no object identifier from the request that could name somebody else's row.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-is-readable-within-a-callers-own-scope
