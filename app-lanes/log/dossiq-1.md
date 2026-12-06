@@ -126,3 +126,4 @@ DONE
 - 2026-12-06T07:17:38Z OVERFLOW run start
 - 2026-12-06T07:21:43Z START OVERFLOW dossiq/case-status-on-the-openregister-edges-lifecycle (new change: retire StatusTransitionService onto OR edges; OR prerequisite lifecycle-edges-pin-and-defaults) branch app-lane/dossiq-1/case-status-on-the-openregister-edges-lifecycle (lease overflow-dossiq-case-status-edges-from-the-case-type)
 - 2026-12-06T07:22:16Z MERGED OVERFLOW dossiq#8514 (22bd055b): change case-status-on-the-openregister-edges-lifecycle written (validate --strict valid; 14 tasks; gate-23 3.1 points at it). Next: OR change lifecycle-edges-pin-and-defaults (task 3.1)
+- 2026-12-06T07:29:23Z MERGED OVERFLOW openregister#12893 (3066422c): lifecycle-edges-pin-and-defaults built (edges.pin, edges.defaults, LifecycleEdgesOptionsCheck; Lifecycle unit 704 OK, phpcs/phpstan/phpmd clean); tasks 1.x, 2.1 ticked; live 2.2 next
