@@ -1,0 +1,16 @@
+{
+ "boards": {
+  "LpToday": {
+   "high": 19,
+   "medium": 4
+  },
+  "LpDepartment": {
+   "high": 6,
+   "medium": 5
+  },
+  "LpStart": {
+   "high": 6,
+   "medium": 0
+  }
+ }
+}
