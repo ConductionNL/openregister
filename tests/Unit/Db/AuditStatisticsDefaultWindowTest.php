@@ -36,6 +36,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailStatistics
  * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditActionStatistics
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
  */
 final class AuditStatisticsDefaultWindowTest extends TestCase {
 

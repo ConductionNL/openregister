@@ -74,6 +74,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Exception\ExportTooLargeException
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
  * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
+ * @uses \OCA\OpenRegister\Exception\OfficeServerRequiredException
  */
 class RegisterDownloadsTest extends TestCase {
 	/**

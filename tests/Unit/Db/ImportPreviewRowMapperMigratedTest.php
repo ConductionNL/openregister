@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\ImportPreviewRowMapper
  * @uses \OCA\OpenRegister\Db\ImportPreviewRow
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ImportPreviewRowMapperMigratedTest extends TestCase {
 

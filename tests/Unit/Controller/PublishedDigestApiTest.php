@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileLockEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 class PublishedDigestApiTest extends TestCase {
 
 	private const BLOCK = [

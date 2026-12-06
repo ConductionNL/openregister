@@ -67,6 +67,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\PreviewUrlTemplate
  * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkTerms
  * @uses \OCA\OpenRegister\Service\Sharing\LinkMintRequest
+ * @uses \OCA\OpenRegister\Exception\DraftConflictException
+ * @uses \OCA\OpenRegister\Exception\HookStoppedException
  */
 class VersionsControllerTest extends TestCase {
 

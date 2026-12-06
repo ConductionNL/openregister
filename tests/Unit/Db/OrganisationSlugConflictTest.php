@@ -73,6 +73,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Event\OrganisationCreatedEvent
  * @uses   \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses   \OCA\OpenRegister\Db\Support\ConfigServices
+ * @uses   \OCA\OpenRegister\Event\AbstractOrganisationEvent
+ * @uses   \OCA\OpenRegister\Service\Organisation\NewOrganisation
+ * @uses   \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  */
 class OrganisationSlugConflictTest extends TestCase {
 

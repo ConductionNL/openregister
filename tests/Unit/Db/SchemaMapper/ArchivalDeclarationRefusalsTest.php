@@ -42,6 +42,10 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator
  * @uses \OCA\OpenRegister\Service\Archival\ArchivalFactsValidator
  * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Archival\ElementMappingValidator
+ * @uses \OCA\OpenRegister\Service\Archival\MdtoElementCatalogue
+ * @uses \OCA\OpenRegister\Service\Archival\MdtoMappingEntry
+ * @uses \OCA\OpenRegister\Service\Archival\MdtoMappingRun
  */
 class ArchivalDeclarationRefusalsTest extends TestCase {
 
