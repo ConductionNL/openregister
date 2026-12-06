@@ -30,7 +30,8 @@ use Psr\Log\NullLogger;
 /**
  * find(), findByFileId(), findByEntityId(), findEntityIdsByValueForFile() and findSkippedEntityValuesForFile().
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\EntityRelationMapper
+ * @uses   \OCA\OpenRegister\Db\EntityRelation
  */
 final class EntityRelationMapperFileReadsTest extends TestCase {
 	use RecordsQueries;

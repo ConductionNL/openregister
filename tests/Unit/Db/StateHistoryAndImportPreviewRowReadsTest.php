@@ -29,7 +29,11 @@ use PHPUnit\Framework\TestCase;
 /**
  * StateHistoryMapper findObjectUuidsEverAt/deleteForObject/pruneClosedIntervalsBefore; ImportPreviewRowMapper findFailed.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\ImportPreviewRowMapper
+ * @covers \OCA\OpenRegister\Db\StateHistoryMapper
+ * @uses   \OCA\OpenRegister\Db\ImportPreviewRow
+ * @uses   \OCA\OpenRegister\Db\QueryPage
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class StateHistoryAndImportPreviewRowReadsTest extends TestCase {
 	use RecordsQueries;
