@@ -2638,3 +2638,4 @@ dossiq#8625 coordinator merged cloud 2026-12-06T22:27:04Z
 dossiq#8629 coordinator merged cloud 2026-12-06T22:27:04Z
 dossiq#8631 coordinator merged cloud 2026-12-06T22:27:04Z
 buildiq#2128 coordinator merged cloud 2026-12-06T22:27:04Z
+nextcloud-vue#3142 coordinator merged cloud 2026-12-06T22:35:38Z
