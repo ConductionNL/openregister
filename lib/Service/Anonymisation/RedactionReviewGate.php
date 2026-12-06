@@ -91,13 +91,7 @@ class RedactionReviewGate {
 		}
 
 		$detections = $this->relations->findDetectionsForReview(fileId: $fileId);
-		$undecided = 0;
-		foreach ($detections as $row) {
-			if ((string)($row['redaction_decision'] ?? self::DECISION_UNDECIDED) === self::DECISION_UNDECIDED) {
-				$undecided++;
-			}
-		}
-
+		$undecided = self::undecidedIn(detections: $detections);
 		if ($undecided > 0) {
 			throw new ReviewRequiredException(
 				reason: ReviewRequiredException::UNDECIDED_ENTITIES,
@@ -135,6 +129,24 @@ class RedactionReviewGate {
 			$this->assertSomeoneElseChecked(checkedBy: $mark->getCheckedBy());
 		}
 	}//end assertMayAnonymise()
+
+	/**
+	 * How many detections have no decision yet.
+	 *
+	 * @param array<int, array<string, mixed>> $detections The detections for review.
+	 *
+	 * @return int
+	 */
+	private static function undecidedIn(array $detections): int {
+		$undecided = 0;
+		foreach ($detections as $row) {
+			if ((string)($row['redaction_decision'] ?? self::DECISION_UNDECIDED) === self::DECISION_UNDECIDED) {
+				$undecided++;
+			}
+		}
+
+		return $undecided;
+	}//end undecidedIn()
 
 	/**
 	 * Refuse when the person anonymising is the one who checked, or is not known.
