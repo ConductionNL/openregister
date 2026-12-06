@@ -185,3 +185,5 @@
 - 2026-12-06T07:33:08Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12897 (4c287ca8): ChunkVectorFactory::forChunk, FormSubmitRefusals::payloadRefused, WriteBackRefusal::refuseRecorded direct tests (5 tests, 11/11 mutations).
 - 2026-12-06T07:34:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12899 (36d86d43): ObjectFilterRun::fieldFilter/rootColumn, AuditStatisticsScope::createdInWindow, RbacFilterCall::denyAll direct tests (10 tests, 10/10 mutations).
 - 2026-12-06T07:35:49Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12900 (d5a84812): PersonCapacity::forBatch, RbacAccessCall accessors direct tests (7 tests, 9/9 mutations).
+- 2026-12-06T07:37:19Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12901 (346973ba): WorkingCalendarHolidays::cached/remember direct tests (5 tests, 9/10 mutations, 1 equivalent).
+- 2026-12-06T07:38:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12902 (b1ffe4c5): DestructionListConflictRefresh::forEntry direct tests (4 tests, 5/5 mutations).
