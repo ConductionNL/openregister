@@ -1,0 +1,24 @@
+{
+ "boards": {
+  "kvk-PtStart": {
+   "high": 10,
+   "medium": 2
+  },
+  "kvk-PtSignIn": {
+   "high": 12,
+   "medium": 2
+  },
+  "kvk-PtHome": {
+   "high": 16,
+   "medium": 5
+  },
+  "kvk-PtMessages": {
+   "high": 13,
+   "medium": 5
+  },
+  "kvk-PtCompany": {
+   "high": 12,
+   "medium": 2
+  }
+ }
+}
