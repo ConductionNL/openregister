@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Formats;
+namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\SemVerFormat;
 use PHPUnit\Framework\TestCase;
@@ -11,13 +11,13 @@ use PHPUnit\Framework\TestCase;
  * Unit tests for SemVerFormat
  *
  * @category Tests
- * @package  OpenRegister
+ * @package  OCA\OpenRegister\Tests\Unit\Formats
  * @author   Conduction AI <info@conduction.nl>
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version  1.0.0
  * @link     https://www.conduction.nl
  */
-class SemVerFormatTest extends TestCase {
+class SemVerFormatVersionsTest extends TestCase {
 
 	/**
 	 * The SemVerFormat instance to test
