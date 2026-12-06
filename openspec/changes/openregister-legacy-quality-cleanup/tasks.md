@@ -208,10 +208,14 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `$includeLegacy`, `FileFolderService::getFilesForEntity($sharedFilesOnly)`, `TranslationMapper::search($isOutOfDate)`, BRP
       `lookupFamily($sameAddressOnly)` (2), `ExampleSetInstance::ensure($active)`.
       Then 25 -> 24: `FileService`/`FileFolderServiceInterface::getFilesForEntity($sharedFilesOnly)` is required (FilesProvider now
-      says `false`). Then 24 -> 23: `OasService::createOas($strict)` split into `createOas()` (lenient) and `createStrictOas()`
+      says `false`). Then `OasService::createOas($strict)` (a suppressed flag) split into `createOas()` (lenient) and `createStrictOas()`
       (refuses validation errors); `OasController` picks one from `?strict=`, the strict-rejection mocks moved with it.
-      Then 23 -> 22: `ExampleSetInstance::ensure($declared, $made, $active)` takes all three (the only caller,
+      Whole-lib count 23 -> 22 (measured): `ExampleSetInstance::ensure($declared, $made, $active)` takes all three (the only caller,
       ExampleSetPrerequisites, already passed them; the tests now say `false`).
+      Then `BrpPersonProvider(Interface)::lookupFamily($bsn, $relations, $sameAddressOnly)` (2),
+      `TranslationMapper(Interface)::search(...)` and `UniqueConstraintEvaluator(Interface)::constraints(..., $includeLegacy)`
+      take every argument explicitly (each production caller already did or now says `false`); the implementations' suppressions
+      are gone with the defaults.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
