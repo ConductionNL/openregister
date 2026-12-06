@@ -53,6 +53,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  * @uses   \OCA\OpenRegister\Search\Db\ViewMapper
+ * @uses   \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
 final class MappingMapperListsTest extends TestCase {
 

@@ -52,6 +52,17 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\XwikiLinkMapper
  * @uses   \OCA\OpenRegister\Db\LinkColumn
  * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AnalyticsLink
+ * @uses   \OCA\OpenRegister\Db\FlowLink
+ * @uses   \OCA\OpenRegister\Db\MapLink
+ * @uses   \OCA\OpenRegister\Db\ObjectLinkTypesTrait
+ * @uses   \OCA\OpenRegister\Db\PhotoLink
+ * @uses   \OCA\OpenRegister\Db\SelectByColumnTrait
+ * @uses   \OCA\OpenRegister\Db\TalkLink
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses   \OCA\OpenRegister\Db\TypedFieldsJsonTrait
+ * @uses   \OCA\OpenRegister\Db\OpenProjectLink
+ * @uses   \OCA\OpenRegister\Db\PollLink
  */
 final class ObjectKeyLinkMappersMigratedTest extends TestCase {
 
