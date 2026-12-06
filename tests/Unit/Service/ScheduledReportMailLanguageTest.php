@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\ScheduledReport;
+use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Db\ScheduledReportMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\ExportService;
@@ -58,7 +58,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\ScheduledReportRun
  * @uses \OCA\OpenRegister\Service\ScheduledReportStores
  * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\ScheduledReport
+ * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  *
  * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
