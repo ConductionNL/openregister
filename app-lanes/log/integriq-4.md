@@ -75,3 +75,5 @@ DONE
 - 2026-12-06T20:22:45Z START OVERFLOW pipelinq/count-nouns-word-forms pass 3 (routing items, mail sync, export files, prospects header, POS history) branch app-lane/integriq-4/count-nouns-word-forms-pipelinq-3 (lease overflow-pipelinq-count-nouns-word-forms-3)
 - 2026-12-06T20:22:45Z PR OVERFLOW pipelinq#4701 (count-nouns pass 3, local green; MERGE PLEASE queued). Not taken: 'Found on the number, {count} contacts' (branch is count > 1), '{minutes} minutes' (15/30/60), '{count} residents, businesses and contacts' (needs rewording).
 - 2026-12-06T20:23:40Z MERGED (coordinator 20:23Z) pipelinq#4694. Still open: dossiq#8575 #8560 (MERGE PLEASE).
+- 2026-12-06T20:24:07Z START OVERFLOW portaliq/count-nouns-word-forms pass 2 (heatmap '({samples} samples)') branch app-lane/integriq-4/count-nouns-word-forms-portaliq-2 (lease overflow-portaliq-count-nouns-word-forms-2)
+- 2026-12-06T20:24:07Z PR OVERFLOW portaliq#3890 (local green; MERGE PLEASE queued). portaliq src otherwise clean of '(s)' / '{n} <nouns>' t() strings.
