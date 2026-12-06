@@ -175,15 +175,25 @@ final class DeletionAttributionTest extends TestCase {
 		$this->assertSame(expected: ['alice', null], actual: $this->attribution(uid: 'alice', org: new RuntimeException('down'))->actingUser());
 	}//end testTheActingUser()
 
+	/**
+	 * Without a window service there is no recovery window end.
+	 *
+	 * @return void
+	 */
 	public function testWithoutAWindowServiceThereIsNoRecoveryWindowEnd(): void {
 		$this->assertNull(actual: $this->attribution(uid: 'alice', org: null)->recoveryWindowEnd(schema: new Schema()));
 	}//end testWithoutAWindowServiceThereIsNoRecoveryWindowEnd()
 
+	/**
+	 * The recovery window ends where the schema's window says the object is destroyable.
+	 *
+	 * @return void
+	 */
 	public function testTheRecoveryWindowEndsWhereTheSchemasWindowSaysItIsDestroyable(): void {
 		$schema  = new Schema();
 		$windows = $this->createMock(originalClassName: DeletionWindowService::class);
 		$windows->expects($this->once())->method('openWindow')
-			->with($schema, $this->isInstanceOf(DateTimeImmutable::class))
+			->with($schema, $this->isInstanceOf(className: DateTimeImmutable::class))
 			->willReturn(['destroyableFrom' => '2027-01-31T10:00:00+01:00']);
 
 		$end = $this->attribution(uid: 'alice', org: null, windows: $windows)->recoveryWindowEnd(schema: $schema);
@@ -191,6 +201,11 @@ final class DeletionAttributionTest extends TestCase {
 		$this->assertSame(expected: '2027-01-31T10:00:00+01:00', actual: $end?->format(DATE_ATOM));
 	}//end testTheRecoveryWindowEndsWhereTheSchemasWindowSaysItIsDestroyable()
 
+	/**
+	 * A window without a readable end has no recovery window end.
+	 *
+	 * @return void
+	 */
 	public function testAWindowWithoutAReadableEndHasNoRecoveryWindowEnd(): void {
 		foreach ([[], ['destroyableFrom' => 'next week'], ['destroyableFrom' => null]] as $window) {
 			$windows = $this->createMock(originalClassName: DeletionWindowService::class);

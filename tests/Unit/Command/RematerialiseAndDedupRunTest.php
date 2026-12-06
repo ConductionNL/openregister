@@ -44,15 +44,15 @@ use Symfony\Component\Console\Output\BufferedOutput;
  */
 class RematerialiseAndDedupRunTest extends TestCase {
 
-	private function run(?array $configuration, ?BufferedOutput $output=null): RematerialiseRun {
+	private function remat(?array $configuration, ?BufferedOutput $output=null): RematerialiseRun {
 		$schema = new Schema();
 		$schema->setConfiguration($configuration);
 
 		return new RematerialiseRun(new RegisterSchema(new Register(), $schema), $output ?? new BufferedOutput());
-	}//end run()
+	}//end remat()
 
 	public function testOnlyMaterialisedCalculationsAreMaterialised(): void {
-		$run = $this->run([
+		$run = $this->remat([
 			'x-openregister-calculations' => [
 				'total'   => ['expression' => 'a + b', 'materialise' => true],
 				'label'   => ['expression' => 'name', 'materialise' => false],
@@ -67,7 +67,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	}//end testOnlyMaterialisedCalculationsAreMaterialised()
 
 	public function testOnlyFallbackTrueCalculationsAreFallbacks(): void {
-		$run = $this->run([
+		$run = $this->remat([
 			'x-openregister-calculations' => [
 				'keep'   => ['expression' => 'a', 'fallback' => true],
 				'strict' => ['expression' => 'b', 'fallback' => false],
@@ -81,7 +81,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	}//end testOnlyFallbackTrueCalculationsAreFallbacks()
 
 	public function testANonArrayCalculationsBlockReadsAsNone(): void {
-		$run = $this->run(['x-openregister-calculations' => 'total']);
+		$run = $this->remat(['x-openregister-calculations' => 'total']);
 
 		$this->assertSame([], $run->calculations);
 		$this->assertSame([], $run->materialised);
@@ -89,7 +89,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	}//end testANonArrayCalculationsBlockReadsAsNone()
 
 	public function testASchemaWithoutConfigurationHasNothingToDo(): void {
-		$run = $this->run(null);
+		$run = $this->remat(null);
 
 		$this->assertSame([], $run->calculations);
 		$this->assertNull($run->referenceSpecs);
@@ -99,7 +99,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	public function testReferenceAndAggregateBlocksAreKeptWhenNonEmpty(): void {
 		$references = ['owner' => ['schema' => 'person']];
 		$aggregates = ['total' => ['ref' => 'lines', 'sum' => 'amount']];
-		$run        = $this->run([
+		$run        = $this->remat([
 			'x-openregister-references'     => $references,
 			'x-openregister-aggregate-refs' => $aggregates,
 		]);
@@ -109,7 +109,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	}//end testReferenceAndAggregateBlocksAreKeptWhenNonEmpty()
 
 	public function testEmptyOrScalarReferenceAndAggregateBlocksReadAsNull(): void {
-		$run = $this->run([
+		$run = $this->remat([
 			'x-openregister-references'     => [],
 			'x-openregister-aggregate-refs' => 'lines',
 		]);
@@ -128,14 +128,14 @@ class RematerialiseAndDedupRunTest extends TestCase {
 	}//end testTheRunKeepsTheRegisterAndSchemaItWasGiven()
 
 	public function testARunWithoutFailuresSucceeds(): void {
-		$run = $this->run([]);
+		$run = $this->remat([]);
 		$run->touched = 4;
 
 		$this->assertSame(Command::SUCCESS, $run->exitCode());
 	}//end testARunWithoutFailuresSucceeds()
 
 	public function testOneFailureFailsTheRun(): void {
-		$run = $this->run([]);
+		$run = $this->remat([]);
 		$run->fail('u-1', 'save');
 
 		$this->assertSame(1, $run->failed);
@@ -144,7 +144,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 
 	public function testEachFailureKeepsItsRowAndReasonInOrder(): void {
 		$output = new BufferedOutput();
-		$run    = $this->run([], $output);
+		$run    = $this->remat([], $output);
 		$run->fail('u-1', 'forbidden');
 		$run->fail('u-2', 'not_found', 'u-2 is gone');
 
@@ -158,7 +158,7 @@ class RematerialiseAndDedupRunTest extends TestCase {
 
 	public function testAFailureWithoutAMessageWritesNothing(): void {
 		$output = new BufferedOutput();
-		$run    = $this->run([], $output);
+		$run    = $this->remat([], $output);
 		$run->fail('u-1', 'calculation');
 
 		$this->assertSame('', $output->fetch());

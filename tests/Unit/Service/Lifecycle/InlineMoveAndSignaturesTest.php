@@ -88,7 +88,7 @@ class InlineMoveAndSignaturesTest extends TestCase {
 		$files->expects($this->once())->method('fileIdsOfObjects')->with(['a', 'b', 'c'])
 			->willReturn(['a' => [11, '12'], 'b' => [13]]);
 		$mapper = $this->createMock(TextSignatureMapper::class);
-		$mapper->expects($this->once())->method('findByFileIds')->with([11, 12, 13])
+		$mapper->expects($this->once())->method('findByFileIds')->with($this->identicalTo([11, 12, 13]))
 			->willReturn([11 => self::signature('[1,2,3]'), 12 => self::signature('[4,5]'), 13 => self::signature('not json')]);
 
 		$signatures = (new ObjectTextSimilarity($files, $mapper))->signaturesOf(['a', 'b', '', 'a', 'c']);

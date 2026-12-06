@@ -153,7 +153,11 @@ class RepairReportsAndListingTest extends TestCase {
 
 		$check  = new ShareCreatorCheck($this->createMock(ShareGrantorInterface::class), $users, $session);
 		$result = $check->asCreator($this->share('anna'), static function () use (&$active, $creator): string {
-			return end($active) === $creator ? 'as anna' : 'as someone else';
+			if (end($active) === $creator) {
+				return 'as anna';
+			}
+
+			return 'as someone else';
 		});
 
 		$this->assertSame('as anna', $result);

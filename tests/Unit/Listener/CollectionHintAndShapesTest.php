@@ -44,6 +44,11 @@ class CollectionHintAndShapesTest extends TestCase {
 
 	private function queue(): object {
 		return new class {
+			/**
+			 * The pushes, in order: type and data.
+			 *
+			 * @var list<array{0: string, 1: array<string, mixed>}>
+			 */
 			public array $pushed = [];
 
 			public function push(string $type, array $data): void {
