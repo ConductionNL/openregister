@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Atitikimo politika",
     "Hit rate" : "Pataikymų dalis",
     "Hit rate:" : "Pataikymų dalis:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "HNSW indeksas",
     "Host" : "Pagrindinis kompiuteris",
     "Host *" : "Pagrindinis kompiuteris *",
     "Host key fingerprint" : "Serverio rakto atspaudas",
