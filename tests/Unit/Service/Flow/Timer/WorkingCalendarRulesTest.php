@@ -65,7 +65,10 @@ final class WorkingCalendarRulesTest extends TestCase {
 			$this->refusal(fn () => $this->rules()->validRules([['kind' => 'lunar']]))
 		);
 		$this->assertStringContainsString("unknown kind ''", $this->refusal(fn () => $this->rules()->validRules(['fixed'])));
-		$this->assertStringContainsString("unknown kind 'Fixed'", $this->refusal(fn () => $this->rules()->validRules([['kind' => 'Fixed', 'month' => 1, 'day' => 1]])));
+		$this->assertStringContainsString(
+			"unknown kind 'Fixed'",
+			$this->refusal(fn () => $this->rules()->validRules([['kind' => 'Fixed', 'month' => 1, 'day' => 1]]))
+		);
 	}//end testRulesMustBeAListOfKnownKinds()
 
 	public function testEasterNeedsAnIntegerOffset(): void {
@@ -111,17 +114,30 @@ final class WorkingCalendarRulesTest extends TestCase {
 		$this->assertArrayNotHasKey('observedShift', $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1]])[0]);
 	}//end testObservedShiftNestedOrFlatWithWeekdayNamesOrNumbers()
 
+	private function shifted(mixed $shift): array {
+		return ['kind' => 'fixed', 'month' => 1, 'day' => 1, 'observedShift' => $shift];
+	}//end shifted()
+
 	public function testObservedShiftRefusals(): void {
 		$days = "Working calendar 'nl-gemeente': an observed shift requires whenWeekday and an integer days.";
 		$weekday = "Working calendar 'nl-gemeente': observed shift whenWeekday must be a weekday name or ISO 1..7.";
 
-		$this->assertSame($days, $this->refusal(fn () => $this->rules()->validRules([['kind' => 'observedShift', 'month' => 1, 'day' => 1, 'whenWeekday' => 1]])));
-		$this->assertSame($days, $this->refusal(fn () => $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1, 'observedShift' => 'sunday']])));
-		$this->assertSame($days, $this->refusal(fn () => $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1, 'observedShift' => ['whenWeekday' => 1, 'days' => '1']]])));
+		$this->assertSame(
+			$days,
+			$this->refusal(fn () => $this->rules()->validRules([['kind' => 'observedShift', 'month' => 1, 'day' => 1, 'whenWeekday' => 1]]))
+		);
+		$this->assertSame(
+			$days,
+			$this->refusal(fn () => $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1, 'observedShift' => 'sunday']]))
+		);
+		$this->assertSame(
+			$days,
+			$this->refusal(fn () => $this->rules()->validRules([$this->shifted(['whenWeekday' => 1, 'days' => '1'])]))
+		);
 		foreach (['zondag', 0, 8, null] as $when) {
 			$this->assertSame(
 				$weekday,
-				$this->refusal(fn () => $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1, 'observedShift' => ['whenWeekday' => $when, 'days' => 1]]]))
+				$this->refusal(fn () => $this->rules()->validRules([$this->shifted(['whenWeekday' => $when, 'days' => 1])]))
 			);
 		}
 	}//end testObservedShiftRefusals()
@@ -136,7 +152,10 @@ final class WorkingCalendarRulesTest extends TestCase {
 	}//end testExceptionsAreDatedSortedAndNamed()
 
 	public function testExceptionRefusals(): void {
-		$this->assertSame("Working calendar 'nl-gemeente' exceptions must be an array.", $this->refusal(fn () => $this->rules()->validExceptions('2026-01-01')));
+		$this->assertSame(
+			"Working calendar 'nl-gemeente' exceptions must be an array.",
+			$this->refusal(fn () => $this->rules()->validExceptions('2026-01-01'))
+		);
 		$this->assertSame(
 			"Working calendar 'nl-gemeente' has an exception that is not a Y-m-d date: ''2026-1-1''.",
 			$this->refusal(fn () => $this->rules()->validExceptions(['2026-1-1']))
