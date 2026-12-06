@@ -136,3 +136,4 @@
 - 2026-12-06T11:59:27Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13226 (63d592c0; HarvestSearchMoveDirectTest 4 tests: SourceHarvestFlow wanted/definition, CompanySearch text/run, ObjectMove before/answer; 3 mutations caught).
 - 2026-12-06T12:00:19Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13227 (444f15e6; TemporalSchemaScanDirectTest 2 tests: registers, registerOf; 2 mutations caught).
 - 2026-12-06T12:01:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13229 (5e0a8fce; OfficeMediaBurnerDirectTest 2 tests; mutation caught).
+- 2026-12-06T12:01:56Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13231 (3131fd20; DeletionIntegrityDirectTest 1 test; mutation caught).
