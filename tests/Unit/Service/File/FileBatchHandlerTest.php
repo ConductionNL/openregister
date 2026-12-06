@@ -29,13 +29,9 @@ class FileBatchHandlerTest extends TestCase {
 		$this->handler->setFileService($this->fileService);
 	}
 
-	private function createObjectEntity(): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid'])
-			->getMock();
-		$object->method('getUuid')->willReturn('abc-123');
+	private function createObjectEntity(): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid('abc-123');
 		return $object;
 	}
 
