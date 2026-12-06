@@ -129,3 +129,4 @@
 - 2026-12-06T12:00:30Z MERGED OVERFLOW openregister#13228 (f7ff4d5c): pcov over 13 more lib/Service folders (5655 tests): RequestMetricsStore db totals (3, 8/8), PartyService::findUnscoped (3, 6/6) direct [skip ci]
 - 2026-12-06T12:04:48Z MERGED OVERFLOW openregister#13235 (c4d122ef): pcov over 11 more lib/Service folders (7098 tests): SearchIndexStore had no executed line (every test mocks it); 9 direct tests, 12/12 [skip ci]
 - 2026-12-06T12:05:51Z MERGED OVERFLOW openregister#13236 (79107bc8): ObjectRelationService remove/relationsFor direct (4, 6/6) [skip ci]
+- 2026-12-06T12:06:51Z MERGED OVERFLOW openregister#13237 (c8f6fc1a): TokenGrantCeiling::refusal direct (REQ-RAH-002; 5 tests incl. fail-closed, 8/8) [skip ci]
