@@ -872,12 +872,15 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// caller (uid + organisation), not by bypassRbac, so a figure over every
 		// row would be served to the same caller's narrower question, and a
 		// narrower cached figure to the system's.
-		if ($bypassRbac === true) {
-			$envelope = $this->computeAdhocEnvelope(run: $run);
-		} else {
+		$envelope = null;
+		if ($bypassRbac === false) {
 			$envelope = $this->cachedAdhocEnvelope(run: $run);
-			if ($envelope === null) {
-				$envelope = $this->storeAdhocEnvelope(run: $run, envelope: $this->computeAdhocEnvelope(run: $run));
+		}
+
+		if ($envelope === null) {
+			$envelope = $this->computeAdhocEnvelope(run: $run);
+			if ($bypassRbac === false) {
+				$envelope = $this->storeAdhocEnvelope(run: $run, envelope: $envelope);
 			}
 		}
 
@@ -2205,13 +2208,13 @@ class AggregationRunner implements AggregationRunnerInterface {
 
 		$out = [];
 		foreach ($this->groupBuckets(rows: $rows, groupFields: $aggregation->groupFields) as $bucket) {
+			$key = $this->groupKeyOf(tuple: $bucket['tuple'], isMulti: $isMulti);
 			if ($isMultiMetric === true) {
-				$figure = ['values' => $this->computeMetrics(rows: $bucket['rows'], metrics: $metrics)];
-			} else {
-				$figure = ['value' => $this->computeMetric(rows: $bucket['rows'], aggregation: $aggregation)];
+				$out[] = $key + ['values' => $this->computeMetrics(rows: $bucket['rows'], metrics: $metrics)];
+				continue;
 			}
 
-			$out[] = $this->groupKeyOf(tuple: $bucket['tuple'], isMulti: $isMulti) + $figure;
+			$out[] = $key + ['value' => $this->computeMetric(rows: $bucket['rows'], aggregation: $aggregation)];
 		}
 
 		return $out;

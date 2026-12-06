@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<ObjectTransitionedEvent>
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: `x-openregister-handoff` declarative dialect)
  */
 class HandoffLifecycleListener implements IEventListener {
@@ -75,7 +75,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public function handle(Event $event): void {
@@ -93,7 +93,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function executeFor(ObjectTransitionedEvent $event): void {
 		$schema = $this->schemaOf(object: $event->getObject());
@@ -109,7 +109,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function schemaOf(ObjectEntity $object): ?Schema {
 		try {
@@ -127,7 +127,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function executeDeclared(Schema $schema, ObjectTransitionedEvent $event): void {
 		$wantedTrigger = 'lifecycle:' . $event->getTo();
@@ -146,7 +146,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function executeHandoff(ObjectEntity $object, string $handoffId): void {
 		try {
@@ -172,7 +172,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function logDegraded(string $handoffId, HandoffException $error): void {
 		$this->lookup->logger->debug(
@@ -189,7 +189,7 @@ class HandoffLifecycleListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 */
 	private function logFailure(\Throwable $error, array $context): void {
 		$this->lookup->logger->warning(

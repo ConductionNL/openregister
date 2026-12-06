@@ -17,6 +17,7 @@ import {
 	viewsStore as mockViewsStore,
 } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({ showSuccess: jest.fn(), showError: jest.fn() }))
 jest.mock('../../store/store.js', () => ({
 	__esModule: true,
 	navigationStore: { setModal: jest.fn(), setDialog: jest.fn(), modal: null },

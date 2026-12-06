@@ -120,6 +120,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Expected value
 	 *
 	 * @return bool True if value equals operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorEquals(mixed $value, mixed $operand): bool {
 		return $value === $operand;
@@ -137,6 +139,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Value to exclude
 	 *
 	 * @return bool True if value does not equal operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorNotEquals(mixed $value, mixed $operand): bool {
 		if ($value === null && $operand !== null) {
@@ -159,6 +163,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Array of allowed values
 	 *
 	 * @return bool True if value is in operand array
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorIn(mixed $value, mixed $operand): bool {
 		// Only a list is a list of values: a scalar or a map (such as an
@@ -223,6 +229,8 @@ class OperatorEvaluator {
 	 * @return bool True when the object's array contains the operand (or any of them).
 	 *
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorContains(mixed $value, mixed $operand): bool {
 		// A null or non-array property contains nothing — mirrors COALESCE(col, '[]').
@@ -272,6 +280,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Array of excluded values
 	 *
 	 * @return bool True if value is not in operand array
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorNotIn(mixed $value, mixed $operand): bool {
 		// A scalar or map operand denies, as the list query does; it used to
@@ -290,6 +300,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand True to require existence, false to require absence
 	 *
 	 * @return bool True if existence matches expectation
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorExists(mixed $value, mixed $operand): bool {
 		if ($operand === true && $value === null) {
@@ -314,6 +326,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Threshold value
 	 *
 	 * @return bool True if value is strictly greater than operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorGreaterThan(mixed $value, mixed $operand): bool {
 		$pair = $this->comparable(value: $value, operand: $operand);
@@ -330,6 +344,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Threshold value
 	 *
 	 * @return bool True if value is greater than or equal to operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorGreaterThanOrEqual(mixed $value, mixed $operand): bool {
 		$pair = $this->comparable(value: $value, operand: $operand);
@@ -346,6 +362,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Threshold value
 	 *
 	 * @return bool True if value is strictly less than operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorLessThan(mixed $value, mixed $operand): bool {
 		$pair = $this->comparable(value: $value, operand: $operand);
@@ -366,6 +384,8 @@ class OperatorEvaluator {
 	 * @param mixed $operand Threshold value
 	 *
 	 * @return bool True if value is less than or equal to operand
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the operator map.
 	 */
 	private function operatorLessThanOrEqual(mixed $value, mixed $operand): bool {
 		$pair = $this->comparable(value: $value, operand: $operand);

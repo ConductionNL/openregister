@@ -552,7 +552,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function createLowerOrderingIndex(MagicTableIndexRun $run, array $propertyConfig): void {
 		if ($this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === false) {

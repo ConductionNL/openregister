@@ -90,7 +90,7 @@ describe('FileConfiguration extraction ceiling', () => {
 		const wrapper = await mounted(storeWith({ textExtraction: { maxBytes: 52428800 } }))
 
 		expect(wrapper.find('#max-file-size').element.value).toBe('50')
-		expect(wrapper.find('label[for="max-file-size"]').text()).toBe('Text Extraction Ceiling (MB)')
+		expect(wrapper.find('label[for="max-file-size"]').text()).toBe('Text extraction ceiling (MB)')
 	})
 
 	it.each([

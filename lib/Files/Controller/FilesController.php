@@ -703,7 +703,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The 409 response.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	private function stateRefused(ObjectStateWriteException $e): JSONResponse {
 		return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
@@ -1356,7 +1356,7 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 400 when the name is missing, or not exactly one of content and source is sent.
 	 * @throws UrlFetchRefused   When the source URL produced no bytes; answered with 422.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addPostedFile(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
@@ -1430,7 +1430,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws UrlFetchRefused When the URL produced no bytes.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addFetchedFile(ObjectEntity $object, string $fileName, string $url, bool $share, array $tags): JSONResponse {
 		if ($this->urlFileSource === null) {
@@ -1504,7 +1504,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws FileActionRefusal With 400 when the name is missing, or content and source are both or neither sent.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function postedFileName(array $data): string {
 		// Support both 'name' and 'filename' for compatibility.

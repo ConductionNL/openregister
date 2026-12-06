@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Support;
 
 use OCA\OpenRegister\BulkAction\RestorePriorValuesActionInterface;
+use OCA\OpenRegister\BulkAction\ExportSelectionAction;
 use OCA\OpenRegister\BulkAction\RunActionActionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\WholeSetExportActionInterface;
 
@@ -38,6 +39,7 @@ final class BulkSetActions {
 	 * @param WholeSetExportActionInterface     $exportWholeSet The whole-set extract.
 	 * @param RestorePriorValuesActionInterface $restore        The inverse of a reversible job.
 	 * @param RunActionActionInterface          $runAction      A declared object action on a large selection.
+	 * @param ExportSelectionAction|null        $exportSelection The Tables page's export of a selection or a filtered set.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
@@ -45,6 +47,7 @@ final class BulkSetActions {
 		public readonly WholeSetExportActionInterface $exportWholeSet,
 		public readonly RestorePriorValuesActionInterface $restore,
 		public readonly RunActionActionInterface $runAction,
+		public readonly ?ExportSelectionAction $exportSelection=null,
 	) {
 	}//end __construct()
 }//end class

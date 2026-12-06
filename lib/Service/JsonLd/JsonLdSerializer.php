@@ -452,10 +452,9 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 			return null;
 		}
 
+		$separator = '?';
 		if (str_contains($current, '?') === true) {
 			$separator = '&';
-		} else {
-			$separator = '?';
 		}
 
 		return $current . $separator . '_page=' . ($page + 1);

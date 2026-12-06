@@ -114,7 +114,7 @@ import {
 				</template>
 				{{ t('openregister', 'Delete Source') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
 	</NcDialog>
 

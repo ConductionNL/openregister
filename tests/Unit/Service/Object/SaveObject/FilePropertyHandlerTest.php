@@ -2630,7 +2630,7 @@ class FilePropertyHandlerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testTheFetchGoesThroughTheSharedFetcher(): void {
 		$fetcher = $this->createMock(UrlFileFetcher::class);

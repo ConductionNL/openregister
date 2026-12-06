@@ -287,7 +287,7 @@ class ReferenceFilterApplyTest extends TestCase {
 	 * Globally the slug is ambiguous, which the instance-wide lookup refuses;
 	 * inside the register the query runs in there is exactly one.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function testARefSlugResolvesInsideTheQueriedRegisterFirst(): void {
 		$other = new Schema();
@@ -309,7 +309,7 @@ class ReferenceFilterApplyTest extends TestCase {
 	/**
 	 * A slug the queried register does not carry falls through to the instance-wide lookup, unchanged.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function testARefSlugTheRegisterLacksFallsBackToTheGlobalLookup(): void {
 		$log     = [];

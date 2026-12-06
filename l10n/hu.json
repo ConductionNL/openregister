@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper portszám (opcionális, alapértelmezett: 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VÉGLEGES TÖRLÉSI FIGYELMEZTETÉS \\u26A0\\uFE0F\n\nÖn arra készül, hogy VÉGLEGESEN törölje a(z) \"{schema}\" Séma ÖSSZES objektumát:\n\n\\u2022 Aktív objektumok: {active}\n\\u2022 Puhán törölt objektumok: {deleted}\n\\u2022 Összesen: {total}\n\nEzek az objektumok teljesen eltávolításra kerülnek az adatbázisból, és NEM állíthatók vissza.\n\nBiztosan ezt szeretné?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F VÉGLEGES TÖRLÉSI FIGYELMEZTETÉS \\u26A0\\uFE0F\n\nÖn arra készül, hogy VÉGLEGESEN töröljön {count} puhán törölt objektumot a(z) \"{schema}\" Sémához.\n\nEzek az objektumok teljesen eltávolításra kerülnek az adatbázisból, és NEM állíthatók vissza.\n\nBiztosan ezt szeretné?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n bejegyzésnek még nincs kivonata",
-            "%n bejegyzésnek még nincs kivonata"
-        ],
         "across {count} registers": "across {count} registers",
         "and accessible to all users in selected groups (or all users if no groups selected).": "és hozzáférhető a kiválasztott csoportok összes felhasználója számára (vagy minden felhasználó számára, ha nincs csoport kiválasztva).",
         "and add the files there.": "és adja hozzá a fájlokat ott.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Nyissa meg a Folyamatokat a menüben",
         "Copied": "Másolva",
         "Creating…": "Létrehozás…",
-        "_object_::_objects_": [
-            "objektum",
-            "objektum"
-        ],
-        "_log_::_logs_": [
-            "napló",
-            "napló"
-        ],
-        "_file_::_files_": [
-            "fájl",
-            "fájl"
-        ],
-        "_register_::_registers_": [
-            "nyilvántartás",
-            "nyilvántartás"
-        ],
-        "_schema_::_schemas_": [
-            "séma",
-            "séma"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} séma",
-            "{count} séma"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n nyilvántartás hiányzik",
-            "%n nyilvántartás hiányzik"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n elavult",
-            "%n elavult"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "összesen %n deklarálva",
-            "összesen %n deklarálva"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mail"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "{count} objektum törlése",
-            "{count} objektum törlése"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Az objektum sikeresen törölve",
-            "Az objektumok sikeresen törölve"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "{count} objektum végleges törlése az adatbázisból",
-            "{count} objektum végleges törlése az adatbázisból"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "{count} objektum visszaállítása",
-            "{count} objektum visszaállítása"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objektum sikeresen visszaállítva",
-            "{count} objektum sikeresen visszaállítva"
-        ],
         "A message identity the notification subsystem resolves.": "A message identity the notification subsystem resolves.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.",
         "Date": "Date",
@@ -2904,10 +2840,6 @@
         "Open settings": "Beállítások megnyitása",
         "Add integration": "Integráció hozzáadása",
         "Last checked": "Utoljára ellenőrizve",
-        "_%n day left_::_%n days left_": [
-            "%n nap van hátra",
-            "%n nap van hátra"
-        ],
         "A date every year": "Egy dátum minden évben",
         "Accept only the most specific value": "Csak a legspecifikusabb értéket fogadja el",
         "Add a calendar": "Naptár hozzáadása",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Kiküldés alatt áll-e ez a kérdőív.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Ki válaszolt. Anonim kérdőíven teljesen hiányzik, nem üres.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Miért nem küldték el soha, szavakban. A blokkolt állapot indok nélkül olyan hiányosság, amelyet senki sem tud megmagyarázni.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n háttérfeladat nem rögzít eredményt, így ez a lista nem tudja megmutatni, hogyan sikerült.",
-            "%n háttérfeladat nem rögzít eredményt, így ez a lista nem tudja megmutatni, hogyan sikerült."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n figyelmet igényel.",
-            "%n figyelmet igényel."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platformesemény nem tartalmaz szöveget. Úgy sül el, hogy nincs mit mondania.",
-            "%n platformesemény nem tartalmaz szöveget. Úgy sül el, hogy nincs mit mondania."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Az elmúlt %n órában számolva.",
-            "Az elmúlt %n órában számolva."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "A hivatkozással fiók nélküli személy is hozzáférhet ehhez az objektumhoz. A választott napon lejár, és minden használatát rögzítjük.",
         "Access links": "Hozzáférési hivatkozások",
         "Comment": "Megjegyzés",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Az auditnapló %1$s bejegyzést tartalmazó exportja mentve ide: %2$s%3$s.",
         "Open Files": "Fájlok megnyitása",
         "Its ancestor %1$s has appraisal %2$s": "A szülő rekordja, %1$s, értékelése %2$s",
-        "Its ancestor %s could not be read": "A szülő rekordja, %s, nem olvasható"
+        "Its ancestor %s could not be read": "A szülő rekordja, %s, nem olvasható",
+        "OpenRegister operations": "OpenRegister működése",
+        "Only administrators see the OpenRegister operations figures.": "Az OpenRegister működési adatait csak a rendszergazdák látják.",
+        "Server errors in the last %s minutes": "Szerverhibák az elmúlt %s percben",
+        "no requests": "nincs kérés",
+        "Average response time in the last %s minutes": "Átlagos válaszidő az elmúlt %s percben",
+        "No OpenRegister figures are available yet.": "Még nincsenek elérhető OpenRegister-adatok.",
+        "OpenRegister error rate is over its alert threshold": "Az OpenRegister hibaaránya meghaladja a riasztási küszöböt",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "Az elmúlt %2$s perc kéréseinek %1$s%%-a szerverhibával meghiúsult; a küszöb %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Az OpenRegister válaszideje meghaladja a riasztási küszöböt",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "A 95. percentilis válaszidő az elmúlt %1$s percben %2$s ms volt; a küszöb %3$s ms.",
+        "This file changed after it was published and is not served": "Ez a fájl a közzététel után megváltozott, ezért nem szolgáljuk ki",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "A(z) \"%1$s\" séma úgy változott meg, hogy az elronthatja a használatát (%2$s. verzió)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "A(z) \"%1$s\" séma nem kompatibilis módosítása %2$s. verzióként életbe lépett. A következő hívásod előtt nézd meg a változásnaplót.",
+        "Note from the administrator: %s": "Megjegyzés a rendszergazdától: %s",
+        "Open changelog": "Változásnapló megnyitása",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "A mentett nézeteid és a követett objektumaid. Maguk az objektumok a szervezetednél maradnak.",
+        "Scheduled report \"%s\"": "Ütemezett jelentés: \"%s\"",
+        "all schemas": "minden séma",
+        "Source: %1$s / %2$s.": "Forrás: %1$s / %2$s.",
+        "Schedule: %s.": "Ütemezés: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Az exportálás (%1$s) meghaladja az e-mail-mellékletek %2$s MB-os korlátját, ezért nem lett csatolva. Helyette a Nextcloud Fájljaid közé mentettük ide: %3$s%4$s.",
+        "LICENSE_PLATE": "RENDSZÁM",
+        "New note on \"%1$s\"": "Új jegyzet ehhez: \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Új jegyzet ehhez: \"%1$s\", a(z) \"%2$s\" nyilvántartásban",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "A(z) \"%s\" ütemezett jelentésed lefutott, és %n sort adott.",
+            "A(z) \"%s\" ütemezett jelentésed lefutott, és %n sort adott."
+        ],
+        "_%n record_::_%n records_": [
+            "%n rekord",
+            "%n rekord"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategória",
+            "%n kategória"
+        ],
+        "Awaiting approval": "Jóváhagyásra vár",
+        "Awaiting second approval": "Második jóváhagyásra vár",
+        "Destroyed": "Megsemmisítve",
+        "Transferring": "Átadás folyamatban",
+        "Transferred": "Átadva",
+        "Partly failed": "Részben sikertelen",
+        "Stored": "Tárolva",
+        "Destruction list": "Megsemmisítési lista",
+        "Destruction list of %s": "Megsemmisítési lista: %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

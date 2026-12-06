@@ -147,7 +147,7 @@ describe('SchemaDetails states', () => {
 		dashboardStore.loading = true
 		const wrapper = await mountPage()
 
-		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Loading | Loading schema statistics...')
+		expect(wrapper.find('[data-stub="empty"]').text()).toBe('Loading… | Loading schema statistics…')
 		expect(wrapper.find('h2.pageHeader').exists()).toBe(false)
 	})
 

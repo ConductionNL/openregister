@@ -9,7 +9,7 @@ Absent authorization means AUTHENTICATED, never public. `public` becomes a
 deliberate assignment that cannot be reached by omission. Implements the
 fail-closed posture of ADR-005 for the one place it was inverted.
 
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: An unmarked schema MUST require an authenticated caller
 
@@ -70,8 +70,6 @@ schema, naming the schema.
 - **GIVEN** a schema whose rule denies this caller
 - **THEN** nothing is logged as a default refusal — conflating the two would
   make the audit useless in exactly the situation it exists for
-
-## ADDED Requirements
 
 ### Requirement: The fleet's unmarked schemas MUST be audited before the default flips
 

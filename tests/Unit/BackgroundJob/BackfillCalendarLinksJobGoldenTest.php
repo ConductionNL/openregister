@@ -328,7 +328,8 @@ class BackfillCalendarLinksJobGoldenTest extends TestCase {
 	 * @spec openspec/specs/integration-calendar/spec.md#requirement-backfill-job-is-registered-and-enabled-by-default-req-cal-inb-004
 	 */
 	public function testTheJobIsRegisteredInInfoXml(): void {
-		$info = simplexml_load_file(dirname(__DIR__, 3).'/appinfo/info.xml');
+		// Read as a string: Nextcloud's external entity loader refuses simplexml_load_file().
+		$info = simplexml_load_string((string)file_get_contents(dirname(__DIR__, 3).'/appinfo/info.xml'));
 		$jobs = array_map('strval', iterator_to_array($info->{'background-jobs'}->job, false));
 
 		self::assertContains(BackfillCalendarLinksJob::class, $jobs);

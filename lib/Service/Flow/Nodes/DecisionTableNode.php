@@ -60,7 +60,7 @@ use UnexpectedValueException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The flow-node interfaces account for four of
  *   the thirteen; the rest are the evaluator, validator, store and flow item helpers it runs.
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  */
 class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTableNodeInterface,
 	IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy
@@ -350,7 +350,7 @@ class DecisionTableNode extends LogicNodeBase implements IFlowNode, DecisionTabl
 	 *
 	 * @throws UnexpectedValueException When the configuration names no executable table.
 	 *
-	 * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+	 * @spec openspec/specs/flow-decision-tables/spec.md
 	 */
 	private function resolveTable(array $config): array {
 		$table     = ($config['table'] ?? null);

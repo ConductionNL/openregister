@@ -620,7 +620,9 @@ final class ObjectEventProxyListener implements IEventListener {
 	private function rememberMap(ObjectEventSlugMapRun $run, array $map): array {
 		if ($run->isSchema === true) {
 			$this->schemaIds = $map;
-		} else {
+		}
+
+		if ($run->isSchema === false) {
 			$this->registerIds = $map;
 		}
 

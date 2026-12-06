@@ -288,7 +288,7 @@ exports[`dialog clearCacheDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog clearCacheModal asks 1`] = `
-"<x-ncdialog name="Clear Cache" size="small" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -348,7 +348,7 @@ exports[`dialog clearCacheModal cancels 1`] = `
 `;
 
 exports[`dialog clearCacheModal confirms 1`] = `
-"<x-ncdialog name="Clear Cache" size="small" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -422,7 +422,7 @@ exports[`dialog clearCacheModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheModal shows the busy state 1`] = `
-"<x-ncdialog name="Clear Cache" size="small" noclose="true">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> Cancel</slot-default>
@@ -616,7 +616,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog configuration asks 1`] = `
-"<x-ncdialog name="Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -681,7 +681,7 @@ exports[`dialog configuration dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog configuration reports a refusal 1`] = `
-"<x-ncdialog name="Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -711,7 +711,7 @@ exports[`dialog configuration reports a refusal 1`] = `
 `;
 
 exports[`dialog configuration shows the busy state 1`] = `
-"<x-ncdialog name="Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -736,7 +736,7 @@ exports[`dialog configuration shows the busy state 1`] = `
 `;
 
 exports[`dialog endpoint asks 1`] = `
-"<x-ncdialog name="Delete Endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -806,7 +806,7 @@ exports[`dialog endpoint dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog endpoint reports a refusal 1`] = `
-"<x-ncdialog name="Delete Endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -831,7 +831,7 @@ exports[`dialog endpoint reports a refusal 1`] = `
 `;
 
 exports[`dialog endpoint shows the busy state 1`] = `
-"<x-ncdialog name="Delete Endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -856,7 +856,7 @@ exports[`dialog endpoint shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseDialog asks 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -890,7 +890,7 @@ exports[`dialog rebaseDialog cancels 1`] = `
 `;
 
 exports[`dialog rebaseDialog confirms 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -936,7 +936,7 @@ exports[`dialog rebaseDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -959,7 +959,7 @@ exports[`dialog rebaseDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseModal asks 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -993,7 +993,7 @@ exports[`dialog rebaseModal cancels 1`] = `
 `;
 
 exports[`dialog rebaseModal confirms 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -1039,7 +1039,7 @@ exports[`dialog rebaseModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseModal shows the busy state 1`] = `
-"<x-ncdialog open="true" name="Confirm Rebase Operation">
+"<x-ncdialog open="true" name="t:Confirm rebase">
   <slot-default>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
@@ -1171,7 +1171,7 @@ exports[`dialog removeConnection shows the busy state 1`] = `
 `;
 
 exports[`dialog removeUser asks 1`] = `
-"<x-ncdialog name="Remove User" size="small" noclose="false" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1204,7 +1204,7 @@ exports[`dialog removeUser cancels 1`] = `
 `;
 
 exports[`dialog removeUser confirms 1`] = `
-"<x-ncdialog name="Remove User" size="small" noclose="false" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1249,7 +1249,7 @@ exports[`dialog removeUser dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog removeUser shows the busy state 1`] = `
-"<x-ncdialog name="Remove User" size="small" noclose="true" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="true" class="remove-user-dialog">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> Cancel</slot-default>
@@ -1271,7 +1271,7 @@ exports[`dialog removeUser shows the busy state 1`] = `
 `;
 
 exports[`dialog schemaObjects asks 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1288,7 +1288,7 @@ exports[`dialog schemaObjects asks 1`] = `
   </slot-actions>
   <slot-default>
     <div>
-      <p> Are you sure you want to delete <strong>all objects</strong> in the schema <strong>Books</strong>? </p>
+      <p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
       <div class="deletion-warning-section">
         <x-ncnotecard type="warning" class="deletion-warning">
           <slot-default> t:Objects will be soft-deleted (marked as deleted but kept in database). They can be recovered later if needed.</slot-default>
@@ -1323,7 +1323,7 @@ exports[`dialog schemaObjects cancels 1`] = `
 `;
 
 exports[`dialog schemaObjects confirms 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Close</slot-default>
@@ -1336,9 +1336,9 @@ exports[`dialog schemaObjects confirms 1`] = `
     <div class="success-container">
       <x-ncnotecard type="success">
         <slot-default>
-          <h3>Deletion Completed Successfully</h3>
-          <p><strong>Objects deleted:</strong> 4</p>
-          <p><strong>Schema:</strong> Books</p>
+          <h3>t:Deletion completed successfully</h3>
+          <p>t:Objects deleted: {count}</p>
+          <p><strong>t:Schema:</strong> Books</p>
         </slot-default>
       </x-ncnotecard>
     </div>
@@ -1370,7 +1370,7 @@ exports[`dialog schemaObjects dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaObjects shows the busy state 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1382,15 +1382,15 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
   <slot-default>
     <div class="loading-container">
       <x-ncloadingicon size="40"></x-ncloadingicon>
-      <p> Deleting objects from schema 'Books'... </p>
-      <p class="loading-subtitle"> This may take a moment for large datasets. </p>
+      <p>t:Deleting objects from schema {schema}…</p>
+      <p class="loading-subtitle">t:This may take a moment for large datasets.</p>
     </div>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1401,7 +1401,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
   </slot-actions>
   <slot-default>
     <div>
-      <p> Are you sure you want to delete <strong>all objects</strong> in the schema <strong>Books</strong>? </p>
+      <p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
       <div class="deletion-warning-section">
         <x-ncnotecard type="warning" class="deletion-warning">
           <slot-default> t:Objects will be soft-deleted (marked as deleted but kept in database). They can be recovered later if needed.</slot-default>
@@ -1421,7 +1421,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
     </div>
     <x-ncnotecard type="error">
       <slot-default>
-        <h3>Deletion Failed</h3>
+        <h3>t:Deletion failed</h3>
         <p>Deletion failed: Forbidden</p>
       </slot-default>
     </x-ncnotecard>

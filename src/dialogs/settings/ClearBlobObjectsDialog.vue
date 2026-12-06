@@ -2,16 +2,17 @@
 	<ClearTableDialog
 		:open="open"
 		:clearing="clearing"
-		name="Confirm Clear Blob Objects"
-		heading="Confirm Clear All Blob Storage Objects"
-		description="This operation will permanently delete all objects stored in blob storage mode from the database. Magic Mapper objects will NOT be affected."
-		:countText="`Current blob storage objects: ${totalBlobObjects}`"
+		:name="t('openregister', 'Clear blob storage objects')"
+		:heading="t('openregister', 'Clear all blob storage objects?')"
+		:description="t('openregister', 'All objects in blob storage will be permanently deleted. Objects in magic tables are not affected.')"
+		:countText="t('openregister', 'Current blob storage objects: {count}', { count: totalBlobObjects })"
 		warning="⚠️ This action cannot be undone!"
 		@closing="$emit('closing')"
 		@confirm="$emit('confirm')" />
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import ClearTableDialog from './ClearTableDialog.vue'
 
 export default {
@@ -24,5 +25,9 @@ export default {
 	},
 
 	emits: ['closing', 'confirm'],
+
+	methods: {
+		t,
+	},
 }
 </script>

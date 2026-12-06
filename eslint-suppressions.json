@@ -1067,11 +1067,6 @@
       "count": 1
     }
   },
-  "src/views/settings/sections/CacheManagement.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
   "src/views/settings/sections/FileConfiguration.vue": {
     "no-console": {
       "count": 11
@@ -1123,11 +1118,6 @@
     }
   },
   "src/views/settings/sections/RbacConfiguration.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/settings/sections/RetentionConfiguration.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }

@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\Import;
  * name of the entry in the export archive that holds its bytes (empty when
  * the archive does not hold it). The keys each product uses are passed in.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 final class BaseAttachments {
 
@@ -43,7 +43,7 @@ final class BaseAttachments {
 	 *
 	 * @return list<array{name: string, size: int, mime: string, url: string, entry: string}>
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function fromCell(mixed $raw, array $keys): array {
 		if (is_string($raw) === true) {
@@ -85,7 +85,7 @@ final class BaseAttachments {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function names(mixed $cell): array {
 		return array_map(static fn (array $file): string => $file['name'], self::listOf(cell: $cell));
@@ -98,7 +98,7 @@ final class BaseAttachments {
 	 *
 	 * @return list<array{name: string, size: int, mime: string, url: string, entry: string}>
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function listOf(mixed $cell): array {
 		if (is_array($cell) === false) {

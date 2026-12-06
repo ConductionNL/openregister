@@ -253,7 +253,7 @@ final class WorkingCalendarRules {
 			$name = (string)($entry['name'] ?? 'exception');
 		}
 
-		if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+		if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) !== 1) {
 			throw new FlowTimerValidationException(
 				message: sprintf("Working calendar '%s' has an exception that is not a Y-m-d date: '%s'.", $this->slug, var_export($date, true))
 			);

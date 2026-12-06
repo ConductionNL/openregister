@@ -67,6 +67,8 @@ class EmailLinkMessageIdBackfill {
 	 * @return array{read: int, recorded: int} How many links were read and how many got an id.
 	 *
 	 * @spec openspec/specs/integration-email/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function run(): array {
 		$tally = ['read' => 0, 'recorded' => 0];

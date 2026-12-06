@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Oas;
 
 use OCA\OpenRegister\Service\OasServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
+use DateTimeZone;
 
 /**
  * The conformance report of a register's API, and the response probe that completes it.
@@ -102,7 +103,7 @@ class NlGovConformanceService {
 		return (new NlGovConformanceReport())->build(
 			report: $this->oasService->getLastValidationReport(),
 			probe: $probe,
-			generatedAt: $this->time->getDateTime('now', new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)
+			generatedAt: $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM)
 		);
 	}//end build()
 }//end class

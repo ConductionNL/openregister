@@ -1,4 +1,4 @@
-## MODIFIED Requirements
+## ADDED Requirements
 
 ### Requirement: Who may answer a task is decided by resolving its performers
 
@@ -32,8 +32,6 @@ change narrows nothing and widens nothing about unassigned tasks.
 - **AND** bob is in no group and is not the requester or a watcher
 - **WHEN** bob attempts to complete it
 - **THEN** the attempt MUST be refused
-
----
 
 ### Requirement: A task records both the reference and the resolution that created it
 

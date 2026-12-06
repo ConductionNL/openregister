@@ -149,7 +149,7 @@ final class SearchTermNode {
 	 */
 	public static function all(array $children): self {
 		if (count($children) === 1) {
-			return $children[0];
+			return array_values($children)[0];
 		}
 
 		return new self(type: self::TYPE_AND, children: array_values($children), literal: new SearchTermLiteral());
@@ -170,7 +170,7 @@ final class SearchTermNode {
 	 */
 	public static function any(array $children): self {
 		if (count($children) === 1) {
-			return $children[0];
+			return array_values($children)[0];
 		}
 
 		return new self(type: self::TYPE_OR, children: array_values($children), literal: new SearchTermLiteral());

@@ -68,6 +68,67 @@ An admin, an explicit `_multi=true`, a caller holding per-object grants and an a
 - **THEN** `MagicRbacHandler::applyRbacFilters()` MUST return without filtering (admin bypass)
 - **AND** multi-tenancy filtering MUST also be bypassed for admin users
 
+#### Scenario: Organisation filtering combined with RBAC
+- **GIVEN** user `jan` has active organisation `org-uuid-1` and is in group `behandelaars`
+- **AND** schema `meldingen` has RBAC: `{ "read": [{ "group": "behandelaars", "match": { "_organisation": "$organisation" } }] }`
+- **WHEN** `jan` lists meldingen
+- **THEN** `MagicRbacHandler::applyRbacFilters()` MUST add `t._organisation = 'org-uuid-1'` as a SQL condition
+- **AND** `MultiTenancyTrait` filtering MUST be coordinated to avoid double-filtering
+
+#### Scenario: Conditional RBAC bypasses multi-tenancy for cross-org field matching
+- **GIVEN** schema `catalogi` has RBAC: `{ "read": [{ "group": "catalogus-beheerders", "match": { "aanbieder": "$organisation" }, "crossOrganisation": true }] }`
+- **AND** user `jan` is in `catalogus-beheerders` with active organisation `org-1`
+- **WHEN** `jan` lists catalogi
+- **THEN** the rows whose `aanbieder` is `org-1` MUST be returned in every organisation, the RBAC condition doing the filtering
+- **AND** without the marker the same rule MUST read only `org-1`'s rows
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: A conditional rule on a static value keeps the organisation filter
+- **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }] }`
+- **AND** user `femke` is in `team-toezicht` with active organisation `org-1`
+- **AND** a `ct-permit` case belongs to `org-2`
+- **WHEN** `femke` lists cases, counts them, or reads that case by id
+- **THEN** the organisation filter MUST apply and the `org-2` case MUST NOT be returned
+- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the aggregation decision and the single-object query}
+
+#### Scenario: Holding a crossing rule and a rule inside the organisation keeps the filter
+- **GIVEN** schema `catalogi` has the marked `aanbieder` rule above and an unmarked `team-toezicht` rule on `caseType`
+- **AND** user `jan` is in both groups
+- **WHEN** `jan` lists catalogi
+- **THEN** the organisation filter MUST stay for the `caseType` rule, so it cannot reach other organisations' rows
+- **AND** only the rows the marked rule admits MAY come from other organisations
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: An own-organisation rule beside a crossing rule does not keep the filter
+- **GIVEN** schema `usage` has `{ "group": "aanbod-beheerder", "match": { "_organisation": "$organisation" } }` and `{ "group": "aanbod-beheerder", "match": { "provider": "$organisation" }, "crossOrganisation": true }`
+- **WHEN** a member of `aanbod-beheerder` in `org-1` lists usages
+- **THEN** usages of other organisations whose `provider` is `org-1` MUST be returned, besides `org-1`'s own
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: A conditional public rule does not take the caller's other rules across organisations
+- **GIVEN** schema `case` has RBAC: `{ "read": [{ "group": "public", "match": { "status": "open" }, "crossOrganisation": true }, { "group": "team-toezicht", "match": { "caseType": { "$in": ["ct-permit"] } } }], "inheritFromPublic": true }`
+- **AND** user `femke` is in `team-toezicht` with active organisation `org-1`
+- **WHEN** `femke` lists cases, counts them, or reads one by id
+- **THEN** open cases of every organisation MUST be returned
+- **AND** `ct-permit` cases of other organisations that are not open MUST NOT be returned
+- @e2e exclude {enforcement is a query boundary; covered by PHPUnit on the SQL list, the QueryBuilder single-object read and the aggregation decision}
+
+#### Scenario: A rule may declare that it crosses organisations
+- **GIVEN** a read rule `{ "group": "landelijk-team", "match": { "caseType": "ct-national" }, "crossOrganisation": true }`
+- **WHEN** a member of `landelijk-team` lists the schema
+- **THEN** the `ct-national` rows of every organisation MUST be returned for that member
+- **AND** a `crossOrganisation` value other than the boolean `true` MUST NOT take the rule across organisations
+- @e2e exclude {covered by PHPUnit on the SQL list}
+
+#### Scenario: A search that names no table reads under each table's rules
+- **GIVEN** user `jan` has active organisation `org-1`
+- **AND** a search names no register or schema and selects by `_ids` or `_relations_contains`
+- **AND** the selected rows lie in several tables, some of them in `org-2`
+- **WHEN** `jan` runs the search
+- **THEN** each table MUST answer under the same organisation boundary and read rules as a listing of that table
+- **AND** the `org-2` rows MUST NOT appear in the results, the total, or the registers and schemas of the response
+- @e2e exclude {enforcement is a query boundary; covered by the PHPUnit tests on a real database in tests/Db}
+
 ## ADDED Requirements
 
 ### Requirement: The crossOrganisation marker is validated, compiled and migrated
