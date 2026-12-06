@@ -130,6 +130,7 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When it does not load.
 	 *
 	 * @return PDFDoc The document.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function load(string $bytes, string $fileName): PDFDoc {
 		$doc = false;
@@ -375,6 +376,7 @@ class PdfImageBurner {
 	 * @throws ImageRegionNotBurnableException When the encoding is not JPEG, Flate or none, or the samples do not decode.
 	 *
 	 * @return GdImage The raster.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function raster(PDFObject $image, array $size, string $fileName, ImageRegion $region): GdImage {
 		[$width, $height, $components] = $size;

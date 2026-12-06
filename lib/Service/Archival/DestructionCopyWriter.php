@@ -145,6 +145,7 @@ final class DestructionCopyWriter {
 	 * @throws RuntimeException When nothing or not all of it was written.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed write is checked and refused; @ silences its warning.
 	 */
 	private function put(DestructionCopyTarget $target, string $bytes): void {
 		if ($bytes === '' || @file_put_contents($target->path, $bytes, LOCK_EX) !== strlen($bytes)) {
@@ -176,6 +177,7 @@ final class DestructionCopyWriter {
 	 * @return string The directory.
 	 *
 	 * @throws RuntimeException When the location is not an absolute, writable directory.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed write is checked and refused; @ silences its warning.
 	 */
 	private function listDirectory(string $location, string $listUuid): string {
 		$base = rtrim($location, '/');
