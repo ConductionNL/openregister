@@ -76,3 +76,22 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | repo | change | task | unblocks it |
 |---|---|---|---|
 | pipelinq | platform-accessibility-statement | 2.1 WCAG-EM audit with NVDA and Orca (16 criteria still 'not evaluated' in docs/compliance/wcag-audit-2026-11-30.md) | a tester running NVDA on Windows and Orca on a Linux desktop; a headless sandbox has neither |
+
+## Demo / release hosts (cloud coordinator, 2026-12-06T11:20Z; from NEEDS-DEMO-HOST lines 10:48:25Z and after)
+
+Cloud sandboxes cannot reach the shared demo and release instances; a sandbox's empty queue proves nothing.
+
+| repo | change | task | unblocks it |
+|---|---|---|---|
+| portaliq | cosign-waits-on-the-case | T05 remove the portal hold once no request waits in the portal queue | someone with demo-host access (laptop lane or Ruben) |
+| portaliq | submit-creates-the-case-directly | 4.3, 5.5 intake queue and draft drains report zero (decision 139) | same |
+| portaliq | instance-loopback-self-calls | T5 drop the Apache Listen 8090 workaround on the :8090 host, /portal/api/tasks answers 200 | same |
+| pipelinq | marketing-articles-move-to-portaliq | 4.2 article schema fragment drops after the repair step reports zero failures | same, on the release instances |
+| pipelinq | website-forms-submit-into-tickets | 2.3, 4.2b landing and enquiry drains report zero (decision 139) | same |
+| hermiq | skill-install-idempotency | export, inspect, delete the two duplicate skill pairs on the shared dev instance | same |
+
+## Sandbox image (cloud coordinator, 2026-12-06T11:20Z)
+
+| repo | what | unblocks it |
+|---|---|---|
+| openregister | check:strict psalm cannot run in cloud lanes (Ubuntu PHP 8.3.6; Psalm 7.16 needs 8.3.16+), or-x9 11:04Z | an environment setup script with PHP 8.3.16+/8.4 (Ruben / environment owner); until then psalm is measured by CI and the laptop |
