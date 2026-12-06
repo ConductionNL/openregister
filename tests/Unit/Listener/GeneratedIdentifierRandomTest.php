@@ -53,6 +53,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Event\AbstractObjectEntityEvent
  * @uses   \OCA\OpenRegister\Event\WriteVetoState
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class GeneratedIdentifierRandomTest extends TestCase {
 

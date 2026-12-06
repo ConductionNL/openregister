@@ -66,6 +66,10 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(BackendState::class)]
 #[UsesClass(BackendInfo::class)]
 #[UsesClass(ProbeResult::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlLicensePlates::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
 final class EvaluateDetectorCommandTest extends TestCase {
 	use InMemoryAppConfigTrait;
 

@@ -48,6 +48,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Merge\ReferenceMove
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery
  * @covers \OCA\OpenRegister\Service\ScheduledReportRun
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
+ * @uses \OCA\OpenRegister\Notifications\Db\ScheduledReport
+ * @uses \OCA\OpenRegister\Service\Object\RenderPath
+ * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
+ * @uses \OCA\OpenRegister\Service\Rbac\OwnershipHandover
  */
 final class HandoverSelectionAndRequestObjectsTest extends TestCase {
 

@@ -48,6 +48,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\Object\DraftExpiryPair
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftListRun
  * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftTally
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Service\Object\ExpiredDraftLister
  */
 class DraftsExpiredCommandTest extends TestCase {
 

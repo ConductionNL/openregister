@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(GenericSettingsService::class)]
 #[UsesClass(AppHostSettingsServices::class)]
 #[UsesClass(SettingsImport::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Service\RegisterDocumentLoader::class)]
 class SettingsImportAuditTest extends TestCase {
 
 	/** @var array<int, array{0: string, 1: SettingsImport}> */

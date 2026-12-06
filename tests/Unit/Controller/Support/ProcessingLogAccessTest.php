@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
  * @uses   \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
  * @uses   \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ProcessingLogAccessTest extends TestCase {
 	use AdminFollowsGroups;

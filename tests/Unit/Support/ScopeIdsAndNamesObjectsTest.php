@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Notification\DisplayNames
  * @covers \OCA\OpenRegister\Db\CospendEntryKey
  * @covers \OCA\OpenRegister\Db\AuditTrail\RevertOptions
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ScopeIdsAndNamesObjectsTest extends TestCase {
 

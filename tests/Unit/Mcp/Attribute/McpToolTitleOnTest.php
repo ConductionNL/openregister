@@ -20,6 +20,7 @@ use ReflectionMethod;
 
 /**
  * @covers \OCA\OpenRegister\Mcp\Attribute\McpTool
+ * @uses \OCA\OpenRegister\Mcp\Attribute\McpToolTitle
  */
 final class McpToolTitleOnTest extends TestCase {
 
