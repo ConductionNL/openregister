@@ -24,3 +24,4 @@
 - 2026-12-06T01:24:36Z MERGED dossiq#8458 (by coordinator): dialog-shell 4.2 dossiq slice 1. #8461, #8463 still queued.
 - 2026-12-06T01:30:18Z MERGED dossiq#8461 (by coordinator): dialog-shell 4.2 dossiq slice 2. #8463 still queued.
 - 2026-12-06T01:31:44Z MERGED nextcloud-vue#3053 (by coordinator): dialog-shell 4.1 inventory + 4.2 progress notes. dossiq#8463 still queued.
+- 2026-12-06T01:35:03Z MERGED dossiq#8463 (by coordinator): dialog-shell 4.2 dossiq slice 3. All run-3 PRs merged (#8458 #8461 #8463, nextcloud-vue#3053). Open: WIP branch app-lane/or-x8/dialog-shell-dossiq-4 (8 specs to adapt) for the next run.
