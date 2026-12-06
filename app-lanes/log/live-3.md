@@ -29,3 +29,4 @@
 - 2026-12-06T15:32:56Z START live-3 run 4 (session-20261206T153239-35109444): recheck open live tasks portaliq launchpad pipelinq, then OVERFLOW
 - 2026-12-06T18:15:54Z START live-launchpad-1 run (session-20261206T181508-0a2c3ad4): launchpad e2e reds left UNCLASSIFIED by the 14:15Z run (divider-widget 5, more-menu/navigation-off-the-canvas 7, link-button 2, app-tile:85, files-widget-access:202, header-widget-form:423, office-tiles:172) one file at a time on own NC34+PG16; #3650 (DIRTY, owner silent since 15:09Z) [skip ci]
 - 2026-12-06T18:47:32Z live-launchpad-1 UPDATED launchpad#3650 (takeover, DIRTY -> merged development, local green); MERGE PLEASE queued (merge refused here).
+- 2026-12-06T19:40:20Z live-launchpad-1 LIVE launchpad#3650 after the development merge: Start (demo-start, pieter, 1920) CSS scoped and applied: Today first line-height 27px, head pb 9px, content pt 8px; dev's My work KPI rule applied (left 10px at x 3). MERGE PLEASE stands.
