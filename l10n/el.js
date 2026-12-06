@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Έλεγχος",
     "Audit entries" : "Καταχωρίσεις ελέγχου",
     "Audit trail" : "Ίχνος ελέγχου",
-    "Audit trail #{id}" : "Ίχνος ελέγχου #{id}",
     "Audit trail actions" : "Ενέργειες στο ίχνος ελέγχου",
     "Audit Trail Changes" : "Αλλαγές ίχνους ελέγχου",
     "Audit trail data copied to clipboard" : "Τα δεδομένα του ίχνους ελέγχου αντιγράφηκαν στο πρόχειρο",

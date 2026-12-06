@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Revisjon",
     "Audit entries" : "Revisjonsoppføringer",
     "Audit trail" : "Revisjonsspor",
-    "Audit trail #{id}" : "Revisjonsspor #{id}",
     "Audit trail actions" : "Handlinger i revisjonssporet",
     "Audit Trail Changes" : "Revisjonssporendringer",
     "Audit trail data copied to clipboard" : "Revisjonsspordata kopiert til utklippstavlen",

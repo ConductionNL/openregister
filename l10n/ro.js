@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audit",
     "Audit entries" : "Intrări de audit",
     "Audit trail" : "Jurnal de audit",
-    "Audit trail #{id}" : "Pistă de audit #{id}",
     "Audit trail actions" : "Acțiuni din jurnalul de audit",
     "Audit Trail Changes" : "Modificări ale pistei de audit",
     "Audit trail data copied to clipboard" : "Datele pistei de audit au fost copiate în clipboard",

@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Auditálás",
     "Audit entries" : "Naplóbejegyzések",
     "Audit trail" : "Auditnapló",
-    "Audit trail #{id}" : "#{id} naplóbejegyzés",
     "Audit trail actions" : "Auditnapló műveletei",
     "Audit Trail Changes" : "Naplóbejegyzés módosításai",
     "Audit trail data copied to clipboard" : "A naplóbejegyzés adatai a vágólapra másolva",

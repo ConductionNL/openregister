@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Endurskoðun",
     "Audit entries" : "Úttektarfærslur",
     "Audit trail" : "Endurskoðunarslóð",
-    "Audit trail #{id}" : "Endurskoðunarferlatal #{id}",
     "Audit trail actions" : "Aðgerðir í endurskoðunarslóð",
     "Audit Trail Changes" : "Breytingar endurskoðunarferlatals",
     "Audit trail data copied to clipboard" : "Gögn endurskoðunarferlatals afritaðar á klippiborð",

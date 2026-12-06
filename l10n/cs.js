@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audit",
     "Audit entries" : "Záznamy auditu",
     "Audit trail" : "Auditní stopa",
-    "Audit trail #{id}" : "Auditní stopa #{id}",
     "Audit trail actions" : "Akce v auditní stopě",
     "Audit Trail Changes" : "Změny auditní stopy",
     "Audit trail data copied to clipboard" : "Data auditní stopy zkopírována do schránky",

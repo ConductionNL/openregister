@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Ревизија",
     "Audit entries" : "Ревизиски записи",
     "Audit trail" : "Ревизорска трага",
-    "Audit trail #{id}" : "Ревизорски траг #{id}",
     "Audit trail actions" : "Дејства во ревизорската трага",
     "Audit Trail Changes" : "Промени на ревизорскиот траг",
     "Audit trail data copied to clipboard" : "Податоците на ревизорскиот траг се копирани во клипборд",

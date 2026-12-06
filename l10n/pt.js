@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Auditoria",
     "Audit entries" : "Entradas de auditoria",
     "Audit trail" : "Registo de auditoria",
-    "Audit trail #{id}" : "Trilho de auditoria #{id}",
     "Audit trail actions" : "Ações do registo de auditoria",
     "Audit Trail Changes" : "Alterações do trilho de auditoria",
     "Audit trail data copied to clipboard" : "Dados do trilho de auditoria copiados para a área de transferência",

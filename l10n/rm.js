@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Revisiun",
     "Audit entries" : "Endataziuns da revisiun",
     "Audit trail" : "Protocol da revisiun",
-    "Audit trail #{id}" : "Colliaziun d'audit #{id}",
     "Audit trail actions" : "Acziuns en il protocol da la revisiun",
     "Audit Trail Changes" : "Midadas da la colliaziun d'audit",
     "Audit trail data copied to clipboard" : "Las datas da la colliaziun d'audit èn vegnidas copiadas en l'archivet provisoric",
