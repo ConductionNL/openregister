@@ -28,10 +28,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\RecordImportTargets;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\FailedRowExport;
 use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
@@ -64,8 +63,7 @@ class RecordImportController extends Controller {
 	 *
 	 * @param string                  $appName     The app id.
 	 * @param IRequest                $request     The request.
-	 * @param RegisterMapperInterface $registers   Finds the target register.
-	 * @param SchemaMapperInterface   $schemas     Finds the target schema.
+	 * @param RecordImportTargets     $targets     Finds the target register and schema.
 	 * @param RecordFileReader        $reader      Reads the file's columns.
 	 * @param ColumnMapper            $mapper      Proposes and confirms the column mapping.
 	 * @param RecordImportService     $importer    Writes the rows.
@@ -78,8 +76,7 @@ class RecordImportController extends Controller {
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly RecordImportTargets $targets,
 		private readonly RecordFileReader $reader,
 		private readonly ColumnMapper $mapper,
 		private readonly RecordImportService $importer,
@@ -286,8 +283,8 @@ class RecordImportController extends Controller {
 	private function target(string $register, string $schema): array|JSONResponse {
 		try {
 			return [
-				'register' => $this->registers->find(id: $register),
-				'schema'   => $this->schemas->find(id: $schema),
+				'register' => $this->targets->registers->find(id: $register),
+				'schema'   => $this->targets->schemas->find(id: $schema),
 			];
 		} catch (DoesNotExistException $missing) {
 			unset($missing);
