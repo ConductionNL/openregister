@@ -1329,6 +1329,20 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
 
+### Requirement: A fragment's flow may carry the templates it fills when it runs
+
+A flow step reads its item through templates such as `{{ assignee }}`, which the set cannot fill and so would refuse. Inside a fragment's flow, `{{runtime:<expression>}}` SHALL fill to the flow template `{{ <expression> }}`, which the flow then fills per item when it runs. Outside a flow, and with an empty expression, the token SHALL be refused like any unresolvable placeholder.
+
+#### Scenario: A reminder to the handler
+- **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
+- **WHEN** the set is installed
+- **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+
+#### Scenario: Outside a flow
+- **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
+- **WHEN** the set is checked
+- **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
+
 ### Requirement: A fragment's flow may name its application and be switched on
 
 A fragment's flow MAY declare `applicationSlug` (text) and `enabled` (true or false, default false). Install SHALL write the slug on the flow, publish the flow, and only then switch it on when `enabled` is true. The check SHALL refuse an `enabled` or `publish` that is not true or false, an `applicationSlug` that is not text, and a flow that is switched on but not published. A refresh SHALL leave a held flow on or off as it is.
