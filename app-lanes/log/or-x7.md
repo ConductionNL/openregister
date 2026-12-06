@@ -211,3 +211,4 @@
 - 2026-12-06T08:24:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13001 (8dcfd420): RedactionVerdictStore::assertMayBePublished, LifecycleWriteBoundary::declaringAction direct tests (7 tests, 10/10 mutations).
 - 2026-12-06T08:26:03Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13005 (e8ac6142): ObjectReadAccess::readableAt (+readable/readableOrAmbiguous/isReadable), AuthorizationRuleEvaluator::rulesNameGroup/entryNamesGroup direct tests (7 tests, 13/14 mutations, 1 equivalent).
 - 2026-12-06T08:28:00Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13009 (1b45be22): AggregateVisibility direct tests, first direct test of the class (8 tests, 20/21 mutations, 1 equivalent).
+- 2026-12-06T08:29:36Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13011 (937437d2): LifecycleSeed::apply, BulkJobRefusal direct tests, first tests of both classes (6 tests, 15/16 mutations, 1 equivalent).
