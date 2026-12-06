@@ -145,3 +145,6 @@
 - 2026-12-06T08:05:42Z run 18 start (overflow); START OVERFLOW openregister/unit-test-coverage slice indirect-only (continued) branch app-lane/or-x2/unit-test-coverage-indirect-only-2 (lease overflow-openregister-unit-test-coverage-indirect-only-or-x2)
 - 2026-12-06T08:08:47Z MERGED openregister#12955 (a0afa766): unit-test-coverage indirect-only 13: PresentationAnnotations, McpVerbAnnotation direct (12 tests, label-copy mutation caught). Closed my own #12953 (stale run-17 branch name reused by mistake); new branches get -r18 suffix
 - 2026-12-06T08:10:02Z MERGED openregister#12957 (518a3942): unit-test-coverage indirect-only 14: NotificationContentValidator direct (10 tests, action-cap mutation caught)
+- 2026-12-06T08:14:42Z START OVERFLOW nextcloud-vue/people-list-initials-picture (fully ticked, archive) branch app-lane/or-x2/people-list-initials-picture-archive
+- 2026-12-06T08:15:46Z PR nextcloud-vue#3097 (MERGE PLEASE queued): ARCHIVED people-list-initials-picture (jest 3/3)
+- 2026-12-06T08:17:31Z MERGED openregister#12976 (a52469f8): unit-test-coverage indirect-only 15: CaseEnsuredHistory direct (12 tests, optional-zone mutation caught)
