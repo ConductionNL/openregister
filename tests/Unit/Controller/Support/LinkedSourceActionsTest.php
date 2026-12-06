@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Controller\Support\LinkedSourceResponses
  * @uses   \OCA\OpenRegister\Db\LockTerms
  * @uses   \OCA\OpenRegister\Db\SoftDeletion
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class LinkedSourceActionsTest extends TestCase {
 	private function request(array $params): IRequest {

@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Event\MatrixRowsRequestedEvent
  * @covers \OCA\OpenRegister\Event\FileRestrictionAdmitEvent
  * @covers \OCA\OpenRegister\Event\ViewUpdatedEvent
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class MatrixRowsAndFileAdmitEventsTest extends TestCase {
 

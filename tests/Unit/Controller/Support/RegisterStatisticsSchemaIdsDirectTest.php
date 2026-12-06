@@ -56,6 +56,18 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Controller\Support\RegisterStatistics
  * @covers \OCA\OpenRegister\Controller\Support\ObjectRequestParams
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
+ * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
+ * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaCatalog
+ * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
  */
 class RegisterStatisticsSchemaIdsDirectTest extends TestCase {
 

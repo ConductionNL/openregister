@@ -39,12 +39,30 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The whole-base proposal for an administrator, a manager and an anonymous caller.
  */
 #[CoversClass(ImportPreviewController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SessionPrincipal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryTables::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportFiles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowCells::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 class ImportPreviewProposeBaseTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../Fixtures/import/baserow-projecten-taken.json';

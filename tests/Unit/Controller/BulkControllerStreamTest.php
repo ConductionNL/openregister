@@ -61,6 +61,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rbac\RbacCollaborators
  * @uses \OCA\OpenRegister\Dto\StreamedRowCount
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
+ * @uses \OCA\OpenRegister\Contract\BulkBatchDefaults
+ * @uses \OCA\OpenRegister\Contract\BulkSaveOptions
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
  */
 class BulkControllerStreamTest extends TestCase {
 

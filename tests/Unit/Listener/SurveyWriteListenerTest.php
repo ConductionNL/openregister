@@ -40,6 +40,7 @@ use RuntimeException;
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectCreatingEvent::class)]
 #[UsesClass(ObjectUpdatingEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class SurveyWriteListenerTest extends TestCase {
 
 	/**

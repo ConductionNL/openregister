@@ -124,6 +124,7 @@ final class OrganisationFilterHost {
  * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 final class OrganisationFilterTraitTest extends TestCase {
 	use AdminFollowsGroups;

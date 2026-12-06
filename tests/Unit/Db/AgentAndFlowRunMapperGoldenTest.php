@@ -48,6 +48,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Mcp\Db\AgentMapperPlatform
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class AgentAndFlowRunMapperGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

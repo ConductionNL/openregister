@@ -70,6 +70,14 @@ class DeletedControllerSyncFilterTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->objects = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			function (...$args): array {
 				$this->calls['list'][] = $args;
@@ -253,6 +261,14 @@ class DeletedControllerSyncFilterTest extends TestCase {
 	public function testTheWatermarkIsNotLaterThanAWriteDuringTheRead(): void {
 		$written = null;
 		$this->objects = $this->createMock(MagicMapper::class);
+		// The trash list reads its page and total in one walk; here that walk answers what this test's
+		// list and count stubs answer, so their expectations still describe the one walk.
+		$this->objects->method('findDeletedPageAcrossAllMagicTables')->willReturnCallback(
+			fn (?int $limit = null, ?int $offset = null, bool $_rbac = true, bool $_multitenancy = true, $filter = null): array => [
+				'objects' => $this->objects->findDeletedAcrossAllMagicTables($limit, $offset, $_rbac, $_multitenancy, $filter),
+				'total'   => $this->objects->countDeletedAcrossAllMagicTables($_rbac, $_multitenancy, $filter),
+			]
+		);
 		$this->objects->method('findDeletedAcrossAllMagicTables')->willReturnCallback(
 			static function () use (&$written): array {
 				$written = new DateTimeImmutable('now');

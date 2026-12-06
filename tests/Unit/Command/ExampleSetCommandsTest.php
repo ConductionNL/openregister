@@ -130,6 +130,9 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
+ * @uses \OCA\OpenRegister\Event\ExampleSetInstalledEvent
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetCommandsTest extends ExampleSetTestCase {
 	protected function setUp(): void {

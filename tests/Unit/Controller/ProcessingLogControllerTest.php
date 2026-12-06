@@ -63,6 +63,7 @@ use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
  * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
  * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ProcessingLogControllerTest extends TestCase {
 	use AdminFollowsGroups;

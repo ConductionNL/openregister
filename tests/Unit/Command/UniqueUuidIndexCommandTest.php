@@ -40,6 +40,8 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @uses   \OCA\OpenRegister\Command\MagicTableRun
  * @uses   \OCA\OpenRegister\Command\MagicTableTarget
  * @uses   \OCA\OpenRegister\Repair\AddUniqueUuidIndex
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class UniqueUuidIndexCommandTest extends TestCase {
 

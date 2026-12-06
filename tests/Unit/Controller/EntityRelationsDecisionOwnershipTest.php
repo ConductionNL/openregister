@@ -96,6 +96,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
  * @uses   \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EntityRelationsDecisionOwnershipTest extends TestCase {
 
