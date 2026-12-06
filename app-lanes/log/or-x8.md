@@ -46,3 +46,4 @@
 - 2026-12-06T04:30:41Z MERGED integriq#4378 (dialog-shell 4.2 slice 2: the last 6 NcDialog dialogs onto CnDialog; vitest 2684/2684, build ok). START slice 3 branch app-lane/or-x8/dialog-shell-integriq-3: 19 NcModal dialogs.
 - 2026-12-06T04:37:22Z MERGED integriq#4379 (dialog-shell 4.2 slice 3: the last 20 NcModal dialogs onto CnDialog; vitest 2684/2684, eslint 0 errors, build ok). integriq now mounts no NcModal/NcDialog directly.
 - 2026-12-06T04:42:16Z START OVERFLOW filinq/dialog-shell 4.2 branch app-lane/or-x8/dialog-shell-filinq (lease xrepo-filinq-dialog-shell): 31 NcDialog swapped (pushed), 15 NcModal + 13 jest specs in progress.
+- 2026-12-06T04:49:43Z MERGED filinq#2688 (dialog-shell 4.2 filinq: 31 NcDialog + 15 NcModal dialogs onto CnDialog; jest 805/805, vitest 1206/1206 (one assertion merged), build ok). filinq mounts no NcDialog/NcModal directly.
