@@ -70,19 +70,19 @@ class DigestScheduleEvaluator {
 			return false;
 		}
 
-		return $this->isTimeOfDay(at: ($digest['at'] ?? null)) === true
+		return $this->isTimeOfDay(time: ($digest['at'] ?? null)) === true
 			&& ($schedule !== 'weekly' || $this->isWeekday(weekday: ($digest['weekday'] ?? null)) === true);
 	}//end isValidDigestSpec()
 
 	/**
 	 * Whether a value is an "HH:MM" 24h time string.
 	 *
-	 * @param mixed $at Candidate `digest.at`.
+	 * @param mixed $time Candidate `digest.at`.
 	 *
 	 * @return bool
 	 */
-	private function isTimeOfDay(mixed $at): bool {
-		return is_string($at) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $at) === 1;
+	private function isTimeOfDay(mixed $time): bool {
+		return is_string($time) === true && preg_match('/^([01]\d|2[0-3]):([0-5]\d)$/', $time) === 1;
 	}//end isTimeOfDay()
 
 	/**

@@ -3,14 +3,12 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/AppHost/Observability/HealthCheckDescriptor.php" method="fromArray"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/AppHost/Observability/HealthCheckDescriptor.php" method="fromArray"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/AppHost/Observability/HealthCheckExecutor.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/AppHost/Observability/HealthCheckExecutor.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/AppHost/Observability/MetricDescriptor.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/AppHost/Observability/MetricDescriptor.php" method="fromArray"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/AppHost/Observability/MetricDescriptor.php" method="fromArray"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/AppHost/Observability/MetricDescriptor.php" method="validateSource"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/AppHost/Observability/MetricsEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppHost/Observability/MetricsEngine.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/AppHost/Observability/MetricsEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/AppHost/Observability/ObservabilityManifest.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/AppHost/Observability/ObservabilityManifest.php" method="fromManifest"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/AppHost/Observability/ObservabilityManifest.php" method="fromManifest"/>
@@ -58,7 +56,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EntityRelationsController.php"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/EntityRelationsController.php" method="__construct"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/FederationController.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Controller/FederationController.php"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Files/Controller/FileExtractionController.php" method="__construct"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Files/Controller/FileTextController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Controller/FileTextController.php"/>
@@ -218,7 +215,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowTriggerService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/FilterNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/FlowStateNode.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Flow/Nodes/FlowStateNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/LoopNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/MergeNode.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/Nodes/ObjectReadNode.php"/>
@@ -233,7 +229,6 @@
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Search/Service/Geo/GeoFeatureCollectionBuilder.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Geo/GeoJsonGeometryValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Geo/PdokGeocoder.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Geo/PdokGeocoder.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffContractBindingValidator.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Handoff/HandoffContractBindingValidator.php" method="isCompleteBinding"/>
@@ -256,7 +251,6 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/JsonLd/JsonLdContextService.php" method="validateMapping"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/JsonLd/JsonLdSerializer.php" method="wantsJsonLd"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/LanguageService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/LifecycleAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/TransitionEngine.php"/>
@@ -276,7 +270,6 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="buildObjectDetailLink"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php" method="emitNotification"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Notifications/Service/Notification/DigestScheduleEvaluator.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Notifications/Service/Notification/NotificationAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Notifications/Service/Notification/NotificationAnnotationValidator.php" method="validateActions"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Notifications/Service/Notification/NotificationAnnotationValidator.php" method="validateActions"/>
@@ -334,7 +327,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Schema/SchemaMigrationPlanner.php"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/Schema/SchemaMigrationService.php" method="processBatch"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/Schema/SchemaMigrationService.php"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Schema/SchemaMigrationService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Schema/SchemaVersioningService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SchemaImport/GgmImporter.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/SchemaImport/GgmSnapshot.php" method="ensureParsed"/>
@@ -349,7 +341,6 @@
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/SecurityService.php" method="assertSafeFetchUrl"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Settings/ConfigurationSettingsHandler.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Sync/HarvestPipelineService.php" method="importRecord"/>
-  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Sync/RestApiSourceFetcher.php"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/TenantLifecycleService.php" method="provision"/>
   <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/TenantLifecycleService.php" method="provision"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php"/>
