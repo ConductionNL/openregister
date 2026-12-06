@@ -207,3 +207,4 @@
 - 2026-12-06T08:19:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12983 (3515bc52): RelativeTimeEvaluation::comparisonFor direct tests (5 tests, 5/6 mutations, 1 equivalent).
 - 2026-12-06T08:20:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12989 (dbe82bec): OAuth2ConnectionWriter::reauthorisationTarget direct tests (7 tests, 9/9 mutations).
 - 2026-12-06T08:21:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12993 (a4108a34): SecondFactorReadGate::hasVerifiedSecondFactor direct tests (6 tests, 7/7 mutations).
+- 2026-12-06T08:23:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12998 (70319513): BrokeredKeys::assertProvider, BaseSchemaProposer::danglingLinks direct tests (5 tests, 8/8 mutations).
