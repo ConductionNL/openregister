@@ -6,12 +6,14 @@ Asked for by dossiq `gate-23-exceptions-retired` task 4.1 (dossiq retires `Statu
 
 - [ ] 1.1 `LifecycleAnnotationValidator`: accept `edges`; refuse `lifecycle-edges-missing-key`, `lifecycle-edges-malformed` and `lifecycle-edges-mode-conflict` (new `LifecycleEdgesValidator` beside `LifecycleGraphValidator`), and add `edges` to the rivals of `validateProviderModeConflicts()`.
 - [ ] 1.2 PHPUnit for every refusal and for a well-formed block.
+  - Built 6 Dec 2026 (dossiq-1): `LifecycleEdgesValidator` with `LifecycleEdgesValidatorTest` (15 cases). NOT wired into `LifecycleAnnotationValidator` yet, on purpose: accepting `edges` before tasks 2-3 enforce it would let a schema declare moves nothing holds. 1.1 and 1.2 tick when it is wired with the resolver.
 
 ## 2. Resolution
 
 - [ ] 2.1 `LifecycleEdgeResolver::transitionsFor(object, schema, block)`: find the one definition (`match`, `where`), decode `list`, map `keys`, return the static-map shape keyed by edge id or `edge-<n>`; memoise per request on (schema, match values, where values).
 - [ ] 2.2 Fail closed: `lifecycle-edges-no-definition`, `lifecycle-edges-ambiguous-definition`; skip and log a malformed edge; an empty result counts as no definition.
 - [ ] 2.3 PHPUnit: array and JSON-encoded lists, custom `keys`, missing id, no / two definitions, a broken edge beside a good one.
+  - Pure half built 6 Dec 2026 (dossiq-1): `LifecycleEdgeList::read(definition, edges)` turns one definition's list (array or JSON-encoded) into the static-map shape keyed by edge id or `edge-<n>`, skips and reports malformed and duplicate-id edges; `LifecycleEdgeListTest` (6 cases). Left: finding the one definition (`match`/`where`, no/two definitions, memo) and the warning log.
 
 ## 3. One shape downstream
 
