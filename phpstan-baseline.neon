@@ -191,11 +191,6 @@ parameters:
 			path: lib/Service/CalendarLinkService.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\Configuration\\\\ExportHandler\\:\\:exportSchema\\(\\) should return array\\{uri\\: string\\|null, slug\\: string\\|null, title\\: string\\|null, description\\: string\\|null, version\\: string\\|null, summary\\: string\\|null, icon\\: string\\|null, required\\: array, \\.\\.\\.\\} but returns array\\{uri\\: string\\|null, slug\\: string\\|null, title\\: string\\|null, description\\: string\\|null, version\\: string\\|null, summary\\: string\\|null, icon\\: string\\|null, required\\: array, \\.\\.\\.\\}\\.$#"
-			count: 1
-			path: lib/Service/Configuration/ExportHandler.php
-
-		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 1
 			path: lib/Files/Service/File/FileAuditHandler.php

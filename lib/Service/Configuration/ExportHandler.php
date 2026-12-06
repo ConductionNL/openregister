@@ -716,20 +716,8 @@ class ExportHandler {
 	 * @param Schema         $schema The schema to export.
 	 * @param ExportSlugMaps $slugs  The schema and register slugs by id.
 	 *
-	 * @return ((mixed|string[])[]|bool|int|null|string)[]
-	 *
-	 * @psalm-return array{uri: null|string, slug: null|string,
-	 *     title: null|string, description: null|string, version: null|string,
-	 *     summary: null|string, icon: null|string, required: array,
-	 *     properties: array, archive: array|null, source: null|string,
-	 *     hardValidation: bool, immutable: bool, searchable: bool,
-	 *     updated: null|string, created: null|string, maxDepth: int,
-	 *     owner: null|string, application: null|string,
-	 *     groups: array<string, list<string>>|null,
-	 *     authorization: array|null, deleted: null|string,
-	 *     published: null|string, depublished: null|string,
-	 *     configuration: array|null|string, allOf: array|null,
-	 *     oneOf: array|null, anyOf: array|null}
+	 * @return array<string, mixed> The schema's jsonSerialize() shape without id, uuid and
+	 *                              organisation, its references written as slugs.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
