@@ -35,6 +35,9 @@ use OCP\WorkflowEngine\IManager;
  * The shared half of a logic-category node.
  *
  * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-palette-category-independent-of-its-kind
+ *
+ * @SuppressWarnings(PHPMD.NumberOfChildren) Every logic-category flow node extends this class by design:
+ *                                            it holds the part those nodes share.
  */
 abstract class LogicNodeBase {
 	/**
