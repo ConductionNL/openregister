@@ -31,3 +31,4 @@
 - 2026-12-06T19:08:24Z PR openregister#13437 (branch app-lane/or-x12/l10n-register-backend): backend l10n/*.json register leaks in 11 locales fixed (detector 0 left; rm keeps 7 Portuguese values, NOTE). MERGE PLEASE. [skip ci]
 - 2026-12-06T19:10:11Z PR openregister#13438 (branch app-lane/or-x12/l10n-rm-portuguese, stacked on #13434 + #13437): rm backend catalogue Portuguese -> Romansh (698 values). MERGE PLEASE. [skip ci]
 - 2026-12-06T19:11:50Z PR openregister#13439 (branch app-lane/or-x12/l10n-backend-sync, stacked on all my l10n PRs): backend json catalogues synced to the audited .js values in 15 locales (strings only). MERGE PLEASE (merge order: #13427-#13436, #13437, #13438, #13439). [skip ci]
+- 2026-12-06T19:12:26Z openregister#13439 +nl.json (172). [skip ci]
