@@ -81,3 +81,5 @@ PHASE 4 ARCHIVE
 - 2026-12-06T00:43:49Z MERGED dossiq#8460 (895d89ba): zgw-service-split-by-concern ARCHIVED (task 8 ticked on its own scope, DECISION in COORDINATOR-QUEUE; REQ-DECOMP-02 synced, 21 citations repointed). Scope done: method-decomposition archived by #8274, zgw-service-split-by-concern by #8460
 PHASE 4 ARCHIVE
 DONE
+- 2026-12-06T00:44:26Z OVERFLOW run start
+- 2026-12-06T00:44:27Z OVERFLOW run end: nothing startable, no lease taken. Surveyed dossiq development 895d89ba: unlisted ask-person-onto-the-user-task-node 4.2 and one-term-capability 4.4/6.2 wait a release/drain, advice-onto-task leased; dossiq-3-listed changes without START (frankendesk-* wait lane FD, retire-cmmn-caseplanstate 3.2 and inspection-checklists 5 wait an exit report/release, ui-facing-names 7b waits dossiq 1.0, dossiq-decisions-to-decidiq waits its repair). openregister/integriq/pipelinq surveyed by or-x5 at 23:55Z with the same result. Run total: merged dossiq#8457 #8459 #8460 (zgw-service-split-by-concern done and archived). Next dossiq live pass: hit one ZRC write and one DRC download to confirm #8459's container wiring
