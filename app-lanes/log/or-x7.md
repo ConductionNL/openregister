@@ -126,3 +126,4 @@
 - 2026-12-06T04:18:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12697 (02e59690): TaskBlockerGuardDirectTest hand-written blocked state, held back while blocker open, loop walk boundary 50/51 links (5 tests, 12/12 mutations).
 - 2026-12-06T04:19:02Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12698 (6f7786b6): phpcs line-length fix for the #12696 test files (assertions unchanged).
 - 2026-12-06T04:21:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12699 (4e1b5522): ObjectWritePlanTest (6 tests, 15/15 mutations) + SchemaOrgSnapshotTest (7 tests, 21/21 mutations).
+- 2026-12-06T04:22:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12700 (8db7d564): AccessDeclarationChecksTest reveal audit / absent annotations / break-glass + relationship-grant refusals / confidentiality logged (4 tests, 11/11 mutations).
