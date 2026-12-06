@@ -49,6 +49,7 @@ use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
+use RuntimeException;
 
 /**
  * Daily scheduled-report renderer.
@@ -515,7 +516,7 @@ class ReportRenderJob extends TimedJob {
 	 *
 	 * @return Folder
 	 *
-	 * @throws \RuntimeException When the path is taken by a file.
+	 * @throws RuntimeException When the path is taken by a file.
 	 */
 	private static function deliveryFolder(Folder $userFolder, string $folderPath): Folder {
 		if ($userFolder->nodeExists(path: $folderPath) === false) {
@@ -524,7 +525,7 @@ class ReportRenderJob extends TimedJob {
 
 		$folder = $userFolder->get(path: $folderPath);
 		if ($folder instanceof Folder === false) {
-			throw new \RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
 		}
 
 		return $folder;
@@ -538,14 +539,14 @@ class ReportRenderJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @throws \RuntimeException When the file name is taken by a folder.
+	 * @throws RuntimeException When the file name is taken by a folder.
 	 */
 	private function writeRendered(Folder $folder, array $rendered): void {
 		$filename = (string)$rendered['filename'];
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
 			if ($existing instanceof File === false) {
-				throw new \RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
 			}
 
 			$existing->putContent(data: (string)$rendered['bytes']);

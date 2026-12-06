@@ -2350,7 +2350,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		try {
-			$date = new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC'));
+			$date = new DateTimeImmutable(trim($value), new DateTimeZone('UTC'));
 		} catch (\Exception $e) {
 			return null;
 		}

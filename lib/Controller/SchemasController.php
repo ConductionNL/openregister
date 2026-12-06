@@ -3355,8 +3355,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// Metadata-read bypass per auth-system "Schema and register
 			// METADATA-READ lookups MUST bypass multi-tenancy" — stats over
 			// a schema is a catalog read; the underlying object-row
-			// statistics remain tenant-scoped via MultiTenancyTrait.
-			$schema = $this->schemaMapper->find($id, _multitenancy: false);
+			// statistics remain tenant-scoped via MultiTenancyTrait. An unknown
+			// id throws DoesNotExistException, answered 404 below.
+			$this->schemaMapper->find($id, _multitenancy: false);
 
 			// Get detailed object statistics for this schema using the existing method.
 			// Default every key: mapper variants (and mocked test doubles) may
