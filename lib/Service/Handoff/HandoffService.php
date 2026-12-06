@@ -151,6 +151,8 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws HandoffException When the object does not exist.
 	 * @throws \Exception       When the object cannot be read by the caller.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
 	 */
 	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
 		$source = WriteCause::asLookup(fn () => $this->objects->objectService->find(
@@ -718,6 +720,8 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param string $kindUri The canonical kind URI.
 	 *
 	 * @return bool True when the binding is an array and complete.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffContractBindingValidator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function hasCompleteBinding(Schema $schema, string $kindUri): bool {
 		$configuration = ($schema->getConfiguration() ?? []);

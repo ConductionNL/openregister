@@ -1126,6 +1126,8 @@ class FederationController extends Controller {
 	 * @param ObjectEntity   $object The object.
 	 *
 	 * @return array<string, mixed> The rendered object.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ShareCrosses is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function rendered(FederatedShare $share, ObjectEntity $object): array {
 		$rendered = $object->jsonSerialize();
