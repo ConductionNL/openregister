@@ -143,6 +143,7 @@ class RuntimeGroupRightsTest extends TestCase {
 		return [
 			'no app'       => ['', 'schema', 'case'],
 			'odd app id'   => ['dossiq/../x', 'schema', 'case'],
+			'app id with a line ending' => ["dossiq\n", 'schema', 'case'],
 			'unknown kind' => ['dossiq', 'object', 'case'],
 			'no slug'      => ['dossiq', 'schema', '  '],
 		];
