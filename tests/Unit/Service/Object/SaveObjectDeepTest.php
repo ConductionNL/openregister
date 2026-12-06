@@ -239,14 +239,11 @@ class SaveObjectDeepTest extends TestCase {
 		array $configuration = [],
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
