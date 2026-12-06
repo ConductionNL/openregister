@@ -118,3 +118,4 @@
 - 2026-12-06T03:23:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12688 (3d312970): OoxmlTaskConfigAndDedupRunTest OoxmlElements/TaskConfigCommon/DedupRun (7 tests, 23/23 mutations).
 - 2026-12-06T03:24:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12691 (89e433c1): SlugLogTemporalAndSeriesDraftTest ObjectSlugLog/TemporalCalculations/AnalyticsSeriesDraft (6 tests, 15/16 mutations, 1 equivalent).
 - 2026-12-06T03:26:05Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12692 (85ee9fd0): DeclaredRuleDescriptorsTest (3 tests, 11/14 mutations, 3 equivalent).
+- 2026-12-06T03:27:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12693 (641f1dff): InverseRelationCacheTest (4 tests, 10/10 mutations). Note: run-6 mutation helper first applied only the last line of multi-line mutations; fixed (\n escapes) and every multi-line mutation of #12680-#12691 re-run properly, all killed.
