@@ -62,3 +62,5 @@ DONE
 - 2026-12-06T19:18:33Z OVERFLOW run end: planninq#1473 opened (local green, merge refused, MERGE PLEASE queued). Still open from earlier: dossiq#8575 #8560, pipelinq#4694 (MERGE PLEASE stands). Next sweep candidates listed at the planninq#1473 PR line. No leases held.
 - 2026-12-06T19:35:17Z MERGED (coordinator ~19:35Z) planninq#1473.
 - 2026-12-06T20:04:37Z OVERFLOW run start
+- 2026-12-06T20:09:58Z START OVERFLOW planninq/count-nouns-word-forms pass 2 (filter bar 'Showing 1 of 1 tasks', report hidden-projects note, timetable 'of 1 lessons placed') branch app-lane/integriq-4/count-nouns-word-forms-planninq-2 (lease overflow-planninq-count-nouns-word-forms-2)
+- 2026-12-06T20:09:58Z PR OVERFLOW planninq#1474 (count-nouns pass 2, local green vs development baseline; merge refused, MERGE PLEASE queued). Left: 'Imported {columns} columns and {tasks} tasks.' (two counts). Singular-key pairs (1 project hidden, 1 risk uses, 1 task past due) already read right in English; Slavic locales use count-neutral 'Label: {count}' phrasing there.
