@@ -896,6 +896,18 @@ class GenericStoreControllerTest extends TestCase {
 	}//end testInstallRejectsAMalformedSlug()
 
 	/**
+	 * A slug with a trailing line ending is malformed too.
+	 *
+	 * @return void
+	 */
+	public function testInstallRejectsASlugWithALineEnding(): void {
+		$this->signIn(isAdmin: true);
+		$this->storeService->expects($this->never())->method('resolve');
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller()->install(slug: "vth\n")->getStatus());
+	}//end testInstallRejectsASlugWithALineEnding()
+
+	/**
 	 * An unresolvable item is a 404, not a partial install.
 	 *
 	 * @return void

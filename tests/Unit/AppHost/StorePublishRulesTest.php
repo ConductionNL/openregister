@@ -91,6 +91,7 @@ class StorePublishRulesTest extends TestCase {
 
 		$this->assertNull($rules->body(descriptor: $this->descriptor(['title']), payload: ['slug' => 'Not-Valid']));
 		$this->assertNull($rules->body(descriptor: $this->descriptor(['title']), payload: ['slug' => 'ends-with-']));
+		$this->assertNull($rules->body(descriptor: $this->descriptor(['title']), payload: ['slug' => "course-package\n"]));
 		$this->assertNull($rules->body(descriptor: $this->descriptor(['title']), payload: []));
 	}
 
