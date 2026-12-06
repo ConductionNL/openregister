@@ -78,6 +78,11 @@ class ChunkRelationCarryOverLiveTest extends TestCase {
 			$this->markTestSkipped('ChunkRelationCarryOverLiveTest needs a bootstrapped Nextcloud (real IDBConnection).');
 		}
 
+		// A Nextcloud without OpenRegister installed has no relation table: the run's setup, not a defect.
+		if ($connection->tableExists('openregister_entity_relations') === false) {
+			$this->markTestSkipped('ChunkRelationCarryOverLiveTest needs OpenRegister installed (no openregister_entity_relations table on this Nextcloud).');
+		}
+
 		$this->db = $connection;
 		$this->clean();
 	}//end setUp()

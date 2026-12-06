@@ -41,7 +41,7 @@ final class LifecycleEdgesOptionsCheck {
 	 *
 	 * @var list<string>
 	 */
-	public const DEFAULTABLE_KEYS = ['label', 'authorization', 'requires', 'actions'];
+	public const DEFAULTABLE_KEYS = ['label', 'authorization', 'requires', 'actions', 'inputs'];
 
 	/**
 	 * Errors for the block's `pin` and `defaults`, empty when both are absent or well formed.
@@ -114,7 +114,7 @@ final class LifecycleEdgesOptionsCheck {
 	}//end unknownKeys()
 
 	/**
-	 * Refuse a `label` or `requires` that is not a non-empty string, and `actions` that is not a list.
+	 * Refuse a `label` or `requires` that is not a non-empty string, and `actions` or `inputs` that is not a list.
 	 *
 	 * @param array<string, mixed> $defaults The declared defaults.
 	 *
@@ -129,9 +129,12 @@ final class LifecycleEdgesOptionsCheck {
 			}
 		}
 
-		$actions = ($defaults['actions'] ?? []);
-		if (is_array($actions) === false || array_is_list($actions) === false) {
-			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: 'x-openregister-lifecycle.edges.defaults.actions must be a list.');
+		foreach (['actions', 'inputs'] as $key) {
+			$list = ($defaults[$key] ?? []);
+			if (is_array($list) === false || array_is_list($list) === false) {
+				$message = sprintf('x-openregister-lifecycle.edges.defaults.%s must be a list.', $key);
+				$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
+			}
 		}
 
 		return $errors;

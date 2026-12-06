@@ -25,7 +25,7 @@ use RuntimeException;
 /**
  * Unit tests for NoteVersionService.
  *
- * @package Unit\Service
+ * @package OCA\OpenRegister\Tests\Unit\Service
  */
 class NoteVersionServiceTest extends TestCase {
 	private NoteVersionMapper&MockObject $mapper;
@@ -183,7 +183,7 @@ class NoteVersionServiceTest extends TestCase {
 				function (ObjectEntity $written, string $action, array $ctx) use (&$context) {
 					$this->assertSame(NoteVersionService::AUDIT_ACTION, $action);
 					$context = $ctx;
-					return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+					return new \OCA\OpenRegister\Db\AuditTrail();
 				}
 			));
 

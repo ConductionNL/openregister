@@ -520,7 +520,11 @@ class FileSettingsHandler implements
 		$fileConfig['batchSize'] = $this->boundedBatchSize(batchSize: $fileConfig['batchSize']);
 		$fileConfig[ArchiveBounds::SETTINGS_KEY] = ArchiveBounds::fromSettings(fileSettings: $fileConfig)->toArray();
 		$fileConfig = self::withCeiling(fileSettings: $fileConfig, source: $fileData);
-		$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: ($fileData[self::UPLOAD_KEY] ?? null));
+		$fileConfig[self::UPLOAD_KEY] = self::readableUpload(stored: ($stored[self::UPLOAD_KEY] ?? null));
+		if (array_key_exists(self::UPLOAD_KEY, $fileData) === true) {
+			// Only a save that names the upload settings changes them (PATCH semantics, as above).
+			$fileConfig[self::UPLOAD_KEY] = self::submittedUpload(submitted: $fileData[self::UPLOAD_KEY]);
+		}
 		$fileConfig['openAnonymiserUsername'] = trim((string) $fileConfig['openAnonymiserUsername']);
 		$fileConfig[ReviewPolicy::SETTINGS_KEY] = $this->reviewDefault(fileData: $fileData);
 		$fileConfig[self::ANONYMISATION_KEY] = $this->submittedAnonymisation(fileData: $fileData);

@@ -72,6 +72,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Sync\HarvestedRecord
  * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
+ * @uses \OCA\OpenRegister\Service\Dmn\UnaryTestValue
  *
  * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
  */

@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Event;
+namespace OCA\OpenRegister\Tests\Unit\Event;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Db\Application;

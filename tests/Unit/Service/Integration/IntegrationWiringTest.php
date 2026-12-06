@@ -62,6 +62,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Integration\IntegrationRegistry
  * @uses \OCA\OpenRegister\Service\Integration\PropertySemanticReferenceValidator
  * @uses \OCA\OpenRegister\Service\JsonLd\JsonLdContextService
+ * @uses \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
  */
 class IntegrationWiringTest extends TestCase {
 

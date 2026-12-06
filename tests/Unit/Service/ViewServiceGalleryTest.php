@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Search\Service\ViewAudience
  * @uses \OCA\OpenRegister\Search\Service\ViewDefinition
  * @uses \OCA\OpenRegister\Search\Service\ViewEdit
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 final class ViewServiceGalleryTest extends TestCase {
 

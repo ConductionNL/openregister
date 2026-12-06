@@ -15,7 +15,7 @@ declare(strict_types=1);
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  */
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ArchivalControllerFactory;
 use OCA\OpenRegister\Controller\ArchivalController;
@@ -327,8 +327,9 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('dl-1');
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2'],
 		]);
@@ -354,13 +355,13 @@ class ArchivalControllerTest extends TestCase {
 		// D3 (openregister#393): the approval MUST be written back. It previously was
 		// not, so the list stayed `in_review` in storage and the execution job — which
 		// reloads by uuid and requires status `approved` — refused to run.
-		$object->expects($this->once())->method('setObject')->with($approved);
 		$this->objectMapper->expects($this->once())->method('update')->with($object);
 
 		$response = $this->controller->approveDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(DestructionService::STATUS_APPROVED, $response->getData()['status']);
+		$this->assertSame(expected: ['id' => 'dl-1'] + $approved, actual: $object->getObject());
 	}
 
 	/**

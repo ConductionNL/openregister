@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\SeedVocabularyRegister;
 use OCA\OpenRegister\Repair\RegisterDescriptorImport;

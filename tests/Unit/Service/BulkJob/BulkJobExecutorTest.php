@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\BulkJob;
+namespace OCA\OpenRegister\Tests\Unit\Service\BulkJob;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -453,7 +453,7 @@ final class BulkJobExecutorTest extends TestCase {
 				function (ObjectEntity $object, string $action, array $ctx = [], ?string $actorId = null, ?string $actorName = null) use (&$context) {
 					$context = ['action' => $action, 'context' => $ctx, 'actor' => $actorId];
 
-					return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+					return new \OCA\OpenRegister\Db\AuditTrail();
 				}
 			));
 

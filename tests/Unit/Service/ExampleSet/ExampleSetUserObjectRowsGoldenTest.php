@@ -218,7 +218,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 					throw new RuntimeException('no table');
 				}
 
-				return $this->createMock(Watcher::class);
+				return new Watcher();
 			}
 		);
 		$watchers = new ExampleSetWatchers($this->container($mapper));
@@ -325,7 +325,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 
 		$follows = $this->createMock(WatcherMapperInterface::class);
 		$follows->expects($this->exactly(3))->method('findOne')->with('alice', 'o-1')->willReturnOnConsecutiveCalls(
-			$this->createMock(Watcher::class),
+			new Watcher(),
 			null,
 			$this->throwException(new RuntimeException('x'))
 		);

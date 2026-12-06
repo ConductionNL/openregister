@@ -52,7 +52,7 @@ use Symfony\Component\Uid\Uuid;
 /**
  * Publishing a file records its digest and seals it on the chain.
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class PublishedDigestChainTest extends TestCase {
 
@@ -151,7 +151,7 @@ class PublishedDigestChainTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function testPublishingSealsTheDigestOnAVerifiableChain(): void {
 		// GIVEN an object with a private file.

@@ -83,6 +83,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\NestedObjectTarget
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 
@@ -205,7 +206,7 @@ class SaveObjectCascadeHelpersGoldenTest extends TestCase {
 			'handleInverseRelationsWriteBack' => RelationCalls::handleInverseRelationsWriteBack($handler, [$parent, $schema, $data]),
 			default => (new ReflectionClass(SaveObject::class))->getMethod($method)->invoke($handler, $run, $schema),
 		};
-		$orphans = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->getValue($handler);
+		$orphans = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans;
 
 		return ['answer' => $answer, 'trace' => $this->trace, 'orphans' => $orphans];
 	}//end run()

@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\Object\FacetLookups
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaRefInRegister
  */
 class FacetHandlerEntryPointsGoldenTest extends TestCase {
 

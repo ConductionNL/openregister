@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Calculation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Calculation;
 
 use OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator;
 use PHPUnit\Framework\TestCase;
@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Without the property the value would evaluate and then be dropped at save time.
  *
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationWalk
+ * @uses \OCA\OpenRegister\Service\Calculation\DependencyCycleFinder
  */
 class MaterialisedOutputPropertyTest extends TestCase {
 

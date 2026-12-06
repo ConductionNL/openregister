@@ -54,6 +54,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Object\DraftService
  * @uses   \OCA\OpenRegister\Db\DraftVersion
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class DraftPromoterTest extends TestCase {
 

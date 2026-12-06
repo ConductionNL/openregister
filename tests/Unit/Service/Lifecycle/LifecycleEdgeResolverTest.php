@@ -142,6 +142,25 @@ class LifecycleEdgeResolverTest extends TestCase {
 	}
 
 	/**
+	 * `matchIfEmpty` reads an empty object value as the named default route, and a set value as itself.
+	 */
+	public function testMatchIfEmptyReadsAnEmptyValueAsTheDefault(): void {
+		$found = [
+			$this->template(caseType: 'ct-1', status: 'published', edges: [['id' => 'plain', 'fromStatus' => 'a', 'toStatus' => 'b']], extra: ['variant' => 'standaard']),
+			$this->template(caseType: 'ct-1', status: 'published', edges: [['id' => 'spoed', 'fromStatus' => 'a', 'toStatus' => 'c']], extra: ['variant' => 'spoed']),
+		];
+		$edges = self::EDGES + ['matchIfEmpty' => ['variant' => 'standaard']];
+
+		$plain = $this->resolver(found: $found)->transitionsFor(object: $this->entity(data: ['caseType' => 'ct-1', 'variant' => '']), edges: $edges);
+		$spoed = $this->resolver(found: $found)->transitionsFor(object: $this->entity(data: ['caseType' => 'ct-1', 'variant' => 'spoed']), edges: $edges);
+		$without = $this->resolver(found: $found)->transitionsFor(object: $this->entity(data: ['caseType' => 'ct-1']), edges: self::EDGES);
+
+		$this->assertSame(['plain'], array_keys($plain['transitions']));
+		$this->assertSame(['spoed'], array_keys($spoed['transitions']));
+		$this->assertSame(LifecycleEdgeResolver::NO_DEFINITION, $without['refusal']);
+	}
+
+	/**
 	 * No definition, or two, refuse and offer nothing.
 	 */
 	public function testNoOrTwoDefinitionsFailClosed(): void {

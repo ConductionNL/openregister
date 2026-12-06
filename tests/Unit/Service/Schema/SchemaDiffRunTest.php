@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Schema\SchemaDiffRun
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
  */
 final class SchemaDiffRunTest extends TestCase {
 

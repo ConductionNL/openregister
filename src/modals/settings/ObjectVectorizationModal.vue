@@ -386,7 +386,7 @@ export default {
 		 * @return {Promise<number>} The number of objects the batch processed
 		 */
 		async vectorizeBatch(views, batchSize) {
-			const response = await vectorizeObjects({ views, batchSize })
+			const response = await vectorizeObjects({ views, batchSize, offset: this.processed })
 			const counts = batchCounts(response)
 			this.processed += counts.processed
 			this.vectorized += counts.vectorized

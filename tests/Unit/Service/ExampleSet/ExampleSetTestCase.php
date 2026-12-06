@@ -352,7 +352,7 @@ abstract class ExampleSetTestCase extends TestCase {
 			OrganisationMapperInterface::class => $this->organisationMapper(),
 			TaskServiceInterface::class        => $this->taskService(),
 			TaskMapper::class         => $this->taskMapper(),
-			TaskCalendarProjector::class => $this->taskProjector(),
+			\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => $this->taskProjector(),
 			ViewService::class        => $this->viewService(),
 			ViewMapperInterface::class         => $this->viewMapper(),
 			WatcherMapperInterface::class      => $this->watcherMapper(),
@@ -377,12 +377,15 @@ abstract class ExampleSetTestCase extends TestCase {
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
 			EmailLinkMapperInterface::class => $this->emailLinkMapper(),
 			CalDavBackend::class      => $this->caldav(),
+			\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
+			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
+			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
 			default                   => $this->services[$id],
 		});
 		$files     = new ExampleSetFiles(container: $container);
@@ -753,11 +756,11 @@ abstract class ExampleSetTestCase extends TestCase {
 
 			$this->publishedFlows[] = (string) $flow->getUuid();
 			$flow->setLifecycleStatus('published');
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 		$versions->method('publishShippedUpdate')->willReturnCallback(function (Flow $flow) {
 			$this->publishedFlows[] = (string) $flow->getUuid();
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 
 		return $versions;

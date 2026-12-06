@@ -120,6 +120,31 @@ final class MdtoDocumentWriterBuildersTest extends TestCase {
 	}//end testVerwijzingIdentifiesOnlyWithKenmerkAndBron()
 
 	/**
+	 * fillBegrip and fillVerwijzing write into an element the caller made, after what it already holds,
+	 * without adding a wrapper of their own.
+	 *
+	 * @return void
+	 */
+	public function testFillWritesIntoTheGivenElement(): void {
+		$begrip = $this->writer->element(parent: $this->content, name: 'begripGegevens');
+		$this->writer->text(parent: $begrip, name: 'eerder', content: 'x');
+		$this->writer->fillBegrip(element: $begrip, begrip: new MdtoBegrip(label: 'Besluit', list: 'Lijst', code: 'B1'));
+
+		$verwijzing = $this->writer->element(parent: $this->content, name: 'doel');
+		$this->writer->fillVerwijzing(element: $verwijzing, verwijzing: new MdtoVerwijzing(naam: 'Archief', kenmerk: 'A-1', bron: 'NA'));
+
+		$this->assertSame(
+			expected: ['eerder' => 'x', 'begripLabel' => 'Besluit', 'begripCode' => 'B1', 'begripBegrippenlijst' => 'Lijst'],
+			actual: $this->children(element: $begrip)
+		);
+		$this->assertSame(
+			expected: ['verwijzingNaam' => 'Archief', 'verwijzingIdentificatie' => 'A-1NA'],
+			actual: $this->children(element: $verwijzing)
+		);
+		$this->assertSame(expected: 2, actual: $this->content->childNodes->length);
+	}//end testFillWritesIntoTheGivenElement()
+
+	/**
 	 * The direct children of an element, local name to text.
 	 *
 	 * @param DOMElement $element The element.

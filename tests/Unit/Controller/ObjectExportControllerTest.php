@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -36,7 +36,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for ObjectExportController.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectExportControllerTest extends TestCase {
 
@@ -508,15 +508,11 @@ class ObjectExportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function primeExportEntities(): void {
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->request->method('getParams')->willReturn(['format' => 'csv']);
 		$this->request->method('getParam')->willReturnCallback(

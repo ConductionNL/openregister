@@ -143,6 +143,8 @@ class LifecycleEdgesValidatorTest extends TestCase {
 			'match as list' => ['match', ['caseType']],
 			'match with a number' => ['match', ['caseType' => 3]],
 			'where with an array' => ['where', ['lifecycleStatus' => ['published']]],
+			'matchIfEmpty as list' => ['matchIfEmpty', ['standaard']],
+			'matchIfEmpty with an array' => ['matchIfEmpty', ['variant' => ['standaard']]],
 			'schema as number' => ['schema', 12],
 			'list as array' => ['list', ['transitions']],
 			'keys with an unknown key' => ['keys', ['from' => 'fromStatus', 'colour' => 'c']],
@@ -160,7 +162,7 @@ class LifecycleEdgesValidatorTest extends TestCase {
 	 * A pin and defaults that fill known keys are accepted.
 	 */
 	public function testPinAndDefaultsAreAccepted(): void {
-		$edges = self::EDGES + ['pin' => 'workflowTemplate', 'defaults' => ['requires' => 'app.guard', 'actions' => [['action' => 'app.effects']], 'authorization' => ['staff']]];
+		$edges = self::EDGES + ['pin' => 'workflowTemplate', 'matchIfEmpty' => ['variant' => 'standaard'], 'defaults' => ['requires' => 'app.guard', 'actions' => [['action' => 'app.effects']], 'authorization' => ['staff']]];
 
 		$this->assertSame([], $this->codes(annotation: ['field' => 'status', 'edges' => $edges]));
 	}

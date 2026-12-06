@@ -16,13 +16,10 @@
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/EntityRelationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Db/EntityRelationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Db/EntityRelationMapper.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/FederatedShare.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Db/FlowRunMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/MagicMapper.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/Schema.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/SchemaRun.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/Source.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Files/Controller/FileTextController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Controller/FileTextController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/File/DocumentProcessingHandler.php"/>

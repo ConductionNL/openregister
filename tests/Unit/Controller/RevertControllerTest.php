@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\RevertController;
@@ -22,7 +22,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for RevertController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class RevertControllerTest extends TestCase {
 	private RevertController $controller;

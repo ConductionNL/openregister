@@ -2842,4 +2842,62 @@ class WebhookServiceTest extends TestCase {
 		$result = $this->invokePrivateMethod('blockedIpv6Reason', ['ip' => 'not-an-ip']);
 		$this->assertNull($result);
 	}//end testBlockedIpv6ReasonNullForInvalidInput()
+
+	/**
+	 * previewPayload without a mapping gives the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithoutAMapping(): void {
+		$this->mappingMapper->expects($this->never())->method('find');
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', $preview['payload']['event']);
+		$this->assertSame(['id' => 'webhook-uuid-1', 'name' => 'Test Webhook'], $preview['payload']['webhook']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+		$this->assertSame(1, $preview['payload']['attempt']);
+	}//end testPreviewPayloadWithoutAMapping()
+
+	/**
+	 * previewPayload with a working mapping gives the mapped body and says so.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMapping(): void {
+		$mapping = $this->createTestMapping(id: 42);
+		$this->mappingMapper->method('find')->with(42)->willReturn($mapping);
+		$this->mappingService->method('executeMapping')->willReturnCallback(
+			static fn (Mapping $used, array $input): array => ['kanaal' => 'zaken', 'actie' => $input['event'], 'uuid' => $input['uuid']]
+		);
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertTrue($preview['mapped']);
+		$this->assertSame(['kanaal' => 'zaken', 'actie' => 'ObjectCreatedEvent', 'uuid' => 'o-1'], $preview['payload']);
+	}//end testPreviewPayloadWithAMapping()
+
+	/**
+	 * previewPayload with a missing mapping falls back to the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMissingMapping(): void {
+		$this->mappingMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'SomeEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+	}//end testPreviewPayloadWithAMissingMapping()
 }//end class

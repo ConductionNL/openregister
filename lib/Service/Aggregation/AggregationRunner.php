@@ -48,9 +48,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
-use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
@@ -62,14 +60,11 @@ use OCA\OpenRegister\Service\Object\PreservedListing;
 use OCA\OpenRegister\Service\Object\PreservedListLens;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
-use OCA\OpenRegister\Kernel\Contracts\Core\FilterPlaceholdersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Support\NullFilter;
 use OCP\IDBConnection;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCacheInterface;
@@ -197,11 +192,18 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private ?array $operatorChecks = null;
 
 	/**
-	 * Resolves dynamic placeholders inside filters.
+	 * Permission, organisation-scope, property-RBAC and explicit-reveal checks.
 	 *
-	 * @var FilterPlaceholdersInterface
+	 * @var AggregationAccess
 	 */
-	private readonly FilterPlaceholdersInterface $placeholders;
+	private readonly AggregationAccess $access;
+
+	/**
+	 * The caller: session, active organisation and filter placeholders.
+	 *
+	 * @var AggregationCaller
+	 */
+	private readonly AggregationCaller $caller;
 
 	/**
 	 * Database connection for the Postgres-native fast path.
@@ -216,34 +218,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @var AggregationCacheInterface
 	 */
 	private readonly AggregationCacheInterface $cache;
-
-	/**
-	 * RBAC verdict on the schema's `list` action.
-	 *
-	 * @var PermissionHandlerInterface
-	 */
-	private readonly PermissionHandlerInterface $permissionHandler;
-
-	/**
-	 * Active session, for the RBAC + cache-key user scope.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Active-organisation lookup for the cache key.
-	 *
-	 * @var OrganisationServiceInterface
-	 */
-	private readonly OrganisationServiceInterface $organisationService;
-
-	/**
-	 * Owns the organisation-boundary decision the native SQL renders.
-	 *
-	 * @var OrganisationScopeResolverInterface
-	 */
-	private readonly OrganisationScopeResolverInterface $organizationHandler;
 
 	/**
 	 * Resolves translatable group keys to the negotiated language.
@@ -274,20 +248,6 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private readonly ?DbalObjectSourceProvider $dbalSourceProvider;
 
 	/**
-	 * Withholds an aggregation over a property the caller may not read; absent, a governed property is withheld.
-	 *
-	 * @var PropertyRbacHandler|null
-	 */
-	private readonly ?PropertyRbacHandler $propertyRbac;
-
-	/**
-	 * The request's trusted-code state for explicit-reveal properties; absent, only a system operation may reveal.
-	 *
-	 * @var ExplicitReveal|null
-	 */
-	private readonly ?ExplicitReveal $explicitReveal;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param AggregationSources      $sources      The schema catalogue, native SQL connection and DBAL provider.
@@ -308,19 +268,14 @@ class AggregationRunner implements AggregationRunnerInterface {
 		AggregationPresentation $presentation,
 	) {
 		$catalog = $sources->catalog;
-		$this->placeholders = $caller->placeholders;
+		$this->access = $access;
+		$this->caller = $caller;
 		$this->db = $sources->db;
 		$this->cache = $cache;
-		$this->permissionHandler = $access->permissionHandler;
-		$this->userSession = $caller->userSession;
-		$this->organisationService = $caller->organisationService;
-		$this->organizationHandler = $access->organizationHandler;
 		$this->translationHandler = $presentation->translationHandler;
 		$this->languageService = $presentation->languageService;
 		$this->logger = $presentation->logger;
 		$this->dbalSourceProvider = $sources->dbalSourceProvider;
-		$this->propertyRbac = $access->propertyRbac;
-		$this->explicitReveal = $access->explicitReveal;
 		$this->magicMapper    = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
 		$this->schemaMapper   = $catalog->schemas();
@@ -434,7 +389,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @throws RuntimeException When the schema/aggregation is missing.
 	 */
 	private function authorisedSpec(NamedAggregationRun $run): array {
-		$run->userId = $this->userSession->getUser()?->getUID();
+		$run->userId = $this->caller->userSession->getUser()?->getUID();
 		if ($run->bypassRbac === false && $this->mayAggregate(schema: $run->schema, userId: $run->userId) === false) {
 			throw new NotAuthorizedException(
 				message: sprintf('You do not have permission to aggregate schema "%s".', $run->schemaRef)
@@ -548,7 +503,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
-		$declared = $this->placeholders->resolveArray($run->getDeclaredFilter());
+		$declared = $this->caller->placeholders->resolveArray($run->getDeclaredFilter());
 		$run->filter = BooleanFilterValues::read(
 			filter: $this->mergeNarrowingFilter(
 				declared: $declared,
@@ -571,7 +526,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return array<string, mixed>
 	 */
 	private function namedCacheKey(NamedAggregationRun $run): array {
-		$activeOrg = $this->organisationService->getActiveOrganisation();
+		$activeOrg = $this->caller->organisationService->getActiveOrganisation();
 		return [
 			'metric' => $run->getMetric(),
 			'metrics' => $run->getMetrics(),
@@ -913,7 +868,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @throws NotAuthorizedException When the caller may not read the schema.
 	 */
 	private function gateAdhoc(Schema $schema, bool $bypassRbac): void {
-		$userId = $this->userSession->getUser()?->getUID();
+		$userId = $this->caller->userSession->getUser()?->getUID();
 		if ($bypassRbac === false && $this->mayAggregate(schema: $schema, userId: $userId) === false) {
 			throw new NotAuthorizedException(
 				message: sprintf(
@@ -982,7 +937,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		return AggregationQuery::create(
 			metric: $query->metric,
 			field: $query->field,
-			filter: BooleanFilterValues::read(filter: $this->placeholders->resolveArray($query->filter), schema: $schema),
+			filter: BooleanFilterValues::read(filter: $this->caller->placeholders->resolveArray($query->filter), schema: $schema),
 			layout: $query->layout()
 		);
 	}//end resolveAdhocQuery()
@@ -1989,7 +1944,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			$joinedRows[] = $object->getObject();
 		}
 
-		$joinedFilter = $this->placeholders->resolveArray(
+		$joinedFilter = $this->caller->placeholders->resolveArray(
 			(array)($joinSpec['filter'] ?? $joinSpec['where'] ?? [])
 		);
 		if ($joinedFilter === []) {
@@ -3166,7 +3121,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return;
 		}
 
-		$draftOwner     = $this->userSession->getUser()?->getUID();
+		$draftOwner     = $this->caller->userSession->getUser()?->getUID();
 		$draftPredicate = $draftLens->clauseFor(
 			listing: new DraftListing(mode: $draftLens->modeFor(query: [], schema: $schema), owner: self::draftOwnerBinding(owner: $draftOwner)),
 			columnPrefix: ''
@@ -3241,7 +3196,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function nativeOrganisationScope(NativeAggregationRequest $request): array {
 		$schema   = $request->schema;
-		$orgScope = $this->organizationHandler->resolveOrganizationScope(
+		$orgScope = $this->access->organizationHandler->resolveOrganizationScope(
 			registerId: $request->register->getId(),
 			schemaId: $schema->getId()
 		);
@@ -4423,7 +4378,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		);
 		$joined->onMap = $onMap;
 		$joined->selectEntries = $selectEntries;
-		$joined->filter = $this->placeholders->resolveArray((array)($join['filter'] ?? $join['where'] ?? []));
+		$joined->filter = $this->caller->placeholders->resolveArray((array)($join['filter'] ?? $join['where'] ?? []));
 		return $joined;
 	}//end resolveJoin()
 
@@ -4640,7 +4595,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// permission on the JOINED schema. `objectOwner: null` /
 		// `object: null` is the list-level form — the join has not selected
 		// any specific row.
-		$userId = $this->userSession->getUser()?->getUID();
+		$userId = $this->caller->userSession->getUser()?->getUID();
 		if ($bypassRbac === false && $this->mayAggregate(schema: $joinedSchema, userId: $userId) === false) {
 			throw new RuntimeException(
 				sprintf('Forbidden: caller lacks read permission on join target "%s".', $through)
@@ -5255,7 +5210,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		// $userId and $objectOwner are non-null. The corresponding
 		// `object: null` reinforces this: PermissionHandlerInterface treats the
 		// (null, null) pair as the list-level form.
-		$userId = $this->userSession->getUser()?->getUID();
+		$userId = $this->caller->userSession->getUser()?->getUID();
 		if ($run->bypassRbac === false && $this->mayAggregate(schema: $targetSchema, userId: $userId) === false) {
 			throw new RuntimeException(
 				sprintf(
@@ -5301,12 +5256,12 @@ class AggregationRunner implements AggregationRunnerInterface {
 			where: $cross->getRawWhere(),
 			parentRow: $cross->parentRow
 		);
-		$cross->where = $this->placeholders->resolveArray($resolvedWhere);
+		$cross->where = $this->caller->placeholders->resolveArray($resolvedWhere);
 
 		// Build the cache key, including the parent row values that were
 		// substituted so two parent objects with different field values
 		// cache independently.
-		$activeOrg = $this->organisationService->getActiveOrganisation();
+		$activeOrg = $this->caller->organisationService->getActiveOrganisation();
 		$cross->cacheKey = [
 			'cross' => true,
 			'from' => $cross->getFromRef(),
@@ -5760,7 +5715,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 */
 	private function mayAggregate(Schema $schema, ?string $userId): bool {
 		foreach (['read', 'list'] as $action) {
-			if ($this->permissionHandler->hasPermission(
+			if ($this->access->permissionHandler->hasPermission(
 				ask: (new PermissionAsk(schema: $schema, action: $action))
 					->askedBy(userId: $userId, objectOwner: null)
 					->about(object: null, register: null),
@@ -5967,7 +5922,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return AggregateVisibility The answer.
 	 */
 	private function aggregateVisibility(): AggregateVisibility {
-		return new AggregateVisibility(rbac: $this->propertyRbac, logger: $this->logger, reveal: $this->explicitReveal);
+		return new AggregateVisibility(rbac: $this->access->propertyRbac, logger: $this->logger, reveal: $this->access->explicitReveal);
 	}//end aggregateVisibility()
 
 }//end class

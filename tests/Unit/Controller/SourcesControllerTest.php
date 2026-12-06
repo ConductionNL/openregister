@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SourcesControllerFactory;
 use OCA\OpenRegister\Controller\SourcesController;
@@ -30,7 +30,7 @@ use Psr\Log\NullLogger;
 /**
  * Unit tests for SourcesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class SourcesControllerTest extends TestCase {
 	private SourcesController $controller;

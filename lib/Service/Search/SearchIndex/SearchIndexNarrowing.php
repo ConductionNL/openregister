@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Search\SearchIndex;
 
+use OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface;
 use OCA\OpenRegister\Service\Search\SearchDictionaryProvider;
 use OCA\OpenRegister\Service\Search\SearchTermParser;
 use OCA\OpenRegister\Service\Search\SynonymCaps;
@@ -37,7 +38,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/unified-search-provider/spec.md#requirement-unified-search-must-ask-a-per-object-index-which-schemas-can-hold-a-hit-when-it-is-enabled
  */
-class SearchIndexNarrowing {
+class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 
 	/**
 	 * Constructor.

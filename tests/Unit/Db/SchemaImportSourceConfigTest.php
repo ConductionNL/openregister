@@ -24,7 +24,7 @@ declare(strict_types=1);
  * @spec openspec/specs/schema-import/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\TestCase;

@@ -54,6 +54,8 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\SchemaChangelog
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
  */
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
@@ -132,8 +134,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 			new RouteCallers(recorder: $this->recorder, records: $this->callers),
 			$this->followers,
 			$this->changelog,
-			$this->registers,
-			$this->schemas,
+			new \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup(schemas: $this->schemas, registers: $this->registers),
 			$this->permissions,
 			$this->users,
 			$this->notifications,

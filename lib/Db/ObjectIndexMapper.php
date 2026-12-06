@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
@@ -51,7 +52,7 @@ use Throwable;
  *
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  */
-class ObjectIndexMapper {
+class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
 	 * The index table, unprefixed.
 	 *

@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\ApprovalChainAnnotationInstaller
  * @uses   \OCA\OpenRegister\Service\Task\ChangeGateDeclaration
  * @uses   \OCA\OpenRegister\Service\Task\ApprovingOutcomeSet
+ * @uses \OCA\OpenRegister\Service\Task\ApprovalPositionForm
  */
 class ApprovalChainChangeGateCompileTest extends TestCase {
 

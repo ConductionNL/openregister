@@ -24,11 +24,13 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses   \OCA\OpenRegister\Service\File\ArchiveBounds
- * @uses   \OCA\OpenRegister\Service\Anonymisation\CapacityPolicy
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
  * @uses   \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
  * @uses   \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewPolicy
  * @uses   \OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
  */
 class FileSettingsUploadTest extends TestCase {
 
@@ -122,6 +124,22 @@ class FileSettingsUploadTest extends TestCase {
 
 		$this->assertSame('', $this->stored);
 	}//end testAPartSizeOutsideTheBoundsIsRefused()
+
+	/**
+	 * A save that does not name the upload settings keeps the stored ones.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutUploadKeepsTheStoredUploadSettings(): void {
+		$handler = $this->handler();
+		$handler->updateFileSettingsOnly(['upload' => ['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H']]);
+
+		$saved = $handler->updateFileSettingsOnly(['vectorizationEnabled' => true, 'batchSize' => 25]);
+
+		$this->assertSame(['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H'], $saved['upload']);
+		$this->assertSame(['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H'], $handler->uploadSettings());
+		$this->assertTrue($handler->getFileSettingsOnly()['vectorizationEnabled']);
+	}//end testASaveWithoutUploadKeepsTheStoredUploadSettings()
 
 	/**
 	 * Unusable stored values read as the defaults.

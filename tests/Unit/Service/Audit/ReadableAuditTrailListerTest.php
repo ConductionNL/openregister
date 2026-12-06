@@ -118,6 +118,8 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Audit\PurposeReadScope
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  */
 class ReadableAuditTrailListerTest extends TestCase {
 
@@ -288,7 +290,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		}
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access->method('readableUnlogged')->willReturnCallback(
 			function (string $register, string $schema, string $id) use ($byUuid, $readable): ?ObjectEntity {
 				$this->readChecks[] = ['register' => $register, 'schema' => $schema, 'id' => $id];
 				$object = ($byUuid[$id] ?? null);
@@ -423,6 +425,43 @@ class ReadableAuditTrailListerTest extends TestCase {
 	}//end testAnObjectLocatedTwiceIsReadOnce()
 
 	/**
+	 * A page that fills on the batch's first object never redacts the objects behind it.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageDoesNotRedactTheObjectsBehindIt(): void {
+		$auditMapper = $this->createMock(AuditTrailMapper::class);
+		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
+			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [
+				$this->entry(objectUuid: 'first', action: 'create'),
+				$this->entry(objectUuid: 'second', action: 'create'),
+				$this->entry(objectUuid: 'first', action: 'update'),
+			]
+		));
+		$objectMapper = $this->createMock(MagicMapper::class);
+		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: 'first'), $this->object(uuid: 'second')]);
+		$redacted = [];
+		$history = $this->createMock(ObjectHistoryForReaders::class);
+		$history->method('readerEntries')->willReturnCallback(
+			function (mixed $located, array $rows) use (&$redacted): array {
+				$redacted[] = $located->getUuid();
+				return array_map(fn (AuditTrail $row): array => ['uuid' => $row->getUuid()], $rows);
+			}
+		);
+
+		$page = (new ReadableAuditTrailLister(
+			auditTrailMapper: $auditMapper,
+			objectMapper: $objectMapper,
+			history: $history,
+			cursors: $this->auditCursors()
+		))->page(userId: 'alice', options: new TrailPageOptions(limit: 1));
+
+		$this->assertSame([['uuid' => 'audit-first-create']], $page['results']);
+		$this->assertSame(['first'], $redacted, 'An object behind a full page was redacted.');
+		$this->assertNotNull($page['nextCursor']);
+	}//end testAFullPageDoesNotRedactTheObjectsBehindIt()
+
+	/**
 	 * A redaction that does not answer one entry per row hides the rows instead of failing the page.
 	 *
 	 * @return void
@@ -458,7 +497,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 */
 	public function testTheReaderPathAnswersNullForAnUnknown(): void {
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->expects($this->once())->method('readable')->willReturn($this->object(uuid: self::READABLE));
+		$access->expects($this->once())->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 		$redactor = $this->createMock(HistoryEntryRedactor::class);
 		$redactor->expects($this->never())->method('redact');
@@ -496,7 +535,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($other);
+		$access->method('readableUnlogged')->willReturn($other);
 		$access->method('schemaOf')->willReturn($this->schema(schemaId: 7));
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
@@ -720,7 +759,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($this->object(uuid: self::READABLE));
+		$access->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 
 		$reader = new ObjectHistoryForReaders(
@@ -1152,7 +1191,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$bound->setConfiguration([PurposeGuard::ANNOTATION => true]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);
 		$access->method('schemaOf')->willReturnCallback(

@@ -919,7 +919,7 @@ What exists today:
 - **Switch one flow off.** Set `enabled` to false. Triggers and the scheduler
   no longer start it. Runs already queued or suspended are not ended by this.
 - **The kill switch (whole instance).** An administrator turns on
-  **Kill switch — stop all flow execution now** in the flow settings (app
+  **Kill switch: stop all flow execution now** in the flow settings (app
   config `flow_kill_switch`). Every run, on every flow, ends as `stopped` at its next
   step, and the run log names the check that stopped it. It is checked before every
   step, so a run that resumes after a wait is caught too. Nothing can exempt a

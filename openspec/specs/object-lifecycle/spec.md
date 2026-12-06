@@ -4311,7 +4311,7 @@ readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
 ### Requirement: Edges mode fills absent edge keys from defaults
 
 An `edges` block MAY name `defaults`, values for `label`, `authorization`,
-`requires` and `actions`. Each edge that does not set one of those keys MUST get
+`requires`, `actions` and `inputs`. Each edge that does not set one of those keys MUST get
 the default; an edge's own value MUST win. Schema validation MUST report
 `defaults` for any other key, and a `pin` that is not a non-empty string, as
 `lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
@@ -4336,6 +4336,192 @@ the default; an edge's own value MUST win. Schema validation MUST report
 - WHEN the schema is saved
 - THEN the validator reports `lifecycle-edges-malformed` naming the key
 - AND the warning is logged with the schema's slug
+
+### Requirement: A committed move fires the transitioned event, whoever wrote it
+
+When a save changes an object's lifecycle field along exactly one declared
+transition, and the save was not made by `TransitionEngine::transition()`,
+OpenRegister MUST dispatch `ObjectTransitionedEvent` after the save with that
+transition's action, the from and to states and the acting user. A move made by
+`transition()` MUST fire the event exactly once. A listener that throws MUST NOT
+undo the committed save.
+
+#### Scenario: a plain save along an edge fires the event
+
+- GIVEN an object in state a whose lifecycle lists an edge `start` from a to b
+- WHEN a client saves the object with its lifecycle field set to b, without calling `transition()`
+- THEN the save succeeds
+- AND one `ObjectTransitionedEvent` is dispatched with action `start`, from a and to b
+
+#### Scenario: a move through transition() fires the event once
+
+- GIVEN the same object in state a
+- WHEN `transition()` is called with action `start`
+- THEN exactly one `ObjectTransitionedEvent` is dispatched for that move
+
+#### Scenario: a save that does not move the state fires nothing
+
+- GIVEN the same object in state a
+- WHEN a client saves it with another property changed and the lifecycle field still a
+- THEN no `ObjectTransitionedEvent` is dispatched
+
+#### Scenario: a listener that throws does not undo the move
+
+- GIVEN a listener on `ObjectTransitionedEvent` that throws
+- WHEN a client saves the object from a to b along `start`
+- THEN the object is stored in state b
+- AND the failure is logged at ERROR with the object's uuid and the action
+
+### Requirement: An edge may declare the inputs its move accepts
+
+In the `edges` mode `inputs` MUST be an edge key like `label` or `requires`:
+`keys.inputs` MAY rename it inside an edge, an edge that sets it MUST get exactly
+that list, and `edges.defaults.inputs` MUST fill it for every edge that does not
+set it. The resolved inputs MUST be read, published and enforced as a static
+transition's `inputs` are. Schema validation MUST report `edges.defaults.inputs`
+that is not a list as `lifecycle-edges-malformed`, advisory like the other
+`lifecycle-edges-*` codes.
+
+#### Scenario: a default input on every edge
+
+- GIVEN `edges.defaults.inputs` declares an optional `comment`
+- AND a definition whose edges declare no inputs
+- WHEN the available actions are read
+- THEN every edge publishes the `comment` input
+- AND a move along an edge that carries a `comment` is accepted
+
+#### Scenario: an edge's own inputs win
+
+- GIVEN `edges.defaults.inputs` declares `comment`
+- AND an edge that declares a required `reason`
+- WHEN that edge's available action is read
+- THEN it publishes `reason` and not `comment`
+
+#### Scenario: defaults inputs that are not a list are reported
+
+- GIVEN a schema whose `edges.defaults.inputs` is a map
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming `inputs`
+
+### Requirement: Edges mode may name the value an empty match stands for
+
+An `edges` block MAY name `matchIfEmpty`, definition property to constant. When
+an object's value for a `match` pair is empty, the definition MUST be matched on
+that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
+is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
+
+#### Scenario: an object without a route uses the default route's definition
+
+- GIVEN `match` pairs the definition's `variant` with the object's `variant`
+- AND `matchIfEmpty` names `variant: standaard`
+- AND one active definition with `variant: standaard`
+- WHEN an object without a variant asks for its edges
+- THEN it gets the edges of that definition
+
+#### Scenario: a set value is matched as it is
+
+- GIVEN the same block
+- WHEN an object with `variant: spoed` asks for its edges
+- THEN it gets the edges of the `spoed` definition
+
+#### Scenario: a malformed value is reported
+
+- GIVEN a schema whose `edges.matchIfEmpty` is a list
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed`
+
+### Requirement: An app may move an object off its declared transitions, audited
+
+OpenRegister MUST offer `LifecycleOffEdgeMoveInterface::moveOffTheEdges()`,
+which writes only the lifecycle field to a state the lifecycle knows, as the
+system for the calling app, without judging the move against the declared
+transitions. It MUST refuse an unknown state, the current state, an object
+without a lifecycle, and an empty app or reason. No guard, action or
+`ObjectTransitionedEvent` runs. The audit row MUST name the app and the reason.
+
+#### Scenario: a stuck object is moved to a state no edge reaches
+
+- GIVEN an object in the edges mode in state a, and a known state c no edge from a reaches
+- WHEN an app calls `moveOffTheEdges(object, c, app, reason)`
+- THEN the object is in state c
+- AND the audit row says it was moved off the transitions for that app, with the reason
+
+#### Scenario: an unknown state is refused
+
+- GIVEN the same object
+- WHEN an app asks to move it to a state the lifecycle does not know
+- THEN the move is refused with `lifecycle-off-edge-refused`
+- AND the object stays in state a
+
+#### Scenario: an ordinary save of the same move is still refused
+
+- GIVEN the same object
+- WHEN a client saves state c without the contract
+- THEN the save is refused with `lifecycle-invalid-transition`
+
+### Requirement: Edges mode publishes a refused move as blocked
+
+In the `edges` mode the available actions MUST ask each listed edge's `requires`
+guard for the reader. An edge the guard refuses MUST be listed with
+`blocked: true` and, when the guard gives one, its message as `description`. An
+edge whose guard allows, or that names no guard, MUST be listed as before. A
+guard that cannot be resolved or throws MUST leave the edge as listed and be
+logged; taking the move is still checked on the save path.
+
+#### Scenario: a refused edge is listed blocked with the reason
+
+- GIVEN an object in the edges mode whose edge out of its state names a guard
+- AND the guard refuses the reader with "This case is handled elsewhere."
+- WHEN the reader asks for the object's available actions
+- THEN the edge is listed with `blocked: true`
+- AND its `description` is "This case is handled elsewhere."
+
+#### Scenario: an allowed edge is listed as before
+
+- GIVEN the same object and a guard that allows the reader
+- WHEN the reader asks for the available actions
+- THEN the edge is listed without `blocked`
+
+#### Scenario: a broken guard does not hide or block the edge
+
+- GIVEN an edge whose guard cannot be resolved
+- WHEN the reader asks for the available actions
+- THEN the edge is listed as before and a warning is logged
+
+### Requirement: A declared input may be accepted without being offered
+
+An `inputs` entry MAY declare `offer: false`. The move MUST accept that field as
+any declared input; the available actions MUST NOT list it. Without `offer`, or
+with `offer: true`, the input MUST be listed as before.
+
+#### Scenario: an unoffered input is accepted but not listed
+
+- GIVEN a transition declaring `hours` and `note` with `offer: false`
+- WHEN a reader asks for the available actions
+- THEN the transition lists only `hours`
+- AND a move carrying `hours` and `note` stores both
+
+### Requirement: An edge's guard may say what the listed move asks for
+
+In the `edges` mode, when an edge's `requires` guard implements
+`LifecycleInputsInterface`, the available actions MUST publish the inputs it
+answers for that object and edge in place of the declared ones. An answer of
+`null` MUST keep the declared inputs. An answered field the edge does not
+declare MUST be dropped and logged. A guard that throws while answering MUST
+leave the declared inputs.
+
+#### Scenario: a closing edge asks for a result with the object's own options
+
+- GIVEN an object in the edges mode whose edge declares the input `resultType` with `offer: false`
+- AND the edge's guard answers `resultType` required with two options
+- WHEN a reader asks for the available actions
+- THEN the edge lists `resultType` as required with those two options
+
+#### Scenario: a field the edge does not declare is not offered
+
+- GIVEN the guard answers a field `secret` the edge does not declare
+- WHEN a reader asks for the available actions
+- THEN the edge does not list `secret`
 
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage

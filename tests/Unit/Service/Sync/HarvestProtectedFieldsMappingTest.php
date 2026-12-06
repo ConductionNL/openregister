@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Twig\MappingRuntimeLoader
  * @uses   \OCA\OpenRegister\Twig\MappingTwigInstaller
  * @uses   \OCA\OpenRegister\Service\RegisterMappingFunctionsEvent
+ * @uses \OCA\OpenRegister\Service\MappingRun
  */
 class HarvestProtectedFieldsMappingTest extends TestCase {
 
@@ -126,4 +127,18 @@ class HarvestProtectedFieldsMappingTest extends TestCase {
 		$this->assertSame('draft', $payload['status']);
 		$this->assertSame('spoofed-by-the-mapping', $payload['dct:source']);
 	}
+
+	/**
+	 * protectedFieldsOf keeps the non-empty string field names in order and drops everything else; a source
+	 * without protected fields has none.
+	 *
+	 * @return void
+	 */
+	public function testProtectedFieldsOfKeepsNonEmptyNames(): void {
+		$source = new Source();
+		$this->assertSame([], HarvestPipelineService::protectedFieldsOf(source: $source));
+
+		$source->setProtectedFields(['status', '', 7, null, ['x'], 'publicationDate']);
+		$this->assertSame(['status', 'publicationDate'], HarvestPipelineService::protectedFieldsOf(source: $source));
+	}//end testProtectedFieldsOfKeepsNonEmptyNames()
 }

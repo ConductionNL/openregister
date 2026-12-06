@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Deletion;
+namespace OCA\OpenRegister\Tests\Unit\Service\Deletion;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
@@ -51,6 +51,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreItem
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreResult
  * @covers \OCA\OpenRegister\Service\Deletion\CascadeRestoreRefusedException
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionRetention
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindow
+ * @uses \OCA\OpenRegister\Service\Deletion\DeletionWindowQuery
  */
 final class CascadeRestoreServiceTest extends TestCase {
 	private const ROOT = 'root-0000-0000-0000-000000000001';

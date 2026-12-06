@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\IDBConnection;
  *
  * @template-extends QBMapper<FileDigest>
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class FileDigestMapper extends QBMapper {
 
@@ -71,7 +71,7 @@ class FileDigestMapper extends QBMapper {
 	 *
 	 * @return int The number of records closed.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function closeOpenForFile(int $fileId, DateTime $moment, ?int $keepId = null): int {
 		$qb = $this->db->getQueryBuilder();
@@ -96,7 +96,7 @@ class FileDigestMapper extends QBMapper {
 	 *
 	 * @return FileDigest[] The records.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function findOpenAfter(int $afterId, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
@@ -123,7 +123,7 @@ class FileDigestMapper extends QBMapper {
 	 *
 	 * @return int The number of records marked: 1, or 0 when it already was.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function flagMismatch(int $id, DateTime $moment, string $current): int {
 		$qb = $this->db->getQueryBuilder();
@@ -143,7 +143,7 @@ class FileDigestMapper extends QBMapper {
 	 *
 	 * @return FileDigest|null The newest record without an unpublication date, or null.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function findOpenForFile(int $fileId): ?FileDigest {
 		$qb = $this->db->getQueryBuilder();

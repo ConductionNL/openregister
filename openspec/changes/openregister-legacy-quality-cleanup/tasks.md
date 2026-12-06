@@ -93,6 +93,31 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
+      SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
+      dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
+      baseline (cache/or-phpmd-outside-baseline-2026-12-06T07.txt): StoreManifest 17 (flat readonly manifest projection read
+      by name), ScheduledReportService 17 and FilesController 19 (injected collaborators), AggregationRunner 19, RenderObject 19,
+      SaveObject 42, ObjectService 42; NumberOfChildren on TargetedMigrationStep and LogicNodeBase (base classes by design).
+      Slices 4-8 (or-x8 run 14, 6 Dec; #13187 #13189 #13197 #13200 #13221): TooManyFields. A service that copied a bundle's members
+      into fields keeps the bundle: ScheduledReportService 17 -> 14 (ScheduledReportOwnerServices), FilesController 19 -> 12
+      (FileGuards), AggregationRunner 19 -> 14 (AggregationAccess, AggregationCaller). RenderObject 19 -> 12: eight page-scoped
+      memos into RenderPageMemo behind a lazy memo(). StoreManifest is a reasoned suppression (flat readonly projection read by
+      name). Left outside the baseline: SaveObject 42 and ObjectService 42, RenderObject TooManyPublicMethods 11, NumberOfChildren x2.
+      Slice 9 (or-x8 run 15, 6 Dec): RenderObject TooManyPublicMethods 11 -> 10. visitKey() is private: only the render path
+      calls it; its tests reach it by reflection.
+      Slice 10 (or-x8 run 15, 6 Dec): NumberOfChildren on TargetedMigrationStep (124) and LogicNodeBase (16) is a reasoned
+      class suppression: both are base classes every migration step / logic node extends by design. Left: SaveObject 42 and
+      ObjectService 42 fields.
+      Slices 11-15 (or-x8 run 16, 6 Dec; #13265 #13266 #13270 #13277 #13282): SaveObject TooManyFields 42 -> 21. Collaborators it
+      copied out of its constructor bundle are read through the bundle's own groups ($properties, $values, $tenancy, $records,
+      $runtime); the six first-use helpers sit in SaveHelperMemo behind memo(), the cascade state in SaveCascadeState behind
+      cascade(). Left: SaveObject 21 (four mappers, the platform four, lookups, per-save flags, the three promoted handlers),
+      ObjectService 42.
+      Slices 16-17 (or-x8 run 16, 6 Dec; #13297 #13311): ObjectService TooManyFields 42 -> 37, the same pattern: it keeps
+      ObjectSearchServices ($search) and ObjectRemovalServices ($removal). ObjectServiceCollaboratorsWiringTest now accepts a leaf
+      held inside a final bundle ObjectService keeps whole. Next: the history, shaping, storage and caller groups (autoTransitions
+      and userSession are poked by many tests), SaveObject's four mappers (23 test pokes).
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
@@ -125,6 +150,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       and the exception are 32-34 without the suffix; the five *ControllerServices bundles carry their controller's name). Reason in
       the file; no class renamed. PHPMD over lib/Notifications, lib/Controller/Support, lib/Db and lib/Service/BulkJob drops exactly
       the 7 LongClassName findings there and nothing else; a 53-character probe class still fires.
+      ExcessiveParameterList outside the baseline 5 -> 0 (or-x8, 6 Dec run 12; #13037 #13046 #13048 #13052 and this one): each
+      constructor takes the two or three collaborators that belong together as one autowired bundle, method bodies unchanged:
+      OpenRegisterMetricsProvider (WebhookMetricSources, RequestMetricSources; sample order kept), BaseImportRun (BaseImportExtras),
+      SchemaChangeNoticeService (SchemaNoticeLookup), FlowWebhookController (Controller/Support/FlowWebhookCallReaders),
+      RecordImportController (Controller/Support/RecordImportTargets). Component-map rows added; the unit tests of each class and
+      ControllerServicesWiringTest green; ComponentDependencyRulesTest only main's existing red, no edge from these.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
@@ -161,6 +192,7 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       pass re-adds it). Tried and kept: Register/Schema `$this->id ??` (OCP types Entity::$id int, it is null before insert; an
       inline @var is refused by phpcs, isset() by phpstan), ObjectService::$userManager (ObjectServiceCollaboratorsWiringTest pins
       every bundle leaf to a property), the vectorization stubs (`never` comes from the Kernel ObjectOperationsInterface).
+      Progress (or-x14, 6 Dec): `phpstan-baseline.neon` 21 -> 16. The six audit-row writes that handed an object's string register/schema ids to the row's integer columns now go through `AuditTrail::stampObjectScope` (same int conversion the entity setter applied, now typed; AuditTrailStampObjectScopeTest 2), 4 entries gone; the `McpProviderBridge::$agent` entry matched nothing any more (#13426 reads it). Measured with every baseline file dropped: 43 findings, 16 + 5 + 19 + 8 entries cover them. Left in this file on purpose: the `Entity::$id ??` fallbacks in `__toString` (an unsaved entity has no id; `getId()` would throw), the copy of Nextcloud's CORS `SecurityException`, Sabre `Document` magic properties, the container type of the two registrar factories, the empty extended-endpoint whitelist, `ObjectService::$userManager` (wiring test).
 - [ ] 4.3 Once `phpstan-baseline.neon` reaches 0 lines: delete the file. **Gated on 4.2 reaching zero.** Tracked alongside 4.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

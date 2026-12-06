@@ -30,6 +30,10 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
+use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,6 +49,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
  */
 class ObjectServiceFolderRevalidationTest extends TestCase
 {
@@ -76,7 +81,11 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         $reflection    = new ReflectionClass(ObjectService::class);
         $this->service = $reflection->newInstanceWithoutConstructor();
         foreach ([
-            'fileService'     => $this->files,
+            'storage'         => new ObjectStorageServices(
+            	fileService: $this->files,
+            	cacheHandler: $this->createMock(originalClassName: CacheHandlerInterface::class),
+            	objectSourceRegistry: $this->createMock(originalClassName: ObjectSourceRegistry::class)
+            ),
             'objectMapper'    => $this->mapper,
             'logger'          => $this->logger,
             'currentRegister' => $this->register,
@@ -107,10 +116,8 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function stored(?string $folder): ObjectEntity
     {
-        $object = $this->createMock(ObjectEntity::class);
-        $object->method('__call')->willReturnCallback(
-            static fn (string $name) => $name === 'getFolder' ? $folder : null
-        );
+        $object = new ObjectEntity();
+        $object->setFolder($folder);
         $this->mapper->method('find')->willReturn($object);
 
         return $object;

@@ -35,6 +35,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\InverseRelations
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite
  */
 class InverseRelationsTest extends TestCase {
 

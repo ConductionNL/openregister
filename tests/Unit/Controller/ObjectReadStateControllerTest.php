@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectReadStateController;
 use OCA\OpenRegister\Db\ObjectEntity;

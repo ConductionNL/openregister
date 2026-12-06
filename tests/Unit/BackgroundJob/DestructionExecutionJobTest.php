@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\DestructionExecutionJob;
 use OCP\AppFramework\Utility\ITimeFactory;

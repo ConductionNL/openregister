@@ -131,6 +131,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses \OCA\OpenRegister\Db\MagicMapper\MagicRowWrite
  * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MoveObjectUpdateGuardsTest extends TestCase {
 

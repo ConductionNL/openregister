@@ -62,6 +62,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantManageGuard
  * @uses   \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
  * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 final class AccessReviewGateWrittenRuleGoldenTest extends TestCase {
 

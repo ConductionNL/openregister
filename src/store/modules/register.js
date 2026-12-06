@@ -3,7 +3,6 @@ import { Register } from '../../entities/index.js'
 import {
 	getJson,
 	importAnswer,
-	itemTarget,
 	loggedRequest,
 	objectAnswer,
 	sendJson,
@@ -479,26 +478,6 @@ export const useRegisterStore = defineStore('register', {
 		cleanRegisterForSave(registerItem) {
 			return withoutReadOnly(registerItem)
 		},
-		// Create or save a register from store
-		/**
-		 * @param register
-		 * @spec exclude Thin API passthrough — POST/PUT /api/registers/upload; observable contract owned by the register lifecycle backend capability.
-		 */
-		async uploadRegister(register) {
-			if (!register) {
-				throw new Error('No register item to upload')
-			}
-			const { endpoint, method } = itemTarget(
-				'/index.php/apps/openregister/api/v1/registers/upload',
-				this.registerItem,
-			)
-			const response = await sendJson(endpoint, { method, body: register })
-			const data = new Register(await objectAnswer(response))
-			this.setRegisterItem(data)
-			this.refreshRegisterList()
-			return { response, data }
-		},
-
 		/**
 		 * Start a heartbeat mechanism to prevent gateway timeouts during long imports
 		 *

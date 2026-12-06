@@ -103,6 +103,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setMaxItemsPerRun(?int $maxItemsPerRun)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_sources`; Nextcloud's Entity maps each column to one property.
  */
 class Source extends Entity implements JsonSerializable, SourceInterface {
 	use JsonFieldsTrait;

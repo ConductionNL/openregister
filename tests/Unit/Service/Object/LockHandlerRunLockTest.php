@@ -210,7 +210,7 @@ final class LockHandlerRunLockTest extends TestCase {
 		$this->audit->method('writeObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context) use (&$recorded) {
 				$recorded = ['action' => $action, 'context' => $context];
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 

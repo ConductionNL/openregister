@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -84,6 +84,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationAccess
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationCaller
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationSources
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AggregationRunnerExplicitRevealTest extends TestCase {
 

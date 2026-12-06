@@ -36,7 +36,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use PHPUnit\Framework\TestCase;
@@ -90,6 +90,9 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\MessagingNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectNodeBase
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\HarvestSourceNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode
  */
 final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 

@@ -792,8 +792,8 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 			->willReturn(
 				[
 					'object' => $object,
-					'register' => $this->createMock(\OCA\OpenRegister\Db\Register::class),
-					'schema' => $this->createMock(\OCA\OpenRegister\Db\Schema::class),
+					'register' => new \OCA\OpenRegister\Db\Register(),
+					'schema' => new \OCA\OpenRegister\Db\Schema(),
 				]
 			);
 

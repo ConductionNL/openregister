@@ -26,7 +26,7 @@ declare(strict_types=1);
  * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Service\Relation;
+namespace OCA\OpenRegister\Tests\Unit\Service\Relation;
 
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeSources
  * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
  * @uses \OCA\OpenRegister\Service\Relation\TreeDescentRun
+ * @uses \OCA\OpenRegister\Service\Party\PartyParent
  */
 class ObjectTreeServiceTest extends TestCase {
 

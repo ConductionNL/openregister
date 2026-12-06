@@ -77,6 +77,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
  * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationExportRun
  * @uses \OCA\OpenRegister\Service\Configuration\ExportSlugMaps
+ * @uses \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  */
 class SchemaExportableImportTest extends TestCase {
 

@@ -1492,6 +1492,11 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			$changed['transitionAsSystem'] = ['app' => $systemApp];
 		}
 
+		$offEdge = $this->offEdgeMark(uuid: (string)$objectEntity->getUuid());
+		if ($offEdge !== null) {
+			$changed['offEdge'] = ['offEdge' => true, 'app' => $offEdge['app'], 'reason' => $offEdge['reason']];
+		}
+
 		// A declared reopen out of a terminal state is audited as a reopen, so
 		// an auditor can tell it from an ordinary forward move.
 		$transitionKind = $processContext?->transitionKindFor(uuid: (string)$objectEntity->getUuid());
@@ -1531,8 +1536,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail->setRequest($this->request->getId());
 		$auditTrail->setIpAddress($this->request->getRemoteAddress());
 		$auditTrail->setCreated(new DateTime());
-		$auditTrail->setRegister($objectEntity->getRegister());
-		$auditTrail->setSchema($objectEntity->getSchema());
+		$auditTrail->stampObjectScope(register: $objectEntity->getRegister(), schema: $objectEntity->getSchema());
 		$auditTrail->setVersion($objectEntity->getVersion());
 	}//end stampActorAndObject()
 
@@ -1625,6 +1629,29 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			return null;
 		}
 	}//end transitionSystemApp()
+
+	/**
+	 * The move off the declared transitions this object is in, if any: the app and its reason.
+	 *
+	 * Read through the container like the system mark; unavailable means an ordinary write.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return array{app: string, reason: string}|null The mark, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function offEdgeMark(string $uuid): ?array {
+		if ($uuid === '') {
+			return null;
+		}
+
+		try {
+			return AuditTrailCollaborators::offEdgeMarksFrom(container: $this->container)->markFor($uuid);
+		} catch (\Throwable $marksUnavailable) {
+			return null;
+		}
+	}//end offEdgeMark()
 
 	/**
 	 * The flow run and lifecycle move in flight, as Processes answers it, or null when it is not wired.
@@ -3148,8 +3175,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 		$auditTrail = self::actorEntry(action: $event->action, actor: $actor);
 		$auditTrail->setObject($event->object->getId());
 		$auditTrail->setObjectUuid($event->object->getUuid());
-		$auditTrail->setRegister($event->object->getRegister());
-		$auditTrail->setSchema($event->object->getSchema());
+		$auditTrail->stampObjectScope(register: $event->object->getRegister(), schema: $event->object->getSchema());
 		$auditTrail->setChanged($event->context);
 		self::stampIpAddress(auditTrail: $auditTrail, ipAddress: $event->options->ipAddress);
 

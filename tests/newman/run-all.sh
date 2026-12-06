@@ -136,6 +136,7 @@ DOMAIN_ORDER=(
     "upsert-on-key"
     "draft-activation"
     "object-grants"
+    "scoped-api-token"
     "time-capture"
     "portal-property"
     "anonymisation-disclosures"
@@ -309,6 +310,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # an-object-lists-its-grants-with-their-origin 4.4/4.5: /grants is 404 for a caller who cannot read the
     # record, 403 for a reader, 200 for the owner; /permissions and /shares keep their answers.
     [object-grants]="$REPO_ROOT/tests/integration/openregister-object-grants.postman_collection.json"
+    # scoped-api-tokens 4.2b: a real app password granted read on one default-open schema lists and reads
+    # every row, is refused every write and other schema; a widened grant's write carries actorVia. Needs e2e-owner.
+    [scoped-api-token]="$REPO_ROOT/tests/newman/openregister-scoped-api-token.postman_collection.json"
     # time-entry-capture-on-an-object 3.2: POST .../time-tracker/time. Without NC TimeManager only its 501 is
     # asserted; with TimeManager the whole capture (409, 400, task created, key replay, reused key 409, links).
     [time-capture]="$REPO_ROOT/tests/integration/openregister-time-capture.postman_collection.json"

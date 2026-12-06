@@ -34,6 +34,7 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords
+ * @uses \OCA\OpenRegister\Service\TmloService
  */
 class SaveObjectRecordsTest extends TestCase {
 

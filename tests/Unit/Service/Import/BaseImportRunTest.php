@@ -155,9 +155,7 @@ final class BaseImportRunTest extends TestCase {
 			$configurations,
 			$service,
 			$rowMapper,
-			$views,
-			$files,
-			$history
+			new \OCA\OpenRegister\Service\Import\BaseImportExtras(views: $views, files: $files, history: $history)
 		);
 	}
 

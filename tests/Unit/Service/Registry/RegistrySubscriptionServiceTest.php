@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Registry;
+namespace OCA\OpenRegister\Tests\Unit\Service\Registry;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;

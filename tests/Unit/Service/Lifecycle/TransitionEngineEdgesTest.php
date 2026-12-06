@@ -72,10 +72,11 @@ class TransitionEngineEdgesTest extends TestCase {
 	 *
 	 * @param array<int, ObjectEntity> $definitions What the definition read answers.
 	 * @param bool                     $resolver    Whether the engine gets an edge resolver.
+	 * @param array<string, mixed>     $annotation  The case schema's lifecycle block.
 	 *
 	 * @return TransitionEngine
 	 */
-	private function engine(array $definitions, bool $resolver=true): TransitionEngine {
+	private function engine(array $definitions, bool $resolver=true, array $annotation=self::ANNOTATION): TransitionEngine {
 		$case = new ObjectEntity();
 		$case->setUuid(self::CASE);
 		$case->setSchema('case');
@@ -85,7 +86,7 @@ class TransitionEngineEdgesTest extends TestCase {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('find')->willReturn($case);
 		$schema = new Schema();
-		$schema->setConfiguration(['x-openregister-lifecycle' => self::ANNOTATION]);
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
@@ -139,6 +140,27 @@ class TransitionEngineEdgesTest extends TestCase {
 
 		$this->assertSame(['start', 'weiger'], array_column($actions, 'action'));
 		$this->assertSame(['in-behandeling', 'buiten-behandeling'], array_column($actions, 'to'));
+	}
+
+	/**
+	 * Inputs from `edges.defaults` are published on every edge, and an edge's own inputs win.
+	 */
+	public function testEdgesCarryTheirInputs(): void {
+		$annotation = self::ANNOTATION;
+		$annotation['edges']['defaults'] = ['inputs' => [['field' => 'comment', 'required' => false]]];
+		$template = $this->template();
+		$data = $template->getObject();
+		$edges = json_decode($data['transitions'], true);
+		$edges[1]['inputs'] = [['field' => 'reason', 'required' => true]];
+		$data['transitions'] = json_encode($edges);
+		$template->setObject($data);
+
+		$actions = $this->engine(definitions: [$template], annotation: $annotation)->availableActions(self::CASE);
+
+		$this->assertSame(
+			[[['field' => 'comment', 'required' => false]], [['field' => 'reason', 'required' => true]]],
+			array_column($actions, 'inputs')
+		);
 	}
 
 	/**

@@ -3002,7 +3002,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 			return true;
 		}
 
-		if (empty($request->authorization) === true || $request->publicOptIn() === true) {
+		if (TokenGrantNarrower::declaresNoRules(authorization: $request->authorization) === true || $request->publicOptIn() === true) {
 			return $this->noRulesVerdict(request: $request);
 		}
 

@@ -2,12 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use Exception;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -50,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Tests cover the main CRUD methods and error handling.
  * ObjectsController is very large, so we focus on the key public methods.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerTest extends TestCase {
 	use AdminFollowsGroups;
@@ -593,7 +594,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 10,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 10,
 		]);
 
@@ -608,7 +611,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testVectorizeBatchReturns500OnException(): void {
 		$this->request->method('getParams')->willReturn([]);
 
-		$this->objectService->method('vectorizeBatchObjects')
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')
 			->willThrowException(new DBException('Vectorization failed'));
 
 		$result = $this->controller->vectorizeBatch();
@@ -621,10 +626,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testGetObjectVectorizationStatsSuccess(): void {
 		$this->request->method('getParam')->willReturn(null);
 
-		$this->objectService->method('getVectorizationStatistics')->willReturn([
-			'total' => 100,
-			'vectorized' => 50,
-		]);
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('countObjects')->willReturn(100);
 
 		$result = $this->controller->getObjectVectorizationStats();
 
@@ -637,7 +641,9 @@ class ObjectsControllerTest extends TestCase {
 	public function testGetObjectVectorizationStatsError(): void {
 		$this->request->method('getParam')->willReturn(null);
 
-		$this->objectService->method('getVectorizationStatistics')
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('countObjects')
 			->willThrowException(new DBException('Stats error'));
 
 		$result = $this->controller->getObjectVectorizationStats();
@@ -2345,7 +2351,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 5,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 5,
 			'views' => ['view1', 'view2'],
 		]);
@@ -3416,7 +3424,9 @@ class ObjectsControllerTest extends TestCase {
 			'batchSize' => 50,
 		]);
 
-		$this->objectService->method('vectorizeBatchObjects')->willReturn([
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->method('vectorizeObjects')->willReturn([
 			'processed' => 50,
 			'view1' => 25,
 			'view2' => 25,
@@ -3439,17 +3449,16 @@ class ObjectsControllerTest extends TestCase {
 			['views', null, '["view1","view2"]'],
 		]);
 
-		$this->objectService->method('getVectorizationStatistics')->willReturn([
-			'total' => 200,
-			'vectorized' => 150,
-			'remaining' => 50,
-		]);
+		$vectorizer = $this->createMock(ObjectVectorizerInterface::class);
+		$this->container->method('get')->willReturn($vectorizer);
+		$vectorizer->expects($this->once())->method('countObjects')->with(['view1', 'view2'])->willReturn(200);
 
 		$result = $this->controller->getObjectVectorizationStats();
 
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertTrue($data['success']);
+		$this->assertSame(['total_objects' => 200, 'views' => ['view1', 'view2']], $data['stats']);
 	}
 
 	// =========================================================================

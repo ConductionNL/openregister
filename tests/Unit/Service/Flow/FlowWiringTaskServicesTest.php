@@ -31,6 +31,16 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowWiring
+ * @uses \OCA\OpenRegister\Service\FlowLinkPlatform
+ * @uses \OCA\OpenRegister\Service\FlowLinkService
+ * @uses \OCA\OpenRegister\Service\Lifecycle\AutoTransitionPass
+ * @uses \OCA\OpenRegister\Service\Portal\PortalPartyResolver
+ * @uses \OCA\OpenRegister\Service\TaskService
+ * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
+ * @uses \OCA\OpenRegister\Service\Task\TaskInboxService
+ * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
+ * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
+ * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  */
 final class FlowWiringTaskServicesTest extends TestCase {
 

@@ -48,6 +48,8 @@ use OCA\OpenRegister\Search\Service\Vectorization\SemanticSearchRequest;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
  * @psalm-suppress UnusedClass
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The search handlers plus the textSearched marker on file hits.
  */
 class FileSearchController extends Controller {
 	/**

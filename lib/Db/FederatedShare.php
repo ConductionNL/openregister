@@ -73,6 +73,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setExpiresAt(?DateTime $expiresAt)
  * @method array|null getCrosses()
  * @method void setCrosses(?array $crosses)
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_federated_shares`; Nextcloud's Entity maps each column to one property.
  */
 class FederatedShare extends Entity implements JsonSerializable, FederatedShareInterface {
 	use JsonFieldsTrait;

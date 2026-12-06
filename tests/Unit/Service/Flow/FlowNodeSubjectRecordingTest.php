@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -88,6 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
  */
 final class FlowNodeSubjectRecordingTest extends TestCase {
 

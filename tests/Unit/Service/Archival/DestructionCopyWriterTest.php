@@ -33,6 +33,7 @@ use RuntimeException;
  * location that cannot take it is refused by name.
  *
  * @covers \OCA\OpenRegister\Service\Archival\DestructionCopyWriter
+ * @uses \OCA\OpenRegister\Service\Archival\DestructionCopyTarget
  */
 class DestructionCopyWriterTest extends TestCase {
 

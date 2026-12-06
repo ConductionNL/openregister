@@ -25,12 +25,10 @@ namespace OCA\OpenRegister\Service\Schema;
 use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaChangelogMapperInterface;
 use OCA\OpenRegister\Db\SchemaFollowerMapper;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -96,8 +94,7 @@ class SchemaChangeNoticeService {
 	 * @param RouteCallersInterface          $callers     The caller record, and whether it is on.
 	 * @param SchemaFollowerMapper           $followers   The followers.
 	 * @param SchemaChangelogMapperInterface $changelog   The changelog.
-	 * @param RegisterMapperInterface        $registers   The registers that hold a schema.
-	 * @param SchemaMapperInterface          $schemas     The schemas.
+	 * @param SchemaNoticeLookup             $lookup      The schemas, and the registers that hold one.
 	 * @param PermissionCheckInterface       $permissions Whether a user may read a schema.
 	 * @param IUserManager                   $users       Whether a user exists.
 	 * @param IManager                       $notifications The notification channel.
@@ -110,8 +107,7 @@ class SchemaChangeNoticeService {
 		private readonly RouteCallersInterface $callers,
 		private readonly SchemaFollowerMapper $followers,
 		private readonly SchemaChangelogMapperInterface $changelog,
-		private readonly RegisterMapperInterface $registers,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly SchemaNoticeLookup $lookup,
 		private readonly PermissionCheckInterface $permissions,
 		private readonly IUserManager $users,
 		private readonly IManager $notifications,
@@ -218,7 +214,7 @@ class SchemaChangeNoticeService {
 	 */
 	public function send(int $changelogId, ?string $note): int {
 		$entry = $this->changelog->find($changelogId);
-		$schema = $this->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
+		$schema = $this->lookup->schemas->find(id: (int)$entry->getSchemaId(), _rbac: false, _multitenancy: false);
 
 		$told = 0;
 		foreach ($this->recipients(schema: $schema) as $uid) {
@@ -291,9 +287,9 @@ class SchemaChangeNoticeService {
 
 		// A register named by id is recorded as `{id}`.
 		$suffixes = ['{id}/' . $schemaSlug];
-		foreach ($this->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
+		foreach ($this->lookup->registers->getAllRegisterIdsWithSchema((int)$schema->getId()) as $registerId) {
 			try {
-				$registerSlug = trim((string)$this->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
+				$registerSlug = trim((string)$this->lookup->registers->find(id: (int)$registerId, _rbac: false, _multitenancy: false)->getSlug());
 			} catch (Throwable $e) {
 				continue;
 			}

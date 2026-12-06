@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Exception;
+namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\AppendOnlyException;
 use OCA\OpenRegister\Exception\ArchiveNotOfferedException;

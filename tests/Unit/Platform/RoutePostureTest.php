@@ -312,7 +312,13 @@ final class RoutePostureTest extends TestCase {
 		static $aliases = null;
 		if ($aliases === null) {
 			$aliases = [];
-			$source = (string) file_get_contents(dirname(__DIR__, 3) . '/lib/AppInfo/Application.php');
+			$lib    = dirname(__DIR__, 3) . '/lib';
+			$source = (string) file_get_contents($lib . '/AppInfo/Application.php');
+			// The call may sit in AppHostRegistrar::aliasOwnStoreController(), which Application::register() calls (#13319).
+			if (str_contains($source, 'AppHostRegistrar::aliasOwnStoreController(') === true) {
+				$source .= (string) file_get_contents($lib . '/AppHost/AppHostRegistrar.php');
+			}
+
 			if (str_contains($source, 'Bootstrap::aliasStoreController(') === true) {
 				$aliases['OCA\\OpenRegister\\Controller\\StoreController'] = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericStoreController';
 			}

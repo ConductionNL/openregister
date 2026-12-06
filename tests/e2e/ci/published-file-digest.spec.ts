@@ -15,7 +15,8 @@ import { expect, test } from '@playwright/test'
  * that is attached but not published has no digest (CONTROL). Finally the
  * object's Files tab shows the start of the digest beside the file.
  *
- * @e2e openspec/changes/published-file-digest/specs
+ * @e2e openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @e2e openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 import { createHash } from 'crypto'
 import * as path from 'path'

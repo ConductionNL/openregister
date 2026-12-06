@@ -47,7 +47,6 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\File\UrlFetchRefused
  * @uses   \OCA\OpenRegister\Service\File\FileValidationHandler
  * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
- * @uses   \OCA\OpenRegister\Service\File\DangerousExtensionLists
  * @uses   \OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService
  * @uses   \OCA\OpenRegister\Service\SecurityService
  * @uses   \OCA\OpenRegister\Service\Security\SafeFetchUrl

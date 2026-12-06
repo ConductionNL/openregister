@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexNarrowing;
+use OCA\OpenRegister\Kernel\Contracts\SearchSchemaNarrowingInterface;
 use OCP\IUser;
 use OCA\OpenRegister\Search\SearchScopes;
 use OCP\Search\FilterDefinition;
@@ -154,7 +154,7 @@ class ObjectsProvider implements IFilteringProvider {
 	 *                                                 file match answers its owning object as an object hit
 	 * @param SearchProviderIdentities|null $identities The provider identity per claiming app;
 	 *                                                 null reads them from the scope catalog's claims
-	 * @param SearchIndexNarrowing|null $indexNarrowing The per-object index that names the schemas a term can
+	 * @param SearchSchemaNarrowingInterface|null $indexNarrowing The per-object index that names the schemas a term can
 	 *                                                 hit; null opens every searchable schema
 	 *
 	 * @return void
@@ -168,7 +168,7 @@ class ObjectsProvider implements IFilteringProvider {
 		?SearchScopeCatalog $scopeCatalog = null,
 		private readonly ?FileHitSearch $fileHits = null,
 		?SearchProviderIdentities $identities = null,
-		private readonly ?SearchIndexNarrowing $indexNarrowing = null,
+		private readonly ?SearchSchemaNarrowingInterface $indexNarrowing = null,
 	) {
 		$this->scopeCatalog = ($scopeCatalog ?? new SearchScopeCatalog(catalog: $catalog, logger: $output->logger));
 		$this->identities   = ($identities ?? new SearchProviderIdentities(l10n: $output->l10n, logger: $output->logger, claims: $this->scopeCatalog));
