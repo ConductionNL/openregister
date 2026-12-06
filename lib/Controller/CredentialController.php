@@ -613,6 +613,8 @@ class CredentialController extends Controller {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CredentialUpdateRequests is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {

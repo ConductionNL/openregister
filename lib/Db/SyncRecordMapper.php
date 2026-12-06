@@ -65,6 +65,8 @@ class SyncRecordMapper extends QBMapper implements SyncRecordMapperInterface {
 	 * @return SyncRecord The persisted record
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
 	public function createPending(SyncExecution $execution, string $externalId): SyncRecord {
 		$record = new SyncRecord();

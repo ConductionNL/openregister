@@ -123,6 +123,8 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	 * @param array<string, mixed> $schema     The schema shape.
 	 *
 	 * @return array<int, array{code: string, message: string}> The errors.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LifecycleStateValidator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unscopedStateErrors(array $annotation, array $schema): array {
 		$scope = LifecycleStateValidator::scopeOf(schema: $schema, enumSet: null);
@@ -207,6 +209,8 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	 * @param array{schema: array<string, mixed>, enumSet: array<string, int>} $scope      The schema and the enum as a set.
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LifecycleStateValidator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function validateTransitionsAndStates(array $annotation, array $scope): array {
 		$transitions = $annotation['transitions'];
