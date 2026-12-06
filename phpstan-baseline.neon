@@ -216,19 +216,9 @@ parameters:
 			path: lib/Service/CalendarLinkService.php
 
 		-
-			message: "#^Dead catch \\- Exception is never thrown in the try block\\.$#"
-			count: 1
-			path: lib/Mcp/Service/ChatService.php
-
-		-
 			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\Configuration\\\\ExportHandler\\:\\:exportSchema\\(\\) should return array\\{uri\\: string\\|null, slug\\: string\\|null, title\\: string\\|null, description\\: string\\|null, version\\: string\\|null, summary\\: string\\|null, icon\\: string\\|null, required\\: array, \\.\\.\\.\\} but returns array\\{uri\\: string\\|null, slug\\: string\\|null, title\\: string\\|null, description\\: string\\|null, version\\: string\\|null, summary\\: string\\|null, icon\\: string\\|null, required\\: array, \\.\\.\\.\\}\\.$#"
 			count: 1
 			path: lib/Service/Configuration/ExportHandler.php
-
-		-
-			message: "#^Parameter \\#1 \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\ObjectEntity\\:\\:setSchema\\(\\) expects string\\|null, int given\\.$#"
-			count: 1
-			path: lib/Service/Configuration/ImportHandler.php
 
 		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
@@ -249,11 +239,6 @@ parameters:
 			message: "#^Empty array passed to foreach\\.$#"
 			count: 1
 			path: lib/Service/OasService.php
-
-		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\Object\\\\ValidationHandler\\:\\:validateAndSaveObjectsBySchema\\(\\) should return array\\{processed\\: int, updated\\: int, failed\\: int, total\\: int, errors\\: array\\} but returns array\\{processed\\: 0, updated\\: 0, failed\\: 0, errors\\: array\\{array\\{error\\: 'Failed to load…'\\}\\}\\}\\.$#"
-			count: 1
-			path: lib/Service/Object/ValidationHandler.php
 
 		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$auditHandler is never read, only written\\.$#"
@@ -289,16 +274,6 @@ parameters:
 			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\ObjectService\\:\\:\\$userManager is never read, only written\\.$#"
 			count: 1
 			path: lib/Service/ObjectService.php
-
-		-
-			message: "#^Dead catch \\- Exception is never thrown in the try block\\.$#"
-			count: 1
-			path: lib/Service/Settings/ObjectRetentionHandler.php
-
-		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\SettingsService\\:\\:getStats\\(\\) should return array\\{timestamp\\: int, date\\: string, warnings\\: array\\{objectsWithoutOwner\\: int, objectsWithoutOrganisation\\: int, auditTrailsWithoutExpiry\\: int, searchTrailsWithoutExpiry\\: int, expiredAuditTrails\\: int, expiredSearchTrails\\: int, expiredObjects\\: int\\}, totals\\: array\\{totalObjects\\: int, totalAuditTrails\\: int, totalSearchTrails\\: int, totalConfigurations\\: int, totalOrganisations\\: int, totalRegisters\\: int, totalSchemas\\: int, totalSources\\: int, \\.\\.\\.\\}, cache\\?\\: array\\<string, mixed\\>, system\\: array\\{php_version\\: string, memory_limit\\: string, max_execution_time\\: string\\}\\} but returns array\\{error\\: 'Failed to retrieve…', message\\: string\\}\\.$#"
-			count: 1
-			path: lib/Service/SettingsService.php
 
 		-
 			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
