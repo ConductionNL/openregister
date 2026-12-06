@@ -347,7 +347,8 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 		try {
 			return $this->crypto->decrypt($value);
 		} catch (\Throwable $e) {
-			// Value was not encrypted (or key rotated): use as-is.
+			// Value was not encrypted (or key rotated): use as-is. The value itself is never logged.
+			$this->logger->debug('[RestApiSourceFetcher] An auth-config value did not decrypt; using it as stored', ['exception' => $e]);
 			return $value;
 		}
 	}//end decryptValue()
