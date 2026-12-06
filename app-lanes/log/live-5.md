@@ -25,3 +25,5 @@
 - 2026-12-06T14:55:30Z TAKEOVER stale lease app-live-5 from session-20261206T115529-c3f7e21b (silent since 12:35Z)
 - 2026-12-06T14:55:30Z START live-5 run 4 (session-20261206T145524-136a74a0): continue dossiq zuiddrecht-team-lead-cases (style baarn), then remaining live tasks
 - 2026-12-06T15:06:26Z START dossiq/company-record-details + company-record-last-changed branch app-lane/live-5/company-record-details
+- 2026-12-06T15:09:39Z LIVE dossiq/company-record-details T2 + company-record-last-changed T02 (seed half): NC 34.0.6 + PG16, OR main, example-set kvk: kvkCompany 90412736 reads back all new fields and lastChangedAt 2026-12-06T08:14:00+00:00; PtCompany render left open (portaliq)
+- 2026-12-06T15:09:39Z MERGED dossiq#8549 (1b18590a)
