@@ -2832,7 +2832,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function nativeQueryFor(NativeAggregationRequest $request, string $platform): ?NativeAggregationQuery {
 		$spec      = $request->spec;
 		$tableName = $this->magicMapper->getTableNameForRegisterSchema(register: $request->register, schema: $request->schema);
-		if ($tableName === null || $tableName === '') {
+		if ($tableName === '') {
 			return null;
 		}
 

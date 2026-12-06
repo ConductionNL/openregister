@@ -11,11 +11,6 @@ parameters:
 			path: lib/Service/Configuration/ConfigurationServiceRegistrar.php
 
 		-
-			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Controller/ConfigurationsController.php
-
-		-
 			message: "#^Type int in generic type OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<int, array\\<string, mixed\\>, array\\> in PHPDoc tag @return is not subtype of template type S of int of class OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\.$#"
 			count: 1
 			path: lib/Controller/EndpointsController.php
@@ -151,31 +146,6 @@ parameters:
 			path: lib/Db/SchemaMapper.php
 
 		-
-			message: "#^Parameter \\$entity of method OCP\\\\AppFramework\\\\Db\\\\QBMapper\\<OCA\\\\OpenRegister\\\\Db\\\\Schema\\>\\:\\:delete\\(\\) expects OCA\\\\OpenRegister\\\\Db\\\\Schema, OCP\\\\AppFramework\\\\Db\\\\Entity given\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Parameter \\$schema of class OCA\\\\OpenRegister\\\\Event\\\\SchemaDeletedEvent constructor expects OCA\\\\OpenRegister\\\\Db\\\\Schema, OCP\\\\AppFramework\\\\Db\\\\Entity given\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Parameter \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\SchemaMapper\\:\\:cleanObject\\(\\) expects OCA\\\\OpenRegister\\\\Db\\\\Schema, OCP\\\\AppFramework\\\\Db\\\\Entity given\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Parameter \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\SchemaMapper\\:\\:extractSchemaDelta\\(\\) expects OCA\\\\OpenRegister\\\\Db\\\\Schema, OCP\\\\AppFramework\\\\Db\\\\Entity given\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
 			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
 			count: 1
 			path: lib/Db/SourceMapper.php
@@ -224,11 +194,6 @@ parameters:
 			message: "#^Access to undefined constant OCP\\\\DB\\\\Types\\:\\:DATETIME_MUTABLE\\.$#"
 			count: 2
 			path: lib/Migration/Version1Date20260325120000.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between string and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/Aggregation/AggregationRunner.php
 
 		-
 			message: "#^Instantiated class OC\\\\AppFramework\\\\Middleware\\\\Security\\\\Exceptions\\\\SecurityException not found\\.$#"
@@ -286,11 +251,6 @@ parameters:
 			path: lib/Service/OasService.php
 
 		-
-			message: "#^Call to an undefined method Twig\\\\Loader\\\\LoaderInterface\\:\\:setTemplate\\(\\)\\.$#"
-			count: 1
-			path: lib/Service/Object/SaveObject/ComputedFieldHandler.php
-
-		-
 			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\Object\\\\ValidationHandler\\:\\:validateAndSaveObjectsBySchema\\(\\) should return array\\{processed\\: int, updated\\: int, failed\\: int, total\\: int, errors\\: array\\} but returns array\\{processed\\: 0, updated\\: 0, failed\\: 0, errors\\: array\\{array\\{error\\: 'Failed to load…'\\}\\}\\}\\.$#"
 			count: 1
 			path: lib/Service/Object/ValidationHandler.php
@@ -344,11 +304,6 @@ parameters:
 			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
 			count: 2
 			path: lib/Service/TaskVtodoDocument.php
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between mixed and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Service/TmloService.php
 
 		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Settings\\\\OpenRegisterAdmin\\:\\:\\$l is never read, only written\\.$#"
