@@ -5,3 +5,4 @@
 - 2026-12-06T09:55Z movie session: handled log/KC.md line 52 (#12 thematiq a6653e86). DISPATCHED kvk run 47634946856 on a004493. Report it READY-FOR-REVIEW or FAILED.
 - 2026-12-06T09:48Z MOV cloud: runs 47632664877 (zuiddrecht+baarn) and 47634946856 (kvk) still in_progress; stopped.
 - 2026-12-06T10:50Z movie session: PUBLISHED kvk run 47634946856 (square case page). Zuiddrecht+Baarn run 47632664877 PUBLISHED (arrow fix). Open runs: none. Next for MOV: KPB #13b -> kvk take (portaliq >= d6a557f9, thematiq >= a6653e86).
+- 2026-12-06T11:05Z movie session: loading cut after any click (ec446f7). DISPATCHED ministry 47638561022, zuiddrecht+baarn 47638564380, kvk 47638567027, frankendesk 47638569806. Report each READY-FOR-REVIEW or FAILED.
