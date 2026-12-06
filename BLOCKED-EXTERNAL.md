@@ -16,6 +16,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | keepiq | clients-extension-firefox-and-safari-builds | 1.2 Safari build | a macOS runner and an Apple identity |
 | stackiq | sharing-itsm-exchange | live run | Ruben's ServiceNow developer instance |
 | openregister | api-client-libraries | 2.1 / 3.1 new repos openregister-client-ts / -python | repository creation in ConductionNL (Ruben / org owner) |
+| opencatalogi | council-documents-from-notubiz-and-ibabs | 4.2 live harvest from a public Notubiz feed | api.notubiz.nl allowed by the cloud environment network policy (refused by the proxy, 25 Nov and 6 Dec) |
 
 ## eHerkenning / DigiD / Logius
 
