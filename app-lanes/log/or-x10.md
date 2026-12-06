@@ -90,3 +90,4 @@
 - 2026-12-06T05:02:23Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12737 (61745e13; branch app-lane/or-x10/utc-anonymisation-settings-normaliser): AnonymisationSettingsNormaliserTest (6), newly extracted class; 6/6 mutations.
 - 2026-12-06T05:03:22Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12740 (7b492110; branch app-lane/or-x10/utc-list-picking): ListPickingDirectTest (15) through a host evaluator; 8/8 mutations.
 - 2026-12-06T05:04:42Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12742 (b58cf168; branch app-lane/or-x10/utc-connector-routed-provider): ConnectorRoutedProviderTraitDirectTest (4) through a host provider; 5/5 mutations.
+- 2026-12-06T05:05:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12745 (a72fdfba; branch app-lane/or-x10/utc-connector-entity-calls): ConnectorEntityCallsTraitDirectTest (5) through a recording host provider; 7/7 mutations.
