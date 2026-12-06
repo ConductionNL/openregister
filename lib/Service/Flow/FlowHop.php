@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use Throwable;
 
 /**
@@ -149,12 +150,19 @@ abstract class FlowHop {
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
 			'error' => $error->getMessage(),
 			'durationMs' => $this->elapsedMs(),
 		];
+
+		// A refusal with details keeps them, so the action's answer can list them.
+		$details = FlowStepRefusedException::detailsOf(error: $error);
+		if ($details !== []) {
+			$entry['details'] = $details;
+		}
 
 		return $this->withReport(entry: $entry);
 	}//end failedEntry()
