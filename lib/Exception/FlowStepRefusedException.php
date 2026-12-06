@@ -64,26 +64,4 @@ class FlowStepRefusedException extends RuntimeException {
 	public function getDetails(): array {
 		return $this->details;
 	}//end getDetails()
-
-	/**
-	 * The details of the first refusal on an error's chain, or none.
-	 *
-	 * @param Throwable $error The failure, possibly wrapping a refusal.
-	 *
-	 * @return array<string, mixed> The details; empty when no refusal carries any.
-	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
-	 */
-	public static function detailsOf(Throwable $error): array {
-		$current = $error;
-		while ($current !== null) {
-			if (($current instanceof self) === true && $current->getDetails() !== []) {
-				return $current->getDetails();
-			}
-
-			$current = $current->getPrevious();
-		}
-
-		return [];
-	}//end detailsOf()
 }//end class

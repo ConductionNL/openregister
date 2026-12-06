@@ -15,7 +15,6 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\FlowStepRefusedException;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 class FlowStepRefusedExceptionTest extends TestCase {
 
@@ -30,19 +29,5 @@ class FlowStepRefusedExceptionTest extends TestCase {
 		$this->assertSame('Not yet.', $refusal->getMessage());
 		$this->assertSame(['blockers' => [['code' => 'x']]], $refusal->getDetails());
 		$this->assertSame(422, $refusal->getCode());
-	}
-
-	/**
-	 * The details are found on the error itself or down its previous chain, and are empty otherwise.
-	 *
-	 * @return void
-	 */
-	public function testDetailsOfWalksThePreviousChain(): void {
-		$refusal = new FlowStepRefusedException('Not yet.', ['reason' => 'licence']);
-
-		$this->assertSame(['reason' => 'licence'], FlowStepRefusedException::detailsOf($refusal));
-		$this->assertSame(['reason' => 'licence'], FlowStepRefusedException::detailsOf(new RuntimeException('outer', 0, new RuntimeException('mid', 0, $refusal))));
-		$this->assertSame([], FlowStepRefusedException::detailsOf(new RuntimeException('plain')));
-		$this->assertSame([], FlowStepRefusedException::detailsOf(new FlowStepRefusedException('No details.')));
 	}
 }
