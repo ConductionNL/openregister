@@ -105,7 +105,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 			$this->calls[] = ['count' => $query];
 			return $total;
 		});
-		$listing = ['query' => $query, 'params' => $params, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => $this->createMock(Register::class), 'schemaEntity' => $this->createMock(Schema::class)]];
+		$listing = ['query' => $query, 'params' => $params, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => new Register(), 'schemaEntity' => new Schema()]];
 		$this->compare(key: 'paging ' . $this->dataName(), actual: $this->call('paginateMagicResults', [$listing]));
 	}
 
@@ -139,7 +139,7 @@ class ObjectsControllerMagicListingGoldenTest extends TestCase {
 				return $answer;
 			});
 			$query = ['_facets' => ($answer === null ? [] : ['a'])];
-			$listing = ['query' => $query, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => $this->createMock(Register::class), 'schemaEntity' => $this->createMock(Schema::class)]];
+			$listing = ['query' => $query, 'magicMapper' => $mapper, 'resolved' => ['registerEntity' => new Register(), 'schemaEntity' => new Schema()]];
 			$this->compare(key: 'facets ' . $name, actual: $this->call('addMagicFacets', [['@self' => [], 'results' => []], $listing]));
 		}
 	}

@@ -77,9 +77,9 @@ class FillCalendarTimeZonesTest extends TestCase {
 	 * @return ObjectEntity
 	 */
 	private function calendar(string $uuid, array $data): ObjectEntity {
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('getObject')->willReturn($data);
-		$entity->method('getUuid')->willReturn($uuid);
+		$entity = new ObjectEntity();
+		$entity->setUuid($uuid);
+		$entity->setObject($data);
 
 		return $entity;
 	}//end calendar()
@@ -117,7 +117,8 @@ class FillCalendarTimeZonesTest extends TestCase {
 
 		$this->assertCount(2, $this->saved);
 		[$data, $options, $rbac, $multitenancy] = $this->saved[0];
-		$this->assertSame(['slug' => 'gemeente', 'workingDays' => [1, 2, 3, 4, 5], 'timezone' => 'Europe/Amsterdam'], $data);
+		// A real entity's getObject() leads with its uuid as 'id', and the repair saves that whole body.
+		$this->assertSame(['id' => 'c-1', 'slug' => 'gemeente', 'workingDays' => [1, 2, 3, 4, 5], 'timezone' => 'Europe/Amsterdam'], $data);
 		$this->assertSame('c-1', $options->uuid);
 		$this->assertSame(['flow-timers', 'working-calendar'], [$options->target->register, $options->target->schema]);
 		$this->assertSame([false, false], [$rbac, $multitenancy]);

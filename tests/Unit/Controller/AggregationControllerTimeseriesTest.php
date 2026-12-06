@@ -177,7 +177,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
+		$this->runner->method('findSchema')->willReturn(new Schema());
 		$this->runner->method('runAdhocByRef')->willReturn(['groups' => [], 'backend' => 'sqlite', 'cached' => false]);
 
 		$seen = null;

@@ -756,11 +756,11 @@ abstract class ExampleSetTestCase extends TestCase {
 
 			$this->publishedFlows[] = (string) $flow->getUuid();
 			$flow->setLifecycleStatus('published');
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 		$versions->method('publishShippedUpdate')->willReturnCallback(function (Flow $flow) {
 			$this->publishedFlows[] = (string) $flow->getUuid();
-			return $this->createMock(\OCA\OpenRegister\Db\FlowVersion::class);
+			return new \OCA\OpenRegister\Db\FlowVersion();
 		});
 
 		return $versions;

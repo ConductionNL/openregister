@@ -112,7 +112,7 @@ class WatcherServiceTest extends TestCase {
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
 		$schemaMapper = $this->createMock(SchemaMapper::class);
-		$schemaMapper->method('find')->willReturn($this->createMock(Schema::class));
+		$schemaMapper->method('find')->willReturn(new Schema());
 
 		return new WatcherService(
 			new WatcherStore($this->mapper, $schemaMapper, $this->createMock(LoggerInterface::class)),
