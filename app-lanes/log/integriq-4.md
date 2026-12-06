@@ -49,3 +49,4 @@ DONE
 - 2026-12-06T18:30:42Z PR OVERFLOW integriq#4401 (rules-endpoints-logs-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T18:31:22Z dossiq#8560 dirty again: development merged in (key-wise driver, no conflict), l10n gates + searchIndexFacts vitest 19/19 green, pushed; MERGE PLEASE stands.
 - 2026-12-06T18:32:13Z START OVERFLOW portaliq/traffic-visits-word-forms (path explorer and heatmap '1 visits', 'last 1 days') branch app-lane/integriq-4/traffic-visits-word-forms-portaliq (lease overflow-portaliq-traffic-visits-word-forms)
+- 2026-12-06T18:33:26Z PR OVERFLOW portaliq#3881 (traffic-visits-word-forms, local green vs development baseline; MERGE PLEASE queued)
