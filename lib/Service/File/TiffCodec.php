@@ -539,6 +539,7 @@ class TiffCodec {
 	 * @param int    $expected    Bytes the strip decodes to.
 	 *
 	 * @return string|null The decoded bytes, or null when corrupt.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decompress(string $data, int $compression, int $expected): ?string {
 		if ($compression === self::COMPRESSION_NONE) {
