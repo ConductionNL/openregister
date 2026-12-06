@@ -223,8 +223,8 @@ class ManifestServiceTest extends TestCase {
 		// Schema with a non-materialised calculation: displayName = concat(ncUserId, "!")
 		// The explicit user-field allowlist controls which raw profile fields surface in
 		// runtime.user. Materialised calculations are added to the allowlist automatically.
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-manifest-user-fields' => ['primaryRole'],
 			'x-openregister-calculations' => [
 				'displayName' => [
@@ -237,6 +237,7 @@ class ManifestServiceTest extends TestCase {
 				],
 			],
 		]);
+
 
 		$this->schemaMapper
 			->method('findBySlug')
