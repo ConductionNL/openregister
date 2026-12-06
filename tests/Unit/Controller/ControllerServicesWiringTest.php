@@ -92,7 +92,7 @@ class ControllerServicesWiringTest extends TestCase {
 		}
 
 		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $this->reaches(held: $held, leaf: $leaf), message: $class . ' loses ' . $name);
+			$this->assertTrue($this->reaches(held: $held, leaf: $leaf), $class . ' loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesTheController()
 
@@ -107,7 +107,7 @@ class ControllerServicesWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];

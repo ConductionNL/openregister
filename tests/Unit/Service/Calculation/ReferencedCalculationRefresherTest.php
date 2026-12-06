@@ -100,10 +100,10 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		$register->setId(7);
 		$register->setSchemas([1, 2]);
 
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn(value: $register);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturnCallback(
 			callback: static function (string|int $id): Schema {
 				if ((string) $id === '2') {
@@ -127,7 +127,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 		// As the read hands it back: the JSON the string-typed statusHistory holds, decoded.
 		$case->setObject(['title' => 'Zaak', 'caseType' => 'type-1', 'statusHistory' => [['status' => 'ontvangen']]]);
 
-		$rows ??= $this->createMock(originalClassName: MagicMapper::class);
+		$rows ??= $this->createMock(MagicMapper::class);
 		$rows->method('findAllInRegisterSchemaTable')->willReturnCallback(
 			callback: static function (RegisterSchema $table, ListQuery $listing) use ($case): array {
 				$args = [$table->register, $table->schema, $listing->limitOrNull(), $listing->offset, ($listing->filters === [] ? null : $listing->filters), $listing->sort];
@@ -139,7 +139,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn(value: $service);
 
 		return new ReferencedCalculationRefresher(
@@ -171,9 +171,9 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangedReadFieldReSavesTheReferringObjects(): void {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(ObjectService::class);
 		$service->expects($this->once())->method('saveObject')->with(
-			$this->callback(callback: static fn (array $object): bool => ($object['caseType'] ?? null) === 'type-1')
+			$this->callback(static fn (array $object): bool => ($object['caseType'] ?? null) === 'type-1')
 		);
 
 		$saved = $this->refresher(service: $service)->refresh(
@@ -181,7 +181,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 			old: self::caseType(data: ['title' => 'Woo'])
 		);
 
-		$this->assertSame(expected: 1, actual: $saved);
+		$this->assertSame(1, $saved);
 	}//end testAChangedReadFieldReSavesTheReferringObjects()
 
 	/**
@@ -192,9 +192,9 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function testTheReSaveRestoresDecodedStringTypedValues(): void {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(ObjectService::class);
 		$service->expects($this->once())->method('saveObject')->with(
-			$this->callback(callback: static fn (array $object): bool => ($object['statusHistory'] ?? null) === '[{"status":"ontvangen"}]')
+			$this->callback(static fn (array $object): bool => ($object['statusHistory'] ?? null) === '[{"status":"ontvangen"}]')
 		);
 
 		$this->refresher(service: $service)->refresh(
@@ -209,7 +209,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAChangeNoCalculationReadsReSavesNothing(): void {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(ObjectService::class);
 		$service->expects($this->never())->method('saveObject');
 
 		$saved = $this->refresher(service: $service)->refresh(
@@ -217,7 +217,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 			old: self::caseType(data: ['title' => 'Woo', 'startableFlows' => ['flow-1']])
 		);
 
-		$this->assertSame(expected: 0, actual: $saved);
+		$this->assertSame(0, $saved);
 	}//end testAChangeNoCalculationReadsReSavesNothing()
 
 	/**
@@ -227,9 +227,9 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadChangeLooksNothingUp(): void {
-		$service = $this->createMock(originalClassName: ObjectService::class);
+		$service = $this->createMock(ObjectService::class);
 		$service->expects($this->never())->method('saveObject');
-		$rows = $this->createMock(originalClassName: MagicMapper::class);
+		$rows = $this->createMock(MagicMapper::class);
 		$rows->expects($this->never())->method('findAllInRegisterSchemaTable');
 
 		$saved = $this->refresher(service: $service, rows: $rows)->refresh(
@@ -237,7 +237,7 @@ class ReferencedCalculationRefresherTest extends TestCase {
 			old: self::caseType(data: ['title' => 'Woo'])
 		);
 
-		$this->assertSame(expected: 0, actual: $saved);
+		$this->assertSame(0, $saved);
 	}//end testAnUnreadChangeLooksNothingUp()
 
 	/**
@@ -246,12 +246,12 @@ class ReferencedCalculationRefresherTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDependencyNamesThePointingFieldAndTheFieldsRead(): void {
-		$refresher = $this->refresher(service: $this->createMock(originalClassName: ObjectService::class));
+		$refresher = $this->refresher(service: $this->createMock(ObjectService::class));
 
 		$this->assertSame(
-			expected: ['caseType' => ['startableFlows']],
-			actual: $refresher->dependencies(schema: self::caseSchema(), target: self::caseTypeSchema())
+			['caseType' => ['startableFlows']],
+			$refresher->dependencies(schema: self::caseSchema(), target: self::caseTypeSchema())
 		);
-		$this->assertSame(expected: [], actual: $refresher->dependencies(schema: self::caseTypeSchema(), target: self::caseSchema()));
+		$this->assertSame([], $refresher->dependencies(schema: self::caseTypeSchema(), target: self::caseSchema()));
 	}//end testTheDependencyNamesThePointingFieldAndTheFieldsRead()
 }//end class

@@ -72,7 +72,7 @@ class MatrixRowsFromAppsTest extends TestCase {
 	 * @return array<int, array<string, mixed>> The matrix rows.
 	 */
 	private function rows(callable $listener, ?LoggerInterface $logger = null): array {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (object $event) use ($listener): void {
 				if ($event instanceof MatrixRowsRequestedEvent) {
@@ -84,7 +84,7 @@ class MatrixRowsFromAppsTest extends TestCase {
 		$apps = new MatrixRowsFromApps(
 			$dispatcher,
 			new DepartmentMatrixValidator(),
-			($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 
 		return $apps->withAppRows(schema: $this->schema(), matrix: self::MATRIX)['rows'];
@@ -103,8 +103,8 @@ class MatrixRowsFromAppsTest extends TestCase {
 			)
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $rows);
-		$this->assertSame(expected: 'inspectors', actual: $rows[0]['group']);
+		$this->assertCount(1, $rows);
+		$this->assertSame('inspectors', $rows[0]['group']);
 	}//end testTheOwningAppsRowIsKept()
 
 	/**
@@ -113,7 +113,7 @@ class MatrixRowsFromAppsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPublicRowIsDroppedWithAWarning(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$warnings = 0;
 		$logger->method('warning')->willReturnCallback(
 			static function () use (&$warnings): void {
@@ -133,8 +133,8 @@ class MatrixRowsFromAppsTest extends TestCase {
 			logger: $logger
 		);
 
-		$this->assertSame(expected: [], actual: $rows);
-		$this->assertSame(expected: 3, actual: $warnings);
+		$this->assertSame([], $rows);
+		$this->assertSame(3, $warnings);
 	}//end testAPublicRowIsDroppedWithAWarning()
 
 	/**
@@ -150,7 +150,7 @@ class MatrixRowsFromAppsTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: [], actual: $rows);
+		$this->assertSame([], $rows);
 	}//end testRowsFromAnotherAppOrNoAppAreDropped()
 
 	/**
@@ -166,7 +166,7 @@ class MatrixRowsFromAppsTest extends TestCase {
 		$refused = $validator->validate(properties: $properties, authorization: ['matrix' => $matrix + ['fileVerbs' => 'true']]);
 		$kept    = $validator->validate(properties: $properties, authorization: ['matrix' => $matrix + ['fileVerbs' => false]]);
 
-		$this->assertContains(needle: 'matrix.bad-file-verbs', haystack: array_column($refused, 'code'));
-		$this->assertSame(expected: [], actual: $kept);
+		$this->assertContains('matrix.bad-file-verbs', array_column($refused, 'code'));
+		$this->assertSame([], $kept);
 	}//end testANonBooleanFileVerbsIsRefused()
 }//end class

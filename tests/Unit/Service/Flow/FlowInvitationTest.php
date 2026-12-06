@@ -63,10 +63,10 @@ class FlowInvitationTest extends TestCase {
 	 * @return FlowRunAuthorization The decision.
 	 */
 	private function authorizationForBram(array $groups): FlowRunAuthorization {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bram');
 
-		$access = $this->createMock(originalClassName: FlowAccess::class);
+		$access = $this->createMock(FlowAccess::class);
 		$access->method('currentUser')->willReturn($user);
 		$access->method('callerIsAdmin')->willReturn(false);
 		$access->method('may')->willReturn(true);
@@ -106,10 +106,10 @@ class FlowInvitationTest extends TestCase {
 	public function testTheRunDecisionAndTheDispatchCheckAgree(array $shares, array $groups, string $expected): void {
 		$flow = self::flow(shares: $shares);
 
-		$this->assertSame(expected: $expected, actual: $this->authorizationForBram(groups: $groups)->verdictFor(flow: $flow));
+		$this->assertSame($expected, $this->authorizationForBram(groups: $groups)->verdictFor(flow: $flow));
 		$this->assertTrue(
-			condition: $flow->canDispatch(),
-			message: 'an invitation, granted or withdrawn, must not change whether the flow can be dispatched at all'
+			$flow->canDispatch(),
+			'an invitation, granted or withdrawn, must not change whether the flow can be dispatched at all'
 		);
 	}//end testTheRunDecisionAndTheDispatchCheckAgree()
 
@@ -121,13 +121,13 @@ class FlowInvitationTest extends TestCase {
 	public function testWithdrawingAnInvitationRefusesTheNextRun(): void {
 		$flow          = self::flow(shares: [['type' => 'group', 'id' => 'finance', 'permission' => 'run']]);
 		$authorization = $this->authorizationForBram(groups: ['finance']);
-		$this->assertTrue(condition: $authorization->mayRun(flow: $flow));
+		$this->assertTrue($authorization->mayRun(flow: $flow));
 
 		$flow->applyShares(entries: []);
 
-		$this->assertSame(expected: FlowRunAuthorization::NOT_YOURS, actual: $authorization->verdictFor(flow: $flow));
-		$this->assertEmpty(actual: $flow->getSharedGroups(), message: 'the derived column must follow the list, or a query still finds the old invitation');
-		$this->assertTrue(condition: $flow->canDispatch());
+		$this->assertSame(FlowRunAuthorization::NOT_YOURS, $authorization->verdictFor(flow: $flow));
+		$this->assertEmpty($flow->getSharedGroups(), 'the derived column must follow the list, or a query still finds the old invitation');
+		$this->assertTrue($flow->canDispatch());
 	}//end testWithdrawingAnInvitationRefusesTheNextRun()
 
 	/**
@@ -139,7 +139,7 @@ class FlowInvitationTest extends TestCase {
 		$flow = self::flow(shares: [['type' => 'user', 'id' => 'bram', 'permission' => 'run']]);
 		$flow->setOwner(null);
 
-		$this->assertSame(expected: FlowRunAuthorization::NO_OWNER, actual: $this->authorizationForBram(groups: [])->verdictFor(flow: $flow));
-		$this->assertFalse(condition: $flow->canDispatch());
+		$this->assertSame(FlowRunAuthorization::NO_OWNER, $this->authorizationForBram(groups: [])->verdictFor(flow: $flow));
+		$this->assertFalse($flow->canDispatch());
 	}//end testAnUnownedFlowIsRefusedByBothEvenWhenInvited()
 }//end class

@@ -338,7 +338,7 @@ class TransitionEngineGraphTest extends TestCase {
 		$result = $this->engine->transition(objectId: self::CASE, action: 'move-to-' . self::S2);
 
 		// The commit stands and the caller gets the saved object back.
-		$this->assertSame(expected: $saved, actual: $result);
+		$this->assertSame($saved, $result);
 	}//end testThrowingPostEventListenerDoesNotFailACommittedTransition()
 
 	/**
@@ -364,9 +364,9 @@ class TransitionEngineGraphTest extends TestCase {
 		$this->logger->expects($this->once())
 			->method('error')
 			->with(
-				$this->stringContains(string: 'ObjectTransitionedEvent'),
+				$this->stringContains('ObjectTransitionedEvent'),
 				$this->callback(
-					callback: static function (array $context) use ($boom): bool {
+					static function (array $context) use ($boom): bool {
 						return ($context['exception'] ?? null) === $boom
 							&& ($context['action'] ?? null) !== null;
 					}

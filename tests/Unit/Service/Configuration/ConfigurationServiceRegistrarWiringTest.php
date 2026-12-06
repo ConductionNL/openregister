@@ -40,7 +40,7 @@ class ConfigurationServiceRegistrarWiringTest extends TestCase {
 			$actual[$name] = $requested;
 		}
 
-		$this->assertSame(expected: self::expectedRequests(), actual: $actual);
+		$this->assertSame(self::expectedRequests(), $actual);
 	}//end testEveryFactoryAsksForTheSameServicesInOrder()
 
 	/**

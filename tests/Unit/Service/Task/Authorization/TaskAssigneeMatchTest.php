@@ -56,7 +56,7 @@ class TaskAssigneeMatchTest extends TestCase {
 	 * @return IGroupManager The mock.
 	 */
 	private function backend(): IGroupManager {
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$manager = $this->createMock(IGroupManager::class);
 		$manager->method('isAdmin')->willReturn(value: false);
 		$manager->method('isInGroup')->willReturnCallback(
 			callback: 
@@ -93,17 +93,17 @@ class TaskAssigneeMatchTest extends TestCase {
 	public function testTheThreeStoredShapesAndNothingElse(): void {
 		$match = new TaskAssigneeMatch(groups: new FailClosedGroups(groupManager: $this->backend()));
 
-		$this->assertTrue(condition: $match->matches(assignee: 'eva', uid: 'eva'));
-		$this->assertTrue(condition: $match->matches(assignee: ' user:eva ', uid: 'eva'));
-		$this->assertTrue(condition: $match->matches(assignee: 'group:vergunningen', uid: 'eva'));
+		$this->assertTrue($match->matches(assignee: 'eva', uid: 'eva'));
+		$this->assertTrue($match->matches(assignee: ' user:eva ', uid: 'eva'));
+		$this->assertTrue($match->matches(assignee: 'group:vergunningen', uid: 'eva'));
 
-		$this->assertFalse(condition: $match->matches(assignee: 'group:vergunningen', uid: 'bram'), message: 'not a member');
-		$this->assertFalse(condition: $match->matches(assignee: 'group:handhaving', uid: 'eva'), message: 'another group');
-		$this->assertFalse(condition: $match->matches(assignee: 'agent:intake-bot', uid: 'eva'), message: 'an agent is never a person');
-		$this->assertFalse(condition: $match->matches(assignee: 'vergunningen', uid: 'eva'), message: 'a bare string is a uid here');
-		$this->assertFalse(condition: $match->matches(assignee: 'group:', uid: 'eva'));
-		$this->assertFalse(condition: $match->matches(assignee: null, uid: 'eva'));
-		$this->assertFalse(condition: $match->matches(assignee: '', uid: 'eva'));
+		$this->assertFalse($match->matches(assignee: 'group:vergunningen', uid: 'bram'), 'not a member');
+		$this->assertFalse($match->matches(assignee: 'group:handhaving', uid: 'eva'), 'another group');
+		$this->assertFalse($match->matches(assignee: 'agent:intake-bot', uid: 'eva'), 'an agent is never a person');
+		$this->assertFalse($match->matches(assignee: 'vergunningen', uid: 'eva'), 'a bare string is a uid here');
+		$this->assertFalse($match->matches(assignee: 'group:', uid: 'eva'));
+		$this->assertFalse($match->matches(assignee: null, uid: 'eva'));
+		$this->assertFalse($match->matches(assignee: '', uid: 'eva'));
 	}//end testTheThreeStoredShapesAndNothingElse()
 
 	/**
@@ -114,8 +114,8 @@ class TaskAssigneeMatchTest extends TestCase {
 	public function testNoBackendAdmitsNoGroupMember(): void {
 		$match = new TaskAssigneeMatch(groups: new FailClosedGroups(groupManager: null));
 
-		$this->assertFalse(condition: $match->matches(assignee: 'group:vergunningen', uid: 'eva'));
-		$this->assertTrue(condition: $match->matches(assignee: 'eva', uid: 'eva'));
+		$this->assertFalse($match->matches(assignee: 'group:vergunningen', uid: 'eva'));
+		$this->assertTrue($match->matches(assignee: 'eva', uid: 'eva'));
 	}//end testNoBackendAdmitsNoGroupMember()
 
 	/**
@@ -127,13 +127,13 @@ class TaskAssigneeMatchTest extends TestCase {
 		$service = new TaskAuthorizationService(groupManager: $this->backend());
 		$task = $this->taskFor(assignee: 'group:vergunningen');
 
-		$this->assertTrue(condition: $service->mayRead(task: $task, uid: 'eva'));
+		$this->assertTrue($service->mayRead(task: $task, uid: 'eva'));
 
 		foreach (['complete', 'resolve', 'checklist', 'edit'] as $verb) {
 			$service->assertMay(act: new TaskAct(verb: $verb, actor: 'eva'), task: $task);
 		}
 
-		$this->addToAssertionCount(count: 4);
+		$this->addToAssertionCount(4);
 	}//end testAGroupMemberReadsAndCompletes()
 
 	/**
@@ -145,9 +145,9 @@ class TaskAssigneeMatchTest extends TestCase {
 		$service = new TaskAuthorizationService(groupManager: $this->backend());
 		$task = $this->taskFor(assignee: 'group:vergunningen');
 
-		$this->assertFalse(condition: $service->mayRead(task: $task, uid: 'bram'));
+		$this->assertFalse($service->mayRead(task: $task, uid: 'bram'));
 
-		$this->expectException(exception: TaskAccessDeniedException::class);
+		$this->expectException(TaskAccessDeniedException::class);
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'bram'), task: $task);
 	}//end testANonMemberIsRefused()
 
@@ -160,10 +160,10 @@ class TaskAssigneeMatchTest extends TestCase {
 		$service = new TaskAuthorizationService(groupManager: $this->backend());
 		$task = $this->taskFor(assignee: 'user:bram', type: Task::PERFORMER_USER);
 
-		$this->assertTrue(condition: $service->mayRead(task: $task, uid: 'bram'));
+		$this->assertTrue($service->mayRead(task: $task, uid: 'bram'));
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'bram'), task: $task);
 
-		$this->expectException(exception: TaskAccessDeniedException::class);
+		$this->expectException(TaskAccessDeniedException::class);
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'eva'), task: $task);
 	}//end testAUserReferenceCompletes()
 
@@ -221,18 +221,18 @@ class TaskAssigneeMatchTest extends TestCase {
 	 */
 	public function testARegisteredTypeResolvesAndAnAgentNever(): void {
 		$registry = new PrincipalResolverRegistry(
-			dispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dispatcher: $this->createMock(IEventDispatcher::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$registry->register(resolver: $this->resolver(type: 'position', id: 'voorzitter', uid: 'bob'));
 		$registry->register(resolver: $this->resolver(type: 'agent', id: 'intake-bot', uid: 'bob'));
 		$match = new TaskAssigneeMatch(groups: new FailClosedGroups(groupManager: $this->backend()), principals: $registry);
 
-		$this->assertTrue(condition: $match->matches(assignee: 'position:voorzitter', uid: 'bob'));
-		$this->assertFalse(condition: $match->matches(assignee: 'position:voorzitter', uid: 'eva'));
-		$this->assertFalse(condition: $match->matches(assignee: 'position:penningmeester', uid: 'bob'));
-		$this->assertFalse(condition: $match->matches(assignee: 'function:jurist', uid: 'bob'), message: 'unregistered type');
-		$this->assertFalse(condition: $match->matches(assignee: 'agent:intake-bot', uid: 'bob'));
+		$this->assertTrue($match->matches(assignee: 'position:voorzitter', uid: 'bob'));
+		$this->assertFalse($match->matches(assignee: 'position:voorzitter', uid: 'eva'));
+		$this->assertFalse($match->matches(assignee: 'position:penningmeester', uid: 'bob'));
+		$this->assertFalse($match->matches(assignee: 'function:jurist', uid: 'bob'), 'unregistered type');
+		$this->assertFalse($match->matches(assignee: 'agent:intake-bot', uid: 'bob'));
 
 		$service = new TaskAuthorizationService(groupManager: $this->backend(), principals: $registry);
 		$service->assertMay(act: new TaskAct(verb: 'complete', actor: 'bob'), task: $this->taskFor(assignee: 'position:voorzitter'));

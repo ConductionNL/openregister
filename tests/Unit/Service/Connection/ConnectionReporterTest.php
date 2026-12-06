@@ -81,8 +81,8 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->dispatcher = $this->createMock(IEventDispatcher::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->sent = [];
 		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
@@ -130,15 +130,15 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReportIsSentWithTheAppKeyStatusAndMessage(): void {
-		$this->assertTrue(condition: $this->reporter()->report(key: 'edepot', status: 'error', message: 'Connection failed over sftp.'));
+		$this->assertTrue($this->reporter()->report(key: 'edepot', status: 'error', message: 'Connection failed over sftp.'));
 
-		$this->assertCount(expectedCount: 1, haystack: $this->sent);
+		$this->assertCount(1, $this->sent);
 		$event = $this->sent[0];
-		$this->assertInstanceOf(expected: ConnectionStatusReportedEvent::class, actual: $event);
-		$this->assertSame(expected: 'openregister', actual: $event->app);
-		$this->assertSame(expected: 'edepot', actual: $event->key);
-		$this->assertSame(expected: 'error', actual: $event->status);
-		$this->assertSame(expected: 'Connection failed over sftp.', actual: $event->message);
+		$this->assertInstanceOf(ConnectionStatusReportedEvent::class, $event);
+		$this->assertSame('openregister', $event->app);
+		$this->assertSame('edepot', $event->key);
+		$this->assertSame('error', $event->status);
+		$this->assertSame('Connection failed over sftp.', $event->message);
 	}//end testAReportIsSentWithTheAppKeyStatusAndMessage()
 
 	/**
@@ -169,8 +169,8 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEventNamesAreTheContractNames(): void {
-		$this->assertSame(expected: ConnectionStatusReportedEvent::class, actual: ConnectionReporter::STATUS_EVENT);
-		$this->assertSame(expected: ConnectionRefreshRequestedEvent::class, actual: ConnectionReporter::REFRESH_EVENT);
+		$this->assertSame(ConnectionStatusReportedEvent::class, ConnectionReporter::STATUS_EVENT);
+		$this->assertSame(ConnectionRefreshRequestedEvent::class, ConnectionReporter::REFRESH_EVENT);
 	}//end testTheEventNamesAreTheContractNames()
 
 	/**
@@ -184,10 +184,10 @@ class ConnectionReporterTest extends TestCase {
 	public function testTheLookupAnswersNullForAnAbsentClass(): void {
 		$method = new ReflectionMethod(ConnectionReporter::class, 'resolveEventClass');
 
-		$this->assertNull(actual: $method->invoke($this->reporter(), 'OCA\\Nobody\\Event\\ShipsThisEvent'));
+		$this->assertNull($method->invoke($this->reporter(), 'OCA\\Nobody\\Event\\ShipsThisEvent'));
 		$this->assertSame(
-			expected: '\\' . ConnectionReporter::STATUS_EVENT,
-			actual: $method->invoke($this->reporter(), ConnectionReporter::STATUS_EVENT)
+			'\\' . ConnectionReporter::STATUS_EVENT,
+			$method->invoke($this->reporter(), ConnectionReporter::STATUS_EVENT)
 		);
 	}//end testTheLookupAnswersNullForAnAbsentClass()
 
@@ -203,8 +203,8 @@ class ConnectionReporterTest extends TestCase {
 
 		$reporter = $this->reporterWithoutIntegriq();
 
-		$this->assertFalse(condition: $reporter->report(key: 'llm', status: 'configured', message: 'ok'));
-		$this->assertSame(expected: [], actual: $reporter->refreshFromSave(savedKeys: ['github_api_token']));
+		$this->assertFalse($reporter->report(key: 'llm', status: 'configured', message: 'ok'));
+		$this->assertSame([], $reporter->refreshFromSave(savedKeys: ['github_api_token']));
 	}//end testWithoutIntegriqNothingIsSentOrLogged()
 
 	/**
@@ -214,10 +214,10 @@ class ConnectionReporterTest extends TestCase {
 	 */
 	public function testAnUnknownKeyIsRefused(): void {
 		$this->logger->expects($this->once())->method('warning')
-			->with($this->stringContains(string: 'unknown connection key'), ['key' => 'whatsapp']);
+			->with($this->stringContains('unknown connection key'), ['key' => 'whatsapp']);
 
-		$this->assertFalse(condition: $this->reporter()->report(key: 'whatsapp', status: 'configured'));
-		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertFalse($this->reporter()->report(key: 'whatsapp', status: 'configured'));
+		$this->assertSame([], $this->sent);
 	}//end testAnUnknownKeyIsRefused()
 
 	/**
@@ -228,15 +228,15 @@ class ConnectionReporterTest extends TestCase {
 	public function testStatusMustBeOneOfTheSix(): void {
 		$reporter = $this->reporter();
 
-		$this->assertFalse(condition: $reporter->report(key: 'llm', status: 'degraded'));
-		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertFalse($reporter->report(key: 'llm', status: 'degraded'));
+		$this->assertSame([], $this->sent);
 
 		foreach (ConnectionReporter::STATUSES as $status) {
-			$this->assertTrue(condition: $reporter->report(key: 'llm', status: $status));
+			$this->assertTrue($reporter->report(key: 'llm', status: $status));
 		}
 
-		$this->assertCount(expectedCount: 6, haystack: $this->sent);
-		$this->assertContains(needle: 'limited', haystack: ConnectionReporter::STATUSES);
+		$this->assertCount(6, $this->sent);
+		$this->assertContains('limited', ConnectionReporter::STATUSES);
 	}//end testStatusMustBeOneOfTheSix()
 
 	/**
@@ -253,17 +253,17 @@ class ConnectionReporterTest extends TestCase {
 		);
 		$reporter = $this->reporter();
 
-		$this->assertFalse(condition: $reporter->report(key: 'llm', status: 'degraded', message: 'm'));
-		$this->assertFalse(condition: $reporter->report(key: 'whatsapp', status: 'degraded'));
+		$this->assertFalse($reporter->report(key: 'llm', status: 'degraded', message: 'm'));
+		$this->assertFalse($reporter->report(key: 'whatsapp', status: 'degraded'));
 
 		$this->assertSame(
-			expected: [
+			[
 				['[ConnectionReporter] Refusing to report an unknown connection status', ['key' => 'llm', 'status' => 'degraded']],
 				['[ConnectionReporter] Refusing to report an unknown connection key', ['key' => 'whatsapp']],
 			],
-			actual: $warnings
+			$warnings
 		);
-		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame([], $this->sent);
 	}//end testEachRefusalLogsItsExactMessageAndContext()
 
 	/**
@@ -272,15 +272,15 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
-		$this->logger->expects($this->exactly(count: 2))->method('warning')
-			->with($this->stringContains(string: 'Could not send'), $this->anything());
+		$this->logger->expects($this->exactly(2))->method('warning')
+			->with($this->stringContains('Could not send'), $this->anything());
 
 		$reporter = new ConnectionReporter(eventDispatcher: $dispatcher, logger: $this->logger);
 
-		$this->assertFalse(condition: $reporter->report(key: 'anonymiser', status: 'configured', message: 'Detected.'));
-		$this->assertSame(expected: [], actual: $reporter->refreshFromSave(savedKeys: ['github_api_token']));
+		$this->assertFalse($reporter->report(key: 'anonymiser', status: 'configured', message: 'Detected.'));
+		$this->assertSame([], $reporter->refreshFromSave(savedKeys: ['github_api_token']));
 	}//end testAThrowingListenerNeverEscapes()
 
 	/**
@@ -291,12 +291,12 @@ class ConnectionReporterTest extends TestCase {
 	public function testASaveRequestsARefreshForTheTouchedConnection(): void {
 		$refreshed = $this->reporter()->refreshFromSave(savedKeys: ['gitlab_api_token', 'gitlab_api_url']);
 
-		$this->assertSame(expected: ['gitlab'], actual: $refreshed);
-		$this->assertCount(expectedCount: 1, haystack: $this->sent);
+		$this->assertSame(['gitlab'], $refreshed);
+		$this->assertCount(1, $this->sent);
 		$event = $this->sent[0];
-		$this->assertInstanceOf(expected: ConnectionRefreshRequestedEvent::class, actual: $event);
-		$this->assertSame(expected: 'openregister', actual: $event->app);
-		$this->assertSame(expected: 'gitlab', actual: $event->key);
+		$this->assertInstanceOf(ConnectionRefreshRequestedEvent::class, $event);
+		$this->assertSame('openregister', $event->app);
+		$this->assertSame('gitlab', $event->key);
 	}//end testASaveRequestsARefreshForTheTouchedConnection()
 
 	/**
@@ -305,7 +305,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveOnlyTouchesTheConnectionsItNamed(): void {
-		$this->assertSame(expected: [], actual: $this->reporter()->refreshFromSave(savedKeys: ['gitlab_api_url']));
-		$this->assertSame(expected: [], actual: $this->sent);
+		$this->assertSame([], $this->reporter()->refreshFromSave(savedKeys: ['gitlab_api_url']));
+		$this->assertSame([], $this->sent);
 	}//end testASaveOnlyTouchesTheConnectionsItNamed()
 }//end class

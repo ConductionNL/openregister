@@ -114,16 +114,16 @@ class MarkerSourceFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheScanUsesTheMarkerSourceAndTheClosedMarker(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$host = new MarkerSourceFallbackHost(db: $db, rows: []);
 
-		$this->assertSame(expected: [], actual: $host->rowsFor(objectId: 'abc-123'));
+		$this->assertSame([], $host->rowsFor(objectId: 'abc-123'));
 
-		$this->assertSame(expected: $db, actual: $host->seenDb);
-		$this->assertSame(expected: 'collectives_pages', actual: $host->scan->table);
-		$this->assertSame(expected: 'slug', actual: $host->scan->markerColumn);
-		$this->assertSame(expected: '[or:abc-123]', actual: $host->scan->marker);
-		$this->assertSame(expected: ['id', 'emoji', 'last_user_id'], actual: $host->scan->columns);
+		$this->assertSame($db, $host->seenDb);
+		$this->assertSame('collectives_pages', $host->scan->table);
+		$this->assertSame('slug', $host->scan->markerColumn);
+		$this->assertSame('[or:abc-123]', $host->scan->marker);
+		$this->assertSame(['id', 'emoji', 'last_user_id'], $host->scan->columns);
 	}//end testTheScanUsesTheMarkerSourceAndTheClosedMarker()
 
 	/**
@@ -133,13 +133,13 @@ class MarkerSourceFallbackTest extends TestCase {
 	 */
 	public function testEveryRowBecomesALinkedRow(): void {
 		$raw = ['id' => 42, 'slug' => 'Vergadering [or:abc-123]', 'emoji' => null, 'last_user_id' => 'sanne'];
-		$host = new MarkerSourceFallbackHost(db: $this->createMock(originalClassName: IDBConnection::class), rows: [$raw]);
+		$host = new MarkerSourceFallbackHost(db: $this->createMock(IDBConnection::class), rows: [$raw]);
 
 		$rows = $host->rowsFor(objectId: 'abc-123');
 
 		$this->assertSame(
-			expected: [['id' => '42', 'title' => 'Vergadering [or:abc-123]', 'url' => '/index.php/apps/collectives/42', 'data' => $raw]],
-			actual: $rows
+			[['id' => '42', 'title' => 'Vergadering [or:abc-123]', 'url' => '/index.php/apps/collectives/42', 'data' => $raw]],
+			$rows
 		);
 	}//end testEveryRowBecomesALinkedRow()
 
@@ -149,14 +149,14 @@ class MarkerSourceFallbackTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingIdOrTitleBecomesAnEmptyString(): void {
-		$host = new MarkerSourceFallbackHost(db: $this->createMock(originalClassName: IDBConnection::class), rows: []);
+		$host = new MarkerSourceFallbackHost(db: $this->createMock(IDBConnection::class), rows: []);
 
 		$row = $host->shape(row: ['emoji' => 'x']);
 
-		$this->assertSame(expected: '', actual: $row['id']);
-		$this->assertSame(expected: '', actual: $row['title']);
-		$this->assertSame(expected: '/index.php/apps/collectives/', actual: $row['url']);
-		$this->assertSame(expected: ['emoji' => 'x'], actual: $row['data']);
+		$this->assertSame('', $row['id']);
+		$this->assertSame('', $row['title']);
+		$this->assertSame('/index.php/apps/collectives/', $row['url']);
+		$this->assertSame(['emoji' => 'x'], $row['data']);
 	}//end testAMissingIdOrTitleBecomesAnEmptyString()
 
 	/**
@@ -167,7 +167,7 @@ class MarkerSourceFallbackTest extends TestCase {
 	public function testTheSelectListIsIdMarkerThenExtrasWithoutRepeats(): void {
 		$scan = new MarkerScan(table: 't', markerColumn: 'slug', marker: '[or:x]', columns: ['id', 'slug', 'emoji']);
 
-		$this->assertSame(expected: ['id', 'slug', 'emoji'], actual: $scan->selectList());
-		$this->assertSame(expected: ['id', 'm'], actual: (new MarkerScan(table: 't', markerColumn: 'm', marker: 'x', columns: []))->selectList());
+		$this->assertSame(['id', 'slug', 'emoji'], $scan->selectList());
+		$this->assertSame(['id', 'm'], (new MarkerScan(table: 't', markerColumn: 'm', marker: 'x', columns: []))->selectList());
 	}//end testTheSelectListIsIdMarkerThenExtrasWithoutRepeats()
 }//end class

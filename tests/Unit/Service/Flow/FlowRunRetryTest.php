@@ -115,8 +115,8 @@ class FlowRunRetryTest extends TestCase {
 	public function testARetryActsAsWhoeverRetriesIt(): void {
 		$new = $this->service->retry(run: $this->terminalRun(), retriedBy: 'carla');
 
-		$this->assertNotNull(actual: $new);
-		$this->assertSame(expected: 'carla', actual: $new->getTriggeredBy());
+		$this->assertNotNull($new);
+		$this->assertSame('carla', $new->getTriggeredBy());
 	}
 
 	#[DataProvider('terminalStatuses')]

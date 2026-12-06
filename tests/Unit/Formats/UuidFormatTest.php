@@ -93,12 +93,12 @@ class UuidFormatTest extends TestCase {
 	#[DataProvider('trailingNewlineProvider')]
 	public function testATrailingNewlineIsRejectedInEveryShape(string $value): void {
 		$withNewline = $value . "\n";
-		$this->assertTrue(condition: UuidFormat::isAny(value: $value));
-		$this->assertFalse(condition: UuidFormat::isAny(value: $withNewline));
-		$this->assertFalse(condition: UuidFormat::isCanonical(value: $withNewline));
-		$this->assertFalse(condition: UuidFormat::isPrefixed(value: $withNewline));
-		$this->assertFalse(condition: UuidFormat::isHex32(value: $withNewline));
-		$this->assertFalse(condition: $this->uuidFormat->validate(data: $withNewline));
+		$this->assertTrue(UuidFormat::isAny(value: $value));
+		$this->assertFalse(UuidFormat::isAny(value: $withNewline));
+		$this->assertFalse(UuidFormat::isCanonical(value: $withNewline));
+		$this->assertFalse(UuidFormat::isPrefixed(value: $withNewline));
+		$this->assertFalse(UuidFormat::isHex32(value: $withNewline));
+		$this->assertFalse($this->uuidFormat->validate(data: $withNewline));
 	}
 
 	public function testIsAnyRejectsGarbage(): void {

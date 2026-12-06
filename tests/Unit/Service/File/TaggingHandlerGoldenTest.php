@@ -194,7 +194,7 @@ class TaggingHandlerGoldenTest extends TestCase {
 			new TagCaller(
 				userSession: $this->session(scenario: $scenario),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
 			)
 		);
 

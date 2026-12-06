@@ -187,10 +187,10 @@ class ExplicitRevealTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMaskOfAShortValueShowsNoCharacter(): void {
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '1234'));
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '12345'));
-		$this->assertSame(expected: '*****', actual: ExplicitReveal::mask(value: '12345678'));
-		$this->assertSame(expected: '*****6789', actual: ExplicitReveal::mask(value: '123456789'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '1234'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '12345'));
+		$this->assertSame('*****', ExplicitReveal::mask(value: '12345678'));
+		$this->assertSame('*****6789', ExplicitReveal::mask(value: '123456789'));
 	}//end testTheMaskOfAShortValueShowsNoCharacter()
 
 	/**

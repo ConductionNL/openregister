@@ -241,8 +241,8 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['missing']);
-		$this->assertSame(expected: [], actual: $this->files[$objectId], message: 'a moved file is not attached again');
+		$this->assertSame([], $report['missing']);
+		$this->assertSame([], $this->files[$objectId], 'a moved file is not attached again');
 	}//end testAFileMovedToAnotherFolderStillArrived()
 
 	/**
@@ -257,21 +257,21 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$this->alpha(fragment: ['objects' => [$object]]);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 		$objectId = $this->store->ids(register: 'pub', schema: 'publication')[0];
-		$this->assertSame(expected: [], actual: array_values($this->files[$objectId] ?? []));
+		$this->assertSame([], array_values($this->files[$objectId] ?? []));
 
 		$object['files'] = [['path' => 'demo/pub-1/01-besluit.pdf', 'title' => 'Besluit']];
 		$this->alpha(fragment: ['objects' => [$object]]);
 		$plan   = $this->catalogue->gather(set: 'demo');
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: 1, actual: $report['files']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(1, $report['files']);
 		$ids = $this->store->ids(register: 'pub', schema: 'publication');
-		$this->assertSame(expected: [$objectId], actual: $ids, message: 'the object is kept, not written again');
-		$this->assertCount(expectedCount: 1, haystack: $this->files[$objectId]);
+		$this->assertSame([$objectId], $ids, 'the object is kept, not written again');
+		$this->assertCount(1, $this->files[$objectId]);
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 1, haystack: $this->files[$objectId], message: 'a third install attaches nothing');
+		$this->assertCount(1, $this->files[$objectId], 'a third install attaches nothing');
 	}//end testFilesDeclaredLaterAreAttachedToTheKeptObjectOnce()
 
 	public function testAFileThatIsNotThereRefusesTheCheck(): void {
@@ -338,10 +338,10 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
 		$dropped = array_filter($report['dropped'], static fn (string $line): bool => str_contains($line, 'demo_background'));
-		$this->assertSame(expected: [], actual: array_values($dropped));
-		$this->assertSame(expected: 'adopted', actual: $report['users']['demo_background']);
+		$this->assertSame([], array_values($dropped));
+		$this->assertSame('adopted', $report['users']['demo_background']);
 		$this->remover->remove(set: 'demo');
-		$this->assertArrayHasKey(key: 'demo_background', array: $this->accounts->users, message: 'remove leaves an adopted account');
+		$this->assertArrayHasKey('demo_background', $this->accounts->users, 'remove leaves an adopted account');
 	}//end testAServiceAccountThatAppearedIsAdoptedNotDropped()
 
 	public function testAServiceAccountIsMadeWithoutAPasswordAnyoneSeesAndJoinsItsGroup(): void {
@@ -529,8 +529,8 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $report['lost']);
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertSame([], $report['lost']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 	}
 
 	public function testAChangeToAnObjectNotWrittenEarlierIsRefused(): void {
@@ -614,14 +614,14 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$organisation = array_values($this->organisations)[0];
-		$this->assertSame(expected: 107374182400, actual: $organisation->getStorageQuota());
-		$this->assertSame(expected: 5000, actual: $organisation->getRequestQuota());
-		$this->assertSame(expected: ['sanne.devries'], actual: $organisation->getUserIds());
+		$this->assertSame(107374182400, $organisation->getStorageQuota());
+		$this->assertSame(5000, $organisation->getRequestQuota());
+		$this->assertSame(['sanne.devries'], $organisation->getUserIds());
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: 1, actual: $removed['removed']['organisations'], message: 'its members are the set\'s own accounts');
+		$this->assertSame(1, $removed['removed']['organisations'], 'its members are the set\'s own accounts');
 	}//end testAnOrganisationIsCreatedWithItsQuotaAndMembers()
 
 	/**
@@ -636,9 +636,9 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 			$this->app(app: 'openregister', fragment: $file);
 			try {
 				$this->catalogue->gather(set: 'demo');
-				$this->fail(message: 'refused: '.json_encode($extra));
+				$this->fail('refused: '.json_encode($extra));
 			} catch (ExampleSetException $e) {
-				$this->assertStringContainsString(needle: 'OpenRegister organisation', haystack: $e->getMessage());
+				$this->assertStringContainsString('OpenRegister organisation', $e->getMessage());
 			}
 		}
 	}//end testAFaultyQuotaOrMemberRefusesTheSet()

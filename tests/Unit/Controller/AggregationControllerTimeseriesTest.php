@@ -177,7 +177,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$this->runner->method('findSchema')->willReturn($this->createMock(originalClassName: Schema::class));
+		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
 		$this->runner->method('runAdhocByRef')->willReturn(['groups' => [], 'backend' => 'sqlite', 'cached' => false]);
 
 		$seen = null;
@@ -190,10 +190,10 @@ class AggregationControllerTimeseriesTest extends TestCase {
 
 		$response = $this->controller->timeseries(register: 'reg', schema: 'sch');
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: 'startDate', actual: $seen['dateField']);
-		$this->assertSame(expected: '2027-03-01', actual: $seen['from']);
-		$this->assertSame(expected: '2027-04-01', actual: $seen['to']);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame('startDate', $seen['dateField']);
+		$this->assertSame('2027-03-01', $seen['from']);
+		$this->assertSame('2027-04-01', $seen['to']);
 	}//end testThePeriodOnANamedDateFieldReachesTheValidator()
 
 	/**

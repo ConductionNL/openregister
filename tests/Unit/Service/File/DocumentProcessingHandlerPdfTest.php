@@ -48,16 +48,16 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	private function makeHandler(): DocumentProcessingHandler {
 		return new DocumentProcessingHandler(
 			platform: new DocumentProcessingPlatform(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				rootFolder: $this->createMock(IRootFolder::class),
+				userSession: $this->createMock(IUserSession::class),
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapper::class),
-				sanitizer: $this->createMock(originalClassName: OfficeDocumentSanitizer::class),
-				anonymisationLogMapper: $this->createMock(originalClassName: AnonymisationLogMapper::class)
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
+				anonymisationLogMapper: $this->createMock(AnonymisationLogMapper::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end makeHandler()
 
@@ -69,7 +69,7 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	 * @return File&MockObject
 	 */
 	private function makePdfNode(string $content): File {
-		$node = $this->createMock(originalClassName: File::class);
+		$node = $this->createMock(File::class);
 		$node->method('getName')->willReturn('input.pdf');
 		$node->method('getContent')->willReturn($content);
 
@@ -151,7 +151,7 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	 */
 	public function testPdfIsAnonymisedAndMetadataSanitised(): void {
 		$written = null;
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->expects($this->once())
 			->method('newFile')
@@ -159,7 +159,7 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 				function (string $path, $content) use (&$written): File {
 					$this->assertSame('input_replaced.pdf', $path);
 					$written = $content;
-					return $this->createMock(originalClassName: File::class);
+					return $this->createMock(File::class);
 				}
 			);
 
@@ -172,7 +172,7 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 		$this->assertStringStartsWith('%PDF-', $written);
 		$this->assertStringNotContainsString('Piet Author', $written);
 
-		$text = (new PdfExtractor(logger: $this->createMock(originalClassName: LoggerInterface::class)))
+		$text = (new PdfExtractor(logger: $this->createMock(LoggerInterface::class)))
 			->extractText(pdfBytes: $written);
 		$this->assertStringContainsString('[PERSON: 1]', $text);
 		$this->assertStringNotContainsString('Jan Jansen', $text);
@@ -239,12 +239,12 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	 */
 	#[DataProvider('residualProvider')]
 	public function testLenientRunReportsResidualsAndReplacesOutput(string $placeholder, array $expected): void {
-		$existing = $this->createMock(originalClassName: File::class);
+		$existing = $this->createMock(File::class);
 		$existing->expects($this->once())->method('delete');
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->with('out.pdf')->willReturn(true);
 		$folder->method('get')->with('out.pdf')->willReturn($existing);
-		$written = $this->createMock(originalClassName: File::class);
+		$written = $this->createMock(File::class);
 		$folder->expects($this->once())->method('newFile')
 			->with('out.pdf', $this->stringStartsWith('%PDF-'))
 			->willReturn($written);
@@ -268,11 +268,11 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	 * @return void
 	 */
 	public function testStrictRunWithResidualStillWrites(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->expects($this->never())->method('get');
 		$folder->expects($this->once())->method('newFile')
-			->willReturn($this->createMock(originalClassName: File::class));
+			->willReturn($this->createMock(File::class));
 		$node = $this->makePdfNode(
 			content: self::buildPdfWithOps(ops: "BT\n/F1 12 Tf\n72 720 Td\n(Jan) Tj\n200 0 Td\n(Jansen) Tj\nET\n", author: 'x')
 		);

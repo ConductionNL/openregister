@@ -91,16 +91,16 @@ class GdprEntityMapperTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
-		$composite = $this->createMock(originalClassName: ICompositeExpression::class);
+		$composite = $this->createMock(ICompositeExpression::class);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('andX')->willReturn(value: $composite);
 		$expr->method('eq')->willReturn(value: 'eq');
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
@@ -132,7 +132,7 @@ class GdprEntityMapperTest extends TestCase {
 
 		$result = $this->mapper->findOneByValueAndType(value: 'Jan Jansen', type: 'PERSON');
 
-		$this->assertSame(expected: $existing, actual: $result);
+		$this->assertSame($existing, $result);
 
 	}//end testReturnsExistingRow()
 
@@ -148,7 +148,7 @@ class GdprEntityMapperTest extends TestCase {
 
 		$result = $this->mapper->findOneByValueAndType(value: 'Jan Jansen', type: 'PERSON');
 
-		$this->assertNull(actual: $result);
+		$this->assertNull($result);
 
 	}//end testReturnsNullWhenNoMatch()
 
@@ -177,22 +177,22 @@ class GdprEntityMapperTest extends TestCase {
 			->method('warning')
 			->willReturnCallback(
 				callback: function (string $message, array $context): void {
-					$this->assertStringContainsString(needle: 'dedup invariant', haystack: $message);
+					$this->assertStringContainsString('dedup invariant', $message);
 					// PII rule: the value must NOT appear anywhere in the log.
 					foreach ($context as $v) {
 						if (is_string($v) === true) {
-							$this->assertNotSame(expected: 'Jan Jansen', actual: $v);
+							$this->assertNotSame('Jan Jansen', $v);
 						}
 					}
 
-					$this->assertSame(expected: 'PERSON', actual: $context['type']);
-					$this->assertSame(expected: [7, 8], actual: $context['collidingIds']);
+					$this->assertSame('PERSON', $context['type']);
+					$this->assertSame([7, 8], $context['collidingIds']);
 				}
 			);
 
 		$result = $this->mapper->findOneByValueAndType(value: 'Jan Jansen', type: 'PERSON');
 
-		$this->assertSame(expected: $first, actual: $result);
+		$this->assertSame($first, $result);
 
 	}//end testTwoRowsLogsAndReturnsFirst()
 
@@ -214,7 +214,7 @@ class GdprEntityMapperTest extends TestCase {
 
 		$result = $mapper->findOneByValueAndType(value: 'X', type: 'PERSON');
 
-		$this->assertSame(expected: $first, actual: $result);
+		$this->assertSame($first, $result);
 
 	}//end testTwoRowsWithoutLoggerStillSafe()
 }//end class

@@ -138,7 +138,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);
-		$this->ledger = $this->getMockBuilder(className: StoreInstallLedger::class)
+		$this->ledger = $this->getMockBuilder(StoreInstallLedger::class)
 			->disableOriginalConstructor()->onlyMethods(['record', 'installedIn'])->getMock();
 	}//end setUp()
 
@@ -1068,10 +1068,10 @@ class GenericStoreControllerTest extends TestCase {
 				}
 			);
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
-		$this->assertSame(expected: 'setting', actual: $stamps[0]?->property);
-		$this->assertSame(expected: ['larping_skill'], actual: $stamps[0]?->schemas);
-		$this->assertSame(expected: 'world-1', actual: $stamps[0]?->value);
+		$this->assertSame(Http::STATUS_OK, $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
+		$this->assertSame('setting', $stamps[0]?->property);
+		$this->assertSame(['larping_skill'], $stamps[0]?->schemas);
+		$this->assertSame('world-1', $stamps[0]?->value);
 	}//end testAFederatedInstallCarriesTheChosenTarget()
 
 	/**
@@ -1088,7 +1088,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->catalog->expects($this->never())->method(constraint: 'resolve');
 		$this->catalog->expects($this->never())->method(constraint: 'install');
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller(appId: 'decidiq')->install(slug: 'a-set')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(appId: 'decidiq')->install(slug: 'a-set')->getStatus());
 	}//end testAnUndeclaredTargetIsRefused()
 
 	/**
@@ -1104,7 +1104,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, '../other']]);
 		$this->catalog->expects($this->never())->method(constraint: 'install');
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
 	}//end testAMalformedTargetIsRefused()
 
 	/**
@@ -1117,7 +1117,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->manifestLoader->method('loadStore')->willReturn(value: $this->worldStore());
 		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, '../other']]);
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
 	}//end testThePostureIsCheckedBeforeTheTarget()
 
 	/**
@@ -1139,7 +1139,7 @@ class GenericStoreControllerTest extends TestCase {
 
 		$data = $this->controller(appId: 'larpinq')->search()->getData();
 
-		$this->assertSame(expected: ['a-set' => ['world-1']], actual: $data['installed']);
+		$this->assertSame(['a-set' => ['world-1']], $data['installed']);
 	}//end testSearchReportsWhereEachItemIsInstalled()
 
 	/**
@@ -1159,7 +1159,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->catalog->method('install')->willReturn(value: ['success' => true, 'components' => []]);
 		$this->ledger->expects($this->once())->method(constraint: 'record')->with('larpinq', 'a-set', 'world-1');
 
-		$this->assertTrue(condition: $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getData()['success']);
+		$this->assertTrue($this->controller(appId: 'larpinq')->install(slug: 'a-set')->getData()['success']);
 	}//end testAWholeInstallIsRecordedWithItsTarget()
 
 	/**
@@ -1178,6 +1178,6 @@ class GenericStoreControllerTest extends TestCase {
 		);
 		$this->ledger->expects($this->never())->method(constraint: 'record');
 
-		$this->assertFalse(condition: $this->controller()->install(slug: 'vth')->getData()['success']);
+		$this->assertFalse($this->controller()->install(slug: 'vth')->getData()['success']);
 	}//end testAPartialInstallIsNotRecorded()
 }//end class

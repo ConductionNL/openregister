@@ -85,9 +85,9 @@ final class FlowItemPlacementTest extends TestCase {
 		);
 
 		$this->assertCount(
-			expectedCount: 1,
-			haystack: $placeItems['build-blocked'],
-			message: 'the routed item should land on the place its output tag names'
+			1,
+			$placeItems['build-blocked'],
+			'the routed item should land on the place its output tag names'
 		);
 
 		// A DIFFERENT branch of the same pass now fires with nothing, and it
@@ -98,9 +98,9 @@ final class FlowItemPlacementTest extends TestCase {
 		);
 
 		$this->assertCount(
-			expectedCount: 1,
-			haystack: ($placeItems['build-blocked'] ?? []),
-			message: 'a firing that produced no items must not erase a shared output place'
+			1,
+			($placeItems['build-blocked'] ?? []),
+			'a firing that produced no items must not erase a shared output place'
 		);
 
 	}//end testAnEmptyFiringDoesNotEraseAnotherBranchesItems()
@@ -122,9 +122,9 @@ final class FlowItemPlacementTest extends TestCase {
 		);
 
 		$this->assertArrayNotHasKey(
-			key: 'gate',
-			array: $placeItems,
-			message: 'the input place a firing consumed must be cleared even when it produced nothing'
+			'gate',
+			$placeItems,
+			'the input place a firing consumed must be cleared even when it produced nothing'
 		);
 
 	}//end testAnEmptyFiringStillClearsItsOwnInputPlaces()
@@ -148,11 +148,11 @@ final class FlowItemPlacementTest extends TestCase {
 		);
 
 		$this->assertArrayNotHasKey(
-			key: 'not-taken',
-			array: $placeItems,
-			message: 'an exit the token did not reach must not keep stale items'
+			'not-taken',
+			$placeItems,
+			'an exit the token did not reach must not keep stale items'
 		);
-		$this->assertCount(expectedCount: 1, haystack: $placeItems['taken']);
+		$this->assertCount(1, $placeItems['taken']);
 
 	}//end testAProductiveFiringStillClearsTheBranchesItDidNotTake()
 
@@ -173,8 +173,8 @@ final class FlowItemPlacementTest extends TestCase {
 			placeItems: ['split' => [$item]]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $placeItems['left']);
-		$this->assertCount(expectedCount: 1, haystack: $placeItems['right']);
+		$this->assertCount(1, $placeItems['left']);
+		$this->assertCount(1, $placeItems['right']);
 
 	}//end testAnUntaggedItemStillReachesEveryTakenOutput()
 

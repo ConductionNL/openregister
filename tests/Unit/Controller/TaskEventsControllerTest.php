@@ -99,10 +99,10 @@ class TaskEventsControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
-		$this->links = $this->createMock(originalClassName: CalendarLinkService::class);
-		$this->events = $this->createMock(originalClassName: CalendarEventService::class);
+		$this->tasks = $this->createMock(TaskService::class);
+		$this->authorization = $this->createMock(TaskAuthorizationService::class);
+		$this->links = $this->createMock(CalendarLinkService::class);
+		$this->events = $this->createMock(CalendarEventService::class);
 	}//end setUp()
 
 	/**
@@ -113,12 +113,12 @@ class TaskEventsControllerTest extends TestCase {
 	 * @return TaskEventsController The controller under test.
 	 */
 	private function controller(array $params = []): TaskEventsController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return TaskEventsControllerFactory::create(
@@ -207,7 +207,7 @@ class TaskEventsControllerTest extends TestCase {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$absent = $this->controller()->index(uuid: 't-1');
 
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
+		$this->tasks = $this->createMock(TaskService::class);
 		$this->givenUnreadable();
 		$hidden = $this->controller()->index(uuid: 't-1');
 

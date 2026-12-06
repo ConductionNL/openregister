@@ -63,10 +63,10 @@ final class EndNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->node = new EndNode($l10n, $this->createMock(originalClassName: IURLGenerator::class));
+		$this->node = new EndNode($l10n, $this->createMock(IURLGenerator::class));
 
 	}//end setUp()
 

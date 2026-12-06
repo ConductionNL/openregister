@@ -72,8 +72,8 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('uuid-case-1');
 
-		$this->watchers = $this->createMock(originalClassName: ObjectWatchersInterface::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandlerInterface::class);
+		$this->watchers = $this->createMock(ObjectWatchersInterface::class);
+		$this->permissions = $this->createMock(PermissionHandlerInterface::class);
 	}//end setUp()
 
 	/**
@@ -82,7 +82,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 	 * @return NotificationRecipientResolver
 	 */
 	private function makeResolver(): NotificationRecipientResolver {
-		$container = $this->createMock(originalClassName: IServerContainer::class);
+		$container = $this->createMock(IServerContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				if ($id === ObjectWatchersInterface::class) {
@@ -97,13 +97,13 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 			}
 		);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('userExists')->willReturn(true);
 
 		return new NotificationRecipientResolver(
 			$userManager,
-			$this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(IGroupManager::class),
+			$this->createMock(LoggerInterface::class),
 			$container
 		);
 	}//end makeResolver()
@@ -119,7 +119,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertEqualsCanonicalizing(expected: ['teamlead', 'clerk'], actual: $uids);
+		$this->assertEqualsCanonicalizing(['teamlead', 'clerk'], $uids);
 	}//end testWatchersAreResolvedToUids()
 
 	/**
@@ -139,7 +139,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 			new RecipientSource([], $this->object, [], [])
 		);
 
-		$this->assertSame(expected: ['teamlead'], actual: $uids);
+		$this->assertSame(['teamlead'], $uids);
 	}//end testAWatcherWhoIsAlsoTheAssigneeIsToldOnce()
 
 	/**
@@ -157,7 +157,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: ['teamlead'], actual: $uids);
+		$this->assertSame(['teamlead'], $uids);
 	}//end testAWatcherWhoLostReadIsSkippedAndDropped()
 
 	/**
@@ -174,7 +174,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertEqualsCanonicalizing(expected: ['teamlead', 'clerk'], actual: $uids);
+		$this->assertEqualsCanonicalizing(['teamlead', 'clerk'], $uids);
 	}//end testAnOpenReadRuleDropsNobody()
 
 	/**
@@ -187,7 +187,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testAnUnwatchedObjectAddressesNobody()
 
 	/**
@@ -201,7 +201,7 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], null, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testNoObjectMeansNoRecipients()
 
 	/**
@@ -214,6 +214,6 @@ class NotificationRecipientResolverWatchersTest extends TestCase {
 
 		$uids = $this->makeResolver()->resolve([['watchers' => true]], new RecipientSource([], $this->object, [], []));
 
-		$this->assertSame(expected: [], actual: $uids);
+		$this->assertSame([], $uids);
 	}//end testAFailingLookupFailsClosed()
 }//end class

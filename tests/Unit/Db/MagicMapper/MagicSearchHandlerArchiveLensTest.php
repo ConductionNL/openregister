@@ -205,12 +205,12 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @return MagicSearchHandler The handler.
 	 */
 	private function handlerWithDb(): MagicSearchHandler {
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn(
-			$this->createMock(originalClassName: IDBConnection::class)
+			$this->createMock(IDBConnection::class)
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
 
@@ -218,25 +218,25 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 		// RBAC double that answers an empty array makes the production code
 		// read a key that is not there — a warning about the DOUBLE, mistakable
 		// for one about the subject.
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('buildRbacConditionsSql')->willReturn(['bypass' => true, 'conditions' => []]);
 
 		// Tenancy waved through for the same reason RBAC is: this test is about
 		// the archive condition. An organisation double that answers nothing
 		// makes the renderer fail closed and add `1 = 0`, which is correct
 		// behaviour and irrelevant noise here.
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn(
 			['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []]
 		);
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$rbac,
 			$organisation,
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
+			$this->createMock(SchemaTypeConverter::class),
+			$this->createMock(DateTimeNormalizer::class),
 			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 	}//end handlerWithDb()

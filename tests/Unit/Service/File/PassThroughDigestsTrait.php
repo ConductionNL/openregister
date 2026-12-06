@@ -41,7 +41,7 @@ trait PassThroughDigestsTrait {
 	 */
 	private function passThroughDigests(): PublishedDigestService&MockObject {
 		$record = new FileDigest();
-		$digests = $this->createMock(originalClassName: PublishedDigestService::class);
+		$digests = $this->createMock(PublishedDigestService::class);
 		$digests->method('publishSealed')->willReturnCallback(
 			static function (mixed $object, mixed $file, Closure $makePublic) use ($record): FileDigest {
 				$makePublic();

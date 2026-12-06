@@ -168,29 +168,29 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'omgevingsvergunning', 'data' => self::flow()]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->flows, message: 'the check writes no flow');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->flows, 'the check writes no flow');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/omgevingsvergunning' => 'created'], actual: $report['flows']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/omgevingsvergunning' => 'created'], $report['flows']);
 
 		$flow = array_values($this->flows)[0];
-		$this->assertSame(expected: 'alpha', actual: $flow->getApp());
-		$this->assertSame(expected: 'Omgevingsvergunning regulier', actual: $flow->getName());
-		$this->assertFalse(condition: (bool) $flow->getEnabled(), message: 'an example flow does not run until adopted');
-		$this->assertSame(expected: 'org-1', actual: $flow->getOrganisation());
-		$this->assertSame(expected: ['x' => 30, 'y' => 130], actual: $flow->getNodes()[1]['position']);
-		$this->assertSame(expected: [$flow->getUuid()], actual: $this->publishedFlows);
+		$this->assertSame('alpha', $flow->getApp());
+		$this->assertSame('Omgevingsvergunning regulier', $flow->getName());
+		$this->assertFalse((bool) $flow->getEnabled(), 'an example flow does not run until adopted');
+		$this->assertSame('org-1', $flow->getOrganisation());
+		$this->assertSame(['x' => 30, 'y' => 130], $flow->getNodes()[1]['position']);
+		$this->assertSame([$flow->getUuid()], $this->publishedFlows);
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: ['alpha/omgevingsvergunning' => 'kept'], actual: $again['flows']);
-		$this->assertCount(expectedCount: 1, haystack: $this->flows);
+		$this->assertSame(['alpha/omgevingsvergunning' => 'kept'], $again['flows']);
+		$this->assertCount(1, $this->flows);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['flows']);
-		$this->assertSame(expected: [], actual: $this->flows);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(1, $removed['removed']['flows']);
+		$this->assertSame([], $this->flows);
 	}//end testAFlowIsWrittenOnceSwitchedOffAndPublishedAndTakenAwayOnRemove()
 
 	/**
@@ -217,13 +217,13 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$flow = array_values($this->flows)[0];
 		$type = $this->store->find(table: new RegisterSchemaRef(register: 'cases', schema: 'caseType'), filters: [])[0];
-		$this->assertSame(expected: [$flow->getUuid()], actual: $type['startableFlows']);
+		$this->assertSame([$flow->getUuid()], $type['startableFlows']);
 	}//end testAChangeQuotesAFlowOfItsFragment()
 
 	/**
@@ -247,8 +247,8 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		]);
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'cannot resolve', haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('cannot resolve', $refusals[0]);
 	}//end testAChangeQuotingAnUnknownFlowIsRefused()
 
 	/**
@@ -267,28 +267,28 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'bevestiging', 'data' => self::flow(extra: ['runs' => $runs])]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->flowRuns, message: 'the check writes no run');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->flowRuns, 'the check writes no run');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 
 		$flow   = array_values($this->flows)[0];
 		$stored = array_values($this->flowRuns);
-		$this->assertCount(expectedCount: 2, haystack: $stored);
-		$this->assertSame(expected: $flow->getUuid(), actual: $stored[0]->getFlowId());
-		$this->assertSame(expected: 'completed', actual: $stored[0]->getStatus());
-		$this->assertSame(expected: 'case-1', actual: $stored[0]->getSubjectUuid());
-		$this->assertSame(expected: 'org-1', actual: $stored[0]->getOrganisation());
-		$this->assertSame(expected: 'pieter', actual: $stored[0]->getTriggeredBy());
-		$this->assertSame(expected: '2026-10-03 14:32', actual: $stored[0]->getCreated()->format('Y-m-d H:i'));
-		$this->assertSame(expected: 'Berichtenbox niet bereikbaar', actual: $stored[1]->getError());
+		$this->assertCount(2, $stored);
+		$this->assertSame($flow->getUuid(), $stored[0]->getFlowId());
+		$this->assertSame('completed', $stored[0]->getStatus());
+		$this->assertSame('case-1', $stored[0]->getSubjectUuid());
+		$this->assertSame('org-1', $stored[0]->getOrganisation());
+		$this->assertSame('pieter', $stored[0]->getTriggeredBy());
+		$this->assertSame('2026-10-03 14:32', $stored[0]->getCreated()->format('Y-m-d H:i'));
+		$this->assertSame('Berichtenbox niet bereikbaar', $stored[1]->getError());
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 2, haystack: $this->flowRuns, message: 'a kept flow writes its runs once');
+		$this->assertCount(2, $this->flowRuns, 'a kept flow writes its runs once');
 
 		$this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $this->flowRuns);
+		$this->assertSame([], $this->flowRuns);
 	}//end testAFlowCarriesFinishedRunsThatGoWithIt()
 
 	/**
@@ -301,12 +301,12 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'concept', 'data' => self::flow(extra: ['publish' => false])]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: [], actual: $this->publishedFlows);
+		$this->assertSame([], $this->publishedFlows);
 
 		$this->flows = [];
 		$report      = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertContains(needle: 'flow alpha/concept', haystack: $report['missing']);
-		$this->assertFalse(condition: $report['ok']);
+		$this->assertContains('flow alpha/concept', $report['missing']);
+		$this->assertFalse($report['ok']);
 	}//end testADraftFlowIsNotPublishedAndALostOneIsReportedMissing()
 
 	/**
@@ -335,19 +335,19 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$plan   = ($this->catalogue->gather(set: 'demo') + ['refresh' => true]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertSame(expected: ['alpha/omgevingsvergunning' => 'refreshed'], actual: $report['flows']);
-		$this->assertSame(expected: [$uuid], actual: array_keys($this->flows), message: 'the flow keeps its uuid');
-		$this->assertSame(expected: 'Regulier', actual: $this->flows[$uuid]->getName());
-		$this->assertSame(expected: ['x' => 196, 'y' => 260], actual: $this->flows[$uuid]->getNodes()[1]['position']);
-		$this->assertTrue(condition: (bool) $this->flows[$uuid]->getEnabled(), message: 'a refresh leaves the flow on or off');
-		$this->assertSame(expected: [$uuid, $uuid], actual: $this->publishedFlows, message: 'the changed flow is published again');
+		$this->assertSame(['alpha/omgevingsvergunning' => 'refreshed'], $report['flows']);
+		$this->assertSame([$uuid], array_keys($this->flows), 'the flow keeps its uuid');
+		$this->assertSame('Regulier', $this->flows[$uuid]->getName());
+		$this->assertSame(['x' => 196, 'y' => 260], $this->flows[$uuid]->getNodes()[1]['position']);
+		$this->assertTrue((bool) $this->flows[$uuid]->getEnabled(), 'a refresh leaves the flow on or off');
+		$this->assertSame([$uuid, $uuid], $this->publishedFlows, 'the changed flow is published again');
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: [$uuid, $uuid], actual: $this->publishedFlows, message: 'an unchanged flow is not published again');
+		$this->assertSame([$uuid, $uuid], $this->publishedFlows, 'an unchanged flow is not published again');
 
 		$this->flows = [];
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 1, haystack: $this->flows, message: 'a flow that is gone is written again');
+		$this->assertCount(1, $this->flows, 'a flow that is gone is written again');
 	}//end testARefreshUpdatesAHeldFlowWhereItIs()
 
 	/**
@@ -363,10 +363,10 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'bad', 'data' => $data]]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: '"bad"', haystack: $refusals[0]);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->flows);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('"bad"', $refusals[0]);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->flows);
 	}//end testACheckRefusesAFaultyFlowAndWritesNothing()
 
 	/**
@@ -385,17 +385,17 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$flow = array_values($this->flows)[0];
-		$this->assertSame(expected: 'dossiq-planned-follow-up', actual: $flow->getApplicationSlug());
-		$this->assertTrue(condition: (bool) $flow->getEnabled());
+		$this->assertSame('dossiq-planned-follow-up', $flow->getApplicationSlug());
+		$this->assertTrue((bool) $flow->getEnabled());
 		$this->assertSame(
-			expected: [['uuid' => (string) $flow->getUuid(), 'enabled' => true, 'published' => true]],
-			actual: $this->flowUpdates,
-			message: 'switched on once, after it was published'
+			[['uuid' => (string) $flow->getUuid(), 'enabled' => true, 'published' => true]],
+			$this->flowUpdates,
+			'switched on once, after it was published'
 		);
 	}//end testAFlowMayNameItsApplicationAndBeSwitchedOn()
 
@@ -410,9 +410,9 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'k', 'data' => self::flow(extra: ['enabled' => false])]]]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertFalse(condition: (bool) array_values($this->flows)[0]->getEnabled());
-		$this->assertSame(expected: [], actual: $this->flowUpdates);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertFalse((bool) array_values($this->flows)[0]->getEnabled());
+		$this->assertSame([], $this->flowUpdates);
 	}//end testAFlowThatDoesNotSayItIsOnStaysOff()
 
 	/**
@@ -432,18 +432,18 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['flows' => [['key' => 'reeks', 'data' => self::flow(extra: ['nodes' => $nodes])]]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$flow = array_values($this->flows)[0];
 		$uuid = (string) $flow->getUuid();
-		$this->assertSame(expected: ['handoffSource' => 'planned-series:'.$uuid, 'series' => $uuid], actual: $flow->getNodes()[1]['config']);
+		$this->assertSame(['handoffSource' => 'planned-series:'.$uuid, 'series' => $uuid], $flow->getNodes()[1]['config']);
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $this->today()));
 		$refreshed = $this->flows[$uuid]->getNodes()[1]['config']['handoffSource'];
-		$this->assertSame(expected: 'planned-series:'.$uuid, actual: $refreshed, message: 'a refresh keeps it');
-		$this->assertSame(expected: [$uuid], actual: $this->publishedFlows, message: 'the refresh found nothing changed');
+		$this->assertSame('planned-series:'.$uuid, $refreshed, 'a refresh keeps it');
+		$this->assertSame([$uuid], $this->publishedFlows, 'the refresh found nothing changed');
 	}//end testAFlowQuotesItsOwnUuid()
 
 	/**
@@ -463,8 +463,8 @@ class ExampleSetFlowsTest extends ExampleSetTestCase {
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'cannot resolve {{flow:self}}', haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('cannot resolve {{flow:self}}', $refusals[0]);
 	}//end testSelfOutsideAFlowIsRefused()
 
 	/**

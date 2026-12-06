@@ -85,8 +85,8 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 		$schema = $this->schema(configuration: $configuration);
 
 		$this->assertSame(
-			expected: (new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration()),
-			actual: $schema->getUpsertKeys()
+			(new UniqueConstraintEvaluator())->upsertKeys(configuration: $schema->getConfiguration()),
+			$schema->getUpsertKeys()
 		);
 	}//end testUpsertKeysMatchTheEvaluator()
 
@@ -104,12 +104,12 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 		$entries = new VocabularyEntries();
 
 		$this->assertSame(
-			expected: $entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'),
-			actual: $schema->getLinkRoles()
+			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'linkRoles'),
+			$schema->getLinkRoles()
 		);
 		$this->assertSame(
-			expected: $entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'),
-			actual: $schema->getPartyKinds()
+			$entries->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds'),
+			$schema->getPartyKinds()
 		);
 	}//end testVocabulariesMatchVocabularyEntries()
 
@@ -121,8 +121,8 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	public function testUpsertKeysAreTheRefuseConstraints(): void {
 		$keys = (new UniqueConstraintEvaluator())->upsertKeys(configuration: self::configurations()['refuse, report and legacy'][0]);
 
-		$this->assertSame(expected: ['zaaknummer+gemeentecode', 'nummer'], actual: $keys);
-		$this->assertSame(expected: [], actual: (new UniqueConstraintEvaluator())->upsertKeys(configuration: null));
+		$this->assertSame(['zaaknummer+gemeentecode', 'nummer'], $keys);
+		$this->assertSame([], (new UniqueConstraintEvaluator())->upsertKeys(configuration: null));
 	}//end testUpsertKeysAreTheRefuseConstraints()
 
 	/**
@@ -133,8 +133,8 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	public function testTheEntityMethodsAreDeprecated(): void {
 		foreach (['getUpsertKeys', 'getLinkRoles', 'getPartyKinds', 'validateAuthorization'] as $name) {
 			$method = new ReflectionMethod(Schema::class, $name);
-			$this->assertTrue(condition: $method->isPublic(), message: $name);
-			$this->assertStringContainsString(needle: '@deprecated', haystack: (string)$method->getDocComment(), message: $name);
+			$this->assertTrue($method->isPublic(), $name);
+			$this->assertStringContainsString('@deprecated', (string)$method->getDocComment(), $name);
 		}
 	}//end testTheEntityMethodsAreDeprecated()
 }//end class

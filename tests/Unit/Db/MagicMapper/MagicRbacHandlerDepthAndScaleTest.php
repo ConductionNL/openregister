@@ -158,22 +158,22 @@ class MagicRbacHandlerDepthAndScaleTest extends TestCase {
 	 * @return MagicRbacHandler The emitter under test.
 	 */
 	private function listHandler(string $mode = DenyEnforcementMode::MODE_ENFORCING): MagicRbacHandler {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($mode);
 
 		return new MagicRbacHandler(
 			identity: new MagicMapperIdentity(
 				userSession: $this->session(),
 				groupManager: $this->groupManager(),
-				userManager: $this->createMock(originalClassName: IUserManager::class)
+				userManager: $this->createMock(IUserManager::class)
 			),
 			settings: new MagicRbacSettings(
 				appConfig: $appConfig,
 				denyEnforcementMode: new DenyEnforcementMode($appConfig, new NullLogger())
 			),
 			support: new MagicRbacSupport(
-				conditionMatcher: $this->createMock(originalClassName: ConditionMatcher::class),
-				container: $this->createMock(originalClassName: ContainerInterface::class),
+				conditionMatcher: $this->createMock(ConditionMatcher::class),
+				container: $this->createMock(ContainerInterface::class),
 				logger: new NullLogger()
 			),
 			resolvers: new RbacResolvers(
@@ -190,13 +190,13 @@ class MagicRbacHandlerDepthAndScaleTest extends TestCase {
 	 * @return PermissionHandler The evaluator under test.
 	 */
 	private function objectHandler(): PermissionHandler {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(self::CALLER);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(false);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_ENFORCING);
 
@@ -204,12 +204,12 @@ class MagicRbacHandlerDepthAndScaleTest extends TestCase {
 			$this->session(),
 			$userManager,
 			$this->groupManager(),
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
-			$this->createMock(originalClassName: ConditionMatcher::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
+			$this->createMock(ConditionMatcher::class),
 			$appConfig,
 			new NullLogger(),
-			$this->createMock(originalClassName: ContainerInterface::class),
+			$this->createMock(ContainerInterface::class),
 			null,
 			null,
 			null,
@@ -224,10 +224,10 @@ class MagicRbacHandlerDepthAndScaleTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function session(): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(self::CALLER);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -239,7 +239,7 @@ class MagicRbacHandlerDepthAndScaleTest extends TestCase {
 	 * @return IGroupManager The group manager.
 	 */
 	private function groupManager(): IGroupManager {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn([self::GROUP]);
 
 		return $groupManager;

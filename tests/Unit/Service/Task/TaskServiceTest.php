@@ -341,10 +341,10 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
 
-		$this->assertSame(expected: $at, actual: $created->getCreated());
-		$this->assertCount(expectedCount: 1, haystack: $audited);
-		$this->assertSame(expected: 'create', actual: $audited[0]->getAction());
-		$this->assertSame(expected: $at, actual: $audited[0]->getCreated());
+		$this->assertSame($at, $created->getCreated());
+		$this->assertCount(1, $audited);
+		$this->assertSame('create', $audited[0]->getAction());
+		$this->assertSame($at, $audited[0]->getCreated());
 	}//end testAnImportDatesTheTaskAndItsCreateAuditEntry()
 
 	/**
@@ -360,8 +360,8 @@ class TaskServiceTest extends TestCase {
 
 		$created = $this->service()->import(data: ['title' => 'Taak'], actor: 'rita');
 
-		$this->assertNull(actual: $created->getCreated());
-		$this->assertNull(actual: $audited[0]->getCreated());
+		$this->assertNull($created->getCreated());
+		$this->assertNull($audited[0]->getCreated());
 	}//end testAnImportWithoutAMomentLeavesTheStampsToTheMappers()
 
 	/**
@@ -430,7 +430,7 @@ class TaskServiceTest extends TestCase {
 			actor: 'rita'
 		);
 
-		$this->assertSame(expected: [['kind' => 'group', 'ref' => 'reviewers']], actual: $captured);
+		$this->assertSame([['kind' => 'group', 'ref' => 'reviewers']], $captured);
 	}//end testANonStringCandidateGroupIsNotIndexed()
 
 	/**

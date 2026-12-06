@@ -198,7 +198,7 @@ class MagicBulkHandlerDateNormalizationTest extends TestCase {
 			properties: ['sourceLastChecked' => ['type' => 'string', 'format' => 123]]
 		);
 
-		$this->assertSame(expected: '2026-10-13T14:50:03+00:00', actual: $row['source_last_checked']);
+		$this->assertSame('2026-10-13T14:50:03+00:00', $row['source_last_checked']);
 	}
 
 	public function testADateTimeInterfaceValueIsAlsoNormalized(): void {

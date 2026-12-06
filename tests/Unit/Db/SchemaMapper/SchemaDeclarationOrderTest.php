@@ -56,7 +56,7 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 */
 	public function testTheSlotsRunInThisOrder(): void {
 		$this->assertSame(
-			expected: [
+			[
 				'LIFECYCLE', 'DECLARED_ACTIONS', 'MDTO_MAPPING', 'AGGREGATIONS', 'CALCULATIONS', 'CONSENT', 'RELATIONS',
 				'DEPENDENT_VALUES', 'REFERENCE_LOOPS', 'NAMED_CONDITIONS', 'ADMINISTERED_VALIDATIONS', 'RELATIVE_TIME_CALENDARS',
 				'QUALITY', 'DEDUP', 'UNIQUE_HINT', 'IDENTITY', 'HINGE', 'SURVIVORSHIP', 'MERGE', 'PARTY', 'NOTIFICATIONS',
@@ -65,13 +65,13 @@ final class SchemaDeclarationOrderTest extends TestCase {
 				'AUTHORIZATION', 'HIERARCHY', 'DEPARTMENT_MATRIX', 'REVEAL_AUDIT', 'CLASSIFICATION', 'BREAK_GLASS', 'RELATIONSHIP_GRANTS', 'CONFIDENTIALITY',
 				'ORGANISATION', 'REVERSIBILITY', 'REVIEW',
 			],
-			actual: array_keys(SchemaDeclarationOrder::slots())
+			array_keys(SchemaDeclarationOrder::slots())
 		);
 
 		$positions = array_values(SchemaDeclarationOrder::slots());
 		$sorted    = $positions;
 		sort($sorted);
-		$this->assertSame(expected: $sorted, actual: $positions);
+		$this->assertSame($sorted, $positions);
 	}//end testTheSlotsRunInThisOrder()
 
 	/**
@@ -88,16 +88,16 @@ final class SchemaDeclarationOrderTest extends TestCase {
 		}
 
 		$event = new SchemaDeclarationChecksEvent();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		foreach (ProcessDeclarationChecksDispatcher::listeners(logger: new NullLogger(), container: $container) as $listener) {
 			$listener->handle(event: $event);
 		}
 		$contributed = array_map(static fn ($check): int => $check->position(), $event->checks());
 
-		$this->assertSame(expected: [], actual: array_intersect($own, $contributed), message: 'No slot is claimed twice');
+		$this->assertSame([], array_intersect($own, $contributed), 'No slot is claimed twice');
 		$filled = array_merge($own, $contributed);
 		sort($filled);
-		$this->assertSame(expected: array_values(SchemaDeclarationOrder::slots()), actual: $filled);
+		$this->assertSame(array_values(SchemaDeclarationOrder::slots()), $filled);
 	}//end testEverySlotIsFilledOnce()
 
 	/**
@@ -145,7 +145,7 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			$thrown = $e;
 		}
 
-		$this->assertInstanceOf(expected: $refusal, actual: $thrown);
+		$this->assertInstanceOf($refusal, $thrown);
 	}//end testTheFirstFaultInSlotOrderRefusesTheSave()
 
 	/**
@@ -198,8 +198,8 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			$thrown = $e;
 		}
 
-		$this->assertNotNull(actual: $thrown);
-		$this->assertStringStartsWith(prefix: $prefix, string: $thrown->getMessage());
+		$this->assertNotNull($thrown);
+		$this->assertStringStartsWith($prefix, $thrown->getMessage());
 	}//end testTheFirstExchangeFaultInSlotOrderRefusesTheSave()
 
 	/**
@@ -257,8 +257,8 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			$thrown = $e;
 		}
 
-		$this->assertInstanceOf(expected: $refusal, actual: $thrown);
-		$this->assertStringStartsWith(prefix: $names, string: $thrown->getMessage());
+		$this->assertInstanceOf($refusal, $thrown);
+		$this->assertStringStartsWith($names, $thrown->getMessage());
 	}//end testTheFirstDeclarationFaultInSlotOrderRefusesTheSave()
 
 	/**
@@ -343,8 +343,8 @@ final class SchemaDeclarationOrderTest extends TestCase {
 			$thrown = $e;
 		}
 
-		$this->assertInstanceOf(expected: $refusal, actual: $thrown);
-		$this->assertStringStartsWith(prefix: $message, string: $thrown->getMessage());
+		$this->assertInstanceOf($refusal, $thrown);
+		$this->assertStringStartsWith($message, $thrown->getMessage());
 	}//end testTheFirstConfigurationFaultInSlotOrderRefusesTheSave()
 
 	/**
@@ -371,16 +371,16 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 */
 	private function mapper(): SchemaMapper {
 		return new SchemaMapper(
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			tenancy: new TenancyServices(
-				organisationMapper: $this->createMock(originalClassName: OrganisationMapper::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				organisationMapper: $this->createMock(OrganisationMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class)
 			),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			services: new SchemaMapperServices(
 				eventDispatcher: new ProcessDeclarationChecksDispatcher(),
-				validator: $this->createMock(originalClassName: PropertyValidatorHandler::class),
+				validator: $this->createMock(PropertyValidatorHandler::class),
 				logger: new NullLogger()
 			)
 		);

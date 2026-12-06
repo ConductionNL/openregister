@@ -45,10 +45,10 @@ final class RandomSequenceCodeTest extends TestCase {
 		$code = new RandomSequenceCode(alphabet: '0123456789', length: 3, key: 'k1');
 		$codes = array_map(static fn (int $n): string => $code->encode(number: $n), range(1, 1000));
 
-		$this->assertSame(expected: 1000, actual: $code->capacity());
-		$this->assertCount(expectedCount: 1000, haystack: array_unique($codes));
+		$this->assertSame(1000, $code->capacity());
+		$this->assertCount(1000, array_unique($codes));
 		foreach ($codes as $value) {
-			$this->assertMatchesRegularExpression(pattern: '/^[0-9]{3}$/', string: $value);
+			$this->assertMatchesRegularExpression('/^[0-9]{3}$/', $value);
 		}
 	}//end testEveryNumberOfTheSpaceGetsItsOwnCode()
 
@@ -61,7 +61,7 @@ final class RandomSequenceCodeTest extends TestCase {
 		$code = new RandomSequenceCode(alphabet: 'ABC', length: 4, key: 'k1');
 		$codes = array_map(static fn (int $n): string => $code->encode(number: $n), range(1, 81));
 
-		$this->assertCount(expectedCount: 81, haystack: array_unique($codes));
+		$this->assertCount(81, array_unique($codes));
 	}//end testAnOddSizedSpaceIsCoveredExactly()
 
 	/**
@@ -76,8 +76,8 @@ final class RandomSequenceCodeTest extends TestCase {
 		$numbers = range(1, 20);
 
 		$mine = array_map(static fn (int $n): string => $first->encode(number: $n), $numbers);
-		$this->assertSame(expected: $mine, actual: array_map(static fn (int $n): string => $again->encode(number: $n), $numbers));
-		$this->assertNotSame(expected: $mine, actual: array_map(static fn (int $n): string => $other->encode(number: $n), $numbers));
+		$this->assertSame($mine, array_map(static fn (int $n): string => $again->encode(number: $n), $numbers));
+		$this->assertNotSame($mine, array_map(static fn (int $n): string => $other->encode(number: $n), $numbers));
 	}//end testTheCodesDependOnTheKey()
 
 	/**
@@ -91,8 +91,8 @@ final class RandomSequenceCodeTest extends TestCase {
 		$sorted = $codes;
 		sort($sorted);
 
-		$this->assertNotSame(expected: $sorted, actual: $codes);
-		$this->assertNotSame(expected: '0000000001', actual: $codes[0]);
+		$this->assertNotSame($sorted, $codes);
+		$this->assertNotSame('0000000001', $codes[0]);
 	}//end testConsecutiveNumbersAreNotInOrder()
 
 	/**
@@ -104,7 +104,7 @@ final class RandomSequenceCodeTest extends TestCase {
 		$code = new RandomSequenceCode(alphabet: '01', length: 2, key: 'k1');
 		$code->encode(number: 4);
 
-		$this->expectException(exception: OverflowException::class);
+		$this->expectException(OverflowException::class);
 		$code->encode(number: 5);
 	}//end testANumberPastTheSpaceIsRefused()
 
@@ -114,7 +114,7 @@ final class RandomSequenceCodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testZeroIsRefused(): void {
-		$this->expectException(exception: OverflowException::class);
+		$this->expectException(OverflowException::class);
 		(new RandomSequenceCode(alphabet: '01', length: 2, key: 'k1'))->encode(number: 0);
 	}//end testZeroIsRefused()
 
@@ -142,7 +142,7 @@ final class RandomSequenceCodeTest extends TestCase {
 	 */
 	#[DataProvider('refusedShapes')]
 	public function testAnUnusableShapeIsRefused(string $alphabet, int $length, string $key): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 		new RandomSequenceCode(alphabet: $alphabet, length: $length, key: $key);
 	}//end testAnUnusableShapeIsRefused()
 }//end class

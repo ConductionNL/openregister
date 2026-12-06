@@ -65,8 +65,8 @@ final class ObjectStateControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->handler = $this->createMock(originalClassName: ArchiveHandler::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->handler = $this->createMock(ArchiveHandler::class);
+		$this->request = $this->createMock(IRequest::class);
 	}//end setUp()
 
 	/**
@@ -77,11 +77,11 @@ final class ObjectStateControllerTest extends TestCase {
 	 * @return ObjectStateController The controller.
 	 */
 	private function controller(bool $signedIn = true): ObjectStateController {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('anna');
 		}
 

@@ -28,7 +28,7 @@ class AppIdentityTest extends TestCase {
 		$infoXml = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
 		preg_match('#<id>([^<]+)</id>#', $infoXml, $match);
 
-		$this->assertSame(expected: $match[1], actual: AppIdentity::APP_ID);
-		$this->assertSame(expected: AppIdentity::APP_ID, actual: Application::APP_ID);
+		$this->assertSame($match[1], AppIdentity::APP_ID);
+		$this->assertSame(AppIdentity::APP_ID, Application::APP_ID);
 	}//end testBothNamesGiveTheInfoXmlId()
 }//end class

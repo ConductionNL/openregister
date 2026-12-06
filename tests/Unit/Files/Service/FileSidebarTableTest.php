@@ -56,7 +56,7 @@ class FileSidebarTableTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTableIsNamedAfterRegisterAndSchema(): void {
-		$this->assertSame(expected: 'openregister_table_5_7', actual: $this->table(registerTitle: 'Zaken', schemaTitle: 'Zaak')->tableName());
+		$this->assertSame('openregister_table_5_7', $this->table(registerTitle: 'Zaken', schemaTitle: 'Zaak')->tableName());
 	}//end testTheTableIsNamedAfterRegisterAndSchema()
 
 	/**
@@ -67,8 +67,8 @@ class FileSidebarTableTest extends TestCase {
 	public function testTheSummariesCarryIdAndTitle(): void {
 		$table = $this->table(registerTitle: 'Zaken', schemaTitle: 'Zaak');
 
-		$this->assertSame(expected: ['id' => 5, 'title' => 'Zaken'], actual: $table->registerSummary());
-		$this->assertSame(expected: ['id' => 7, 'title' => 'Zaak'], actual: $table->schemaSummary());
+		$this->assertSame(['id' => 5, 'title' => 'Zaken'], $table->registerSummary());
+		$this->assertSame(['id' => 7, 'title' => 'Zaak'], $table->schemaSummary());
 	}//end testTheSummariesCarryIdAndTitle()
 
 	/**
@@ -79,7 +79,7 @@ class FileSidebarTableTest extends TestCase {
 	public function testWithoutATitleTheSummaryNamesKindAndId(): void {
 		$table = $this->table(registerTitle: null, schemaTitle: null);
 
-		$this->assertSame(expected: ['id' => 5, 'title' => 'Register 5'], actual: $table->registerSummary());
-		$this->assertSame(expected: ['id' => 7, 'title' => 'Schema 7'], actual: $table->schemaSummary());
+		$this->assertSame(['id' => 5, 'title' => 'Register 5'], $table->registerSummary());
+		$this->assertSame(['id' => 7, 'title' => 'Schema 7'], $table->schemaSummary());
 	}//end testWithoutATitleTheSummaryNamesKindAndId()
 }//end class

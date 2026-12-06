@@ -209,7 +209,7 @@ class OrganisationLifecycleAuditTest extends TestCase {
 			->with($this->stringContains('Could not record a change'), $this->callback(static fn (array $context): bool => $context['exception'] === 'down'));
 		$auditor = new OrganisationLifecycleAuditor(
 			auditEntries: new AuditEntryWriter(mapper: $trail),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			logger: $logger
 		);
 

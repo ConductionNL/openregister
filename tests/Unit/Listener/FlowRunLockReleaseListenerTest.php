@@ -75,7 +75,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 */
 	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusReleasesTheRunsLocks(string $status): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(RunLockRegistry::class);
 		$locks->expects($this->once())
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -107,7 +107,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testASecondObservationIsHarmless(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(RunLockRegistry::class);
 		$locks->expects($this->exactly(2))
 			->method('releaseRunLocks')
 			->with(self::RUN)
@@ -129,10 +129,10 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReleaseDoesNotUnwindTheRunsTerminalWrite(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(RunLockRegistry::class);
 		$locks->method('releaseRunLocks')->willThrowException(new RuntimeException('database went away'));
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$listener = new FlowRunLockReleaseListener($locks, $logger);
@@ -147,7 +147,7 @@ final class FlowRunLockReleaseListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnrelatedEventIsIgnored(): void {
-		$locks = $this->createMock(originalClassName: RunLockRegistry::class);
+		$locks = $this->createMock(RunLockRegistry::class);
 		$locks->expects($this->never())->method('releaseRunLocks');
 
 		$listener = new FlowRunLockReleaseListener($locks, $this->createMock(LoggerInterface::class));

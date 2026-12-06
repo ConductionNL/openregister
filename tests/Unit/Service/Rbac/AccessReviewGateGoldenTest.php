@@ -262,23 +262,23 @@ class AccessReviewGateGoldenTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function testResolveIsNullWhenTheLookupFindsNoReadableRow(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 		$objectService->expects($this->once())->method('setObject')->with('id-1')
 			->willThrowException(exception: new DoesNotExistException(msg: 'Object not found in magic table'));
 		$objectService->expects($this->never())->method('getObject');
 
 		$gate = $this->build(
 			objectService: $objectService,
-			report: $this->createMock(originalClassName: ObjectAccessReport::class),
-			session: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			report: $this->createMock(ObjectAccessReport::class),
+			session: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			guard: new GrantManageGuard(
 				scopeResolver: new ObjectScopeResolver(),
-				specialRights: $this->createMock(originalClassName: OrganisationSpecialRights::class)
+				specialRights: $this->createMock(OrganisationSpecialRights::class)
 			)
 		);
 
-		$this->assertNull(actual: $gate->resolve(ref: new ObjectRef(register: 'reg', schema: 'sch', id: 'id-1')));
+		$this->assertNull($gate->resolve(ref: new ObjectRef(register: 'reg', schema: 'sch', id: 'id-1')));
 	}//end testResolveIsNullWhenTheLookupFindsNoReadableRow()
 
 	/**
@@ -287,21 +287,21 @@ class AccessReviewGateGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolveLetsAnyOtherLookupFailurePropagate(): void {
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('setObject')->willThrowException(exception: new RuntimeException(message: 'database gone'));
 
 		$gate = $this->build(
 			objectService: $objectService,
-			report: $this->createMock(originalClassName: ObjectAccessReport::class),
-			session: $this->createMock(originalClassName: IUserSession::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			report: $this->createMock(ObjectAccessReport::class),
+			session: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			guard: new GrantManageGuard(
 				scopeResolver: new ObjectScopeResolver(),
-				specialRights: $this->createMock(originalClassName: OrganisationSpecialRights::class)
+				specialRights: $this->createMock(OrganisationSpecialRights::class)
 			)
 		);
 
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 		$gate->resolve(ref: new ObjectRef(register: 'reg', schema: 'sch', id: 'id-1'));
 	}//end testResolveLetsAnyOtherLookupFailurePropagate()
 }//end class

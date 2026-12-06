@@ -114,16 +114,16 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 		$dates = self::calendar()->nonWorkingDates(year: 2026);
 
 		// Easter 2026 is 5 April.
-		self::assertSame(expected: '2026-04-05', actual: WorkingCalendar::easterSunday(year: 2026)->format('Y-m-d'));
-		self::assertSame(expected: 'Goede Vrijdag', actual: ($dates['2026-04-03'] ?? null));
-		self::assertSame(expected: 'Tweede Paasdag', actual: ($dates['2026-04-06'] ?? null));
-		self::assertSame(expected: 'Hemelvaartsdag', actual: ($dates['2026-05-14'] ?? null));
-		self::assertSame(expected: 'Tweede Pinksterdag', actual: ($dates['2026-05-25'] ?? null));
-		self::assertSame(expected: 'Bevrijdingsdag', actual: ($dates['2026-05-05'] ?? null));
-		self::assertSame(expected: 'Nieuwjaarsdag', actual: ($dates['2026-01-01'] ?? null));
-		self::assertSame(expected: 'Eerste Kerstdag', actual: ($dates['2026-12-25'] ?? null));
-		self::assertSame(expected: 'Tweede Kerstdag', actual: ($dates['2026-12-26'] ?? null));
-		self::assertCount(expectedCount: 9, haystack: $dates);
+		self::assertSame('2026-04-05', WorkingCalendar::easterSunday(year: 2026)->format('Y-m-d'));
+		self::assertSame('Goede Vrijdag', ($dates['2026-04-03'] ?? null));
+		self::assertSame('Tweede Paasdag', ($dates['2026-04-06'] ?? null));
+		self::assertSame('Hemelvaartsdag', ($dates['2026-05-14'] ?? null));
+		self::assertSame('Tweede Pinksterdag', ($dates['2026-05-25'] ?? null));
+		self::assertSame('Bevrijdingsdag', ($dates['2026-05-05'] ?? null));
+		self::assertSame('Nieuwjaarsdag', ($dates['2026-01-01'] ?? null));
+		self::assertSame('Eerste Kerstdag', ($dates['2026-12-25'] ?? null));
+		self::assertSame('Tweede Kerstdag', ($dates['2026-12-26'] ?? null));
+		self::assertCount(9, $dates);
 	}//end testTheDutchFeastsOf2026AreComputedFromEaster()
 
 	/**
@@ -132,11 +132,11 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testKoningsdag2026StaysOnTheTwentySeventh(): void {
-		self::assertSame(expected: '1', actual: (new DateTimeImmutable('2026-04-27'))->format('N'), message: '27 April 2026 is a Monday');
+		self::assertSame('1', (new DateTimeImmutable('2026-04-27'))->format('N'), '27 April 2026 is a Monday');
 
 		$dates = self::calendar()->nonWorkingDates(year: 2026);
-		self::assertSame(expected: 'Koningsdag', actual: ($dates['2026-04-27'] ?? null));
-		self::assertArrayNotHasKey(key: '2026-04-26', array: $dates, message: 'the Sunday rule must not fire on a Monday');
+		self::assertSame('Koningsdag', ($dates['2026-04-27'] ?? null));
+		self::assertArrayNotHasKey('2026-04-26', $dates, 'the Sunday rule must not fire on a Monday');
 	}//end testKoningsdag2026StaysOnTheTwentySeventh()
 
 	/**
@@ -149,14 +149,14 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 		$dates = self::calendar()->nonWorkingDates(year: 2027);
 
 		// Easter 2027 is 28 March.
-		self::assertSame(expected: '2027-03-28', actual: WorkingCalendar::easterSunday(year: 2027)->format('Y-m-d'));
-		self::assertSame(expected: 'Goede Vrijdag', actual: ($dates['2027-03-26'] ?? null));
-		self::assertSame(expected: 'Tweede Paasdag', actual: ($dates['2027-03-29'] ?? null));
-		self::assertSame(expected: 'Hemelvaartsdag', actual: ($dates['2027-05-06'] ?? null));
-		self::assertSame(expected: 'Tweede Pinksterdag', actual: ($dates['2027-05-17'] ?? null));
-		self::assertSame(expected: 'Bevrijdingsdag', actual: ($dates['2027-05-05'] ?? null));
-		self::assertSame(expected: 'Koningsdag', actual: ($dates['2027-04-27'] ?? null), message: '27 April 2027 is a Tuesday');
-		self::assertCount(expectedCount: 9, haystack: $dates);
+		self::assertSame('2027-03-28', WorkingCalendar::easterSunday(year: 2027)->format('Y-m-d'));
+		self::assertSame('Goede Vrijdag', ($dates['2027-03-26'] ?? null));
+		self::assertSame('Tweede Paasdag', ($dates['2027-03-29'] ?? null));
+		self::assertSame('Hemelvaartsdag', ($dates['2027-05-06'] ?? null));
+		self::assertSame('Tweede Pinksterdag', ($dates['2027-05-17'] ?? null));
+		self::assertSame('Bevrijdingsdag', ($dates['2027-05-05'] ?? null));
+		self::assertSame('Koningsdag', ($dates['2027-04-27'] ?? null), '27 April 2027 is a Tuesday');
+		self::assertCount(9, $dates);
 	}//end testTheDutchFeastsOf2027MoveWithEaster()
 
 	/**
@@ -172,15 +172,15 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 		// Wed 23 Dec 09:00 + 8 working days. Christmas takes two days, New
 		// Year's Day one, and four weekend days fall in between.
 		$landing = $calculator->add(new SlaAddition(start: DateTimeImmutable::createFromInterface(new DateTimeImmutable('2026-12-23 09:00:00', $utc)), value: 8.0, unit: SlaCalculator::UNIT_BUSINESS_DAYS, calendar: $calendar));
-		self::assertSame(expected: '2027-01-06 09:00:00', actual: $landing->format('Y-m-d H:i:s'));
+		self::assertSame('2027-01-06 09:00:00', $landing->format('Y-m-d H:i:s'));
 
 		// And the measurement is its own inverse across the boundary.
 		$measured = $calculator->measure(span: new CalendarSpan(from: new DateTimeImmutable('2026-12-23 09:00:00', $utc), to: $landing, calendar: $calendar), unit: SlaCalculator::UNIT_BUSINESS_DAYS);
-		self::assertEqualsWithDelta(expected: 8.0, actual: $measured, delta: 0.0001);
+		self::assertEqualsWithDelta(8.0, $measured, 0.0001);
 
 		// Wed 30 Dec 09:00 + 5, which consumes New Year's Day.
 		$overNewYear = $calculator->add(new SlaAddition(start: DateTimeImmutable::createFromInterface(new DateTimeImmutable('2026-12-30 09:00:00', $utc)), value: 5.0, unit: SlaCalculator::UNIT_BUSINESS_DAYS, calendar: $calendar));
-		self::assertSame(expected: '2027-01-07 09:00:00', actual: $overNewYear->format('Y-m-d H:i:s'));
+		self::assertSame('2027-01-07 09:00:00', $overNewYear->format('Y-m-d H:i:s'));
 	}//end testATermCrossesTheYearBoundary()
 
 	/**
@@ -214,7 +214,7 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 	public function testATermStepsOverEach2027Feast(string $start, float $days, string $expected): void {
 		$landing = (new SlaCalculator())->add(new SlaAddition(start: DateTimeImmutable::createFromInterface(new DateTimeImmutable($start, new DateTimeZone('UTC'))), value: $days, unit: SlaCalculator::UNIT_BUSINESS_DAYS, calendar: self::calendar()));
 
-		self::assertSame(expected: $expected, actual: $landing->format('Y-m-d H:i:s'));
+		self::assertSame($expected, $landing->format('Y-m-d H:i:s'));
 	}//end testATermStepsOverEach2027Feast()
 
 	/**
@@ -229,12 +229,12 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 
 		// 5 May is already a rule here, so the exception names the day rather
 		// than adding one: the count stays at nine.
-		self::assertCount(expectedCount: 9, haystack: $calendar->nonWorkingDates(year: 2027));
+		self::assertCount(9, $calendar->nonWorkingDates(year: 2027));
 
 		$definition['exceptions'] = [['date' => '2027-11-02', 'name' => 'Lokale sluitingsdag']];
 		$calendar = WorkingCalendar::fromArray(definition: $definition);
-		self::assertArrayHasKey(key: '2027-11-02', array: $calendar->nonWorkingDates(year: 2027));
-		self::assertArrayNotHasKey(key: '2027-11-02', array: $calendar->nonWorkingDates(year: 2026));
-		self::assertCount(expectedCount: 9, haystack: $calendar->nonWorkingDates(year: 2026));
+		self::assertArrayHasKey('2027-11-02', $calendar->nonWorkingDates(year: 2027));
+		self::assertArrayNotHasKey('2027-11-02', $calendar->nonWorkingDates(year: 2026));
+		self::assertCount(9, $calendar->nonWorkingDates(year: 2026));
 	}//end testAOneOffClosureDoesNotBleedIntoTheNextYear()
 }//end class

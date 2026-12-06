@@ -85,7 +85,7 @@ class EdepotTransferServiceFilesTest extends TestCase {
 		$object->setObject(['_files' => [$fileRef]]);
 
 		$gatherer = new TransferObjectGatherer(
-			stores: new \OCA\OpenRegister\Service\Edepot\TransferStores(objects: $this->createMock(originalClassName: MagicMapperInterface::class), records: $this->createMock(\OCA\OpenRegister\Service\Edepot\TransferRecordService::class), settings: $this->createMock(\OCP\IAppConfig::class), logger: new NullLogger()),
+			stores: new \OCA\OpenRegister\Service\Edepot\TransferStores(objects: $this->createMock(MagicMapperInterface::class), records: $this->createMock(\OCA\OpenRegister\Service\Edepot\TransferRecordService::class), settings: $this->createMock(\OCP\IAppConfig::class), logger: new NullLogger()),
 			packagedFileChecksum: new PackagedFileChecksum()
 		);
 

@@ -119,8 +119,8 @@ class ExampleSetValuesTest extends TestCase {
 		$column = (new DateTime($filled))->format('Y-m-d H:i:s');
 		$read   = new DateTime($column, new DateTimeZone('UTC'));
 
-		$this->assertSame(expected: [], actual: $gaps);
-		$this->assertSame(expected: '09:05', actual: $read->setTimezone($amsterdam)->format('H:i'));
+		$this->assertSame([], $gaps);
+		$this->assertSame('09:05', $read->setTimezone($amsterdam)->format('H:i'));
 	}
 
 	/**

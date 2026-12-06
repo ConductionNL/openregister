@@ -112,8 +112,8 @@ class TransitionEngineInputsTest extends TestCase {
 		$actions = $this->engine->availableActions(objectId: self::OBJ);
 
 		$byAction = array_column(array: $actions, column_key: null, index_key: 'action');
-		$this->assertSame(expected: 'Hand in', actual: $byAction['submit']['label']);
-		$this->assertArrayNotHasKey(key: 'label', array: $byAction['withdraw']);
+		$this->assertSame('Hand in', $byAction['submit']['label']);
+		$this->assertArrayNotHasKey('label', $byAction['withdraw']);
 	}//end testAvailableActionsPublishTheDeclaredLabel()
 
 	/**
@@ -628,11 +628,11 @@ class TransitionEngineInputsTest extends TestCase {
 
 		$this->engine->transition(self::OBJ, 'submit', ['feedback' => ['route' => 'mas', 'note' => 'n']]);
 
-		$this->assertIsArray(actual: $captured);
-		$this->assertSame(expected: 'submitted', actual: $captured['status']);
+		$this->assertIsArray($captured);
+		$this->assertSame('submitted', $captured['status']);
 		$this->assertSame(
-			expected: ['receivedOn' => '2026-11-01', 'route' => 'mas', 'note' => 'n'],
-			actual: $captured['feedback']
+			['receivedOn' => '2026-11-01', 'route' => 'mas', 'note' => 'n'],
+			$captured['feedback']
 		);
 	}//end testDottedInputAcceptsTheNestedPayload()
 
@@ -656,9 +656,9 @@ class TransitionEngineInputsTest extends TestCase {
 		foreach ($cases as [$payload, $fields]) {
 			try {
 				$this->engine->transition(self::OBJ, 'submit', $payload);
-				$this->fail(message: 'Expected InvalidTransitionInputException was not thrown.');
+				$this->fail('Expected InvalidTransitionInputException was not thrown.');
 			} catch (InvalidTransitionInputException $e) {
-				$this->assertSame(expected: $fields, actual: $e->getFields());
+				$this->assertSame($fields, $e->getFields());
 			}
 		}
 	}//end testDottedInputRefusesAMissingOrUndeclaredChild()

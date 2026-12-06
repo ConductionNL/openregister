@@ -78,14 +78,14 @@ final class LockObjectNodeTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->objects = $this->createMock(originalClassName: ObjectService::class);
+		$this->objects = $this->createMock(ObjectService::class);
 		// runAs MUST actually invoke the callable, or every call silently
 		// returns null and the node appears to work while doing nothing.
 		$this->objects->method('runAs')->willReturnCallback(
 			static fn (IUser $user, callable $operation) => $operation()
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(
 			function (string $uid): ?IUser {
 				if ($uid !== 'alice') {
@@ -99,7 +99,7 @@ final class LockObjectNodeTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $p = []): string => $p === [] ? $text : vsprintf(str_replace('%s', '%s', $text), $p)
 		);

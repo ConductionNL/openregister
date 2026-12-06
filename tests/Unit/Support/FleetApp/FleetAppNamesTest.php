@@ -38,9 +38,9 @@ class FleetAppNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePathUsesTheInstalledId(): void {
-		$this->assertSame(expected: '/apps/integriq', actual: $this->path(installed: ['integriq', 'openconnector'], canonical: 'integriq'));
-		$this->assertSame(expected: '/apps/openconnector', actual: $this->path(installed: ['openconnector'], canonical: 'integriq'));
-		$this->assertSame(expected: '/apps/pipelinq', actual: $this->path(installed: ['pipelinq'], canonical: 'pipelinq'));
+		$this->assertSame('/apps/integriq', $this->path(installed: ['integriq', 'openconnector'], canonical: 'integriq'));
+		$this->assertSame('/apps/openconnector', $this->path(installed: ['openconnector'], canonical: 'integriq'));
+		$this->assertSame('/apps/pipelinq', $this->path(installed: ['pipelinq'], canonical: 'pipelinq'));
 	}//end testThePathUsesTheInstalledId()
 
 	/**
@@ -49,8 +49,8 @@ class FleetAppNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testASuffixIsJoinedWithOneSlash(): void {
-		$this->assertSame(expected: '/apps/procest/cases/12', actual: $this->path(installed: ['procest'], canonical: 'dossiq', suffix: 'cases/12'));
-		$this->assertSame(expected: '/apps/procest/cases/12', actual: $this->path(installed: ['procest'], canonical: 'dossiq', suffix: '//cases/12'));
+		$this->assertSame('/apps/procest/cases/12', $this->path(installed: ['procest'], canonical: 'dossiq', suffix: 'cases/12'));
+		$this->assertSame('/apps/procest/cases/12', $this->path(installed: ['procest'], canonical: 'dossiq', suffix: '//cases/12'));
 	}//end testASuffixIsJoinedWithOneSlash()
 
 	/**
@@ -59,11 +59,11 @@ class FleetAppNamesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAppThatIsNotInstalledHasNoPath(): void {
-		$this->assertNull(actual: $this->path(installed: [], canonical: 'integriq'));
+		$this->assertNull($this->path(installed: [], canonical: 'integriq'));
 
-		$failing = $this->createMock(originalClassName: IAppManager::class);
+		$failing = $this->createMock(IAppManager::class);
 		$failing->method('isInstalled')->willThrowException(new RuntimeException('app store unreachable'));
-		$this->assertNull(actual: FleetAppNames::appPath(appManager: $failing, path: new FleetAppPath(canonical: 'integriq')));
+		$this->assertNull(FleetAppNames::appPath(appManager: $failing, path: new FleetAppPath(canonical: 'integriq')));
 	}//end testAnAppThatIsNotInstalledHasNoPath()
 
 	/**
@@ -74,8 +74,8 @@ class FleetAppNamesTest extends TestCase {
 	public function testTheClassNameUsesTheInstalledNamespace(): void {
 		$class = new FleetAppClass(canonical: 'integriq', relativeClass: 'Service\\SourceService');
 
-		$this->assertSame(expected: 'OCA\\Integriq\\Service\\SourceService', actual: $this->className(installed: ['integriq'], class: $class));
-		$this->assertSame(expected: 'OCA\\OpenConnector\\Service\\SourceService', actual: $this->className(installed: ['openconnector'], class: $class));
+		$this->assertSame('OCA\\Integriq\\Service\\SourceService', $this->className(installed: ['integriq'], class: $class));
+		$this->assertSame('OCA\\OpenConnector\\Service\\SourceService', $this->className(installed: ['openconnector'], class: $class));
 	}//end testTheClassNameUsesTheInstalledNamespace()
 
 	/**
@@ -86,7 +86,7 @@ class FleetAppNamesTest extends TestCase {
 	public function testANotInstalledAppFallsBackToTheNewestNamespace(): void {
 		$class = new FleetAppClass(canonical: 'keepiq', relativeClass: 'Db\\Archive');
 
-		$this->assertSame(expected: 'OCA\\Keepiq\\Db\\Archive', actual: $this->className(installed: [], class: $class));
+		$this->assertSame('OCA\\Keepiq\\Db\\Archive', $this->className(installed: [], class: $class));
 	}//end testANotInstalledAppFallsBackToTheNewestNamespace()
 
 	/**
@@ -97,7 +97,7 @@ class FleetAppNamesTest extends TestCase {
 	public function testAnAppWithoutReadNamespacesHasNoClassName(): void {
 		$class = new FleetAppClass(canonical: 'dossiq', relativeClass: 'Service\\CaseService');
 
-		$this->assertNull(actual: $this->className(installed: ['dossiq'], class: $class));
+		$this->assertNull($this->className(installed: ['dossiq'], class: $class));
 	}//end testAnAppWithoutReadNamespacesHasNoClassName()
 
 	/**
@@ -133,7 +133,7 @@ class FleetAppNamesTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function apps(array $installed): IAppManager {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isInstalled')->willReturnCallback(static fn (string $id): bool => in_array($id, $installed, true));
 
 		return $apps;

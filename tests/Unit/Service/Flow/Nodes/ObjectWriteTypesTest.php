@@ -42,7 +42,7 @@ class ObjectWriteTypesTest extends TestCase {
 	public function testAValueIsCastByItsType(array $definition, mixed $value, mixed $expected): void {
 		$cast = ObjectWriteTypes::cast(payload: ['veld' => $value], properties: ['veld' => $definition]);
 
-		$this->assertSame(expected: ['veld' => $expected], actual: $cast);
+		$this->assertSame(['veld' => $expected], $cast);
 	}//end testAValueIsCastByItsType()
 
 	/**
@@ -90,8 +90,8 @@ class ObjectWriteTypesTest extends TestCase {
 		$payload = ['adres' => ['huisnummer' => '12', 'straat' => 'Markt'], 'los' => ['huisnummer' => '12'], 'extra' => '3'];
 
 		$this->assertSame(
-			expected: ['adres' => ['huisnummer' => 12, 'straat' => 'Markt'], 'los' => ['huisnummer' => '12'], 'extra' => '3'],
-			actual: ObjectWriteTypes::cast(payload: $payload, properties: $properties)
+			['adres' => ['huisnummer' => 12, 'straat' => 'Markt'], 'los' => ['huisnummer' => '12'], 'extra' => '3'],
+			ObjectWriteTypes::cast(payload: $payload, properties: $properties)
 		);
 	}//end testANestedObjectIsCastByItsProperties()
 }//end class

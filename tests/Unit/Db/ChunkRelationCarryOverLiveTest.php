@@ -75,7 +75,7 @@ class ChunkRelationCarryOverLiveTest extends TestCase {
 		}
 
 		if (($connection instanceof IDBConnection) === false) {
-			$this->markTestSkipped(message: 'ChunkRelationCarryOverLiveTest needs a bootstrapped Nextcloud (real IDBConnection).');
+			$this->markTestSkipped('ChunkRelationCarryOverLiveTest needs a bootstrapped Nextcloud (real IDBConnection).');
 		}
 
 		$this->db = $connection;
@@ -110,10 +110,10 @@ class ChunkRelationCarryOverLiveTest extends TestCase {
 			current: [self::chunk(id: self::NEW_A, index: 0, checksum: 'same')]
 		);
 
-		self::assertSame(expected: ['moved' => 2, 'dropped' => 0], actual: $result);
+		self::assertSame(['moved' => 2, 'dropped' => 0], $result);
 		self::assertSame(
-			expected: [[self::NEW_A, 1, 1], [self::NEW_A, 2, 0]],
-			actual: $this->rows()
+			[[self::NEW_A, 1, 1], [self::NEW_A, 2, 0]],
+			$this->rows()
 		);
 	}//end testARelationFollowsItsChunkWithItsDecision()
 
@@ -134,10 +134,10 @@ class ChunkRelationCarryOverLiveTest extends TestCase {
 			current: [self::chunk(id: self::NEW_A, index: 0, checksum: 'after')]
 		);
 
-		self::assertSame(expected: ['moved' => 0, 'dropped' => 1], actual: $result);
+		self::assertSame(['moved' => 0, 'dropped' => 1], $result);
 		self::assertSame(
-			expected: [[self::OLD_B, 2, 1], [self::OLD_B, 3, 0], [self::OLD_B, 4, 0]],
-			actual: $this->rows()
+			[[self::OLD_B, 2, 1], [self::OLD_B, 3, 0], [self::OLD_B, 4, 0]],
+			$this->rows()
 		);
 	}//end testAChangedChunkDropsOnlyWhatNobodyDecided()
 

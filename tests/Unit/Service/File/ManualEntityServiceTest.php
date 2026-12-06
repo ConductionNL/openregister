@@ -114,13 +114,13 @@ class ManualEntityServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gdprMapper = $this->createMock(originalClassName: GdprEntityMapper::class);
-		$this->relationMapper = $this->createMock(originalClassName: EntityRelationMapper::class);
-		$this->chunkMapper = $this->createMock(originalClassName: ChunkMapper::class);
-		$this->auditMapper = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->rootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->gdprMapper = $this->createMock(GdprEntityMapper::class);
+		$this->relationMapper = $this->createMock(EntityRelationMapper::class);
+		$this->chunkMapper = $this->createMock(ChunkMapper::class);
+		$this->auditMapper = $this->createMock(AuditTrailMapper::class);
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ManualEntityService(
 			catalogue: new ManualEntityCatalogue(
@@ -149,13 +149,13 @@ class ManualEntityServiceTest extends TestCase {
 	 * @return IUser&MockObject
 	 */
 	private function setupWritableFile(int $fileId, bool $isUpdateable = true): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'op1');
 
-		$file = $this->createMock(originalClassName: NcFile::class);
+		$file = $this->createMock(NcFile::class);
 		$file->method('isUpdateable')->willReturn(value: $isUpdateable);
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->with($fileId)->willReturn(value: [$file]);
 
 		$this->rootFolder->method('getUserFolder')
@@ -228,17 +228,17 @@ class ManualEntityServiceTest extends TestCase {
 			->method('insertBatch')
 			->willReturnCallback(
 				callback: function (array $rows) use ($insertedRelation): array {
-					$this->assertCount(expectedCount: 1, haystack: $rows);
-					$this->assertSame(expected: DetectionMethod::MANUAL, actual: $rows[0]['detectionMethod']);
-					$this->assertSame(expected: 1.0, actual: $rows[0]['confidence']);
-					$this->assertFalse(condition: $rows[0]['anonymized']);
-					$this->assertSame(expected: 'anonymisable', actual: $rows[0]['role']);
+					$this->assertCount(1, $rows);
+					$this->assertSame(DetectionMethod::MANUAL, $rows[0]['detectionMethod']);
+					$this->assertSame(1.0, $rows[0]['confidence']);
+					$this->assertFalse($rows[0]['anonymized']);
+					$this->assertSame('anonymisable', $rows[0]['role']);
 					return [$insertedRelation];
 				}
 			);
 
 		// Two audit trails written.
-		$this->auditMapper->expects($this->exactly(count: 2))
+		$this->auditMapper->expects($this->exactly(2))
 			->method('insert')
 			->willReturnArgument(argumentIndex: 0);
 
@@ -251,10 +251,10 @@ class ManualEntityServiceTest extends TestCase {
 				->withMatching(wholeWord: true, caseSensitive: true)
 		);
 
-		$this->assertTrue(condition: $result->entityWasNew);
-		$this->assertCount(expectedCount: 1, haystack: $result->relations);
-		$this->assertSame(expected: 1, actual: $result->matchCount);
-		$this->assertSame(expected: 0, actual: $result->matchesSkipped);
+		$this->assertTrue($result->entityWasNew);
+		$this->assertCount(1, $result->relations);
+		$this->assertSame(1, $result->matchCount);
+		$this->assertSame(0, $result->matchesSkipped);
 
 	}//end testHappyPathNewEntity()
 
@@ -268,12 +268,12 @@ class ManualEntityServiceTest extends TestCase {
 	 */
 	public function testAMarkedPersonGetsACapacitySuggestion(): void {
 		$rows = $this->markWithCapacity(type: 'PERSON', value: 'Pieter de Vries', text: 'Getekend, Pieter de Vries, wethouder van Zuiddrecht.');
-		$this->assertSame(expected: 'public-office', actual: $rows[0]['capacity']);
-		$this->assertSame(expected: 'role-words', actual: $rows[0]['capacitySource']);
+		$this->assertSame('public-office', $rows[0]['capacity']);
+		$this->assertSame('role-words', $rows[0]['capacitySource']);
 
 		$this->setUp();
 		$rows = $this->markWithCapacity(type: 'EMAIL', value: 'p@example.nl', text: 'Mail de wethouder op p@example.nl.');
-		$this->assertArrayNotHasKey(key: 'capacity', array: $rows[0]);
+		$this->assertArrayNotHasKey('capacity', $rows[0]);
 	}//end testAMarkedPersonGetsACapacitySuggestion()
 
 	/**
@@ -314,7 +314,7 @@ class ManualEntityServiceTest extends TestCase {
 		);
 		$service->addManualEntity(request: new ManualEntityRequest(fileId: 42, value: $value, type: $type, actor: $actor));
 
-		$this->assertCount(expectedCount: 1, haystack: $seen);
+		$this->assertCount(1, $seen);
 		return $seen;
 	}//end markWithCapacity()
 
@@ -350,7 +350,7 @@ class ManualEntityServiceTest extends TestCase {
 			request: new ManualEntityRequest(fileId: $fileId, value: 'Jan Jansen', type: 'PERSON', actor: $actor)
 		);
 
-		$this->assertSame(expected: 'org-zuiddrecht', actual: $inserted?->getOrganisation());
+		$this->assertSame('org-zuiddrecht', $inserted?->getOrganisation());
 	}//end testNewEntityCarriesTheOrganisationOfTheFilesChunks()
 
 	/**
@@ -395,7 +395,7 @@ class ManualEntityServiceTest extends TestCase {
 				->withMatching(wholeWord: true, caseSensitive: true)
 		);
 
-		$this->assertFalse(condition: $result->entityWasNew);
+		$this->assertFalse($result->entityWasNew);
 
 	}//end testReuseExistingEntity()
 
@@ -421,7 +421,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->gdprMapper->method('findOneInOrganisation')->willReturn(value: $existing);
 
 		// All probes return true → every match is a skip.
-		$this->relationMapper->expects($this->exactly(count: 3))
+		$this->relationMapper->expects($this->exactly(3))
 			->method('existsForFileAtPosition')
 			->willReturn(value: true);
 
@@ -430,7 +430,7 @@ class ManualEntityServiceTest extends TestCase {
 			->method('insertBatch')
 			->willReturnCallback(
 				callback: function (array $rows): array {
-					$this->assertSame(expected: [], actual: $rows);
+					$this->assertSame([], $rows);
 					return [];
 				}
 			);
@@ -443,9 +443,9 @@ class ManualEntityServiceTest extends TestCase {
 				->withMatching(wholeWord: true, caseSensitive: true)
 		);
 
-		$this->assertSame(expected: 3, actual: $result->matchCount);
-		$this->assertSame(expected: 3, actual: $result->matchesSkipped);
-		$this->assertSame(expected: [], actual: $result->relations);
+		$this->assertSame(3, $result->matchCount);
+		$this->assertSame(3, $result->matchesSkipped);
+		$this->assertSame([], $result->relations);
 
 	}//end testIdempotentRetrySkipsAll()
 
@@ -475,12 +475,12 @@ class ManualEntityServiceTest extends TestCase {
 			->method('insertBatch')
 			->willReturnCallback(
 				callback: function (array $rows): array {
-					$this->assertSame(expected: [], actual: $rows);
+					$this->assertSame([], $rows);
 					return [];
 				}
 			);
 
-		$this->auditMapper->expects($this->exactly(count: 2))->method('insert');
+		$this->auditMapper->expects($this->exactly(2))->method('insert');
 		$this->db->expects($this->once())->method('commit');
 
 		$result = $this->service->addManualEntity(
@@ -488,7 +488,7 @@ class ManualEntityServiceTest extends TestCase {
 				->withMatching(wholeWord: true, caseSensitive: true)
 		);
 
-		$this->assertSame(expected: 0, actual: $result->matchCount);
+		$this->assertSame(0, $result->matchCount);
 
 	}//end testZeroMatchStillRecords()
 
@@ -512,11 +512,11 @@ class ManualEntityServiceTest extends TestCase {
 				request: (new ManualEntityRequest(fileId: $fileId, value: 'X', type: 'PERSON', actor: $actor))
 					->withMatching(wholeWord: true, caseSensitive: true)
 			);
-			$this->fail(message: 'Expected ManualEntityException');
+			$this->fail('Expected ManualEntityException');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(
-				expected: ManualEntityException::REASON_FILE_NOT_EXTRACTED,
-				actual: $e->getReason()
+				ManualEntityException::REASON_FILE_NOT_EXTRACTED,
+				$e->getReason()
 			);
 		}
 
@@ -539,11 +539,11 @@ class ManualEntityServiceTest extends TestCase {
 				request: (new ManualEntityRequest(fileId: $fileId, value: 'X', type: 'PERSON', actor: $actor))
 					->withMatching(wholeWord: true, caseSensitive: true)
 			);
-			$this->fail(message: 'Expected ManualEntityException');
+			$this->fail('Expected ManualEntityException');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(
-				expected: ManualEntityException::REASON_FORBIDDEN,
-				actual: $e->getReason()
+				ManualEntityException::REASON_FORBIDDEN,
+				$e->getReason()
 			);
 		}
 
@@ -557,10 +557,10 @@ class ManualEntityServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFileMissingForActor(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: 'op1');
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('getById')->willReturn(value: []);
 
 		$this->rootFolder->method('getUserFolder')->willReturn(value: $folder);
@@ -570,11 +570,11 @@ class ManualEntityServiceTest extends TestCase {
 				request: (new ManualEntityRequest(fileId: 42, value: 'X', type: 'PERSON', actor: $user))
 					->withMatching(wholeWord: true, caseSensitive: true)
 			);
-			$this->fail(message: 'Expected ManualEntityException');
+			$this->fail('Expected ManualEntityException');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(
-				expected: ManualEntityException::REASON_FILE_NOT_EXTRACTED,
-				actual: $e->getReason()
+				ManualEntityException::REASON_FILE_NOT_EXTRACTED,
+				$e->getReason()
 			);
 		}
 
@@ -614,11 +614,11 @@ class ManualEntityServiceTest extends TestCase {
 				request: (new ManualEntityRequest(fileId: $fileId, value: 'Jan Jansen', type: 'PERSON', actor: $actor))
 					->withMatching(wholeWord: true, caseSensitive: true)
 			);
-			$this->fail(message: 'Expected ManualEntityException');
+			$this->fail('Expected ManualEntityException');
 		} catch (ManualEntityException $e) {
 			$this->assertSame(
-				expected: ManualEntityException::REASON_INTERNAL_ERROR,
-				actual: $e->getReason()
+				ManualEntityException::REASON_INTERNAL_ERROR,
+				$e->getReason()
 			);
 		}
 
@@ -648,7 +648,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->relationMapper->method('insertBatch')->willReturn(value: [$relation]);
 
 		$rows = [];
-		$this->auditMapper->expects($this->exactly(count: 2))
+		$this->auditMapper->expects($this->exactly(2))
 			->method('insert')
 			->willReturnCallback(
 				callback: function ($row) use (&$rows) {
@@ -662,28 +662,28 @@ class ManualEntityServiceTest extends TestCase {
 				->withMatching(wholeWord: true, caseSensitive: true)
 		);
 
-		$this->assertSame(expected: 2, actual: $result->matchCount);
-		$this->assertSame(expected: 1, actual: $result->matchesSkipped);
-		$this->assertSame(expected: 'entity_create', actual: $rows[0]->getAction());
-		$this->assertSame(expected: 'entity_relations_batch_create', actual: $rows[1]->getAction());
+		$this->assertSame(2, $result->matchCount);
+		$this->assertSame(1, $result->matchesSkipped);
+		$this->assertSame('entity_create', $rows[0]->getAction());
+		$this->assertSame('entity_relations_batch_create', $rows[1]->getAction());
 		foreach ($rows as $row) {
-			$this->assertSame(expected: 'op1', actual: $row->getUser());
-			$this->assertNull(actual: $row->getUserName());
-			$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: $row->getUuid());
+			$this->assertSame('op1', $row->getUser());
+			$this->assertNull($row->getUserName());
+			$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $row->getUuid());
 		}
 
-		$this->assertSame(expected: $rows[0]->getCreated(), actual: $rows[1]->getCreated());
-		$this->assertNotSame(expected: $rows[0]->getUuid(), actual: $rows[1]->getUuid());
+		$this->assertSame($rows[0]->getCreated(), $rows[1]->getCreated());
+		$this->assertNotSame($rows[0]->getUuid(), $rows[1]->getUuid());
 		$this->assertSame(
-			expected: [
+			[
 				'subjectType' => 'openregister_entities',
 				'subjectId'   => 7,
 				'fields'      => ['value' => 'Jan Jansen', 'type' => 'PERSON', 'category' => 'personal_data'],
 			],
-			actual: $rows[0]->getChanged()
+			$rows[0]->getChanged()
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'subjectType' => 'openregister_files',
 				'subjectId'   => 42,
 				'fields'      => [
@@ -696,7 +696,7 @@ class ManualEntityServiceTest extends TestCase {
 					'relationIds'     => [201],
 				],
 			],
-			actual: $rows[1]->getChanged()
+			$rows[1]->getChanged()
 		);
 
 	}//end testAuditPayloadsArePinned()

@@ -494,7 +494,7 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$calls = [];
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('request')->willReturnCallback(
 			static function (string $method, string $url, array $opts) use (&$calls) {
 				$calls[] = ['url' => $url, 'options' => $opts];
@@ -505,10 +505,10 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 
 		$this->makeDispatcher()->dispatch($this->object(schema: $schema), 'updated');
 
-		$this->assertCount(expectedCount: 1, haystack: $calls);
-		$this->assertSame(expected: 'http://169.254.169.254/latest/meta-data', actual: $calls[0]['url']);
-		$this->assertSame(expected: ['allow_local_address' => false], actual: ($calls[0]['options']['nextcloud'] ?? null));
-		$this->assertFalse(condition: ($calls[0]['options']['allow_redirects'] ?? null));
+		$this->assertCount(1, $calls);
+		$this->assertSame('http://169.254.169.254/latest/meta-data', $calls[0]['url']);
+		$this->assertSame(['allow_local_address' => false], ($calls[0]['options']['nextcloud'] ?? null));
+		$this->assertFalse(($calls[0]['options']['allow_redirects'] ?? null));
 	}//end testInlinePostLeavesTheAddressCheckToTheNextcloudClient()
 
 	public function testInlinePostDoesNotFollowRedirects(): void {

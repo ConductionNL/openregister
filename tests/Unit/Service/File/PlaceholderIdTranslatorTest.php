@@ -41,12 +41,12 @@ class PlaceholderIdTranslatorTest extends TestCase {
 	public function testPerDocumentNumbersByFirstAppearance(): void {
 		$translator = PlaceholderIdTranslator::perDocument();
 
-		$this->assertSame(expected: 1, actual: $translator->translate(entityId: 42));
-		$this->assertSame(expected: 2, actual: $translator->translate(entityId: 7));
+		$this->assertSame(1, $translator->translate(entityId: 42));
+		$this->assertSame(2, $translator->translate(entityId: 7));
 		// Re-seeing 42 keeps its number (within-document consistency).
-		$this->assertSame(expected: 1, actual: $translator->translate(entityId: 42));
-		$this->assertSame(expected: 3, actual: $translator->translate(entityId: 99));
-		$this->assertSame(expected: 2, actual: $translator->translate(entityId: 7));
+		$this->assertSame(1, $translator->translate(entityId: 42));
+		$this->assertSame(3, $translator->translate(entityId: 99));
+		$this->assertSame(2, $translator->translate(entityId: 7));
 
 	}//end testPerDocumentNumbersByFirstAppearance()
 
@@ -64,8 +64,8 @@ class PlaceholderIdTranslatorTest extends TestCase {
 		// first (number 1). Same e.id, different scope-local number.
 		$runA->translate(entityId: 1);
 		$runA->translate(entityId: 2);
-		$this->assertSame(expected: 3, actual: $runA->translate(entityId: 500));
-		$this->assertSame(expected: 1, actual: $runB->translate(entityId: 500));
+		$this->assertSame(3, $runA->translate(entityId: 500));
+		$this->assertSame(1, $runB->translate(entityId: 500));
 
 	}//end testTwoSeparateRunsGetIndependentNumbers()
 
@@ -89,8 +89,8 @@ class PlaceholderIdTranslatorTest extends TestCase {
 		$map = PlaceholderIdTranslator::rankByFirstAppearance(rows: $rows);
 
 		$this->assertSame(
-			expected: ['8' => 1, '7' => 2, '9' => 3],
-			actual: $map
+			['8' => 1, '7' => 2, '9' => 3],
+			$map
 		);
 
 	}//end testRankByFirstAppearanceOrdering()
@@ -111,8 +111,8 @@ class PlaceholderIdTranslatorTest extends TestCase {
 		$shuffled = array_reverse($rows);
 
 		$this->assertSame(
-			expected: $expected,
-			actual: PlaceholderIdTranslator::rankByFirstAppearance(rows: $shuffled)
+			$expected,
+			PlaceholderIdTranslator::rankByFirstAppearance(rows: $shuffled)
 		);
 
 	}//end testRankByFirstAppearanceIsPureRegardlessOfInputOrder()
@@ -135,8 +135,8 @@ class PlaceholderIdTranslatorTest extends TestCase {
 
 		$translator = PlaceholderIdTranslator::forDossier(rows: $rows);
 
-		$this->assertSame(expected: 1, actual: $translator->translate(entityId: 4));
-		$this->assertSame(expected: 2, actual: $translator->translate(entityId: 5));
+		$this->assertSame(1, $translator->translate(entityId: 4));
+		$this->assertSame(2, $translator->translate(entityId: 5));
 
 	}//end testTranslationKeyedOnEntityIdVariantsShareNumber()
 
@@ -159,11 +159,11 @@ class PlaceholderIdTranslatorTest extends TestCase {
 
 		// Entity 11 first appears in file 100 (number 1), consistent across
 		// both files and both recomputations.
-		$this->assertSame(expected: 1, actual: $first->translate(entityId: 11));
-		$this->assertSame(expected: 2, actual: $first->translate(entityId: 22));
-		$this->assertSame(expected: 3, actual: $first->translate(entityId: 33));
-		$this->assertSame(expected: 1, actual: $second->translate(entityId: 11));
-		$this->assertSame(expected: 3, actual: $second->translate(entityId: 33));
+		$this->assertSame(1, $first->translate(entityId: 11));
+		$this->assertSame(2, $first->translate(entityId: 22));
+		$this->assertSame(3, $first->translate(entityId: 33));
+		$this->assertSame(1, $second->translate(entityId: 11));
+		$this->assertSame(3, $second->translate(entityId: 33));
 
 	}//end testPerDossierConsistencyAndIdempotency()
 
@@ -180,8 +180,8 @@ class PlaceholderIdTranslatorTest extends TestCase {
 			rows: [['entity_id' => 999, 'file_id' => 200, 'position_start' => 4]]
 		);
 
-		$this->assertSame(expected: 1, actual: $fileA->translate(entityId: 11));
-		$this->assertSame(expected: 1, actual: $fileB->translate(entityId: 999));
+		$this->assertSame(1, $fileA->translate(entityId: 11));
+		$this->assertSame(1, $fileB->translate(entityId: 999));
 
 	}//end testDifferentDossierRestartsAtOne()
 
@@ -199,10 +199,10 @@ class PlaceholderIdTranslatorTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: 1, actual: $translator->translate(entityId: 11));
-		$this->assertSame(expected: 2, actual: $translator->translate(entityId: 22));
+		$this->assertSame(1, $translator->translate(entityId: 11));
+		$this->assertSame(2, $translator->translate(entityId: 22));
 		// Unseen id continues after the max seeded number (2) → 3.
-		$this->assertSame(expected: 3, actual: $translator->translate(entityId: 77));
+		$this->assertSame(3, $translator->translate(entityId: 77));
 
 	}//end testSeededMapContinuesAfterMaxForUnseenId()
 
@@ -212,10 +212,10 @@ class PlaceholderIdTranslatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyRowsProduceEmptyMap(): void {
-		$this->assertSame(expected: [], actual: PlaceholderIdTranslator::rankByFirstAppearance(rows: []));
+		$this->assertSame([], PlaceholderIdTranslator::rankByFirstAppearance(rows: []));
 
 		$translator = PlaceholderIdTranslator::forDossier(rows: []);
-		$this->assertSame(expected: 1, actual: $translator->translate(entityId: 5));
+		$this->assertSame(1, $translator->translate(entityId: 5));
 
 	}//end testEmptyRowsProduceEmptyMap()
 }//end class

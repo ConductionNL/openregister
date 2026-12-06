@@ -63,10 +63,10 @@ class ImportRunRetentionJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
-		$this->retention = $this->createMock(originalClassName: ImportRunRetention::class);
-		$this->logger    = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->retention = $this->createMock(ImportRunRetention::class);
+		$this->logger    = $this->createMock(LoggerInterface::class);
 		$this->job       = new ImportRunRetentionJob(time: $time, retention: $this->retention, logger: $this->logger);
 	}//end setUp()
 
@@ -86,7 +86,7 @@ class ImportRunRetentionJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsOnceADay(): void {
-		$this->assertSame(expected: 86400, actual: $this->job->getInterval());
+		$this->assertSame(86400, $this->job->getInterval());
 	}//end testItRunsOnceADay()
 
 	/**
@@ -97,11 +97,11 @@ class ImportRunRetentionJobTest extends TestCase {
 	public function testItPrunesAsOfTheJobsClockAndLogsTheCount(): void {
 		$this->retention->expects($this->once())
 			->method('prune')
-			->with($this->callback(callback: static fn (DateTimeImmutable $now): bool => $now->getTimestamp() === self::NOW))
+			->with($this->callback(static fn (DateTimeImmutable $now): bool => $now->getTimestamp() === self::NOW))
 			->willReturn(3);
 		$this->logger->expects($this->once())
 			->method('info')
-			->with($this->stringContains(string: 'Pruned the row detail of 3 import runs.'));
+			->with($this->stringContains('Pruned the row detail of 3 import runs.'));
 		$this->logger->expects($this->never())->method('warning');
 
 		$this->runJob();
@@ -129,7 +129,7 @@ class ImportRunRetentionJobTest extends TestCase {
 		$this->retention->method('prune')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with($this->stringContains(string: '[ImportRunRetention] Pass failed: database gone'));
+			->with($this->stringContains('[ImportRunRetention] Pass failed: database gone'));
 		$this->logger->expects($this->never())->method('info');
 
 		$this->runJob();

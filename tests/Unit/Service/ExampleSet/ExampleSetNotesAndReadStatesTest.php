@@ -182,34 +182,34 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 		);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->notes, message: 'the check writes no note');
-		$this->assertSame(expected: [], actual: $this->readStates, message: 'the check writes no read state');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->notes, 'the check writes no note');
+		$this->assertSame([], $this->readStates, 'the check writes no read state');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/esra-noteert' => 'created'], actual: $report['notes']);
-		$this->assertSame(expected: ['alpha/esra-opende' => 'created'], actual: $report['readStates']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/esra-noteert' => 'created'], $report['notes']);
+		$this->assertSame(['alpha/esra-opende' => 'created'], $report['readStates']);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$note   = array_values($this->notes)[0];
-		$this->assertSame(expected: 'esra.demir', actual: $note['user']);
-		$this->assertSame(expected: $caseId, actual: $note['object']);
-		$this->assertSame(expected: 'Inwoner gebeld.', actual: $note['message']);
-		$this->assertSame(expected: '2026-10-13 15:40', actual: $this->local(moment: $note['createdAt']));
-		$this->assertSame(expected: '2026-10-13 09:12', actual: $this->local(moment: $this->readStates['esra.demir '.$caseId]));
+		$this->assertSame('esra.demir', $note['user']);
+		$this->assertSame($caseId, $note['object']);
+		$this->assertSame('Inwoner gebeld.', $note['message']);
+		$this->assertSame('2026-10-13 15:40', $this->local(moment: $note['createdAt']));
+		$this->assertSame('2026-10-13 09:12', $this->local(moment: $this->readStates['esra.demir '.$caseId]));
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: ['alpha/esra-noteert' => 'kept'], actual: $again['notes']);
-		$this->assertSame(expected: ['alpha/esra-opende' => 'kept'], actual: $again['readStates']);
-		$this->assertCount(expectedCount: 1, haystack: $this->notes);
+		$this->assertSame(['alpha/esra-noteert' => 'kept'], $again['notes']);
+		$this->assertSame(['alpha/esra-opende' => 'kept'], $again['readStates']);
+		$this->assertCount(1, $this->notes);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['notes']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['readStates']);
-		$this->assertSame(expected: [], actual: $this->notes);
-		$this->assertSame(expected: [], actual: $this->readStates);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(1, $removed['removed']['notes']);
+		$this->assertSame(1, $removed['removed']['readStates']);
+		$this->assertSame([], $this->notes);
+		$this->assertSame([], $this->readStates);
 	}//end testANoteAndAReadStateAreWrittenOnceAtTheirMomentAndTakenAwayOnRemove()
 
 	/**
@@ -235,12 +235,12 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 		$task = array_values($this->engineTasks)[0];
-		$this->assertSame(expected: $task->getUuid(), actual: array_values($this->notes)[0]['object']);
+		$this->assertSame($task->getUuid(), array_values($this->notes)[0]['object']);
 	}//end testANoteQuotesATaskOfItsFragment()
 
 	/**
@@ -254,8 +254,8 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 		$this->caseWith(notes: [['key' => 'n', 'data' => ['user' => '{{cast:esra.uid}}', 'objectUuid' => '{{task:nope.uuid}}', 'message' => 'x']]]);
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'cannot resolve', haystack: $refusals[0]);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('cannot resolve', $refusals[0]);
 	}//end testANoteQuotingAnUnknownTaskIsRefused()
 
 	/**
@@ -276,12 +276,12 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 		$later  = $this->today()->modify('+3 days');
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($plan + ['refresh' => true]), today: $later));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/n' => 'refreshed'], actual: $report['notes']);
-		$this->assertSame(expected: ['alpha/r' => 'refreshed'], actual: $report['readStates']);
-		$this->assertCount(expectedCount: 1, haystack: $this->notes);
-		$this->assertSame(expected: '2026-10-16 15:40', actual: $this->local(moment: array_values($this->notes)[0]['createdAt']));
-		$this->assertSame(expected: '2026-10-16 09:12', actual: $this->local(moment: array_values($this->readStates)[0]));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/n' => 'refreshed'], $report['notes']);
+		$this->assertSame(['alpha/r' => 'refreshed'], $report['readStates']);
+		$this->assertCount(1, $this->notes);
+		$this->assertSame('2026-10-16 15:40', $this->local(moment: array_values($this->notes)[0]['createdAt']));
+		$this->assertSame('2026-10-16 09:12', $this->local(moment: array_values($this->readStates)[0]));
 	}//end testARefreshWritesTheNoteAndReadStateAgainForToday()
 
 	/**
@@ -301,9 +301,9 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 		$this->readStates = [];
 		$report           = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertContains(needle: 'note alpha/n', haystack: $report['missing']);
-		$this->assertContains(needle: 'read state alpha/r', haystack: $report['missing']);
-		$this->assertFalse(condition: $report['ok']);
+		$this->assertContains('note alpha/n', $report['missing']);
+		$this->assertContains('read state alpha/r', $report['missing']);
+		$this->assertFalse($report['ok']);
 	}//end testWhatDisappearedIsReportedMissing()
 
 	/**
@@ -326,11 +326,11 @@ class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: '"bad"', haystack: $refusals[0]);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->notes);
-		$this->assertSame(expected: [], actual: $this->readStates);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('"bad"', $refusals[0]);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->notes);
+		$this->assertSame([], $this->readStates);
 	}//end testACheckRefusesAFaultyRowAndWritesNothing()
 
 	/**

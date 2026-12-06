@@ -67,7 +67,7 @@ class FilesRegistrarTest extends TestCase
 
         $this->assertCount(41, $expected);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::BINDINGS[ObjectFileRightsInterface::class]);
-        $this->assertSame(expected: $expected, actual: $context->aliases);
+        $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 
     /**

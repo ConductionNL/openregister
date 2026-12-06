@@ -63,9 +63,9 @@ class ObjectShareRoutesTest extends TestCase {
 	 */
 	public function testTheGrantApiAnswersShares(): void {
 		$shares = '/api/objects/{register}/{schema}/{id}/shares';
-		$this->assertSame(expected: 'objectSharing#shares', actual: $this->firstRouteFor(verb: 'GET', url: $shares));
-		$this->assertSame(expected: 'objectSharing#createShare', actual: $this->firstRouteFor(verb: 'POST', url: $shares));
-		$this->assertSame(expected: 'objectSharing#destroyShare', actual: $this->firstRouteFor(verb: 'DELETE', url: $shares . '/{shareId}'));
+		$this->assertSame('objectSharing#shares', $this->firstRouteFor(verb: 'GET', url: $shares));
+		$this->assertSame('objectSharing#createShare', $this->firstRouteFor(verb: 'POST', url: $shares));
+		$this->assertSame('objectSharing#destroyShare', $this->firstRouteFor(verb: 'DELETE', url: $shares . '/{shareId}'));
 	}//end testTheGrantApiAnswersShares()
 
 	/**
@@ -82,13 +82,13 @@ class ObjectShareRoutesTest extends TestCase {
 
 			$verb = strtoupper((string) ($route['verb'] ?? 'GET'));
 			$this->assertSame(
-				expected: $route['name'],
-				actual: $this->firstRouteFor(verb: $verb, url: (string) $route['url']),
-				message: $verb . ' ' . $route['url'] . ' is answered by another route'
+				$route['name'],
+				$this->firstRouteFor(verb: $verb, url: (string) $route['url']),
+				$verb . ' ' . $route['url'] . ' is answered by another route'
 			);
 			$checked++;
 		}
 
-		$this->assertSame(expected: 4, actual: $checked, message: 'index, create, destroy and files are declared');
+		$this->assertSame(4, $checked, 'index, create, destroy and files are declared');
 	}//end testEveryFileShareRouteIsReachable()
 }//end class

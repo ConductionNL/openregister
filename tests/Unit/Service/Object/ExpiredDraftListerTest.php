@@ -94,7 +94,7 @@ class ExpiredDraftListerTest extends TestCase {
 	 * @return ExpiredDraftLister
 	 */
 	private function lister(ObjectOperationsInterface $objects): ExpiredDraftLister {
-		return new ExpiredDraftLister(objects: $objects, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ExpiredDraftLister(objects: $objects, logger: $this->createMock(LoggerInterface::class));
 	}//end lister()
 
 	/**
@@ -120,17 +120,17 @@ class ExpiredDraftListerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsExpiredOnlyForAnOldDraft(): void {
-		$lister = $this->lister(objects: $this->createMock(originalClassName: ObjectOperationsInterface::class));
+		$lister = $this->lister(objects: $this->createMock(ObjectOperationsInterface::class));
 		$cutoff = $this->cutoff();
 
-		$this->assertTrue(condition: $this->expired(lister: $lister, uuid: 'a', status: 'draft', updated: '2026-11-01', created: null));
-		$this->assertTrue(condition: $this->expired(lister: $lister, uuid: 'b', status: 'draft', updated: null, created: '2026-10-01'));
-		$this->assertFalse(condition: $this->expired(lister: $lister, uuid: 'c', status: 'draft', updated: '2026-11-20', created: '2026-10-01'));
-		$this->assertFalse(condition: $this->expired(lister: $lister, uuid: 'd', status: 'draft', updated: '2026-11-05T12:00:00+00:00', created: null));
-		$this->assertFalse(condition: $this->expired(lister: $lister, uuid: 'e', status: 'published', updated: '2026-01-01', created: null));
-		$this->assertFalse(condition: $this->expired(lister: $lister, uuid: '', status: 'draft', updated: '2026-01-01', created: null));
-		$this->assertFalse(condition: $this->expired(lister: $lister, uuid: 'f', status: 'draft', updated: null, created: null));
-		$this->assertFalse(condition: $lister->isExpired(candidate: ['uuid' => 'g'], cutoff: $cutoff));
+		$this->assertTrue($this->expired(lister: $lister, uuid: 'a', status: 'draft', updated: '2026-11-01', created: null));
+		$this->assertTrue($this->expired(lister: $lister, uuid: 'b', status: 'draft', updated: null, created: '2026-10-01'));
+		$this->assertFalse($this->expired(lister: $lister, uuid: 'c', status: 'draft', updated: '2026-11-20', created: '2026-10-01'));
+		$this->assertFalse($this->expired(lister: $lister, uuid: 'd', status: 'draft', updated: '2026-11-05T12:00:00+00:00', created: null));
+		$this->assertFalse($this->expired(lister: $lister, uuid: 'e', status: 'published', updated: '2026-01-01', created: null));
+		$this->assertFalse($this->expired(lister: $lister, uuid: '', status: 'draft', updated: '2026-01-01', created: null));
+		$this->assertFalse($this->expired(lister: $lister, uuid: 'f', status: 'draft', updated: null, created: null));
+		$this->assertFalse($lister->isExpired(candidate: ['uuid' => 'g'], cutoff: $cutoff));
 	}//end testIsExpiredOnlyForAnOldDraft()
 
 	/**
@@ -141,8 +141,8 @@ class ExpiredDraftListerTest extends TestCase {
 	 */
 	public function testTwoQueriesAreAskedAndTheUuidsListedOnce(): void {
 		$queries = [];
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
-		$objects->expects($this->exactly(count: 2))->method('searchObjects')->willReturnCallback(
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(2))->method('searchObjects')->willReturnCallback(
 			function (array $query, bool $_rbac, bool $_multitenancy) use (&$queries): array {
 				$queries[] = [$query, $_rbac, $_multitenancy];
 				return [$this->object(uuid: 'old', status: 'draft', updated: null, created: '2026-10-01')];
@@ -151,16 +151,16 @@ class ExpiredDraftListerTest extends TestCase {
 
 		[$expired, $unread] = $this->lister(objects: $objects)->expiredIn(pair: $this->pair());
 
-		$this->assertSame(expected: ['old'], actual: $expired);
-		$this->assertSame(expected: 0, actual: $unread);
-		$this->assertSame(expected: ['register' => '3', 'schema' => '7', 'updated' => ['lt' => '2026-11-05 12:00:00']], actual: $queries[0][0]['@self']);
+		$this->assertSame(['old'], $expired);
+		$this->assertSame(0, $unread);
+		$this->assertSame(['register' => '3', 'schema' => '7', 'updated' => ['lt' => '2026-11-05 12:00:00']], $queries[0][0]['@self']);
 		$this->assertSame(
-			expected: ['register' => '3', 'schema' => '7', 'updated' => 'IS NULL', 'created' => ['lt' => '2026-11-05 12:00:00']],
-			actual: $queries[1][0]['@self']
+			['register' => '3', 'schema' => '7', 'updated' => 'IS NULL', 'created' => ['lt' => '2026-11-05 12:00:00']],
+			$queries[1][0]['@self']
 		);
-		$this->assertSame(expected: 'true', actual: $queries[0][0]['_drafts']);
-		$this->assertSame(expected: [DraftExpiry::PAGE_SIZE, 0], actual: [$queries[0][0]['_limit'], $queries[0][0]['_offset']]);
-		$this->assertSame(expected: [false, false], actual: [$queries[0][1], $queries[0][2]]);
+		$this->assertSame('true', $queries[0][0]['_drafts']);
+		$this->assertSame([DraftExpiry::PAGE_SIZE, 0], [$queries[0][0]['_limit'], $queries[0][0]['_offset']]);
+		$this->assertSame([false, false], [$queries[0][1], $queries[0][2]]);
 	}//end testTwoQueriesAreAskedAndTheUuidsListedOnce()
 
 	/**
@@ -169,15 +169,15 @@ class ExpiredDraftListerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListThatCannotBeReadStopsThePair(): void {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('searchObjects')->willThrowException(new RuntimeException(message: 'database gone'));
 		$objects->expects($this->never())->method('countSearchObjects');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		$result = (new ExpiredDraftLister(objects: $objects, logger: $logger))->expiredIn(pair: $this->pair());
 
-		$this->assertSame(expected: [[], 0], actual: $result);
+		$this->assertSame([[], 0], $result);
 	}//end testAListThatCannotBeReadStopsThePair()
 
 	/**
@@ -188,9 +188,9 @@ class ExpiredDraftListerTest extends TestCase {
 	public function testBeyondTheCapTheRestIsCounted(): void {
 		$draft   = $this->object(uuid: 'same', status: 'draft', updated: '2026-10-01', created: null);
 		$page    = array_fill(start_index: 0, count: DraftExpiry::PAGE_SIZE, value: $draft);
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
-		$objects->expects($this->exactly(count: DraftExpiry::MAX_PAGES))->method('searchObjects')->willReturn($page);
-		$objects->expects($this->exactly(count: 2))->method('countSearchObjects')->willReturnCallback(
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(DraftExpiry::MAX_PAGES))->method('searchObjects')->willReturn($page);
+		$objects->expects($this->exactly(2))->method('countSearchObjects')->willReturnCallback(
 			static function (array $query): int {
 				if (isset($query['@self']['created']) === true) {
 					return 12;
@@ -202,7 +202,7 @@ class ExpiredDraftListerTest extends TestCase {
 
 		[$expired, $unread] = $this->lister(objects: $objects)->expiredIn(pair: $this->pair());
 
-		$this->assertSame(expected: ['same'], actual: $expired);
-		$this->assertSame(expected: 42, actual: $unread);
+		$this->assertSame(['same'], $expired);
+		$this->assertSame(42, $unread);
 	}//end testBeyondTheCapTheRestIsCounted()
 }//end class

@@ -58,14 +58,14 @@ final class FileMetadataFormHandlerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->fileService = $this->createMock(originalClassName: FileService::class);
-		$this->audit = $this->createMock(originalClassName: FileAuditHandler::class);
+		$this->fileService = $this->createMock(FileService::class);
+		$this->audit = $this->createMock(FileAuditHandler::class);
 		$this->fileService->method('getAuditHandler')->willReturn($this->audit);
 
 		$this->object = new ObjectEntity();
 		$this->object->setUuid('obj-11111111-2222-3333-4444-555555555555');
 
-		$this->fileService->method('getFile')->willReturn($this->createMock(originalClassName: File::class));
+		$this->fileService->method('getFile')->willReturn($this->createMock(File::class));
 		$this->fileService->method('formatFile')->willReturnCallback(
 			static function (): array {
 				return ['name' => 'scan0007.pdf', 'description' => 'Ingescand'];
@@ -157,7 +157,7 @@ final class FileMetadataFormHandlerTest extends TestCase {
 					throw new \Exception('A file with that name already exists');
 				}
 
-				return $this->createMock(originalClassName: File::class);
+				return $this->createMock(File::class);
 			}
 		);
 

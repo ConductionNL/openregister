@@ -670,13 +670,13 @@ class MagicMapperTest extends TestCase {
 			['@self' => ['uuid' => 'u-1', 'lastUserActivity' => new \DateTime('2026-09-01 10:00:00', new \DateTimeZone('UTC'))], 'name' => 'x'],
 			new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema)
 		);
-		$this->assertSame(expected: '2026-09-01 10:00:00', actual: $stamped['_last_user_activity']);
-		$this->assertNotNull(actual: $stamped['_updated']);
+		$this->assertSame('2026-09-01 10:00:00', $stamped['_last_user_activity']);
+		$this->assertNotNull($stamped['_updated']);
 
 		$never = $method->invoke($this->magicMapper, ['@self' => ['uuid' => 'u-2'], 'name' => 'x'], new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertArrayHasKey(key: '_last_user_activity', array: $never);
-		$this->assertNull(actual: $never['_last_user_activity'], message: 'a row no person wrote has no last user activity');
-		$this->assertNotNull(actual: $never['_updated'], message: 'while `updated` keeps defaulting to now');
+		$this->assertArrayHasKey('_last_user_activity', $never);
+		$this->assertNull($never['_last_user_activity'], 'a row no person wrote has no last user activity');
+		$this->assertNotNull($never['_updated'], 'while `updated` keeps defaulting to now');
 	}//end testLastUserActivityIsWrittenAsCarriedAndNeverDefaulted()
 
 	/**
@@ -698,11 +698,11 @@ class MagicMapperTest extends TestCase {
 		$entity->setObject(['name' => 'x']);
 
 		$prepared = $method->invoke($this->magicMapper, $entity->jsonSerialize(), new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertSame(expected: '2.1.0', actual: $prepared['_schema_version']);
+		$this->assertSame('2.1.0', $prepared['_schema_version']);
 
 		$snakeData = ['@self' => ['uuid' => 'u-2', 'schema_version' => '1.0.0'], 'name' => 'x'];
 		$snake = $method->invoke($this->magicMapper, $snakeData, new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertSame(expected: '1.0.0', actual: $snake['_schema_version']);
+		$this->assertSame('1.0.0', $snake['_schema_version']);
 	}//end testSchemaVersionIsWrittenFromItsSerialisedName()
 
 	/**
