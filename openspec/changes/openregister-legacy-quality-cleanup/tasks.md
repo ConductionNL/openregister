@@ -105,7 +105,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       memos into RenderPageMemo behind a lazy memo(). StoreManifest is a reasoned suppression (flat readonly projection read by
       name). Left outside the baseline: SaveObject 42 and ObjectService 42, RenderObject TooManyPublicMethods 11, NumberOfChildren x2.
       Slice 9 (or-x8 run 15, 6 Dec): RenderObject TooManyPublicMethods 11 -> 10. visitKey() is private: only the render path
-      calls it; its tests reach it by reflection. Left: SaveObject 42 and ObjectService 42 fields, NumberOfChildren x2.
+      calls it; its tests reach it by reflection.
+      Slice 10 (or-x8 run 15, 6 Dec): NumberOfChildren on TargetedMigrationStep (124) and LogicNodeBase (16) is a reasoned
+      class suppression: both are base classes every migration step / logic node extends by design. Left: SaveObject 42 and
+      ObjectService 42 fields.
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
