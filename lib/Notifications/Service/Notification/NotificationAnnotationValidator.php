@@ -662,9 +662,7 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 	 */
 	private function isWebhookUrlMissing(mixed $hook): bool {
 		if (is_array($hook) === true && array_key_exists('urlField', $hook) === true && empty($hook['url']) === true) {
-			return is_string($hook['urlField']) === false
-				|| preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', trim($hook['urlField'])) !== 1
-				|| ($hook['persistent'] ?? false) === true;
+			return $this->isUrlFieldInvalid(hook: $hook);
 		}
 
 		if (is_array($hook) === false || empty($hook['url']) === true || is_string($hook['url']) === false
@@ -676,6 +674,19 @@ final class NotificationAnnotationValidator implements NotificationAnnotationVal
 		$scheme = strtolower((string)parse_url($hook['url'], PHP_URL_SCHEME));
 		return in_array($scheme, ['http', 'https'], true) === false;
 	}//end isWebhookUrlMissing()
+
+	/**
+	 * Whether a `webhook` block's `urlField` is not a plain property name, or the block is persistent.
+	 *
+	 * @param array<string, mixed> $hook The declared webhook block, which names a `urlField` and no `url`.
+	 *
+	 * @return bool
+	 */
+	private function isUrlFieldInvalid(array $hook): bool {
+		return is_string($hook['urlField']) === false
+			|| preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', trim($hook['urlField'])) !== 1
+			|| ($hook['persistent'] ?? false) === true;
+	}//end isUrlFieldInvalid()
 
 	/**
 	 * Whether a `talk` block lacks a string `token`.
