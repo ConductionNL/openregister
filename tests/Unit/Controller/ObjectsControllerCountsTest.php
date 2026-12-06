@@ -400,8 +400,8 @@ class ObjectsControllerCountsTest extends TestCase {
 	 */
 	private function stubMagicPair(array $configuration, array &$queries): void {
 		$this->stubResolution();
-		$register = $this->createPartialMock(\OCA\OpenRegister\Db\Register::class, ['isMagicMappingEnabledForSchema']);
-		$register->method('isMagicMappingEnabledForSchema')->willReturn(true);
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->enableMagicMappingForSchema(2);
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setId(2);
 		$schema->setSlug('a');

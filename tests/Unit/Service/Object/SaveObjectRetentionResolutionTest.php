@@ -152,20 +152,14 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 	}//end resolve()
 
 	/**
-	 * A schema mock with an empty schema object, as the creation path expects.
+	 * A real schema without properties, as the creation path expects.
 	 *
-	 * @return Schema&MockObject
+	 * @return Schema
 	 */
 	private function emptySchema(): Schema {
-		$schemaObject = new \stdClass();
-		$schemaObject->properties = [];
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = new Schema();
+		$schema->setProperties([]);
+		$schema->setConfiguration([]);
 		$schema->setId(1);
 		return $schema;
 	}//end emptySchema()
