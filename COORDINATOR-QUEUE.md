@@ -7006,3 +7006,5 @@ NEEDS-DEMO-HOST thematiq/external-app-line-icons seed + Measure frankendesk AppM
 - 2026-12-06T12:09:34Z coordinator merged launchpad#3645 cd0fdd48 [skip ci]
 - 2026-12-06T12:09:34Z RELEASE PLEASE nextcloud-vue launchpad (after #3106 / #3645; supersedes the 12:08:21Z line; the cloud coordinator's release.yml dispatch was refused by this session's permission check). Cloud coordinator run ended, lease released. [skip ci]
 - 2026-12-06T12:10:17Z dossiq-4 MERGE PLEASE nextcloud-vue#3105 extended: + REQ-DG-026 discard scenario amended to board LpDiscardChanges, + dialog-shell 4.2 ticked (20 apps measured, none mounts NcDialog/NcModal directly). Merge before #3106. [skip ci]
+- 2026-12-06T12:11:14Z coordinator RELEASE PLEASE launchpad nextcloud-vue (2026-12-06T12:08:21Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-06T12:11:14Z coordinator RELEASE PLEASE launchpad nextcloud-vue (2026-12-06T12:09:34Z) handled: dispatched from the laptop [skip ci]
