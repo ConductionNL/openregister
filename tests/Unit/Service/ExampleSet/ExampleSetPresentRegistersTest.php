@@ -39,6 +39,7 @@ use RuntimeException;
  *
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
+ * @uses   \OCA\OpenRegister\Db\Register
  */
 class ExampleSetPresentRegistersTest extends TestCase {
 

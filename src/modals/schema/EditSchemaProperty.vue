@@ -1343,9 +1343,9 @@ export default {
 			return [
 				{
 					value: 'date_histogram',
-					label: 'Date Histogram (group by interval)',
+					label: 'Date histogram (group by interval)',
 				},
-				{ value: 'date_range', label: 'Date Range (predefined ranges)' },
+				{ value: 'date_range', label: 'Date range (predefined ranges)' },
 				{ value: 'terms', label: 'Terms (exact values)' },
 			]
 		},
@@ -1395,19 +1395,19 @@ export default {
 					options: [
 						{
 							value: 'nested-object',
-							label: 'Nested Object',
+							label: 'Nested object',
 							description:
 								'Store object data directly within the parent object (embedded)',
 						},
 						{
 							value: 'nested-schema',
-							label: 'Nested Schema',
+							label: 'Nested schema',
 							description:
 								'Store object as separate entity but nest the data in response',
 						},
 						{
 							value: 'related-schema',
-							label: 'Related Schema',
+							label: 'Related schema',
 							description:
 								'Store object as separate entity and reference by UUID/ID',
 						},

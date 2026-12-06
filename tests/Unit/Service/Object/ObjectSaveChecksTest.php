@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * violations come back in order, coded values first.
  *
  * @covers \OCA\OpenRegister\Service\Object\ObjectSaveChecks
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class ObjectSaveChecksTest extends TestCase {
 

@@ -304,7 +304,7 @@ export default {
 					run: () => this.$emit('import', this.configuration),
 				},
 				{
-					label: 'View Source',
+					label: 'View source',
 					icon: OpenInNew,
 					run: () => this.openInNewTab(this.viewSourceUrl),
 					hidden: !this.viewSourceUrl,
@@ -791,7 +791,7 @@ export default {
  */
 function previewUpdateAction(card) {
 	return {
-		label: 'Preview Update',
+		label: 'Preview update',
 		icon: EyeOutline,
 		run: () => card.handlePreviewUpdate(),
 		hidden: !card.hasUpdateAvailable,
@@ -806,7 +806,7 @@ function previewUpdateAction(card) {
  */
 function checkVersionAction(card) {
 	return {
-		label: 'Check Version',
+		label: 'Check version',
 		icon: Sync,
 		run: () => card.handleCheckVersion(),
 		hidden: !card.isRemoteConfiguration,

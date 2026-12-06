@@ -110,6 +110,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\RenderStores
  * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
  * @uses \OCA\OpenRegister\Service\Object\TranslationScope
+ * @uses   \OCA\OpenRegister\Db\TranslationMapper
  */
 class RenderObjectLanguageMetaGoldenTest extends TestCase {
 

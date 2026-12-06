@@ -160,6 +160,7 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
  * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
  * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class SaveObjectsOrganisationBoundaryTest extends TestCase {
 

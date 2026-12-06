@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 final class ExampleSetHeldIsGoneTest extends TestCase {
 

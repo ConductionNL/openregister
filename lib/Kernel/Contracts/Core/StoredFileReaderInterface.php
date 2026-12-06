@@ -137,6 +137,8 @@ interface StoredFileReaderInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-retrieval-resolves-by-id-or-name-and-projects-nodes-to-metadata
 	 *   (lists an object's files via its stored folder, with optional shared-only filter)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Port other components call; dropping the flag's default would break their calls.
 	 */
 	public function getFiles(ObjectEntity|string $object, ?bool $sharedFilesOnly = false): array;
 

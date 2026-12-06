@@ -995,6 +995,7 @@ Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEve
 Event/CustomScopeEvaluatingEvent.php,49,Event,Event,Event/CustomScopeEvaluatingEvent.php,0,,Core
 Event/DecisionChangeRequestedEvent.php,49,Event,Event,Event/DecisionChangeRequestedEvent.php,10,,Processes
 Event/DecisionVisibilityRequestedEvent.php,35,Event,Event,Event/DecisionVisibilityRequestedEvent.php,11,,Processes
+Event/OrganisationPublicationRequestedEvent.php,40,Event,Event,Event/OrganisationPublicationRequestedEvent.php,0,,Core
 Event/DeepLinkRegistrationEvent.php,25,Event,Event,Event/DeepLinkRegistrationEvent.php,58,,Integrations
 Event/DraftCreatedEvent.php,5,Event,Event,Event/DraftCreatedEvent.php,12,,Kernel
 Event/DraftDeletedEvent.php,5,Event,Event,Event/DraftDeletedEvent.php,0,,Kernel
@@ -3146,6 +3147,7 @@ Service/ObjectSource/ObjectSourceProvider.php,13,Service,Service,Service/ObjectS
 Service/ObjectSource/ObjectSourceRegistrar.php,169,Service,Service,Service/ObjectSource/ObjectSourceRegistrar.php,0,,Core
 Service/ObjectSource/ObjectSourceRegistry.php,40,Service,Service,Service/ObjectSource/ObjectSourceRegistry.php,0,,Core
 Service/ObjectSource/OrganisationObjectSourceProvider.php,220,Service,Service,Service/ObjectSource/OrganisationObjectSourceProvider.php,0,,Core
+Service/ObjectSource/OrganisationPublication.php,45,Service,Service,Service/ObjectSource/OrganisationPublication.php,0,,Core
 Service/ObjectSource/TablesColumnMapper.php,217,Service,Service,Service/ObjectSource/TablesColumnMapper.php,0,,Core
 Service/ObjectSource/TablesObjectSourceProvider.php,162,Service,Service,Service/ObjectSource/TablesObjectSourceProvider.php,0,,Core
 Service/ObjectSource/TablesSchemaSyncService.php,186,Service,Service,Service/ObjectSource/TablesSchemaSyncService.php,0,129,Core

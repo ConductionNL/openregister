@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(TokenGrantSource::class)]
 #[UsesClass(TokenGrantTerms::class)]
 #[UsesClass(VerbListing::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class TokenGrantPreviewTest extends TestCase {
 
 	private TokenGrantSource $source;

@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Object\SchemaReadCheck
  * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class SchemaReadCheckTest extends TestCase {
 

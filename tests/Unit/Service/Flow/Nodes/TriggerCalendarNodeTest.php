@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TriggerCalendarNode
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TriggerNodeBase
  * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
+ * @uses   \OCA\OpenRegister\Db\Schema
  */
 class TriggerCalendarNodeTest extends TestCase {
 

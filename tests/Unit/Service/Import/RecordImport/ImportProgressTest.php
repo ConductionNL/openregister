@@ -53,7 +53,7 @@ class ImportProgressTest extends TestCase {
 	public function testAReportIsReadBackWithAnHourToLive(): void {
 		$progress = $this->progress();
 
-		$progress->report(key: 'k', rows: 250);
+		$progress->report(key: 'k', rows: 250, done: false);
 		$this->assertSame(['rows' => 250, 'done' => false], $progress->read(key: 'k'));
 		$this->assertSame(3600, $this->stored['k'][1]);
 

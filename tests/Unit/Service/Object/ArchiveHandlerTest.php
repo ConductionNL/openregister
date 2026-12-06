@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Object\ObjectStateRequest
  * @uses \OCA\OpenRegister\Service\Object\ObjectStateTransition
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedChange
  */
 final class ArchiveHandlerTest extends TestCase {
 
