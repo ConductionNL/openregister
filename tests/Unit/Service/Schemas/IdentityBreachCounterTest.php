@@ -87,7 +87,7 @@ class IdentityBreachCounterTest extends TestCase {
 				['gemeentecode' => '0363', 'zaaknummer' => 'Z-2'],
 				['gemeentecode' => '0363'],
 			]
-		)->warningFor(schema: self::schema(), previousConfiguration: []);
+		)->warningFor(schema: self::schema(), priorConfig: []);
 
 		$this->assertSame('zaaksleutel', $warning['identity']);
 		$this->assertSame(1, $warning['breaches']);
@@ -105,7 +105,7 @@ class IdentityBreachCounterTest extends TestCase {
 	 */
 	public function testUniqueDataGivesNoWarning(): void {
 		$warning = $this->counter(objects: [['gemeentecode' => '0363', 'zaaknummer' => 'Z-1'], ['gemeentecode' => '0599', 'zaaknummer' => 'Z-1']])
-			->warningFor(schema: self::schema(), previousConfiguration: null);
+			->warningFor(schema: self::schema(), priorConfig: null);
 
 		$this->assertNull($warning);
 	}//end testUniqueDataGivesNoWarning()
@@ -117,7 +117,7 @@ class IdentityBreachCounterTest extends TestCase {
 	 */
 	public function testAnUnchangedIdentityIsNotCounted(): void {
 		$warning = $this->counter(objects: [], read: false)
-			->warningFor(schema: self::schema(), previousConfiguration: ['uniqueConstraints' => [self::IDENTITY]]);
+			->warningFor(schema: self::schema(), priorConfig: ['uniqueConstraints' => [self::IDENTITY]]);
 
 		$this->assertNull($warning);
 	}//end testAnUnchangedIdentityIsNotCounted()
@@ -141,7 +141,7 @@ class IdentityBreachCounterTest extends TestCase {
 		};
 
 		$warning = $this->counter(objects: [$entity, ['gemeentecode' => '0363', 'zaaknummer' => 'Z-9']])
-			->warningFor(schema: self::schema(), previousConfiguration: $previous);
+			->warningFor(schema: self::schema(), priorConfig: $previous);
 
 		$this->assertSame(1, $warning['breaches']);
 	}//end testAnIdentityOverOtherPropertiesIsCounted()
@@ -156,6 +156,6 @@ class IdentityBreachCounterTest extends TestCase {
 		$schema->setId(7);
 		$schema->setConfiguration(['uniqueConstraints' => [array_merge(self::IDENTITY, ['identity' => false])]]);
 
-		$this->assertNull($this->counter(objects: [], read: false)->warningFor(schema: $schema, previousConfiguration: null));
+		$this->assertNull($this->counter(objects: [], read: false)->warningFor(schema: $schema, priorConfig: null));
 	}//end testASchemaWithoutAnIdentityReadsNothing()
 }//end class
