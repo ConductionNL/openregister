@@ -2,11 +2,8 @@
 <phpmd-baseline>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/AppHost/Observability/MetricDescriptor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/AppHost/Observability/MetricsEngine.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppHost/Observability/ObservabilityManifest.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/BackgroundJob/SyncDataJob.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BulkController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ConfigurationController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/CredentialController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/CredentialController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/DeletedController.php"/>
@@ -15,12 +12,10 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/ObjectIntegrationsController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ObjectsController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaImportController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/SchemaImportController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaMigrationController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/SchemasController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/SearchTrailController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SourcesController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/SourcesController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/EntityRelationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Db/EntityRelationMapper.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Db/EntityRelationMapper.php"/>
@@ -32,16 +27,13 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/SchemaRun.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/Source.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/SyncRecordMapper.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Files/Controller/FileTextController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Controller/FileTextController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/File/DocumentProcessingHandler.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Files/Service/File/DocumentProcessingHandler.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Files/Service/File/ManualEntityService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Files/Service/File/ManualEntityService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Files/Service/File/Pdf/PdfTextReplacer.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Files/Service/TextExtraction/EntityRecognitionHandler.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Files/Service/TextExtraction/SpreadsheetExtractor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Listener/NativeFlowTriggerListener.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Listener/ObjectEventProxyListener.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Listener/ObjectEventProxyListener.php"/>
@@ -49,10 +41,7 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Mcp/Listener/ContextChatSubmissionListener.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Notifications/BackgroundJob/ScheduledNotificationJob.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Notifications/Command/GenerateVapidKeys.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Notifications/Service/Notification/AnnotationNotificationDispatcher.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Notifications/Service/WebPush/WebPushService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/Controller/AggregationController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Search/Controller/ViewsController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Search/ObjectsProvider.php"/>
@@ -70,26 +59,19 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowEngine.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowExpression.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowItemPlacement.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowRunService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowScheduleService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowTokenRouter.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowTriggerService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/FilterNode.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/FlowStateNode.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/LoopNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/MergeNode.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/Nodes/ObjectReadNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/ObjectReadNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/ObjectWriteNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/RouterNode.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/SetFieldsNode.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/Nodes/SubFlowNode.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Geo/GeoJsonGeometryValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffContractBindingValidator.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Handoff/HandoffService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Handoff/HandoffService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Integration/ExternalIntegrationRouter.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdContextService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/JsonLd/JsonLdSerializer.php"/>
@@ -103,7 +85,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ObjectService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/ObjectSource/DbalObjectSourceProvider.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ObjectSource/DbalObjectSourceProvider.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ObjectSource/DbalObjectSourceProvider.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/ProcessingLogService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/PropertyRbacHandler.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Rbac/DepartmentMatrixValidator.php"/>
@@ -111,11 +92,8 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RegisterService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Schema/SchemaDiffService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Schema/SchemaVersioningService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SchemaImport/GgmImporter.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SchemaImport/SchemaImportService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SchemaImport/SchemaOrgImporter.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/SecurityService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Settings/ConfigurationSettingsHandler.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/WebhookService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/WorkflowEngine/RunFlowOperation.php"/>
 </phpmd-baseline>

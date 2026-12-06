@@ -352,6 +352,8 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @param JsonLdTarget         $target The object's register and schema.
 	 *
 	 * @return string The dereferenceable `@id`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JsonLdRouteSlug is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveId(array $self, JsonLdTarget $target): string {
 		$uri = ($self['uri'] ?? null);

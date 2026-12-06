@@ -1655,6 +1655,8 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * @return void
 	 *
 	 * @throws AnalyzeRequestRejectedException When the status is a request error.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AnalyzeRequestRejectedException is built through its named constructor.
 	 */
 	private function refuseRequestError(string $serviceName, AnalyzeResponse $response): void {
 		$httpCode = $response->status;

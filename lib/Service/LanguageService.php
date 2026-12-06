@@ -327,6 +327,8 @@ class LanguageService implements LanguageServiceInterface {
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#the-api-must-support-language-negotiation-via-accept-language-header (parses the Accept-Language
 	 *       header per RFC 9110, ordering language tags by descending q-value then appearance)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcceptLanguageHeader is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function parseAcceptLanguageHeader(string $headerValue): array {
 		return AcceptLanguageHeader::ranked(headerValue: $headerValue);

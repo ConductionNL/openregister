@@ -555,6 +555,8 @@ class ManualEntityService {
 	 * @param string|null $organisation The organisation the entity is looked up in and stamped with.
 	 *
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function lookupOrCreateEntity(string $value, string $type, ?string $organisation=null): array {
 		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
@@ -588,6 +590,8 @@ class ManualEntityService {
 	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches Output of `ChunkTextMatcher::match`.
 	 *
 	 * @return array{0: EntityRelation[], 1: int} Tuple of (insertedRelations, matchesSkipped).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
 		$fileId = $placement->fileId;

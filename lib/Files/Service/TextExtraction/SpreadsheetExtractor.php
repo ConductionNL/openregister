@@ -131,6 +131,8 @@ class SpreadsheetExtractor {
 	 * @param string $content The file bytes.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhpSpreadsheet only offers reader detection as a static factory.
 	 */
 	private function readText(string $content): string {
 		$tempFile = tmpfile();
