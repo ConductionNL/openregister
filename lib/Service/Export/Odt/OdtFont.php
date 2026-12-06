@@ -274,6 +274,7 @@ final class OdtFont {
 	 * @param array<string, mixed> $entry The table directory entry.
 	 *
 	 * @return string|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function woffTable(string $bytes, array $entry): ?string {
 		$offset = $entry['offset'];

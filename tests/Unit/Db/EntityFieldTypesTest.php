@@ -28,6 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
+use ReflectionProperty;
 use ReflectionUnionType;
 
 /**
@@ -47,6 +48,13 @@ final class EntityFieldTypesTest extends TestCase {
 	 * setter casts to.
 	 */
 	private const CASTABLE = [Types::STRING, Types::INTEGER, Types::BOOLEAN, Types::FLOAT, Types::JSON, Types::DATETIME];
+
+	/**
+	 * Entities that also carry protected read-only or computed fields that
+	 * are no column (search relevance, unread counts, child counts), so the
+	 * reverse check below does not apply to them.
+	 */
+	private const WITH_TRANSIENT_FIELDS = ['ObjectEntity', 'Organisation'];
 
 	/**
 	 * The PHP property types each column type may hydrate into.
@@ -166,4 +174,33 @@ final class EntityFieldTypesTest extends TestCase {
 			);
 		}
 	}//end testATypedPropertyAgreesWithItsColumnType()
+	/**
+	 * The reverse: every protected property the entity itself declares has a
+	 * row, so a column added to the entity but not to its table cannot
+	 * hydrate untyped (an integer read back as a string).
+	 *
+	 * @param class-string $entity The entity.
+	 * @param class-string $table  Its field table.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('fieldTables')]
+	public function testEveryOwnProtectedPropertyHasARow(string $entity, string $table): void {
+		$reflection = new ReflectionClass($entity);
+		if (in_array($reflection->getShortName(), self::WITH_TRANSIENT_FIELDS, true) === true) {
+			$this->markTestSkipped($entity.' carries computed fields that are no column');
+		}
+
+		$missing = [];
+		foreach ($reflection->getProperties(ReflectionProperty::IS_PROTECTED) as $property) {
+			if ($property->getDeclaringClass()->getName() === $entity
+				&& $property->isStatic() === false
+				&& array_key_exists($property->getName(), $table::TYPES) === false
+			) {
+				$missing[] = $property->getName();
+			}
+		}
+
+		$this->assertSame([], $missing, $entity.' properties without a row in '.$table);
+	}//end testEveryOwnProtectedPropertyHasARow()
 }//end class

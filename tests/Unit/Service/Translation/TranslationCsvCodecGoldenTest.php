@@ -99,6 +99,11 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 				['title' => ['abcdefghijklmnop' => 'x']],
 				['title_abcdefghijklmnop' => 'x'],
 			],
+			'language code with a trailing newline' => [
+				['title'],
+				['title' => ['nl' => 'x', "en\n" => 'y']],
+				['title' => null],
+			],
 		];
 	}//end flattenCases()
 
@@ -164,6 +169,11 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 				['title'],
 				['title' => ['x' => 1], 'title_nl' => 'Hallo'],
 				['title' => ['x' => 1, 'nl' => 'Hallo']],
+			],
+			'suffix with a trailing newline passes through' => [
+				['title'],
+				["title_nl\n" => 'a', 'title_en' => 'b'],
+				["title_nl\n" => 'a', 'title' => ['en' => 'b']],
 			],
 		];
 	}//end unflattenCases()

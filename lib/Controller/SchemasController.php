@@ -2978,7 +2978,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403, or null when the write may go ahead.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function crossOrganisationRefusal(mixed $old, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false
@@ -3355,12 +3355,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// Metadata-read bypass per auth-system "Schema and register
 			// METADATA-READ lookups MUST bypass multi-tenancy" — stats over
 			// a schema is a catalog read; the underlying object-row
-			// statistics remain tenant-scoped via MultiTenancyTrait.
-			$schema = $this->schemaMapper->find($id, _multitenancy: false);
-
-			if ($schema === null) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
-			}
+			// statistics remain tenant-scoped via MultiTenancyTrait. An unknown
+			// id throws DoesNotExistException, answered 404 below.
+			$this->schemaMapper->find($id, _multitenancy: false);
 
 			// Get detailed object statistics for this schema using the existing method.
 			// Default every key: mapper variants (and mocked test doubles) may

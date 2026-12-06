@@ -342,15 +342,22 @@ class FileSidebarService {
 	 * @return list<string>
 	 */
 	private function searchableColumns(string $tableName): array {
-		// Get column names for the table to search all data columns.
-		$schemaManager = $this->db->getInner()->createSchemaManager();
-		$columns = $schemaManager->listTableColumns($tableName);
+		// The column names come from one row read through the query builder, which adds the
+		// table prefix. A schema manager reached through getInner() (not OCP API) was asked for
+		// the unprefixed name, found no such table and answered no columns, so no table was
+		// ever searched. An empty table cannot reference the file, so it needs no columns.
+		$qb = $this->db->getQueryBuilder();
+		$result = $qb->select('*')->from($tableName)->setMaxResults(1)->executeQuery();
+		$row = $result->fetch();
+		$result->closeCursor();
+		if (is_array($row) === false) {
+			return [];
+		}
 
 		$searchColumns = [];
-		foreach ($columns as $column) {
-			$colName = $column->getName();
-			if (in_array($colName, self::SYSTEM_COLUMNS, true) === false) {
-				$searchColumns[] = $colName;
+		foreach (array_keys($row) as $colName) {
+			if (in_array((string) $colName, self::SYSTEM_COLUMNS, true) === false) {
+				$searchColumns[] = (string) $colName;
 			}
 		}
 

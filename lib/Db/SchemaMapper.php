@@ -2096,7 +2096,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		// Ensure required field is always set to avoid NULL in database.
 		// This must be done BEFORE hydrate() so it gets marked as updated.
-		if (isset($object['required']) === false || $object['required'] === null) {
+		if (isset($object['required']) === false) {
 			$object['required'] = [];
 		}
 
@@ -2183,7 +2183,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * repair) only warns, so a rule stored before the check does not block other edits.
 	 *
 	 * @param Schema $old    The stored row.
-	 * @param Entity $schema The schema to save.
+	 * @param Schema $schema The schema to save.
 	 *
 	 * @return Schema The schema to write.
 	 *
@@ -2229,7 +2229,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * ETag, JsonLdContextService::cacheKey() and ReferentialIntegrityService's
 	 * relation index all key on that stamp moving.
 	 *
-	 * @param Entity $schema The schema to save.
+	 * @param Schema $schema The schema to save.
 	 *
 	 * @return Schema The schema to write.
 	 */
@@ -2374,7 +2374,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * deletion caller shares — including the AI/LLM-invokable SchemasToolProvider
 	 * and SchemaTool surfaces, which have no controller in front of them.
 	 *
-	 * @param Entity $entity The schema entity to delete
+	 * @param Schema $entity The schema entity to delete
 	 * @param bool $force Bypass the object-count guard and deliberately orphan the
 	 *                    objects. Only the `?force=true` disposition of
 	 *                    `DELETE /api/schemas/{id}` may pass true. The cascade

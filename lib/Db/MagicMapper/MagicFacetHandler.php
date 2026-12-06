@@ -142,13 +142,6 @@ class MagicFacetHandler {
 	private array $facetCache = [];
 
 	/**
-	 * In-memory cache for UUID to label mappings (batch-resolved).
-	 *
-	 * @var array
-	 */
-	private array $uuidLabelCache = [];
-
-	/**
 	 * In-memory cache for field-level label maps (persistent across searches).
 	 * Structure: ['tableName:fieldName' => ['uuid1' => 'label1', ...]]
 	 *
@@ -2877,7 +2870,7 @@ class MagicFacetHandler {
 	}//end logLabelsResolved()
 
 	/**
-	 * Keep resolved labels in the lookup, the uuid and field caches and the distributed cache.
+	 * Keep resolved labels in the lookup, the field cache and the distributed cache.
 	 *
 	 * @param FacetLabelLookup      $lookup        The lookup.
 	 * @param array<string, string> $batchedLabels Labels keyed by uuid.
@@ -2888,7 +2881,6 @@ class MagicFacetHandler {
 	 */
 	private function keepResolvedLabels(FacetLabelLookup $lookup, array $batchedLabels): void {
 		foreach ($batchedLabels as $uuid => $label) {
-			$this->uuidLabelCache[$uuid] = $label;
 			$lookup->result[$uuid] = $label;
 		}
 

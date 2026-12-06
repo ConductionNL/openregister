@@ -972,7 +972,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function initializeAnalysisHandlers(): void {
 		$this->bulkHandler = new MagicBulkHandler(
 			sql: $this->tableSql(),
-			eventDispatcher: $this->eventDispatcher,
 			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
 			objectIndex: $this->objectIndex()
 		);
@@ -12461,33 +12460,40 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 					);
 				}
 			}
-		} else {
-			try {
-				$rqb = $this->db->getQueryBuilder();
-				$rqb->select('id', 'schemas')->from('openregister_registers');
-				$res = $rqb->executeQuery();
-				while (($row = $res->fetch()) !== false) {
-					$regId = (int)$row['id'];
-					$schemas = json_decode((string)($row['schemas'] ?? '[]'), true);
-					if (is_array($schemas) === false) {
-						continue;
-					}
 
-					foreach ($this->extractSchemaIds(registerSchemas: $schemas) as $sid) {
-						if (isset($schemaToRegisterId[$sid]) === false) {
-							$schemaToRegisterId[$sid] = $regId;
-						}
-					}
+			return [
+				'registers' => $registers,
+				'registersCache' => $registersCache,
+				'schemaToRegisterId' => $schemaToRegisterId,
+			];
+		}
+
+		try {
+			$rqb = $this->db->getQueryBuilder();
+			$rqb->select('id', 'schemas')->from('openregister_registers');
+			$res = $rqb->executeQuery();
+			while (($row = $res->fetch()) !== false) {
+				$regId = (int)$row['id'];
+				$schemas = json_decode((string)($row['schemas'] ?? '[]'), true);
+				if (is_array($schemas) === false) {
+					continue;
 				}
 
-				$res->closeCursor();
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[MagicMapper] Failed to build schema->register map for multi-schema search',
-					context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-				);
-			}//end try
-		}//end if
+				foreach ($this->extractSchemaIds(registerSchemas: $schemas) as $sid) {
+					if (isset($schemaToRegisterId[$sid]) === false) {
+						$schemaToRegisterId[$sid] = $regId;
+					}
+				}
+			}
+
+			$res->closeCursor();
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[MagicMapper] Failed to build schema->register map for multi-schema search',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+			);
+		}//end try
+
 		return [
 			'registers' => $registers,
 			'registersCache' => $registersCache,

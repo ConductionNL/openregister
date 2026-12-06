@@ -442,8 +442,8 @@ class FlowStateNode extends LogicNodeBase implements IFlowNode, FlowStateNodeInt
 	 */
 	private function doGet(FlowStateStep $step, array $json): array {
 		$key = (string)$step->config['key'];
-		$as = (string)($step->config['as'] ?? $key);
-		$json[$as] = $step->state->get($key, ($step->config['default'] ?? null));
+		$alias = (string)($step->config['as'] ?? $key);
+		$json[$alias] = $step->state->get($key, ($step->config['default'] ?? null));
 
 		return $json;
 	}//end doGet()

@@ -831,6 +831,27 @@ class WebhooksController extends Controller {
 	}//end show()
 
 	/**
+	 * The request's parameters for a new webhook, without what the client may not set.
+	 *
+	 * Drops internal `_` parameters and `id` (so a new record is created) and
+	 * `organisation`, which setOrganisationOnCreate() in the mapper sets from the
+	 * active session so the frontend cannot override it.
+	 *
+	 * @return array<string, mixed> The cleaned parameters.
+	 */
+	private function newWebhookInput(): array {
+		$data = $this->request->getParams();
+		foreach (array_keys($data) as $key) {
+			if (str_starts_with($key, '_') === true) {
+				unset($data[$key]);
+			}
+		}
+
+		unset($data['id'], $data['organisation']);
+		return $data;
+	}//end newWebhookInput()
+
+	/**
 	 * Create a new webhook
 	 *
 	 * @return JSONResponse JSON response with created webhook
@@ -849,24 +870,7 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$data = $this->request->getParams();
-
-			// Remove internal parameters (starting with '_').
-			foreach (array_keys($data) as $key) {
-				if (str_starts_with($key, '_') === true) {
-					unset($data[$key]);
-				}
-			}
-
-			// Remove ID if present to ensure a new record is created.
-			if (($data['id'] ?? null) !== null) {
-				unset($data['id']);
-			}
-
-			// Remove organisation from request data - it will be set automatically
-			// by setOrganisationOnCreate() in the mapper based on the active session.
-			// This prevents frontend from overriding the organisation assignment.
-			unset($data['organisation']);
+			$data = $this->newWebhookInput();
 
 			// Validate required fields.
 			if (empty($data['name']) === true || empty($data['url']) === true) {

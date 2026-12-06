@@ -1302,6 +1302,7 @@ components:
       - ".*/lib/Service/Rbac/HierarchyInheritanceRun[.]php"
       - ".*/lib/Service/Rbac/HierarchyLevel[.]php"
       - ".*/lib/Service/Rbac/HoldersRun[.]php"
+      - ".*/lib/Service/Rbac/IdentifierMatchReveal[.]php"
       - ".*/lib/Service/Rbac/InheritedGrantLister[.]php"
       - ".*/lib/Service/Rbac/LapseWindow[.]php"
       - ".*/lib/Service/Rbac/LinkInvitation[.]php"

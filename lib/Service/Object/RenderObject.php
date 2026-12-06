@@ -1019,12 +1019,10 @@ class RenderObject implements RenderObjectInterface {
 			return;
 		}
 
-		if ($pass->doGated === true) {
-			$read = new EntityRead(entity: $row, schema: $pass->schema);
-			$object = $this->filterAuthorizedProperties(read: $read, objectData: $object);
-		} else {
-			$object = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object);
-		}
+		$object = match ($pass->doGated) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $row, schema: $pass->schema), objectData: $object),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $pass->schema, object: $object),
+		};
 
 		$row->setObject($this->decryptRedactedRow(pass: $pass, data: $object));
 	}//end redactEntityObject()
@@ -3134,11 +3132,10 @@ class RenderObject implements RenderObjectInterface {
 			return $run->data;
 		}
 
-		if ($doAuthz === true) {
-			$run->data = $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data);
-		} else {
-			$run->data = $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data);
-		}
+		$run->data = match ($doAuthz) {
+			true => $this->filterAuthorizedProperties(read: new EntityRead(entity: $run->entity, schema: $run->schema), objectData: $run->data),
+			false => $this->propertyRbacHandler->stripWriteOnlyProperties(schema: $run->schema, object: $run->data),
+		};
 
 		if ($doWriteOnly === true) {
 			$this->stripWriteOnlyRelationsMirror(entity: $run->entity, schema: $run->schema);
@@ -3433,11 +3430,10 @@ class RenderObject implements RenderObjectInterface {
 	 */
 	private function setTranslationCompleteness(ObjectEntity $entity, Schema $schema): void {
 		$primed = ($this->pageTranslationCompleteness[(string) $entity->getUuid()] ?? null);
-		if ($primed !== null && $primed['schema'] === $schema->getId()) {
-			$completeness = $primed['completeness'];
-		} else {
-			$completeness = $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema);
-		}
+		$completeness = match (true) {
+			$primed !== null && $primed['schema'] === $schema->getId() => $primed['completeness'],
+			default => $this->enrichers->translations->translationStatusService->completenessForObject((string) $entity->getUuid(), $schema),
+		};
 
 		if (count($completeness) > 0) {
 			$entity->setTranslationCompleteness($completeness);

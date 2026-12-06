@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -29,8 +29,10 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
 use OCA\OpenRegister\Service\DeepLinkResolverInterface;
+use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService;
 use OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery;
+use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +42,7 @@ use RuntimeException;
 /**
  * The identifier match: which rows it answers, and that it answers nothing more than where they live.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 #[CoversClass(IdentifierMatchService::class)]
 #[CoversClass(IdentifierQuery::class)]
@@ -339,4 +341,64 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $matches);
 		$this->assertSame(expected: 'shillinq', actual: $matches[0]['app']);
 	}//end testAFailingProviderAnswersNoMatchForItOnly()
+
+	/**
+	 * A reveal-only identifier (dossiq's BSN) is read as trusted server code, so the filter is not refused.
+	 *
+	 * Measured live, NC 34 with dossiq: without it the read threw
+	 * ExplicitRevealQueryException and the seam answered no match.
+	 *
+	 * @return void
+	 */
+	public function testARevealOnlyIdentifierIsReadAsTrustedServerCode(): void {
+		$this->providers->method('list')->willReturn([self::provider()]);
+		$this->schemas->method('find')->willReturn(
+			self::schema(
+				bsnDefinition: [
+					'type' => 'string',
+					'x-openregister-identifier' => 'bsn',
+					'authorization' => ['read' => [['group' => 'sensitive']], 'reveal' => 'explicit'],
+				]
+			)
+		);
+		$trusted = false;
+		$reveal  = $this->createMock(originalClassName: ExplicitRevealInterface::class);
+		$reveal->expects($this->once())->method('trustedDuring')->willReturnCallback(
+			static function (callable $operation) use (&$trusted): mixed {
+				$trusted = true;
+				try {
+					return $operation();
+				} finally {
+					$trusted = false;
+				}
+			}
+		);
+		$this->objects->expects($this->once())->method('findAll')->willReturnCallback(
+			static function () use (&$trusted): array {
+				if ($trusted === false) {
+					throw new RuntimeException('citizenServiceNumber is shown only on request');
+				}
+
+				return [self::row()];
+			}
+		);
+		$audit = $this->createMock(originalClassName: IdentifierMatchAudit::class);
+		$audit->expects($this->once())->method('record')->willReturn(true);
+		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog->method('schemas')->willReturn($this->schemas);
+		$service = new IdentifierMatchService(
+			providers: $this->providers,
+			catalog: $catalog,
+			objectService: $this->objects,
+			logger: new NullLogger(),
+			explicitReveal: $reveal,
+			audit: $audit
+		);
+
+		$matches = $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
+
+		$this->assertCount(expectedCount: 1, haystack: $matches);
+		$this->assertSame(expected: self::UUID, actual: $matches[0]['id']);
+		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
+	}//end testARevealOnlyIdentifierIsReadAsTrustedServerCode()
 }//end class

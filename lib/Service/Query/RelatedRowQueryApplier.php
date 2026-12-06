@@ -271,12 +271,12 @@ class RelatedRowQueryApplier {
 		);
 		$subquery = $this->subquery(run: $run, source: $source);
 		$clause   = new RelatedRowExistsClause();
-		$on       = $clause->joinOn(filter: $filter, subquery: $subquery);
-		foreach ($on['parameters'] as $name => $value) {
+		$joinOn   = $clause->joinOn(filter: $filter, subquery: $subquery);
+		foreach ($joinOn['parameters'] as $name => $value) {
 			$target->qb->setParameter($name, $value);
 		}
 
-		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $on['sql']);
+		$target->qb->innerJoin(self::OUTER_ALIAS, $source->tableName, $source->alias, $joinOn['sql']);
 
 		return $clause->innerFieldExpression(subquery: $subquery, field: $field);
 	}//end joinReferenceForFacet()

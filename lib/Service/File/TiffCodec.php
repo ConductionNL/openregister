@@ -144,7 +144,7 @@ class TiffCodec {
 		}
 
 		$little = ($bytes[0] === 'I');
-		$offset = $this->unsigned(bytes: $bytes, at: 4, size: 4, little: $little, fileName: $fileName);
+		$offset = $this->unsigned(bytes: $bytes, position: 4, size: 4, little: $little, fileName: $fileName);
 		$pages = [];
 		$seen = [];
 		while ($offset !== 0) {
@@ -218,7 +218,7 @@ class TiffCodec {
 			ksort($entries);
 			$directoryOffset = strlen($out);
 			$out = substr_replace($out, pack('V', $directoryOffset), $pointer, 4);
-			$out .= $this->directory(entries: $entries, at: $directoryOffset);
+			$out .= $this->directory(entries: $entries, position: $directoryOffset);
 			$pointer = ($directoryOffset + 2 + (12 * count($entries)));
 		}//end foreach
 
@@ -228,15 +228,15 @@ class TiffCodec {
 	/**
 	 * Serialise one directory, its out-of-line values after the next-IFD pointer.
 	 *
-	 * @param array<int, array{0: int, 1: list<int|array{0: int, 1: int}>}> $entries The tags, sorted.
-	 * @param int                                                          $at      Where the directory starts.
+	 * @param array<int, array{0: int, 1: list<int|array{0: int, 1: int}>}> $entries  The tags, sorted.
+	 * @param int                                                          $position Where the directory starts.
 	 *
 	 * @return string The directory, ending with a zero next-IFD pointer, then its values.
 	 */
-	private function directory(array $entries, int $at): string {
+	private function directory(array $entries, int $position): string {
 		$head = pack('v', count($entries));
 		$extra = '';
-		$extraAt = ($at + 2 + (12 * count($entries)) + 4);
+		$extraAt = ($position + 2 + (12 * count($entries)) + 4);
 		foreach ($entries as $tag => [$type, $values]) {
 			$data = '';
 			foreach ($values as $value) {
@@ -271,24 +271,24 @@ class TiffCodec {
 	 * @return array{tags: array<int, list<int|array{0: int, 1: int}>>, next: int} The tags and the next offset.
 	 */
 	private function readDirectory(string $bytes, int $offset, bool $little, string $fileName): array {
-		$count = $this->unsigned(bytes: $bytes, at: $offset, size: 2, little: $little, fileName: $fileName);
+		$count = $this->unsigned(bytes: $bytes, position: $offset, size: 2, little: $little, fileName: $fileName);
 		$tags = [];
-		for ($i = 0; $i < $count; $i++) {
-			$entry = ($offset + 2 + (12 * $i));
-			$tag = $this->unsigned(bytes: $bytes, at: $entry, size: 2, little: $little, fileName: $fileName);
-			$type = $this->unsigned(bytes: $bytes, at: ($entry + 2), size: 2, little: $little, fileName: $fileName);
-			$number = $this->unsigned(bytes: $bytes, at: ($entry + 4), size: 4, little: $little, fileName: $fileName);
+		for ($index = 0; $index < $count; $index++) {
+			$entry = ($offset + 2 + (12 * $index));
+			$tag = $this->unsigned(bytes: $bytes, position: $entry, size: 2, little: $little, fileName: $fileName);
+			$type = $this->unsigned(bytes: $bytes, position: ($entry + 2), size: 2, little: $little, fileName: $fileName);
+			$number = $this->unsigned(bytes: $bytes, position: ($entry + 4), size: 4, little: $little, fileName: $fileName);
 			$size = (self::TYPE_SIZES[$type] ?? 0);
 			if ($size === 0 || in_array($type, [3, 4, 5], true) === false) {
 				continue;
 			}
 
-			$at = ($entry + 8);
+			$position = ($entry + 8);
 			if (($size * $number) > 4) {
-				$at = $this->unsigned(bytes: $bytes, at: $at, size: 4, little: $little, fileName: $fileName);
+				$position = $this->unsigned(bytes: $bytes, position: $position, size: 4, little: $little, fileName: $fileName);
 			}
 
-			if (($at + ($size * $number)) > strlen($bytes)) {
+			if (($position + ($size * $number)) > strlen($bytes)) {
 				throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('TIFF tag %d points past the end of the file.', $tag));
 			}
 
@@ -296,19 +296,19 @@ class TiffCodec {
 			for ($n = 0; $n < $number; $n++) {
 				if ($type === 5) {
 					$values[] = [
-						$this->unsigned(bytes: $bytes, at: ($at + (8 * $n)), size: 4, little: $little, fileName: $fileName),
-						$this->unsigned(bytes: $bytes, at: ($at + (8 * $n) + 4), size: 4, little: $little, fileName: $fileName),
+						$this->unsigned(bytes: $bytes, position: ($position + (8 * $n)), size: 4, little: $little, fileName: $fileName),
+						$this->unsigned(bytes: $bytes, position: ($position + (8 * $n) + 4), size: 4, little: $little, fileName: $fileName),
 					];
 					continue;
 				}
 
-				$values[] = $this->unsigned(bytes: $bytes, at: ($at + ($size * $n)), size: $size, little: $little, fileName: $fileName);
+				$values[] = $this->unsigned(bytes: $bytes, position: ($position + ($size * $n)), size: $size, little: $little, fileName: $fileName);
 			}
 
 			$tags[$tag] = $values;
 		}//end for
 
-		$next = $this->unsigned(bytes: $bytes, at: ($offset + 2 + (12 * $count)), size: 4, little: $little, fileName: $fileName);
+		$next = $this->unsigned(bytes: $bytes, position: ($offset + 2 + (12 * $count)), size: 4, little: $little, fileName: $fileName);
 		return ['tags' => $tags, 'next' => $next];
 	}//end readDirectory()
 
@@ -371,14 +371,14 @@ class TiffCodec {
 		}
 
 		$raw = '';
-		foreach ($offsets as $i => $stripOffset) {
-			$stripRows = min($rowsPerStrip, ($height - ($i * $rowsPerStrip)));
+		foreach ($offsets as $index => $stripOffset) {
+			$stripRows = min($rowsPerStrip, ($height - ($index * $rowsPerStrip)));
 			if ($stripRows <= 0) {
 				break;
 			}
 
-			$data = substr($bytes, (int)$stripOffset, (int)$counts[$i]);
-			if (strlen($data) !== (int)$counts[$i]) {
+			$data = substr($bytes, (int)$stripOffset, (int)$counts[$index]);
+			if (strlen($data) !== (int)$counts[$index]) {
 				throw $refuse('a TIFF strip runs past the end of the file.');
 			}
 
@@ -486,13 +486,13 @@ class TiffCodec {
 		if ($colour['kind'] === 'white-is-zero') {
 			$out = '';
 			$length = strlen($raw);
-			for ($i = 0; $i < $length; $i++) {
-				if ($colour['samples'] === 2 && ($i % 2) === 1) {
-					$out .= $raw[$i];
+			for ($index = 0; $index < $length; $index++) {
+				if ($colour['samples'] === 2 && ($index % 2) === 1) {
+					$out .= $raw[$index];
 					continue;
 				}
 
-				$out .= chr(255 - ord($raw[$i]));
+				$out .= chr(255 - ord($raw[$index]));
 			}
 
 			return $out;
@@ -501,8 +501,8 @@ class TiffCodec {
 		if ($colour['kind'] === 'palette') {
 			$palette = ($colour['palette'] ?? []);
 			$lookup = [];
-			for ($i = 0; $i < 256; $i++) {
-				$lookup[$i] = chr($palette[$i] >> 8) . chr($palette[(256 + $i)] >> 8) . chr($palette[(512 + $i)] >> 8);
+			for ($index = 0; $index < 256; $index++) {
+				$lookup[$index] = chr($palette[$index] >> 8) . chr($palette[(256 + $index)] >> 8) . chr($palette[(512 + $index)] >> 8);
 			}
 
 			return strtr($raw, array_combine(array_map('chr', range(0, 255)), $lookup));
@@ -523,8 +523,8 @@ class TiffCodec {
 	private function undoPredictor(string $data, int $rowBytes, int $samples): string {
 		$length = strlen($data);
 		for ($row = 0; $row < $length; $row += $rowBytes) {
-			for ($i = $samples; $i < $rowBytes; $i++) {
-				$data[($row + $i)] = chr((ord($data[($row + $i)]) + ord($data[($row + $i - $samples)])) & 0xFF);
+			for ($index = $samples; $index < $rowBytes; $index++) {
+				$data[($row + $index)] = chr((ord($data[($row + $index)]) + ord($data[($row + $index - $samples)])) & 0xFF);
 			}
 		}
 
@@ -539,6 +539,7 @@ class TiffCodec {
 	 * @param int    $expected    Bytes the strip decodes to.
 	 *
 	 * @return string|null The decoded bytes, or null when corrupt.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decompress(string $data, int $compression, int $expected): ?string {
 		if ($compression === self::COMPRESSION_NONE) {
@@ -576,22 +577,22 @@ class TiffCodec {
 	private function unpackBits(string $data, int $expected): ?string {
 		$out = '';
 		$length = strlen($data);
-		$i = 0;
-		while ($i < $length && strlen($out) < $expected) {
-			$n = ord($data[$i++]);
+		$index = 0;
+		while ($index < $length && strlen($out) < $expected) {
+			$n = ord($data[$index++]);
 			if ($n < 128) {
-				if (($i + $n + 1) > $length) {
+				if (($index + $n + 1) > $length) {
 					return null;
 				}
 
-				$out .= substr($data, $i, ($n + 1));
-				$i += ($n + 1);
+				$out .= substr($data, $index, ($n + 1));
+				$index += ($n + 1);
 			} else if ($n > 128) {
-				if ($i >= $length) {
+				if ($index >= $length) {
 					return null;
 				}
 
-				$out .= str_repeat($data[$i++], (257 - $n));
+				$out .= str_repeat($data[$index++], (257 - $n));
 			}
 		}
 
@@ -622,8 +623,8 @@ class TiffCodec {
 		$previous = null;
 		$out = '';
 		$length = strlen($data);
-		for ($i = 0; $i < $length && strlen($out) < $expected; $i++) {
-			$buffer = ((($buffer << 8) | ord($data[$i])) & 0xFFFFFF);
+		for ($index = 0; $index < $length && strlen($out) < $expected; $index++) {
+			$buffer = ((($buffer << 8) | ord($data[$index])) & 0xFFFFFF);
 			$held += 8;
 			while ($held >= $width) {
 				$held -= $width;
@@ -672,7 +673,7 @@ class TiffCodec {
 	 * Read an unsigned integer.
 	 *
 	 * @param string $bytes    The TIFF.
-	 * @param int    $at       The offset.
+	 * @param int    $position The offset.
 	 * @param int    $size     1, 2 or 4 bytes.
 	 * @param bool   $little   Little-endian.
 	 * @param string $fileName The file, for messages.
@@ -681,12 +682,12 @@ class TiffCodec {
 	 *
 	 * @throws ImageRegionNotBurnableException When the offset is past the end.
 	 */
-	private function unsigned(string $bytes, int $at, int $size, bool $little, string $fileName): int {
-		if ($at < 0 || ($at + $size) > strlen($bytes)) {
+	private function unsigned(string $bytes, int $position, int $size, bool $little, string $fileName): int {
+		if ($position < 0 || ($position + $size) > strlen($bytes)) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the TIFF is truncated.');
 		}
 
-		$chunk = substr($bytes, $at, $size);
+		$chunk = substr($bytes, $position, $size);
 		if ($size === 1) {
 			return ord($chunk);
 		}

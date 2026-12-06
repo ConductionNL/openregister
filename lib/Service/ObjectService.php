@@ -80,7 +80,6 @@ use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
-use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
@@ -121,7 +120,6 @@ use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
-use OCA\OpenRegister\Service\Object\AuditHandler;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\MergeHandler;
@@ -129,15 +127,12 @@ use OCA\OpenRegister\Service\Object\CrudHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourcePageReader;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
 use OCA\OpenRegister\Service\Object\FacetHandler;
-use OCA\OpenRegister\Service\Object\MetadataHandler;
-use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
-use OCA\OpenRegister\Service\Object\RevertHandler;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\Object\CascadingHandler;
@@ -360,13 +355,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private ?NotSuppliedHandler $notSuppliedHandler = null;
 
     /**
-     * Collaborator taken from the shaping bundle.
-     *
-     * @var DataManipulationHandler
-     */
-    private readonly DataManipulationHandler $dataManipHandler;
-
-    /**
      * Collaborator taken from the removal bundle.
      *
      * @var DeleteObject
@@ -430,13 +418,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly LockHandler $lockHandler;
 
     /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var AuditHandler
-     */
-    private readonly AuditHandler $auditHandler;
-
-    /**
      * Collaborator taken from the read bundle.
      *
      * @var RelationHandler
@@ -458,32 +439,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly FacetHandler $facetHandler;
 
     /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var MetadataHandler
-     */
-    private readonly MetadataHandler $metadataHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var PerformanceOptimizationHandler
-     */
-    private readonly PerformanceOptimizationHandler $perfOptHandler;
-
-    /**
      * Collaborator taken from the search bundle.
      *
      * @var QueryHandler
      */
     private readonly QueryHandler $queryHandler;
-
-    /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var RevertHandler
-     */
-    private readonly RevertHandler $revertHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -584,13 +544,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly CacheHandlerInterface $cacheHandler;
 
     /**
-     * Collaborator taken from the runtime bundle.
-     *
-     * @var SettingsServiceInterface
-     */
-    private readonly SettingsServiceInterface $settingsService;
-
-    /**
      * Collaborator taken from the shaping bundle.
      *
      * @var DateTimeNormalizer
@@ -642,7 +595,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->dataManipHandler = $query->shaping->dataManipHandler;
         $this->deleteHandler = $write->removal->deleteHandler;
         $this->getHandler = $query->read->getHandler;
         $this->permissionHandler = $access->authorisation->permissionHandler;
@@ -652,14 +604,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->searchQueryHandler = $query->search->searchQueryHandler;
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
-        $this->auditHandler = $write->history->auditHandler;
         $this->relationHandler = $query->read->relationHandler;
         $this->mergeHandler = $write->removal->mergeHandler;
         $this->facetHandler = $query->search->facetHandler;
-        $this->metadataHandler = $query->read->metadataHandler;
-        $this->perfOptHandler = $query->search->perfOptHandler;
         $this->queryHandler = $query->search->queryHandler;
-        $this->revertHandler = $write->history->revertHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
         $this->cascadingHandler = $write->removal->cascadingHandler;
@@ -674,7 +622,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
         $this->cacheHandler = $platform->storage->cacheHandler;
-        $this->settingsService = $platform->runtime->settingsService;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
         $this->objectSourceRegistry = $platform->storage->objectSourceRegistry;
@@ -831,7 +778,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $this->userSession->setVolatileActiveUser($previousUser);
         }
     }//end runAs()
-
 
     /**
      * Run a callable AS AN ANONYMOUS CALLER, whatever the session holds.
@@ -1154,7 +1100,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ]
         );
     }//end logDiscardedSchemaRef()
-
 
     /**
      * Set the current schema context.
@@ -3427,7 +3372,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When no marked update rule reaches the row.
      *
-     * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     private function refuseACrossingUpdate(ObjectEntity $stored, SaveAccessRequest $request): void
     {
@@ -6755,7 +6700,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         );
     }//end streamIntoContext()
 
-
     /**
      * Append rows to a register+schema table with every safeguard switched OFF.
      *
@@ -6845,7 +6789,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return count($written);
     }//end appendRawRows()
 
-
     /**
      * Hard-delete the rows of a register+schema table whose expiry has passed.
      *
@@ -6882,7 +6825,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return $this->objectMapper->purgeExpired(register: $registerEntity, schema: $schemaEntity);
     }//end purgeExpiredObjectsRaw()
 
-
     /**
      * Resolve a register and a schema for a raw operation without touching the service context.
      *
@@ -6914,7 +6856,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return [$register, $schema];
     }//end resolveRawTarget()
-
 
     /**
      * Shape one caller-supplied row for the bulk handler.
@@ -6967,7 +6908,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @psalm-return   array<int, array<string, mixed>>
      * @phpstan-return array<int, array<string, mixed>>
      */
-
 
     /**
      * Migrate objects between registers and/or schemas.
@@ -7853,7 +7793,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
     }//end loadRowSchema()
 
-
     /**
      * Delete all objects of one register and schema.
      *
@@ -8382,7 +8321,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->validationHandler->validateObjectsBySchema(schemaId: $schemaId, saveCallback: [$this, 'saveObject']);
     }//end validateObjectsBySchema()
-
 
     /**
      * Validate and save one page of a register and schema's objects; an unbounded query processes them all.

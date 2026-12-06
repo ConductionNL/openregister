@@ -113,6 +113,7 @@ final class FlowExpressionOperators {
 	 * @param mixed $pattern The PCRE pattern.
 	 *
 	 * @return boolean True on a match.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function matches($a, $pattern): bool {
 		return @preg_match((string)$pattern, (string)$a) === 1;

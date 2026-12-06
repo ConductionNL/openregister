@@ -521,7 +521,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when a marked update rule admits the caller.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function updateCrossesOrganisations(Schema $schema, ObjectEntity $row): bool {
 		$check = (new PermissionAsk(schema: $schema, action: 'update'))
@@ -1239,7 +1239,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True only when the schema declares `onUndecidable: open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	private function undecidableVerdict(PermissionCheck $check, AuthorizationUnresolvableException $error): bool {
 		if ((new UndecidablePosture())->admits(authorization: $check->schema->getAuthorization()) === false) {

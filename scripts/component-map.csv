@@ -3283,6 +3283,7 @@ Service/Rbac/RbacRegistrar.php,62,Service,Access,Access/Service/Rbac/RbacRegistr
 Service/Rbac/ReachRevocationService.php,190,Service,Access,Access/Service/Rbac/ReachRevocationService.php,0,,Core
 Service/Rbac/ReadRuleTenancy.php,52,Service,Access,Access/Service/Rbac/ReadRuleTenancy.php,0,385,Core
 Service/Rbac/RecordMetadataConditions.php,94,Service,Access,Access/Service/Rbac/RecordMetadataConditions.php,0,291,Core
+Service/Rbac/IdentifierMatchReveal.php,,Service,,,,,Core
 Service/Rbac/RevealCollector.php,69,Service,Access,Access/Service/Rbac/RevealCollector.php,1,338,Core
 Service/Rbac/RevealFlusher.php,81,Service,Platform,Platform/Service/Rbac/RevealFlusher.php,0,,Core
 Service/Rbac/RuleColumns.php,73,Service,Access,Access/Service/Rbac/RuleColumns.php,0,326,Core
@@ -4881,6 +4882,7 @@ Service/Audit/AuditResealInterface.php,7,Service,Compliance,Compliance/Service/A
 Service/Archival/AnonymisationAuthority.php,11,Service,Compliance,Compliance/Service/Archival/AnonymisationAuthority.php,0,,Compliance
 Service/Archival/AuditTrailAnonymisationTarget.php,104,Service,Compliance,Compliance/Service/Archival/AuditTrailAnonymisationTarget.php,0,,Compliance
 Service/SemanticProviderCatalogue.php,,Service,,,,,Core
+Service/IdentifierMatch/IdentifierMatchAudit.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierMatchService.php,,Service,,,,,Core
 Service/IdentifierMatch/IdentifierQuery.php,,Service,,,,,Core
 Kernel/Contracts/SemanticProvidersInterface.php,,Kernel,,,,,Kernel

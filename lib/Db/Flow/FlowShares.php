@@ -209,7 +209,7 @@ final class FlowShares {
 	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
 	 */
 	public static function withEveryone(array $groupIds): array {
-		$groups   = array_values(array_filter($groupIds, static fn (mixed $g): bool => is_string($g) === true && $g !== ''));
+		$groups   = array_values(array_filter($groupIds, static fn (mixed $groupId): bool => is_string($groupId) === true && $groupId !== ''));
 		$groups[] = self::EVERYONE;
 
 		return array_values(array_unique($groups));

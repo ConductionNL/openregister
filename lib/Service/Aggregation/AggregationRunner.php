@@ -2307,6 +2307,19 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => min($a, $b));
 		}
 
+		return $this->dateExtremum(rows: $rows, field: $field, wantMax: $wantMax);
+	}//end extremum()
+
+	/**
+	 * The latest (max) or earliest (min) date in a column, as an ISO-8601 string when it is a DateTimeInterface.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    Rows to read.
+	 * @param string                           $field   Column to read.
+	 * @param bool                             $wantMax True for the latest, false for the earliest.
+	 *
+	 * @return string|null The winning value as stored, or null when no value is a date.
+	 */
+	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
 		$best      = null;
 		$bestStamp = null;
 		foreach ($rows as $row) {
@@ -2328,7 +2341,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		return $best;
-	}//end extremum()
+	}//end dateExtremum()
 
 	/**
 	 * A value's point in time in seconds (with fraction), when it is a date; null otherwise.
@@ -2350,7 +2363,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		try {
-			$date = new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC'));
+			$date = new DateTimeImmutable(trim($value), new DateTimeZone('UTC'));
 		} catch (\Exception $e) {
 			return null;
 		}
@@ -2832,7 +2845,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function nativeQueryFor(NativeAggregationRequest $request, string $platform): ?NativeAggregationQuery {
 		$spec      = $request->spec;
 		$tableName = $this->magicMapper->getTableNameForRegisterSchema(register: $request->register, schema: $request->schema);
-		if ($tableName === null || $tableName === '') {
+		if ($tableName === '') {
 			return null;
 		}
 

@@ -2347,4 +2347,46 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame($status, $result->getStatus());
 		$this->assertSame(['error' => 'no such organisation'], $result->getData());
 	}
+	/**
+	 * Suspending an unknown organisation answers the lookup failure; it used to read
+	 * the never-assigned $organisation in the catch block and die with an Error.
+	 */
+	public function testSuspendUnknownOrganisationAnswersTheLookupFailure(): void {
+		$this->organisationMapper->method('findByUuid')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Organisation not found'));
+
+		$response = $this->controller->suspend('no-such-uuid');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Organisation not found'], $response->getData());
+	}
+
+	/**
+	 * A refused suspend of a known organisation still lists the valid transitions.
+	 */
+	public function testSuspendRefusedListsTheValidTransitions(): void {
+		$organisation = new Organisation();
+		$organisation->setStatus('archived');
+		$this->organisationMapper->method('findByUuid')->willReturn($organisation);
+		$lifecycle = $this->createMock(TenantLifecycleService::class);
+		$lifecycle->method('suspend')->willThrowException(new \Exception('Invalid transition', 409));
+		$lifecycle->method('getValidTransitions')->with('archived')->willReturn(['active']);
+		$controller = OrganisationControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->organisationService,
+			$this->organisationMapper,
+			$this->logger,
+			$lifecycle,
+			$this->createMock(TenantUsageMapper::class),
+			$this->userSession,
+			$this->groupManager,
+			$this->usageService
+		);
+
+		$response = $controller->suspend('known-uuid');
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['active'], $response->getData()['validTransitions']);
+	}
 }

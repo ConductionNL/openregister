@@ -79,9 +79,7 @@ final class GitHubRepoRead {
 	 */
 	public static function of(string $repo, ?string $ref = null, ?string $credentialId = null, ?BrokerIdentity $identity = null): self {
 		[$owner, $name] = array_pad(explode('/', trim($repo), 2), 2, '');
-		if (preg_match(self::NAME_PATTERN, $owner) !== 1 || preg_match(self::NAME_PATTERN, $name) !== 1
-			|| $owner === '.' || $owner === '..' || $name === '.' || $name === '..'
-		) {
+		if (self::isSafeName(segment: $owner) === false || self::isSafeName(segment: $name) === false) {
 			throw new RuntimeException('Reading a package needs a repository as owner/name.');
 		}
 
@@ -109,6 +107,17 @@ final class GitHubRepoRead {
 			identity: ($identity ?? BrokerIdentity::of())
 		);
 	}//end of()
+
+	/**
+	 * Whether one half of `owner/name` is a GitHub name and not a `.` or `..` path segment.
+	 *
+	 * @param string $segment The owner or the repository name.
+	 *
+	 * @return bool
+	 */
+	private static function isSafeName(string $segment): bool {
+		return preg_match(self::NAME_PATTERN, $segment) === 1 && $segment !== '.' && $segment !== '..';
+	}//end isSafeName()
 
 	/**
 	 * The API path of the repository, `/repos/<owner>/<name>`.

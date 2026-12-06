@@ -197,6 +197,7 @@ final class OdtLogo {
 	 * @param string $mime  The detected type.
 	 *
 	 * @return array{0: float, 1: float}|null
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private static function pixelSize(string $bytes, string $mime): ?array {
 		if ($mime !== 'image/svg+xml') {

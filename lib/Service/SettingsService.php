@@ -961,7 +961,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * in the OpenRegister system. It uses optimized SQL queries to fetch all counts
 	 * in a single database roundtrip for better performance.
 	 *
-	 * @return array<string, mixed> Statistics array with warnings and totals
+	 * @return array<string, mixed> Statistics array with warnings and totals, or `error` and `message` when the counts failed
 	 *
 	 * @psalm-return array{
 	 *     timestamp: int,
@@ -993,7 +993,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 *         memory_limit: string,
 	 *         max_execution_time: string
 	 *     }
-	 * }
+	 * }|array{error: string, message: string}
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-settings-mgmt/tasks.md#task-5
 	 */

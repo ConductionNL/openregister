@@ -7,10 +7,7 @@ namespace Unit\Service\File;
 use Exception;
 use OCA\OpenRegister\Service\File\FileBatchRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\File\DeleteFileHandler;
 use OCA\OpenRegister\Service\File\FileBatchHandler;
-use OCA\OpenRegister\Service\File\FilePublishingHandler;
-use OCA\OpenRegister\Files\Service\File\TaggingHandler;
 use OCA\OpenRegister\Service\FileService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -18,27 +15,16 @@ use Psr\Log\LoggerInterface;
 
 class FileBatchHandlerTest extends TestCase {
 	private FileBatchHandler $handler;
-	private FilePublishingHandler&MockObject $publishingHandler;
-	private DeleteFileHandler&MockObject $deleteHandler;
-	private TaggingHandler&MockObject $taggingHandler;
 	private LoggerInterface&MockObject $logger;
 	private FileService&MockObject $fileService;
 
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->publishingHandler = $this->createMock(FilePublishingHandler::class);
-		$this->deleteHandler = $this->createMock(DeleteFileHandler::class);
-		$this->taggingHandler = $this->createMock(TaggingHandler::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->fileService = $this->createMock(FileService::class);
 
-		$this->handler = new FileBatchHandler(
-			$this->publishingHandler,
-			$this->deleteHandler,
-			$this->taggingHandler,
-			$this->logger
-		);
+		$this->handler = new FileBatchHandler($this->logger);
 
 		$this->handler->setFileService($this->fileService);
 	}
