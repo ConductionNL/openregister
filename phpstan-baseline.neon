@@ -16,11 +16,6 @@ parameters:
 			path: lib/Controller/ConfigurationsController.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Notifications\\\\Controller\\\\EmailsController\\:\\:\\$userSession is never read, only written\\.$#"
-			count: 1
-			path: lib/Notifications/Controller/EmailsController.php
-
-		-
 			message: "#^Type int in generic type OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\<int, array\\<string, mixed\\>, array\\> in PHPDoc tag @return is not subtype of template type S of int of class OCP\\\\AppFramework\\\\Http\\\\JSONResponse\\.$#"
 			count: 1
 			path: lib/Controller/EndpointsController.php
@@ -289,26 +284,6 @@ parameters:
 			message: "#^Parameter \\#1 \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setSchema\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 1
 			path: lib/Files/Service/File/FileAuditHandler.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\File\\\\FileBatchHandler\\:\\:\\$deleteHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/File/FileBatchHandler.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\File\\\\FileBatchHandler\\:\\:\\$publishingHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/File/FileBatchHandler.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\File\\\\FileBatchHandler\\:\\:\\$taggingHandler is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/File/FileBatchHandler.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\File\\\\FileVersioningHandler\\:\\:\\$rootFolder is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/File/FileVersioningHandler.php
 
 		-
 			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\FolderManagementHandler\\:\\:getRegisterFolderById\\(\\) should return OCP\\\\Files\\\\Folder\\|null but returns OCP\\\\Files\\\\Node\\.$#"
