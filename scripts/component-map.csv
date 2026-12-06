@@ -1378,6 +1378,7 @@ Lifecycle/LifecycleActionInvoker.php,27,Lifecycle,Lifecycle,Lifecycle/LifecycleA
 Lifecycle/LifecycleActionProviderInterface.php,7,Lifecycle,Lifecycle,Lifecycle/LifecycleActionProviderInterface.php,3,,Processes
 Lifecycle/LifecycleGuardContext.php,19,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardContext.php,0,,Processes
 Lifecycle/LifecycleGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardInterface.php,251,,Kernel
+Lifecycle/LifecycleInputsInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleInputsInterface.php,0,,Kernel
 Lifecycle/LifecycleTransitionGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleTransitionGuardInterface.php,0,,Processes
 Listener/AdministeredValidationListener.php,36,Listener,Flows,Flows/Listener/AdministeredValidationListener.php,0,,Processes
 Listener/AggregationCacheInvalidationListener.php,51,Listener,Flows,Flows/Listener/AggregationCacheInvalidationListener.php,0,,Processes
@@ -5463,7 +5464,7 @@ Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
 Service/Decision/ReviewPolicyFileOwners.php,,Service,,,,,Kernel
 Service/Lifecycle/LifecycleEdgeList.php,171,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeList.php,0,,Processes
 Service/Lifecycle/LifecycleEdgeResolver.php,230,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeResolver.php,0,,Processes
-Service/Lifecycle/LifecycleEdgeVerdicts.php,113,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeVerdicts.php,0,,Processes
+Service/Lifecycle/LifecycleEdgeVerdicts.php,219,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeVerdicts.php,0,,Processes
 Service/Lifecycle/LifecycleEdgesValidator.php,196,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgesValidator.php,0,,Processes
 Listener/LifecycleMoveAnnounceListener.php,,Listener,,,,,Processes
 Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes

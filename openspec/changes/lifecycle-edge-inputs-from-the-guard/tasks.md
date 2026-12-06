@@ -2,10 +2,11 @@
 
 ## 1. Build
 
-- [ ] 1.1 `Lifecycle/LifecycleInputsInterface` (`inputsFor(object, action, userId): ?array`), stub-friendly, documented as optional beside `LifecycleGuardInterface`.
-- [ ] 1.2 `LifecycleEdgeVerdicts` asks a guard that implements it for each listed edge and replaces the edge's published `inputs` (normalised, undeclared fields dropped and logged, a throw keeps the declared inputs).
-- [ ] 1.3 Unit tests: answered inputs replace the declared ones; `null` keeps them; an undeclared field is dropped; a throw keeps the declared inputs.
-- [ ] 1.4 Docs: the edges section of `docs/features/workflow-automation.md`.
+- [x] 1.1 `Lifecycle/LifecycleInputsInterface` (`inputsFor(object, action, userId): ?array`), stub-friendly, documented as optional beside `LifecycleGuardInterface`.
+- [x] 1.2 `LifecycleEdgeVerdicts` asks a guard that implements it for each listed edge and replaces the edge's published `inputs` (normalised, undeclared fields dropped and logged, a throw keeps the declared inputs).
+- [x] 1.3 Unit tests: answered inputs replace the declared ones; `null` keeps them; an undeclared field is dropped; a throw keeps the declared inputs.
+- [x] 1.4 Docs: the edges section of `docs/features/workflow-automation.md`.
+  - Built 6 Dec 2026 (dossiq-1): `LifecycleInputsInterface`, `LifecycleEdgeVerdicts` asks a guard implementing it (the engine passes each edge's declared fields), `LifecycleEdgeVerdictsTest` +1 (answered inputs replace, undeclared dropped, null keeps, options normalised); Lifecycle unit 774 OK; phpcs, phpstan, phpmd clean. 2.1 waits for dossiq 3.1.
 
 ## 2. Verify
 
