@@ -3,3 +3,7 @@
 - 2026-12-06T10:45:45Z MERGED hermiq#2218 (43e6fdb7) exapp-stage-workload task 9 ticked; 10/11 stay BLOCKED-EXTERNAL
 - 2026-12-06T10:57:22Z LIVE hermiq/tools-code-sandbox test task: flow start->hermiq.code-step through AppAPI to the code-sandbox ExApp completed (item {mean 3.875, max 9}, /run 200 in 49 ms). Found: RunCodeTool/ComputerUse/ImageGeneration gated on a non-existent AiFeature.enabled field (schema has lifecycle), so the features could never be on
 - 2026-12-06T10:57:22Z MERGED hermiq#2219 (79c9a264) fix: the three gates read lifecycle; 119 unit tests green; tools-code-sandbox test task ticked
+- 2026-12-06T11:01:55Z LIVE hermiq/hydra-console-agent-leaves Task 7 Playwright: 4 passed, 1 skipped (hydra register/console absent); box stays open, NOTE in COORDINATOR-QUEUE
+- 2026-12-06T11:01:55Z MERGED hermiq#2220 (892bba76) hydra-console-agent-leaves evidence
+- 2026-12-06T11:01:55Z LIVE hermiq/admin-settings-tabs 2.2 pixel pass: compdiff HmAdmin 7/9 paired (was 4); fixed 3 fallback-card labels to the board; rest is theme/seed data/library shape; stays open
+- 2026-12-06T11:01:55Z MERGED hermiq#2221 (58eeba5d) fallback card labels as on HmAdmin
