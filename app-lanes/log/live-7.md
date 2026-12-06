@@ -48,3 +48,4 @@
 - 2026-12-06T22:20:05Z START live-7 run 7 (session-20261206T222005-9247308f): first the MAIN RED from #13523 (ContractIsALeafTest published-files list), then rescan own scope, live tasks, overflow
 - 2026-12-06T22:22:43Z MERGED openregister#13539 (f5b9298b): ContractIsALeafTest lists ActingAgentContextInterface (main red since #13523); test 4/4 in NC 34
 - 2026-12-06T22:24:51Z MERGED hermiq#2240 (3540144f): agent card with an empty tools list says 'No tools' (empty grants resolve to none, OR ToolGrantResolver); helper-filinq-1 22:15Z finding; vitest 17/17, l10n gates green
+- 2026-12-06T22:25:22Z START OVERFLOW or-fix-attribute-tool-double-audit (coordinator 22:00:52Z, unleased) branch app-lane/live-7/attribute-tool-double-audit
