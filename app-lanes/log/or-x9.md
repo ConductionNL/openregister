@@ -77,3 +77,4 @@
 - 2026-12-06T06:45:50Z START OVERFLOW openregister/unit-test-coverage (real entities, exact-array tests) branch app-lane/or-x9/utc-real-entities-4
 - 2026-12-06T06:46:15Z (correction) branch is app-lane/or-x9/utc-real-entities-r8b; utc-real-entities-4 belongs to an earlier run, untouched.
 - 2026-12-06T06:50:23Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12823 (68819973; ExtendInputNode, DsarCaseController, MCP objects/registers/schemas tools on real entities; 11 files of originalClassName getter-only mocks; legal hold and membership from real retention/users, mutation-checked; 19 files green after merging main; 138 entity mock calls in 91 files left).
+- 2026-12-06T06:50:37Z START OVERFLOW openregister/unit-test-coverage (real entities, derived answers) branch app-lane/or-x9/utc-real-entities-r8c
