@@ -107,7 +107,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @var SanitizationReport|null
 	 */
-	private ?SanitizationReport $lastSanitizationReport = null;
+	private ?SanitizationReport $lastSanitization = null;
 
 	/**
 	 * Residual entities from the most recent anonymisation (best-effort policy).
@@ -132,7 +132,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @var StructurePreservation|null
 	 */
-	private ?StructurePreservation $lastStructurePreservation = null;
+	private ?StructurePreservation $lastStructure = null;
 
 	/**
 	 * Per-entity placeholder map from the most recent anonymisation.
@@ -196,7 +196,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	public function getLastSanitizationReport(): ?SanitizationReport {
-		return $this->lastSanitizationReport;
+		return $this->lastSanitization;
 	}//end getLastSanitizationReport()
 
 	/**
@@ -226,7 +226,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/tag-preserving-redaction/spec.md#every-pdf-redaction-must-return-the-structurepreservation-result-block-with-the-exact-contracted-fields-req-ortpr-003
 	 */
 	public function getLastStructurePreservation(): ?StructurePreservation {
-		return $this->lastStructurePreservation;
+		return $this->lastStructure;
 	}//end getLastStructurePreservation()
 
 	/**
@@ -740,10 +740,10 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return void
 	 */
 	private function resetRunState(): void {
-		$this->lastSanitizationReport = null;
+		$this->lastSanitization = null;
 		$this->lastResidualEntities = [];
 		$this->lastPlaceholderMap = [];
-		$this->lastStructurePreservation = null;
+		$this->lastStructure = null;
 		$this->stepsRan = [];
 		$this->lastVerification = null;
 		$this->runProfile = null;
@@ -1178,8 +1178,8 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$entity->setDetector($detector);
 		}
 
-		if ($this->lastSanitizationReport !== null) {
-			$encoded = json_encode($this->lastSanitizationReport->jsonSerialize());
+		if ($this->lastSanitization !== null) {
+			$encoded = json_encode($this->lastSanitization->jsonSerialize());
 			if (is_string($encoded) === true) {
 				$entity->setSanitization($encoded);
 			}
@@ -1326,7 +1326,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			throw new Exception('Document sanitisation failed', 0, $e);
 		}//end try
 
-		$this->lastSanitizationReport = $result->report;
+		$this->lastSanitization = $result->report;
 		$this->markStepRan(step: $this->sanitiserStep(node: $job->node));
 
 		$fileExtension = strtolower(pathinfo($job->node->getName(), PATHINFO_EXTENSION));
@@ -1646,7 +1646,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// (ADR-022, consumed unchanged) — so the measurement taken inside
 		// `replaceInPdf` already reflects the accessibility structure of the
 		// bytes this method goes on to write.
-		$this->lastStructurePreservation = $redaction->structurePreservation;
+		$this->lastStructure = $redaction->structurePreservation;
 		$this->markStepRan(step: PipelineSteps::PDF_TEXT_REPLACER);
 
 		if (empty($redaction->residualEntities) === false) {
@@ -1825,6 +1825,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return;
 		}
 
-		$this->lastSanitizationReport = new SanitizationReport(unmaskableFields: $mask->unmaskable());
+		$this->lastSanitization = new SanitizationReport(unmaskableFields: $mask->unmaskable());
 	}//end reportUnmaskablePdfFields()
 }//end class

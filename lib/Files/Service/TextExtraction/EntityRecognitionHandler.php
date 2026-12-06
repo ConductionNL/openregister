@@ -1982,11 +1982,11 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface {
 	 * intact. Operates on already-substringed context, so stored integer
 	 * offsets are unaffected.
 	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) iconv warns on the very ill-formed bytes it drops; @ silences that warning.
-	 *
 	 * @param string $value The (possibly ill-formed) input string.
 	 *
 	 * @return string A valid-UTF-8 string.
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) iconv warns on the very ill-formed bytes it drops; @ silences that warning.
 	 */
 	private function sanitizeUtf8(string $value): string {
 		if ($value === '') {

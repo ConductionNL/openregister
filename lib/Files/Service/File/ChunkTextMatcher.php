@@ -138,13 +138,13 @@ class ChunkTextMatcher {
 	 * Whole-word matching wraps the needle in `\b...\b`; case-insensitive
 	 * matching adds the `i` modifier.
 	 *
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A pattern that does not compile is checked and refused; @ silences its warning.
-	 *
 	 * @param ManualEntityRequest $request The raw needle and its match options.
 	 *
 	 * @return string Compiled pattern ready for preg_match_all.
 	 *
 	 * @throws ChunkMatcherException On regex compile failure (malformed Unicode in needle).
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A pattern that does not compile is checked and refused; @ silences its warning.
 	 */
 	private function buildPattern(ManualEntityRequest $request): string {
 		$quoted = preg_quote($request->value, '/');

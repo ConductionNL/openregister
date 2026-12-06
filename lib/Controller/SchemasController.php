@@ -218,7 +218,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var ReferenceFilterOperandGuard
 	 */
-	private readonly ReferenceFilterOperandGuard $referenceFilterOperands;
+	private readonly ReferenceFilterOperandGuard $filterOperandGuard;
 
 	/**
 	 * The schema mapper.
@@ -281,7 +281,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var SchemaVersioningService
 	 */
-	private readonly SchemaVersioningService $schemaVersioningService;
+	private readonly SchemaVersioningService $schemaVersioning;
 
 	/**
 	 * The schema import service.
@@ -337,7 +337,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$this->facetResults = $services->schemas->facetResults;
 		$this->logger = $services->platform->logger;
 		$this->container = $services->platform->container;
-		$this->schemaVersioningService = $services->schemas->versioning;
+		$this->schemaVersioning = $services->schemas->versioning;
 		$this->schemaImportService = $services->semantics->schemaImportService;
 		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
 		$this->semanticRoles = $services->semantics->semanticRoles;
@@ -345,7 +345,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			registerMapper: $this->registerMapper,
 			schemaMapper: $this->schemaMapper
 		);
-		$this->referenceFilterOperands = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
+		$this->filterOperandGuard = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -1193,7 +1193,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		try {
-			$this->referenceFilterOperands->assertProperties(properties: $properties);
+			$this->filterOperandGuard->assertProperties(properties: $properties);
 		} catch (ReferenceFilterException $e) {
 			return new JSONResponse(
 				data: [
@@ -2110,7 +2110,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$renames = $this->request->getParam('renames');
 		}
 
-		$changeSet = $this->schemaVersioningService->classify(
+		$changeSet = $this->schemaVersioning->classify(
 			existing: $existing,
 			incoming: new IncomingDefinition(
 				definition: [
@@ -2122,7 +2122,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		);
 
 		try {
-			$this->schemaVersioningService->gateChange(
+			$this->schemaVersioning->gateChange(
 				schemaId: $update['id'],
 				record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: $update['acknowledged'])
 			);
@@ -2131,7 +2131,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		if (isset($data['version']) === false && $changeSet->hasChanges() === true) {
-			$update['data']['version'] = $this->schemaVersioningService->nextVersion(existing: $existing, changeSet: $changeSet);
+			$update['data']['version'] = $this->schemaVersioning->nextVersion(existing: $existing, changeSet: $changeSet);
 		}
 
 		$update['changeSet'] = $changeSet;
@@ -2219,7 +2219,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$flowWarnings = [];
 		if ($update['changeSet'] !== null) {
-			$entry = $this->schemaVersioningService->recordChange(
+			$entry = $this->schemaVersioning->recordChange(
 				schemaId: $updatedSchema->getId(),
 				record: new SchemaChangeRecord(changeSet: $update['changeSet'], acknowledged: $update['acknowledged'], version: $updatedSchema->getVersion())
 			);
