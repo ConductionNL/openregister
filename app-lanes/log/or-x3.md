@@ -131,3 +131,4 @@
 - 2026-12-06T12:05:51Z MERGED OVERFLOW openregister#13236 (79107bc8): ObjectRelationService remove/relationsFor direct (4, 6/6) [skip ci]
 - 2026-12-06T12:06:51Z MERGED OVERFLOW openregister#13237 (c8f6fc1a): TokenGrantCeiling::refusal direct (REQ-RAH-002; 5 tests incl. fail-closed, 8/8) [skip ci]
 - 2026-12-06T12:08:52Z MERGED OVERFLOW openregister#13240 (9fead50d): pcov over Calculation/ObjectAction/Edepot/Schemas/Form (6911 tests): FacetResultCacheClearer::clearAll direct (2, 4/4) [skip ci]
+- 2026-12-06T12:17:26Z MERGED OVERFLOW openregister#13250 (3b70e06f): DocumentStreamHash::sha256, PublishedDigestTrail::sealOf direct (4, 7/7) + run 12 tasks.md progress line; #13252 (de05c22f) corrects its totals (97 folders, 51,073 test runs) [skip ci]
