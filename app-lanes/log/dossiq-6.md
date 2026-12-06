@@ -37,3 +37,12 @@ DONE
 - 2026-12-06T23:43:30Z START OVERFLOW openregister/organisation-public-read 2.1 (tick against stackiq#2448) and 2.2 (live anonymous read of a published organisation), then archive; branch app-lane/dossiq-6/organisation-public-read-2 (lease overflow-openregister-organisation-public-read)
 - 2026-12-06T23:44:29Z PR OVERFLOW openregister#13576 (organisation-public-read: 2.1 ticked against stackiq#2448; 2.2 left open, blocker line: no consumer page reads nc-organisation until stackiq 4.3 readers land, leased by the stackiq lane). Merge refused by the permission check, MERGE PLEASE queued.
 - 2026-12-06T23:45:57Z START OVERFLOW openregister/unit-test-coverage (ObjectSource): direct tests for OrganisationPublication::publishedOrganisations and DbalObjectSourceProvider::aggregateMetric, two of the 17 lib public methods no test names; branch app-lane/dossiq-6/unit-test-coverage-objectsource (lease overflow-openregister-unit-test-coverage-objectsource-dossiq-6)
+- 2026-12-06T23:47:47Z PR OVERFLOW openregister#13578 (unit-test-coverage ObjectSource: OrganisationPublication::publishedOrganisations and DbalObjectSourceProvider::aggregateMetric direct, 10 tests, ObjectSource dir 485 OK, 4/4 mutations caught). Merge refused, MERGE PLEASE queued.
+- 2026-12-06T23:49:06Z openregister#13578 extended: Audit readEvents + actingAgentAttribution direct (3 tests). Four of the 17 uncalled lib public methods covered.
+- 2026-12-06T23:49:43Z openregister#13578 extended: AllErrorsObjectSchema::doValidate direct (Form 534 OK). Five of the 17 covered, 8/8 mutations.
+- 2026-12-06T23:49:43Z MERGE PLEASE note: see COORDINATOR-QUEUE
+- 2026-12-06T23:50:47Z openregister#13578 extended: FlowService::listFlows + issuedWebhookSecrets direct (Flow 3680 OK). Seven of the 17 covered, 10/10 mutations.
+- 2026-12-06T23:51:53Z openregister#13578 extended: DocumentStoreMove::moveRegister/copyRegister direct (File 1406 OK). Nine of the 17 covered, 13/13 mutations.
+- 2026-12-06T23:53:04Z openregister#13578 extended: burnPdfPages, burnOfficeMedia, eventBuilder direct. Twelve of the 17 covered, 15/15 mutations.
+- 2026-12-06T23:54:33Z openregister#13578 extended: SeedRelatedItems::useFileService, ImportHandler::importFile direct. Fourteen of the 17 covered, 18/18 mutations.
+- 2026-12-06T23:56:05Z openregister#13578 extended: DeleteObject::getLastRetainedCascadeTargets, SaveObject::getSlugHandler. Sixteen of the 17 covered (left: a migration's sharedKeys), 20/20 mutations, Object dir 5518 OK.

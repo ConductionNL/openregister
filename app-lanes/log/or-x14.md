@@ -27,3 +27,4 @@
 - 2026-12-06T23:38:56Z MERGED openregister#13552 (coordinator). Main merged into #13553 (tasks.md: branch side); now 5 files vs main. MERGE PLEASE stands for #13553. [skip ci]
 - 2026-12-06T23:39:22Z MERGED openregister#13553 (coordinator). All run-4 PRs landed (#13549 #13551 #13552 #13553): BooleanArgumentFlag 56 -> 24 on main. No open or-x14 PRs. [skip ci]
 - 2026-12-06T23:39:21Z RUN START or-x14 run 5; lease renewed 90. MERGED openregister#13552 (563cd11b) and #13553 (f5de5f3e) myself. BooleanArgumentFlag now 24. Next: OasService::createOas($strict) split. [skip ci]
+- 2026-12-06T23:49:14Z PR openregister#13579 (branch app-lane/or-x14/legacy-quality-phpmd-9): BooleanArgumentFlag 23 -> 18 measured over lib. Merge refused -> MERGE PLEASE. [skip ci]
