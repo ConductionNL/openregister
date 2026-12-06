@@ -393,36 +393,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$fileId = $this->sourceFileId(node: $node);
 		$this->runProfile = $request->options->profile;
 
-		// Skipped relations are never redacted, whatever the caller passes
-		// (entity-relation-grondslagen). The file's entity rows give stable
-		// `[<TYPE>: <entity_id>]` placeholders, so a re-run is idempotent.
-		$skippedValues = [];
-		$entityRows = [];
-		$grounds = [];
-		if ($fileId > 0) {
-			$skippedValues = $this->redaction->entityRelationMapper->findSkippedEntityValuesForFile($fileId);
-			$entityRows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFile($fileId);
-			$grounds = $this->groundsByValue(fileId: $fileId);
-		}
-
-		// Scope-local placeholder numbering (Decision 1 + 3): per document by
-		// first appearance, or per dossier from the whole folder's stored rows,
-		// so the same person is the same number across the dossier.
-		$translator = PlaceholderIdTranslator::perDocument();
-		if ($request->options->scope === 'dossier') {
-			$translator = $this->recomputeFileTranslator(node: $node, fileKey: $request->options->fileKey);
-		}
-
-		$replacements = $this->replacementsFor(
-			entities: $request->entities,
-			lookup: new PlaceholderLookup(
-				skippedValues: $skippedValues,
-				entityRows: $entityRows,
-				translator: $translator,
-				grounds: $grounds,
-				maskForms: $this->maskFormsFor(options: $request->options)
-			)
-		);
+		$replacements = $this->replacementsForRequest(request: $request, fileId: $fileId);
 		$anonymizedFileName = $this->anonymizedNameFor(node: $node);
 
 		// Office (DOCX / ODT) documents carry PII in non-text structures the
@@ -491,6 +462,52 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		return $anonymizedFile;
 	}//end anonymize()
+
+	/**
+	 * The value-to-placeholder map for an anonymisation request.
+	 *
+	 * Skipped relations are left out, stored entity rows give stable
+	 * placeholders, and numbering is per document or per dossier.
+	 *
+	 * @param DocumentAnonymisationRequest $request The request.
+	 * @param int                          $fileId  The source file id (0 when it has none).
+	 *
+	 * @return array<string, string> Needle to placeholder.
+	 *
+	 * @spec openspec/specs/tag-preserving-redaction/spec.md
+	 */
+	private function replacementsForRequest(DocumentAnonymisationRequest $request, int $fileId): array {
+		// Skipped relations are never redacted, whatever the caller passes
+		// (entity-relation-grondslagen). The file's entity rows give stable
+		// `[<TYPE>: <entity_id>]` placeholders, so a re-run is idempotent.
+		$skippedValues = [];
+		$entityRows = [];
+		$grounds = [];
+		if ($fileId > 0) {
+			$skippedValues = $this->redaction->entityRelationMapper->findSkippedEntityValuesForFile($fileId);
+			$entityRows = $this->redaction->entityRelationMapper->findEntityIdsByValueForFile($fileId);
+			$grounds = $this->groundsByValue(fileId: $fileId);
+		}
+
+		// Scope-local placeholder numbering (Decision 1 + 3): per document by
+		// first appearance, or per dossier from the whole folder's stored rows,
+		// so the same person is the same number across the dossier.
+		$translator = PlaceholderIdTranslator::perDocument();
+		if ($request->options->scope === 'dossier') {
+			$translator = $this->recomputeFileTranslator(node: $request->node, fileKey: $request->options->fileKey);
+		}
+
+		return $this->replacementsFor(
+			entities: $request->entities,
+			lookup: new PlaceholderLookup(
+				skippedValues: $skippedValues,
+				entityRows: $entityRows,
+				translator: $translator,
+				grounds: $grounds,
+				maskForms: $this->maskFormsFor(options: $request->options)
+			)
+		);
+	}//end replacementsForRequest()
 
 	/**
 	 * Verify the written copy against every redacted value and keep the verdict.
