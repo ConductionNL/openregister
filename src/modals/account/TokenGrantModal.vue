@@ -1,5 +1,5 @@
 <template>
-	<CnDialog :name="title" @closing="$emit('close')">
+	<CnDialog :name="title" size="normal" @closing="$emit('close')">
 		<div class="token-grant-modal">
 			<div v-if="token === null" class="token-grant-modal__find">
 				<p>{{ t('openregister', 'Paste the app password once. It is only used to find the token and is not stored.') }}</p>

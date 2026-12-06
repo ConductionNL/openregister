@@ -1,5 +1,5 @@
 <template>
-	<CnDialog :name="consumer.name || t('openregister', 'Grant')" @closing="$emit('close')">
+	<CnDialog :name="consumer.name || t('openregister', 'Grant')" size="normal" @closing="$emit('close')">
 		<div class="consumer-grant-modal">
 			<TokenGrantEditor
 				:grant="grant"
