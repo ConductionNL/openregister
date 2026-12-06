@@ -9,7 +9,7 @@
  * fallback chains, cycle detection, and depth limiting.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2024 Conduction B.V.
@@ -26,7 +26,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\CascadeDeleteOrigin;
 use OCA\OpenRegister\Db\AuditTrailMapper;
@@ -56,7 +56,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service
  */
-class ReferentialIntegrityServiceTest extends TestCase {
+class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 	/**
 	 * Service under test.

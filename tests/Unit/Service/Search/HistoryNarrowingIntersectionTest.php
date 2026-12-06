@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Search;
+namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCA\OpenRegister\Service\Search\HistoryNarrowing;
@@ -18,7 +18,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-class HistoryNarrowingTest extends TestCase {
+class HistoryNarrowingIntersectionTest extends TestCase {
 
 	private StateHistoryMapper&MockObject $mapper;
 

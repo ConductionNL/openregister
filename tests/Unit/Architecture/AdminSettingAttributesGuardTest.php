@@ -41,7 +41,7 @@ use ReflectionMethod;
  * The one other value is the AppHost generic settings base, which hosted apps
  * extend: it is delegated through the hosted app's own panel.
  */
-class AdminSettingDelegationTest extends TestCase {
+class AdminSettingAttributesGuardTest extends TestCase {
 
 	/**
 	 * Controllers whose attributes name another setting, with that setting.
