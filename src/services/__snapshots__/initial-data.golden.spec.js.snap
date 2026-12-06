@@ -195,24 +195,24 @@ exports[`initial component data golden FileConfiguration starts from the recorde
     {
       "description": "Delayed extraction action on the job stack - process files asynchronously after upload",
       "id": "background",
-      "label": "Background Job",
+      "label": "Background job",
     },
     {
       "description": "Repeating action handling files - periodic batch processing via scheduled jobs",
       "id": "cron",
-      "label": "Cron Job",
+      "label": "Cron job",
     },
     {
       "description": "Only extract when manually triggered via Actions menu",
       "id": "manual",
-      "label": "Manual Only",
+      "label": "Manual only",
     },
   ],
   "extractionScopes": [
     {
       "description": "Do not extract text automatically",
       "id": "none",
-      "label": "None (Disabled)",
+      "label": "None (disabled)",
     },
     {
       "description": "Extract text from all uploaded files in Nextcloud",
@@ -222,12 +222,12 @@ exports[`initial component data golden FileConfiguration starts from the recorde
     {
       "description": "Extract text from files in designated folders only",
       "id": "folders",
-      "label": "Files in Specific Folders",
+      "label": "Files in specific folders",
     },
     {
       "description": "Extract text only from files attached to OpenRegister objects (recommended)",
       "id": "objects",
-      "label": "Files Attached to Objects",
+      "label": "Files attached to objects",
     },
   ],
   "extractionStats": {
@@ -255,11 +255,11 @@ exports[`initial component data golden FileConfiguration starts from the recorde
     },
     "extractionMode": {
       "id": "background",
-      "label": "Background Job",
+      "label": "Background job",
     },
     "extractionScope": {
       "id": "objects",
-      "label": "Files Attached to Objects",
+      "label": "Files attached to objects",
     },
     "includeInSearch": true,
     "maskForms": null,
@@ -433,7 +433,7 @@ exports[`initial component data golden FileConfiguration starts from the recorde
   "objectSettings": {
     "extractionMode": {
       "id": "background",
-      "label": "Background Job",
+      "label": "Background job",
     },
   },
   "openAnonymiserConnectionTested": null,

@@ -1265,11 +1265,11 @@ const INITIAL_STATE = {
 	fileSettings: {
 		extractionScope: {
 			id: 'objects',
-			label: 'Files Attached to Objects',
+			label: 'Files attached to objects',
 		},
 
 		textExtractor: { id: 'llphant', label: 'LLPhant' },
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: { id: 'background', label: 'Background job' },
 		includeInSearch: true,
 		maxFileSize: 100,
 		chunkSize: 1000,
@@ -1312,7 +1312,7 @@ const INITIAL_STATE = {
 	// Persistent per-backend test outcomes: { [method]: 'success' | 'error' }.
 	backendTestResults: {},
 	objectSettings: {
-		extractionMode: { id: 'background', label: 'Background Job' },
+		extractionMode: { id: 'background', label: 'Background job' },
 	},
 
 	fileTypes: FILE_TYPE_ROWS.map(toFileType),
@@ -1337,7 +1337,7 @@ const INITIAL_STATE = {
 	extractionScopes: [
 		{
 			id: 'none',
-			label: 'None (Disabled)',
+			label: 'None (disabled)',
 			description: 'Do not extract text automatically',
 		},
 		{
@@ -1347,12 +1347,12 @@ const INITIAL_STATE = {
 		},
 		{
 			id: 'folders',
-			label: 'Files in Specific Folders',
+			label: 'Files in specific folders',
 			description: 'Extract text from files in designated folders only',
 		},
 		{
 			id: 'objects',
-			label: 'Files Attached to Objects',
+			label: 'Files attached to objects',
 			description:
 				'Extract text only from files attached to OpenRegister objects (recommended)',
 		},
@@ -1367,19 +1367,19 @@ const INITIAL_STATE = {
 		},
 		{
 			id: 'background',
-			label: 'Background Job',
+			label: 'Background job',
 			description:
 				'Delayed extraction action on the job stack - process files asynchronously after upload',
 		},
 		{
 			id: 'cron',
-			label: 'Cron Job',
+			label: 'Cron job',
 			description:
 				'Repeating action handling files - periodic batch processing via scheduled jobs',
 		},
 		{
 			id: 'manual',
-			label: 'Manual Only',
+			label: 'Manual only',
 			description: 'Only extract when manually triggered via Actions menu',
 		},
 	],

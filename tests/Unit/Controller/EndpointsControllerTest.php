@@ -151,6 +151,18 @@ class EndpointsControllerTest extends TestCase {
 		$this->assertEquals('Name and endpoint path are required', $data['error']);
 	}
 
+	public function testCreateReturns400WhenTheNameIsOnlyWhitespace(): void {
+		$this->request->method('getParams')->willReturn([
+			'name' => '   ',
+			'endpoint' => '/api/test',
+		]);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame('Name and endpoint path are required', $result->getData()['error']);
+	}
+
 	public function testCreateReturns400WhenEndpointMissing(): void {
 		$this->request->method('getParams')->willReturn([
 			'name' => 'Test',

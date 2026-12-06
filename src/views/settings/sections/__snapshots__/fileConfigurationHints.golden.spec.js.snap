@@ -49,7 +49,7 @@ exports[`file configuration settings load golden loads empty 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "Files attached to objects"
  },
  "textExtractor": {
   "id": "llphant",
@@ -57,7 +57,7 @@ exports[`file configuration settings load golden loads empty 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "Background job"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -451,7 +451,7 @@ exports[`file configuration settings load golden loads none 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "Files attached to objects"
  },
  "textExtractor": {
   "id": "llphant",
@@ -459,7 +459,7 @@ exports[`file configuration settings load golden loads none 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "Background job"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
@@ -649,7 +649,7 @@ exports[`file configuration settings load golden loads objects and unknown ids 1
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects",
+  "label": "Files attached to objects",
   "description": "Extract text only from files attached to OpenRegister objects (recommended)"
  },
  "textExtractor": {
@@ -853,7 +853,7 @@ exports[`file configuration settings load golden loads rejected 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "objects",
-  "label": "Files Attached to Objects"
+  "label": "Files attached to objects"
  },
  "textExtractor": {
   "id": "llphant",
@@ -861,7 +861,7 @@ exports[`file configuration settings load golden loads rejected 1`] = `
  },
  "extractionMode": {
   "id": "background",
-  "label": "Background Job"
+  "label": "Background job"
  },
  "includeInSearch": true,
  "maxFileSize": 100,
