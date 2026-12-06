@@ -1,6 +1,6 @@
 # Blocked outside the fleet
 
-Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: unticked tasks in every open openspec change on each repo's development branch (openregister: main, design-system: main), read 2026-12-06T09:53:36Z; rows retired by lane NOTEs since (last edit 2026-12-06T20:35Z: shillinq platform-help-agent done, live-7). Note: live-7 ran Hermiq chat on a local Qwen2.5-7B (live-2 12:20:57Z recipe), so 'a language model for Hermiq' rows can be tried on that sandbox model before waiting on a hosted key. Only tasks whose own text names an outside dependency are listed; tasks that only need the fleet's own sandbox stack are not blocked and are not here. A lane that unblocks one deletes its row.
+Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: unticked tasks in every open openspec change on each repo's development branch (openregister: main, design-system: main), read 2026-12-06T09:53:36Z; rows retired by lane NOTEs since (last edit 2026-12-06T23:40Z: dossiq hermiq-ai-tooling 5.4 retired, helper-shillinq-2 22:52Z). Note: live-7 ran Hermiq chat on a local Qwen2.5-7B (live-2 12:20:57Z recipe), so 'a language model for Hermiq' rows can be tried on that sandbox model before waiting on a hosted key. Only tasks whose own text names an outside dependency are listed; tasks that only need the fleet's own sandbox stack are not blocked and are not here. A lane that unblocks one deletes its row.
 
 ## Credential or account
 
@@ -65,7 +65,6 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | filinq | hermiq-ai-tooling | 4.2 live chat walkthrough | same: a language model for Hermiq |
 | filinq | mcp-generation-tools | 2.3 live-verify via Hermiq chat, 2.4 screenshots of that conversation | same: a language model for Hermiq |
 | shillinq | mcp-action-tool-surface | chat scenario 3 granted half (negative check done both surfaces, #3642, live-7 6 Dec 20:01Z) | Digipoort filing credentials (scenario 2 waits on fleet-internal agent attribution, decided 6 Dec 20:3xZ, not external) |
-| dossiq | hermiq-ai-tooling | 5.4 chat scenarios via the Hermiq chat facade | same: a language model for Hermiq |
 | shillinq | receivables-payment-links | 4.1 three payments end paid | a Mollie test API key on integriq's Mollie source |
 | integriq | messaging-payment-command-settlements-and-point-of-sale | one dispatch against a Mollie test key | a Mollie test API key |
 | integriq | sources-route-distance-and-rdw-lookup | one live run with an OpenRouteService key | an OpenRouteService API key |
