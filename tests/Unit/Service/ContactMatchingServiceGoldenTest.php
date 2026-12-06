@@ -110,8 +110,8 @@ class ContactMatchingServiceGoldenTest extends TestCase {
 			}
 		);
 
-		$linkedSchema = $this->createMock(Schema::class);
-		$linkedSchema->method('getLinkedTypes')->willReturn($linked === true ? ['contact'] : []);
+		$linkedSchema = new Schema();
+		$linkedSchema->setConfiguration(['linkedTypes' => $linked === true ? ['contacts'] : []]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$linkedSchema]);
 		$schemas->method('find')->willReturnCallback(

@@ -491,7 +491,10 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private ?bool $hasContactLinkedSchemasCache = null;
 
 	/**
-	 * Returns true when at least one schema declares `linkedTypes: ["contact"]` in its configuration.
+	 * Returns true when at least one schema declares `linkedTypes: ["contacts"]` in its configuration.
+	 *
+	 * `contacts` is the id a schema can store (the ContactsProvider id and the
+	 * linked-entity-types vocabulary); the singular never survives a save.
 	 *
 	 * Used as a fast-path skip in matchByEmail/Name/Organization so the
 	 * ContactsMenuProvider doesn't run an expensive cross-schema search
@@ -508,7 +511,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			$schemas = $this->mappers->schemaMapper->findAll(_multitenancy: false);
 			foreach ($schemas as $schema) {
 				$linkedTypes = $schema->getLinkedTypes();
-				if (in_array('contact', $linkedTypes, true) === true) {
+				if (in_array('contacts', $linkedTypes, true) === true) {
 					return $this->hasContactLinkedSchemasCache = true;
 				}
 			}
