@@ -17,3 +17,4 @@
 - 2026-12-06T12:18:14Z LIVE buildiq widget-placement-editor 13/13 (was 3/13) on NC34+PG16; buildiq#2114 opened, merge refused -> MERGE PLEASE
 - 2026-12-06T12:26:53Z LIVE buildiq schema-access-scopes 6/6 (was 3/6); buildiq#2115 MERGE PLEASE
 - 2026-12-06T12:30:37Z LIVE buildiq form-live-values 3/3 (was 0/3); buildiq#2116 MERGE PLEASE
+- 2026-12-06T14:44:09Z LIVE buildiq form-dutch-formats 2/2 (was 1/2); app red found: register slug resolver broken by OR RegisterMapper::find signature -> buildiq#2117 MERGE PLEASE. #2114 #2115 #2116 merged by coordinator. Worker restarted ~12:35-14:39Z; stack restarted.
