@@ -17,3 +17,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:56:43Z MERGED openregister#13396 (by coordinator): RoutePostureTest red on main fixed. Still MERGE PLEASE: #13394 (head 797e7dc9, conflict-free), #13397.
 - 2026-12-06T17:24:09Z MERGED openregister#13397 (by coordinator): extractEntities test. Still open: #13394 (MERGE PLEASE).
 - 2026-12-06T17:30:24Z MERGED openregister#13394 (by coordinator): MagicMapper carrier tests (includes #13393, which can be closed). All or-x11 PRs of this run merged: #13394 #13395 #13396 #13397.
+- 2026-12-06T17:30:48Z run start (or-x11): MERGED openregister#13394 (f6c5cf50, this run): lib/Db uncalled 24 -> 3. #13393 superseded, closed. Survey: every non-test open OR change is blocked (operator, CI workflow, other repo) or started by other lanes; continuing unit-test-coverage, uncalled public methods in a lib folder no lane measured yet (lease overflow-openregister-unit-test-coverage-uncalled-or-x11)
