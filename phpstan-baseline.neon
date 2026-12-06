@@ -111,11 +111,6 @@ parameters:
 			path: lib/Db/MappingMapper.php
 
 		-
-			message: "#^Call to an undefined static method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setSchemas\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/Register.php
-
-		-
 			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: lib/Db/Register.php
@@ -184,16 +179,6 @@ parameters:
 			message: "#^Dead catch \\- Throwable is never thrown in the try block\\.$#"
 			count: 1
 			path: lib/Mcp/AttributeToolScanner.php
-
-		-
-			message: "#^PHPDoc tag @throws with type OCP\\\\AppFramework\\\\Http\\\\TenantQuotaExceededException is not subtype of Throwable$#"
-			count: 1
-			path: lib/Middleware/TenantQuotaMiddleware.php
-
-		-
-			message: "#^Access to undefined constant OCP\\\\DB\\\\Types\\:\\:DATETIME_MUTABLE\\.$#"
-			count: 2
-			path: lib/Migration/Version1Date20260325120000.php
 
 		-
 			message: "#^Instantiated class OC\\\\AppFramework\\\\Middleware\\\\Security\\\\Exceptions\\\\SecurityException not found\\.$#"
