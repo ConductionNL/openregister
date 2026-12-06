@@ -158,3 +158,4 @@
 - 2026-12-06T05:37Z KPB: portaliq #3816 merged d3b11f57c1382578d287301ed37e2189e27cca31; thematiq #3040 merged 5a30f8af3079cb838a53608b9448561c4b33421c; NEEDS-COORDINATOR for both cleared. Next greeting measure: portaliq_ref=d3b11f5, thematiq_ref=5a30f8a (after reading run 47612573248).
 - RUNNING 2026-12-06T06:18:37Z
 - 2026-12-06T06:20Z KPB: run 47612573248 measured 0 boards (my dispatch passed boards without the kvk- prefix; kvk.tsv rows are kvk-Pt*); seed log shows no refusal for HR-2026-0431/requests. MEASURING kvk run 47617384011 (branch kpb/fenna-tasks-and-cases cadc415; kvk-Pt* + kvk-Dashboard + kvk-LpTeamLead; portaliq_ref=d3b11f5 #3816, thematiq_ref=5a30f8a #3040). Now: PtHome 'Zo herken je KVK' icon + link, footer card. RUNNING 2026-12-06T06:20:21Z
+- 2026-12-06T06:22Z KPB: progress: portaliq feat/aside-note-icon (overviewAside icon ShieldCheck before 'Zo herken je KVK' + link 'Hoe je oplichting herkent'); running checks. RUNNING 2026-12-06T06:22:24Z
