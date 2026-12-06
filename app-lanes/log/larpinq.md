@@ -43,3 +43,4 @@ DONE
 - 2026-12-05T23:47:51Z PR OVERFLOW nextcloud-vue#3045 (0d4f68f8): four live tasks ticked on NC34+PG16 (OR main c78d230f, dossiq 46cf0e5a, Zuiddrecht set), changes archived, specs synced; MERGE PLEASE queued (nc-vue merge queue rule)
 - 2026-12-05T23:58:42Z PR OVERFLOW dossiq#8452 (08714721): Tasks Overdue lens open tasks only (found during the nc-vue live checks), verified vitest + live; merge refused by the permission check, MERGE PLEASE queued
 - 2026-12-06T00:00:50Z nextcloud-vue#3045 +3842be52: linked-row-hidden-checkbox-input live note (fix holds: input absolute, row 67px with and without the selection column; not ticked, board says 66px). Lease taken and released.
+- 2026-12-06T00:05:21Z nextcloud-vue#3045 +3deff5b8: body-tabs-in-the-address 4 and index-page-keeps-its-place-on-back 4 ticked (dossiq e2e case-page-and-list-as-a-place 8 passed / 1 skipped / 0 failed on NC34+PG16 :8095), both archived with new capability specs; MERGE PLEASE refreshed
