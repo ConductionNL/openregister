@@ -47,3 +47,5 @@
 - 2026-12-06T21:46:19Z RUN END live-7 run 6: acting-agent audit attribution built and live-checked end to end (openregister#13523 #13524, hermiq#2238 #2239, opencatalogi#3597 #3598); FINDING double mcp audit rows for #[McpTool] writes that also call the recorder -> NOTE in COORDINATOR-QUEUE. Own scope otherwise unchanged (BLOCKED-EXTERNAL / NEEDS-DEMO-HOST). Leases released.
 - 2026-12-06T22:20:05Z START live-7 run 7 (session-20261206T222005-9247308f): first the MAIN RED from #13523 (ContractIsALeafTest published-files list), then rescan own scope, live tasks, overflow
 - 2026-12-06T22:22:43Z MERGED openregister#13539 (f5b9298b): ContractIsALeafTest lists ActingAgentContextInterface (main red since #13523); test 4/4 in NC 34
+- 2026-12-06T22:24:51Z MERGED hermiq#2240 (3540144f): agent card with an empty tools list says 'No tools' (empty grants resolve to none, OR ToolGrantResolver); helper-filinq-1 22:15Z finding; vitest 17/17, l10n gates green
+- 2026-12-06T22:25:22Z START OVERFLOW or-fix-attribute-tool-double-audit (coordinator 22:00:52Z, unleased) branch app-lane/live-7/attribute-tool-double-audit
