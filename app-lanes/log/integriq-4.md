@@ -36,3 +36,4 @@ DONE
 - 2026-12-06T18:08:05Z PR OVERFLOW integriq#4400 (event-delivery-word-forms, local green; merge refused, MERGE PLEASE queued)
 - 2026-12-06T18:08:35Z START OVERFLOW portaliq/revoked-sessions-word-forms (admin settings read 'Revoked 1 session(s).') branch app-lane/integriq-4/revoked-sessions-word-forms-portaliq (lease overflow-portaliq-revoked-sessions-word-forms)
 - 2026-12-06T18:09:55Z PR OVERFLOW portaliq#3874 (revoked-sessions-word-forms, local green; merge refused earlier this run, MERGE PLEASE queued)
+- 2026-12-06T18:10:37Z START OVERFLOW dossiq/days-weeks-word-forms (task and dashboard due text and admin term read '1 days' / '1 weeks'; bulk document dialog 'document(s)') branch app-lane/integriq-4/task-days-word-forms (lease overflow-dossiq-days-weeks-word-forms)
