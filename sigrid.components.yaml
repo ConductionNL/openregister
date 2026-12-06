@@ -686,6 +686,7 @@ components:
       - ".*/lib/Service/File/DocumentStoreMoveOptions[.]php"
       - ".*/lib/Service/File/DocumentStoreMovePlatform[.]php"
       - ".*/lib/Service/File/DocumentStoreObjects[.]php"
+      - ".*/lib/Service/File/DocumentStreamHash[.]php"
       - ".*/lib/Service/File/DocumentVersions[.]php"
       - ".*/lib/Service/File/ExecutableContentDetector[.]php"
       - ".*/lib/Service/File/FileOverwrite[.]php"
