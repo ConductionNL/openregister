@@ -62,6 +62,7 @@ use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IURLGenerator;
 use OCP\Security\IHasher;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -317,9 +318,8 @@ class AccessLinkGoldenTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $request The mint arguments.
 	 * @param string $message The exact refusal.
-	 *
-	 * @dataProvider refusedMints
 	 */
+	#[DataProvider('refusedMints')]
 	public function testARefusedMintNamesItsReasonAndWritesNothing(array $request, string $message): void {
 		$this->mapper->expects($this->never())->method('insert');
 		$this->secureRandom->expects($this->never())->method('generate');

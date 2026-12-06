@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -199,10 +200,10 @@ class ObjectActionElevationTest extends TestCase {
 	}//end broadcastGrants()
 
 	/**
-	 * @dataProvider broadcastGrants
 	 *
 	 * @param list<mixed> $grant The rules granting the action.
 	 */
+	#[DataProvider('broadcastGrants')]
 	public function testAnElevatedActionGrantedToEveryoneIsRefusedAtSave(array $grant): void {
 		$refusals = ObjectActionDefinition::refusals(
 			[

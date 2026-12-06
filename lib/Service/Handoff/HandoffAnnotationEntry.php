@@ -40,7 +40,7 @@ final class HandoffAnnotationEntry {
 	 *
 	 * @var string
 	 */
-	private const ID_PATTERN = '/^[a-z0-9][a-z0-9-]*$/';
+	private const ID_PATTERN = '/^[a-z0-9][a-z0-9-]*$/D';
 
 	/**
 	 * Constructor.

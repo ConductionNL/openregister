@@ -171,6 +171,89 @@ class FlowNodeRegistryTest extends TestCase {
 		$this->assertSame($first, $registry->get('test.tag'));
 	}
 
+	/**
+	 * An app loaded after the first collection (occ app:enable a b) still has
+	 * its nodes found: a miss asks the apps again, once per type, and hearing
+	 * the earlier apps' same nodes again is not a duplicate.
+	 */
+	public function testANodeOfAnAppLoadedLaterIsFoundAfterAMiss(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+		$registry = new FlowNodeRegistry($dispatcher, $logger);
+
+		$early = new TaggingNode('test.tag');
+		$late = new TaggingNode('late.step');
+		$lateAppLoaded = false;
+		$dispatches = 0;
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (Event $event) use ($early, $late, &$lateAppLoaded, &$dispatches): void {
+				$dispatches++;
+				$event->registerNode($early);
+				if ($lateAppLoaded === true) {
+					$event->registerNode($late);
+				}
+			}
+		);
+
+		$this->assertSame($early, $registry->get('test.tag'));
+		$lateAppLoaded = true;
+
+		$this->assertSame($late, $registry->get('late.step'));
+		$this->assertSame(2, $dispatches);
+	}
+
+	public function testAnUnknownTypeIsReCollectedForOnlyOnce(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->exactly(2))->method('dispatchTyped');
+		$registry = new FlowNodeRegistry($dispatcher, $this->createMock(LoggerInterface::class));
+
+		foreach ([1, 2, 3] as $attempt) {
+			try {
+				$registry->get('ghost.step');
+				$this->fail('ghost.step resolved on attempt ' . $attempt);
+			} catch (UnexpectedValueException) {
+				// Expected every time.
+			}
+		}
+	}
+
+	/**
+	 * A re-collection still refuses a second app claiming a type with another class.
+	 */
+	public function testAReCollectionStillWarnsAboutARealClash(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with($this->stringContains('duplicate'), $this->anything());
+		$registry = new FlowNodeRegistry($dispatcher, $logger);
+
+		$first = new TaggingNode('test.tag');
+		$second = false;
+		$dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (Event $event) use ($first, &$second): void {
+				$event->registerNode($first);
+				if ($second === true) {
+					$event->registerNode(new class extends TaggingNode {
+						public function __construct() {
+							parent::__construct('test.tag');
+						}
+					});
+				}
+			}
+		);
+
+		$registry->all();
+		$second = true;
+		try {
+			$registry->get('missing.step');
+		} catch (UnexpectedValueException) {
+			// The miss triggers the re-collection.
+		}
+
+		$this->assertSame($first, $registry->get('test.tag'));
+	}
+
 	public function testAnUnknownTypeThrowsRatherThanBeingSkipped(): void {
 		$registry = $this->registryWith([]);
 

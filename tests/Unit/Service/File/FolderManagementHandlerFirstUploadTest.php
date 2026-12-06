@@ -302,6 +302,52 @@ class FolderManagementHandlerFirstUploadTest extends TestCase {
 	}//end testTwoFirstUploadsRacingShareOneFolder()
 
 	/**
+	 * A file named like the register folder is refused, not recorded as the register's folder.
+	 *
+	 * @return void
+	 */
+	public function testAFileWhereTheRegisterFolderShouldBeIsRefused(): void {
+		$userFolder = $this->createMock(Folder::class);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$rootFolder->method('getUserFolder')->willReturn($userFolder);
+
+		$root = $this->createMock(Folder::class);
+		$userFolder->method('get')->willReturnCallback(
+			function (string $path) use ($root): \OCP\Files\Node {
+				if ($path === 'Open Registers') {
+					return $root;
+				}
+
+				return $this->createMock(\OCP\Files\File::class);
+			}
+		);
+		$userFolder->expects($this->never())->method('newFolder');
+
+		$handler = new FolderManagementHandler(
+			rootFolder: $rootFolder,
+			objectEntityMapper: $this->createMock(MagicMapper::class),
+			registerMapper: $this->registerMapper,
+			userSession: $this->createMock(IUserSession::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			logger: $this->createMock(LoggerInterface::class),
+			auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+			mountCache: $this->createMock(IUserMountCache::class),
+			folderRecorder: $this->recorder
+		);
+		$fileService = $this->createMock(FileService::class);
+		$systemUser = $this->createMock(IUser::class);
+		$systemUser->method('getUID')->willReturn('openregister');
+		$fileService->method('getUser')->willReturn($systemUser);
+		$handler->setFileService($fileService);
+		$this->recorder->expects($this->never())->method('record');
+
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Folder ' . self::REGISTER_PATH . ' is a file, not a folder');
+
+		$handler->createRegisterFolderById(register: $this->register);
+	}//end testAFileWhereTheRegisterFolderShouldBeIsRefused()
+
+	/**
 	 * A folder that cannot be created and does not exist still fails loudly, as before.
 	 *
 	 * @return void

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -97,18 +98,14 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 		];
 	}//end rightsInUse()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testAHolderMay(string $right): void {
 		$this->organisationWith([$right => ['ai-users']]);
 
 		$this->assertTrue($this->rights->mayUse($right, 'alice', 'org-1'));
 	}//end testAHolderMay()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testANonHolderMayNot(string $right): void {
 		$this->organisationWith([$right => ['ai-users']]);
 
@@ -116,27 +113,21 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 		$this->assertFalse($this->rights->mayUse($right, 'carol', 'org-1'), 'a user in no group');
 	}//end testANonHolderMayNot()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testAnAdministratorMayWithoutBeingListed(string $right): void {
 		$this->organisationWith([$right => []]);
 
 		$this->assertTrue($this->rights->mayUse($right, 'admin', 'org-1'));
 	}//end testAnAdministratorMayWithoutBeingListed()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testAnEmptyListAdmitsOnlyAdministrators(string $right): void {
 		$this->organisationWith([$right => []]);
 
 		$this->assertFalse($this->rights->mayUse($right, 'alice', 'org-1'));
 	}//end testAnEmptyListAdmitsOnlyAdministrators()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testEveryoneAdmitsEverySignedInUserIncludingOneInNoGroup(string $right): void {
 		$this->organisationWith([$right => ['ai-users', '*']]);
 
@@ -145,9 +136,7 @@ class OrganisationSpecialRightsUseTest extends TestCase {
 		$this->assertFalse($this->rights->mayUse($right, '', 'org-1'), 'nobody signed in');
 	}//end testEveryoneAdmitsEverySignedInUserIncludingOneInNoGroup()
 
-	/**
-	 * @dataProvider rightsInUse
-	 */
+	#[DataProvider('rightsInUse')]
 	public function testAKeyTheOrganisationNeverSetIsNotNarrowed(string $right): void {
 		$this->organisationWith(['object' => ['read' => ['staff']]]);
 

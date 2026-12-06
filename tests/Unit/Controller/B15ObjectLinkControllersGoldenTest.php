@@ -20,6 +20,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\EmailLinksControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FormLinksControllerFactory;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -72,10 +73,10 @@ final class B15ObjectLinkControllersGoldenTest extends TestCase {
 	 * @param int $refused The status when the caller may not update the object.
 	 * @param int $allowed The status when the caller may update the object.
 	 *
-	 * @dataProvider caseProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('caseProvider')]
 	public function testObjectLinkActionsGetThePinnedStatus(
 		string $factory,
 		string $action,

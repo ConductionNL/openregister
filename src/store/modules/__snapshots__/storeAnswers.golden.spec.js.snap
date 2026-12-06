@@ -1928,6 +1928,8 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
       "item": {
         "archive": {},
         "authorization": {},
+        "catalogue": null,
+        "classification": null,
         "configuration": {
           "allowFiles": false,
           "allowedTags": [],
@@ -1961,6 +1963,8 @@ exports[`object answers of the list stores golden uploadSchema([{"title":"Up","i
           "data": {
             "archive": {},
             "authorization": {},
+            "catalogue": null,
+            "classification": null,
             "configuration": {
               "allowFiles": false,
               "allowedTags": [],

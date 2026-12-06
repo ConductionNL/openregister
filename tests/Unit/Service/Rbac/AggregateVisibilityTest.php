@@ -1,223 +1,195 @@
 <?php
 
 /**
- * An aggregate is a read of the column for everybody it is shown to.
+ * Direct tests for AggregateVisibility: whether a summary over a property may be shown.
  *
- * 🔴 THE LEAK THIS CLASS ANSWERS WAS INVISIBLE FROM EVERY SCREEN. A facet
- * returns distinct values with counts; a SUM over a salary nobody may read IS
- * the salary total; a kanban column heading is a value. The render path strips
- * a governed property from every object body correctly, so the field was
- * invisible where people looked for it and legible where nobody did.
- *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\Rbac
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://www.OpenRegister.app
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\AggregateVisibility;
+use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
+use OCA\OpenRegister\Service\SchemaProperty;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
+use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
- * `AggregateVisibility`.
- *
  * @covers \OCA\OpenRegister\Service\Rbac\AggregateVisibility
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses   \OCA\OpenRegister\Db\Schema\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Service\SchemaProperty
  */
-class AggregateVisibilityTest extends TestCase {
+final class AggregateVisibilityTest extends TestCase {
 
 	/**
-	 * Visibility whose read rule answers as given.
+	 * Without a schema every summary may be shown and nothing is masked.
 	 *
-	 * @param bool|null $mayRead What the read rule answers, or null for no rule available.
-	 *
-	 * @return AggregateVisibility The service.
+	 * @return void
 	 */
-	private function visibilityWhereReadIs(?bool $mayRead): AggregateVisibility {
-		$rbac = null;
+	public function testNoSchemaShowsEverything(): void {
+		$visibility = new AggregateVisibility();
 
-		if ($mayRead !== null) {
-			$rbac = $this->createMock(PropertyRbacHandler::class);
-			$rbac->method('canReadProperty')->willReturn($mayRead);
-		}
-
-		return new AggregateVisibility($rbac, new NullLogger());
-	}//end visibilityWhereReadIs()
+		$this->assertTrue($visibility->maySummarise(null, 'bsn'));
+		$this->assertFalse($visibility->isMaskedExplicit(null, 'bsn'));
+		$this->assertTrue($visibility->maySummariseValues(null, 'bsn'));
+	}
 
 	/**
-	 * A schema with one governed property.
+	 * A schema without property rules, or a property without its own rule, is summarised without asking.
 	 *
-	 * @return Schema The schema.
+	 * @return void
 	 */
-	private function governedSchema(): Schema {
+	public function testUngovernedPropertiesNeedNoRule(): void {
+		$rbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$rbac->expects($this->never())->method('canReadProperty');
+		$visibility = new AggregateVisibility($rbac);
+
+		$this->assertTrue($visibility->maySummarise($this->schema(['naam' => ['type' => 'string']]), 'naam'));
+		$this->assertTrue($visibility->maySummarise($this->governed(), 'naam'));
+	}
+
+	/**
+	 * A governed property asks the read rule for that property with an empty object, and follows it.
+	 *
+	 * @return void
+	 */
+	public function testGovernedPropertyFollowsTheReadRule(): void {
+		$rbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$rbac->expects($this->exactly(2))->method('canReadProperty')
+			->with($this->callback(static fn (SchemaProperty $property): bool => $property->name === 'bsn'))
+			->willReturnOnConsecutiveCalls(true, false);
+		$visibility = new AggregateVisibility($rbac);
+
+		$this->assertTrue($visibility->maySummarise($this->governed(), 'bsn'));
+		$this->assertFalse($visibility->maySummarise($this->governed(), 'bsn'));
+	}
+
+	/**
+	 * Without a rule to ask, or when the rule fails, a governed property is withheld with a warning.
+	 *
+	 * @return void
+	 */
+	public function testGovernedPropertyFailsClosed(): void {
+		$failing = $this->createMock(PropertyRbacHandlerInterface::class);
+		$failing->method('canReadProperty')->willThrowException(new RuntimeException('rbac weg'));
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('warning')
+			->with(
+				$this->logicalOr(
+					'[AggregateVisibility] Withholding a summary: no property read rule available to ask',
+					'[AggregateVisibility] Withholding a summary: rbac weg'
+				),
+				$this->callback(static fn (array $context): bool => $context['property'] === 'bsn')
+			);
+
+		$this->assertFalse((new AggregateVisibility(null, $logger))->maySummarise($this->governed(), 'bsn'));
+		$this->assertFalse((new AggregateVisibility($failing, $logger))->maySummarise($this->governed(), 'bsn'));
+	}
+
+	/**
+	 * An explicit-reveal property is masked unless the reveal context is trusted, and only then asks its rule.
+	 *
+	 * @return void
+	 */
+	public function testExplicitRevealPropertyIsMaskedUnlessTrusted(): void {
+		$untrusted = $this->createMock(ExplicitReveal::class);
+		$untrusted->method('isTrusted')->willReturn(false);
+		$trusted = $this->createMock(ExplicitReveal::class);
+		$trusted->method('isTrusted')->willReturn(true);
+		$rbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$rbac->method('canReadProperty')->willReturn(true);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('[AggregateVisibility] Withholding a summary: the property is shown only on an explicit reveal');
+
+		$masked = new AggregateVisibility($rbac, $logger, $untrusted);
+		$open   = new AggregateVisibility($rbac, null, $trusted);
+
+		$this->assertTrue($masked->isMaskedExplicit($this->governed(), 'geheim'));
+		$this->assertFalse($masked->isMaskedExplicit($this->governed(), 'bsn'));
+		$this->assertFalse($masked->maySummariseValues($this->governed(), 'geheim'));
+		$this->assertTrue($masked->maySummariseValues($this->governed(), 'bsn'));
+		$this->assertFalse($open->isMaskedExplicit($this->governed(), 'geheim'));
+		$this->assertTrue($open->maySummariseValues($this->governed(), 'geheim'));
+	}
+
+	/**
+	 * Without a reveal service an explicit-reveal property is masked outside a system operation.
+	 *
+	 * @return void
+	 */
+	public function testWithoutRevealServiceExplicitIsMasked(): void {
+		$this->assertTrue((new AggregateVisibility())->isMaskedExplicit($this->governed(), 'geheim'));
+	}
+
+	/**
+	 * Partition splits the fields into allowed and withheld, in order, as strings.
+	 *
+	 * @return void
+	 */
+	public function testPartitionSplitsTheFields(): void {
+		$rbac = $this->createMock(PropertyRbacHandlerInterface::class);
+		$rbac->method('canReadProperty')->willReturn(false);
+
+		$this->assertSame(
+			['allowed' => ['naam', '7'], 'withheld' => ['bsn', 'geheim']],
+			(new AggregateVisibility($rbac))->partition($this->governed(), ['naam', 'bsn', 'geheim', 7])
+		);
+	}
+
+	/**
+	 * Some-row readability: no rule means yes; otherwise the rule's answer; no rule service or a failing one means no.
+	 *
+	 * @return void
+	 */
+	public function testMayReadOnSomeRow(): void {
+		$yes = $this->createMock(PropertyRbacHandlerInterface::class);
+		$yes->method('couldReadProperty')->willReturn(true);
+		$no = $this->createMock(PropertyRbacHandlerInterface::class);
+		$no->method('couldReadProperty')->willReturn(false);
+		$failing = $this->createMock(PropertyRbacHandlerInterface::class);
+		$failing->method('couldReadProperty')->willThrowException(new RuntimeException('weg'));
+
+		$this->assertTrue((new AggregateVisibility())->mayReadOnSomeRow($this->governed(), 'naam'));
+		$this->assertTrue((new AggregateVisibility($yes))->mayReadOnSomeRow($this->governed(), 'bsn'));
+		$this->assertFalse((new AggregateVisibility($no))->mayReadOnSomeRow($this->governed(), 'bsn'));
+		$this->assertFalse((new AggregateVisibility())->mayReadOnSomeRow($this->governed(), 'bsn'));
+		$this->assertFalse((new AggregateVisibility($failing))->mayReadOnSomeRow($this->governed(), 'bsn'));
+	}
+
+	/**
+	 * A schema with a plain, a read-governed and an explicit-reveal property.
+	 *
+	 * @return Schema
+	 */
+	private function governed(): Schema {
+		return $this->schema(
+			[
+				'naam'   => ['type' => 'string'],
+				'bsn'    => ['type' => 'string', 'authorization' => ['read' => [['group' => 'hr']]]],
+				'geheim' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit', 'read' => [['group' => 'hr']]]],
+			]
+		);
+	}
+
+	/**
+	 * A schema with the given properties.
+	 *
+	 * @param array<string, array<string, mixed>> $properties The properties.
+	 *
+	 * @return Schema
+	 */
+	private function schema(array $properties): Schema {
 		$schema = new Schema();
-		$schema->setProperties([
-			'salary' => ['type' => 'number', 'scope' => 'team-a'],
-			'bonus' => ['type' => 'number', 'scope' => 'team-a'],
-			'name' => ['type' => 'string'],
-		]);
+		$schema->setProperties($properties);
 
 		return $schema;
-	}//end governedSchema()
-
-	/**
-	 * 🔴 A PROPERTY THE CALLER MAY NOT READ IS NOT SUMMARISED.
-	 *
-	 * @return void
-	 */
-	public function testAPropertyTheCallerMayNotReadIsNotSummarised(): void {
-		$this->assertFalse(
-			$this->visibilityWhereReadIs(false)->maySummarise($this->governedSchema(), 'salary')
-		);
-	}//end testAPropertyTheCallerMayNotReadIsNotSummarised()
-
-	/**
-	 * A property the caller may read is summarised.
-	 *
-	 * The control. Without it, a method that always refused would pass the test
-	 * above while removing every aggregate in the product.
-	 *
-	 * @return void
-	 */
-	public function testAPropertyTheCallerMayReadIsSummarised(): void {
-		$this->assertTrue(
-			$this->visibilityWhereReadIs(true)->maySummarise($this->governedSchema(), 'salary')
-		);
-	}//end testAPropertyTheCallerMayReadIsSummarised()
-
-	/**
-	 * An ungoverned schema asks nothing and is unaffected.
-	 *
-	 * Note there is NO read rule wired here: if an ungoverned schema reached the
-	 * lookup it would fail closed and every ordinary aggregate would vanish.
-	 *
-	 * @return void
-	 */
-	public function testAnUngovernedSchemaIsUnaffected(): void {
-		$schema = new Schema();
-		$schema->setProperties(['name' => ['type' => 'string']]);
-
-		$this->assertTrue($this->visibilityWhereReadIs(null)->maySummarise($schema, 'name'));
-	}//end testAnUngovernedSchemaIsUnaffected()
-
-	/**
-	 * A metadata aggregate with no schema is unaffected.
-	 *
-	 * `@self.created` and friends are governed by row access alone, and there is
-	 * no schema property to look up for them.
-	 *
-	 * @return void
-	 */
-	public function testAMetadataAggregateWithNoSchemaIsUnaffected(): void {
-		$this->assertTrue($this->visibilityWhereReadIs(null)->maySummarise(null, 'created'));
-	}//end testAMetadataAggregateWithNoSchemaIsUnaffected()
-
-	/**
-	 * With no rule to ask, the summary is withheld.
-	 *
-	 * @return void
-	 */
-	public function testWithNoRuleToAskTheSummaryIsWithheld(): void {
-		$this->assertFalse(
-			$this->visibilityWhereReadIs(null)->maySummarise($this->governedSchema(), 'salary'),
-			'A governed property with no resolvable read rule must fail closed.'
-		);
-	}//end testWithNoRuleToAskTheSummaryIsWithheld()
-
-	/**
-	 * A read rule that throws withholds rather than admits.
-	 *
-	 * @return void
-	 */
-	public function testAReadRuleThatThrowsWithholds(): void {
-		$rbac = $this->createMock(PropertyRbacHandler::class);
-		$rbac->method('canReadProperty')->willThrowException(new \RuntimeException('boom'));
-
-		$visibility = new AggregateVisibility($rbac, new NullLogger());
-
-		$this->assertFalse($visibility->maySummarise($this->governedSchema(), 'salary'));
-	}//end testAReadRuleThatThrowsWithholds()
-
-	/**
-	 * 🔑 THE WITHHELD NAMES COME BACK, SO ABSENT CAN BE TOLD FROM NONE.
-	 *
-	 * Dropping them silently leaves the caller unable to tell "this field has no
-	 * values" from "this field is not yours", and the first is a claim about the
-	 * data the system has no business making on the second's behalf.
-	 *
-	 * @return void
-	 */
-	public function testPartitionNamesWhatItWithheld(): void {
-		$split = $this->visibilityWhereReadIs(false)->partition(
-			$this->governedSchema(),
-			['salary', 'bonus', 'name']
-		);
-
-		// `name` carries no rule of its own, so there is nothing to withhold on
-		// it: it is readable by anyone who may read the object.
-		$this->assertSame(['name'], $split['allowed']);
-		$this->assertSame(['salary', 'bonus'], $split['withheld']);
-	}//end testPartitionNamesWhatItWithheld()
-
-	/**
-	 * Partition keeps what is allowed.
-	 *
-	 * @return void
-	 */
-	public function testPartitionKeepsWhatIsAllowed(): void {
-		$split = $this->visibilityWhereReadIs(true)->partition($this->governedSchema(), ['salary']);
-
-		$this->assertSame(['salary'], $split['allowed']);
-		$this->assertSame([], $split['withheld']);
-	}//end testPartitionKeepsWhatIsAllowed()
-
-	/**
-	 * The question about some row goes to the rule, and a rule that throws withholds.
-	 *
-	 * @return void
-	 */
-	public function testAFieldStaysOnlyWhenTheRuleAnswersYes(): void {
-		$yes = $this->createMock(PropertyRbacHandler::class);
-		$yes->method('couldReadProperty')->willReturn(true);
-		$broken = $this->createMock(PropertyRbacHandler::class);
-		$broken->method('couldReadProperty')->willThrowException(new \RuntimeException('groups unavailable'));
-
-		$this->assertTrue((new AggregateVisibility($yes, new NullLogger()))->mayReadOnSomeRow($this->governedSchema(), 'salary'));
-		$this->assertFalse((new AggregateVisibility($broken, new NullLogger()))->mayReadOnSomeRow($this->governedSchema(), 'salary'));
-		$this->assertFalse((new AggregateVisibility(null, new NullLogger()))->mayReadOnSomeRow($this->governedSchema(), 'salary'));
-	}//end testAFieldStaysOnlyWhenTheRuleAnswersYes()
-
-	/**
-	 * An ungoverned property keeps its field even when the rule cannot answer.
-	 *
-	 * @return void
-	 */
-	public function testAnUngovernedPropertyDoesNotWaitForTheRule(): void {
-		$broken = $this->createMock(PropertyRbacHandler::class);
-		$broken->method('couldReadProperty')->willThrowException(new \RuntimeException('groups unavailable'));
-
-		$this->assertTrue((new AggregateVisibility($broken, new NullLogger()))->mayReadOnSomeRow($this->governedSchema(), 'name'));
-	}//end testAnUngovernedPropertyDoesNotWaitForTheRule()
-}//end class
+	}
+}

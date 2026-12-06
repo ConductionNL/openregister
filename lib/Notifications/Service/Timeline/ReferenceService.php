@@ -225,7 +225,8 @@ class ReferenceService {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withdrawPattern(string $slug): bool {
-		$pattern = $this->patterns->findBySlug(slug: $slug);
+		// Slugs are stored lower-cased and trimmed (requiredSlug), and the mapper matches exactly.
+		$pattern = $this->patterns->findBySlug(slug: strtolower(trim($slug)));
 		if ($pattern === null) {
 			return false;
 		}

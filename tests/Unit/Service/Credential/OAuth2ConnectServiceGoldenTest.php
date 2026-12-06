@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -282,11 +283,11 @@ class OAuth2ConnectServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider refusedReauthorisations
 	 *
 	 * @param array<string, mixed>|null $stored The stored credential.
 	 * @param string $message The expected refusal.
 	 */
+	#[DataProvider('refusedReauthorisations')]
 	public function testAReauthorisationThatWouldRepointIsRefusedBeforeAnyExchange(?array $stored, string $message): void {
 		$this->stored = $stored;
 

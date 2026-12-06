@@ -769,6 +769,20 @@ class CredentialControllerTest extends TestCase {
 	}//end testRegisterAppRefusesAnIdTooLongForTheVaultKey()
 
 	/**
+	 * An app id with a trailing line ending is refused, so no secret is minted under that key.
+	 *
+	 * @return void
+	 */
+	public function testRegisterAppRefusesAnIdWithALineEnding(): void {
+		$tokens = $this->createMock(CredentialAppTokenService::class);
+		$tokens->expects($this->never())->method('registerApp');
+
+		$controller = $this->makeAdminController(tokens: $tokens);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $controller->registerApp(appId: "dossiq\n")->getStatus());
+	}//end testRegisterAppRefusesAnIdWithALineEnding()
+
+	/**
 	 * A controller whose session is an administrator.
 	 *
 	 * @param CredentialAppTokenService $tokens The app-token service.

@@ -54,9 +54,9 @@ class FlowMapperNodeTypeLikeTest extends TestCase {
 	private function lookup(string $nodeType): array {
 		$seen = ['cast' => [], 'like' => [], 'param' => ''];
 
-		$castResult = $this->createMock(originalClassName: IQueryFunction::class);
+		$castResult = $this->createMock(IQueryFunction::class);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('castColumn')->willReturnCallback(
 			static function ($column, $type) use (&$seen, $castResult) {
 				$seen['cast'] = [$column, $type];
@@ -70,7 +70,7 @@ class FlowMapperNodeTypeLikeTest extends TestCase {
 			}
 		);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('where')->willReturnSelf();
@@ -82,7 +82,7 @@ class FlowMapperNodeTypeLikeTest extends TestCase {
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 		$db->method('escapeLikeParameter')->willReturnCallback(
 			static fn (string $value): string => addcslashes($value, '\\_%')
@@ -104,10 +104,10 @@ class FlowMapperNodeTypeLikeTest extends TestCase {
 	public function testTheJsonColumnIsCastToTextBeforeTheLike(): void {
 		$seen = $this->lookup(nodeType: 'openregister.trigger-calendar');
 
-		$this->assertSame(expected: ['nodes', IQueryBuilder::PARAM_STR], actual: $seen['cast']);
-		$this->assertSame(expected: $seen['cast_result'], actual: $seen['like'][0]);
-		$this->assertSame(expected: ':p1', actual: $seen['like'][1]);
-		$this->assertSame(expected: '%openregister.trigger-calendar%', actual: $seen['param']);
+		$this->assertSame(['nodes', IQueryBuilder::PARAM_STR], $seen['cast']);
+		$this->assertSame($seen['cast_result'], $seen['like'][0]);
+		$this->assertSame(':p1', $seen['like'][1]);
+		$this->assertSame('%openregister.trigger-calendar%', $seen['param']);
 	}//end testTheJsonColumnIsCastToTextBeforeTheLike()
 
 	/**
@@ -118,6 +118,6 @@ class FlowMapperNodeTypeLikeTest extends TestCase {
 	public function testWildcardsInTheNodeTypeAreEscaped(): void {
 		$seen = $this->lookup(nodeType: 'a_b%c');
 
-		$this->assertSame(expected: '%a\\_b\\%c%', actual: $seen['param']);
+		$this->assertSame('%a\\_b\\%c%', $seen['param']);
 	}//end testWildcardsInTheNodeTypeAreEscaped()
 }//end class

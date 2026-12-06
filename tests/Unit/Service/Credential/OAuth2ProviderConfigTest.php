@@ -39,8 +39,8 @@ class OAuth2ProviderConfigTest extends TestCase {
 			$config = new OAuth2ProviderConfig(provider: $provider);
 			self::assertFalse($config->usesPkce());
 			self::assertFalse($config->usesBasicClientAuth());
-			self::assertSame(expected: ' ', actual: $config->scopeSeparator());
-			self::assertSame(expected: [], actual: $config->authorizationParameters());
+			self::assertSame(' ', $config->scopeSeparator());
+			self::assertSame([], $config->authorizationParameters());
 			self::assertFalse($config->declares(key: 'tokenUrl'));
 		}
 	}//end testMissingOrMalformedBlockReadsAsDefaults()
@@ -73,11 +73,11 @@ class OAuth2ProviderConfigTest extends TestCase {
 	 */
 	public function testSeparatorAndAuthorizationParameters(): void {
 		$config = new OAuth2ProviderConfig(provider: ['oauth2' => ['scopeSeparator' => ',', 'authorizationParameters' => ['prompt' => 'consent']]]);
-		self::assertSame(expected: ',', actual: $config->scopeSeparator());
-		self::assertSame(expected: ['prompt' => 'consent'], actual: $config->authorizationParameters());
+		self::assertSame(',', $config->scopeSeparator());
+		self::assertSame(['prompt' => 'consent'], $config->authorizationParameters());
 
 		$bad = new OAuth2ProviderConfig(provider: ['oauth2' => ['authorizationParameters' => 'prompt=consent']]);
-		self::assertSame(expected: [], actual: $bad->authorizationParameters());
+		self::assertSame([], $bad->authorizationParameters());
 	}//end testSeparatorAndAuthorizationParameters()
 
 	/**
@@ -98,8 +98,8 @@ class OAuth2ProviderConfigTest extends TestCase {
 	 */
 	public function testAbsoluteEndpointIgnoresInstance(): void {
 		$config = new OAuth2ProviderConfig(provider: ['oauth2' => ['tokenUrl' => ' https://auth.example/token ']]);
-		self::assertSame(expected: 'https://auth.example/token', actual: $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://mastodon.example'));
-		self::assertSame(expected: 'https://auth.example/token', actual: $config->endpoint(key: 'tokenUrl', instanceBaseUrl: null));
+		self::assertSame('https://auth.example/token', $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://mastodon.example'));
+		self::assertSame('https://auth.example/token', $config->endpoint(key: 'tokenUrl', instanceBaseUrl: null));
 	}//end testAbsoluteEndpointIgnoresInstance()
 
 	/**
@@ -109,10 +109,10 @@ class OAuth2ProviderConfigTest extends TestCase {
 	 */
 	public function testRelativeEndpointJoinsInstanceOrigin(): void {
 		$config = new OAuth2ProviderConfig(provider: ['oauth2' => ['tokenUrl' => '/oauth/token', 'endpointsRelativeToInstance' => true]]);
-		self::assertSame(expected: 'https://mastodon.example/oauth/token', actual: $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://Mastodon.Example/'));
+		self::assertSame('https://mastodon.example/oauth/token', $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://Mastodon.Example/'));
 
 		$bare = new OAuth2ProviderConfig(provider: ['oauth2' => ['authorizeUrl' => 'oauth/authorize', 'endpointsRelativeToInstance' => true]]);
-		self::assertSame(expected: 'https://mastodon.example/oauth/authorize', actual: $bare->endpoint(key: 'authorizeUrl', instanceBaseUrl: 'https://mastodon.example'));
+		self::assertSame('https://mastodon.example/oauth/authorize', $bare->endpoint(key: 'authorizeUrl', instanceBaseUrl: 'https://mastodon.example'));
 	}//end testRelativeEndpointJoinsInstanceOrigin()
 
 	/**
@@ -122,7 +122,7 @@ class OAuth2ProviderConfigTest extends TestCase {
 	 */
 	public function testRelativeFlagMustBeBooleanTrue(): void {
 		$config = new OAuth2ProviderConfig(provider: ['oauth2' => ['tokenUrl' => '/oauth/token', 'endpointsRelativeToInstance' => 'true']]);
-		self::assertSame(expected: '/oauth/token', actual: $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://mastodon.example'));
+		self::assertSame('/oauth/token', $config->endpoint(key: 'tokenUrl', instanceBaseUrl: 'https://mastodon.example'));
 	}//end testRelativeFlagMustBeBooleanTrue()
 
 	/**

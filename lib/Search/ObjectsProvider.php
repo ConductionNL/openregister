@@ -530,36 +530,48 @@ class ObjectsProvider implements IFilteringProvider {
 				continue;
 			}
 
-			$owner = $this->output->resultFormatter->format(result: $hit['object'], term: $term)->jsonSerialize();
-			$title = $hit['fileName'];
-			if ($title === '') {
-				$title = (string)($owner['title'] ?? '');
-			}
-
-			$member = ($hit['member'] ?? null);
-			if ($member !== null) {
-				$title .= ' › '.$member;
-			}
-
-			$entry = new SearchResultEntry(
-				(string)($owner['thumbnailUrl'] ?? ''),
-				$title,
-				trim($hit['excerpt'].' · '.(string)($owner['title'] ?? ''), ' ·'),
-				$this->fileLink(hit: $hit, ownerUrl: (string)($owner['resourceUrl'] ?? '')),
-				(string)($owner['icon'] ?? ''),
-				(bool)($owner['rounded'] ?? false)
-			);
-			$entry->addAttribute('fileId', (string)$hit['fileId']);
-			$entry->addAttribute('fileName', $hit['fileName']);
-			if ($member !== null) {
-				$entry->addAttribute('member', $member);
-			}
-
-			$entries[] = $entry;
-		}//end foreach
+			$entries[] = $this->fileEntry(hit: $hit, term: $term);
+		}
 
 		return $this->kinded(entries: $entries, kind: FileHitSearch::KIND_FILE);
 	}//end fileEntries()
+
+	/**
+	 * One file hit as a search entry: titled by the file (or its owner), the archive member appended.
+	 *
+	 * @param array{fileId: int, fileName: string, member?: string|null, excerpt: string, object: ObjectEntity} $hit  The file hit.
+	 * @param string                                                                                            $term The search term.
+	 *
+	 * @return SearchResultEntry The entry.
+	 */
+	private function fileEntry(array $hit, string $term): SearchResultEntry {
+		$owner = $this->output->resultFormatter->format(result: $hit['object'], term: $term)->jsonSerialize();
+		$title = $hit['fileName'];
+		if ($title === '') {
+			$title = (string)($owner['title'] ?? '');
+		}
+
+		$member = ($hit['member'] ?? null);
+		if ($member !== null) {
+			$title .= ' › '.$member;
+		}
+
+		$entry = new SearchResultEntry(
+			(string)($owner['thumbnailUrl'] ?? ''),
+			$title,
+			trim($hit['excerpt'].' · '.(string)($owner['title'] ?? ''), ' ·'),
+			$this->fileLink(hit: $hit, ownerUrl: (string)($owner['resourceUrl'] ?? '')),
+			(string)($owner['icon'] ?? ''),
+			(bool)($owner['rounded'] ?? false)
+		);
+		$entry->addAttribute('fileId', (string)$hit['fileId']);
+		$entry->addAttribute('fileName', $hit['fileName']);
+		if ($member !== null) {
+			$entry->addAttribute('member', $member);
+		}
+
+		return $entry;
+	}//end fileEntry()
 
 	/**
 	 * Where a file hit opens: the owning app's file route, else the object's link.

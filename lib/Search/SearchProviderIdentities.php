@@ -178,6 +178,17 @@ class SearchProviderIdentities {
 			return [];
 		}
 
+		return self::claimsFrom(registrations: $registrations);
+	}//end claimsByApp()
+
+	/**
+	 * Fold the deep-link registrations into claims per app: the first display name, else the app id, and each pair once.
+	 *
+	 * @param array<int, mixed> $registrations The registrations.
+	 *
+	 * @return array<string, array{name: string, pairs: array<int, string>}> The claims by app id.
+	 */
+	private static function claimsFrom(array $registrations): array {
 		$claims = [];
 		foreach ($registrations as $registration) {
 			$appId = strtolower(trim($registration->appId));
@@ -205,5 +216,5 @@ class SearchProviderIdentities {
 		}
 
 		return $claims;
-	}//end claimsByApp()
+	}//end claimsFrom()
 }//end class

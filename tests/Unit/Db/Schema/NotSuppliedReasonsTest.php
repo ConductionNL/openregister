@@ -36,9 +36,9 @@ class NotSuppliedReasonsTest extends TestCase {
 	public function testNoAnnotationMeansNoReasons(): void {
 		$reasons = new NotSuppliedReasons();
 
-		$this->assertSame(expected: [], actual: $reasons->reasons(configuration: null));
-		$this->assertSame(expected: [], actual: $reasons->reasons(configuration: []));
-		$this->assertSame(expected: [], actual: $reasons->reasons(configuration: ['x-openregister-not-supplied-reasons' => 'onbekend']));
+		$this->assertSame([], $reasons->reasons(configuration: null));
+		$this->assertSame([], $reasons->reasons(configuration: []));
+		$this->assertSame([], $reasons->reasons(configuration: ['x-openregister-not-supplied-reasons' => 'onbekend']));
 	}//end testNoAnnotationMeansNoReasons()
 
 	/**
@@ -60,8 +60,8 @@ class NotSuppliedReasonsTest extends TestCase {
 		];
 
 		$this->assertSame(
-			expected: ['onbekend' => 'De waarde is niet bekend', 'geweigerd' => 'De betrokkene weigert', 'nvt' => 'Niet van toepassing'],
-			actual: (new NotSuppliedReasons())->reasons(configuration: $configuration)
+			['onbekend' => 'De waarde is niet bekend', 'geweigerd' => 'De betrokkene weigert', 'nvt' => 'Niet van toepassing'],
+			(new NotSuppliedReasons())->reasons(configuration: $configuration)
 		);
 	}//end testOnlyTextCodesWithTextLabelsAreReasons()
 }//end class

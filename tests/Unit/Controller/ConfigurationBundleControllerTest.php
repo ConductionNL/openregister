@@ -95,8 +95,9 @@ final class ConfigurationBundleControllerTest extends TestCase {
 	}//end testShowAnswersTheValuesAndBindingsOfOneBundle()
 
 	public function testABindingIsCreatedForASchemaByDefault(): void {
-		$binding = $this->createMock(ConfigurationBinding::class);
-		$binding->method('jsonSerialize')->willReturn(['bundle' => 'gemeente', 'subject' => 's-1']);
+		$binding = new ConfigurationBinding();
+		$binding->setBundle('gemeente');
+		$binding->setSubject('s-1');
 		$this->bundles->expects($this->once())->method('bind')
 			->with('gemeente', 's-1', ConfigurationBinding::TYPE_SCHEMA)
 			->willReturn($binding);
@@ -104,12 +105,12 @@ final class ConfigurationBundleControllerTest extends TestCase {
 		$response = $this->controller(params: ['subject' => 's-1', 'subjectType' => '   '])->bind(id: 'gemeente');
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
-		$this->assertSame(['bundle' => 'gemeente', 'subject' => 's-1'], $response->getData());
+		$this->assertSame($binding->jsonSerialize(), $response->getData());
+		$this->assertSame('gemeente', $response->getData()['bundle']);
 	}//end testABindingIsCreatedForASchemaByDefault()
 
 	public function testABindingNamesItsSubjectType(): void {
-		$binding = $this->createMock(ConfigurationBinding::class);
-		$binding->method('jsonSerialize')->willReturn([]);
+		$binding = new ConfigurationBinding();
 		$this->bundles->expects($this->once())->method('bind')->with('gemeente', '', 'register')->willReturn($binding);
 
 		$this->controller(params: ['subjectType' => ' register '])->bind(id: 'gemeente');

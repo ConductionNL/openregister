@@ -18,6 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Mcp\BuiltIn\ObjectsToolProvider;
@@ -45,17 +46,26 @@ class ObjectsToolProviderTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * Build a mock ObjectEntity whose jsonSerialize() returns $data.
+	 * Build a real ObjectEntity whose data is $data.
 	 *
-	 * @param array<string, mixed> $data Serialized payload
+	 * @param array<string, mixed> $data Object payload
 	 *
-	 * @return ObjectEntity&MockObject
+	 * @return ObjectEntity
 	 */
 	private function mockObject(array $data): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn($data);
-		return $object;
+		return RealObjectEntity::fromSerialised($data);
 	}//end mockObject()
+
+	/**
+	 * A serialised object without the @self block a real object adds.
+	 *
+	 * @param array<string, mixed> $serialised The tool's answer for one object
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function payload(array $serialised): array {
+		return array_diff_key($serialised, ['@self' => true]);
+	}//end payload()
 
 	/**
 	 * Arguments with register + schema set (always required for object ops).
@@ -119,7 +129,7 @@ class ObjectsToolProviderTest extends TestCase {
 			->with(config: [])
 			->willReturn([$this->mockObject(['uuid' => 'a']), $this->mockObject(['uuid' => 'b'])]);
 
-		$this->assertSame([['uuid' => 'a'], ['uuid' => 'b']], $this->provider->invokeTool(ObjectsToolProvider::TOOL_ID, $this->args(['action' => 'list'])));
+		$this->assertSame([['uuid' => 'a'], ['uuid' => 'b']], array_map(self::payload(...), $this->provider->invokeTool(ObjectsToolProvider::TOOL_ID, $this->args(['action' => 'list']))));
 
 	}//end testListReturnsSerializedObjects()
 
@@ -148,7 +158,7 @@ class ObjectsToolProviderTest extends TestCase {
 	public function testGetReturnsSerializedObject(): void {
 		$this->objectService->expects($this->once())->method('find')->with('uuid-1')->willReturn($this->mockObject(['uuid' => 'uuid-1']));
 
-		$this->assertSame(['uuid' => 'uuid-1'], $this->provider->invokeTool(ObjectsToolProvider::TOOL_ID, $this->args(['action' => 'get', 'id' => 'uuid-1'])));
+		$this->assertSame(['uuid' => 'uuid-1'], self::payload($this->provider->invokeTool(ObjectsToolProvider::TOOL_ID, $this->args(['action' => 'get', 'id' => 'uuid-1']))));
 
 	}//end testGetReturnsSerializedObject()
 
@@ -178,7 +188,7 @@ class ObjectsToolProviderTest extends TestCase {
 		$result = $this->provider->invokeTool(ObjectsToolProvider::TOOL_ID, $this->args(['action' => 'create', 'data' => ['name' => 'X']]));
 
 		$this->assertSame(['name' => 'X'], $captured);
-		$this->assertSame(['uuid' => 'new', 'name' => 'X'], $result);
+		$this->assertSame(['uuid' => 'new', 'name' => 'X'], self::payload($result));
 
 	}//end testCreateReturnsSerializedObject()
 
@@ -219,7 +229,7 @@ class ObjectsToolProviderTest extends TestCase {
 		$this->assertSame('uuid-2', ($capturedArgs['uuid'] ?? $capturedArgs[4]));
 		$this->assertSame('3', ($capturedArgs['register'] ?? $capturedArgs[2]));
 		$this->assertSame('4', ($capturedArgs['schema'] ?? $capturedArgs[3]));
-		$this->assertSame(['uuid' => 'uuid-2', 'name' => 'Edited'], $result);
+		$this->assertSame(['uuid' => 'uuid-2', 'name' => 'Edited'], self::payload($result));
 
 	}//end testUpdateReturnsSerializedObject()
 

@@ -444,7 +444,7 @@ The current `phpunit-unit.xml` excludes `lib/Db/` from coverage measurement, whi
 #### Scenario: Only Migration directory remains excluded
 - **GIVEN** the updated `phpunit-unit.xml`
 - **WHEN** the source exclusion list is reviewed
-- **THEN** only `lib/Migration/` and `lib/AppInfo/Application.php` SHALL be excluded, matching the original spec intent
+- **THEN** only `lib/Migration/`, `lib/AppInfo/Application.php` and `lib/Contract/` SHALL be excluded, matching the original spec intent; `lib/Contract/` holds the published contracts of ADR-084, which have no executable body, so excluding them changes no measured line
 
 ## Estimated Scope
 

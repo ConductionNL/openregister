@@ -4197,6 +4197,268 @@ Every write to a file attached to a frozen or archived object SHALL be refused: 
 - **WHEN** a write to it is attempted
 - **THEN** the write is refused and the refusal is logged with the node id
 
+### Requirement: Lifecycle edges mode reads the transitions from a definition object
+
+`x-openregister-lifecycle` SHALL support an `edges` block naming a definition
+schema (`schema`), how the object finds its one definition (`match`, optional
+`where`), the property holding the edge list (`list`, an array or a JSON-encoded
+array) and optional edge key names (`keys`). Each edge SHALL become a transition
+of the static `transitions` map's shape, keyed by its id, and SHALL be enforced
+by the same code as a static transition on both the named-action route and the
+ordinary save path.
+
+#### Scenario: Only the declared edges are offered
+- **GIVEN** a `case` schema whose `status` lifecycle declares `edges` over `workflowTemplate`, matching `caseType` to the case's `caseType` where `lifecycleStatus` is `published`
+- **AND** the one published template of the case's case type lists edges `Ontvangen -> In behandeling` and `Ontvangen -> Buiten behandeling`
+- **AND** the case's `status` is `Ontvangen`
+- **WHEN** `availableActions()` is called for the case
+- **THEN** the result MUST hold exactly the two actions named by those edges' ids
+- **AND** no action to `Afgehandeld`
+
+#### Scenario: A direct write outside the edges is refused on the save path
+- **GIVEN** the same case at `Ontvangen`
+- **WHEN** a caller saves the case through `ObjectService::saveObject()` with `status` `Afgehandeld`
+- **THEN** the update MUST be rejected with the code a static map refuses an undeclared move with
+- **AND** the stored `status` MUST stay `Ontvangen`
+
+#### Scenario: An edge's authorization and guard run as a static transition's would
+- **GIVEN** an edge `In behandeling -> Afgehandeld` whose `authorization` is `["behandelaars"]` and whose `requires` names a registered guard that denies
+- **WHEN** a member of `behandelaars` applies that edge
+- **THEN** the move MUST be refused with `lifecycle-guard-denied`
+- **AND** a caller outside `behandelaars` MUST be refused with `lifecycle-transition-unauthorized` before the guard runs
+
+#### Scenario: An edge's actions run on either transition form
+- **GIVEN** an edge declaring `actions` with one registered action
+- **WHEN** the case moves along that edge through `transition()` or through a plain save of the lifecycle field
+- **THEN** the action MUST run once
+
+#### Scenario: A JSON-encoded edge list is read
+- **GIVEN** a definition whose `list` property holds the edges as a JSON-encoded string
+- **WHEN** the edges are resolved
+- **THEN** they MUST be read as if the property held the decoded array
+
+### Requirement: Edges mode fails closed when the definition is missing, ambiguous or empty
+
+With no matching definition, OpenRegister SHALL offer no action and refuse a
+direct write of the lifecycle field (`lifecycle-edges-no-definition`); with more
+than one it SHALL do the same (`lifecycle-edges-ambiguous-definition`) and MUST
+NOT pick one. A malformed edge SHALL be skipped and logged; a list with no usable
+edge SHALL count as no definition.
+
+#### Scenario: Two published templates for one case type
+- **GIVEN** two definitions that both match the case
+- **WHEN** a caller saves a new `status`
+- **THEN** the update MUST be rejected with `lifecycle-edges-ambiguous-definition`
+
+#### Scenario: No published template
+- **GIVEN** no definition matches the case
+- **WHEN** `availableActions()` is called
+- **THEN** the result MUST be empty
+- **AND** a save of a new `status` MUST be rejected with `lifecycle-edges-no-definition`
+
+#### Scenario: A broken edge does not hide the good ones
+- **GIVEN** a list with one edge lacking `to` and one complete edge
+- **WHEN** the edges are resolved
+- **THEN** exactly the complete edge MUST be offered
+- **AND** a warning MUST be logged naming the definition and the skipped position
+
+### Requirement: Schema validation accepts the edges block and refuses a second mode beside it
+
+`LifecycleAnnotationValidator` SHALL accept a well-formed `edges` block and SHALL
+refuse: a missing or empty `schema`, `match` or `list` with
+`lifecycle-edges-missing-key`; a `match` or `where` that is not a map of strings
+or scalars, or `keys` with a non-string value, with `lifecycle-edges-malformed`;
+and `edges` beside a non-empty `transitions`, `graph` or `provider` with
+`lifecycle-edges-mode-conflict`. Whether the definition schema exists SHALL stay
+a runtime concern.
+
+#### Scenario: Edges beside a static map
+- **GIVEN** a lifecycle declaring both `edges` and a non-empty `transitions` map
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with `lifecycle-edges-mode-conflict`
+
+#### Scenario: Edges without a list property
+- **GIVEN** an `edges` block without `list`
+- **WHEN** the schema is saved
+- **THEN** validation MUST fail with `lifecycle-edges-missing-key` naming `list`
+
+### Requirement: Edges mode reads the definition an object pins
+
+An `edges` block MAY name `pin`, an object property holding a definition id.
+When the object carries a value there, OpenRegister MUST read that definition of
+the edges schema and MUST NOT select by `match` or `where`. A pin that names no
+readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
+
+#### Scenario: a pinned object keeps its version's edges
+
+- GIVEN definitions v3 (inactive, edge a to b) and v4 (active, edge a to c) for the same case type
+- AND an object in state a that pins v3
+- WHEN its available actions are read
+- THEN they are v3's edge a to b only
+
+#### Scenario: an unreadable pin refuses
+
+- GIVEN an object that pins a definition id that does not exist
+- WHEN the object's lifecycle field is written
+- THEN the write is refused with `lifecycle-edges-no-definition`
+
+#### Scenario: an empty pin selects by match
+
+- GIVEN an object whose pin property is empty
+- WHEN its edges are resolved
+- THEN `match` and `where` select the definition as without a pin
+
+### Requirement: Edges mode fills absent edge keys from defaults
+
+An `edges` block MAY name `defaults`, values for `label`, `authorization`,
+`requires`, `actions` and `inputs`. Each edge that does not set one of those keys MUST get
+the default; an edge's own value MUST win. Schema validation MUST report
+`defaults` for any other key, and a `pin` that is not a non-empty string, as
+`lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
+
+#### Scenario: one guard on every edge
+
+- GIVEN `defaults.requires` names an app guard
+- AND a definition whose edges name no guard
+- WHEN an edge is performed
+- THEN the app guard is called for that edge
+
+#### Scenario: an edge's own guard wins
+
+- GIVEN `defaults.requires` names guard g1
+- AND an edge that names guard g2
+- WHEN that edge is performed
+- THEN g2 is called and g1 is not
+
+#### Scenario: defaults for an unknown key are reported
+
+- GIVEN a schema whose `edges.defaults` names `from`
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming the key
+- AND the warning is logged with the schema's slug
+
+### Requirement: A committed move fires the transitioned event, whoever wrote it
+
+When a save changes an object's lifecycle field along exactly one declared
+transition, and the save was not made by `TransitionEngine::transition()`,
+OpenRegister MUST dispatch `ObjectTransitionedEvent` after the save with that
+transition's action, the from and to states and the acting user. A move made by
+`transition()` MUST fire the event exactly once. A listener that throws MUST NOT
+undo the committed save.
+
+#### Scenario: a plain save along an edge fires the event
+
+- GIVEN an object in state a whose lifecycle lists an edge `start` from a to b
+- WHEN a client saves the object with its lifecycle field set to b, without calling `transition()`
+- THEN the save succeeds
+- AND one `ObjectTransitionedEvent` is dispatched with action `start`, from a and to b
+
+#### Scenario: a move through transition() fires the event once
+
+- GIVEN the same object in state a
+- WHEN `transition()` is called with action `start`
+- THEN exactly one `ObjectTransitionedEvent` is dispatched for that move
+
+#### Scenario: a save that does not move the state fires nothing
+
+- GIVEN the same object in state a
+- WHEN a client saves it with another property changed and the lifecycle field still a
+- THEN no `ObjectTransitionedEvent` is dispatched
+
+#### Scenario: a listener that throws does not undo the move
+
+- GIVEN a listener on `ObjectTransitionedEvent` that throws
+- WHEN a client saves the object from a to b along `start`
+- THEN the object is stored in state b
+- AND the failure is logged at ERROR with the object's uuid and the action
+
+### Requirement: An edge may declare the inputs its move accepts
+
+In the `edges` mode `inputs` MUST be an edge key like `label` or `requires`:
+`keys.inputs` MAY rename it inside an edge, an edge that sets it MUST get exactly
+that list, and `edges.defaults.inputs` MUST fill it for every edge that does not
+set it. The resolved inputs MUST be read, published and enforced as a static
+transition's `inputs` are. Schema validation MUST report `edges.defaults.inputs`
+that is not a list as `lifecycle-edges-malformed`, advisory like the other
+`lifecycle-edges-*` codes.
+
+#### Scenario: a default input on every edge
+
+- GIVEN `edges.defaults.inputs` declares an optional `comment`
+- AND a definition whose edges declare no inputs
+- WHEN the available actions are read
+- THEN every edge publishes the `comment` input
+- AND a move along an edge that carries a `comment` is accepted
+
+#### Scenario: an edge's own inputs win
+
+- GIVEN `edges.defaults.inputs` declares `comment`
+- AND an edge that declares a required `reason`
+- WHEN that edge's available action is read
+- THEN it publishes `reason` and not `comment`
+
+#### Scenario: defaults inputs that are not a list are reported
+
+- GIVEN a schema whose `edges.defaults.inputs` is a map
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming `inputs`
+
+### Requirement: Edges mode may name the value an empty match stands for
+
+An `edges` block MAY name `matchIfEmpty`, definition property to constant. When
+an object's value for a `match` pair is empty, the definition MUST be matched on
+that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
+is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
+
+#### Scenario: an object without a route uses the default route's definition
+
+- GIVEN `match` pairs the definition's `variant` with the object's `variant`
+- AND `matchIfEmpty` names `variant: standaard`
+- AND one active definition with `variant: standaard`
+- WHEN an object without a variant asks for its edges
+- THEN it gets the edges of that definition
+
+#### Scenario: a set value is matched as it is
+
+- GIVEN the same block
+- WHEN an object with `variant: spoed` asks for its edges
+- THEN it gets the edges of the `spoed` definition
+
+#### Scenario: a malformed value is reported
+
+- GIVEN a schema whose `edges.matchIfEmpty` is a list
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed`
+
+### Requirement: An app may move an object off its declared transitions, audited
+
+OpenRegister MUST offer `LifecycleOffEdgeMoveInterface::moveOffTheEdges()`,
+which writes only the lifecycle field to a state the lifecycle knows, as the
+system for the calling app, without judging the move against the declared
+transitions. It MUST refuse an unknown state, the current state, an object
+without a lifecycle, and an empty app or reason. No guard, action or
+`ObjectTransitionedEvent` runs. The audit row MUST name the app and the reason.
+
+#### Scenario: a stuck object is moved to a state no edge reaches
+
+- GIVEN an object in the edges mode in state a, and a known state c no edge from a reaches
+- WHEN an app calls `moveOffTheEdges(object, c, app, reason)`
+- THEN the object is in state c
+- AND the audit row says it was moved off the transitions for that app, with the reason
+
+#### Scenario: an unknown state is refused
+
+- GIVEN the same object
+- WHEN an app asks to move it to a state the lifecycle does not know
+- THEN the move is refused with `lifecycle-off-edge-refused`
+- AND the object stays in state a
+
+#### Scenario: an ordinary save of the same move is still refused
+
+- GIVEN the same object
+- WHEN a client saves state c without the contract
+- THEN the save is refused with `lifecycle-invalid-transition`
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

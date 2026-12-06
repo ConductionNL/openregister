@@ -80,17 +80,17 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$logger   = $this->createMock(LoggerInterface::class);
 
 		$this->handler = new MagicSearchHandler(
 			db: $this->db,
 			logger: $logger,
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
+			rbacHandler: $this->createMock(MagicRbacHandler::class),
+			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
 			schemaTypeConverter: new SchemaTypeConverter(),
 			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class)
+			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 
 		$this->captured = [];
@@ -104,7 +104,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 * @return void
 	 */
 	private function on(string $platform): void {
-		$this->db->method('getDatabasePlatform')->willReturn($this->createMock(originalClassName: $platform));
+		$this->db->method('getDatabasePlatform')->willReturn($this->createMock($platform));
 	}//end on()
 
 	/**
@@ -115,7 +115,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 * @return string[] Captured WHERE fragments.
 	 */
 	private function invokeApply(array $filters): array {
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		foreach (['eq', 'lte', 'gte'] as $operator) {
 			$expr->method($operator)->willReturnCallback(
 				static fn (string $column, $value): string => "{$operator}({$column},{$value})"
@@ -124,7 +124,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $column): string => "isNotNull({$column})");
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value) => $value);
 		$qb->method('andWhere')->willReturnCallback(
@@ -151,7 +151,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 * @return string[] Generated SQL conditions.
 	 */
 	private function invokeUnion(array $query): array {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(static fn ($value) => "'{$value}'");
 		$table  = new MagicReadTable(schema: new Schema());
 		$run    = new ConditionSqlRun(query: $query, table: $table, connection: $connection, isPostgres: true);
@@ -169,7 +169,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: PostgreSQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['retention.archiefactiedatum' => ['lt' => '2026-11-24']]);
 
-		$this->assertSame(expected: ["(t._retention #>> '{archiefactiedatum}') < 2026-11-24"], actual: $captured);
+		$this->assertSame(["(t._retention #>> '{archiefactiedatum}') < 2026-11-24"], $captured);
 	}//end testAnLtOnTheArchiveActionDateComparesTheTextAtThePathOnPostgres()
 
 	/**
@@ -181,7 +181,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: PostgreSQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['retention' => ['archiefactiedatum' => ['lt' => '2026-11-24']]]);
 
-		$this->assertSame(expected: ["(t._retention #>> '{archiefactiedatum}') < 2026-11-24"], actual: $captured);
+		$this->assertSame(["(t._retention #>> '{archiefactiedatum}') < 2026-11-24"], $captured);
 	}//end testTheNestedRequestSpellingReadsTheSamePath()
 
 	/**
@@ -193,7 +193,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: MySQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['retention.archiefnominatie' => 'vernietigen']);
 
-		$this->assertSame(expected: ["JSON_UNQUOTE(JSON_EXTRACT(t._retention, '$.archiefnominatie')) = vernietigen"], actual: $captured);
+		$this->assertSame(["JSON_UNQUOTE(JSON_EXTRACT(t._retention, '$.archiefnominatie')) = vernietigen"], $captured);
 	}//end testTheSameFilterReadsThePathWithJsonExtractElsewhere()
 
 	/**
@@ -205,7 +205,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: PostgreSQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['retention.archiefnominatie' => ['isnull' => 'true']]);
 
-		$this->assertSame(expected: ["(t._retention #>> '{archiefnominatie}') IS NULL"], actual: $captured);
+		$this->assertSame(["(t._retention #>> '{archiefnominatie}') IS NULL"], $captured);
 	}//end testIsNullAsksForAnUnresolvedValue()
 
 	/**
@@ -217,7 +217,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: PostgreSQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['tmlo.archiefstatus' => 'overgebracht']);
 
-		$this->assertSame(expected: ["(t._tmlo #>> '{archiefstatus}') = overgebracht"], actual: $captured);
+		$this->assertSame(["(t._tmlo #>> '{archiefstatus}') = overgebracht"], $captured);
 	}//end testAPathIntoTmloReadsItsColumn()
 
 	/**
@@ -229,7 +229,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: MySQLPlatform::class);
 		$captured = $this->invokeApply(filters: ['retention' => 'IS NOT NULL']);
 
-		$this->assertSame(expected: ['isNotNull(t._retention)'], actual: $captured);
+		$this->assertSame(['isNotNull(t._retention)'], $captured);
 	}//end testTheWholeColumnIsStillAddressable()
 
 	/**
@@ -241,7 +241,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: MySQLPlatform::class);
 		$captured = $this->invokeApply(filters: ["retention.a'b" => '1']);
 
-		$this->assertSame(expected: ['1 = 0'], actual: $captured);
+		$this->assertSame(['1 = 0'], $captured);
 	}//end testASegmentThatIsNotAPlainNameMatchesNothing()
 
 	/**
@@ -259,11 +259,11 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				"(t._retention #>> '{archiefactiedatum}') >= 2026-01-01",
 				'lte(t._created,2026-01-01)',
 			],
-			actual: $captured
+			$captured
 		);
 	}//end testPlainMetadataFiltersAreUnchanged()
 
@@ -274,7 +274,7 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 	 */
 	public function testAPathIntoAnAccessColumnIsStillRefused(): void {
 		$this->on(platform: MySQLPlatform::class);
-		$this->expectException(exception: UnknownMetadataFieldException::class);
+		$this->expectException(UnknownMetadataFieldException::class);
 
 		$this->invokeApply(filters: ['authorization.read' => 'x']);
 	}//end testAPathIntoAnAccessColumnIsStillRefused()
@@ -288,6 +288,6 @@ class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 		$this->on(platform: PostgreSQLPlatform::class);
 		$conditions = $this->invokeUnion(query: ['@self' => ['retention.archiefactiedatum' => ['lt' => '2026-11-24']]]);
 
-		$this->assertSame(expected: ['("_retention" #>> \'{archiefactiedatum}\') < \'2026-11-24\''], actual: $conditions);
+		$this->assertSame(['("_retention" #>> \'{archiefactiedatum}\') < \'2026-11-24\''], $conditions);
 	}//end testTheUnionPathWritesTheSameCondition()
 }//end class

@@ -75,7 +75,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			describeSchemaChange, so this app and OpenBuild cannot say different things
 			about the same refusal.
 		-->
-		<NcDialog
+		<CnDialog
 			v-if="pendingBreaking"
 			:name="t('openregister', 'Breaking change')"
 			size="normal"
@@ -113,17 +113,18 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 					{{ t('openregister', 'Save anyway') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import {
+	CnDialog,
 	CnSchemaFormDialog,
 	describeSchemaChange,
 	SchemaBreakingChangeError,
 } from '@conduction/nextcloud-vue'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { fetchGroupIds, groupOptions } from '../../services/nextcloudGroups.js'
 // Imported under another name: the template compiler binds an import before a computed of the same name.
 import { catalogueVocabulary as vocabularyOfTheCatalogue } from '../../services/schemaCatalogue.js'
@@ -174,7 +175,7 @@ export default {
 	name: 'EditSchema',
 	components: {
 		CnSchemaFormDialog,
-		NcDialog,
+		CnDialog,
 		NcButton,
 	},
 

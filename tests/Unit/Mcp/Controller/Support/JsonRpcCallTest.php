@@ -40,10 +40,10 @@ class JsonRpcCallTest extends TestCase {
 			userId: 'j.devries'
 		);
 
-		$this->assertSame(expected: 12, actual: $call->id);
-		$this->assertSame(expected: 'tools/call', actual: $call->method);
-		$this->assertSame(expected: ['name' => 'objects.list'], actual: $call->params);
-		$this->assertSame(expected: 'j.devries', actual: $call->userId);
+		$this->assertSame(12, $call->id);
+		$this->assertSame('tools/call', $call->method);
+		$this->assertSame(['name' => 'objects.list'], $call->params);
+		$this->assertSame('j.devries', $call->userId);
 	}//end testAFullRequestIsReadWithItsCaller()
 
 	/**
@@ -54,8 +54,8 @@ class JsonRpcCallTest extends TestCase {
 	public function testANotificationHasNoIdAndEmptyParams(): void {
 		$call = new JsonRpcCall(request: ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'], userId: 'j.devries');
 
-		$this->assertNull(actual: $call->id);
-		$this->assertSame(expected: [], actual: $call->params);
+		$this->assertNull($call->id);
+		$this->assertSame([], $call->params);
 	}//end testANotificationHasNoIdAndEmptyParams()
 
 	/**
@@ -66,6 +66,6 @@ class JsonRpcCallTest extends TestCase {
 	public function testAStringIdIsKept(): void {
 		$call = new JsonRpcCall(request: ['id' => 'req-7', 'method' => 'ping'], userId: 'admin');
 
-		$this->assertSame(expected: 'req-7', actual: $call->id);
+		$this->assertSame('req-7', $call->id);
 	}//end testAStringIdIsKept()
 }//end class

@@ -10,7 +10,7 @@ import {
 
 <template>
 	<div>
-		<NcDialog
+		<CnDialog
 			v-if="navigationStore.modal === 'viewObject'"
 			:name="getModalTitle()"
 			size="large"
@@ -1003,12 +1003,13 @@ import {
 					}}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
@@ -1017,7 +1018,6 @@ import {
 	NcCheckboxRadioSwitch,
 	NcCounterBubble,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1523,7 +1523,7 @@ export default {
 	name: 'ViewObject',
 	components: {
 		RecordTemplatePicker,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCounterBubble,

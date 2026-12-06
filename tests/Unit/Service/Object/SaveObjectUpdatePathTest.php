@@ -430,8 +430,7 @@ final class SaveObjectUpdatePathTest extends TestCase {
 			$this->trace[] = ['audit', $old?->getUuid(), $new?->getUuid(), $action];
 			$uuid = (string)($new?->getUuid() ?? $old?->getUuid());
 			$this->auditedMarks[$uuid] = WriteCause::clientAttemptedFor(objectUuid: $uuid);
-			$log = $this->createMock(AuditTrail::class);
-			$log->method('jsonSerialize')->willReturn(['log' => 1]);
+			$log = new AuditTrail();
 			return $log;
 		}));
 		$retention = $this->createMock(RetentionServiceInterface::class);

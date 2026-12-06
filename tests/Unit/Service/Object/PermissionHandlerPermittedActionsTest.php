@@ -119,19 +119,19 @@ class PermissionHandlerPermittedActionsTest extends TestCase {
 	 * @return PermissionHandler The handler under test.
 	 */
 	private function handlerFor(string $userId, array $groups): PermissionHandler {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('getUserGroupIds')->willReturn($groups);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueBool')->willReturn(false);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_ENFORCING);
 
@@ -139,12 +139,12 @@ class PermissionHandlerPermittedActionsTest extends TestCase {
 			$session,
 			$userManager,
 			$groupManager,
-			$this->createMock(originalClassName: SchemaMapper::class),
-			$this->createMock(originalClassName: MagicMapper::class),
-			$this->createMock(originalClassName: ConditionMatcher::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(MagicMapper::class),
+			$this->createMock(ConditionMatcher::class),
 			$appConfig,
 			new NullLogger(),
-			$this->createMock(originalClassName: ContainerInterface::class),
+			$this->createMock(ContainerInterface::class),
 			null,
 			null,
 			null,

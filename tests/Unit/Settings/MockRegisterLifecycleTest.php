@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace Unit\Settings;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,20 +59,20 @@ class MockRegisterLifecycleTest extends TestCase {
 	}//end lifecycleSchemaProvider()
 
 	/**
-	 * @dataProvider lifecycleSchemaProvider
 	 *
 	 * @param string $name The schema's name, for the failure message.
 	 * @param array<string, mixed> $schema The full schema definition.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleSchemaProvider')]
 	public function testShippedLifecycleAnnotationValidates(string $name, array $schema): void {
 		$errors = (new LifecycleAnnotationValidator())->validate($schema);
 
 		$this->assertSame(
-			expected: [],
-			actual: $errors,
-			message: sprintf(
+			[],
+			$errors,
+			sprintf(
 				'Mock register schema "%s" declares a lifecycle the validator rejects: %s',
 				$name,
 				json_encode($errors)
@@ -95,13 +96,13 @@ class MockRegisterLifecycleTest extends TestCase {
 
 		// A rule OBJECT, never a scalar: a scalar would validate as a literal
 		// and then authorise every refusal it was written to gate.
-		$this->assertIsArray(actual: ($refuse['condition'] ?? null));
-		$this->assertIsArray(actual: ($refuse['message'] ?? null));
-		$this->assertArrayHasKey(key: 'nl', array: $refuse['message']);
-		$this->assertArrayHasKey(key: 'en', array: $refuse['message']);
+		$this->assertIsArray(($refuse['condition'] ?? null));
+		$this->assertIsArray(($refuse['message'] ?? null));
+		$this->assertArrayHasKey('nl', $refuse['message']);
+		$this->assertArrayHasKey('en', $refuse['message']);
 
 		// The condition must name a property the schema actually declares.
 		$properties = $decoded['components']['schemas']['dataSubjectRequest']['properties'];
-		$this->assertArrayHasKey(key: 'denialGround', array: $properties);
+		$this->assertArrayHasKey('denialGround', $properties);
 	}//end testTheWorkedConditionExampleIsPresentAndWellFormed()
 }//end class

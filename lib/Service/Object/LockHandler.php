@@ -180,6 +180,8 @@ class LockHandler {
 	 * @throws \Exception If lock operation fails.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function lock(PublishedLockRequest $request, bool $advisory = false): array {
 		$this->logRequest(request: $request, advisory: $advisory);

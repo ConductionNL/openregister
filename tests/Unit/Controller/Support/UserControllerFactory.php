@@ -25,7 +25,7 @@ final class UserControllerFactory {
 	 * @param IUserManager $userManager Constructor argument.
 	 * @param IUserSession $userSession Constructor argument.
 	 * @param LoggerInterface $logger Constructor argument.
-	 * @param IL10N $l10n Constructor argument.
+	 * @param IL10N $l10n Unused; kept so existing calls still fit.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -52,7 +52,6 @@ final class UserControllerFactory {
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\UserPlatform(
 					logger: $logger,
-					l10n: $l10n,
 				),
 			),
 		];

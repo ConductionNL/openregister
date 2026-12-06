@@ -70,7 +70,7 @@ describe('TokenGrantModal', () => {
 
 		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/openregister/api/v1/tokens/grants/resolve', { password: 'secret' })
 		expect(wrapper.vm.password).toBe('')
-		expect(wrapper.find('h3').text()).toBe('Supplier sync')
+		expect(wrapper.find('.cn-dialog-stub h2').text()).toBe('Supplier sync')
 		const editor = wrapper.findComponent({ name: 'TokenGrantEditor' })
 		expect(editor.props('grant')).toBeNull()
 		expect(editor.props('removable')).toBe(false)
@@ -101,7 +101,7 @@ describe('TokenGrantModal', () => {
 	it('removes the grant', async () => {
 		axios.delete.mockResolvedValue({ data: {} })
 		const wrapper = mount(TokenGrantModal, { props: { granted: { tokenId: '42', label: null, grant } } })
-		expect(wrapper.find('h3').text()).toBe('App password 42')
+		expect(wrapper.find('.cn-dialog-stub h2').text()).toBe('App password 42')
 		wrapper.findComponent({ name: 'TokenGrantEditor' }).vm.$emit('remove')
 		await flushPromises()
 

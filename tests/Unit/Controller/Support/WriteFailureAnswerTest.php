@@ -41,8 +41,8 @@ class WriteFailureAnswerTest extends TestCase {
 	public function testAPlainRefusalKeepsItsMessage(): void {
 		$response = (new WriteFailureAnswer(logger: new NullLogger()))->respond(exception: new Exception(message: 'You may not create objects here.'));
 
-		$this->assertSame(expected: 403, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'You may not create objects here.'], actual: $response->getData());
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(['error' => 'You may not create objects here.'], $response->getData());
 	}//end testAPlainRefusalKeepsItsMessage()
 
 	/**
@@ -51,15 +51,15 @@ class WriteFailureAnswerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWrappedDatabaseErrorAnswersWithoutItsText(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 		$failure = new Exception(message: 'Failed to insert object: ' . self::SQL, previous: new PDOException(message: self::SQL));
 
 		$response = (new WriteFailureAnswer(logger: $logger))->respond(exception: $failure);
 		$body     = (string)json_encode(value: $response->getData());
 
-		$this->assertSame(expected: 403, actual: $response->getStatus());
-		$this->assertStringNotContainsString(needle: 'SQLSTATE', haystack: $body);
-		$this->assertStringNotContainsString(needle: 'oc_openregister_table', haystack: $body);
+		$this->assertSame(403, $response->getStatus());
+		$this->assertStringNotContainsString('SQLSTATE', $body);
+		$this->assertStringNotContainsString('oc_openregister_table', $body);
 	}//end testAWrappedDatabaseErrorAnswersWithoutItsText()
 }//end class

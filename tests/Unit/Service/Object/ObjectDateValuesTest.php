@@ -12,6 +12,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * The cases were recorded on the private ObjectService::normalizeDateValues().
@@ -60,6 +61,15 @@ class ObjectDateValuesTest extends TestCase {
 
 		$this->assertSame(['when' => '2024-01-15'], $result);
 	}//end testAPlainDateIsNotParsed()
+
+	public function testADateWithATrailingNewlineIsParsedToItsDate(): void {
+		$result = (new ObjectDateValues(new DateTimeNormalizer(new NullLogger())))->normalize(
+			["when" => "2024-01-15\n"],
+			['when' => ['format' => 'date']]
+		);
+
+		$this->assertSame(['when' => '2024-01-15'], $result);
+	}//end testADateWithATrailingNewlineIsParsedToItsDate()
 
 	public function testAPropertyTheObjectDoesNotHoldStaysAbsent(): void {
 		$this->assertSame([], $this->normalize([], ['when' => ['format' => 'date']]));

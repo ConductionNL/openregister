@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Exception;
  * caller is shown. Both are chosen where the request is read, from static
  * text, so the response never carries anything a downstream library wrote.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
  */
 class MigrationPackRequestException extends MigrationPackRefusedException {
 	/**
@@ -42,7 +42,7 @@ class MigrationPackRequestException extends MigrationPackRefusedException {
 	 * @param string $errorCode   Kebab-case code: `invalid-request` or `too-many-rows`.
 	 * @param string $userMessage The translated reason, shown to the caller.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function __construct(
 		private readonly string $errorCode,
@@ -56,7 +56,7 @@ class MigrationPackRequestException extends MigrationPackRefusedException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function getErrorCode(): string {
 		return $this->errorCode;
@@ -67,7 +67,7 @@ class MigrationPackRequestException extends MigrationPackRefusedException {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function getUserMessage(): string {
 		return $this->userMessage;

@@ -517,6 +517,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @param ObjectWritePlan $plan  The step's resolved plan.
 	 *
 	 * @return array One output item per input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function writeAll(array $items, ObjectWritePlan $plan): array {
 		if (($plan->config['bulk'] ?? false) !== true) {
@@ -676,6 +678,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws RuntimeException When a match is ambiguous or absent, or the cap is exceeded.
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function writeItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		if ($this->payloads()->template->isSkipped(path: $plan->skipWhen, json: $item->json) === true) {
@@ -704,6 +708,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @throws RuntimeException When an update matches nothing, a match is ambiguous, or the cap is exceeded.
 	 *
 	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function saveItem(ObjectWritePlan $plan, ObjectWriteItem $item): array {
 		$item->payload = $this->payloads()->build(plan: $plan, json: $item->json);
@@ -788,6 +794,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The output item.
 	 *
 	 * @throws RuntimeException When the match is absent under `error`, or ambiguous, or the cap is hit.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function executeDelete(ObjectWriteItem $item, ObjectWritePlan $plan): array {
 		$matched = $this->matcher()->find(plan: $plan, json: $item->json);
@@ -848,6 +856,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @return array The output item.
 	 *
 	 * @throws RuntimeException When `onNoMatch` is not `skip`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unmatchedDelete(ObjectWriteItem $item, ObjectWritePlan $plan): array {
 		if ((new ObjectWriteOptions())->option(config: $plan->config, key: 'onNoMatch') !== ObjectWriteOptions::ON_NO_MATCH_SKIP) {

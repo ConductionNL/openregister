@@ -62,11 +62,11 @@ class ValidationHandlerArrayChunkTest extends TestCase {
 		$entity->setObject(['title' => 'from entity']);
 		$row = ['title' => 'from row', 'id' => 'r-1'];
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn(new Schema());
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
-		$magicMapper = $this->createMock(originalClassName: MagicMapper::class);
+		$magicMapper = $this->createMock(MagicMapper::class);
 		$magicMapper->method('findAllInRegisterSchemaTable')->willReturn([$row, $entity]);
 
 		$saver = new class {
@@ -100,16 +100,16 @@ class ValidationHandlerArrayChunkTest extends TestCase {
 		};
 
 		$handler = new ValidationHandler(
-			validateHandler: $this->createMock(originalClassName: ValidateObject::class),
+			validateHandler: $this->createMock(ValidateObject::class),
 			catalog: new SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magicMapper),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$result = $handler->validateAndSaveObjectsBySchema(revalidation: new SchemaRevalidation(table: new RegisterSchemaRef(register: 3, schema: 4), query: ListQuery::unbounded(), saveCallback: [$saver, 'saveObjects']));
 
-		$this->assertSame(expected: [[[$row, $entity->getObject()], 3, 4]], actual: $saver->calls);
-		$this->assertSame(expected: 2, actual: $result['processed']);
-		$this->assertSame(expected: 2, actual: $result['updated']);
-		$this->assertSame(expected: 0, actual: $result['failed']);
+		$this->assertSame([[[$row, $entity->getObject()], 3, 4]], $saver->calls);
+		$this->assertSame(2, $result['processed']);
+		$this->assertSame(2, $result['updated']);
+		$this->assertSame(0, $result['failed']);
 	}//end testArrayRowsAndEntitiesBothReachTheBulkSave()
 }//end class

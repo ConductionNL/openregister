@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
@@ -116,9 +117,7 @@ class ObjectServiceRunForOrganisationTest extends TestCase {
 		return ['unknown' => ['org-x'], 'empty' => ['']];
 	}//end unknownOrganisations()
 
-	/**
-	 * @dataProvider unknownOrganisations
-	 */
+	#[DataProvider('unknownOrganisations')]
 	public function testAnUnknownOrganisationIsRefusedBeforeTheCallableRuns(string $uuid): void {
 		$ran = false;
 		try {

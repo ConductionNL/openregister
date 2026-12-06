@@ -49,9 +49,9 @@ class DedupRuleResolverTest extends TestCase {
 
 		$run = $resolver->resolve(request: new DedupRun(register: 'r', schema: 's'));
 
-		$this->assertSame(expected: [self::NAME_RULE], actual: $run->getRules());
-		$this->assertSame(expected: ['postcode'], actual: $run->getBlockingKeys());
-		$this->assertSame(expected: 0.9, actual: $run->getCutOff());
+		$this->assertSame([self::NAME_RULE], $run->getRules());
+		$this->assertSame(['postcode'], $run->getBlockingKeys());
+		$this->assertSame(0.9, $run->getCutOff());
 	}//end testTheSchemaAnnotationApplies()
 
 	/**
@@ -65,8 +65,8 @@ class DedupRuleResolverTest extends TestCase {
 
 		$run = $resolver->resolve(request: new DedupRun(register: 'r', schema: 's', matchRules: [$rule], threshold: 0.5));
 
-		$this->assertSame(expected: [$rule], actual: $run->getRules());
-		$this->assertSame(expected: 0.5, actual: $run->getCutOff());
+		$this->assertSame([$rule], $run->getRules());
+		$this->assertSame(0.5, $run->getCutOff());
 	}//end testTheRequestWinsOverTheSchema()
 
 	/**
@@ -78,8 +78,8 @@ class DedupRuleResolverTest extends TestCase {
 		$resolver = $this->resolver(annotation: ['matchRules' => [self::NAME_RULE], 'threshold' => 'hoog']);
 		$run      = $resolver->resolve(request: new DedupRun(register: 'r', schema: 's'));
 
-		$this->assertSame(expected: DedupRuleResolver::DEFAULT_THRESHOLD, actual: $run->getCutOff());
-		$this->assertSame(expected: [], actual: $run->getBlockingKeys());
+		$this->assertSame(DedupRuleResolver::DEFAULT_THRESHOLD, $run->getCutOff());
+		$this->assertSame([], $run->getBlockingKeys());
 	}//end testTheDefaultCutOffApplies()
 
 	/**
@@ -92,12 +92,12 @@ class DedupRuleResolverTest extends TestCase {
 		$text     = ['method' => 'text'];
 
 		$this->assertSame(
-			expected: [self::NAME_RULE, $text],
-			actual: $resolver->sanitise(
+			[self::NAME_RULE, $text],
+			$resolver->sanitise(
 				rules: ['x' => self::NAME_RULE, 'geen rule', ['field' => 'naam'], ['method' => 'exact'], ['field' => '', 'method' => 'exact'], $text]
 			)
 		);
-		$this->assertSame(expected: [], actual: $resolver->sanitise(rules: 'not a list'));
+		$this->assertSame([], $resolver->sanitise(rules: 'not a list'));
 	}//end testMalformedRulesAreDropped()
 
 	/**
@@ -106,9 +106,9 @@ class DedupRuleResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutRulesThereIsNoRun(): void {
-		$this->assertNull(actual: $this->resolver(annotation: [])->resolve(request: new DedupRun(register: 'r', schema: 's')));
+		$this->assertNull($this->resolver(annotation: [])->resolve(request: new DedupRun(register: 'r', schema: 's')));
 		$fieldOnly = $this->resolver(annotation: ['matchRules' => [['field' => 'naam']]]);
-		$this->assertNull(actual: $fieldOnly->resolve(request: new DedupRun(register: 'r', schema: 's')));
+		$this->assertNull($fieldOnly->resolve(request: new DedupRun(register: 'r', schema: 's')));
 	}//end testWithoutRulesThereIsNoRun()
 
 	/**
@@ -117,14 +117,14 @@ class DedupRuleResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvableSchemaHasNoAnnotation(): void {
-		$failing = $this->createMock(originalClassName: RegisterScopedSchemaResolverInterface::class);
+		$failing = $this->createMock(RegisterScopedSchemaResolverInterface::class);
 		$failing->method('resolvePair')->willThrowException(new RuntimeException('not found'));
 
-		$this->assertSame(expected: [], actual: (new DedupRuleResolver(scopedSchemaResolver: $failing))->annotation(register: 'r', schema: 's'));
+		$this->assertSame([], (new DedupRuleResolver(scopedSchemaResolver: $failing))->annotation(register: 'r', schema: 's'));
 
 		$schema = new Schema();
 		$schema->setConfiguration(['x-openregister-dedup' => 'aan']);
-		$this->assertSame(expected: [], actual: $this->resolverFor(schema: $schema)->annotation(register: 'r', schema: 's'));
+		$this->assertSame([], $this->resolverFor(schema: $schema)->annotation(register: 'r', schema: 's'));
 	}//end testAnUnresolvableSchemaHasNoAnnotation()
 
 	/**
@@ -149,7 +149,7 @@ class DedupRuleResolverTest extends TestCase {
 	 * @return DedupRuleResolver
 	 */
 	private function resolverFor(Schema $schema): DedupRuleResolver {
-		$scoped = $this->createMock(originalClassName: RegisterScopedSchemaResolverInterface::class);
+		$scoped = $this->createMock(RegisterScopedSchemaResolverInterface::class);
 		$scoped->method('resolvePair')->willReturn(['register' => null, 'schema' => $schema]);
 
 		return new DedupRuleResolver(scopedSchemaResolver: $scoped);

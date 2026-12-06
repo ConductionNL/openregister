@@ -139,6 +139,10 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
+	 * runs before the container can inject; OCP\Server::get is the public accessor (see the inline note). WritePhase is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
@@ -252,6 +256,10 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 2 *Registrar / *Bootstrap classes are stateless boot-time registration steps.
+	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
+	 * is nothing to inject.
 	 */
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');

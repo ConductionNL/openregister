@@ -101,41 +101,41 @@ class RenderObjectLensRowsTest extends TestCase {
 	 * @return RenderObject
 	 */
 	private function renderer(Schema $schema, LensResolver&MockObject $lenses): RenderObject {
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
 		return new RenderObject(
 			stores: new \OCA\OpenRegister\Service\Object\RenderStores(
 				mappers: new \OCA\OpenRegister\Service\Object\RenderMappers(
-					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(originalClassName: \OCA\OpenRegister\Db\RegisterMapper::class), schemas: $schemaMapper, tables: $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapper::class)),
-					objectCacheService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandler::class)
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(\OCA\OpenRegister\Db\RegisterMapper::class), schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class)),
+					objectCacheService: $this->createMock(\OCA\OpenRegister\Service\Object\CacheHandler::class)
 				),
 				files: new \OCA\OpenRegister\Service\Object\RenderFileSources(
-					fileMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Files\Db\FileMapper::class),
-					fileService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\FileService::class),
-					systemTagManager: $this->createMock(originalClassName: \OCP\SystemTag\ISystemTagManager::class),
-					systemTagMapper: $this->createMock(originalClassName: \OCP\SystemTag\ISystemTagObjectMapper::class)
+					fileMapper: $this->createMock(\OCA\OpenRegister\Files\Db\FileMapper::class),
+					fileService: $this->createMock(\OCA\OpenRegister\Service\FileService::class),
+					systemTagManager: $this->createMock(\OCP\SystemTag\ISystemTagManager::class),
+					systemTagMapper: $this->createMock(\OCP\SystemTag\ISystemTagObjectMapper::class)
 				)
 			),
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
-					translationHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\TranslationHandler::class),
-					translationStatusService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\TranslationStatusService::class),
-					translationMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\TranslationMapper::class),
-					languageService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\LanguageService::class)
+					translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
+					translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+					translationMapper: $this->createMock(\OCA\OpenRegister\Db\TranslationMapper::class),
+					languageService: $this->createMock(\OCA\OpenRegister\Service\LanguageService::class)
 				),
 				derivations: new \OCA\OpenRegister\Service\Object\RenderDerivations(
-					computedFieldHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class),
-					calculationEvaluator: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class),
-					linkedEntityEnricher: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\LinkedEntityEnricher::class),
-					urnService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\UrnService::class)
+					computedFieldHandler: $this->createMock(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class),
+					calculationEvaluator: $this->createMock(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class),
+					linkedEntityEnricher: $this->createMock(\OCA\OpenRegister\Service\Object\LinkedEntityEnricher::class),
+					urnService: $this->createMock(\OCA\OpenRegister\Service\UrnService::class)
 				)
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
-				logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class),
+				logger: $this->createMock(\Psr\Log\LoggerInterface::class),
 				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(lensResolver: $lenses)
 			),
-			propertyRbacHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\PropertyRbacHandler::class)
+			propertyRbacHandler: $this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class)
 		);
 	}//end renderer()
 
@@ -158,15 +158,15 @@ class RenderObjectLensRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowOfASchemaWithLensesCarriesThem(): void {
-		$lenses = $this->createMock(originalClassName: LensResolver::class);
+		$lenses = $this->createMock(LensResolver::class);
 		$lenses->expects($this->once())->method('apply')
-			->with($this->isInstanceOf(className: Schema::class), $this->arrayHasKey(key: 'objectUrl'), true)
+			->with($this->isInstanceOf(Schema::class), $this->arrayHasKey('objectUrl'), true)
 			->willReturnCallback(static fn (?Schema $schema, array $data, bool $_rbac): array => $data + ['objectTitle' => 'Lichtmast 14']);
 		$rows = [$this->row()];
 
 		$this->renderer(schema: $this->schema(withLenses: true), lenses: $lenses)->applyLensesToRows(rows: $rows, _rbac: true);
 
-		$this->assertSame(expected: 'Lichtmast 14', actual: $rows[0]->getObject()['objectTitle']);
+		$this->assertSame('Lichtmast 14', $rows[0]->getObject()['objectTitle']);
 	}//end testARowOfASchemaWithLensesCarriesThem()
 
 	/**
@@ -175,12 +175,12 @@ class RenderObjectLensRowsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARowOfASchemaWithoutLensesIsLeftAlone(): void {
-		$lenses = $this->createMock(originalClassName: LensResolver::class);
+		$lenses = $this->createMock(LensResolver::class);
 		$lenses->expects($this->never())->method('apply');
 		$rows = [$this->row()];
 
 		$this->renderer(schema: $this->schema(withLenses: false), lenses: $lenses)->applyLensesToRows(rows: $rows, _rbac: false);
 
-		$this->assertArrayNotHasKey(key: 'objectTitle', array: $rows[0]->getObject());
+		$this->assertArrayNotHasKey('objectTitle', $rows[0]->getObject());
 	}//end testARowOfASchemaWithoutLensesIsLeftAlone()
 }//end class

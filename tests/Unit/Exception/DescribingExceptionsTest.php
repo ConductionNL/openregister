@@ -49,12 +49,12 @@ final class DescribingExceptionsTest extends TestCase {
 	 */
 	public static function statuses(): array {
 		return [
-			'399'          => [399, false],
+			'399 is below' => [399, false],
 			'400 is first' => [400, true],
-			'422'          => [422, true],
+			'422 inside'   => [422, true],
 			'499 is last'  => [499, true],
-			'500'          => [500, false],
-			'200'          => [200, false],
+			'500 server'   => [500, false],
+			'200 success'  => [200, false],
 		];
 	}//end statuses()
 

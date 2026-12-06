@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use OCA\OpenRegister\Service\Organisation\EntityOrganisationResolver;
+use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
@@ -149,14 +149,14 @@ class ManualEntityService {
 	 * @param ManualEntityCatalogue $catalogue The entity catalogue, relation and chunk mappers and the chunk text matcher
 	 * @param ManualEntityRecording $recording The audit trail mapper, the root folder and the database connection
 	 * @param LoggerInterface       $logger    Structured log sink for write-access failures and forensic context on rollback paths.
-	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
 	 * @param PersonCapacity|null             $personCapacity     The capacity suggestion for a marked person (REQ-DKP-001).
 	 */
 	public function __construct(
 		ManualEntityCatalogue $catalogue,
 		ManualEntityRecording $recording,
 		LoggerInterface $logger,
-		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
 		private readonly ?PersonCapacity $personCapacity = null,
 	) {
 		$this->gdprEntityMapper = $catalogue->gdprEntityMapper;
@@ -555,6 +555,8 @@ class ManualEntityService {
 	 * @param string|null $organisation The organisation the entity is looked up in and stamped with.
 	 *
 	 * @return array{0: GdprEntity, 1: bool} Tuple of (entity, wasNewlyInserted).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityRecognitionHandler is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function lookupOrCreateEntity(string $value, string $type, ?string $organisation=null): array {
 		$existing = $this->gdprEntityMapper->findOneInOrganisation(value: $value, type: $type, organisation: $organisation);
@@ -588,6 +590,8 @@ class ManualEntityService {
 	 * @param array<int, array{chunkId: int, positionStart: int, positionEnd: int, context: string}> $matches Output of `ChunkTextMatcher::match`.
 	 *
 	 * @return array{0: EntityRelation[], 1: int} Tuple of (insertedRelations, matchesSkipped).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EntityMention is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function createRelationsForMatches(EntityPlacement $placement, array $matches): array {
 		$fileId = $placement->fileId;

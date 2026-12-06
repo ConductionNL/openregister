@@ -340,17 +340,31 @@ class FilinqPolicyImporter {
 
 			$type  = ($rule['type'] ?? null);
 			$value = ($rule['value'] ?? null);
-			if (in_array($type, self::MATCH_TYPES, true) === true && is_string($value) === true && trim($value) !== '') {
+			if (in_array($type, self::MATCH_TYPES, true) === true && self::isText(value: $value) === true) {
 				$kept[] = ['type' => $type, 'value' => mb_substr($value, 0, self::MAX_VALUE)];
 			}
 		}
 
-		if ($kept === [] && is_string($name) === true && trim($name) !== '') {
+		if ($kept === [] && self::isText(value: $name) === true) {
 			$kept[] = ['type' => 'exact', 'value' => mb_substr($name, 0, self::MAX_VALUE)];
 		}
 
 		return $kept;
 	}//end matchRules()
+
+	/**
+	 * Whether a value is a string with more than whitespace.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $value
+	 * @psalm-assert-if-true string $value
+	 */
+	private static function isText(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isText()
 
 	/**
 	 * The grounds as a list of strings, or null when the object carries none.

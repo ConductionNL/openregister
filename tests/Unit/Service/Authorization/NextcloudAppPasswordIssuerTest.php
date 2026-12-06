@@ -58,9 +58,9 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->tokens    = $this->createMock(originalClassName: PublicTokenProvider::class);
-		$this->random    = $this->createMock(originalClassName: ISecureRandom::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->tokens    = $this->createMock(PublicTokenProvider::class);
+		$this->random    = $this->createMock(ISecureRandom::class);
 	}//end setUp()
 
 	/**
@@ -141,11 +141,11 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 
 		$result = $this->issuer()->issue(uid: 'svc-bag', name: 'BAG import');
 
-		$this->assertSame(expected: ['token' => 'secret-password', 'tokenId' => '42'], actual: $result);
-		$this->assertCount(expectedCount: 1, haystack: $provider->generated);
+		$this->assertSame(['token' => 'secret-password', 'tokenId' => '42'], $result);
+		$this->assertCount(1, $provider->generated);
 		$this->assertSame(
-			expected: ['secret-password', 'svc-bag', 'svc-bag', null, 'BAG import', IToken::PERMANENT_TOKEN, IToken::DO_NOT_REMEMBER],
-			actual: $provider->generated[0]
+			['secret-password', 'svc-bag', 'svc-bag', null, 'BAG import', IToken::PERMANENT_TOKEN, IToken::DO_NOT_REMEMBER],
+			$provider->generated[0]
 		);
 	}//end testIssueGeneratesAPermanentTokenAndReturnsThePasswordOnce()
 
@@ -162,10 +162,10 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 
 		try {
 			$this->issuer()->issue(uid: 'svc-bag', name: 'BAG import');
-			$this->fail(message: 'Expected a RuntimeException.');
+			$this->fail('Expected a RuntimeException.');
 		} catch (RuntimeException $e) {
-			$this->assertSame(expected: 'This Nextcloud offers no token provider to issue an app password with.', actual: $e->getMessage());
-			$this->assertSame(expected: $missing, actual: $e->getPrevious());
+			$this->assertSame('This Nextcloud offers no token provider to issue an app password with.', $e->getMessage());
+			$this->assertSame($missing, $e->getPrevious());
 		}
 	}//end testIssueFailsClearlyWhenTheServerHasNoTokenProvider()
 
@@ -185,7 +185,7 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 		};
 		$this->container->method('get')->willReturn($this->serverProvider(byId: $token));
 
-		$this->assertSame(expected: 1764936000, actual: $this->issuer()->lastUsed(tokenId: '42'));
+		$this->assertSame(1764936000, $this->issuer()->lastUsed(tokenId: '42'));
 	}//end testLastUsedReadsTheTokensLastActivity()
 
 	/**
@@ -196,7 +196,7 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 	public function testLastUsedIsNullForAnUnknownToken(): void {
 		$this->container->method('get')->willReturn($this->serverProvider(byId: null));
 
-		$this->assertNull(actual: $this->issuer()->lastUsed(tokenId: '404'));
+		$this->assertNull($this->issuer()->lastUsed(tokenId: '404'));
 	}//end testLastUsedIsNullForAnUnknownToken()
 
 	/**
@@ -207,7 +207,7 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 	public function testLastUsedIsNullWhenTheTokenKeepsNoActivity(): void {
 		$this->container->method('get')->willReturn($this->serverProvider(byId: new \stdClass()));
 
-		$this->assertNull(actual: $this->issuer()->lastUsed(tokenId: '42'));
+		$this->assertNull($this->issuer()->lastUsed(tokenId: '42'));
 	}//end testLastUsedIsNullWhenTheTokenKeepsNoActivity()
 
 	/**
@@ -218,7 +218,7 @@ class NextcloudAppPasswordIssuerTest extends TestCase {
 	public function testLastUsedIsNullWhenTheServerHasNoTokenProvider(): void {
 		$this->container->method('get')->willThrowException(new \RuntimeException('no provider'));
 
-		$this->assertNull(actual: $this->issuer()->lastUsed(tokenId: '42'));
+		$this->assertNull($this->issuer()->lastUsed(tokenId: '42'));
 	}//end testLastUsedIsNullWhenTheServerHasNoTokenProvider()
 
 	/**

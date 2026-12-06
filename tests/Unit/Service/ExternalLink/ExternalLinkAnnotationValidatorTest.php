@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExternalLink;
 
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,9 +103,7 @@ class ExternalLinkAnnotationValidatorTest extends TestCase {
 		$this->assertStringContainsString('javascript', $errors[0]);
 	}//end testAJavascriptSchemeIsRefused()
 
-	/**
-	 * @dataProvider provideRefusedSchemes
-	 */
+	#[DataProvider('provideRefusedSchemes')]
 	public function testOnlyAllowlistedSchemesAreAccepted(string $url, bool $valid): void {
 		$errors = (new ExternalLinkAnnotationValidator())->validate(
 			self::shape([['title' => 'X', 'url' => $url]])

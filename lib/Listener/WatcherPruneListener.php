@@ -71,6 +71,7 @@ final class WatcherPruneListener implements IEventListener {
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-deleting-an-object-removes-its-watchers
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
 	 */
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$this->watchers->cleanupForObject(objectUuid: $uuid);

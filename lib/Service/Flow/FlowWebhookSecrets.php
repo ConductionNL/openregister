@@ -115,7 +115,7 @@ class FlowWebhookSecrets {
 			// belongs to the trigger it was issued to, and taking it over would
 			// silently break that trigger.
 			$token = (string)($config['token'] ?? '');
-			if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/', $token) !== 1
+			if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1
 				|| isset($seen[$token]) === true
 				|| $this->heldElsewhere(token: $token, flowId: (string)$flow->getUuid(), nodeId: (string)$node['id']) === true
 			) {
@@ -193,7 +193,7 @@ class FlowWebhookSecrets {
 	 * @spec openspec/changes/flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
 	 */
 	public function find(string $token): ?array {
-		if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/', $token) !== 1) {
+		if (preg_match('/^[0-9a-f]{' . self::TOKEN_LENGTH . '}$/D', $token) !== 1) {
 			return null;
 		}
 

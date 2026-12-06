@@ -44,7 +44,7 @@ class SabrePluginsAreLoadedTest extends TestCase {
 		$path = dirname(__DIR__, 3) . '/appinfo/info.xml';
 		// Read as a string: Nextcloud's external entity loader refuses simplexml_load_file().
 		$xml = simplexml_load_string(data: (string)file_get_contents(filename: $path));
-		self::assertInstanceOf(expected: SimpleXMLElement::class, actual: $xml, message: 'appinfo/info.xml parses');
+		self::assertInstanceOf(SimpleXMLElement::class, $xml, 'appinfo/info.xml parses');
 
 		return $xml;
 	}//end infoXml()
@@ -74,8 +74,8 @@ class SabrePluginsAreLoadedTest extends TestCase {
 	 */
 	public function testDeclaredSabrePluginsAreOfALoadedType(): void {
 		self::assertNotEmpty(
-			actual: $this->nodes(expression: '/info/sabre/plugins/plugin'),
-			message: 'the app declares its task write-back plugin'
+			$this->nodes(expression: '/info/sabre/plugins/plugin'),
+			'the app declares its task write-back plugin'
 		);
 
 		$types = array_map(
@@ -83,9 +83,9 @@ class SabrePluginsAreLoadedTest extends TestCase {
 			$this->nodes(expression: '/info/types/*')
 		);
 		self::assertContains(
-			needle: 'dav',
-			haystack: $types,
-			message: 'apps/dav PluginManager loads <sabre> plugins only for apps whose <types> name dav'
+			'dav',
+			$types,
+			'apps/dav PluginManager loads <sabre> plugins only for apps whose <types> name dav'
 		);
 	}//end testDeclaredSabrePluginsAreOfALoadedType()
 
@@ -102,7 +102,7 @@ class SabrePluginsAreLoadedTest extends TestCase {
 			$this->nodes(expression: '/info/sabre/plugins/plugin')
 		);
 
-		self::assertContains(needle: 'OCA\\OpenRegister\\Dav\\TaskVtodoWriteBackPlugin', haystack: $names);
-		self::assertFileExists(filename: dirname(__DIR__, 3) . '/lib/Dav/TaskVtodoWriteBackPlugin.php');
+		self::assertContains('OCA\\OpenRegister\\Dav\\TaskVtodoWriteBackPlugin', $names);
+		self::assertFileExists(dirname(__DIR__, 3) . '/lib/Dav/TaskVtodoWriteBackPlugin.php');
 	}//end testTheNamedPluginIsTheWriteBackHook()
 }//end class

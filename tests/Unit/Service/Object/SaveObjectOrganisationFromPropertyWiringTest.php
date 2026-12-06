@@ -63,9 +63,9 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 		$applied = strpos($source, 'organisationFromProperty()->apply(');
 		$fallback = strpos($source, 'getOrganisationForNewEntity()');
 
-		$this->assertIsInt(actual: $applied, message: 'prepareObjectForCreation() does not apply the declaration.');
-		$this->assertIsInt(actual: $fallback, message: 'The active-organisation fallback moved; this test must follow it.');
-		$this->assertLessThan(expected: $fallback, actual: $applied);
+		$this->assertIsInt($applied, 'prepareObjectForCreation() does not apply the declaration.');
+		$this->assertIsInt($fallback, 'The active-organisation fallback moved; this test must follow it.');
+		$this->assertLessThan($fallback, $applied);
 	}//end testCreateAppliesTheDeclarationBeforeTheFallback()
 
 	/**
@@ -78,9 +78,9 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 		$applied = strpos($source, 'organisationFromProperty()->apply(');
 		$dataSet = strpos($source, '$existingObject->setObject($preparedData);');
 
-		$this->assertIsInt(actual: $applied, message: 'prepareObjectForUpdate() does not apply the declaration.');
-		$this->assertIsInt(actual: $dataSet, message: 'The update no longer sets the prepared data; this test must follow it.');
-		$this->assertGreaterThan(expected: $dataSet, actual: $applied);
+		$this->assertIsInt($applied, 'prepareObjectForUpdate() does not apply the declaration.');
+		$this->assertIsInt($dataSet, 'The update no longer sets the prepared data; this test must follow it.');
+		$this->assertGreaterThan($dataSet, $applied);
 	}//end testUpdateAppliesTheDeclarationAfterTheDataIsSet()
 
 	/**
@@ -92,9 +92,9 @@ class SaveObjectOrganisationFromPropertyWiringTest extends TestCase {
 		$reflected = (new ReflectionClass(SaveObject::class))->getMethod('organisationFromProperty');
 		$source = $this->sourceOf(method: 'organisationFromProperty');
 
-		$this->assertTrue(condition: $reflected->isPrivate());
-		$this->assertStringContainsString(needle: 'organisations: $this->organisationService', haystack: $source);
-		$this->assertStringContainsString(needle: 'userSession: $this->userSession', haystack: $source);
-		$this->assertStringContainsString(needle: 'groupManager: $this->groupManager', haystack: $source);
+		$this->assertTrue($reflected->isPrivate());
+		$this->assertStringContainsString('organisations: $this->organisationService', $source);
+		$this->assertStringContainsString('userSession: $this->userSession', $source);
+		$this->assertStringContainsString('groupManager: $this->groupManager', $source);
 	}//end testTheResolverIsBuiltFromThePipelinesOwnServices()
 }//end class

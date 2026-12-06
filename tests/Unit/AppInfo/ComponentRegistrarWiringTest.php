@@ -137,9 +137,9 @@ class ComponentRegistrarWiringTest extends TestCase
         $context = new RecordingRegistrationContext();
         (new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-        $this->assertNotSame(expected: [], actual: $bindings);
+        $this->assertNotSame([], $bindings);
         foreach ($bindings as $contract => $service) {
-            $this->assertContains(needle: ['alias' => $contract, 'target' => $service], haystack: $context->aliases);
+            $this->assertContains(['alias' => $contract, 'target' => $service], $context->aliases);
         }
     }//end testApplicationBindsTheComponentsInterfaces()
 }//end class

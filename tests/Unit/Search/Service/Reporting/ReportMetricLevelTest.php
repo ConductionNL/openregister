@@ -36,8 +36,8 @@ class ReportMetricLevelTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoThresholdsMeansNone(): void {
-		$this->assertSame(expected: [], actual: ReportMetricLevel::thresholds(thresholds: null));
-		$this->assertSame(expected: [], actual: ReportMetricLevel::thresholds(thresholds: []));
+		$this->assertSame([], ReportMetricLevel::thresholds(thresholds: null));
+		$this->assertSame([], ReportMetricLevel::thresholds(thresholds: []));
 	}//end testNoThresholdsMeansNone()
 
 	/**
@@ -55,8 +55,8 @@ class ReportMetricLevelTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [['level' => 'hoog', 'min' => 80.0], ['level' => 'midden', 'min' => 40.0], ['level' => 'laag', 'min' => null]],
-			actual: $thresholds
+			[['level' => 'hoog', 'min' => 80.0], ['level' => 'midden', 'min' => 40.0], ['level' => 'laag', 'min' => null]],
+			$thresholds
 		);
 	}//end testThresholdsAreSortedHighestFirst()
 
@@ -70,8 +70,8 @@ class ReportMetricLevelTest extends TestCase {
 	 */
 	#[DataProvider('malformed')]
 	public function testMalformedThresholdsAreRefused(mixed $thresholds, string $message): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: $message);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
 
 		ReportMetricLevel::thresholds(thresholds: $thresholds);
 	}//end testMalformedThresholdsAreRefused()
@@ -103,13 +103,13 @@ class ReportMetricLevelTest extends TestCase {
 	public function testAValueReachesTheHighestLevelItMeets(): void {
 		$withFloor = ReportMetricLevel::thresholds(thresholds: [['level' => 'laag'], ['level' => 'hoog', 'min' => 80], ['level' => 'midden', 'min' => 40]]);
 
-		$this->assertSame(expected: 'hoog', actual: ReportMetricLevel::levelOf(value: 80.0, thresholds: $withFloor));
-		$this->assertSame(expected: 'midden', actual: ReportMetricLevel::levelOf(value: 79.9, thresholds: $withFloor));
-		$this->assertSame(expected: 'laag', actual: ReportMetricLevel::levelOf(value: -5.0, thresholds: $withFloor));
-		$this->assertNull(actual: ReportMetricLevel::levelOf(value: null, thresholds: $withFloor));
+		$this->assertSame('hoog', ReportMetricLevel::levelOf(value: 80.0, thresholds: $withFloor));
+		$this->assertSame('midden', ReportMetricLevel::levelOf(value: 79.9, thresholds: $withFloor));
+		$this->assertSame('laag', ReportMetricLevel::levelOf(value: -5.0, thresholds: $withFloor));
+		$this->assertNull(ReportMetricLevel::levelOf(value: null, thresholds: $withFloor));
 
 		$withoutFloor = ReportMetricLevel::thresholds(thresholds: [['level' => 'hoog', 'min' => 80]]);
-		$this->assertNull(actual: ReportMetricLevel::levelOf(value: 10.0, thresholds: $withoutFloor));
-		$this->assertNull(actual: ReportMetricLevel::levelOf(value: 10.0, thresholds: []));
+		$this->assertNull(ReportMetricLevel::levelOf(value: 10.0, thresholds: $withoutFloor));
+		$this->assertNull(ReportMetricLevel::levelOf(value: 10.0, thresholds: []));
 	}//end testAValueReachesTheHighestLevelItMeets()
 }//end class

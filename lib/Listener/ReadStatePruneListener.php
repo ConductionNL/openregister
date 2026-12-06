@@ -72,6 +72,7 @@ final class ReadStatePruneListener implements IEventListener {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-notification-is-cleared-by-opening-what-it-was-about-req-ors-003
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called by the HandlesObjectDeletion trait.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) HandlesObjectDeletion calls this hook with the object and its uuid; pruning needs the uuid only.
 	 */
 	private function onObjectDeleted(ObjectEntity $object, string $uuid): void {
 		$this->readState->cleanupForObject(objectUuid: $uuid);

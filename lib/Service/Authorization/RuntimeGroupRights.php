@@ -72,7 +72,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 */
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void {
 		$slug = strtolower(trim($slug));
-		if (preg_match('/^[a-z0-9_.-]+$/', $appId) !== 1 || isset(self::KINDS[$kind]) === false || $slug === '') {
+		if (preg_match('/^[a-z0-9_.-]+$/D', $appId) !== 1 || isset(self::KINDS[$kind]) === false || $slug === '') {
 			throw new InvalidArgumentException('A runtime group-rights declaration needs an app id, a kind (schema or register) and a slug');
 		}
 

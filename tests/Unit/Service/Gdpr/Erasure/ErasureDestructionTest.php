@@ -36,7 +36,7 @@ class ErasureDestructionTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setUuid('9b1c-uuid');
 
-		$this->assertSame(expected: '9b1c-uuid', actual: (new ErasureDestruction(object: $object, schema: null, record: new ErasurePreview()))->uuid());
+		$this->assertSame('9b1c-uuid', (new ErasureDestruction(object: $object, schema: null, record: new ErasurePreview()))->uuid());
 	}//end testTheUuidIsTheObjects()
 
 	/**
@@ -45,6 +45,6 @@ class ErasureDestructionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnObjectWithoutAUuidGivesAnEmptyString(): void {
-		$this->assertSame(expected: '', actual: (new ErasureDestruction(object: new ObjectEntity(), schema: null, record: new ErasurePreview()))->uuid());
+		$this->assertSame('', (new ErasureDestruction(object: new ObjectEntity(), schema: null, record: new ErasurePreview()))->uuid());
 	}//end testAnObjectWithoutAUuidGivesAnEmptyString()
 }//end class

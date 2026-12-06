@@ -12,7 +12,7 @@
  * Both of PermissionHandlerInterface's per-request memos key on identity alone and carry
  * no fingerprint of the policy they memoised:
  *
- *   - `cachedInheritFromPublic` keys purely on schema id.
+ *   - `inheritPublicCache` keys purely on schema id.
  *   - `permissionCache` keys on `s<schemaId>|a<action>|u<user>|o<owner>|i<uuid>`.
  *
  * PermissionHandlerInterface already refuses to cache the two cases where the AUTHORS saw

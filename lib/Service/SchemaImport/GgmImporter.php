@@ -123,6 +123,8 @@ class GgmImporter implements SchemaDialectImporter {
 	 * @throws SchemaImportException When the objecttype is unknown to the snapshot.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaImportException is built through its named constructor.
 	 */
 	public function import(string $reference, ImportOptions $options): ImportedSchema {
 		$objecttype = $this->snapshot->findObjecttype($reference);

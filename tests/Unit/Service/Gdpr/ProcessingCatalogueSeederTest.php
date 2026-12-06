@@ -49,7 +49,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 */
 	private function seeder(array $existing = []): ProcessingCatalogueSeeder {
 		$this->inserted = [];
-		$this->mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
+		$this->mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
 		$this->mapper->method('findByCode')->willReturnCallback(
 			static function (string $code) use ($existing): ?Verwerkingsactiviteit {
 				if (in_array(needle: $code, haystack: $existing, strict: true) === true) {
@@ -66,7 +66,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 			}
 		);
 
-		return new ProcessingCatalogueSeeder(mapper: $this->mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new ProcessingCatalogueSeeder(mapper: $this->mapper, logger: $this->createMock(LoggerInterface::class));
 	}//end seeder()
 
 	/**
@@ -90,16 +90,16 @@ class ProcessingCatalogueSeederTest extends TestCase {
 			]]]
 		);
 
-		self::assertSame(expected: ['learniq-assessment-and-results'], actual: $counts['created']);
-		self::assertCount(expectedCount: 1, haystack: $this->inserted);
+		self::assertSame(['learniq-assessment-and-results'], $counts['created']);
+		self::assertCount(1, $this->inserted);
 		$activity = $this->inserted[0];
-		self::assertSame(expected: 'learniq-assessment-and-results', actual: $activity->getCode());
-		self::assertSame(expected: 'Assessment and results', actual: $activity->getName());
-		self::assertSame(expected: 'Record grades and results.', actual: $activity->getPurpose());
-		self::assertSame(expected: 'public_task', actual: $activity->getLegalBasis());
-		self::assertSame(expected: ['learnerId', 'markedBy'], actual: $activity->getPersonalDataCategories());
-		self::assertSame(expected: 'selectielijst 2.1', actual: $activity->getRetentionPeriod());
-		self::assertSame(expected: 'concept', actual: $activity->getStatus());
+		self::assertSame('learniq-assessment-and-results', $activity->getCode());
+		self::assertSame('Assessment and results', $activity->getName());
+		self::assertSame('Record grades and results.', $activity->getPurpose());
+		self::assertSame('public_task', $activity->getLegalBasis());
+		self::assertSame(['learnerId', 'markedBy'], $activity->getPersonalDataCategories());
+		self::assertSame('selectielijst 2.1', $activity->getRetentionPeriod());
+		self::assertSame('concept', $activity->getStatus());
 	}//end testASchemaBlockWithACodeIsSeededAsADraft()
 
 	/**
@@ -122,9 +122,9 @@ class ProcessingCatalogueSeederTest extends TestCase {
 			]]
 		);
 
-		self::assertSame(expected: ['act-b', 'act-a', 'act-c'], actual: $counts['created']);
-		self::assertSame(expected: ['B', 'A', 'act-c'], actual: array_map(static fn (Verwerkingsactiviteit $a): ?string => $a->getName(), $this->inserted));
-		self::assertSame(expected: 'consent', actual: $this->inserted[0]->getLegalBasis());
+		self::assertSame(['act-b', 'act-a', 'act-c'], $counts['created']);
+		self::assertSame(['B', 'A', 'act-c'], array_map(static fn (Verwerkingsactiviteit $a): ?string => $a->getName(), $this->inserted));
+		self::assertSame('consent', $this->inserted[0]->getLegalBasis());
 	}//end testEveryCodeIsWrittenOnceFromEveryPlaceItCanBeDeclared()
 
 	/**
@@ -139,9 +139,9 @@ class ProcessingCatalogueSeederTest extends TestCase {
 		$block  = ['code' => 'act-a', 'naam' => 'Other text'];
 		$counts = $seeder->seed(data: ['components' => ['schemas' => ['s' => ['x-openregister-processing' => $block]]]]);
 
-		self::assertSame(expected: [], actual: $counts['created']);
-		self::assertSame(expected: ['act-a'], actual: $counts['kept']);
-		self::assertSame(expected: [], actual: $this->inserted);
+		self::assertSame([], $counts['created']);
+		self::assertSame(['act-a'], $counts['kept']);
+		self::assertSame([], $this->inserted);
 	}//end testAnExistingActivityIsKeptAsItIs()
 
 	/**
@@ -153,7 +153,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 		$block = ['code' => 'act-a', 'rechtsgrond' => 'marketing'];
 		$this->seeder()->seed(data: ['components' => ['schemas' => ['s' => ['x-openregister-processing' => $block]]]]);
 
-		self::assertNull(actual: $this->inserted[0]->getLegalBasis());
+		self::assertNull($this->inserted[0]->getLegalBasis());
 	}//end testAnUnknownLegalBasisIsLeftEmpty()
 
 	/**
@@ -168,9 +168,9 @@ class ProcessingCatalogueSeederTest extends TestCase {
 			's2' => ['x-openregister-processing' => ['code' => 'act-b', 'bewaartermijn' => 'P7Y']],
 		]]]);
 
-		self::assertNull(actual: $this->inserted[0]->getRetentionPeriod());
-		self::assertSame(expected: 'Retention: '.$sentence, actual: $this->inserted[0]->getDescription());
-		self::assertSame(expected: 'P7Y', actual: $this->inserted[1]->getRetentionPeriod());
+		self::assertNull($this->inserted[0]->getRetentionPeriod());
+		self::assertSame('Retention: '.$sentence, $this->inserted[0]->getDescription());
+		self::assertSame('P7Y', $this->inserted[1]->getRetentionPeriod());
 	}//end testARetentionSentenceIsKeptInTheDescription()
 
 	/**
@@ -179,7 +179,7 @@ class ProcessingCatalogueSeederTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIsCountedAndTheRestGoOn(): void {
-		$mapper = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
 		$mapper->method('findByCode')->willReturn(null);
 		$mapper->method('insert')->willReturnCallback(
 			static function (Verwerkingsactiviteit $activity): Verwerkingsactiviteit {
@@ -190,14 +190,14 @@ class ProcessingCatalogueSeederTest extends TestCase {
 				return $activity;
 			}
 		);
-		$seeder = new ProcessingCatalogueSeeder(mapper: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$seeder = new ProcessingCatalogueSeeder(mapper: $mapper, logger: $this->createMock(LoggerInterface::class));
 
 		$counts = $seeder->seed(data: ['components' => ['schemas' => [
 			's1' => ['x-openregister-processing' => ['code' => 'act-a']],
 			's2' => ['x-openregister-processing' => ['code' => 'act-b']],
 		]]]);
 
-		self::assertSame(expected: ['act-a' => 'database down'], actual: $counts['failed']);
-		self::assertSame(expected: ['act-b'], actual: $counts['created']);
+		self::assertSame(['act-a' => 'database down'], $counts['failed']);
+		self::assertSame(['act-b'], $counts['created']);
 	}//end testAFailedWriteIsCountedAndTheRestGoOn()
 }//end class

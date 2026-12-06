@@ -73,7 +73,7 @@ class ViewsController extends Controller {
 	 *
 	 * @var ViewPresentationService
 	 */
-	private ViewPresentationService $viewPresentationService;
+	private ViewPresentationService $viewPresentation;
 
 	/**
 	 * The logger interface
@@ -99,7 +99,7 @@ class ViewsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->viewService             = $services->viewService;
-		$this->viewPresentationService = $services->viewPresentationService;
+		$this->viewPresentation = $services->viewPresentationService;
 		$this->logger                  = $services->logger;
 		$this->viewers                 = $services->viewers;
 	}//end __construct()
@@ -802,7 +802,7 @@ class ViewsController extends Controller {
 			$view = $this->sessionPresented(
 				view: $this->requireReachableView(id: $id, userId: $userId)
 			);
-			$board = $this->viewPresentationService->getKanbanBoard(
+			$board = $this->viewPresentation->getKanbanBoard(
 				view: $view,
 				requestParams: $this->request->getParams()
 			);
@@ -896,7 +896,7 @@ class ViewsController extends Controller {
 		// reserved for a filter passthrough nobody wrote, and an argument
 		// that is thrown away is an argument a reader has to check before
 		// they can rule it out.
-		$result = $this->viewPresentationService->getCalendarObjects(view: $view, range: $range);
+		$result = $this->viewPresentation->getCalendarObjects(view: $view, range: $range);
 
 		return new JSONResponse(data: $result);
 	}//end calendarObjectsOf()

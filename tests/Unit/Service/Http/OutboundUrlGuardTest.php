@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Http;
 
 use OCA\OpenRegister\Service\Http\OutboundUrlGuard;
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -77,9 +78,7 @@ class OutboundUrlGuardTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedUrls
-	 */
+	#[DataProvider('refusedUrls')]
 	public function testARefusedUrlNamesWhy(string $url, string $reason): void {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Feed URL ' . $reason);

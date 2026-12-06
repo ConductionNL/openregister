@@ -5,7 +5,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Analyze schema properties')"
 		size="large"
 		@update:open="handleDialogClose">
@@ -733,14 +733,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcProgressBar,
@@ -949,7 +949,7 @@ async function postPropertyUpdates(propertyUpdates) {
 export default {
 	name: 'ExploreSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcButton,
 		NcProgressBar,

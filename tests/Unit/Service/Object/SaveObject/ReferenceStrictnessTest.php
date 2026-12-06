@@ -39,7 +39,7 @@ class ReferenceStrictnessTest extends TestCase {
 	 */
 	#[DataProvider('declarations')]
 	public function testTheDeclarationResolvesToAStrictness(array $property, ?string $expected): void {
-		$this->assertSame(expected: $expected, actual: (new ReferenceStrictness())->forProperty(property: $property));
+		$this->assertSame($expected, (new ReferenceStrictness())->forProperty(property: $property));
 	}//end testTheDeclarationResolvesToAStrictness()
 
 	/**

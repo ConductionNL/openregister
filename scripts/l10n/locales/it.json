@@ -63,6 +63,7 @@
 		"{property} - {other}": "Two placeholders and a separating dash; nothing translatable.",
 		"{title} in {register} / {schema}": "Only 'in' is translatable and it is the same preposition in Italian.",
 		"Token": "Established loan; Italian security and API language uses 'il token' unchanged, and this bundle already writes 'Crea nuovo token'.",
-		"Record": "Italian IT language uses record (invariable, Treccani: record, s. m. inv.) for a database row; the same spelling as English, not an untranslated leftover."
+		"Record": "Italian IT language uses record (invariable, Treccani: record, s. m. inv.) for a database row; the same spelling as English, not an untranslated leftover.",
+		"Report": "Page title for one report. Italian uses the loan 'report' (it.js renders 'Reports' as 'Report'), spelled the same as the English."
 	}
 }

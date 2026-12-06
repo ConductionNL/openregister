@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -2441,9 +2442,8 @@ class WebhookServiceTest extends TestCase {
 	 * The private SSRF guard must reject internal/private/loopback/metadata URLs.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedWebhookUrls
 	 */
+	#[DataProvider('blockedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksInternalRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2604,9 +2604,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject IPv6 literal addresses in all blocked ranges.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedIpv6WebhookUrls
 	 */
+	#[DataProvider('blockedIpv6WebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksIpv6Literals(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2644,9 +2643,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject reserved ranges and embedded IPv4 forms.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider reservedWebhookUrls
 	 */
+	#[DataProvider('reservedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksReservedRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('blocked IP range');
@@ -2701,9 +2699,8 @@ class WebhookServiceTest extends TestCase {
 	 * With allowPrivate=true the guard permits private/loopback targets.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriAllowsPrivateWhenOptedIn(string $url): void {
 		// No exception expected when the per-hook flag is set.
 		$this->assertWebhookUriAccepted(
@@ -2715,9 +2712,8 @@ class WebhookServiceTest extends TestCase {
 	 * Regression: with allowPrivate=false (the default) private targets stay blocked.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksPrivateWhenFlagFalse(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod(
@@ -2846,4 +2842,62 @@ class WebhookServiceTest extends TestCase {
 		$result = $this->invokePrivateMethod('blockedIpv6Reason', ['ip' => 'not-an-ip']);
 		$this->assertNull($result);
 	}//end testBlockedIpv6ReasonNullForInvalidInput()
+
+	/**
+	 * previewPayload without a mapping gives the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithoutAMapping(): void {
+		$this->mappingMapper->expects($this->never())->method('find');
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame('OCA\\OpenRegister\\Event\\ObjectCreatedEvent', $preview['payload']['event']);
+		$this->assertSame(['id' => 'webhook-uuid-1', 'name' => 'Test Webhook'], $preview['payload']['webhook']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+		$this->assertSame(1, $preview['payload']['attempt']);
+	}//end testPreviewPayloadWithoutAMapping()
+
+	/**
+	 * previewPayload with a working mapping gives the mapped body and says so.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMapping(): void {
+		$mapping = $this->createTestMapping(id: 42);
+		$this->mappingMapper->method('find')->with(42)->willReturn($mapping);
+		$this->mappingService->method('executeMapping')->willReturnCallback(
+			static fn (Mapping $used, array $input): array => ['kanaal' => 'zaken', 'actie' => $input['event'], 'uuid' => $input['uuid']]
+		);
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'OCA\\OpenRegister\\Event\\ObjectCreatedEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertTrue($preview['mapped']);
+		$this->assertSame(['kanaal' => 'zaken', 'actie' => 'ObjectCreatedEvent', 'uuid' => 'o-1'], $preview['payload']);
+	}//end testPreviewPayloadWithAMapping()
+
+	/**
+	 * previewPayload with a missing mapping falls back to the standard body and says it was not mapped.
+	 *
+	 * @return void
+	 */
+	public function testPreviewPayloadWithAMissingMapping(): void {
+		$this->mappingMapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+
+		$preview = $this->service->previewPayload(
+			webhook: $this->createTestWebhook(mapping: 42),
+			event: new WebhookEvent(name: 'SomeEvent', payload: ['uuid' => 'o-1'])
+		);
+
+		$this->assertFalse($preview['mapped']);
+		$this->assertSame(['uuid' => 'o-1'], $preview['payload']['data']);
+	}//end testPreviewPayloadWithAMissingMapping()
 }//end class

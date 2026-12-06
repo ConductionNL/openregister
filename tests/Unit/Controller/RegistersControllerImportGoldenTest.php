@@ -331,8 +331,8 @@ class RegistersControllerImportGoldenTest extends TestCase {
 				throw new DoesNotExistException('Pack not found');
 			}
 
-			$pack = $this->createMock(MigrationPack::class);
-			$pack->method('getDefinitionArray')->willReturn(['slug' => $slug, 'mappings' => ['a' => 'b']]);
+			$pack = new MigrationPack();
+			$pack->setDefinition(json_encode(['slug' => $slug, 'mappings' => ['a' => 'b']]));
 			return $pack;
 		});
 

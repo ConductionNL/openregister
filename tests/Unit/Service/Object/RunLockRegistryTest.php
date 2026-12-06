@@ -69,9 +69,9 @@ final class RunLockRegistryTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->rows = $this->createMock(originalClassName: RunObjectLockMapper::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->rows = $this->createMock(RunObjectLockMapper::class);
 	}//end setUp()
 
 	/**
@@ -114,8 +114,8 @@ final class RunLockRegistryTest extends TestCase {
 		$this->magic->method('findAcrossAllSources')->willReturn(
 			[
 				'object' => $object,
-				'register' => $this->createMock(Register::class),
-				'schema' => $this->createMock(Schema::class),
+				'register' => new Register(),
+				'schema' => new Schema(),
 			]
 		);
 	}//end resolvesTo()
@@ -259,8 +259,8 @@ final class RunLockRegistryTest extends TestCase {
 				$seen = $args;
 				return [
 					'object' => $this->lockedObject(self::RUN_A),
-					'register' => $this->createMock(Register::class),
-					'schema' => $this->createMock(Schema::class),
+					'register' => new Register(),
+					'schema' => new Schema(),
 				];
 			}
 		);

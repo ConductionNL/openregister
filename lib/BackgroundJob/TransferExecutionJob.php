@@ -107,7 +107,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @var TransferRecordStoreInterface
 	 */
-	private readonly TransferRecordStoreInterface $transferRecordService;
+	private readonly TransferRecordStoreInterface $transferRecords;
 
 	/**
 	 * Status machine + archivist escalation.
@@ -176,7 +176,7 @@ class TransferExecutionJob extends QueuedJob {
 	) {
 		parent::__construct(time: $time);
 		$this->transferService = $records->transferService;
-		$this->transferRecordService = $records->recordService;
+		$this->transferRecords = $records->recordService;
 		$this->transferListService = $records->listService;
 		$this->sftpTransport = $transports->sftpTransport;
 		$this->restTransport = $transports->restTransport;
@@ -205,7 +205,7 @@ class TransferExecutionJob extends QueuedJob {
 
 		$run = new TransferAttemptRun(transferListId: $transferListId, attempt: (int)($argument['attempt'] ?? 1));
 
-		$list = $this->transferRecordService->loadTransferList($transferListId);
+		$list = $this->transferRecords->loadTransferList($transferListId);
 		if ($list === null) {
 			$this->logger->error(
 				message: '[TransferExecutionJob] Transfer list not found: ' . $transferListId,
@@ -277,7 +277,7 @@ class TransferExecutionJob extends QueuedJob {
 		$status = (string)($run->list['status'] ?? TransferListServiceInterface::STATUS_FAILED);
 
 		if ($status === TransferListServiceInterface::STATUS_COMPLETED) {
-			$this->transferRecordService->saveTransferList($run->list);
+			$this->transferRecords->saveTransferList($run->list);
 			$this->logger->info(
 				message: '[TransferExecutionJob] Transfer completed',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $run->transferListId, 'attempt' => $run->attempt]
@@ -308,7 +308,7 @@ class TransferExecutionJob extends QueuedJob {
 	private function escalate(TransferAttemptRun $run, int $maxAttempts): void {
 		$list = $run->list;
 		$list['status'] = TransferListServiceInterface::STATUS_FAILED;
-		$this->transferRecordService->saveTransferList($list);
+		$this->transferRecords->saveTransferList($list);
 		$this->transferListService->notifyArchivists($list);
 		$this->logger->warning(
 			message: '[TransferExecutionJob] Attempt cap reached — transfer failed, archivists notified',
@@ -336,7 +336,7 @@ class TransferExecutionJob extends QueuedJob {
 		// partially-failed run keeps its confirmed objects while retrying.
 		$list           = $run->list;
 		$list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
-		$this->transferRecordService->saveTransferList($list);
+		$this->transferRecords->saveTransferList($list);
 
 		$delay = $this->scheduleRetry(run: $run);
 		$this->logRescheduled(run: $run, delay: $delay);

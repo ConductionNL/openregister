@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Edit View')"
 		size="large"
 		@closing="handleClose">
@@ -174,16 +174,15 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -222,7 +221,7 @@ export default {
 	components: {
 		CnViewPresentationPicker,
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcCheckboxRadioSwitch,

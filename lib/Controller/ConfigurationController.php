@@ -1240,6 +1240,8 @@ class ConfigurationController extends Controller {
 	 * @return string The URL
 	 *
 	 * @throws Exception With code 400 when the URL may not be fetched
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SafeFetchUrl is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function safeFetchUrl(mixed $url): string {
 		if (empty($url) === true) {

@@ -25,6 +25,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -161,9 +162,7 @@ final class FlowCodeTestControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableItems
-	 */
+	#[DataProvider('unusableItems')]
 	public function testUnusableSampleItemsAreRefused(mixed $items): void {
 		$this->body = ['source' => 'return item;', 'items' => $items];
 		$this->runner->method('isAvailable')->willReturn(true);

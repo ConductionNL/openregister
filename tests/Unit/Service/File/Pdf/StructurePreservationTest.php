@@ -51,8 +51,8 @@ class StructurePreservationTest extends TestCase {
 		$serialised = $preservation->jsonSerialize();
 
 		self::assertSame(
-			expected: ['requested', 'preserved', 'tagCountBefore', 'tagCountAfter', 'lossReasons'],
-			actual: array_keys($serialised)
+			['requested', 'preserved', 'tagCountBefore', 'tagCountAfter', 'lossReasons'],
+			array_keys($serialised)
 		);
 
 		self::assertIsBool($serialised['requested']);
@@ -62,14 +62,14 @@ class StructurePreservationTest extends TestCase {
 		self::assertIsArray($serialised['lossReasons']);
 
 		self::assertSame(
-			expected: [
+			[
 				'requested' => true,
 				'preserved' => false,
 				'tagCountBefore' => 42,
 				'tagCountAfter' => 42,
 				'lossReasons' => ['marked-content-correspondence-broken'],
 			],
-			actual: $serialised
+			$serialised
 		);
 	}//end testJsonSerializeFieldSet()
 
@@ -86,8 +86,8 @@ class StructurePreservationTest extends TestCase {
 			tagCountAfter: 10
 		);
 
-		self::assertSame(expected: [], actual: $preservation->lossReasons);
-		self::assertSame(expected: [], actual: $preservation->jsonSerialize()['lossReasons']);
+		self::assertSame([], $preservation->lossReasons);
+		self::assertSame([], $preservation->jsonSerialize()['lossReasons']);
 	}//end testLossReasonsDefaultsToEmptyArray()
 
 	/**
@@ -98,14 +98,14 @@ class StructurePreservationTest extends TestCase {
 	 */
 	public function testEnumeratedLossReasonsMatchDesignDocument(): void {
 		self::assertSame(
-			expected: [
+			[
 				'engine-cannot-reauthor-structtree',
 				'marked-content-correspondence-broken',
 				'structtreeroot-dropped-on-rebuild',
 				'input-not-tagged',
 				'page-structure-not-preservable',
 			],
-			actual: StructurePreservation::LOSS_REASONS
+			StructurePreservation::LOSS_REASONS
 		);
 	}//end testEnumeratedLossReasonsMatchDesignDocument()
 }//end class

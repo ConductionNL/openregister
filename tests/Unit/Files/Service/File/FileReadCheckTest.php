@@ -31,10 +31,10 @@ class FileReadCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMemoKeyIsUserAndFile(): void {
-		$this->assertSame(expected: 'sanne:42', actual: (new FileReadCheck(userId: 'sanne'))->memoKey(fileId: 42));
+		$this->assertSame('sanne:42', (new FileReadCheck(userId: 'sanne'))->memoKey(fileId: 42));
 		$sanne = (new FileReadCheck(userId: 'sanne'))->memoKey(fileId: 42);
 		$lars  = (new FileReadCheck(userId: 'lars'))->memoKey(fileId: 42);
-		$this->assertNotSame(expected: $sanne, actual: $lars);
+		$this->assertNotSame($sanne, $lars);
 	}//end testTheMemoKeyIsUserAndFile()
 
 	/**
@@ -43,7 +43,7 @@ class FileReadCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAnonymousKeyHasAnEmptyUser(): void {
-		$this->assertSame(expected: ':7', actual: (new FileReadCheck(userId: null))->memoKey(fileId: 7));
+		$this->assertSame(':7', (new FileReadCheck(userId: null))->memoKey(fileId: 7));
 	}//end testAnAnonymousKeyHasAnEmptyUser()
 
 	/**
@@ -52,9 +52,9 @@ class FileReadCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyANonEmptyUserIsNamed(): void {
-		$this->assertTrue(condition: (new FileReadCheck(userId: 'sanne'))->callerIsNamed());
-		$this->assertFalse(condition: (new FileReadCheck(userId: ''))->callerIsNamed());
-		$this->assertFalse(condition: (new FileReadCheck(userId: null))->callerIsNamed());
+		$this->assertTrue((new FileReadCheck(userId: 'sanne'))->callerIsNamed());
+		$this->assertFalse((new FileReadCheck(userId: ''))->callerIsNamed());
+		$this->assertFalse((new FileReadCheck(userId: null))->callerIsNamed());
 	}//end testOnlyANonEmptyUserIsNamed()
 
 	/**
@@ -65,10 +65,10 @@ class FileReadCheckTest extends TestCase {
 	public function testAFreshCheckHoldsNothing(): void {
 		$check = new FileReadCheck(userId: 'sanne');
 
-		$this->assertSame(expected: [], actual: $check->verdicts);
-		$this->assertSame(expected: [], actual: $check->unknown);
-		$this->assertSame(expected: [], actual: $check->restrictions);
-		$this->assertNull(actual: $check->groups);
-		$this->assertNull(actual: $check->administrator);
+		$this->assertSame([], $check->verdicts);
+		$this->assertSame([], $check->unknown);
+		$this->assertSame([], $check->restrictions);
+		$this->assertNull($check->groups);
+		$this->assertNull($check->administrator);
 	}//end testAFreshCheckHoldsNothing()
 }//end class

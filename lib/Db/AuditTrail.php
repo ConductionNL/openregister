@@ -113,6 +113,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCategory(?string $category)
  * @method string|null getProcessingActivityId()
  * @method void setProcessingActivityId(?string $processingActivityId)
+ * @method string|null getImportJobId()
+ * @method void setImportJobId(?string $importJobId)
  * @method string|null getVersion()
  * @method void setVersion(?string $version)
  *

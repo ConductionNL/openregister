@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editConfiguration'"
 		:name="
 			configurationStore.configurationItem?.id
@@ -548,13 +548,13 @@ import {
 				{{ t('openregister', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -796,7 +796,7 @@ const OPTION_SEARCHES = {
 export default {
 	name: 'EditConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

@@ -135,9 +135,9 @@ class WebhooksControllerTest extends TestCase {
 	 *
 	 * @param array $config Method return value map
 	 *
-	 * @return WebhookLog&MockObject
+	 * @return WebhookLog
 	 */
-	private function createWebhookLogMockForRetry(array $config = []): WebhookLog&MockObject {
+	private function createWebhookLogMockForRetry(array $config = []): WebhookLog {
 		$defaults = [
 			'getWebhook' => 1,
 			'getSuccess' => false,
@@ -153,27 +153,14 @@ class WebhooksControllerTest extends TestCase {
 
 		$merged = array_merge($defaults, $config);
 
-		// All getter methods on WebhookLog are magic (__call) so they must
-		// use addMethods, not onlyMethods. Only getPayloadArray is a real method.
-		$log = $this->getMockBuilder(WebhookLog::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getPayloadArray'])
-			->addMethods([
-				'getWebhook', 'getSuccess', 'getEventClass',
-				'getRequestBody', 'getPayload', 'getAttempt',
-				'getErrorMessage', 'getStatusCode', 'getResponseBody',
-			])
-			->getMock();
+		$log = new WebhookLog();
+		$log->setId($config['id'] ?? 1);
+		foreach ($merged as $getter => $value) {
+			if ($getter === 'getPayloadArray' || $value === null) {
+				continue;
+			}
 
-		// Set ID via reflection.
-		$ref = new \ReflectionClass($log);
-		$parent = $ref->getParentClass();
-		$idProp = $parent->getProperty('id');
-		$idProp->setAccessible(true);
-		$idProp->setValue($log, $config['id'] ?? 1);
-
-		foreach ($merged as $method => $returnValue) {
-			$log->method($method)->willReturn($returnValue);
+			$log->{'set' . substr($getter, 3)}($value);
 		}
 
 		return $log;

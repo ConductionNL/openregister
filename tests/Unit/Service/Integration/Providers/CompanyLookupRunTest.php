@@ -38,7 +38,7 @@ class CompanyLookupRunTest extends TestCase {
 
 		$answer = $run->found(rows: [['kvkNummer' => '1'], ['kvkNummer' => '2']]);
 
-		$this->assertSame(expected: ['results' => [['kvkNummer' => '1'], ['kvkNummer' => '2']], 'total' => 2], actual: $answer);
+		$this->assertSame(['results' => [['kvkNummer' => '1'], ['kvkNummer' => '2']], 'total' => 2], $answer);
 	}//end testFoundCountsTheRowsAndAddsNoPagingWithoutALimit()
 
 	/**
@@ -51,9 +51,9 @@ class CompanyLookupRunTest extends TestCase {
 
 		$answer = $run->found(rows: [['naam' => 'Bakkerij De Korf']]);
 
-		$this->assertSame(expected: 1, actual: $answer['total']);
-		$this->assertSame(expected: 10, actual: $answer['limit']);
-		$this->assertSame(expected: 3, actual: $answer['page']);
+		$this->assertSame(1, $answer['total']);
+		$this->assertSame(10, $answer['limit']);
+		$this->assertSame(3, $answer['page']);
 	}//end testFoundCarriesLimitAndPageWhenALimitWasAsked()
 
 	/**
@@ -64,8 +64,8 @@ class CompanyLookupRunTest extends TestCase {
 	public function testAPageWithoutALimitAddsNoPaging(): void {
 		$run = new CompanyLookupRun(operation: 'search', limit: 0, page: 2);
 
-		$this->assertArrayNotHasKey(key: 'page', array: $run->found(rows: []));
-		$this->assertArrayNotHasKey(key: 'limit', array: $run->found(rows: []));
+		$this->assertArrayNotHasKey('page', $run->found(rows: []));
+		$this->assertArrayNotHasKey('limit', $run->found(rows: []));
 	}//end testAPageWithoutALimitAddsNoPaging()
 
 	/**
@@ -78,12 +78,12 @@ class CompanyLookupRunTest extends TestCase {
 
 		$answer = $run->degraded(cause: 'openconnector-down');
 
-		$this->assertTrue(condition: $answer['unavailable']);
-		$this->assertSame(expected: 'openconnector-down', actual: $answer['cause']);
-		$this->assertSame(expected: [], actual: $answer['results']);
-		$this->assertSame(expected: 0, actual: $answer['total']);
-		$this->assertSame(expected: 25, actual: $answer['limit']);
-		$this->assertSame(expected: 1, actual: $answer['page']);
+		$this->assertTrue($answer['unavailable']);
+		$this->assertSame('openconnector-down', $answer['cause']);
+		$this->assertSame([], $answer['results']);
+		$this->assertSame(0, $answer['total']);
+		$this->assertSame(25, $answer['limit']);
+		$this->assertSame(1, $answer['page']);
 	}//end testDegradedIsAnEmptyAnswerWithItsCause()
 
 	/**
@@ -92,6 +92,6 @@ class CompanyLookupRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOperationIsKept(): void {
-		$this->assertSame(expected: 'find', actual: (new CompanyLookupRun(operation: 'find'))->operation);
+		$this->assertSame('find', (new CompanyLookupRun(operation: 'find'))->operation);
 	}//end testTheOperationIsKept()
 }//end class

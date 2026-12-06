@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\Organisation;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,9 +53,8 @@ final class AuthorizationRulesDecodeGoldenTest extends TestCase {
 	 * @param class-string<Entity> $class The entity.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider entities
 	 */
+	#[DataProvider('entities')]
 	public function testSetAuthorization(string $class): void {
 		$default = (new $class())->getAuthorization();
 		$rules = ['register' => ['read' => ['staff']]];

@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\CardDraft;
 use OCA\OpenRegister\Service\DeckLinkService;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
-use OCP\App\IAppManager;
 use OCP\IL10N;
 use Throwable;
 
@@ -59,13 +58,6 @@ class DeckProvider extends AbstractIntegrationProvider {
 	 * @var string
 	 */
 	private const REQUIRED_APP = 'deck';
-
-	/**
-	 * NC app manager.
-	 *
-	 * @var IAppManager
-	 */
-	private IAppManager $appManager;
 
 	/**
 	 * Localisation.
@@ -84,7 +76,6 @@ class DeckProvider extends AbstractIntegrationProvider {
 		AppProviderDescription $description,
 		private DeckLinkService $deckLinkService,
 	) {
-		$this->appManager = $description->appManager;
 		$this->l10n = $description->l10n;
 	}//end __construct()
 

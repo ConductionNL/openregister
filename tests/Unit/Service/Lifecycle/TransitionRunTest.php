@@ -52,8 +52,8 @@ class TransitionRunTest extends TestCase {
 	public function testFieldWinsOverProperty(): void {
 		$run = $this->runOver(data: ['status' => 'open', 'phase' => 'intake'], annotation: ['field' => 'status', 'property' => 'phase']);
 
-		$this->assertSame(expected: 'status', actual: $run->field());
-		$this->assertSame(expected: 'open', actual: $run->currentState());
+		$this->assertSame('status', $run->field());
+		$this->assertSame('open', $run->currentState());
 	}//end testFieldWinsOverProperty()
 
 	/**
@@ -64,8 +64,8 @@ class TransitionRunTest extends TestCase {
 	public function testPropertyIsTheFallback(): void {
 		$run = $this->runOver(data: ['phase' => 'intake'], annotation: ['property' => 'phase']);
 
-		$this->assertSame(expected: 'phase', actual: $run->field());
-		$this->assertSame(expected: 'intake', actual: $run->currentState());
+		$this->assertSame('phase', $run->field());
+		$this->assertSame('intake', $run->currentState());
 	}//end testPropertyIsTheFallback()
 
 	/**
@@ -74,9 +74,9 @@ class TransitionRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFieldOrValueIsAnEmptyState(): void {
-		$this->assertSame(expected: '', actual: $this->runOver(data: ['status' => 'open'], annotation: [])->field());
-		$this->assertSame(expected: '', actual: $this->runOver(data: ['status' => 'open'], annotation: [])->currentState());
-		$this->assertSame(expected: '', actual: $this->runOver(data: [], annotation: ['field' => 'status'])->currentState());
+		$this->assertSame('', $this->runOver(data: ['status' => 'open'], annotation: [])->field());
+		$this->assertSame('', $this->runOver(data: ['status' => 'open'], annotation: [])->currentState());
+		$this->assertSame('', $this->runOver(data: [], annotation: ['field' => 'status'])->currentState());
 	}//end testAMissingFieldOrValueIsAnEmptyState()
 
 	/**
@@ -85,6 +85,6 @@ class TransitionRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testANumericStateIsReadAsAString(): void {
-		$this->assertSame(expected: '3', actual: $this->runOver(data: ['step' => 3], annotation: ['field' => 'step'])->currentState());
+		$this->assertSame('3', $this->runOver(data: ['step' => 3], annotation: ['field' => 'step'])->currentState());
 	}//end testANumericStateIsReadAsAString()
 }//end class

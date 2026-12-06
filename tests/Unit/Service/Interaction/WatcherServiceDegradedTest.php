@@ -97,10 +97,10 @@ class WatcherServiceDegradedTest extends TestCase {
 	}
 
 	private function object(string $uuid = 'uuid-1'): ObjectEntity {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn('7');
-		$object->method('getOwner')->willReturn('owner');
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema('7');
+		$object->setOwner('owner');
 
 		return $object;
 	}

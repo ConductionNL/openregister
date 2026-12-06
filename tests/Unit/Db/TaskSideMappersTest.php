@@ -148,7 +148,7 @@ class TaskSideMappersTest extends TestCase {
 	 */
 	public function testFlowRunMapperAnnouncesTerminalityFromTheOneChokePoint(): void {
 		$announced = [];
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			static function (FlowRunTerminalEvent $event) use (&$announced): void {
 				$announced[] = $event->getRunUuid() . ':' . $event->getStatus();

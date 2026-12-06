@@ -142,7 +142,7 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
                 install: new GenericStoreInstall(
                     installer: $installer,
                     actionAuthorizer: $authorizer,
-                    ledger: $this->createMock(originalClassName: \OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
+                    ledger: $this->createMock(\OCA\OpenRegister\AppHost\Store\StoreInstallLedger::class)
                 ),
                 platform: new GenericStorePlatform(userSession: $session, groupManager: $groups, logger: $this->createMock(LoggerInterface::class))
             )
@@ -220,13 +220,13 @@ class GenericStoreControllerAccessGoldenTest extends TestCase
         // this golden pins the access shape, so it is checked on its own.
         $data = $response->getData();
         if (array_key_exists(key: 'installed', array: $data) === true) {
-            $this->assertSame(expected: [], actual: $data['installed']);
+            $this->assertSame([], $data['installed']);
             unset($data['installed']);
         }
 
         // Kind names ride along too; the catalogue mock names no type, so it is an empty object.
         if (array_key_exists(key: 'kindNames', array: $data) === true) {
-            $this->assertEquals(expected: new \stdClass(), actual: $data['kindNames']);
+            $this->assertEquals(new \stdClass(), $data['kindNames']);
             unset($data['kindNames']);
         }
 

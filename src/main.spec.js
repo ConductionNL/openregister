@@ -21,6 +21,7 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	CnPageRenderer: { name: 'CnPageRenderer' },
 	CnIntegrationTab: { name: 'CnIntegrationTab' },
 	CnIntegrationCard: { name: 'CnIntegrationCard' },
+	createLeanWebHistory: jest.fn((createHistory, base) => createHistory(base)),
 	defaultPageTypes: { index: 'IndexType' },
 	registerBuiltinDashboardWidgets: jest.fn(),
 	registerIcons: jest.fn(),

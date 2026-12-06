@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordPart;
 use OCA\OpenRegister\Service\ExampleSet\FragmentPart;
 use OCA\OpenRegister\Service\ExampleSet\RecordLedger;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -99,9 +100,8 @@ class ExampleSetRecordGoldenTest extends TestCase {
 	 * @param string $expected The record read back, as JSON.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRead(string $json, string $expected): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(

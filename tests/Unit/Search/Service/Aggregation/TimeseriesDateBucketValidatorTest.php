@@ -39,8 +39,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	public function testNoIntervalMeansNoBucket(): void {
 		$validator = new TimeseriesDateBucketValidator();
 
-		$this->assertNull(actual: $validator->validate(input: ['field' => 'datum'], schema: $this->schema()));
-		$this->assertNull(actual: $validator->validate(input: ['interval' => ''], schema: $this->schema()));
+		$this->assertNull($validator->validate(input: ['field' => 'datum'], schema: $this->schema()));
+		$this->assertNull($validator->validate(input: ['interval' => ''], schema: $this->schema()));
 	}//end testNoIntervalMeansNoBucket()
 
 	/**
@@ -58,7 +58,7 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['field' => 'tijdstip', 'start' => '2026-01-01', 'end' => '2026-12-31', 'gap' => $gap], actual: $bucket);
+		$this->assertSame(['field' => 'tijdstip', 'start' => '2026-01-01', 'end' => '2026-12-31', 'gap' => $gap], $bucket);
 	}//end testTheIntervalMapsToItsGap()
 
 	/**
@@ -84,8 +84,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownIntervalIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '`interval` MUST be one of MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER, YEAR (got: decade)');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`interval` MUST be one of MINUTE, HOUR, DAY, WEEK, MONTH, QUARTER, YEAR (got: decade)');
 
 		(new TimeseriesDateBucketValidator())->validate(
 			input: ['interval' => 'decade', 'from' => '2026-01-01', 'to' => '2026-12-31'],
@@ -99,8 +99,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testASubDayIntervalOnADateFieldIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'sub-day interval "HOUR" requires a `date-time` field; "datum" has format "date"');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('sub-day interval "HOUR" requires a `date-time` field; "datum" has format "date"');
 
 		(new TimeseriesDateBucketValidator())->validate(
 			input: ['interval' => 'hour', 'field' => 'datum', 'from' => '2026-01-01', 'to' => '2026-01-02'],
@@ -114,8 +114,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testASubDayIntervalOnAnUnformattedFieldIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '"naam" has format "unspecified"');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('"naam" has format "unspecified"');
 
 		(new TimeseriesDateBucketValidator())->validate(
 			input: ['interval' => 'MINUTE', 'field' => 'naam', 'from' => '2026-01-01', 'to' => '2026-01-02'],
@@ -136,11 +136,11 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 				input: ['interval' => 'HOUR', 'field' => $field, 'from' => '2026-01-01T00:00:00Z', 'to' => '2026-01-01T12:00:00Z'],
 				schema: $this->schema()
 			);
-			$this->assertSame(expected: 'hour', actual: $bucket['gap'], message: $field);
+			$this->assertSame('hour', $bucket['gap'], $field);
 		}
 
 		$day = $validator->validate(input: ['interval' => 'DAY', 'field' => 'naam', 'from' => '2026-01-01', 'to' => '2026-01-02'], schema: $this->schema());
-		$this->assertSame(expected: 'day', actual: $day['gap']);
+		$this->assertSame('day', $day['gap']);
 	}//end testASubDayIntervalIsAllowedOnDateTimeFields()
 
 	/**
@@ -149,8 +149,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingBoundIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '`from` and `to` are required when `interval` is set');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`from` and `to` are required when `interval` is set');
 
 		(new TimeseriesDateBucketValidator())->validate(input: ['interval' => 'DAY', 'field' => 'datum', 'from' => '2026-01-01'], schema: $this->schema());
 	}//end testAMissingBoundIsRefused()
@@ -161,8 +161,8 @@ class TimeseriesDateBucketValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnparseableBoundIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: '`from` and `to` MUST be parseable ISO-8601 datetimes');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`from` and `to` MUST be parseable ISO-8601 datetimes');
 
 		(new TimeseriesDateBucketValidator())->validate(
 			input: ['interval' => 'DAY', 'field' => 'datum', 'from' => '2026-01-01', 'to' => 'gisteren of zo'],

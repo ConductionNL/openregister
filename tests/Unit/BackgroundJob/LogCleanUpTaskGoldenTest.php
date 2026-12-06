@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\StateHistoryMapper;
 use OCA\OpenRegister\Kernel\Contracts\MetricsRetentionInterface;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -148,9 +149,8 @@ class LogCleanUpTaskGoldenTest extends TestCase {
 
 	/**
 	 * A retention of zero or below keeps everything: nothing is stamped or deleted.
-	 *
-	 * @dataProvider keptRetentions
 	 */
+	#[DataProvider('keptRetentions')]
 	public function testANonPositiveRetentionKeeps(int $retention): void {
 		$this->retention->method('getRetentionSettingsOnly')->willReturn(['searchTrailRetention' => $retention]);
 		$this->search->expects($this->never())->method('setExpiryDate');

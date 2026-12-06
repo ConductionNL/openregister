@@ -36,14 +36,12 @@ final class ObjectRuntimeServices {
 	 * Bundle the services.
 	 *
 	 * @param LoggerInterface          $logger          Logger for performance monitoring.
-	 * @param SettingsServiceInterface $settingsService Service for settings operations.
 	 * @param IAppContainer            $container       Application container.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function __construct(
 		public readonly LoggerInterface $logger,
-		public readonly SettingsServiceInterface $settingsService,
 		public readonly IAppContainer $container,
 	) {
 	}//end __construct()

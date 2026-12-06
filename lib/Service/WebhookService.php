@@ -251,6 +251,8 @@ class WebhookService {
 	 *
 	 * The rules live in {@see OutboundUrlGuard}; this keeps the webhook-facing
 	 * entry point the address-label tests exercise.
+	 *
+	 * @SuppressWarnings(PHPMD.ShortVariable) $ip is a parameter subclasses and callers pass by name.
 	 */
 	protected function blockedIpv6Reason(string $ip): ?string {
 		return $this->urlGuard()->blockedIpv6Reason(ip: $ip);
@@ -559,6 +561,8 @@ class WebhookService {
 	 * @return bool True to queue no job; always false for an administrator's webhook.
 	 *
 	 * @spec openspec/changes/webhooks-for-owners/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-delivers-only-what-its-owner-may-read
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OwnedWebhookView is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function ownedWebhookSkipsEvent(Webhook $webhook, string $eventName, array $payload): bool {
 		if (trim((string)$webhook->getOwner()) === '') {

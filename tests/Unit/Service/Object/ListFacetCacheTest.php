@@ -150,9 +150,9 @@ class ListFacetCacheTest extends TestCase {
 		$first  = $this->read(cache: $cache);
 		$second = $this->read(cache: $cache);
 
-		$this->assertSame(expected: 1, actual: $this->computed);
-		$this->assertSame(expected: $first, actual: $second);
-		$this->assertArrayNotHasKey(key: 'performance_metadata', array: $second);
+		$this->assertSame(1, $this->computed);
+		$this->assertSame($first, $second);
+		$this->assertArrayNotHasKey('performance_metadata', $second);
 	}//end testTheSameQuestionIsComputedOnceAndServedIdentically()
 
 	/**
@@ -165,10 +165,10 @@ class ListFacetCacheTest extends TestCase {
 
 		$this->read(cache: $cache);
 		$this->read(cache: $cache, query: ['_page' => 3, '_limit' => 50] + self::QUERY);
-		$this->assertSame(expected: 1, actual: $this->computed);
+		$this->assertSame(1, $this->computed);
 
 		$this->read(cache: $cache, query: ['isFinalStatus' => 'true'] + self::QUERY);
-		$this->assertSame(expected: 2, actual: $this->computed);
+		$this->assertSame(2, $this->computed);
 	}//end testPagingSharesTheFacetsAndAFilterDoesNot()
 
 	/**
@@ -183,7 +183,7 @@ class ListFacetCacheTest extends TestCase {
 		$this->token = 'v2';
 		$this->read(cache: $cache);
 
-		$this->assertSame(expected: 2, actual: $this->computed);
+		$this->assertSame(2, $this->computed);
 	}//end testAWriteToTheScopeMakesTheNextReadCompute()
 
 	/**
@@ -197,14 +197,14 @@ class ListFacetCacheTest extends TestCase {
 		$this->read(cache: $cache);
 		$this->groups = ['staff', 'managers'];
 		$this->read(cache: $cache);
-		$this->assertSame(expected: 2, actual: $this->computed);
+		$this->assertSame(2, $this->computed);
 
 		$this->read(cache: $cache, organisation: 'org-b');
-		$this->assertSame(expected: 3, actual: $this->computed);
+		$this->assertSame(3, $this->computed);
 
 		$this->groups = ['managers', 'staff'];
 		$this->read(cache: $cache);
-		$this->assertSame(expected: 3, actual: $this->computed, message: 'group order does not matter');
+		$this->assertSame(3, $this->computed, 'group order does not matter');
 	}//end testTheCallersGroupsAndOrganisationAreInTheKey()
 
 	/**
@@ -218,6 +218,6 @@ class ListFacetCacheTest extends TestCase {
 		$this->read(cache: $cache);
 		$this->read(cache: $cache, query: ['_facets' => ['status' => ['type' => 'terms']]] + self::QUERY);
 
-		$this->assertSame(expected: 2, actual: $this->computed);
+		$this->assertSame(2, $this->computed);
 	}//end testAnotherFacetConfigurationIsAnotherQuestion()
 }//end class

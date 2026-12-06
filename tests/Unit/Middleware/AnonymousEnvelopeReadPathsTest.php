@@ -423,9 +423,9 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testAnAnonymousAnswerCarriesNoUserId(string $path): void {
 		$received = $this->received(path: $path, signedIn: false);
 
-		$this->assertStringContainsString(needle: 'A public record', haystack: $received);
-		$this->assertStringContainsString(needle: 'org-1', haystack: $received);
-		$this->assertStringNotContainsString(needle: self::USER_ID, haystack: $received);
+		$this->assertStringContainsString('A public record', $received);
+		$this->assertStringContainsString('org-1', $received);
+		$this->assertStringNotContainsString(self::USER_ID, $received);
 	}//end testAnAnonymousAnswerCarriesNoUserId()
 
 	/**
@@ -435,8 +435,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	 */
 	public function testAnAnonymousGraphQlAnswerCarriesNoOwner(): void {
 		$this->assertSame(
-			expected: ['title' => 'A public record', '_owner' => null, 'madeBy' => null],
-			actual: $this->graphQlResult(signedIn: false)['data']['document']
+			['title' => 'A public record', '_owner' => null, 'madeBy' => null],
+			$this->graphQlResult(signedIn: false)['data']['document']
 		);
 	}//end testAnAnonymousGraphQlAnswerCarriesNoOwner()
 
@@ -448,8 +448,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testAnAnonymousRuleStillReadsTheOwner(): void {
 		$this->graphQlResult(signedIn: false);
 
-		$this->assertSame(expected: self::USER_ID, actual: $this->ruleSaw['@self']['owner']);
-		$this->assertSame(expected: self::USER_ID, actual: $this->ruleSaw['_owner']);
+		$this->assertSame(self::USER_ID, $this->ruleSaw['@self']['owner']);
+		$this->assertSame(self::USER_ID, $this->ruleSaw['_owner']);
 	}//end testAnAnonymousRuleStillReadsTheOwner()
 
 	/**
@@ -473,8 +473,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: json_decode((string)file_get_contents(self::GOLDEN), true),
-			actual: $answers
+			json_decode((string)file_get_contents(self::GOLDEN), true),
+			$answers
 		);
 	}//end testTheSignedInAnswersMatchTheGolden()
 
@@ -494,10 +494,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 			new JSONResponse(['results' => [$record]])
 		);
 
-		$this->assertArrayNotHasKey(key: 'owner', array: $answer->getData()['results'][0]['@self']);
-		$this->assertSame(expected: self::USER_ID, actual: $record->getMatchEnvelope()['@self']['owner']);
-		$this->assertSame(expected: $before, actual: $record->getMatchEnvelope());
-		$this->assertSame(expected: self::USER_ID, actual: $record->jsonSerialize()['@self']['owner']);
+		$this->assertArrayNotHasKey('owner', $answer->getData()['results'][0]['@self']);
+		$this->assertSame(self::USER_ID, $record->getMatchEnvelope()['@self']['owner']);
+		$this->assertSame($before, $record->getMatchEnvelope());
+		$this->assertSame(self::USER_ID, $record->jsonSerialize()['@self']['owner']);
 	}//end testRedactingLeavesTheRecordsMatchEnvelopeWhole()
 
 	/**
@@ -510,10 +510,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 		$controller = $this->createMock(Controller::class);
 
 		$ocs = $middleware->afterController($controller, 'x', new DataResponse(['@self' => ['owner' => self::USER_ID]]));
-		$this->assertSame(expected: ['@self' => []], actual: $ocs->getData());
+		$this->assertSame(['@self' => []], $ocs->getData());
 
 		$download = new DataDownloadResponse('{}', 'f.json', 'application/json');
-		$this->assertSame(expected: $download, actual: $middleware->afterController($controller, 'x', $download));
+		$this->assertSame($download, $middleware->afterController($controller, 'x', $download));
 	}//end testOnlyDataAnswersAreRedacted()
 
 	/**
@@ -528,8 +528,8 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 
 		$received = $middleware->afterController($this->createMock(Controller::class), 'x', $answer);
 
-		$this->assertSame(expected: $answer, actual: $received);
-		$this->assertSame(expected: $record, actual: $received->getData()['results'][0]);
+		$this->assertSame($answer, $received);
+		$this->assertSame($record, $received->getData()['results'][0]);
 	}//end testASignedInAnswerIsNotRewritten()
 
 	/**
@@ -542,7 +542,7 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testTheExportIsPublicOnlyWithItsOwnLimit(): void {
 		$route = new ReflectionMethod(ObjectExportController::class, 'export');
 
-		$this->assertStringContainsString(needle: '@PublicPage', haystack: (string)$route->getDocComment());
+		$this->assertStringContainsString('@PublicPage', (string)$route->getDocComment());
 		$limits = $route->getAttributes(\OCP\AppFramework\Http\Attribute\AnonRateLimit::class);
 		$this->assertCount(1, $limits);
 		$this->assertSame(['limit' => 10, 'period' => 60], $limits[0]->getArguments());
@@ -563,10 +563,10 @@ class AnonymousEnvelopeReadPathsTest extends TestCase {
 	public function testRoutesOutsideTheMiddlewareStayBehindALogin(string $controller, string $method): void {
 		$route = new ReflectionMethod($controller, $method);
 
-		$this->assertStringNotContainsString(needle: '@PublicPage', haystack: (string)$route->getDocComment());
+		$this->assertStringNotContainsString('@PublicPage', (string)$route->getDocComment());
 		$this->assertSame(
-			expected: [],
-			actual: $route->getAttributes(\OCP\AppFramework\Http\Attribute\PublicPage::class)
+			[],
+			$route->getAttributes(\OCP\AppFramework\Http\Attribute\PublicPage::class)
 		);
 	}//end testRoutesOutsideTheMiddlewareStayBehindALogin()
 

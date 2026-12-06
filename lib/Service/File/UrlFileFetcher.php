@@ -71,6 +71,7 @@ class UrlFileFetcher implements UrlFileFetchInterface {
 	 * @spec openspec/specs/file-actions/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The address guard is SecurityService's static check, shared by every fetch.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $strict keeps the property path's long-standing lenient contract on the same fetch.
 	 */
 	public function fetch(string $url, int $maxBytes, bool $strict = true): string {
 		try {

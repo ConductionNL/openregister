@@ -4,7 +4,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			schemaStore.schemaPropertyKey
 				? t('openregister', 'Edit Property \'{key}\' of \'{title}\'', {
@@ -965,18 +965,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
+import { CnDialog, CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePicker,
-	NcDialog,
 	NcInputField,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1168,7 +1167,7 @@ function requestState() {
 export default {
 	name: 'EditSchemaProperty',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,

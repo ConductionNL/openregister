@@ -59,7 +59,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 		$ours = $this->object(uuid: 'ours-1', schema: '3', organisation: 'org-a');
 		$theirs = $this->object(uuid: 'theirs-1', schema: '3', organisation: 'org-b');
 
-		$magic = $this->createMock(originalClassName: MagicMapper::class);
+		$magic = $this->createMock(MagicMapper::class);
 		// The single-object read applies the organisation filter: another organisation's object is not found.
 		$magic->method('find')->willReturnCallback(
 			static function (string|int $identifier, ...$rest) use ($lead, $ours): ObjectEntity {
@@ -76,7 +76,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 		// The per-table query applies the organisation filter: the other organisation's object is not in its answer.
 		$magic->method('findAllInRegisterSchemaTable')->willReturn([$ours]);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturnCallback(
 			static function ($id): Register {
 				$register = new Register();
@@ -84,7 +84,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 				return $register;
 			}
 		);
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			static function ($id): Schema {
 				$schema = new Schema();
@@ -93,7 +93,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 			}
 		);
 
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('isAdmin')->willReturn(false);
 		$rbac->method('getCurrentUserId')->willReturn('bob');
 		// A schema without authorization rules: hasRowPermission() admits every caller.
@@ -106,7 +106,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 				registers: $registerMapper
 			),
 			rbacHandler: $rbac,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$result = $handler->getUses(lookup: (new RelationLookup(objectId: 'lead-1'))->filteredBy(rbac: true, multitenancy: $multitenancy));
@@ -139,7 +139,7 @@ class RelationHandlerOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherOrganisationsObjectIsLeftOut(): void {
-		$this->assertSame(expected: ['ours-1'], actual: $this->uses(multitenancy: true));
+		$this->assertSame(['ours-1'], $this->uses(multitenancy: true));
 	}//end testAnotherOrganisationsObjectIsLeftOut()
 
 	/**
@@ -148,6 +148,6 @@ class RelationHandlerOrganisationTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutMultitenancyTheFoundRowsAreKept(): void {
-		$this->assertSame(expected: ['ours-1', 'theirs-1'], actual: $this->uses(multitenancy: false));
+		$this->assertSame(['ours-1', 'theirs-1'], $this->uses(multitenancy: false));
 	}//end testWithoutMultitenancyTheFoundRowsAreKept()
 }//end class

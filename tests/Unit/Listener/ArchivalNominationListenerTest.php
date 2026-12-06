@@ -63,7 +63,7 @@ class ArchivalNominationListenerTest extends TestCase {
 			->onlyMethods(['find'])
 			->getMock();
 		$schemaMapper->method('find')->willReturn(
-			$this->getMockBuilder(Schema::class)->disableOriginalConstructor()->getMock()
+			new Schema()
 		);
 
 		$this->listener = new ArchivalNominationListener(

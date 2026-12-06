@@ -200,15 +200,8 @@ class GrantRuleFit {
 			return ['app', substr($principal, strlen('app:'))];
 		}
 
-		$entries = [$entry];
-		if (is_array($entry) === true && array_is_list($entry) === true) {
-			$entries = $entry;
-		}
-
-		foreach ($entries as $candidate) {
-			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
-				return ['user', $principal];
-			}
+		if (self::entryNamesUser(principal: $principal, entry: $entry) === true) {
+			return ['user', $principal];
 		}
 
 		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
@@ -217,4 +210,27 @@ class GrantRuleFit {
 
 		return ['group', $principal];
 	}//end principalOf()
+
+	/**
+	 * Whether the entry, or one of a role's holders, names the principal as a user (`{user: <id>}`).
+	 *
+	 * @param string $principal The principal.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return bool
+	 */
+	private static function entryNamesUser(string $principal, mixed $entry): bool {
+		$entries = [$entry];
+		if (is_array($entry) === true && array_is_list($entry) === true) {
+			$entries = $entry;
+		}
+
+		foreach ($entries as $candidate) {
+			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end entryNamesUser()
 }//end class

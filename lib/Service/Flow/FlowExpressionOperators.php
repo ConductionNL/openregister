@@ -58,7 +58,7 @@ final class FlowExpressionOperators {
 			'trim' => static fn ($a) => trim((string)$a),
 			'split' => static fn ($a, $sep = ',') => explode((string)$sep, (string)$a),
 			'join' => static fn ($a, $sep = ',') => implode((string)$sep, (array)$a),
-			'replace' => static fn ($a, $s, $r) => str_replace((string)$s, (string)$r, (string)$a),
+			'replace' => static fn ($subject, $search, $replace) => str_replace((string)$search, (string)$replace, (string)$subject),
 			'matches' => self::matches(...),
 		];
 	}//end strings()
@@ -113,6 +113,7 @@ final class FlowExpressionOperators {
 	 * @param mixed $pattern The PCRE pattern.
 	 *
 	 * @return boolean True on a match.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function matches($a, $pattern): bool {
 		return @preg_match((string)$pattern, (string)$a) === 1;

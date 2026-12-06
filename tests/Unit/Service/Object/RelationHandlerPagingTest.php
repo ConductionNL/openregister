@@ -62,9 +62,9 @@ class RelationHandlerPagingTest extends TestCase {
 
 		$page = $paged->invoke($handler, ['a', 'b', 'c', 'd'], $query);
 
-		self::assertSame(expected: ($query['_limit'] ?? 30), actual: $page['limit']);
-		self::assertSame(expected: ($query['_offset'] ?? 0), actual: $page['offset']);
-		self::assertSame(expected: 4, actual: $page['total']);
-		self::assertSame(expected: array_slice(['a', 'b', 'c', 'd'], $offset, $limit), actual: $page['results']);
+		self::assertSame(($query['_limit'] ?? 30), $page['limit']);
+		self::assertSame(($query['_offset'] ?? 0), $page['offset']);
+		self::assertSame(4, $page['total']);
+		self::assertSame(array_slice(['a', 'b', 'c', 'd'], $offset, $limit), $page['results']);
 	}//end testPagingParametersAreNumbers()
 }//end class

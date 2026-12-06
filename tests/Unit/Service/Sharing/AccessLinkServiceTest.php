@@ -374,7 +374,7 @@ class AccessLinkServiceTest extends TestCase {
 	public function testFourUsesOfOneLinkWriteFourEntriesNamingTheLink(): void {
 		$link = $this->liveLink();
 		$link->setLabel('Advice request');
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		$actors = [];
 		$addresses = [];

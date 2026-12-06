@@ -3,7 +3,7 @@ import { translate as t } from '@nextcloud/l10n'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Manage Organisation Roles')"
 		size="normal"
 		@update:open="handleDialogClose">
@@ -98,15 +98,15 @@ import { translate as t } from '@nextcloud/l10n'
 				{{ t('openregister', 'Save Roles') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -172,7 +172,7 @@ function groupOptions(groupIds) {
 export default {
 	name: 'ManageOrganisationRoles',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

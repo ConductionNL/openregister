@@ -52,6 +52,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -101,7 +102,7 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			windowService: $this->createMock(DeletionWindowService::class)
 		);
@@ -194,9 +195,7 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 		];
 	}//end identifierRoutes()
 
-	/**
-	 * @dataProvider identifierRoutes
-	 */
+	#[DataProvider('identifierRoutes')]
 	public function testEveryIdentifierRouteAnswers409ForADuplicatedSlug(string $route): void {
 		$objectService = $this->ambiguousService();
 		$controller = $this->controller($objectService);
@@ -233,9 +232,8 @@ class ObjectsControllerAmbiguousSlugTest extends TestCase {
 	 * Review finding (Robert, 30-10): PATCH must not answer 409 when the caller
 	 * can read none of the holders. It reads only the caller's own filtered set,
 	 * as PUT does.
-	 *
-	 * @dataProvider patchRoutes
 	 */
+	#[DataProvider('patchRoutes')]
 	public function testPatchDecidesAnAmbiguousSlugOnWhatTheCallerMayRead(string $route): void {
 		$ambiguous = new MultipleObjectsReturnedException('Identifier "hello-world" matches more than one object in this register and schema');
 		$objectService = $this->createMock(ObjectService::class);

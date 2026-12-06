@@ -51,12 +51,12 @@ class PropertyAuthorizationTest extends TestCase {
 	public function testHasAnyWhenOnePropertyCarriesABlockOrScope(): void {
 		$authorization = new PropertyAuthorization();
 
-		$this->assertTrue(condition: $authorization->hasAny(properties: self::PROPERTIES));
-		$this->assertTrue(condition: $authorization->hasAny(properties: ['salaris' => ['scope' => 'hr']]));
-		$this->assertFalse(condition: $authorization->hasAny(properties: ['leeg' => ['authorization' => []], 'spaties' => ['scope' => ' ']]));
-		$this->assertFalse(condition: $authorization->hasAny(properties: ['scope' => ['scope' => 12]]));
-		$this->assertFalse(condition: $authorization->hasAny(properties: []));
-		$this->assertFalse(condition: $authorization->hasAny(properties: null));
+		$this->assertTrue($authorization->hasAny(properties: self::PROPERTIES));
+		$this->assertTrue($authorization->hasAny(properties: ['salaris' => ['scope' => 'hr']]));
+		$this->assertFalse($authorization->hasAny(properties: ['leeg' => ['authorization' => []], 'spaties' => ['scope' => ' ']]));
+		$this->assertFalse($authorization->hasAny(properties: ['scope' => ['scope' => 12]]));
+		$this->assertFalse($authorization->hasAny(properties: []));
+		$this->assertFalse($authorization->hasAny(properties: null));
 	}//end testHasAnyWhenOnePropertyCarriesABlockOrScope()
 
 	/**
@@ -68,10 +68,10 @@ class PropertyAuthorizationTest extends TestCase {
 		$authorization = new PropertyAuthorization();
 
 		$this->assertSame(
-			expected: ['read' => ['privacy'], 'update' => ['privacy']],
-			actual: $authorization->forProperty(properties: self::PROPERTIES, propertyName: 'bsn')
+			['read' => ['privacy'], 'update' => ['privacy']],
+			$authorization->forProperty(properties: self::PROPERTIES, propertyName: 'bsn')
 		);
-		$this->assertSame(expected: ['read' => ['admin']], actual: $authorization->forProperty(properties: self::PROPERTIES, propertyName: 'beide'));
+		$this->assertSame(['read' => ['admin']], $authorization->forProperty(properties: self::PROPERTIES, propertyName: 'beide'));
 	}//end testAWrittenBlockWins()
 
 	/**
@@ -81,8 +81,8 @@ class PropertyAuthorizationTest extends TestCase {
 	 */
 	public function testAScopeCompilesIntoReadAndUpdate(): void {
 		$this->assertSame(
-			expected: ['read' => ['hr'], 'update' => ['hr']],
-			actual: (new PropertyAuthorization())->forProperty(properties: self::PROPERTIES, propertyName: 'salaris')
+			['read' => ['hr'], 'update' => ['hr']],
+			(new PropertyAuthorization())->forProperty(properties: self::PROPERTIES, propertyName: 'salaris')
 		);
 	}//end testAScopeCompilesIntoReadAndUpdate()
 
@@ -95,10 +95,10 @@ class PropertyAuthorizationTest extends TestCase {
 		$authorization = new PropertyAuthorization();
 
 		foreach (['leeg', 'spaties', 'naam', 'kapot', 'onbekend'] as $name) {
-			$this->assertNull(actual: $authorization->forProperty(properties: self::PROPERTIES, propertyName: $name), message: $name);
+			$this->assertNull($authorization->forProperty(properties: self::PROPERTIES, propertyName: $name), $name);
 		}
 
-		$this->assertNull(actual: $authorization->forProperty(properties: null, propertyName: 'bsn'));
+		$this->assertNull($authorization->forProperty(properties: null, propertyName: 'bsn'));
 	}//end testAnUnprotectedPropertyHasNone()
 
 	/**
@@ -109,9 +109,9 @@ class PropertyAuthorizationTest extends TestCase {
 	public function testAllListsTheProtectedProperties(): void {
 		$all = (new PropertyAuthorization())->all(properties: self::PROPERTIES);
 
-		$this->assertSame(expected: ['bsn', 'salaris', 'beide'], actual: array_keys($all));
-		$this->assertSame(expected: ['read' => ['hr'], 'update' => ['hr']], actual: $all['salaris']);
-		$this->assertSame(expected: ['read' => ['admin']], actual: $all['beide']);
-		$this->assertSame(expected: [], actual: (new PropertyAuthorization())->all(properties: null));
+		$this->assertSame(['bsn', 'salaris', 'beide'], array_keys($all));
+		$this->assertSame(['read' => ['hr'], 'update' => ['hr']], $all['salaris']);
+		$this->assertSame(['read' => ['admin']], $all['beide']);
+		$this->assertSame([], (new PropertyAuthorization())->all(properties: null));
 	}//end testAllListsTheProtectedProperties()
 }//end class

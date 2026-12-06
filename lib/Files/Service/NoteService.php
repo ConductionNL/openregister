@@ -485,23 +485,9 @@ class NoteService implements NoteServiceInterface {
 			throw new Exception('Note not found', 404);
 		}
 
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($audience !== [] && $edit->visibility !== null
-			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
+		$this->assertMayEdit(comment: $comment, audience: $audience, edit: $edit, userId: $user->getUID(), noteId: $noteId);
 
 		if ($edit->message !== null) {
-			if ($comment->getActorId() !== $user->getUID() && $edit->mayManage === false) {
-				throw new NoteEditForbiddenException();
-			}
-
 			$this->versions->record(previous: $comment, editedBy: $user->getUID());
 
 			$comment->setMessage($edit->message);
@@ -517,6 +503,39 @@ class NoteService implements NoteServiceInterface {
 
 		return $notes[0];
 	}//end editNote()
+
+	/**
+	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
+	 * someone who neither wrote the note nor manages the object.
+	 *
+	 * @param IComment      $comment  The note.
+	 * @param array<string> $audience The note's audience groups.
+	 * @param NoteEdit      $edit     The edit.
+	 * @param string        $userId   The editor.
+	 * @param int           $noteId   The note id.
+	 *
+	 * @return void
+	 *
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
+	 */
+	private function assertMayEdit(IComment $comment, array $audience, NoteEdit $edit, string $userId, int $noteId): void {
+		if ($this->lockService->isLocked(comment: $comment) === true) {
+			throw new NoteLockedException(noteId: $noteId);
+		}
+
+		// A note for named groups stays internal: making it public would hand
+		// it to every reader the groups were named to keep out.
+		if ($audience !== [] && $edit->visibility !== null
+			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
+		) {
+			throw new NoteEditForbiddenException();
+		}
+
+		if ($edit->message !== null && $comment->getActorId() !== $userId && $edit->mayManage === false) {
+			throw new NoteEditForbiddenException();
+		}
+	}//end assertMayEdit()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.

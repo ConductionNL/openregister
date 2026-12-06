@@ -17,6 +17,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -102,9 +103,8 @@ class DraftOwnerTest extends TestCase {
 
 	/**
 	 * Malformed scope values are refused before anything is read or written.
-	 *
-	 * @dataProvider malformed
 	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedScopeValueIsRefused(string $scope, string $reference): void {
 		$this->expectException(InvalidArgumentException::class);
 		DraftOwner::scoped(scope: $scope, reference: $reference);

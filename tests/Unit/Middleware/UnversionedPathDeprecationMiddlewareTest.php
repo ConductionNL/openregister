@@ -40,12 +40,12 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	 * @return array<string, string> The response headers.
 	 */
 	private function headersFor(string $path, ?JSONResponse $response=null): array {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 		$request->method('getRequestUri')->willReturn('/index.php' . $path . '?_limit=5');
 
 		$response = (new UnversionedPathDeprecationMiddleware(request: $request))->afterController(
-			controller: $this->createMock(originalClassName: Controller::class),
+			controller: $this->createMock(Controller::class),
 			methodName: 'index',
 			response: ($response ?? new JSONResponse(data: ['ok' => true]))
 		);
@@ -61,12 +61,12 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	public function testAnUnversionedPathIsDeprecated(): void {
 		$headers = $this->headersFor(path: '/apps/openregister/api/objects/a/b/c/filesMultipart');
 
-		$this->assertSame(expected: '@1794441600', actual: $headers['Deprecation']);
+		$this->assertSame('@1794441600', $headers['Deprecation']);
 		$this->assertSame(
-			expected: '</index.php/apps/openregister/api/v1/objects/a/b/c/files-multipart>; rel="successor-version"',
-			actual: $headers['Link']
+			'</index.php/apps/openregister/api/v1/objects/a/b/c/files-multipart>; rel="successor-version"',
+			$headers['Link']
 		);
-		$this->assertSame(expected: 'Mon, 01 Mar 2027 00:00:00 GMT', actual: $headers['Sunset']);
+		$this->assertSame('Mon, 01 Mar 2027 00:00:00 GMT', $headers['Sunset']);
 	}//end testAnUnversionedPathIsDeprecated()
 
 	/**
@@ -77,8 +77,8 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	public function testTheSunsetIsTheFirstOfMarch2027(): void {
 		$sunset = \DateTimeImmutable::createFromFormat(format: \DateTimeInterface::RFC7231, datetime: ApiPathAliases::SUNSET);
 
-		$this->assertNotFalse(condition: $sunset);
-		$this->assertSame(expected: '2027-03-01T00:00:00+00:00', actual: $sunset->format(format: \DateTimeInterface::ATOM));
+		$this->assertNotFalse($sunset);
+		$this->assertSame('2027-03-01T00:00:00+00:00', $sunset->format(format: \DateTimeInterface::ATOM));
 	}//end testTheSunsetIsTheFirstOfMarch2027()
 
 	/**
@@ -89,8 +89,8 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 	public function testOtherPathsAreNotMarked(): void {
 		foreach (['/apps/openregister/api/v1/objects/a/b', '/apps/openregister/api/mcp', '/apps/openregister/registers', ''] as $path) {
 			$headers = $this->headersFor(path: $path);
-			$this->assertArrayNotHasKey(key: 'Deprecation', array: $headers, message: $path);
-			$this->assertArrayNotHasKey(key: 'Sunset', array: $headers, message: $path);
+			$this->assertArrayNotHasKey('Deprecation', $headers, $path);
+			$this->assertArrayNotHasKey('Sunset', $headers, $path);
 		}
 	}//end testOtherPathsAreNotMarked()
 
@@ -106,9 +106,9 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 
 		$headers = $this->headersFor(path: '/apps/openregister/api/objects/a/b/c/favourite', response: $response);
 
-		$this->assertSame(expected: 'true', actual: $headers['Deprecation']);
-		$this->assertSame(expected: '</apps/openregister/api/objects/a/b/c/watch>; rel="successor-version"', actual: $headers['Link']);
-		$this->assertSame(expected: 'Mon, 01 Mar 2027 00:00:00 GMT', actual: $headers['Sunset']);
+		$this->assertSame('true', $headers['Deprecation']);
+		$this->assertSame('</apps/openregister/api/objects/a/b/c/watch>; rel="successor-version"', $headers['Link']);
+		$this->assertSame('Mon, 01 Mar 2027 00:00:00 GMT', $headers['Sunset']);
 	}//end testAControllerSetSuccessorIsKept()
 
 	/**
@@ -122,7 +122,7 @@ class UnversionedPathDeprecationMiddlewareTest extends TestCase {
 
 		$headers = $this->headersFor(path: '/apps/openregister/api/objects/a/b', response: $response);
 
-		$this->assertSame(expected: 'Fri, 01 Jan 2027 00:00:00 GMT', actual: $headers['Sunset']);
-		$this->assertSame(expected: '@1794441600', actual: $headers['Deprecation']);
+		$this->assertSame('Fri, 01 Jan 2027 00:00:00 GMT', $headers['Sunset']);
+		$this->assertSame('@1794441600', $headers['Deprecation']);
 	}//end testAControllerSetSunsetIsKept()
 }//end class

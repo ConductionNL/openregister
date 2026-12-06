@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Settings\SchemaCacheClearers;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,9 +64,7 @@ class CacheSettingsHandlerStatsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCacheStatsGolden(string $source, array $stats, bool $distributed): void {
 		$handler = $this->createMock(CacheHandlerInterface::class);
 		if ($source === 'throws') {

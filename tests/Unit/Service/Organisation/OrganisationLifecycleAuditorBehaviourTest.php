@@ -59,7 +59,7 @@ class OrganisationLifecycleAuditorBehaviourTest extends TestCase {
 		return new OrganisationLifecycleAuditor(
 			auditEntries: new AuditEntryWriter(mapper: $mapper),
 			userSession: $session,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end auditor()
 

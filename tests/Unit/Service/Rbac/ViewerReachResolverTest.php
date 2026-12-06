@@ -229,7 +229,7 @@ class ViewerReachResolverTest extends TestCase {
 			change: new AlertRecipientChange(alert: ['recipients' => ['user:pieter']], previous: [])
 		);
 
-		$this->assertSame(expected: ['user:pieter'], actual: $refused);
+		$this->assertSame(['user:pieter'], $refused);
 	}//end testARecipientWhoseGroupsCannotBeReadIsRefused()
 
 	/**

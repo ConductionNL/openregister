@@ -67,20 +67,17 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\FieldEncryptionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
-use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRules;
 use OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext;
-use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\EmptyValues;
 use OCA\OpenRegister\Service\Object\SaveObject\ImageObjectForm;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseRelations;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseWriteBack;
 use OCA\OpenRegister\Service\Object\SaveObject\InverseRelationWrite;
-use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
-use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileProperties;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectFileWrite;
@@ -152,9 +149,7 @@ use Throwable;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -393,25 +388,18 @@ class SaveObject implements SaveObjectInterface {
 	private readonly MagicMapperInterface $unifiedObjectMapper;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * Property handlers (metadata, files, linked entities, computed fields), the services bundle's own group.
 	 *
-	 * @var MetadataHydrationHandler
+	 * @var SaveObjectPropertyHandlers
 	 */
-	private readonly MetadataHydrationHandler $metaHydrationHandler;
+	private readonly SaveObjectPropertyHandlers $properties;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * Value handlers (translations, field encryption), the services bundle's own group.
 	 *
-	 * @var FilePropertyHandler
+	 * @var SaveObjectValueHandlers
 	 */
-	private readonly FilePropertyHandler $filePropertyHandler;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var LinkedEntityPropertyHandler
-	 */
-	private readonly LinkedEntityPropertyHandler $linkedEntityHandler;
+	private readonly SaveObjectValueHandlers $values;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -472,34 +460,6 @@ class SaveObject implements SaveObjectInterface {
 	/**
 	 * Collaborator, taken from the services bundle.
 	 *
-	 * @var ComputedFieldHandler
-	 */
-	private readonly ComputedFieldHandler $computedFieldHandler;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var TranslationHandler
-	 */
-	private readonly TranslationHandler $translationHandler;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var SourceLanguagesInterface
-	 */
-	private readonly SourceLanguagesInterface $translationProjectionService;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var DerivedTranslationsInterface
-	 */
-	private readonly DerivedTranslationsInterface $translationStatusService;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
 	 * @var LoggerInterface
 	 */
 	private readonly LoggerInterface $logger;
@@ -538,13 +498,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @var \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null
 	 */
 	private readonly ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry $objectSourceRegistry;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var FieldEncryptionHandler|null
-	 */
-	private readonly ?FieldEncryptionHandler $fieldEncryptionHandler;
 
 	/**
 	 * Which flow run is writing, taken from the services bundle.
@@ -590,8 +543,8 @@ class SaveObject implements SaveObjectInterface {
 		$mappers = $services->persistence->mappers;
 		$records = $services->persistence->records;
 		$runtime = $services->persistence->runtime;
-		$properties = $services->handlers->properties;
-		$values = $services->handlers->values;
+		$this->properties = $services->handlers->properties;
+		$this->values = $services->handlers->values;
 		$platform = $services->platform;
 		$tenancy = $services->tenancy;
 		$this->objectEntityMapper = $mappers->catalog->tables();
@@ -606,14 +559,6 @@ class SaveObject implements SaveObjectInterface {
 		$this->objectSourceRegistry = $runtime->objectSourceRegistry;
 		$this->runContext = $runtime->runContext;
 		$this->container = $runtime->container;
-		$this->metaHydrationHandler = $properties->metaHydrationHandler;
-		$this->filePropertyHandler = $properties->filePropertyHandler;
-		$this->linkedEntityHandler = $properties->linkedEntityHandler;
-		$this->computedFieldHandler = $properties->computedFieldHandler;
-		$this->translationHandler = $values->translationHandler;
-		$this->translationProjectionService = $values->translationProjectionService;
-		$this->translationStatusService = $values->translationStatusService;
-		$this->fieldEncryptionHandler = $values->fieldEncryptionHandler;
 		$this->userSession = $platform->userSession;
 		$this->urlGenerator = $platform->urlGenerator;
 		$this->logger = $platform->logger;
@@ -627,7 +572,7 @@ class SaveObject implements SaveObjectInterface {
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
 		$this->slugHandler = new ObjectSlugHandler(
 			store: new ObjectSlugStore(magicMapper: $this->objectEntityMapper, registerMapper: $this->registerMapper, log: $slugLog),
-			source: new ObjectSlugSource(hydrator: $this->metaHydrationHandler),
+			source: new ObjectSlugSource(hydrator: $this->properties->metaHydrationHandler),
 			log: $slugLog
 		);
 	}//end __construct()
@@ -939,9 +884,9 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function outdatedTranslations(): OutdatedTranslations {
 		return new OutdatedTranslations(
-			translations: $this->translationHandler,
-			projection: $this->translationProjectionService,
-			status: $this->translationStatusService,
+			translations: $this->values->translationHandler,
+			projection: $this->values->translationProjectionService,
+			status: $this->values->translationStatusService,
 			logger: $this->logger
 		);
 	}//end outdatedTranslations()
@@ -952,7 +897,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return ObjectFileProperties
 	 */
 	private function objectFiles(): ObjectFileProperties {
-		return new ObjectFileProperties(files: $this->filePropertyHandler, objects: $this->objectEntityMapper, logger: $this->logger);
+		return new ObjectFileProperties(files: $this->properties->filePropertyHandler, objects: $this->objectEntityMapper, logger: $this->logger);
 	}//end objectFiles()
 
 	/**
@@ -1010,7 +955,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return PropertyDefaults
 	 */
 	private function propertyDefaults(): PropertyDefaults {
-		return $this->propertyDefaults ??= new PropertyDefaults(hydration: $this->metaHydrationHandler, urls: $this->urlGenerator);
+		return $this->propertyDefaults ??= new PropertyDefaults(hydration: $this->properties->metaHydrationHandler, urls: $this->urlGenerator);
 	}//end propertyDefaults()
 
 	/**
@@ -1178,10 +1123,10 @@ class SaveObject implements SaveObjectInterface {
 		$objectData = $entity->getObject();
 
 		// Delegate simple metadata extraction (name, description, summary, slug) to handler.
-		$this->metaHydrationHandler->hydrateObjectMetadata(entity: $entity, schema: $schema);
+		$this->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $entity, schema: $schema);
 
 		if ($field !== null) {
-			$value = $this->metaHydrationHandler->getValueFromPath(data: $objectData, path: $field);
+			$value = $this->properties->metaHydrationHandler->getValueFromPath(data: $objectData, path: $field);
 			(new ObjectImage(logger: $this->logger))->apply(object: $entity, value: $value);
 		}
 	}//end hydrateObjectMetadata()
@@ -1317,6 +1262,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The processed data with cascaded objects removed
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadeObjects(CascadeRun $run, Schema $schema): array {
 		try {
@@ -1416,6 +1363,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not create the nested object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadePropertyObject(CascadeRun $run, array $objectData): void {
 		try {
@@ -1462,6 +1411,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not create a nested object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadeArrayProperty(CascadeRun $run): void {
 		if (is_array($run->data[$run->property] ?? null) === false) {
@@ -1515,6 +1466,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyArrayCascadeResult(CascadeRun $run, array $createdUuids): void {
 		if ($run->isRelated === true) {
@@ -1580,6 +1533,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRelatedCascadeResult(CascadeRun $run, array $createdUuids): void {
 		$existingUuids = array_filter(
@@ -1643,6 +1598,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The candidate objects that are not plain ids, keys kept.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function nestedObjectsToCreate(array $propData): array {
 		if (array_is_list($propData) === false) {
@@ -1752,6 +1709,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True when the object is to be created.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function isCascadableSingleObject(NestedObjectTarget $target, array $object): bool {
 		// Validate that we have the necessary configuration.
@@ -1778,6 +1737,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The object, with the parent reference when inversedBy is set.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function withParentReference(NestedObjectTarget $target, array $object): array {
 		$inversedBy = $target->definition['inversedBy'] ?? null;
@@ -1834,6 +1795,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception When the schema reference does not resolve, or the caller may not create the object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function saveNestedObject(NestedObjectTarget $target, array $object): ObjectEntity {
 		$register = CascadeItem::register(definition: $target->definition, parentRegister: $target->parent->getRegister());
@@ -2349,6 +2312,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a persisting save while a system operation runs.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
 		return $call->flags->persist === true && SystemOperationContext::isActive() === true;
@@ -2367,6 +2333,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The silent flag follows the save API
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function writesAuditRow(bool $silent): bool {
 		if ($this->isAuditTrailsEnabled() === false) {
@@ -2407,6 +2376,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a cascading property.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function isCascadingDefinition(mixed $definition): bool {
 		if (is_array($definition) === false || isset($definition['type']) === false) {
@@ -2448,6 +2419,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject. CascadeRules
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function healNestedSaveTable(Register $register, Schema $schema, array &$healed, int $depth): void {
 		$key = $register->getId() . '_' . $schema->getId();
@@ -2547,6 +2521,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
@@ -2607,6 +2584,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	private function guardSharedMasterData(ObjectSaveCall $call): void {
 		$writes = ($call->flags->persist === true || $this->previewing === true);
@@ -2651,7 +2630,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function normalizeCallTranslations(ObjectSaveCall $call): void {
-		$call->data = $this->translationHandler->normalizeTranslationsForSave(
+		$call->data = $this->values->translationHandler->normalizeTranslationsForSave(
 			objectData: $call->data,
 			scope: new TranslationScope(schema: $call->schema, register: $call->register),
 			stored: $this->storedDataForTranslationTarget(call: $call)
@@ -2673,7 +2652,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/changes/i18n-api-language-negotiation/tasks.md#phase-2
 	 */
 	private function storedDataForTranslationTarget(ObjectSaveCall $call): array {
-		$target = $this->translationHandler->targetLanguage();
+		$target = $this->values->translationHandler->targetLanguage();
 		if ($target === null || $target === '' || $call->uuid === null) {
 			return [];
 		}
@@ -3260,7 +3239,7 @@ class SaveObject implements SaveObjectInterface {
 			return $data;
 		}
 
-		return $this->filePropertyHandler->processUploadedFiles(
+		return $this->properties->filePropertyHandler->processUploadedFiles(
 			uploadedFiles: $uploadedFiles,
 			data: $data
 		);
@@ -3386,6 +3365,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws LockedException When someone else holds the lock.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedException is built through its named constructor.
 	 */
 	private function refuseLockedByAnother(ObjectEntity $existingObject): void {
 		$currentUser = $this->userSession->getUser();
@@ -3424,6 +3405,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws ObjectStateWriteException When the object is archived or frozen.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectStateWriteException is built through its named constructor.
 	 */
 	private function refuseArchivedOrFrozen(ObjectEntity $existingObject): void {
 		if ($existingObject->isArchived() === true) {
@@ -3454,6 +3437,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws ObjectStateWriteException When the object is preserved and its schema offers the regime.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectStateWriteException is built through its named constructor.
 	 */
 	private function refusePreservedContentWrite(ObjectEntity $existingObject, ?Schema $schema): void {
 		if ($schema === null || $schema->isPreservationEnabled() === false) {
@@ -3691,6 +3676,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If file processing fails
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function handleObjectCreation(ObjectSaveCall $call): ObjectEntity {
 		$preparedObject = $this->prepareNewObject(call: $call);
@@ -3844,6 +3831,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
 		if ($this->writesAuditRow(silent: $call->flags->silent) === false) {
@@ -3882,6 +3871,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Comprehensive preparation requires extended logic
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForCreation(
 		ObjectEntity $objectEntity,
@@ -3946,7 +3939,7 @@ class SaveObject implements SaveObjectInterface {
 		);
 
 		// Extract Nc* property references and populate linked entity metadata columns.
-		$this->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
+		$this->properties->linkedEntityHandler->extractAndPopulate($objectEntity, $schema);
 
 		// Populate TMLO archival metadata defaults if register has TMLO enabled.
 		$this->populateTmloDefaults(objectEntity: $objectEntity, schema: $schema);
@@ -4094,6 +4087,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
 		$existingObject = $preparation->existingObject;
@@ -4213,7 +4210,7 @@ class SaveObject implements SaveObjectInterface {
 		$this->organisationFromProperty()->apply(object: $existingObject, schema: $schema, selfData: $selfData);
 
 		// Extract Nc* property references and populate linked entity metadata columns.
-		$this->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
+		$this->properties->linkedEntityHandler->extractAndPopulate($existingObject, $schema);
 
 		// Validate TMLO metadata if present (status transitions and field values).
 		$this->validateTmloOnUpdate(existingObject: $existingObject, selfData: $selfData);
@@ -4271,6 +4268,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FolderBind is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function setSelfMetadata(ObjectEntity $objectEntity, SelfSubmission $submission): void {
 		$selfData = $submission->selfData;
@@ -5028,6 +5027,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;
@@ -5078,8 +5079,8 @@ class SaveObject implements SaveObjectInterface {
 
 		// Evaluate computed fields with evaluateOn: 'save'.
 		// This computes values from Twig expressions and stores them in the object data.
-		if ($this->computedFieldHandler->hasComputedProperties($schema) === true) {
-			$data = $this->computedFieldHandler->evaluateComputedFields(
+		if ($this->properties->computedFieldHandler->hasComputedProperties($schema) === true) {
+			$data = $this->properties->computedFieldHandler->evaluateComputedFields(
 				data: $data,
 				pass: new ComputedPass(schema: $schema, evaluateOn: 'save')
 			);
@@ -5093,8 +5094,8 @@ class SaveObject implements SaveObjectInterface {
 		// non-reference scalar, and the mapper insert/update writes exactly what it
 		// is given. Schema validation already ran on plaintext upstream in
 		// ObjectService::saveObject(), before this handler is ever invoked.
-		if ($this->fieldEncryptionHandler !== null) {
-			$data = $this->fieldEncryptionHandler->encryptProperties(data: $data, schema: $schema);
+		if ($this->values->fieldEncryptionHandler !== null) {
+			$data = $this->values->fieldEncryptionHandler->encryptProperties(data: $data, schema: $schema);
 		}
 
 		return $data;
@@ -5150,7 +5151,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function hydratesParentName(ObjectEntity $objectEntity, Schema $schema): bool {
 		try {
-			$this->metaHydrationHandler->hydrateObjectMetadata(entity: $objectEntity, schema: $schema);
+			$this->properties->metaHydrationHandler->hydrateObjectMetadata(entity: $objectEntity, schema: $schema);
 			return true;
 		} catch (\Exception $e) {
 			// Non-critical: if hydration fails, cascaded sub-objects will fall back to UUID.

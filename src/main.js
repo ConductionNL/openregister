@@ -1,6 +1,7 @@
 import {
 	buildManifest,
 	CnPageRenderer,
+	createLeanWebHistory,
 	defaultPageTypes,
 	registerBuiltinDashboardWidgets,
 	registerIcons,
@@ -330,7 +331,8 @@ function handlerEntries(handlers) {
 }
 
 const router = createRouter({
-	history: createWebHistory(routerBase()),
+	// The lean history saves the scroll position without a forced layout when the page is left.
+	history: createLeanWebHistory(createWebHistory, routerBase()),
 	routes,
 })
 

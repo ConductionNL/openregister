@@ -368,21 +368,15 @@ class ObjectRetentionHandler implements ArchivalSettingsReaderInterface, Retenti
 	 *
 	 * @return string[] Version information
 	 *
-	 * @throws \RuntimeException If version information retrieval fails
-	 *
 	 * @psalm-return array{appName: 'Open Register', appVersion: '0.2.3'}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function getVersionInfoOnly(): array {
-		try {
-			return [
-				'appName' => 'Open Register',
-				'appVersion' => '0.2.3',
-			];
-		} catch (Exception $e) {
-			throw new RuntimeException('Failed to retrieve version information: ' . $e->getMessage());
-		}
+		return [
+			'appName' => 'Open Register',
+			'appVersion' => '0.2.3',
+		];
 	}//end getVersionInfoOnly()
 
 	/**

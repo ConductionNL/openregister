@@ -3344,8 +3344,8 @@ class ImportHandler {
 	 * An object may name another that comes later in the list, and a listener
 	 * may judge it by a row a sibling writes, so a failure is retried once
 	 * after every other object has been written. Only a second failure is
-	 * recorded, in `failed.objects`, with the reason. Objects without a
-	 * `@self.slug` are not imported here.
+	 * recorded, in `failed.objects`, with the reason. An object without a
+	 * `@self.slug` is not imported: it counts in `skipped.objects`, with a warning.
 	 *
 	 * The acting user is resolved once: on the occ, installer and cron paths
 	 * there is no session, and saveObject()'s folder checks would default-deny.
@@ -3361,6 +3361,11 @@ class ImportHandler {
 		$retry = [];
 		foreach ($this->listedSeedObjects(data: $run->data) as $objectData) {
 			if (empty($objectData['@self']['slug'] ?? null) === true) {
+				$run->result['skipped']['objects']++;
+				$this->logger->warning(
+					message: '[ImportHandler] Listed object skipped: it has no @self.slug to find it by',
+					context: ['file' => __FILE__, 'line' => __LINE__, 'app' => $run->appId, 'uuid' => ($objectData['@self']['id'] ?? null)]
+				);
 				continue;
 			}
 
@@ -6339,7 +6344,8 @@ class ImportHandler {
 	private function newSeedEntity(SeedDataObject $object): ObjectEntity {
 		$objectEntity = new ObjectEntity();
 		$objectEntity->setUuid($object->data['uuid'] ?? \Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-		$objectEntity->setSchema($object->schema->getId());
+		// The object's schema column holds the id as a string.
+		$objectEntity->setSchema((string) $object->schema->getId());
 		$objectEntity->setRegister($object->registerId);
 		$seedData = $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
 		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $seedData));

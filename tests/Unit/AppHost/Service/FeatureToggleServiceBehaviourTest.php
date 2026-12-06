@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Service;
 
 use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
 use OCA\OpenRegister\AppHost\Service\FeatureToggleService;
+use OCA\OpenRegister\AppHost\Service\ToggleSet;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -139,4 +140,35 @@ class FeatureToggleServiceBehaviourTest extends TestCase {
 			);
 		}
 	}//end testTheRefusalCarriesAppAndKey()
+	/**
+	 * updateToggles, called directly, keeps earlier overrides, stores the new ones as booleans and answers the merged map.
+	 *
+	 * @return void
+	 */
+	public function testUpdateTogglesCalledDirectly(): void {
+		$stored = ['feature_toggles' => '{"chat":false}'];
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+		$config->expects($this->once())->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn(new stdClass());
+
+		$after = $this->service($config, $container)->updateToggles(
+			new ToggleSet(app: 'dossiq', declarations: [['key' => 'ai-summary', 'default' => true], ['key' => 'chat', 'default' => true]]),
+			['ai-summary' => 0]
+		);
+
+		$this->assertSame(['ai-summary' => false, 'chat' => false], $after);
+		$this->assertSame('{"chat":false,"ai-summary":false}', $stored['feature_toggles']);
+	}//end testUpdateTogglesCalledDirectly()
 }//end class

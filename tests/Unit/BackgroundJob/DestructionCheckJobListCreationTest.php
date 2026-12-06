@@ -87,7 +87,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	public function testAnEligibleSetIsSavedAsOneListAndAnnounced(): void {
 		$listData = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
 
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class), $this->createMock(ObjectEntity::class)], listData: $listData);
+		$this->runJob(eligible: [new ObjectEntity(), new ObjectEntity()], listData: $listData);
 
 		$this->assertSame([], $this->errors);
 		$this->assertSame(
@@ -106,8 +106,8 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordsDueForAnonymisingJoinTheSameList(): void {
-		$destroy   = $this->createMock(ObjectEntity::class);
-		$anonymise = $this->createMock(ObjectEntity::class);
+		$destroy   = new ObjectEntity();
+		$anonymise = new ObjectEntity();
 		$listData  = ['title' => 'Destruction list', 'objects' => ['uuid-1', 'uuid-2']];
 
 		$this->runJob(eligible: [$destroy], listData: $listData, anonymisable: [$anonymise]);
@@ -138,7 +138,7 @@ class DestructionCheckJobListCreationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAListThatCouldNotBeBuiltSavesNothing(): void {
-		$this->runJob(eligible: [$this->createMock(ObjectEntity::class)], listData: null);
+		$this->runJob(eligible: [new ObjectEntity()], listData: null);
 
 		$this->assertSame([], $this->saves);
 		$this->assertSame([], $this->subjects);

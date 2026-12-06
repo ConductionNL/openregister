@@ -57,8 +57,8 @@ class WooReportControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->report = $this->createMock(originalClassName: WooComplianceReport::class);
-		$this->render = $this->createMock(originalClassName: ReportRenderService::class);
+		$this->report = $this->createMock(WooComplianceReport::class);
+		$this->render = $this->createMock(ReportRenderService::class);
 	}//end setUp()
 
 	/**
@@ -69,14 +69,14 @@ class WooReportControllerTest extends TestCase {
 	 * @return WooReportController
 	 */
 	private function controller(array $params): WooReportController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 		$request->method('getParam')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($params): mixed {
 				return ($params[$key] ?? $default);
 			}
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static function (string $route, array $args): string {
 				return 'https://nc.example/'.$route.'/'.implode('/', $args);
@@ -88,7 +88,7 @@ class WooReportControllerTest extends TestCase {
 			report: $this->report,
 			render: $this->render,
 			urls: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 
@@ -122,9 +122,9 @@ class WooReportControllerTest extends TestCase {
 
 		$response = $this->controller(params: $params)->compliance();
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
-		$this->assertSame(expected: 400, actual: $response->getStatus());
-		$this->assertArrayHasKey(key: 'error', array: $response->getData());
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(400, $response->getStatus());
+		$this->assertArrayHasKey('error', $response->getData());
 	}//end testBadParametersAreA400()
 
 	/**
@@ -134,14 +134,14 @@ class WooReportControllerTest extends TestCase {
 	 */
 	public function testTheDefaultFormatIsTheComplianceJson(): void {
 		$this->report->expects($this->once())->method('compliance')
-			->with('woo', 'besluit', 2026, $this->isInstanceOf(className: WooReportFields::class))
+			->with('woo', 'besluit', 2026, $this->isInstanceOf(WooReportFields::class))
 			->willReturn(['year' => 2026, 'total' => 3]);
 
 		$response = $this->controller(params: ['register' => ' woo ', 'schema' => ' besluit ', 'year' => ' 2026 '])->compliance();
 
-		$this->assertInstanceOf(expected: JSONResponse::class, actual: $response);
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['year' => 2026, 'total' => 3], actual: $response->getData());
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['year' => 2026, 'total' => 3], $response->getData());
 	}//end testTheDefaultFormatIsTheComplianceJson()
 
 	/**
@@ -158,9 +158,9 @@ class WooReportControllerTest extends TestCase {
 
 		$response = $this->controller(params: ['register' => 'woo', 'year' => '2026', 'format' => 'PLOOI'])->compliance();
 
-		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
 		$package = json_decode(json: $response->render(), associative: true);
-		$this->assertSame(expected: 'https://nc.example/openregister.objects.show/woo/besluit/u-1', actual: $package['documents'][0]['ref']);
+		$this->assertSame('https://nc.example/openregister.objects.show/woo/besluit/u-1', $package['documents'][0]['ref']);
 	}//end testPlooiDownloadsThePublicationPackage()
 
 	/**
@@ -176,8 +176,8 @@ class WooReportControllerTest extends TestCase {
 
 		$response = $this->controller(params: ['register' => 'woo', 'year' => '2026', 'format' => 'csv'])->compliance();
 
-		$this->assertInstanceOf(expected: DataDownloadResponse::class, actual: $response);
-		$this->assertSame(expected: "a;b\n", actual: $response->render());
+		$this->assertInstanceOf(DataDownloadResponse::class, $response);
+		$this->assertSame("a;b\n", $response->render());
 	}//end testAReportFormatRendersTheAnnualContent()
 
 	/**
@@ -190,7 +190,7 @@ class WooReportControllerTest extends TestCase {
 
 		$response = $this->controller(params: ['register' => 'nope', 'year' => '2026'])->compliance();
 
-		$this->assertSame(expected: 404, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'Register not found: nope'], actual: $response->getData());
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Register not found: nope'], $response->getData());
 	}//end testAnUnknownRegisterIsA404()
 }//end class

@@ -82,8 +82,8 @@ class UrnServiceMoveTest extends TestCase {
 	 * @return AuditTrail
 	 */
 	private function moved(array $from, array $to): AuditTrail {
-		$entry = $this->createMock(AuditTrail::class);
-		$entry->method('getChanged')->willReturn(['from' => $from, 'to' => $to]);
+		$entry = new AuditTrail();
+		$entry->setChanged(['from' => $from, 'to' => $to]);
 
 		return $entry;
 	}

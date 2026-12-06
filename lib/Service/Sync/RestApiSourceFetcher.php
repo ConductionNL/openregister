@@ -303,12 +303,12 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 			return [];
 		}
 
-		$ts = strtotime($since);
-		if ($ts === false) {
+		$timestamp = strtotime($since);
+		if ($timestamp === false) {
 			return [];
 		}
 
-		return ['If-Modified-Since' => gmdate('D, d M Y H:i:s', $ts) . ' GMT'];
+		return ['If-Modified-Since' => gmdate('D, d M Y H:i:s', $timestamp) . ' GMT'];
 	}//end sinceHeaders()
 
 	/**
@@ -347,7 +347,8 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 		try {
 			return $this->crypto->decrypt($value);
 		} catch (\Throwable $e) {
-			// Value was not encrypted (or key rotated): use as-is.
+			// Value was not encrypted (or key rotated): use as-is. The value itself is never logged.
+			$this->logger->debug('[RestApiSourceFetcher] An auth-config value did not decrypt; using it as stored', ['exception' => $e]);
 			return $value;
 		}
 	}//end decryptValue()
@@ -423,8 +424,8 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	private function linkHeaderNextUrl($response): ?string {
 		// Link: <url>; rel="next".
 		$link = $response->getHeaderLine('Link');
-		if ($link !== '' && preg_match('/<([^>]+)>;\s*rel="next"/', $link, $m) === 1) {
-			return $m[1];
+		if ($link !== '' && preg_match('/<([^>]+)>;\s*rel="next"/', $link, $matches) === 1) {
+			return $matches[1];
 		}
 
 		return null;

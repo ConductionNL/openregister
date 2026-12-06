@@ -40,7 +40,7 @@ class ImageRegionNotBurnableException extends RuntimeException {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
-	public function __construct(string $fileName, string $reason, ?ImageRegion $region = null) {
+	public function __construct(string $fileName, public readonly string $reason, ?ImageRegion $region = null) {
 		$where = '';
 		if ($region !== null) {
 			$where = sprintf(

@@ -22,6 +22,7 @@ use OCA\OpenRegister\Activity\ProviderSubjectHandler;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -96,9 +97,8 @@ class ProviderTest extends TestCase {
 
 	/**
 	 * Test: parse() handles all 9 valid subjects without throwing.
-	 *
-	 * @dataProvider validSubjectsProvider
 	 */
+	#[DataProvider('validSubjectsProvider')]
 	public function testParseHandlesAllNineSubjects(string $subject): void {
 		$this->urlGenerator->method('getAbsoluteURL')->willReturn('https://example.com/icon.svg');
 		$this->urlGenerator->method('imagePath')->willReturn('/icon.svg');

@@ -243,17 +243,34 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 			throw CodeRunFailedException::withLogs(message: sprintf('The code step failed: %s', (string)$data['error']), logs: $logs);
 		}
 
-		if ($status < 200 || $status >= 300 || is_array($data['items'] ?? null) === false || array_is_list($data['items']) === false) {
-			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a list of items.', $status), logs: $logs);
-		}
-
-		foreach ($data['items'] as $item) {
-			if (is_array($item) === false) {
-				throw CodeRunFailedException::withLogs(message: 'The code returned an item that is not an object.', logs: $logs);
-			}
-		}
+		self::checkItems(status: $status, items: ($data['items'] ?? null), logs: $logs);
 
 		return new CodeRunAnswer(items: $data['items'], logs: array_map('strval', $logs), durationMs: (int)($data['durationMs'] ?? 0));
 
 	}//end answerOf()
+
+	/**
+	 * Refuse an answer that is not a success carrying a list of objects.
+	 *
+	 * @param int               $status The HTTP status.
+	 * @param mixed             $items  The answer's `items`.
+	 * @param array<int, mixed> $logs   The runner's log lines, carried on the refusal.
+	 *
+	 * @return void
+	 *
+	 * @throws CodeRunFailedException When the status is not 2xx, the items are not a list, or an item is not an object.
+	 *
+	 * @psalm-assert list<array<mixed>> $items
+	 */
+	private static function checkItems(int $status, mixed $items, array $logs): void {
+		if ($status < 200 || $status >= 300 || is_array($items) === false || array_is_list($items) === false) {
+			throw CodeRunFailedException::withLogs(message: sprintf('The code runner answered HTTP %d without a list of items.', $status), logs: $logs);
+		}
+
+		foreach ($items as $item) {
+			if (is_array($item) === false) {
+				throw CodeRunFailedException::withLogs(message: 'The code returned an item that is not an object.', logs: $logs);
+			}
+		}
+	}//end checkItems()
 }//end class

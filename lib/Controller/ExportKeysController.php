@@ -97,6 +97,7 @@ class ExportKeysController extends Controller {
 	 * @return JSONResponse `{results: [{id, fingerprint, createdAt}], organisation}`
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The guard passes the uid to every action; listing keys needs only the organisation.
 	 */
 	public function index(): JSONResponse {
 		return $this->guarded(

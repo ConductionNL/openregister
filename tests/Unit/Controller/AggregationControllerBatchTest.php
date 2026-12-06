@@ -35,6 +35,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -123,8 +124,8 @@ class AggregationControllerBatchTest extends TestCase {
 	}//end testAReadBodyIsTheBodyItsGetReturns()
 
 	public function testAGroupedReadReadsItsGroupByAndFilterFromTheQueryString(): void {
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('getProperties')->willReturn(['status' => ['type' => 'string']]);
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setProperties(['status' => ['type' => 'string']]);
 		$this->runner->method('findSchema')->willReturn($schema);
 		$captured = null;
 		$this->runner->method('runAdhocByRef')->willReturnCallback(
@@ -233,9 +234,7 @@ class AggregationControllerBatchTest extends TestCase {
 		];
 	}//end malformedBatches()
 
-	/**
-	 * @dataProvider malformedBatches
-	 */
+	#[DataProvider('malformedBatches')]
 	public function testAMalformedBatchIsRefusedWholeAndNothingRuns(mixed $reads): void {
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 

@@ -634,8 +634,8 @@ class DecisionTableNodeTest extends TestCase {
 	public function testTheStoredTableIsPickedFromTheRegister(): void {
 		$fields = array_column(array: $this->node->configForm(), column_key: null, index_key: 'key');
 
-		$this->assertSame(expected: 'select', actual: $fields['tableRef']['type']);
-		$this->assertSame(expected: '/apps/openregister/api/v1/objects/decision-tables/decision-table', actual: $fields['tableRef']['optionsFrom']);
+		$this->assertSame('select', $fields['tableRef']['type']);
+		$this->assertSame('/apps/openregister/api/v1/objects/decision-tables/decision-table', $fields['tableRef']['optionsFrom']);
 
 	}//end testTheStoredTableIsPickedFromTheRegister()
 }//end class

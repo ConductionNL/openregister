@@ -80,7 +80,7 @@ class GenericStoreController extends Controller {
 	 * Kebab-case slug pattern for a remote store item. Bounds what reaches the
 	 * registry URL and the install path.
 	 */
-	private const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/';
+	private const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/D';
 
 	/**
 	 * Constructor.

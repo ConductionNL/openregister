@@ -164,6 +164,7 @@ class OutboundUrlGuard {
 	 * @return string|null The label, or null.
 	 *
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid address answers false and is checked; @ silences its warning.
 	 */
 	public function blockedIpv6Reason(string $ip): ?string {
 		$bin = @inet_pton($ip);

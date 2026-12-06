@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\TaskNodeTrait;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -103,9 +104,8 @@ class TaskNodeTraitTest extends TestCase {
 	 * @param string|null          $expected The acting uid.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider contexts
 	 */
+	#[DataProvider('contexts')]
 	public function testActingIdentity(array $context, ?string $expected): void {
 		$this->assertSame($expected, $this->host()->acting($context));
 	}//end testActingIdentity()

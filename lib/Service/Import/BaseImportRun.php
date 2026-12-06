@@ -90,6 +90,27 @@ class BaseImportRun {
 	private const FILE_SKIPS_REPORTED = 50;
 
 	/**
+	 * Saves the base's record views, or null where a test built the run without it.
+	 *
+	 * @var BaseImportViews|null
+	 */
+	private readonly ?BaseImportViews $views;
+
+	/**
+	 * Writes the base's attachments as files, or null where a test built the run without it.
+	 *
+	 * @var BaseImportFiles|null
+	 */
+	private readonly ?BaseImportFiles $files;
+
+	/**
+	 * Writes history tables onto the audit trail, or null where a test built the run without it.
+	 *
+	 * @var BaseImportHistory|null
+	 */
+	private readonly ?BaseImportHistory $history;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRecordsInterface             $records        The bulk job records.
@@ -99,9 +120,7 @@ class BaseImportRun {
 	 * @param ConfigurationMapperInterface    $configurations Tracks what the import wrote.
 	 * @param ImportPreviewServiceInterface   $previews       Previews and commits each table.
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
-	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
-	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
-	 * @param BaseImportHistory|null          $history        Writes history tables onto the audit trail, or null where a test built the run without it.
+	 * @param BaseImportExtras|null           $extras         Views, attachments and history writers; null where a test built the run without them.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -111,10 +130,11 @@ class BaseImportRun {
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ImportPreviewServiceInterface $previews,
 		private readonly ImportPreviewRowMapperInterface $rows,
-		private readonly ?BaseImportViews $views=null,
-		private readonly ?BaseImportFiles $files=null,
-		private readonly ?BaseImportHistory $history=null,
+		?BaseImportExtras $extras=null,
 	) {
+		$this->views   = $extras?->views;
+		$this->files   = $extras?->files;
+		$this->history = $extras?->history;
 	}//end __construct()
 
 	/**
@@ -134,6 +154,7 @@ class BaseImportRun {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	public function queue(
 		string $uid,
@@ -208,6 +229,7 @@ class BaseImportRun {
 	 * @return array<string, mixed> The completed or failed job.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function run(array $job, ?IUser $user): array {
 		$path = (string) ($job['selection']['path'] ?? '');
@@ -357,6 +379,18 @@ class BaseImportRun {
 		}
 
 		// A renamed schema keeps the references other schemas make to it.
+		return self::withRenamedReferences(proposal: $proposal, renamed: $renamed);
+	}//end withOverrides()
+
+	/**
+	 * The proposal with every `$ref` and `items.$ref` to a renamed schema pointing at its new slug.
+	 *
+	 * @param array<string, mixed>  $proposal The proposal.
+	 * @param array<string, string> $renamed  Old schema slug to new.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withRenamedReferences(array $proposal, array $renamed): array {
 		foreach ($proposal['schemas'] as $table => $schema) {
 			foreach ($schema['properties'] as $property => $definition) {
 				if (isset($definition['$ref']) === true) {
@@ -371,7 +405,7 @@ class BaseImportRun {
 		}
 
 		return $proposal;
-	}//end withOverrides()
+	}//end withRenamedReferences()
 
 	/**
 	 * Write the register and the schemas through the configuration import.
@@ -447,6 +481,7 @@ class BaseImportRun {
 	 * @param string         $path         The staged export, read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred, string $path=''): array {
 		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');

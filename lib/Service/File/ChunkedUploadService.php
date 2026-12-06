@@ -137,7 +137,7 @@ class ChunkedUploadService {
 			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
 		}
 
-		if (preg_match('/^[0-9a-f]{64}$/', $sha256) !== 1) {
+		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
 			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
 		}
 

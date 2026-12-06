@@ -294,8 +294,8 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 	}
 
 	private function pack(array $definition): void {
-		$pack = $this->createMock(MigrationPack::class);
-		$pack->method('getDefinitionArray')->willReturn($definition);
+		$pack = new MigrationPack();
+		$pack->setDefinition(json_encode($definition));
 		$this->packService->method('findByPackSlug')->willReturn($pack);
 	}
 

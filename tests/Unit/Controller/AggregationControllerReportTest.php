@@ -188,7 +188,7 @@ class AggregationControllerReportTest extends TestCase {
 				'to' => '2026-04-01T00:00:00Z',
 			]
 		);
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->runner->method('findSchema')->willReturn($schema);
 		$input = null;
 		$this->validator->expects($this->once())->method('validate')->willReturnCallback(
@@ -220,7 +220,7 @@ class AggregationControllerReportTest extends TestCase {
 
 	public function testASeriesWithoutARangeCoversTwelveBuckets(): void {
 		$this->stubParams(['groupBy' => '@self.created', 'interval' => 'month']);
-		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
+		$this->runner->method('findSchema')->willReturn(new Schema());
 		$input = null;
 		$this->validator->method('validate')->willReturnCallback(
 			function (array $given) use (&$input) {
@@ -248,7 +248,7 @@ class AggregationControllerReportTest extends TestCase {
 
 	public function testAnInvalidSeriesIsA400(): void {
 		$this->stubParams(['groupBy' => 'status', 'interval' => 'fortnight', 'from' => '2026-01-01', 'to' => '2026-02-01']);
-		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
+		$this->runner->method('findSchema')->willReturn(new Schema());
 		$this->validator->method('validate')->willThrowException(new \InvalidArgumentException('`interval` MUST be one of ...'));
 		$this->runner->expects($this->never())->method('runAdhocByRef');
 
@@ -283,7 +283,7 @@ class AggregationControllerReportTest extends TestCase {
 		$this->stubParams(
 			['groupBy' => '@self.created', 'interval' => 'month', 'from' => '2026-01-01', 'to' => '2026-03-01', 'trend' => 'true']
 		);
-		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
+		$this->runner->method('findSchema')->willReturn(new Schema());
 		$this->validator->method('validate')->willReturn(AggregationQuery::create(metric: 'count'));
 		$this->runner->method('runAdhocByRef')->willReturn(
 			['groups' => [['key' => '2026-01-01T00:00:00Z', 'value' => 4], ['key' => '2026-02-01T00:00:00Z', 'value' => 6]]]

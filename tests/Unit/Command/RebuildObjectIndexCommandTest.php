@@ -52,7 +52,7 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->backfill = $this->createMock(originalClassName: ObjectIndexBackfill::class);
+		$this->backfill = $this->createMock(ObjectIndexBackfill::class);
 		$this->tester   = new CommandTester(new RebuildObjectIndexCommand(backfill: $this->backfill));
 	}//end setUp()
 
@@ -64,8 +64,8 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	public function testItIsNamedAndOffersRestart(): void {
 		$command = new RebuildObjectIndexCommand(backfill: $this->backfill);
 
-		$this->assertSame(expected: 'openregister:object-index:rebuild', actual: $command->getName());
-		$this->assertTrue(condition: $command->getDefinition()->hasOption('restart'));
+		$this->assertSame('openregister:object-index:rebuild', $command->getName());
+		$this->assertTrue($command->getDefinition()->hasOption('restart'));
 	}//end testItIsNamedAndOffersRestart()
 
 	/**
@@ -76,14 +76,14 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	public function testACompleteRunContinuesWithoutABudgetAndExitsZero(): void {
 		$this->backfill->expects($this->once())
 			->method('run')
-			->with(null, false, $this->isType(type: 'callable'))
+			->with(null, false, $this->isType('callable'))
 			->willReturn(['rows' => 120, 'tables' => 3, 'complete' => true, 'failed' => []]);
 
 		$exit = $this->tester->execute([]);
 
-		$this->assertSame(expected: 0, actual: $exit);
-		$this->assertStringContainsString(needle: 'Indexed 120 object(s) from 3 table(s).', haystack: $this->tester->getDisplay());
-		$this->assertStringContainsString(needle: 'The object index is complete.', haystack: $this->tester->getDisplay());
+		$this->assertSame(0, $exit);
+		$this->assertStringContainsString('Indexed 120 object(s) from 3 table(s).', $this->tester->getDisplay());
+		$this->assertStringContainsString('The object index is complete.', $this->tester->getDisplay());
 	}//end testACompleteRunContinuesWithoutABudgetAndExitsZero()
 
 	/**
@@ -94,10 +94,10 @@ class RebuildObjectIndexCommandTest extends TestCase {
 	public function testRestartCopiesEveryTableAgain(): void {
 		$this->backfill->expects($this->once())
 			->method('run')
-			->with(null, true, $this->isType(type: 'callable'))
+			->with(null, true, $this->isType('callable'))
 			->willReturn(['rows' => 0, 'tables' => 0, 'complete' => true, 'failed' => []]);
 
-		$this->assertSame(expected: 0, actual: $this->tester->execute(['--restart' => true]));
+		$this->assertSame(0, $this->tester->execute(['--restart' => true]));
 	}//end testRestartCopiesEveryTableAgain()
 
 	/**
@@ -112,12 +112,12 @@ class RebuildObjectIndexCommandTest extends TestCase {
 
 		$exit = $this->tester->execute([]);
 
-		$this->assertSame(expected: 1, actual: $exit);
+		$this->assertSame(1, $exit);
 		$this->assertStringContainsString(
-			needle: 'Not complete; these tables could not be copied: oc_openregister_table_5_7, oc_openregister_table_5_9',
-			haystack: $this->tester->getDisplay()
+			'Not complete; these tables could not be copied: oc_openregister_table_5_7, oc_openregister_table_5_9',
+			$this->tester->getDisplay()
 		);
-		$this->assertStringNotContainsString(needle: 'The object index is complete.', haystack: $this->tester->getDisplay());
+		$this->assertStringNotContainsString('The object index is complete.', $this->tester->getDisplay());
 	}//end testAnIncompleteRunNamesTheFailedTablesAndExitsOne()
 
 	/**
@@ -134,9 +134,9 @@ class RebuildObjectIndexCommandTest extends TestCase {
 		);
 
 		$this->tester->execute([]);
-		$this->assertStringNotContainsString(needle: 'oc_openregister_table_5_7: 80', haystack: $this->tester->getDisplay());
+		$this->assertStringNotContainsString('oc_openregister_table_5_7: 80', $this->tester->getDisplay());
 
 		$this->tester->execute([], ['verbosity' => OutputInterface::VERBOSITY_VERBOSE]);
-		$this->assertStringContainsString(needle: 'oc_openregister_table_5_7: 80', haystack: $this->tester->getDisplay());
+		$this->assertStringContainsString('oc_openregister_table_5_7: 80', $this->tester->getDisplay());
 	}//end testProgressPerTableShowsInVerboseModeOnly()
 }//end class

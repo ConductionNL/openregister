@@ -160,4 +160,34 @@ final class ShippedBaselineStoreRecordTest extends TestCase {
 
 		$this->assertFalse($store->record('schema:zaak', new ShippedDefinition([], 'app', '1')));
 	}//end testAFailingWriteIsNotRecordedAndDoesNotThrow()
+
+	/**
+	 * A register's baseline is written at its own subject (`register:<slug>`) under the register key.
+	 *
+	 * @return void
+	 */
+	public function testARegisterBaselineIsWrittenAtTheRegisterSubject(): void {
+		$created = [];
+		$mapper = $this->createMock(ConfigurationValueMapper::class);
+		$mapper->method('findAtAddress')->willReturn(null);
+		$mapper->expects($this->once())->method('createFromArray')->willReturnCallback(
+			function (array $row) use (&$created) {
+				$created = $row;
+				return new \OCA\OpenRegister\Db\ConfigurationValue();
+			}
+		);
+
+		$store = new ShippedBaselineStore(
+			new ConfigurationValueStore($mapper, $this->createMock(IAppConfig::class), 'openregister'),
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertTrue($store->recordRegister('zaken', new ShippedDefinition(['title' => 'Zaken'], 'procest', '2.1.0')));
+
+		$this->assertSame(ConfigurationLayer::SUBJECT, $created['layer']);
+		$this->assertSame('register:zaken', $created['layerRef']);
+		$this->assertSame(ShippedBaselineStore::KEY_REGISTER, $created['configKey']);
+		$this->assertSame(['title' => 'Zaken'], $created['configValue']['value']['definition']);
+		$this->assertSame('procest', $created['configValue']['value']['app']);
+	}//end testARegisterBaselineIsWrittenAtTheRegisterSubject()
 }//end class

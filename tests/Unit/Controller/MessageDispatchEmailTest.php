@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
 use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -127,9 +128,7 @@ class MessageDispatchEmailTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAMalformedEmailIsRefusedAndNothingLeaves(array $override, string $error): void {
 		$this->dispatcher->expects($this->never())->method('dispatch');
 		$this->scheduler->expects($this->never())->method('schedule');

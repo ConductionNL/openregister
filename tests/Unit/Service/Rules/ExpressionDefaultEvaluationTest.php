@@ -34,7 +34,7 @@ class ExpressionDefaultEvaluationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAValueIsReturnedAsEvaluatedOverTheData(): void {
-		$evaluator = $this->createMock(originalClassName: CalculationEvaluatorInterface::class);
+		$evaluator = $this->createMock(CalculationEvaluatorInterface::class);
 		$evaluator->expects($this->once())
 			->method('evaluate')
 			->with(['amount' => 10], ['*' => ['@amount', 2]])
@@ -43,7 +43,7 @@ class ExpressionDefaultEvaluationTest extends TestCase {
 		$value = (new ExpressionDefaultEvaluation(evaluator: $evaluator, data: ['amount' => 10]))
 			->valueOf(name: 'total', expression: ['*' => ['@amount', 2]]);
 
-		$this->assertSame(expected: 20, actual: $value);
+		$this->assertSame(20, $value);
 	}//end testAValueIsReturnedAsEvaluatedOverTheData()
 
 	/**
@@ -53,10 +53,10 @@ class ExpressionDefaultEvaluationTest extends TestCase {
 	 */
 	public function testAFalsyValueIsStillAValue(): void {
 		foreach ([0, false, ''] as $falsy) {
-			$evaluator = $this->createMock(originalClassName: CalculationEvaluatorInterface::class);
+			$evaluator = $this->createMock(CalculationEvaluatorInterface::class);
 			$evaluator->method('evaluate')->willReturn($falsy);
 
-			$this->assertSame(expected: $falsy, actual: (new ExpressionDefaultEvaluation(evaluator: $evaluator, data: []))
+			$this->assertSame($falsy, (new ExpressionDefaultEvaluation(evaluator: $evaluator, data: []))
 				->valueOf(name: 'p', expression: 'x'));
 		}
 	}//end testAFalsyValueIsStillAValue()
@@ -67,17 +67,17 @@ class ExpressionDefaultEvaluationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingRefusesTheCreate(): void {
-		$evaluator = $this->createMock(originalClassName: CalculationEvaluatorInterface::class);
+		$evaluator = $this->createMock(CalculationEvaluatorInterface::class);
 		$evaluator->method('evaluate')->willReturn(null);
 
 		try {
 			(new ExpressionDefaultEvaluation(evaluator: $evaluator, data: []))->valueOf(name: 'dueDate', expression: 'x');
-			$this->fail(message: 'An empty default must refuse the create.');
+			$this->fail('An empty default must refuse the create.');
 		} catch (ExpressionDefaultException $refusal) {
-			$this->assertSame(expected: 'dueDate', actual: $refusal->getProperty());
-			$this->assertSame(expected: 422, actual: $refusal->getCode());
-			$this->assertStringContainsString(needle: 'evaluated to nothing', haystack: $refusal->getMessage());
-			$this->assertStringContainsString(needle: 'not created', haystack: $refusal->getMessage());
+			$this->assertSame('dueDate', $refusal->getProperty());
+			$this->assertSame(422, $refusal->getCode());
+			$this->assertStringContainsString('evaluated to nothing', $refusal->getMessage());
+			$this->assertStringContainsString('not created', $refusal->getMessage());
 		}
 	}//end testNothingRefusesTheCreate()
 
@@ -87,15 +87,15 @@ class ExpressionDefaultEvaluationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEvaluatorFailureRefusesWithItsMessage(): void {
-		$evaluator = $this->createMock(originalClassName: CalculationEvaluatorInterface::class);
+		$evaluator = $this->createMock(CalculationEvaluatorInterface::class);
 		$evaluator->method('evaluate')->willThrowException(new RuntimeException(message: 'unknown operator "**"'));
 
 		try {
 			(new ExpressionDefaultEvaluation(evaluator: $evaluator, data: []))->valueOf(name: 'total', expression: 'x');
-			$this->fail(message: 'A failing default must refuse the create.');
+			$this->fail('A failing default must refuse the create.');
 		} catch (ExpressionDefaultException $refusal) {
-			$this->assertSame(expected: 'total', actual: $refusal->getProperty());
-			$this->assertStringContainsString(needle: 'could not be evaluated: unknown operator "**"', haystack: $refusal->getMessage());
+			$this->assertSame('total', $refusal->getProperty());
+			$this->assertStringContainsString('could not be evaluated: unknown operator "**"', $refusal->getMessage());
 		}
 	}//end testAnEvaluatorFailureRefusesWithItsMessage()
 }//end class

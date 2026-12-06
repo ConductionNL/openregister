@@ -271,6 +271,8 @@ class BulkController extends Controller {
 	 * The schema manage gate, built from this controller's collaborators when none was injected.
 	 *
 	 * @return SchemaManageGateInterface The gate.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacCollaborators is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function manageGate(): SchemaManageGateInterface {
 		return ($this->schemaManageGate ?? RbacCollaborators::schemaManageGate(

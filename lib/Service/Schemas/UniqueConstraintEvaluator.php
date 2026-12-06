@@ -88,6 +88,8 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	 * @return array<int,array{name:string,properties:array<int,string>,action:string}>
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function constraints(?array $configuration, bool $includeLegacy = false): array {
 		if ($configuration === null) {

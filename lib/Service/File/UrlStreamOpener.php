@@ -54,6 +54,8 @@ class UrlStreamOpener {
 	 *                                                         stream when the connection failed.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed connection is reported as a null stream, not as a PHP warning.
 	 */
 	public function open(string $url): array {
 		$stream = @fopen($url, 'rb', false, stream_context_create(self::OPTIONS));

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\SemanticTypeResolver;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -125,13 +126,13 @@ class SemanticTypeResolverGoldenTest extends TestCase {
 	}//end scenarios()
 
 	/**
-	 * @dataProvider scenarios
 	 *
 	 * @param array<int, string>       $modes Mode flags.
 	 * @param array<int, array<mixed>> $calls Calls to run in order.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testResolverMatchesGolden(array $modes, array $calls): void {
 		$this->log = [];
 		$schemas = $this->schemas();

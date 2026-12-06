@@ -41,7 +41,7 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 	 * @return ObjectSourceProvider
 	 */
 	private function provider(string $id): ObjectSourceProvider {
-		$provider = $this->createMock(originalClassName: ObjectSourceProvider::class);
+		$provider = $this->createMock(ObjectSourceProvider::class);
 		$provider->method('getId')->willReturn($id);
 		return $provider;
 	}//end provider()
@@ -52,7 +52,7 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testALoaderRunsOnceOnTheFirstRead(): void {
-		$registry = new ObjectSourceRegistry(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$registry = new ObjectSourceRegistry(logger: $this->createMock(LoggerInterface::class));
 		$runs     = 0;
 		$caldav   = $this->provider(id: 'caldav-vtodo');
 		$registry->addLoader(
@@ -62,11 +62,11 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: 0, actual: $runs, message: 'addLoader() runs nothing.');
-		$this->assertSame(expected: $caldav, actual: $registry->get(id: 'caldav-vtodo'));
-		$this->assertSame(expected: ['caldav-vtodo'], actual: $registry->listIds());
-		$this->assertSame(expected: [$caldav], actual: $registry->list());
-		$this->assertSame(expected: 1, actual: $runs, message: 'the loader runs once.');
+		$this->assertSame(0, $runs, 'addLoader() runs nothing.');
+		$this->assertSame($caldav, $registry->get(id: 'caldav-vtodo'));
+		$this->assertSame(['caldav-vtodo'], $registry->listIds());
+		$this->assertSame([$caldav], $registry->list());
+		$this->assertSame(1, $runs, 'the loader runs once.');
 	}//end testALoaderRunsOnceOnTheFirstRead()
 
 	/**
@@ -75,16 +75,16 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testPendingLoadersRunBeforeALaterRegistration(): void {
-		$registry = new ObjectSourceRegistry(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$registry = new ObjectSourceRegistry(logger: $this->createMock(LoggerInterface::class));
 		$builtin  = $this->provider(id: 'files');
 		$second   = $this->provider(id: 'deck');
 		$registry->addLoader(static fn (ObjectSourceRegistry $given): bool => $given->addProvider(provider: $builtin));
 		$registry->addLoader(static fn (ObjectSourceRegistry $given): bool => $given->addProvider(provider: $second));
 
 		$late = $this->provider(id: 'files');
-		$this->assertFalse(condition: $registry->addProvider(provider: $late), message: 'the built-in id was taken first.');
-		$this->assertSame(expected: ['files', 'deck'], actual: $registry->listIds());
-		$this->assertSame(expected: $builtin, actual: $registry->get(id: 'files'));
+		$this->assertFalse($registry->addProvider(provider: $late), 'the built-in id was taken first.');
+		$this->assertSame(['files', 'deck'], $registry->listIds());
+		$this->assertSame($builtin, $registry->get(id: 'files'));
 	}//end testPendingLoadersRunBeforeALaterRegistration()
 
 	/**
@@ -93,8 +93,8 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLoaderIsLoggedAndTheNextStillRuns(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$logger->expects($this->once())->method('warning')->with($this->stringContains(string: 'tables is gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with($this->stringContains('tables is gone'));
 		$registry = new ObjectSourceRegistry(logger: $logger);
 		$talk     = $this->provider(id: 'talk');
 		$registry->addLoader(
@@ -104,8 +104,8 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 		);
 		$registry->addLoader(static fn (ObjectSourceRegistry $given): bool => $given->addProvider(provider: $talk));
 
-		$this->assertSame(expected: ['talk'], actual: $registry->listIds());
-		$this->assertSame(expected: ['talk'], actual: $registry->listIds(), message: 'nothing runs twice.');
+		$this->assertSame(['talk'], $registry->listIds());
+		$this->assertSame(['talk'], $registry->listIds(), 'nothing runs twice.');
 	}//end testAFailingLoaderIsLoggedAndTheNextStillRuns()
 
 	/**
@@ -114,16 +114,16 @@ class ObjectSourceRegistryLoaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithProvidersDropsPendingLoaders(): void {
-		$registry = new ObjectSourceRegistry(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$registry = new ObjectSourceRegistry(logger: $this->createMock(LoggerInterface::class));
 		$registry->addLoader(
 			function (): void {
-				$this->fail(message: 'a replaced set must not load the built-ins.');
+				$this->fail('a replaced set must not load the built-ins.');
 			}
 		);
 		$only = $this->provider(id: 'only');
 
 		$registry->withProviders(providers: [$only]);
 
-		$this->assertSame(expected: ['only'], actual: $registry->listIds());
+		$this->assertSame(['only'], $registry->listIds());
 	}//end testWithProvidersDropsPendingLoaders()
 }//end class

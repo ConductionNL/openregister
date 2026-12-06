@@ -139,13 +139,13 @@ class ToolRegistrationListenerBehaviourTest extends TestCase {
 	 * @return void
 	 */
 	public function testOwnProvidersAreNotBridged(): void {
-		$registers = $this->createMock(originalClassName: RegistersToolProvider::class);
+		$registers = $this->createMock(RegistersToolProvider::class);
 		$registers->method('getAppId')->willReturn('openregister');
 		$registers->method('getTools')->willReturn([['id' => 'openregister.listRegisters']]);
-		$schemas = $this->createMock(originalClassName: SchemasToolProvider::class);
+		$schemas = $this->createMock(SchemasToolProvider::class);
 		$schemas->method('getAppId')->willReturn('openregister');
 		$schemas->method('getTools')->willReturn([['id' => 'openregister.listSchemas']]);
-		$objects = $this->createMock(originalClassName: ObjectsToolProvider::class);
+		$objects = $this->createMock(ObjectsToolProvider::class);
 		$objects->method('getAppId')->willReturn('openregister');
 		$objects->method('getTools')->willReturn([['id' => 'openregister.listObjects']]);
 
@@ -160,7 +160,7 @@ class ToolRegistrationListenerBehaviourTest extends TestCase {
 			$this->provider(appId: 'decidesk', tools: [['id' => 'decidesk.list']]),
 		]);
 
-		$this->assertSame(expected: ['openregister.runFlow', 'decidesk.list'], actual: array_keys($this->dispatch()));
+		$this->assertSame(['openregister.runFlow', 'decidesk.list'], array_keys($this->dispatch()));
 	}//end testOwnProvidersAreNotBridged()
 
 	/**

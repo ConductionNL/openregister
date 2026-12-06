@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
 SPDX-License-Identifier: EUPL-1.2
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="kind"
 		:name="heading"
 		size="small"
@@ -83,10 +83,11 @@ SPDX-License-Identifier: EUPL-1.2
 				{{ t('openregister', 'Add') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * Adds a note, a task (for a person, in one of their task lists the signed-in
  * person may write to, with a due date) or a Deck card to an item the open mail
@@ -101,13 +102,13 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField } from '@nextcloud/vue'
 import EmailOutline from 'vue-material-design-icons/EmailOutline.vue'
 import { addRequest } from '../../mail-sidebar/connectedItemActions.js'
 
 export default {
 	name: 'AddToConnectedItemDialog',
-	components: { EmailOutline, NcButton, NcDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField },
+	components: { EmailOutline, NcButton, CnDialog, NcLoadingIcon, NcSelect, NcSelectUsers, NcTextArea, NcTextField },
 
 	props: {
 		/** 'note', 'task' or 'card'; null keeps the dialog closed. */

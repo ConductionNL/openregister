@@ -139,6 +139,9 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @return int The number of runs queued.
 	 *
 	 * @spec openspec/specs/flow-triggers/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AfterCommitQueue is a request-wide frame stack every writer shares
+	 * by design; an injected instance would split it.
 	 */
 	public function trigger(FlowTrigger $trigger): int {
 		$event   = $trigger->event;
@@ -260,6 +263,8 @@ class FlowTriggerService implements FlowTriggerServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-execution-mode/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 
 	private function runInline(FlowRun $run, string $flowId, array $subject): void {

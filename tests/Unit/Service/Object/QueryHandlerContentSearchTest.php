@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCP\AppFramework\IAppContainer;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -147,9 +148,8 @@ class QueryHandlerContentSearchTest extends TestCase {
 	 * QueryHandler.php:419 (`filter_var(..., FILTER_VALIDATE_BOOLEAN)`) the
 	 * check was strict-identity against `true` and every string form was
 	 * silently ignored — the whole `_content_search` wire was dead from HTTP.
-	 *
-	 * @dataProvider provideTruthyStringForms
 	 */
+	#[DataProvider('provideTruthyStringForms')]
 	public function testContentSearchHandlerIsInvokedForTruthyStringForms(mixed $flag): void {
 		$this->contentSearchHandler->expects($this->once())
 			->method('widen')
@@ -164,9 +164,8 @@ class QueryHandlerContentSearchTest extends TestCase {
 
 	/**
 	 * Regression: falsy string forms must NOT fire the handler.
-	 *
-	 * @dataProvider provideFalsyStringForms
 	 */
+	#[DataProvider('provideFalsyStringForms')]
 	public function testContentSearchHandlerIsNotInvokedForFalsyStringForms(mixed $flag): void {
 		$this->contentSearchHandler->expects($this->never())->method('widen');
 

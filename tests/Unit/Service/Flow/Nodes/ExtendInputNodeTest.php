@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
@@ -130,12 +131,21 @@ class ExtendInputNodeTest extends TestCase {
 					throw new DoesNotExistException('Object not found');
 				}
 
-				$entity = $this->createMock(ObjectEntity::class);
-				$entity->method('jsonSerialize')->willReturn(['id' => $id, 'name' => 'object ' . substr($id, -1)]);
-				return $entity;
+				return RealObjectEntity::fromSerialised(['id' => $id, 'name' => 'object ' . substr($id, -1)]);
 			}
 		);
 	}//end knownObjects()
+
+	/**
+	 * The identity and name of an extended object, the part of the real serialisation these tests check.
+	 *
+	 * @param array $object An object as the node wrote it into the item.
+	 *
+	 * @return array{id: mixed, name: mixed}
+	 */
+	private static function shown(array $object): array {
+		return ['id' => $object['id'] ?? null, 'name' => $object['name'] ?? null];
+	}
 
 	private function call(array $config, array $json, string $runAs = 'alice'): FlowNodeCall {
 		return new FlowNodeCall(
@@ -186,7 +196,7 @@ class ExtendInputNodeTest extends TestCase {
 		$out = $this->node->execute($this->call(['properties' => 'owner'], ['title' => 'T', 'owner' => self::OWNER]));
 
 		$this->assertCount(1, $out);
-		$this->assertSame(['id' => self::OWNER, 'name' => 'object 1'], $out[0][FlowItems::JSON]['owner']);
+		$this->assertSame(['id' => self::OWNER, 'name' => 'object 1'], self::shown($out[0][FlowItems::JSON]['owner']));
 		$this->assertSame('T', $out[0][FlowItems::JSON]['title'], 'the item keeps its other fields');
 		$this->assertSame(['file' => 'x'], $out[0][FlowItems::BINARY]);
 		$this->assertSame(['alice'], $this->actedAs);
@@ -208,7 +218,7 @@ class ExtendInputNodeTest extends TestCase {
 
 		$this->assertSame(
 			[['id' => self::DOC_B, 'name' => 'object b'], ['id' => self::DOC_A, 'name' => 'object a']],
-			$out[0][FlowItems::JSON]['documents']
+			array_map(self::shown(...), $out[0][FlowItems::JSON]['documents'])
 		);
 	}
 
@@ -223,9 +233,9 @@ class ExtendInputNodeTest extends TestCase {
 		);
 
 		$json = $out[0][FlowItems::JSON];
-		$this->assertSame(['id' => self::OWNER, 'name' => 'object 1'], $json['case']['owner']);
+		$this->assertSame(['id' => self::OWNER, 'name' => 'object 1'], self::shown($json['case']['owner']));
 		$this->assertSame('open', $json['case']['status']);
-		$this->assertSame(['id' => self::DOC_A, 'name' => 'object a'], $json['link']);
+		$this->assertSame(['id' => self::DOC_A, 'name' => 'object a'], self::shown($json['link']));
 		$this->assertSame([self::OWNER, self::DOC_A], $this->read);
 	}
 

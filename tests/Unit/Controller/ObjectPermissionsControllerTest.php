@@ -131,7 +131,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$object->setOwner($owner);
 		$object->setAuthorization(['read' => ['stagiairs'], 'deny' => ['read' => ['waarnemers']]]);
 
-		$permissionHandler = $this->createMock(originalClassName: PermissionHandler::class);
+		$permissionHandler = $this->createMock(PermissionHandler::class);
 		$permissionHandler->method('hasPermission')->willReturn($manages);
 		$permissionHandler->method('hasGroupPermission')->willReturn($manages);
 		// The schema below writes rules down, which is what the guard requires
@@ -148,7 +148,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 
 		$permissionHandler->method('resolveAuthorization')->willReturn($resolved);
 
-		$objectService = $this->createMock(originalClassName: ObjectService::class);
+		$objectService = $this->createMock(ObjectService::class);
 		$objectService->method('getObject')->willReturn($object);
 		if ($registerUnset === true) {
 			$objectService->method('getRegister')->willThrowException(new \RuntimeException('Register not set in ObjectService.'));
@@ -164,7 +164,7 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$register->setAuthorization(['read' => ['directie']]);
 		$register->setConfiguration(['roles' => [['name' => 'behandelaar', 'actions' => ['read', 'update']]]]);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 
 		$schema = new Schema();
@@ -172,22 +172,22 @@ class ObjectPermissionsControllerTest extends TestCase {
 		$schema->setSlug('zaak');
 		$schema->setAuthorization(['roles' => ['behandelaar' => ['behandelaars']]]);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$auditTrailMapper = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$auditTrailMapper = $this->createMock(AuditTrailMapper::class);
 		$auditTrailMapper->method('findObjectActions')->willReturn($trail);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(DenyEnforcementMode::MODE_STAGING);
 
 		$report = new ObjectAccessReport(
@@ -199,14 +199,14 @@ class ObjectPermissionsControllerTest extends TestCase {
 
 		return ObjectPermissionsControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			objectService: $objectService,
 			report: $report,
 			gate: new AccessReviewGate(
 				objectService: $objectService,
 				report: $report,
 				caller: new CallerContext(userSession: $userSession, groupManager: $groupManager),
-				grantManage: $this->createMock(originalClassName: GrantManageGuard::class)
+				grantManage: $this->createMock(GrantManageGuard::class)
 			),
 			logger: ($logger ?? new NullLogger())
 		);
@@ -281,16 +281,16 @@ class ObjectPermissionsControllerTest extends TestCase {
 	 */
 	public function testAnAccessSetThatCannotBeAssembledIsReportedAsSuch(): void {
 		// The generic message must not be the only trace: the cause is logged.
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$response = $this->controllerFor(userId: 'bea', owner: 'bea', registerUnset: true, logger: $logger)
 			->index('zaken', 'zaak', self::UUID);
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
+		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(
-			expected: ['message' => 'The access set for this object could not be assembled'],
-			actual: $response->getData()
+			['message' => 'The access set for this object could not be assembled'],
+			$response->getData()
 		);
 	}//end testAnAccessSetThatCannotBeAssembledIsReportedAsSuch()
 

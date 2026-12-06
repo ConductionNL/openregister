@@ -99,9 +99,9 @@ class TransitionEngineStringTypesTest extends TestCase {
 			$transition['inputs'] = $inputs;
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => ['field' => 'status', 'transitions' => ['mark-matched' => $transition]]]);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => ['field' => 'status', 'transitions' => ['mark-matched' => $transition]]]);
+		$schema->setProperties(
 			[
 				'status' => ['type' => 'string'],
 				'rawPayload' => ['type' => 'string'],

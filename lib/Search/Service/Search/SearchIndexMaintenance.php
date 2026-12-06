@@ -629,7 +629,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 * @return string The quoted identifier.
 	 */
 	private function quoteIdentifier(string $name): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1) {
 			throw new InvalidArgumentException("Refusing to act on the index name '{$name}'.");
 		}
 

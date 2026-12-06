@@ -68,9 +68,9 @@ class PartyProfileDeparturesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMatchingSchemaHasNoDepartures(): void {
-		$this->assertSame(expected: [], actual: $this->profile()->departures(declared: self::matching()));
-		$this->assertSame(expected: 'person', actual: $this->profile()->name());
-		$this->assertArrayHasKey(key: 'address', array: $this->profile()->properties());
+		$this->assertSame([], $this->profile()->departures(declared: self::matching()));
+		$this->assertSame('person', $this->profile()->name());
+		$this->assertArrayHasKey('address', $this->profile()->properties());
 	}//end testAMatchingSchemaHasNoDepartures()
 
 	/**
@@ -118,9 +118,9 @@ class PartyProfileDeparturesTest extends TestCase {
 	public function testEachDepartureIsReportedWithItsPath(array $declared, string $code, string $tail): void {
 		$found = $this->profile()->departures(declared: $declared);
 
-		$this->assertCount(expectedCount: 1, haystack: $found);
-		$this->assertSame(expected: $code, actual: $found[0]['code']);
-		$this->assertSame(expected: 'x-openregister-party profile "person": the schema '.$tail, actual: $found[0]['message']);
+		$this->assertCount(1, $found);
+		$this->assertSame($code, $found[0]['code']);
+		$this->assertSame('x-openregister-party profile "person": the schema '.$tail, $found[0]['message']);
 	}//end testEachDepartureIsReportedWithItsPath()
 
 	/**
@@ -134,7 +134,7 @@ class PartyProfileDeparturesTest extends TestCase {
 
 		$found = $this->profile()->departures(declared: $declared);
 
-		$this->assertSame(expected: ['party.profile-type-mismatch'], actual: array_column(array: $found, column_key: 'code'));
+		$this->assertSame(['party.profile-type-mismatch'], array_column(array: $found, column_key: 'code'));
 	}//end testATypeMismatchOnAnObjectIsOneDeparture()
 
 	/**
@@ -145,7 +145,7 @@ class PartyProfileDeparturesTest extends TestCase {
 	public function testAnEmptySchemaMissesEveryProperty(): void {
 		$found = $this->profile()->departures(declared: []);
 
-		$this->assertCount(expectedCount: 4, haystack: $found);
-		$this->assertStringEndsWith(suffix: 'does not declare "note".', string: $found[3]['message']);
+		$this->assertCount(4, $found);
+		$this->assertStringEndsWith('does not declare "note".', $found[3]['message']);
 	}//end testAnEmptySchemaMissesEveryProperty()
 }//end class

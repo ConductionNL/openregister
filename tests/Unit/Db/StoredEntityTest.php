@@ -35,7 +35,7 @@ class StoredEntityTest extends TestCase {
 	public function testAStoredSchemaIsReturnedAsIs(): void {
 		$schema = new Schema();
 
-		$this->assertSame(expected: $schema, actual: StoredEntity::schema(schema: $schema));
+		$this->assertSame($schema, StoredEntity::schema(schema: $schema));
 	}//end testAStoredSchemaIsReturnedAsIs()
 
 	/**
@@ -46,7 +46,7 @@ class StoredEntityTest extends TestCase {
 	public function testAStoredRegisterIsReturnedAsIs(): void {
 		$register = new Register();
 
-		$this->assertSame(expected: $register, actual: StoredEntity::register(register: $register));
+		$this->assertSame($register, StoredEntity::register(register: $register));
 	}//end testAStoredRegisterIsReturnedAsIs()
 
 	/**

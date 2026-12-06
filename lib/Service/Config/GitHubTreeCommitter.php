@@ -247,12 +247,23 @@ class GitHubTreeCommitter {
 			return false;
 		}
 
+		return self::hasNamedSegments(path: $path);
+	}//end isSafePath()
+
+	/**
+	 * Whether every segment of a path is a name: not empty, `.` or `..`.
+	 *
+	 * @param string $path The path.
+	 *
+	 * @return bool
+	 */
+	private static function hasNamedSegments(string $path): bool {
 		foreach (explode('/', $path) as $segment) {
-			if ($segment === '' || $segment === '.' || $segment === '..') {
+			if (in_array($segment, ['', '.', '..'], true) === true) {
 				return false;
 			}
 		}
 
 		return true;
-	}//end isSafePath()
+	}//end hasNamedSegments()
 }//end class

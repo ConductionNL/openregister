@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -176,9 +177,8 @@ class SchemaWriteOnlyPathsAnnotationTest extends TestCase {
 	 * @param string $path The malformed path under test.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider malformedPathProvider
 	 */
+	#[DataProvider('malformedPathProvider')]
 	public function testAnEmptySegmentThrows(string $path): void {
 		$schema = $this->schema();
 

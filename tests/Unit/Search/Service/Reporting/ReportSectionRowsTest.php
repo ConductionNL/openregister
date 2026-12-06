@@ -47,8 +47,8 @@ class ReportSectionRowsTest extends TestCase {
 	public function testWithoutListedRowsTheGroupsKeepTheirOrder(): void {
 		$rows = new ReportSectionRows();
 
-		$this->assertSame(expected: self::GROUPS, actual: $rows->withListedRows(groups: self::GROUPS, rows: null));
-		$this->assertSame(expected: self::GROUPS, actual: $rows->withListedRows(groups: self::GROUPS, rows: []));
+		$this->assertSame(self::GROUPS, $rows->withListedRows(groups: self::GROUPS, rows: null));
+		$this->assertSame(self::GROUPS, $rows->withListedRows(groups: self::GROUPS, rows: []));
 	}//end testWithoutListedRowsTheGroupsKeepTheirOrder()
 
 	/**
@@ -60,13 +60,13 @@ class ReportSectionRowsTest extends TestCase {
 		$result = (new ReportSectionRows())->withListedRows(groups: self::GROUPS, rows: ['gesloten', 'nieuw', 'open', 'gesloten']);
 
 		$this->assertSame(
-			expected: [
+			[
 				['key' => 'gesloten', 'value' => 9],
 				['key' => 'nieuw', 'value' => 0],
 				['key' => 'open', 'value' => 4],
 				['key' => 'parked', 'value' => 1],
 			],
-			actual: $result
+			$result
 		);
 	}//end testListedRowsComeFirstAndAreZeroFilled()
 
@@ -79,8 +79,8 @@ class ReportSectionRowsTest extends TestCase {
 		$groups = [['key' => '2026', 'value' => 3], 'not a group', ['value' => 2]];
 
 		$this->assertSame(
-			expected: [['key' => '2026', 'value' => 3], ['key' => '2027', 'value' => 0], ['value' => 2]],
-			actual: (new ReportSectionRows())->withListedRows(groups: $groups, rows: [2026, 2027])
+			[['key' => '2026', 'value' => 3], ['key' => '2027', 'value' => 0], ['value' => 2]],
+			(new ReportSectionRows())->withListedRows(groups: $groups, rows: [2026, 2027])
 		);
 	}//end testRowsAreTextAndMalformedGroupsDropped()
 }//end class

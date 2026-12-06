@@ -71,8 +71,8 @@ class FileMapperGetFileIdsForObjectsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 		$this->mapper = new FileMapper(db: $this->db, shareUrls: new ShareUrlBuilder(urlGenerator: $this->urlGenerator, config: $this->createMock(IConfig::class)));
 
 	}//end setUp()
@@ -86,7 +86,7 @@ class FileMapperGetFileIdsForObjectsTest extends TestCase {
 		// No DB queries should be issued for empty input.
 		$this->db->expects($this->never())->method('getQueryBuilder');
 
-		$this->assertSame(expected: [], actual: $this->mapper->getFileIdsForObjects(uuids: []));
+		$this->assertSame([], $this->mapper->getFileIdsForObjects(uuids: []));
 
 	}//end testEmptyInputReturnsEmptyArray()
 
@@ -107,7 +107,7 @@ class FileMapperGetFileIdsForObjectsTest extends TestCase {
 		// sloppy callers, and that defence deserves coverage.
 		/** @psalm-suppress InvalidArgument */
 		$result = $this->mapper->getFileIdsForObjects(uuids: ['', 0, null, false]);
-		$this->assertSame(expected: [], actual: $result);
+		$this->assertSame([], $result);
 
 	}//end testInputOfOnlyInvalidUuidsReturnsEmptyArray()
 }//end class

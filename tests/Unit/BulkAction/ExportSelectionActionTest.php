@@ -111,6 +111,13 @@ final class ExportSelectionActionTest extends TestCase {
 		$this->action()->validateParameters(['fileName' => '../../config']);
 	}//end testAFileNameThatClimbsOutOfTheFolderIsRefused()
 
+	public function testAFileNameWithALineEndingIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('fileName');
+
+		$this->action()->validateParameters(['fileName' => "tables-zaken\n"]);
+	}//end testAFileNameWithALineEndingIsRefused()
+
 	public function testThePreviewWritesNothingAndNamesTheFile(): void {
 		$this->rights->method('refusalForUid')->willReturn(null);
 		$this->writer->method('csvLineFor')->willReturn("\"zaak-1\",\"Z-001\",\"hoog\"\n");

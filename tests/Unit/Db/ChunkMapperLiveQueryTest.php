@@ -172,6 +172,12 @@ class ChunkMapperLiveQueryTest extends TestCase {
 			. 'every live assertion below would be vacuous.'
 		);
 
+		// A reachable Nextcloud without OpenRegister installed has no chunk table:
+		// that is the run's setup, not a defect, so skip as for an unreachable one.
+		if ($this->db->tableExists('openregister_chunks') === false) {
+			$this->markTestSkipped('ChunkMapperLiveQueryTest needs OpenRegister installed (no openregister_chunks table on this Nextcloud).');
+		}
+
 		$this->mapper = new ChunkMapper($this->db, new NullLogger());
 
 		$this->deleteProbeChunks();

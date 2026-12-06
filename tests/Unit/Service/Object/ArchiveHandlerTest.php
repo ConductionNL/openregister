@@ -35,6 +35,7 @@ use OCA\OpenRegister\Tests\Support\AuditChangeCalls;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -74,13 +75,13 @@ final class ArchiveHandlerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->audit = $this->createMock(originalClassName: AuditTrailMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->audit = $this->createMock(AuditTrailMapper::class);
+		$this->permissions = $this->createMock(PermissionHandler::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
+		$this->session = $this->createMock(IUserSession::class);
 		$this->session->method('getUser')->willReturn($user);
 	}//end setUp()
 
@@ -237,9 +238,9 @@ final class ArchiveHandlerTest extends TestCase {
 	public function testArchivingTwiceKeepsTheOriginalArchiver(): void {
 		$object = $this->object();
 
-		$first = $this->createMock(originalClassName: IUser::class);
+		$first = $this->createMock(IUser::class);
 		$first->method('getUID')->willReturn('bert');
-		$firstSession = $this->createMock(originalClassName: IUserSession::class);
+		$firstSession = $this->createMock(IUserSession::class);
 		$firstSession->method('getUser')->willReturn($first);
 		$object->archive(userSession: $firstSession, reason: 'eerste');
 
@@ -320,12 +321,12 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->magic->expects($this->never())->method('updateObjectEntity');
 		$this->audit->expects($this->never())->method('recordChange');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 
 		try {
 			$this->handler()->archiveWith(new ObjectStateRequest(identifier: self::OBJ, reason: null, register: null, schema: null));
 		} finally {
-			$this->assertFalse(condition: $object->isArchived());
+			$this->assertFalse($object->isArchived());
 		}
 	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeArchived()
 
@@ -343,12 +344,12 @@ final class ArchiveHandlerTest extends TestCase {
 		$this->magic->method('readsOnlyAsShippedConfiguration')->willReturn(true);
 		$this->magic->expects($this->never())->method('updateObjectEntity');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 
 		try {
 			$this->handler()->freeze(request: new ObjectStateRequest(identifier: self::OBJ, reason: 'bezwaar', register: null, schema: null));
 		} finally {
-			$this->assertFalse(condition: $object->isFrozen());
+			$this->assertFalse($object->isFrozen());
 		}
 	}//end testShippedConfigurationReadFromAnotherOrganisationCannotBeFrozen()
 
@@ -437,9 +438,8 @@ final class ArchiveHandlerTest extends TestCase {
 	 * @param string $schema The schema as the url spells it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider routeSpellings
 	 */
+	#[DataProvider('routeSpellings')]
 	public function testBothRouteSpellingsAreInScope(string $register, string $schema): void {
 		$this->resolvesTo(object: $this->object());
 		$this->persistsVerbatim();

@@ -36,7 +36,7 @@ use InvalidArgumentException;
  * refusal 422. Anything that is not a refusal is an unexpected failure and
  * answered with 500.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  */
 abstract class MigrationPackRefusedException extends InvalidArgumentException {
 	/**

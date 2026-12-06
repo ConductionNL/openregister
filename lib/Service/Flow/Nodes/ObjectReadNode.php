@@ -333,6 +333,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @param int|string    $index The item's key in the input items.
 	 *
 	 * @return array<int, array> The output items for this input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function itemsFor(ObjectReadRun $run, int|string $index): array {
 		$item    = $run->step->items[$index];
@@ -437,6 +439,8 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 	 * @throws RuntimeException When a filter placeholder renders empty.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderFilters(array $config, array $json): array {
 		$rendered = FlowValueTemplate::renderTracked(

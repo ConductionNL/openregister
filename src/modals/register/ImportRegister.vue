@@ -10,7 +10,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'importRegister'"
 		:name="t('openregister', 'Import Data into Register')"
 		size="large"
@@ -486,17 +486,17 @@ import {
 				{{ t('openregister', 'Import') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * @spec openspec/specs/data-import-export/spec.md
  */
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -581,7 +581,7 @@ function registerSchemaIds(register) {
 export default {
 	name: 'ImportRegister',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCheckboxRadioSwitch,

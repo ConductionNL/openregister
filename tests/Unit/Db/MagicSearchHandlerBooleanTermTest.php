@@ -101,8 +101,8 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return Schema The schema double.
 	 */
 	private function makeSchema(?array $properties = null): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties ?? ['omschrijving' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties($properties ?? ['omschrijving' => ['type' => 'string']]);
 
 		return $schema;
 	}//end makeSchema()
@@ -337,8 +337,8 @@ class MagicSearchHandlerBooleanTermTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheMissingBucketFilterMeansTheSameInBothSpellings(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(['resultType' => ['type' => 'string']]);
+		$schema = new Schema();
+		$schema->setProperties(['resultType' => ['type' => 'string']]);
 
 		// What both spellings become by the time the mapper reads them.
 		$nested = ['resultType' => ['isnull' => 'true']];

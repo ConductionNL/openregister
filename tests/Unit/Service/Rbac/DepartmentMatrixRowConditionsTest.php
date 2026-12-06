@@ -180,12 +180,12 @@ class DepartmentMatrixRowConditionsTest extends TestCase {
 		);
 		$base = ['value' => 'team-a', 'group' => 'g', 'actions' => ['read']];
 
-		$this->assertSame(expected: [], actual: $codes(row: $base + ['where' => ['_organisation' => '$organisation']]));
-		$this->assertSame(expected: [], actual: $codes(row: $base + ['where' => ['_owner' => '$userId', 'status' => 's1']]));
-		$this->assertSame(expected: [], actual: $appRowCodes(row: $base + ['where' => ['_organisation' => '$organisation']]));
+		$this->assertSame([], $codes(row: $base + ['where' => ['_organisation' => '$organisation']]));
+		$this->assertSame([], $codes(row: $base + ['where' => ['_owner' => '$userId', 'status' => 's1']]));
+		$this->assertSame([], $appRowCodes(row: $base + ['where' => ['_organisation' => '$organisation']]));
 		foreach (['_uuid', '_created', '_published', '_schema', 'organisation'] as $field) {
-			$this->assertSame(expected: ['matrix.where-unknown-field'], actual: $codes(row: $base + ['where' => [$field => 'x']]), message: $field);
-			$this->assertSame(expected: ['matrix.where-unknown-field'], actual: $appRowCodes(row: $base + ['where' => [$field => 'x']]), message: $field);
+			$this->assertSame(['matrix.where-unknown-field'], $codes(row: $base + ['where' => [$field => 'x']]), $field);
+			$this->assertSame(['matrix.where-unknown-field'], $appRowCodes(row: $base + ['where' => [$field => 'x']]), $field);
 		}
 	}//end testWhereMayNameTheOrganisationAndOwnerMetadata()
 
@@ -207,22 +207,22 @@ class DepartmentMatrixRowConditionsTest extends TestCase {
 
 		foreach (['$organisation', '$activeOrganisation', '$organisation.uuid', '$activeOrganisation.uuid'] as $token) {
 			$row = $base + ['where' => ['provider' => $token]];
-			$this->assertSame(expected: ['matrix.where-crosses-organisations'], actual: $codes(row: $row), message: $token);
-			$this->assertSame(expected: [], actual: $compile(row: $row), message: $token);
+			$this->assertSame(['matrix.where-crosses-organisations'], $codes(row: $row), $token);
+			$this->assertSame([], $compile(row: $row), $token);
 		}
 
 		$declared = $base + ['where' => ['provider' => '$organisation'], 'crossOrganisation' => true];
-		$this->assertSame(expected: [], actual: $codes(row: $declared));
+		$this->assertSame([], $codes(row: $declared));
 		$this->assertSame(
-			expected: ['read' => [[
+			['read' => [[
 				'group' => 'g',
 				'match' => ['assignedGroup' => ['$in' => ['team-a']], 'provider' => '$organisation'],
 				'crossOrganisation' => true,
 			]]],
-			actual: $compile(row: $declared)
+			$compile(row: $declared)
 		);
-		$this->assertSame(expected: ['matrix.where-crosses-organisations'], actual: $codes(row: array_replace($declared, ['crossOrganisation' => 'true'])));
-		$this->assertSame(expected: [], actual: $codes(row: $base + ['where' => ['provider' => 'org-x']]));
+		$this->assertSame(['matrix.where-crosses-organisations'], $codes(row: array_replace($declared, ['crossOrganisation' => 'true'])));
+		$this->assertSame([], $codes(row: $base + ['where' => ['provider' => 'org-x']]));
 	}//end testAWhereThatCrossesOrganisationsNeedsTheRowToSaySo()
 
 	/**
@@ -239,8 +239,8 @@ class DepartmentMatrixRowConditionsTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: ['read' => [['group' => 'g', 'match' => ['assignedGroup' => ['$in' => ['team-a']], '_organisation' => '$organisation']]]],
-			actual: $compiled
+			['read' => [['group' => 'g', 'match' => ['assignedGroup' => ['$in' => ['team-a']], '_organisation' => '$organisation']]]],
+			$compiled
 		);
 	}//end testAnOrganisationWhereCompilesIntoTheRule()
 

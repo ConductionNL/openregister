@@ -187,7 +187,8 @@ class TextBlockService {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	public function withdrawBlock(string $slug): bool {
-		$block = $this->blocks->findBySlug(slug: $slug);
+		// Slugs are stored lower-cased and trimmed (requiredSlug), and the mapper matches exactly.
+		$block = $this->blocks->findBySlug(slug: strtolower(trim($slug)));
 		if ($block === null) {
 			return false;
 		}

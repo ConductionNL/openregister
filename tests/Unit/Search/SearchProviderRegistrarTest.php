@@ -24,7 +24,7 @@ class SearchProviderRegistrarTest extends TestCase {
 	 */
 	public function testRegistersTheObjectsProvider(): void {
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerSearchProvider')->willReturnCallback(
 			function (string $class) use (&$registered): void {
 				$registered[] = $class;
@@ -35,10 +35,10 @@ class SearchProviderRegistrarTest extends TestCase {
 		SearchProviderRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Search\ObjectsProvider',
 			],
-			actual: $registered
+			$registered
 		);
 	}//end testRegistersTheObjectsProvider()
 }//end class

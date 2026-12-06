@@ -1007,6 +1007,8 @@ class SearchTrailController extends Controller {
 	 * @param array $data The data to convert
 	 *
 	 * @return string The CSV formatted string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SpreadsheetCell is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function arrayToCsv(array $data): string {
 		if (empty($data) === true) {

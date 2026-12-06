@@ -24,7 +24,6 @@ use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 
 /**
  * Handles batch file operations.
@@ -65,15 +64,11 @@ class FileBatchHandler {
 	/**
 	 * Constructor for FileBatchHandler.
 	 *
-	 * @param FilePublishingHandler $publishingHandler Publishing handler for publish/depublish.
-	 * @param DeleteFileHandler $deleteHandler Delete handler for file deletion.
-	 * @param TaggingHandlerInterface $taggingHandler Tagging handler for label operations.
+	 * Publishing, deleting and labelling go through the FileService set with setFileService().
+	 *
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 */
 	public function __construct(
-		private readonly FilePublishingHandler $publishingHandler,
-		private readonly DeleteFileHandler $deleteHandler,
-		private readonly TaggingHandlerInterface $taggingHandler,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()

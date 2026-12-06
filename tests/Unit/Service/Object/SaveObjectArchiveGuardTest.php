@@ -184,7 +184,7 @@ class SaveObjectArchiveGuardTest extends TestCase {
 	 * @return SaveObject The handler under test.
 	 */
 	private function handler(ObjectEntity $existing): SaveObject {
-		$this->mapper = $this->createMock(originalClassName: MagicMapper::class);
+		$this->mapper = $this->createMock(MagicMapper::class);
 		$this->mapper->method('find')->willReturn($existing);
 
 		return new SaveObject(
@@ -239,9 +239,9 @@ class SaveObjectArchiveGuardTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function sessionFor(string $uid): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;

@@ -74,7 +74,7 @@ class ExportSelectionAction implements StepBulkActionInterface {
 	 *
 	 * @var string
 	 */
-	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/';
+	private const FILE_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/D';
 
 	/**
 	 * How often a row tries again while someone reads the file (it is then locked).

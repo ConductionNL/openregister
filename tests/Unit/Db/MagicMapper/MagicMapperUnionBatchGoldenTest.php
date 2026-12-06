@@ -45,6 +45,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -238,16 +239,12 @@ class MagicMapperUnionBatchGoldenTest extends TestCase {
 		$this->assertSame(['u-1', 'u-1', 'u-2', 'u-2'], $this->converted);
 	}//end testTheMergeOfManyBatchesLeavesOutAPropertyUnderAnotherSpelling()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->pair(name: 'a'), $this->encryptedPair()]);
 	}//end testASortEncryptedInOneSchemaIsRefusedOnTheUnionPath()
 
-	/**
-	 * @dataProvider encryptedOrders
-	 */
+	#[DataProvider('encryptedOrders')]
 	public function testASortEncryptedIsRefusedOnTheSequentialPath(mixed $order): void {
 		$this->assertRefused(order: $order, pairs: [$this->encryptedPair()]);
 	}//end testASortEncryptedIsRefusedOnTheSequentialPath()

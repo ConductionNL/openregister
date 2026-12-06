@@ -520,23 +520,34 @@ final class MagicTableIndexer {
 			$run->sortIndexes[] = $run->column;
 		}
 
-		if (($propertyConfig['searchable'] ?? false) === true && $this->trgm->available() === true) {
+		if (($propertyConfig['searchable'] ?? false) === true) {
+			$this->createSearchIndexes(run: $run);
+		}
+
+		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
+	}//end createOptInIndexes()
+
+	/**
+	 * Create a searchable property's indexes: the trigram index where pg_trgm is available, and on
+	 * PostgreSQL the accent-folded trigram index where it can be built.
+	 *
+	 * @param MagicTableIndexRun $run The index-creation pass, positioned on the property's column.
+	 *
+	 * @return void
+	 */
+	private function createSearchIndexes(MagicTableIndexRun $run): void {
+		if ($this->trgm->available() === true) {
 			$this->createSearchableIndex(run: $run);
 		}
 
-		if (($propertyConfig['searchable'] ?? false) === true
-			&& $run->isPostgres === true
-			&& $this->foldedIndexesPossible() === true
-		) {
+		if ($run->isPostgres === true && $this->foldedIndexesPossible() === true) {
 			$this->createFoldedTrigramIndex(
 				run: $run,
 				name: $run->columnIndexName(suffix: self::FOLDED_TRIGRAM_SUFFIX),
 				quotedColumn: $run->quotedColumn
 			);
 		}
-
-		$this->createLowerOrderingIndex(run: $run, propertyConfig: $propertyConfig);
-	}//end createOptInIndexes()
+	}//end createSearchIndexes()
 
 	/**
 	 * Create a `lower()` expression index for an indexed text column on PostgreSQL.

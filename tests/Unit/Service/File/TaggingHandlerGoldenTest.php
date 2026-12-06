@@ -40,6 +40,7 @@ use OCP\SystemTag\ISystemTagObjectMapper;
 use OCP\SystemTag\TagAlreadyExistsException;
 use OCP\SystemTag\TagCreationForbiddenException;
 use OCP\SystemTag\TagNotFoundException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -143,9 +144,7 @@ class TaggingHandlerGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testTaggingHandlerMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 
@@ -195,7 +194,7 @@ class TaggingHandlerGoldenTest extends TestCase {
 			new TagCaller(
 				userSession: $this->session(scenario: $scenario),
 				systemTagManager: $manager,
-				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
 			)
 		);
 

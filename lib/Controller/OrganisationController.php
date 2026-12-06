@@ -1495,11 +1495,17 @@ class OrganisationController extends Controller {
 	 * @spec openspec/specs/tenant-lifecycle/spec.md
 	 */
 	public function suspend(string $uuid): JSONResponse {
+		$organisation = null;
 		try {
 			$organisation = $this->organisationMapper->findByUuid($uuid);
 			$result = $this->tenantLifecycleService->suspend($organisation);
 			return new JSONResponse(data: $result, statusCode: Http::STATUS_OK);
 		} catch (Exception $e) {
+			// An unknown uuid has no status to list transitions from.
+			if ($organisation === null) {
+				return $this->lifecycleFailure(error: $e);
+			}
+
 			$statusCode = $this->lifecycleStatus(error: $e);
 
 			return new JSONResponse(

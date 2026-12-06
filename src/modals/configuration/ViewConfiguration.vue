@@ -4,7 +4,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'viewConfiguration'"
 		:name="`View Configuration: ${configurationStore.configurationItem?.title || 'Unknown'}`"
 		size="large"
@@ -102,11 +102,12 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 			</NcActionButton>
 			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcActionButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcActionButton } from '@nextcloud/vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Pencil from 'vue-material-design-icons/Pencil.vue'
@@ -122,7 +123,7 @@ export default {
 	components: {
 		TimestampProperties,
 		ViewDialogTabs,
-		NcDialog,
+		CnDialog,
 		NcActionButton,
 		CloseCancelButton,
 		TabEmptyContent,
