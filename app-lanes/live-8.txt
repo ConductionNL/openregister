@@ -1,1 +1,5 @@
-thematiq filinq shillinq decidiq learniq
+thematiq
+filinq
+shillinq
+decidiq
+learniq
