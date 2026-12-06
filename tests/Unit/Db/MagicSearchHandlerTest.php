@@ -482,7 +482,7 @@ class MagicSearchHandlerTest extends TestCase {
 	 * @return array<string,mixed> The hydrated object data.
 	 */
 	private function invokeConvertRow(array $row, array $properties): array {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$schema = new Schema();
 		$schema->setProperties($properties);
 

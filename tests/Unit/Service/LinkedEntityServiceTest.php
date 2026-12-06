@@ -150,7 +150,7 @@ class LinkedEntityServiceTest extends TestCase {
 		// PermissionHandler permits the write (checkPermission() returns void).
 		$object->setSchema('schema-1');
 
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->magicMapper->method('find')->willReturn($object);

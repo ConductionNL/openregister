@@ -818,7 +818,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroySuccess(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 
 		$result = $this->controller->destroy(1);
@@ -859,7 +859,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testDestroyExceptionOnDelete(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityMapper->method('delete')
 			->willThrowException(new \Exception('Delete failed'));
@@ -886,7 +886,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testDestroyCallsDeleteOnMapper(): void {
-		$entity = $this->createMock(GdprEntity::class);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->with(7)->willReturn($entity);
 		$this->entityMapper->expects($this->once())->method('delete')->with($entity);
 

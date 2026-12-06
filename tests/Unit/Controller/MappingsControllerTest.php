@@ -222,7 +222,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testDestroyReturnsEmptyOnSuccess(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->method('find')->willReturn($mapping);
 		$this->mappingMapper->expects($this->once())->method('delete');

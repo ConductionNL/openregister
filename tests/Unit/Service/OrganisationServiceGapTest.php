@@ -387,7 +387,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 * @return void
 	 */
 	public function testHasAccessToOrganisationReturnsFalseWhenNoUser(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 
 		$this->organisationMapper
 			->method('findByUuid')
@@ -407,7 +407,7 @@ class OrganisationServiceGapTest extends TestCase {
 	 * @return void
 	 */
 	public function testHasAccessToOrganisationReturnsTrueForAdmin(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
 

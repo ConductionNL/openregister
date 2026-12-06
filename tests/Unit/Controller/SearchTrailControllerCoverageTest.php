@@ -104,7 +104,7 @@ class SearchTrailControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testDestroyWithExistingTrail(): void {
-		$trailMock = $this->createMock(\OCA\OpenRegister\Db\SearchTrail::class);
+		$trailMock = new \OCA\OpenRegister\Db\SearchTrail();
 		$this->searchTrailService->method('getSearchTrail')
 			->with(1)
 			->willReturn($trailMock);

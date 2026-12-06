@@ -143,7 +143,7 @@ class ManifestServiceTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($user);
 
 		// Schema found so the findAll call is reached.
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->schemaMapper
 			->method('findBySlug')
 			->willReturn([$schema]);

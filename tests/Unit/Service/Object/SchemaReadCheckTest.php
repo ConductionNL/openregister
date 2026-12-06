@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 class SchemaReadCheckTest extends TestCase {
 
 	public function testAnAllowedReadIsTheSameHasPermissionCall(): void {
-		$schema      = $this->createMock(Schema::class);
+		$schema      = new Schema();
 		$permissions = $this->createMock(PermissionCheckInterface::class);
 		$permissions->expects($this->once())->method('hasPermission')
 			->with(...PermissionAskArgs::with($schema, 'read', null, null, true, null, '4'))->willReturn(true);

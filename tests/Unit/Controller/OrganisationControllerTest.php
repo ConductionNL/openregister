@@ -1573,7 +1573,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowExceptionFromFindChildrenChain(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);

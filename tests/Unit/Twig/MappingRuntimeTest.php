@@ -187,7 +187,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with Mapping object ---
 
 	public function testExecuteMappingWithMappingObject(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$input = ['key' => 'value'];
 		$expected = ['mapped' => 'data'];
 
@@ -201,7 +201,7 @@ class MappingRuntimeTest extends TestCase {
 	}
 
 	public function testExecuteMappingWithListFlag(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingService->expects($this->once())
 			->method('executeListMapping')
@@ -229,7 +229,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with integer ID ---
 
 	public function testExecuteMappingWithIntId(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('find')
@@ -248,7 +248,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with string ID ---
 
 	public function testExecuteMappingWithStringId(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('find')
@@ -265,7 +265,7 @@ class MappingRuntimeTest extends TestCase {
 	// --- executeMapping() with URL reference ---
 
 	public function testExecuteMappingWithUrlReference(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('findByRef')
@@ -282,7 +282,7 @@ class MappingRuntimeTest extends TestCase {
 	}
 
 	public function testExecuteMappingWithHttpUrlReference(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		$this->mappingMapper->expects($this->once())
 			->method('findByRef')

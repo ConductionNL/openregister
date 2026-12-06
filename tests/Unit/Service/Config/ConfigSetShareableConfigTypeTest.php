@@ -49,7 +49,7 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 	}
 
 	public function testSerialiseByConfigurationIdExportsTheSet(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->mapper->expects($this->once())->method('find')->with(5)->willReturn($config);
 		$this->configService->expects($this->once())->method('exportConfig')
 			->with($config, false)
@@ -60,7 +60,7 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 	}
 
 	public function testSerialiseByAppUsesTheFirstMatch(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->mapper->expects($this->once())->method('findByAppInOrganisation')->with('openbuild', new \OCA\OpenRegister\Kernel\Contracts\ListQuery(limit: 50, offset: 0))->willReturn([$config]);
 		$this->configService->expects($this->once())->method('exportConfig')
 			->with($config, true)

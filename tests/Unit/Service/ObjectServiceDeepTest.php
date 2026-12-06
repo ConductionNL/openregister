@@ -242,7 +242,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetRegisterWithSlugString(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->service->setRegister('my-register');
@@ -256,7 +256,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetRegisterWithNumericIdUsesMapper(): void {
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->service->setRegister(42);
@@ -336,7 +336,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetObjectWithEntity(): void {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = new ObjectEntity();
 
 		$result = $this->service->setObject($entity);
 		$this->assertSame($this->service, $result);
@@ -350,7 +350,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetObjectWithIdNoContext(): void {
-		$entity = $this->createMock(ObjectEntity::class);
+		$entity = new ObjectEntity();
 		$this->objectEntityMapper->method('find')->willReturn($entity);
 
 		$result = $this->service->setObject(123);
@@ -387,7 +387,7 @@ class ObjectServiceDeepTest extends TestCase {
 	public function testPrepareFindAllConfigSetsRegister(): void {
 		$method = new \ReflectionMethod(ObjectService::class, 'prepareFindAllConfig');
 
-		$register = $this->createMock(Register::class);
+		$register = new Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$config = ['filters' => ['register' => 'my-reg']];
@@ -731,7 +731,7 @@ class ObjectServiceDeepTest extends TestCase {
 	 * @return void
 	 */
 	public function testFindByRelationsDelegates(): void {
-		$obj = $this->createMock(ObjectEntity::class);
+		$obj = new ObjectEntity();
 		$this->objectEntityMapper->method('findByRelation')->willReturn([$obj]);
 
 		$result = $this->service->findByRelations('some-uuid');

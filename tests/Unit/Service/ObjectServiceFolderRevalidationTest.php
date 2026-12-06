@@ -148,7 +148,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
     {
         $this->mapper->expects($this->once())->method('find')
             ->with('uuid-1', $this->register, $this->schema)
-            ->willReturn($this->createMock(ObjectEntity::class));
+            ->willReturn(new ObjectEntity());
 
         $this->ensure();
     }

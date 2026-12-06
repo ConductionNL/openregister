@@ -102,7 +102,7 @@ class ObjectWatchersControllerTest extends TestCase {
 		);
 
 		if ($found === true) {
-			$this->objects->method('getObject')->willReturn($this->createMock(ObjectEntity::class));
+			$this->objects->method('getObject')->willReturn(new ObjectEntity());
 		} else {
 			$this->objects->method('getObject')->willThrowException(new RuntimeException('gone'));
 		}
