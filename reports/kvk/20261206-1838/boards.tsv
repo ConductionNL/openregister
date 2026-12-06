@@ -1,0 +1,4 @@
+board	paired	flagged	missing	extra	worst
+kvk-PtCompany	17	0	1	2	
+kvk-PtMessages	11	6	5	5	card:card@611,1109[props.border.top 1>0; props.border.right 1>0; props.border.bottom 1>0; props.border.left 1>0] || card:card@611,1232[props.border.top 0>1; props.border.right 0>1; props.border.bottom 0>1; props.border.left 0>1] || element button:button "Openen"[h 40>48]
+kvk-PtStart	17	0	1	1	
