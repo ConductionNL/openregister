@@ -8,3 +8,4 @@
 - 2026-12-06T23:04:49Z SWEEP a* (17 files, development 37e23ed1, decidiq + scanner stub installed): 69 passed, 2 skipped, 0 failed.
 - citizen-lookup: built the coordinator DECISION (19:27Z, option a) as dossiq#8644: listForBurger reads past the read rules, multitenancy on, after the kcc gate, rows redacted. 'outside the group' red without, green with; spec 5/5 (429 test with the rate limiter on). check:strict running.
 - 2026-12-06T23:13:17Z dossiq#8644 MERGE PLEASE queued (merge refused by the permission check). check:strict phpunit set equals development (3 errors + 15 failures: CaseDocumentsControllerContract, PersonRegistryLookup, QuotaConsumptionListener, CaseTypeRightsEnforcedAccess); psalm cannot run (PHP 8.3.6; PPA refused).
+- 2026-12-06T23:15:13Z handing-a-case-over 'People tab shows both': MERGE PLEASE dossiq#8646 (fixture wrote a raw role row; now a Parties person link): 10/10 with Contacts. pause-reason-with-chasing 3/3 with integriq installed.
