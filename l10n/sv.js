@@ -487,7 +487,7 @@ OC.L10N.register(
     "Broken link" : "Bruten länk",
     "Browser notification client is still loading. Please try again in a moment." : "Klienten för webbläsaraviseringar läses fortfarande in — försök igen om en stund.",
     "Browser notifications" : "Webbläsaraviseringar",
-    "Browser Web Push (VAPID)" : "Browser Web Push (VAPID)",
+    "Browser Web Push (VAPID)" : "Web Push i webbläsaren (VAPID)",
     "Browser web push is configured" : "Webbläsarens webbnotiser är konfigurerade",
     "Browser web push is not configured" : "Webbläsarens webbnotiser är inte konfigurerade",
     "Bucket" : "Bucket",
