@@ -1,0 +1,4 @@
+board	paired	flagged	missing	extra	worst
+kvk-PtHome	20	0	3	2	
+kvk-PtSignIn	11	0	1	0	
+kvk-PtStatus	11	9	14	8	card:Documenten[rect.w 762.7>1164; header.fontSize 22>24; header.lineHeight 26.4>30; header.titleInsetTop 25>35] || card:Wat KVK heeft vastgelegd[rect.w 762.7>1164; header.fontSize 22>24; header.lineHeight 26.4>30; header.actions 1>0] || card:Inschrijving Bakkerij De Gouden Korst ~ Nevenvestiging Marktplein 4, Amersfoort[header.titleInsetTop 63>56; content.firstRowInsetLeft 29>49; content.minInsetLeft 29>49; content.gapBelowTitle 12.4>61]
