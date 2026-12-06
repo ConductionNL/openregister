@@ -86,15 +86,10 @@ class McpResourcesServiceTest extends TestCase {
 		// __call), so they must be declared on the mock via addMethods()
 		// before they can be configured. getSchemas() is a real declared
 		// method and is mocked by the regular onlyMethods set.
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getSchemas', 'jsonSerialize'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn($title);
-		$register->method('getSchemas')->willReturn($schemas);
-		$register->method('jsonSerialize')->willReturn(['id' => $id, 'title' => $title]);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle($title);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end makeRegister()
 
@@ -109,14 +104,9 @@ class McpResourcesServiceTest extends TestCase {
 	private function makeSchema(int $id, string $title): Schema {
 		// getId() / getTitle() are magic Entity accessors — declare them
 		// via addMethods() so the mock builder can configure them.
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getTitle')->willReturn($title);
-		$schema->method('jsonSerialize')->willReturn(['id' => $id, 'title' => $title]);
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setTitle($title);
 		return $schema;
 	}//end makeSchema()
 

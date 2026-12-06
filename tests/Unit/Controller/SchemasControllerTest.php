@@ -203,8 +203,7 @@ class SchemasControllerTest extends TestCase {
 	}//end setUp()
 
 	public function testIndexReturnsSchemas(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);
@@ -329,8 +328,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithPagination()
 
 	public function testShowReturnsSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParam')->willReturn([]);
 		$this->schemaMapper->method('find')->willReturn($schema);
@@ -1405,8 +1403,7 @@ class SchemasControllerTest extends TestCase {
 
 	// ── index() branch coverage ──
 	public function testIndexWithPageBasedPagination(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1457,8 +1454,7 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithExtendStats()
 
 	public function testIndexWithExtendStatsDefaultsForMissingSchema(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 99, 'title' => 'Orphan']);
+		$schema = new Schema();
 
 		$this->request->method('getParams')->willReturn(
 			[

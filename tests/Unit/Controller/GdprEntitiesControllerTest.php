@@ -442,8 +442,7 @@ class GdprEntitiesControllerTest extends TestCase {
 	// =========================================================================
 
 	public function testShowSuccess(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1, 'type' => 'EMAIL']);
+		$entity = new GdprEntity();
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([]);
 
@@ -484,14 +483,11 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testShowSuccessWithMultipleRelations(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn(['id' => 1]);
+		$entity = new GdprEntity();
 
-		$relation1 = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation1->method('jsonSerialize')->willReturn(['id' => 10]);
+		$relation1 = new \OCA\OpenRegister\Db\EntityRelation();
 
-		$relation2 = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
-		$relation2->method('jsonSerialize')->willReturn(['id' => 11]);
+		$relation2 = new \OCA\OpenRegister\Db\EntityRelation();
 
 		$this->entityMapper->method('find')->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->willReturn([$relation1, $relation2]);

@@ -55,8 +55,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsResults(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'test']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->mappingMapper->method('findAll')->willReturn([$mapping]);
@@ -138,8 +137,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateReturnsCreatedMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'new']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['name' => 'new']);
 		$this->mappingMapper->method('createFromArray')->willReturn($mapping);
@@ -150,8 +148,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateRemovesIdFromData(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1]);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['id' => 5, 'name' => 'test']);
 		$this->mappingMapper->expects($this->once())
@@ -165,8 +162,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testCreateRemovesInternalParams(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1]);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['_route' => 'test', 'name' => 'test']);
 		$this->mappingMapper->expects($this->once())
@@ -190,8 +186,7 @@ class MappingsControllerTest extends TestCase {
 	}
 
 	public function testUpdateReturnsUpdatedMapping(): void {
-		$mapping = $this->createMock(Mapping::class);
-		$mapping->method('jsonSerialize')->willReturn(['id' => 1, 'name' => 'updated']);
+		$mapping = new Mapping();
 
 		$this->request->method('getParams')->willReturn(['name' => 'updated']);
 		$this->mappingMapper->method('updateFromArray')->willReturn($mapping);
