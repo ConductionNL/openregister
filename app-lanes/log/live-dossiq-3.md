@@ -1,0 +1,1 @@
+- 2026-12-06T20:55:05Z START live-dossiq-3 run (session-20261206T205401-4a342684): own NC34+PG16; first case-type-version-chain test 3 fixture (live-6 NOTE 20:51Z, free), then open dossiq live/e2e items not leased
