@@ -149,3 +149,4 @@
 - 2026-12-06T10:38:48Z MERGED OVERFLOW nextcloud-vue#3102 (by the coordinator): flow-canvas-run-animation archived on development.
 - 2026-12-06T10:59:35Z OVERFLOW run start
 - 2026-12-06T11:02:21Z START OVERFLOW nextcloud-vue/display-names-remembered-per-tab archive (all tasks ticked; #3051 merged) branch app-lane/pipelinq/ncvue-archive-display-names
+- 2026-12-06T11:03:06Z PR OVERFLOW nextcloud-vue#3103: display-names-remembered-per-tab archived (specs data-display + detail-page-record-read synced). MERGE PLEASE queued. Lease released.
