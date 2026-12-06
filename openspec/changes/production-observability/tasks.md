@@ -35,7 +35,13 @@ answers (the same `SELECT 1` probe as the health check); otherwise 503
 check that throws counts as not ready. It is public like health (ADR-006) and
 returns a reason code only, never an error message or a version.
 
-It is registered on OpenRegister's own route table. Offering it to leaf apps
+It is registered on OpenRegister's own route table.
+  - Correction 6 Dec 2026 (or-x2): until openregister#13010 the route did not reach the controller. Its name
+    `AppHost\Controller\GenericReadiness#index` asks the container for the literal key
+    `AppHost\Controller\GenericReadinessController`, which nothing bound (health and metrics are bound under
+    their keys in `ObservabilityWiring`), so Nextcloud answered "App controller is not enabled". #13010 binds it,
+    and `ApplicationFactoriesBuildTest::testEveryRouteReachesAPublicControllerMethod` now checks every route.
+    Not yet re-checked on a live Nextcloud. Offering it to leaf apps
 through `AppHost\Routes::standard()` also needs a leaf controller alias in
 `Bootstrap` (see the store-route note there for what a route without its alias
 does), so that is a follow-up.
