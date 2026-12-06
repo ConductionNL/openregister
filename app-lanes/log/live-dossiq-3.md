@@ -1,1 +1,2 @@
 - 2026-12-06T20:55:05Z START live-dossiq-3 run (session-20261206T205401-4a342684): own NC34+PG16; first case-type-version-chain test 3 fixture (live-6 NOTE 20:51Z, free), then open dossiq live/e2e items not leased
+- 2026-12-06T21:07:34Z MERGED dossiq#8609 (06d417f1): case-type-version-chain test 3 fixture gives the v2-only status an edge in v2's template before placing the case; live 9/9 (was 6 + red). Closes live-6's 20:51Z NOTE.
