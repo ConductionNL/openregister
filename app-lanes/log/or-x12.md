@@ -59,3 +59,4 @@
 - 2026-12-06T21:25:20Z MERGED buildiq#2127 and nextcloud-vue#3138 (coordinator). Open: openregister#13522 (MERGE PLEASE). [skip ci]
 - 2026-12-06T21:25:57Z MERGED openregister#13522 (coordinator). All four or-x12 run-6 PRs merged (buildiq#2126 #2127, nextcloud-vue#3138, openregister#13522); nothing open, no lease held. [skip ci]
 - 2026-12-06T21:48:32Z RUN START or-x12 run 7 (session-20261206T214832-492d12f3). No open PRs, no START without merge. Surveying for unleased OR/overflow work. [skip ci]
+- 2026-12-06T21:50:19Z START OVERFLOW openregister/sentence-case-ui-strings (fleet rule: no Title Case in user-facing text; ~80+ en.js keys like 'Audit Trail Details', no change/lease covers it; every open OR change re-surveyed blocked/leased, fleet overflow 1-3-open changes all measurements/external) branch app-lane/or-x12/sentence-case-ui-strings (lease overflow-openregister-sentence-case-ui-strings-or-x12) [skip ci]
