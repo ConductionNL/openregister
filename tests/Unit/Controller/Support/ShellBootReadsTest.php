@@ -93,6 +93,10 @@ class ShellBootReadsTest extends TestCase {
 	 * @param array<string, string> $stored Stored key => value.
 	 */
 	private function storedPreferences(array $stored): void {
+		// IConfig::getUserKeys has no return type, so an unstubbed mock answers null.
+		$this->config->method('getUserKeys')->willReturnCallback(
+			static fn (string $uid, string $app) => ($app === 'openregister' ? array_keys($stored) : [])
+		);
 		$this->config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, $default = '') => ($app === 'openregister' ? ($stored[$key] ?? $default) : $default)
 		);
@@ -129,7 +133,6 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testAUserPageCarriesEveryStoredPreferenceUnderItsStoredKey(): void {
 		$this->signIn('pieter', false);
-		$this->config->method('getUserKeys')->with('pieter', 'openregister')->willReturn(['pref_columnsregisters', 'pref_cnlandingpage', 'some_other_setting', 'pref_']);
 		$this->storedPreferences(['pref_columnsregisters' => '{"columns":["title"],"pinned":1}', 'pref_cnlandingpage' => '"Schemas"', 'some_other_setting' => 'x', 'pref_' => 'y']);
 
 		$this->reads()->provide();
@@ -145,7 +148,6 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testAReaderWithoutPreferencesGetsAnEmptyObjectSoEveryKeyReadsAsUnset(): void {
 		$this->signIn('pieter', false);
-		$this->config->method('getUserKeys')->willReturn([]);
 		$this->storedPreferences([]);
 
 		$this->reads()->provide();
@@ -158,7 +160,6 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testPreferencesPastTheSizeCapAreLeftOutSoTheAppAsksForEach(): void {
 		$this->signIn('pieter', false);
-		$this->config->method('getUserKeys')->willReturn(['pref_notepad', 'pref_columnsregisters']);
 		$this->storedPreferences(['pref_notepad' => str_repeat('a', ShellBootReads::PREFERENCES_MAX_BYTES), 'pref_columnsregisters' => '{}']);
 
 		$this->reads()->provide();
