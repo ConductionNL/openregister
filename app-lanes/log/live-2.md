@@ -25,3 +25,5 @@
 - 2026-12-06T14:48:38Z MERGED hermiq#2228 (d30a1b3b) fix + browser-session task ticked; Windows click stays open (BLOCKED-EXTERNAL row exists)
 - 2026-12-06T14:51:20Z LIVE hermiq/hydra-console-agent-leaves owner item: agent openregister.runFlow over /api/mcp/run with forged triggeredBy=mallory -> run trigger=mcp triggered_by=admin run_as=admin, worker ran it (openregister#2158 fixed on main)
 - 2026-12-06T14:51:20Z MERGED hermiq#2229 (b8b977dc) owner item ticked; Test/leaf-render items stay open (hydra repo)
+- 2026-12-06T14:57:20Z LIVE hermiq/tools-agent-workspace-and-installed-tools: over /api/mcp/run (no model): workspace on a fixture, installTool pip csvkit 2.1.0 via the registry allowlist proxy, csvstat --sum 440, build 1 published; 2nd user Bram's new conversation had the files but tool_not_installed (build kept no binaries, restore recorded no tools). After fix build 2: Bram's next conversation ran csvstat --mean 110 without installing
+- 2026-12-06T14:57:20Z MERGED hermiq#2230 (2844a456) fix + live and Test items ticked; change fully ticked, archiving next
