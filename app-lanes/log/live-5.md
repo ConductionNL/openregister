@@ -22,3 +22,5 @@
 - 2026-12-06T12:19:28Z START OVERFLOW dossiq/zuiddrecht-team-lead-cases (measure LpDepartment zuiddrecht, style baarn) branch app-lane/live-5/zuiddrecht-team-lead-cases
 - 2026-12-06T12:35:59Z LIVE dossiq/zuiddrecht-team-lead-cases LpDepartment (zuiddrecht style, NC34+PG16, compdiff --ds zuiddrecht --login teamlead): My cases empty; three causes: assignee cast marieke = marieke.visser (also fixed in parallel by dossiq#8540), Marieke Jansen not in Gemeente Zuiddrecht org, not in dossiq-medewerkers. After fixes: 4 cases due Dec 6/7/9/22, In progress/Decision making/In progress/Received
 - 2026-12-06T12:35:59Z MERGED openregister#13259 (d92aafd0): cast mariekejansen (uid marieke), member of Gemeente Zuiddrecht; dossiq#8541 (802b60d4): mariekejansen in dossiq-medewerkers. Task stays open for style baarn (restricted set, admin licence confirmation)
+- 2026-12-06T14:55:30Z TAKEOVER stale lease app-live-5 from session-20261206T115529-c3f7e21b (silent since 12:35Z)
+- 2026-12-06T14:55:30Z START live-5 run 4 (session-20261206T145524-136a74a0): continue dossiq zuiddrecht-team-lead-cases (style baarn), then remaining live tasks
