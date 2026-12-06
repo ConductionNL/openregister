@@ -17,3 +17,4 @@
 - 2026-12-06T17:25:59Z PR nextcloud-vue#3123 dialogs 8 fleet move (build/css-entry/peers/sideeffects green, jest 322/322) -> MERGE PLEASE with humaniq#1439 decidiq#2745
 - 2026-12-06T17:47:20Z PR opencatalogi#3592 keepiq#2041 integriq#4399 (dialogs 8, live on NC34+PG16) -> MERGE PLEASE with nextcloud-vue#3123
 - 2026-12-06T17:47:20Z RUN END live-7 run 2: dialogs 8 fleet move prepared (nextcloud-vue#3123 + 3 app PRs, all MERGE PLEASE, held for one window). Own scope rescanned: no openspec change moved since run 1; all open live tasks still BLOCKED-EXTERNAL / NEEDS-DEMO-HOST / hydra / CI e2e. Leases released.
+- 2026-12-06T17:52:55Z MERGED nextcloud-vue#3123 (dialogs 8, by the coordinator); app PRs opencatalogi#3592 keepiq#2041 integriq#4399 still in the MERGE PLEASE window
