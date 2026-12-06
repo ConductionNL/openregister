@@ -107,3 +107,4 @@
 - 2026-12-06T14:42:32Z MERGED openregister#13266 (legacy-quality-cleanup 3.2 TooManyFields: SaveObject 36 -> 34 via SaveObjectTenancy; Service/Object 5427/5427, UnownedWrite 5/5; ComponentDependencyRules red on main, 31 edges, none from SaveObject).
 - 2026-12-06T14:46:19Z MERGED openregister#13270 (legacy-quality-cleanup 3.2 TooManyFields: SaveObject 34 -> 28 via SaveObjectRecords/SaveObjectRuntime; Service/Object 5427/5427 + 96 other SaveObject test files green).
 - 2026-12-06T14:49:55Z MERGED openregister#13277 (legacy-quality-cleanup 3.2 TooManyFields: SaveObject 28 -> 23, six first-use helpers into SaveObject/SaveHelperMemo via memo(); Service/Object 5427/5427 + 96 other SaveObject test files, phpstan/phpcs/phpmd clean).
+- 2026-12-06T14:53:00Z MERGED openregister#13282 (legacy-quality-cleanup 3.2 TooManyFields: SaveObject 23 -> 21, cascade state into SaveObject/SaveCascadeState via cascade(); Service/Object 5427/5427 + 96 other SaveObject test files).
