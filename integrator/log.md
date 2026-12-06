@@ -485,3 +485,4 @@
 2026-12-06T19:18:31Z LEASE-HELD prs=- main=a0b456d30d integrator-cloud (lease held by integrator-20261206T181910-4d184fd5 until 22:19:13Z, last tree 19:15Z; this run took nothing)
 2026-12-06T19:25:54Z STALE prs=13426,13427,13428,13429 main=a0b456d30d integrator-cloud (tree 6a23d94e49 GREEN front=skip, floor PASS, checker 64->92, but all four were merged by their own lanes during the run; nothing to do)
 2026-12-06T19:36:10Z STALE prs=12209 main=baa411674f integrator-cloud (tree ada9f8bebf GREEN front=skip, floor PASS, checker 64->92, but main moved to ea014468 before merge; rebuilding)
+2026-12-06T19:45:12Z GREEN prs=12209 main=ea0144683b integrator-cloud (tree aedcbefd07 front=skip, inherited failure only, floor PASS, checker 64->92; squashed by hand with sha pin and [skip ci]: 9762c7b8)
