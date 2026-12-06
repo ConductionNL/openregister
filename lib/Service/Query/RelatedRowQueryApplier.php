@@ -105,8 +105,7 @@ class RelatedRowQueryApplier {
 	 * @spec openspec/specs/row-field-level-security/spec.md#requirement-a-property-read-rule-holds-on-every-route-that-returns-its-value
 	 */
 	public function refuseUnreadableFilterOrSort(array $query, Schema $schema): void {
-		$rbac = ($query['_rbac'] ?? true);
-		if ($rbac === false || $rbac === 'false' || $rbac === '0' || $rbac === 0
+		if (self::rbacOff(value: ($query['_rbac'] ?? true)) === true
 			|| SystemOperationContext::isActive() === true
 			|| $schema->hasPropertyAuthorization() === false
 		) {
@@ -127,6 +126,17 @@ class RelatedRowQueryApplier {
 			}
 		}
 	}//end refuseUnreadableFilterOrSort()
+
+	/**
+	 * Whether a query's `_rbac` value switches RBAC off: false, 'false', '0' or 0.
+	 *
+	 * @param mixed $value The `_rbac` value.
+	 *
+	 * @return bool
+	 */
+	private static function rbacOff(mixed $value): bool {
+		return in_array($value, [false, 'false', '0', 0], true);
+	}//end rbacOff()
 
 	/**
 	 * Narrow a query by every `_related` block it carries.
