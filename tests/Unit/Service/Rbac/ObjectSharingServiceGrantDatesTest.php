@@ -114,7 +114,7 @@ class ObjectSharingServiceGrantDatesTest extends TestCase {
 
 		$grant = $this->sharing->grantWithTerms(object: $this->record, request: new \OCA\OpenRegister\Service\Rbac\GrantRequest(type: 'group', shareWith: 'juridische-zaken', terms: new \OCA\OpenRegister\Service\Rbac\GrantTerms(expiresAt: $expires, sharedAt: $sharedAt)));
 
-		$this->assertSame(expected: 'ocinternal:41', actual: $grant['id']);
+		$this->assertSame('ocinternal:41', $grant['id']);
 	}//end testAGrantCarriesItsExpiryAndShareTime()
 
 	/**
@@ -163,7 +163,7 @@ class ObjectSharingServiceGrantDatesTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$this->assertSame(expected: 3, actual: (new ShareTimeWriter($db))->stamp(shareId: 41, moment: new DateTime('2026-10-06 10:00 UTC')));
+		$this->assertSame(3, (new ShareTimeWriter($db))->stamp(shareId: 41, moment: new DateTime('2026-10-06 10:00 UTC')));
 	}//end testTheShareTimeIsWrittenOnTheShareAndItsRecipientRows()
 
 	/**

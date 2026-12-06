@@ -36,9 +36,9 @@ class MagicMappingConfigTest extends TestCase {
 	public function testAnEmptyConfigurationEnablesNothing(): void {
 		$config = new MagicMappingConfig(config: []);
 
-		$this->assertFalse(condition: $config->isEnabled(schemaId: 4, schemaSlug: 'zaak'));
-		$this->assertFalse(condition: $config->isAutoCreateTable(schemaId: 4, schemaSlug: 'zaak'));
-		$this->assertSame(expected: [], actual: $config->enabledSchemaIds());
+		$this->assertFalse($config->isEnabled(schemaId: 4, schemaSlug: 'zaak'));
+		$this->assertFalse($config->isAutoCreateTable(schemaId: 4, schemaSlug: 'zaak'));
+		$this->assertSame([], $config->enabledSchemaIds());
 	}//end testAnEmptyConfigurationEnablesNothing()
 
 	/**
@@ -57,11 +57,11 @@ class MagicMappingConfigTest extends TestCase {
 			]
 		);
 
-		$this->assertTrue(condition: $config->isEnabled(schemaId: 4, schemaSlug: null));
-		$this->assertTrue(condition: $config->isEnabled(schemaId: 9, schemaSlug: 'besluit'));
-		$this->assertTrue(condition: $config->isEnabled(schemaId: 7, schemaSlug: 'besluit'));
-		$this->assertFalse(condition: $config->isEnabled(schemaId: 7, schemaSlug: null));
-		$this->assertFalse(condition: $config->isEnabled(schemaId: 9, schemaSlug: 'zaak'));
+		$this->assertTrue($config->isEnabled(schemaId: 4, schemaSlug: null));
+		$this->assertTrue($config->isEnabled(schemaId: 9, schemaSlug: 'besluit'));
+		$this->assertTrue($config->isEnabled(schemaId: 7, schemaSlug: 'besluit'));
+		$this->assertFalse($config->isEnabled(schemaId: 7, schemaSlug: null));
+		$this->assertFalse($config->isEnabled(schemaId: 9, schemaSlug: 'zaak'));
 	}//end testASchemaEntryEnablesByIdOrSlug()
 
 	/**
@@ -73,14 +73,14 @@ class MagicMappingConfigTest extends TestCase {
 		$listed = ['enableMagicMapping' => true, 'magicMappingSchemas' => ['4', 'besluit']];
 
 		$config = new MagicMappingConfig(config: $listed);
-		$this->assertTrue(condition: $config->isEnabled(schemaId: 4, schemaSlug: null));
-		$this->assertTrue(condition: $config->isEnabled(schemaId: 9, schemaSlug: 'besluit'));
-		$this->assertFalse(condition: $config->isEnabled(schemaId: 5, schemaSlug: 'zaak'));
+		$this->assertTrue($config->isEnabled(schemaId: 4, schemaSlug: null));
+		$this->assertTrue($config->isEnabled(schemaId: 9, schemaSlug: 'besluit'));
+		$this->assertFalse($config->isEnabled(schemaId: 5, schemaSlug: 'zaak'));
 
 		$switchedOff = new MagicMappingConfig(config: ['enableMagicMapping' => false] + $listed);
-		$this->assertFalse(condition: $switchedOff->isEnabled(schemaId: 4, schemaSlug: 'besluit'));
+		$this->assertFalse($switchedOff->isEnabled(schemaId: 4, schemaSlug: 'besluit'));
 
-		$this->assertTrue(condition: $config->isAutoCreateTable(schemaId: 4, schemaSlug: null), message: 'a listed schema without an entry auto-creates');
+		$this->assertTrue($config->isAutoCreateTable(schemaId: 4, schemaSlug: null), 'a listed schema without an entry auto-creates');
 	}//end testTheRegisterWideListNeedsItsSwitch()
 
 	/**
@@ -100,8 +100,8 @@ class MagicMappingConfigTest extends TestCase {
 			]
 		);
 
-		$this->assertFalse(condition: $config->isAutoCreateTable(schemaId: 4, schemaSlug: null));
-		$this->assertTrue(condition: $config->isAutoCreateTable(schemaId: 4, schemaSlug: 'besluit'));
+		$this->assertFalse($config->isAutoCreateTable(schemaId: 4, schemaSlug: null));
+		$this->assertTrue($config->isAutoCreateTable(schemaId: 4, schemaSlug: 'besluit'));
 	}//end testAutoCreateFollowsTheFirstEntry()
 
 	/**
@@ -113,7 +113,7 @@ class MagicMappingConfigTest extends TestCase {
 		$schemas = ['4' => ['magicMapping' => true], 7 => ['magicMapping' => false], 9 => ['magicMapping' => true]];
 		$config  = new MagicMappingConfig(config: ['schemas' => $schemas]);
 
-		$this->assertSame(expected: [4, 9], actual: $config->enabledSchemaIds());
+		$this->assertSame([4, 9], $config->enabledSchemaIds());
 	}//end testTheEnabledSchemaIds()
 
 	/**
@@ -125,11 +125,11 @@ class MagicMappingConfigTest extends TestCase {
 		$config = new MagicMappingConfig(config: ['enableMagicMapping' => false]);
 
 		$entry = $config->entry(autoCreateTable: true, comment: 'Grote tabel');
-		$this->assertSame(expected: ['magicMapping' => true, 'autoCreateTable' => true, 'comment' => 'Grote tabel'], actual: $entry);
-		$this->assertSame(expected: ['magicMapping' => true, 'autoCreateTable' => false], actual: $config->entry(autoCreateTable: false, comment: null));
+		$this->assertSame(['magicMapping' => true, 'autoCreateTable' => true, 'comment' => 'Grote tabel'], $entry);
+		$this->assertSame(['magicMapping' => true, 'autoCreateTable' => false], $config->entry(autoCreateTable: false, comment: null));
 
-		$this->assertSame(expected: ['enableMagicMapping' => false, 'schemas' => [4 => $entry]], actual: $config->with(schemaId: 4, entry: $entry));
-		$this->assertSame(expected: [], actual: $config->enabledSchemaIds());
+		$this->assertSame(['enableMagicMapping' => false, 'schemas' => [4 => $entry]], $config->with(schemaId: 4, entry: $entry));
+		$this->assertSame([], $config->enabledSchemaIds());
 	}//end testAnEntryIsBuiltAndPlaced()
 
 	/**
@@ -140,7 +140,7 @@ class MagicMappingConfigTest extends TestCase {
 	public function testDisablingSwitchesAnEntryOff(): void {
 		$config = new MagicMappingConfig(config: ['schemas' => [4 => ['magicMapping' => true, 'autoCreateTable' => true]]]);
 
-		$this->assertSame(expected: ['schemas' => [4 => ['magicMapping' => false, 'autoCreateTable' => true]]], actual: $config->withDisabled(schemaId: 4));
-		$this->assertNull(actual: $config->withDisabled(schemaId: 5));
+		$this->assertSame(['schemas' => [4 => ['magicMapping' => false, 'autoCreateTable' => true]]], $config->withDisabled(schemaId: 4));
+		$this->assertNull($config->withDisabled(schemaId: 5));
 	}//end testDisablingSwitchesAnEntryOff()
 }//end class

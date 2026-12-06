@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\FederationShareService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -169,10 +170,10 @@ class FederationControllerConfidentialityTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider confidentialityProvider
 	 *
 	 * @spec openspec/specs/federation/spec.md
 	 */
+	#[DataProvider('confidentialityProvider')]
 	public function testConfidentialityIsHonouredUnderEveryName(array $object, bool $expectSeen): void {
 		$why = 'SERVED but must be withheld';
 		if ($expectSeen === true) {

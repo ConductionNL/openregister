@@ -239,14 +239,11 @@ class SaveObjectDeepTest extends TestCase {
 		array $configuration = [],
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -254,9 +251,7 @@ class SaveObjectDeepTest extends TestCase {
 	 * Creates a mock Register using getMockBuilder for __call magic methods.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -496,10 +491,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── scanForRelations tests ──────────────────────────────────────────
 
 	public function testScanForRelationsObjectPropertyType(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'org' => (object)['type' => 'object'],
 			],
@@ -511,10 +503,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsTextUuidFormat(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'ref' => (object)['type' => 'text', 'format' => 'uuid'],
 			],
@@ -526,10 +515,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testScanForRelationsArrayOfObjectsWithStrings(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'items' => (object)[
 					'type' => 'array',
@@ -800,10 +786,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── applyAlwaysDefaults tests ───────────────────────────────────────
 
 	public function testApplyAlwaysDefaultsNoAlwaysDefaults(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'name' => (object)['default' => 'test', 'defaultBehavior' => 'false'],
 			],
@@ -814,10 +797,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsAppliesAlwaysDefaults(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'computed' => (object)['default' => 'auto-value', 'defaultBehavior' => 'always'],
 			],
@@ -839,10 +819,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyAlwaysDefaultsNoProperties(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[]);
+		$schema = $this->realSchemaFromDocument((object)[]);
 
 		$data = ['name' => 'test'];
 		$this->assertSame($data, $this->handler->applyAlwaysDefaults($schema, $data));
@@ -851,10 +828,7 @@ class SaveObjectDeepTest extends TestCase {
 	// ── applyPropertyDefaults tests ─────────────────────────────────────
 
 	public function testApplyPropertyDefaultsAppliesForMissing(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'status' => (object)['default' => 'active', 'defaultBehavior' => 'false'],
 			],
@@ -866,10 +840,7 @@ class SaveObjectDeepTest extends TestCase {
 	}
 
 	public function testApplyPropertyDefaultsSkipsExisting(): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn((object)[
+		$schema = $this->realSchemaFromDocument((object)[
 			'properties' => (object)[
 				'status' => (object)['default' => 'active', 'defaultBehavior' => 'false'],
 			],
@@ -965,4 +936,20 @@ class SaveObjectDeepTest extends TestCase {
 		$this->assertNull((new ObjectPayload(data: [], selfData: ['slug' => '']))->clientSlug());
 	}
 
+	/**
+	 * A real schema whose getSchemaObject() renders the given document's properties and required list.
+	 *
+	 * @param object $document A JSON Schema document with `properties` and optionally `required`.
+	 *
+	 * @return Schema
+	 */
+	private function realSchemaFromDocument(object $document): Schema {
+		$schema = new Schema();
+		$schema->setProperties(json_decode(json_encode($document->properties ?? []), associative: true));
+		if (isset($document->required) === true) {
+			$schema->setRequired($document->required);
+		}
+
+		return $schema;
+	}
 }

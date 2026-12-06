@@ -43,8 +43,8 @@ class ActivityFeedRowScopeTest extends TestCase {
 	public function testNoFiltersAdmitEveryRow(): void {
 		$scope = new ActivityFeedRowScope();
 
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: []));
-		$this->assertTrue(condition: $scope->admits(row: ['actor' => 'piet', 'visibility' => 'internal'], options: []));
+		$this->assertTrue($scope->admits(row: self::ROW, options: []));
+		$this->assertTrue($scope->admits(row: ['actor' => 'piet', 'visibility' => 'internal'], options: []));
 	}//end testNoFiltersAdmitEveryRow()
 
 	/**
@@ -55,11 +55,11 @@ class ActivityFeedRowScopeTest extends TestCase {
 	public function testTheActorFilterAdmitsOnlyThatActor(): void {
 		$scope = new ActivityFeedRowScope();
 
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: ['actor' => 'jan']));
-		$this->assertFalse(condition: $scope->admits(row: self::ROW, options: ['actor' => 'piet']));
-		$this->assertFalse(condition: $scope->admits(row: self::ROW, options: ['actor' => 'Jan']));
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: ['actor' => '']));
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: ['actor' => ['jan', 'piet']]));
+		$this->assertTrue($scope->admits(row: self::ROW, options: ['actor' => 'jan']));
+		$this->assertFalse($scope->admits(row: self::ROW, options: ['actor' => 'piet']));
+		$this->assertFalse($scope->admits(row: self::ROW, options: ['actor' => 'Jan']));
+		$this->assertTrue($scope->admits(row: self::ROW, options: ['actor' => '']));
+		$this->assertTrue($scope->admits(row: self::ROW, options: ['actor' => ['jan', 'piet']]));
 	}//end testTheActorFilterAdmitsOnlyThatActor()
 
 	/**
@@ -71,12 +71,12 @@ class ActivityFeedRowScopeTest extends TestCase {
 		$scope    = new ActivityFeedRowScope();
 		$internal = ['actor' => 'jan', 'visibility' => 'internal'];
 
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: ['visibility' => 'public']));
-		$this->assertFalse(condition: $scope->admits(row: self::ROW, options: ['visibility' => 'internal']));
-		$this->assertTrue(condition: $scope->admits(row: $internal, options: ['visibility' => 'internal']));
-		$this->assertFalse(condition: $scope->admits(row: $internal, options: ['visibility' => 'public']));
-		$this->assertTrue(condition: $scope->admits(row: $internal, options: ['visibility' => 'all']));
-		$this->assertTrue(condition: $scope->admits(row: $internal, options: ['visibility' => null]));
+		$this->assertTrue($scope->admits(row: self::ROW, options: ['visibility' => 'public']));
+		$this->assertFalse($scope->admits(row: self::ROW, options: ['visibility' => 'internal']));
+		$this->assertTrue($scope->admits(row: $internal, options: ['visibility' => 'internal']));
+		$this->assertFalse($scope->admits(row: $internal, options: ['visibility' => 'public']));
+		$this->assertTrue($scope->admits(row: $internal, options: ['visibility' => 'all']));
+		$this->assertTrue($scope->admits(row: $internal, options: ['visibility' => null]));
 	}//end testTheVisibilityFilterAdmitsOnlyThatVisibility()
 
 	/**
@@ -87,9 +87,9 @@ class ActivityFeedRowScopeTest extends TestCase {
 	public function testBothFiltersMustHold(): void {
 		$scope = new ActivityFeedRowScope();
 
-		$this->assertTrue(condition: $scope->admits(row: self::ROW, options: ['actor' => 'jan', 'visibility' => 'public']));
-		$this->assertFalse(condition: $scope->admits(row: self::ROW, options: ['actor' => 'jan', 'visibility' => 'internal']));
-		$this->assertFalse(condition: $scope->admits(row: self::ROW, options: ['actor' => 'piet', 'visibility' => 'public']));
+		$this->assertTrue($scope->admits(row: self::ROW, options: ['actor' => 'jan', 'visibility' => 'public']));
+		$this->assertFalse($scope->admits(row: self::ROW, options: ['actor' => 'jan', 'visibility' => 'internal']));
+		$this->assertFalse($scope->admits(row: self::ROW, options: ['actor' => 'piet', 'visibility' => 'public']));
 	}//end testBothFiltersMustHold()
 
 	/**
@@ -100,11 +100,11 @@ class ActivityFeedRowScopeTest extends TestCase {
 	public function testOnlyADeclaredPublicRowIsPublic(): void {
 		$scope = new ActivityFeedRowScope();
 
-		$this->assertSame(expected: 'public', actual: $scope->visibilityOf(row: ['visibility' => 'public']));
-		$this->assertSame(expected: 'public', actual: $scope->visibilityOf(row: ['visibility' => ' PUBLIC ']));
-		$this->assertSame(expected: 'internal', actual: $scope->visibilityOf(row: ['visibility' => 'internal']));
-		$this->assertSame(expected: 'internal', actual: $scope->visibilityOf(row: ['visibility' => 'publiek']));
-		$this->assertSame(expected: 'internal', actual: $scope->visibilityOf(row: ['visibility' => true]));
-		$this->assertSame(expected: 'internal', actual: $scope->visibilityOf(row: []));
+		$this->assertSame('public', $scope->visibilityOf(row: ['visibility' => 'public']));
+		$this->assertSame('public', $scope->visibilityOf(row: ['visibility' => ' PUBLIC ']));
+		$this->assertSame('internal', $scope->visibilityOf(row: ['visibility' => 'internal']));
+		$this->assertSame('internal', $scope->visibilityOf(row: ['visibility' => 'publiek']));
+		$this->assertSame('internal', $scope->visibilityOf(row: ['visibility' => true]));
+		$this->assertSame('internal', $scope->visibilityOf(row: []));
 	}//end testOnlyADeclaredPublicRowIsPublic()
 }//end class

@@ -11,7 +11,7 @@
   nothing, and CnBulkJobProgress shows each record's outcome and applies it.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Change status')"
 		size="normal"
 		:noClose="busy"
@@ -61,15 +61,15 @@
 				{{ t('openregister', 'Preview') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnBulkJobProgress } from '@conduction/nextcloud-vue'
+import { CnBulkJobProgress, CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcLoadingIcon, NcSelect, NcTextField } from '@nextcloud/vue'
 
 /**
  * How many selected records are asked for their actions. The job's preview
@@ -103,7 +103,7 @@ export function transitionsOf(lists) {
 export default {
 	name: 'BulkTransitionDialog',
 
-	components: { CnBulkJobProgress, NcButton, NcDialog, NcLoadingIcon, NcSelect, NcTextField },
+	components: { CnBulkJobProgress, NcButton, CnDialog, NcLoadingIcon, NcSelect, NcTextField },
 
 	props: {
 		/** The register id of the selection. */

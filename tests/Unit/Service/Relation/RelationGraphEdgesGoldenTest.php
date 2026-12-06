@@ -160,7 +160,7 @@ class RelationGraphEdgesGoldenTest extends TestCase {
 			file_put_contents(self::FIXTURE, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
 		}
 
-		$this->assertSame(expected: json_decode((string) file_get_contents(self::FIXTURE), true), actual: $actual);
+		$this->assertSame(json_decode((string) file_get_contents(self::FIXTURE), true), $actual);
 	}//end testTheEdgesOfALevelMatchTheGolden()
 }//end class
 

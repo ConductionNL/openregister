@@ -103,6 +103,10 @@ final class ConfigurationEntryRules {
 	// `autoPublish` is the retired name of `autoShare`. It is kept unvalidated
 	// and never acted on, so FilePropertyHandler can still log the
 	// deprecation warning that names `autoShare`.
+	// `tmloDefaults` is the TMLO archival metadata a register with
+	// `tmloEnabled` seeds onto new objects of this schema (TmloService,
+	// tmlo-register-toggle). Off this list every save dropped it and new
+	// objects got no classification, nomination or retention period.
 	private const CONFIG_PASS_THROUGH = [
 		'autoPublish',
 		'unique',
@@ -114,6 +118,7 @@ final class ConfigurationEntryRules {
 		'x-schema-org',
 		'handoffContract',
 		'importSource',
+		'tmloDefaults',
 	];
 
 	/**

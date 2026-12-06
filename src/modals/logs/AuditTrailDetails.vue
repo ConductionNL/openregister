@@ -4,7 +4,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'auditTrailDetails'"
 		:name="t('openregister', 'Audit Trail Details')"
 		size="large"
@@ -119,14 +119,15 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 				{{ t('openregister', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import Close from 'vue-material-design-icons/Close.vue'
 import CompareHorizontal from 'vue-material-design-icons/CompareHorizontal.vue'
 import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
@@ -138,7 +139,7 @@ export default {
 	name: 'AuditTrailDetails',
 	components: {
 		AuditActionBadge,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		// Icons
 		Close,

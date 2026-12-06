@@ -1317,6 +1317,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The processed data with cascaded objects removed
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadeObjects(CascadeRun $run, Schema $schema): array {
 		try {
@@ -1416,6 +1418,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not create the nested object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadePropertyObject(CascadeRun $run, array $objectData): void {
 		try {
@@ -1462,6 +1466,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws NotAuthorizedException When the caller may not create a nested object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadeArrayProperty(CascadeRun $run): void {
 		if (is_array($run->data[$run->property] ?? null) === false) {
@@ -1515,6 +1521,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyArrayCascadeResult(CascadeRun $run, array $createdUuids): void {
 		if ($run->isRelated === true) {
@@ -1580,6 +1588,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyRelatedCascadeResult(CascadeRun $run, array $createdUuids): void {
 		$existingUuids = array_filter(
@@ -1643,6 +1653,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The candidate objects that are not plain ids, keys kept.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function nestedObjectsToCreate(array $propData): array {
 		if (array_is_list($propData) === false) {
@@ -1752,6 +1764,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True when the object is to be created.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function isCascadableSingleObject(NestedObjectTarget $target, array $object): bool {
 		// Validate that we have the necessary configuration.
@@ -1778,6 +1792,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return array The object, with the parent reference when inversedBy is set.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function withParentReference(NestedObjectTarget $target, array $object): array {
 		$inversedBy = $target->definition['inversedBy'] ?? null;
@@ -1834,6 +1850,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception When the schema reference does not resolve, or the caller may not create the object.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function saveNestedObject(NestedObjectTarget $target, array $object): ObjectEntity {
 		$register = CascadeItem::register(definition: $target->definition, parentRegister: $target->parent->getRegister());
@@ -2349,6 +2367,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a persisting save while a system operation runs.
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function isSystemWrite(ObjectSaveCall $call): bool {
 		return $call->flags->persist === true && SystemOperationContext::isActive() === true;
@@ -2367,6 +2388,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The silent flag follows the save API
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by
+	 * design.
 	 */
 	private function writesAuditRow(bool $silent): bool {
 		if ($this->isAuditTrailsEnabled() === false) {
@@ -2407,6 +2431,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return bool True for a cascading property.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function isCascadingDefinition(mixed $definition): bool {
 		if (is_array($definition) === false || isset($definition['type']) === false) {
@@ -2448,6 +2474,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeItem is a stateless helper over its arguments; there is nothing to inject. CascadeRules
+	 * is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function healNestedSaveTable(Register $register, Schema $schema, array &$healed, int $depth): void {
 		$key = $register->getId() . '_' . $schema->getId();
@@ -2547,6 +2576,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-every-audit-entry-names-the-cause-of-the-write-req-rcn-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance
+	 * would split it.
 	 */
 	private function noteClientCauseAttempt(ObjectSaveCall $call, ObjectEntity $object): void {
 		if ($call->flags->clientCauseAttempt === true) {
@@ -2607,6 +2639,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
 	 */
 	private function guardSharedMasterData(ObjectSaveCall $call): void {
 		$writes = ($call->flags->persist === true || $this->previewing === true);
@@ -3386,6 +3420,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws LockedException When someone else holds the lock.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LockedException is built through its named constructor.
 	 */
 	private function refuseLockedByAnother(ObjectEntity $existingObject): void {
 		$currentUser = $this->userSession->getUser();
@@ -3424,6 +3460,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws ObjectStateWriteException When the object is archived or frozen.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectStateWriteException is built through its named constructor.
 	 */
 	private function refuseArchivedOrFrozen(ObjectEntity $existingObject): void {
 		if ($existingObject->isArchived() === true) {
@@ -3454,6 +3492,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws ObjectStateWriteException When the object is preserved and its schema offers the regime.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-preservation-regime-sits-between-active-and-transferred-req-aps-006
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectStateWriteException is built through its named constructor.
 	 */
 	private function refusePreservedContentWrite(ObjectEntity $existingObject, ?Schema $schema): void {
 		if ($schema === null || $schema->isPreservationEnabled() === false) {
@@ -3691,6 +3731,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If file processing fails
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function handleObjectCreation(ObjectSaveCall $call): ObjectEntity {
 		$preparedObject = $this->prepareNewObject(call: $call);
@@ -3844,6 +3886,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
 	 */
 	private function auditCreation(ObjectSaveCall $call, ObjectEntity $savedEntity): void {
 		if ($this->writesAuditRow(silent: $call->flags->silent) === false) {
@@ -3882,6 +3926,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @SuppressWarnings(PHPMD.ExcessiveMethodLength) Comprehensive preparation requires extended logic
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForCreation(
 		ObjectEntity $objectEntity,
@@ -4094,6 +4142,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRun is a stateless helper over its arguments; there is nothing to inject.
+	 * ReferencePropertyRun is a stateless helper over its arguments; there is nothing to inject. ExpiryDeclaration is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	private function prepareObjectForUpdate(UpdatePreparation $preparation): ObjectEntity {
 		$existingObject = $preparation->existingObject;
@@ -4271,6 +4323,8 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FolderBind is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function setSelfMetadata(ObjectEntity $objectEntity, SelfSubmission $submission): void {
 		$selfData = $submission->selfData;
@@ -5028,6 +5082,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws Exception If there is an error during preparation.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DefaultValueContext is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function prepareCascadeData(CascadeRun $run, Schema $schema): array {
 		$objectEntity = $run->parent;

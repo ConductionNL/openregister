@@ -85,6 +85,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
+	#[\Override]
 	public function plan(string $slug): array {
 		$plan = $this->check->repairPlan(slug: $slug);
 
@@ -121,6 +122,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md#requirement-the-instance-checks-its-own-data-and-repairs-it-as-a-separate-act-req-aoc-005
 	 */
+	#[\Override]
 	public function apply(string $slug, string $actor): array {
 		$this->refuseWithoutActor(actor: $actor);
 
@@ -167,7 +169,7 @@ class ConsistencyRepairService implements ConsistencyRepairServiceInterface {
 	 * @throws RepairRefusedException When the probe names a repair this service cannot make.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	private function repairRows(array $plan, string $actor): int {
 		$changed = match ($plan['kind']) {

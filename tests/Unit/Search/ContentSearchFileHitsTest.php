@@ -402,9 +402,9 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
 
-		$this->assertCount(expectedCount: 2, haystack: $entries);
-		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $entries[0]['resourceUrl']);
-		$this->assertSame(expected: '/apps/dossiq/zaken/zaak-2', actual: $entries[1]['resourceUrl']);
-		$this->assertSame(expected: [['zaak-1', 70], ['zaak-2', 71]], actual: $this->fileRouteAsks);
+		$this->assertCount(2, $entries);
+		$this->assertSame('/apps/filinq/my-documents?file=70', $entries[0]['resourceUrl']);
+		$this->assertSame('/apps/dossiq/zaken/zaak-2', $entries[1]['resourceUrl']);
+		$this->assertSame([['zaak-1', 70], ['zaak-2', 71]], $this->fileRouteAsks);
 	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
 }//end class

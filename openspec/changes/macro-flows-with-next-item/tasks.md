@@ -18,6 +18,8 @@
 
 - [ ] 4.1 `tests/e2e/ci/macro-action.spec.ts`: invoke a macro from a list, see the changes and land on the next item. (not run: e2e needs a live instance and a host that honours next)
   - Blocked (or-07, 5 Dec): OpenRegister's own object pages neither render declared actions (`actionsFrom`) nor pass `listNavigation`, so there is no list-to-next host in this repository; the e2e belongs with the first host app that does (dossiq), once nextcloud-vue@dev carries #2839.
+  - Re-checked 6 Dec 2026 (or-x2): nextcloud-vue@dev carries #2839 (dev.23 and later) and dossiq development locks dev.23 with `listNavigation: true` on CaseDetail, and dossiq's case schema declares two macros (`finish-woo-request`, `suspend-for-supplement`). Still no host for this scenario: both macro flows end with `next: "stay"`, they run from the case's own Macro's card (AI-toezicht, case-dashboard-view), and no dossiq page renders `actionsFrom: "openregister"` on a list. The e2e needs a host app with a macro whose run steps on (`next` other than `stay`) offered from a list or a list-navigated detail page; that is the host app's product call, not OpenRegister work.
+  - 6 Dec 2026 10:15Z (live-4): re-checked, unchanged. dossiq development's two macro flows still end with `next: "stay"`.
 - [x] 4.2 Unit tests for the validator, authorisation, sync result, bulk summary and `next` (`ObjectActionsControllerTest`, 15).
 
 ## Status, 2026-09-18

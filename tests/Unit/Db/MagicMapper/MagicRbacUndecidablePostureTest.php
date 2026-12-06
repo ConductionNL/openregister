@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -188,9 +189,8 @@ final class MagicRbacUndecidablePostureTest extends TestCase {
 	 * @param array $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testAClosedSchemaRefusesOnEveryPath(array $authorization): void {
 		$handler = $this->handler();
 		$schema  = self::schema($authorization);
@@ -209,9 +209,8 @@ final class MagicRbacUndecidablePostureTest extends TestCase {
 	 * @param array $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testAClosedSchemaClampsTheListToNoRows(array $authorization): void {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($this->createMock(IExpressionBuilder::class));

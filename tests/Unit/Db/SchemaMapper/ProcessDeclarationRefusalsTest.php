@@ -45,7 +45,7 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 		$refusals->checkReversibility(schema: $schema);
 		$refusals->checkReview(schema: $schema);
 
-		$this->addToAssertionCount(count: 3);
+		$this->addToAssertionCount(3);
 	}//end testASchemaWithoutDeclarationsPasses()
 
 	/**
@@ -67,7 +67,7 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 		$refusals->checkReversibility(schema: $schema);
 		$refusals->checkReview(schema: $schema);
 
-		$this->addToAssertionCount(count: 3);
+		$this->addToAssertionCount(3);
 	}//end testSoundDeclarationsPass()
 
 	/**
@@ -78,10 +78,10 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 	public function testAnUnsoundDependentValueTableIsRefused(): void {
 		try {
 			(new ProcessDeclarationRefusals())->checkDependentValues(schema: $this->schema(properties: $this->properties(controlledBy: 'zaakType')));
-			$this->fail(message: 'The table was accepted.');
+			$this->fail('The table was accepted.');
 		} catch (DependentValueDeclarationException $refused) {
-			$this->assertNotSame(expected: [], actual: $refused->getErrors());
-			$this->assertStringContainsString(needle: 'zaakType', haystack: $refused->getErrors()[0]['message']);
+			$this->assertNotSame([], $refused->getErrors());
+			$this->assertStringContainsString('zaakType', $refused->getErrors()[0]['message']);
 		}
 	}//end testAnUnsoundDependentValueTableIsRefused()
 
@@ -95,9 +95,9 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 
 		try {
 			(new ProcessDeclarationRefusals())->checkReversibility(schema: $schema);
-			$this->fail(message: 'The reversible destroy was accepted.');
+			$this->fail('The reversible destroy was accepted.');
 		} catch (ReversibilityDeclarationException $refused) {
-			$this->assertSame(expected: ['reversibility-irreversible-kind'], actual: array_column($refused->getErrors(), 'code'));
+			$this->assertSame(['reversibility-irreversible-kind'], array_column($refused->getErrors(), 'code'));
 		}
 	}//end testAReversibleDestroyIsRefused()
 
@@ -111,11 +111,11 @@ class ProcessDeclarationRefusalsTest extends TestCase {
 
 		try {
 			(new ProcessDeclarationRefusals())->checkReview(schema: $schema);
-			$this->fail(message: 'The ownership was accepted.');
+			$this->fail('The ownership was accepted.');
 		} catch (ReviewDeclarationException $refused) {
 			$this->assertSame(
-				expected: [['code' => 'review-ownership', 'message' => 'Ownership "iedereen" is not open or decider.']],
-				actual: $refused->getErrors()
+				[['code' => 'review-ownership', 'message' => 'Ownership "iedereen" is not open or decider.']],
+				$refused->getErrors()
 			);
 		}
 	}//end testAnUnknownReviewOwnershipIsRefused()

@@ -102,6 +102,30 @@ class ToolDocblockTest extends TestCase {
 	}//end testSummary()
 
 	/**
+	 * A type with spaces in it (generics, shapes, unions, callables) still names its parameter.
+	 *
+	 * @return void
+	 */
+	public function testATypeWithSpacesKeepsItsParameter(): void {
+		$this->assertSame(
+			expected: [
+				'data' => 'The object data.',
+				'shape' => 'The shape.',
+				'either' => 'One or the other.',
+				'callback' => '',
+				'price' => 'Costs $5.',
+			],
+			actual: ToolDocblock::params(docLines: [
+				'@param array<string, mixed> $data The object data.',
+				'@param array{id: int, name: string} $shape The shape.',
+				'@param int | string $either One or the other.',
+				'@param callable(string, int): bool $callback',
+				'@param string $price Costs $5.',
+			])
+		);
+	}//end testATypeWithSpacesKeepsItsParameter()
+
+	/**
 	 * Each @param gives its name and description; a missing description is empty.
 	 *
 	 * @return void

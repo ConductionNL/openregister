@@ -74,13 +74,13 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 	 * @return GeneratedIdentifierListener
 	 */
 	private function listener(string $secret): GeneratedIdentifierListener {
-		$this->sequences    = $this->createMock(originalClassName: SequenceService::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$this->sequences    = $this->createMock(SequenceService::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->with('secret', '')->willReturn($secret);
 
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'identifier' => [
 					'type' => 'string',
@@ -88,13 +88,14 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 				],
 			]
 		);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		return new GeneratedIdentifierListener(
 			$this->schemaMapper,
 			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class)),
+			$this->createMock(LoggerInterface::class),
+			new ObjectEventGate($this->createMock(IEventDispatcher::class)),
 			$config
 		);
 	}//end listener()
@@ -123,7 +124,7 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 	 */
 	public function testEachCreateGetsTheCodeOfTheNextNumber(): void {
 		$listener = $this->listener(secret: 'instance-secret');
-		$this->sequences->expects($this->exactly(count: 3))->method('reserveNext')->willReturnOnConsecutiveCalls(1, 2, 3);
+		$this->sequences->expects($this->exactly(3))->method('reserveNext')->willReturnOnConsecutiveCalls(1, 2, 3);
 		$key = hash_hmac('sha256', 'openregister-generated-identifier:case', 'instance-secret');
 		$code = new RandomSequenceCode(alphabet: '0123456789', length: 8, key: $key);
 
@@ -133,8 +134,8 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 			$issued[] = $data['identifier'];
 		}
 
-		$this->assertSame(expected: ['Z-'.$code->encode(number: 1), 'Z-'.$code->encode(number: 2), 'Z-'.$code->encode(number: 3)], actual: $issued);
-		$this->assertCount(expectedCount: 3, haystack: array_unique($issued));
+		$this->assertSame(['Z-'.$code->encode(number: 1), 'Z-'.$code->encode(number: 2), 'Z-'.$code->encode(number: 3)], $issued);
+		$this->assertCount(3, array_unique($issued));
 	}//end testEachCreateGetsTheCodeOfTheNextNumber()
 
 	/**
@@ -164,10 +165,10 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 			$issued[] = $data['identifier'];
 		}
 
-		$this->assertSame(expected: 300, actual: $counter);
-		$this->assertCount(expectedCount: 300, haystack: array_unique($issued));
+		$this->assertSame(300, $counter);
+		$this->assertCount(300, array_unique($issued));
 		foreach ($issued as $value) {
-			$this->assertMatchesRegularExpression(pattern: '/^Z-[0-9]{8}$/', string: $value);
+			$this->assertMatchesRegularExpression('/^Z-[0-9]{8}$/', $value);
 		}
 	}//end testInterleavedWorkersOnOneCounterNeverShareACode()
 
@@ -182,7 +183,7 @@ final class GeneratedIdentifierRandomTest extends TestCase {
 
 		[$data, $event] = $this->create(listener: $listener);
 
-		$this->assertArrayNotHasKey(key: 'identifier', array: $data);
-		$this->assertSame(expected: 'generated-identifier-unavailable', actual: $event->getErrors()['code'] ?? null);
+		$this->assertArrayNotHasKey('identifier', $data);
+		$this->assertSame('generated-identifier-unavailable', $event->getErrors()['code'] ?? null);
 	}//end testWithoutASecretTheCreateIsRefused()
 }//end class

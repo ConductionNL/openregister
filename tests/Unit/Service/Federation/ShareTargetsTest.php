@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Tests\Unit\Support\FindCallShape;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -85,10 +86,10 @@ class ShareTargetsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider incompletePairs
 	 *
 	 * @param array<string, string> $fields The share's fields.
 	 */
+	#[DataProvider('incompletePairs')]
 	public function testAShareThatNamesNoRegisterOrSchemaHasNoSchema(array $fields): void {
 		$this->resolver->expects($this->never())->method('resolvePair');
 

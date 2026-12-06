@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\RegisterMapperHelper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,7 @@ class RegisterMapperHelperTest extends TestCase {
 		$this->helper = new RegisterMapperHelper();
 	}
 
-	/**
-	 * @dataProvider bumpProvider
-	 */
+	#[DataProvider('bumpProvider')]
 	public function testBumpPatchVersion(string $input, string $expected): void {
 		$this->assertSame($expected, $this->helper->bumpPatchVersion($input));
 	}

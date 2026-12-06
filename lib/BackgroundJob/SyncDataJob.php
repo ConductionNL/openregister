@@ -221,6 +221,8 @@ class SyncDataJob extends TimedJob {
 	 * @param SourceFetcherInterface $fetcher The fetcher for its type.
 	 *
 	 * @return array The pipeline's summary.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony Uid only offers Uuid generation as a static factory.
 	 */
 	private function harvest(Source $source, SourceFetcherInterface $fetcher): array {
 		$executionId = (string)Uuid::v4();

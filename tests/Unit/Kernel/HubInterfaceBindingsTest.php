@@ -92,7 +92,7 @@ class HubInterfaceBindingsTest extends TestCase {
 		NotificationsRegistrar::register(context: $context);
 		SearchRegistrar::register(context: $context);
 
-		$this->assertContains(needle: ['alias' => $interface, 'target' => $implementation], haystack: $context->aliases);
+		$this->assertContains(['alias' => $interface, 'target' => $implementation], $context->aliases);
 		$this->assertTrue(is_subclass_of($implementation, $interface));
 	}//end testTheInterfaceResolvesToItsImplementation()
 
@@ -102,8 +102,8 @@ class HubInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheVocabularySlugsStayOnTheClass(): void {
-		$this->assertSame(expected: 'vocabulary', actual: VocabularyImportService::REGISTER);
-		$this->assertSame(expected: 'conceptScheme', actual: VocabularyImporterInterface::SCHEMA_SCHEME);
-		$this->assertSame(expected: 'concept', actual: VocabularyImportService::SCHEMA_CONCEPT);
+		$this->assertSame('vocabulary', VocabularyImportService::REGISTER);
+		$this->assertSame('conceptScheme', VocabularyImporterInterface::SCHEMA_SCHEME);
+		$this->assertSame('concept', VocabularyImportService::SCHEMA_CONCEPT);
 	}//end testTheVocabularySlugsStayOnTheClass()
 }//end class

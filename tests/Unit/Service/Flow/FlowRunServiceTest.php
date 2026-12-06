@@ -804,12 +804,12 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getLog()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getItems()));
-		$this->assertStringNotContainsString(needle: '4321-9876', haystack: (string)json_encode(value: $run->getContext()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getLog()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getItems()));
+		$this->assertStringNotContainsString('4321-9876', (string)json_encode(value: $run->getContext()));
 		// The control: the storable input is still there, so the step did run.
-		$this->assertStringContainsString(needle: 'approved', haystack: (string)json_encode(value: $run->getItems()));
+		$this->assertStringContainsString('approved', (string)json_encode(value: $run->getItems()));
 	}//end testAWriteOnlyInputIsNotStoredInTheRunLogOrItems()
 
 	/**
@@ -841,17 +841,17 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_SUSPENDED, actual: $run->getStatus());
+		$this->assertSame(FlowRun::STATUS_SUSPENDED, $run->getStatus());
 		$json = $run->getItems()[0]['json'];
-		$this->assertSame(expected: $uuid, actual: $json['uuid']);
-		$this->assertSame(expected: 1, actual: $json['count']);
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $json['inputs']['pin']);
-		$this->assertSame(expected: 1, actual: $run->getLog()[0]['itemsIn']);
+		$this->assertSame($uuid, $json['uuid']);
+		$this->assertSame(1, $json['count']);
+		$this->assertSame(ObjectActionSecrets::REDACTED, $json['inputs']['pin']);
+		$this->assertSame(1, $run->getLog()[0]['itemsIn']);
 
 		$run = $this->service->executePass(pass: new FlowRunPass(run: $run, flow: $flow, subject: new IdentifiedSubject(fields: ['uuid' => $uuid, 'count' => 1])), origin: new FlowRunOrigin());
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: $uuid, actual: $run->getItems()[0]['json']['uuid']);
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame($uuid, $run->getItems()[0]['json']['uuid']);
 	}//end testAShortSecretRedactsOnlyTheInputAndTheResumeKeepsTheSubject()
 
 	/**
@@ -880,9 +880,9 @@ class FlowRunServiceTest extends TestCase {
 			ObjectActionSecrets::release(ref: $ref);
 		}
 
-		$this->assertSame(expected: FlowRun::STATUS_COMPLETED, actual: $run->getStatus());
-		$this->assertSame(expected: ObjectActionSecrets::REDACTED, actual: $run->getItems()[0]['json']['code']);
-		$this->assertStringNotContainsString(needle: '"4321"', haystack: (string)json_encode(value: $run->getLog()));
+		$this->assertSame(FlowRun::STATUS_COMPLETED, $run->getStatus());
+		$this->assertSame(ObjectActionSecrets::REDACTED, $run->getItems()[0]['json']['code']);
+		$this->assertStringNotContainsString('"4321"', (string)json_encode(value: $run->getLog()));
 	}//end testACopiedWriteOnlyInputIsNotStored()
 
 	public function testTheLogAccumulatesAcrossASuspension(): void {

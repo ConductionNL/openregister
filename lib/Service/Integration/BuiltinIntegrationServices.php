@@ -243,7 +243,6 @@ final class BuiltinIntegrationServices {
 		\OCA\OpenRegister\Service\Integration\Providers\EmailProvider::class => [
 			'emailService'     => \OCA\OpenRegister\Notifications\Service\EmailServiceInterface::class,
 			'emailLinkService' => \OCA\OpenRegister\Service\EmailLinkService::class,
-			'appManager'       => \OCP\App\IAppManager::class,
 			'l10n'             => \OCP\IL10N::class,
 		],
 		// @spec openspec/specs/integration-activity/spec.md

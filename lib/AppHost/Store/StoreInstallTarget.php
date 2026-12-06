@@ -42,7 +42,7 @@ final class StoreInstallTarget {
 	/**
 	 * A target id: a UUID, a numeric id or a slug. Nothing that could be a path or a query.
 	 */
-	private const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/';
+	private const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/D';
 
 	/**
 	 * Constructor.

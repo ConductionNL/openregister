@@ -49,7 +49,7 @@ class BulkUpsertCommandTest extends TestCase {
 	 * @return BulkUpsertCommand
 	 */
 	private function command(?bool $needsPreUpdateState): BulkUpsertCommand {
-		$table = new RegisterSchema($this->createMock(Register::class), $this->createMock(Schema::class));
+		$table = new RegisterSchema(new Register(), new Schema());
 		if ($needsPreUpdateState === null) {
 			return new BulkUpsertCommand([['id' => 'a']], $table, 'openregister_table_1_2');
 		}

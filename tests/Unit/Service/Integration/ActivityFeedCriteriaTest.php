@@ -38,7 +38,7 @@ class ActivityFeedCriteriaTest extends TestCase {
 		$criteria = (new ActivityFeedCriteria())->fromQuery(query: [], visibility: null)->criteria;
 
 		$this->assertSame(
-			expected: [
+			[
 				'pageSize' => ActivityFeedMerge::DEFAULT_PAGE_SIZE,
 				'kinds' => [],
 				'includeReads' => false,
@@ -48,7 +48,7 @@ class ActivityFeedCriteriaTest extends TestCase {
 				'until' => null,
 				'before' => null,
 			],
-			actual: $criteria
+			$criteria
 		);
 	}//end testAnEmptyQueryReadsAsTheDefaults()
 
@@ -71,14 +71,14 @@ class ActivityFeedCriteriaTest extends TestCase {
 			visibility: 'public'
 		)->criteria;
 
-		$this->assertSame(expected: ['note', 'mail', 'audit'], actual: $criteria['kinds']);
-		$this->assertSame(expected: 10, actual: $criteria['pageSize']);
-		$this->assertTrue(condition: $criteria['includeReads']);
-		$this->assertSame(expected: 'jan', actual: $criteria['actor']);
-		$this->assertSame(expected: 'public', actual: $criteria['visibility']);
-		$this->assertSame(expected: 1764892800, actual: $criteria['from']);
-		$this->assertSame(expected: strtotime('2026-12-31T00:00:00Z'), actual: $criteria['until']);
-		$this->assertSame(expected: 1764900000, actual: $criteria['before']);
+		$this->assertSame(['note', 'mail', 'audit'], $criteria['kinds']);
+		$this->assertSame(10, $criteria['pageSize']);
+		$this->assertTrue($criteria['includeReads']);
+		$this->assertSame('jan', $criteria['actor']);
+		$this->assertSame('public', $criteria['visibility']);
+		$this->assertSame(1764892800, $criteria['from']);
+		$this->assertSame(strtotime('2026-12-31T00:00:00Z'), $criteria['until']);
+		$this->assertSame(1764900000, $criteria['before']);
 	}//end testEveryParameterIsRead()
 
 	/**
@@ -89,8 +89,8 @@ class ActivityFeedCriteriaTest extends TestCase {
 	public function testANonNumericLimitAndOtherReadsFallBack(): void {
 		$criteria = (new ActivityFeedCriteria())->fromQuery(query: ['limit' => 'veel', 'reads' => 'ja'], visibility: null)->criteria;
 
-		$this->assertSame(expected: ActivityFeedMerge::DEFAULT_PAGE_SIZE, actual: $criteria['pageSize']);
-		$this->assertFalse(condition: $criteria['includeReads']);
+		$this->assertSame(ActivityFeedMerge::DEFAULT_PAGE_SIZE, $criteria['pageSize']);
+		$this->assertFalse($criteria['includeReads']);
 	}//end testANonNumericLimitAndOtherReadsFallBack()
 
 	/**
@@ -101,12 +101,12 @@ class ActivityFeedCriteriaTest extends TestCase {
 	public function testAMomentIsAnEpochOrADate(): void {
 		$criteria = new ActivityFeedCriteria();
 
-		$this->assertSame(expected: 42, actual: $criteria->moment(value: 42));
-		$this->assertSame(expected: 42, actual: $criteria->moment(value: ' 42 '));
-		$this->assertSame(expected: strtotime('2026-01-01'), actual: $criteria->moment(value: '2026-01-01'));
-		$this->assertNull(actual: $criteria->moment(value: null));
-		$this->assertNull(actual: $criteria->moment(value: '  '));
-		$this->assertNull(actual: $criteria->moment(value: 'ooit'));
-		$this->assertNull(actual: $criteria->moment(value: '-5 jaar geleden ongeveer'));
+		$this->assertSame(42, $criteria->moment(value: 42));
+		$this->assertSame(42, $criteria->moment(value: ' 42 '));
+		$this->assertSame(strtotime('2026-01-01'), $criteria->moment(value: '2026-01-01'));
+		$this->assertNull($criteria->moment(value: null));
+		$this->assertNull($criteria->moment(value: '  '));
+		$this->assertNull($criteria->moment(value: 'ooit'));
+		$this->assertNull($criteria->moment(value: '-5 jaar geleden ongeveer'));
 	}//end testAMomentIsAnEpochOrADate()
 }//end class

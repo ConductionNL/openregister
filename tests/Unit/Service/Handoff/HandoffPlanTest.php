@@ -49,7 +49,7 @@ class HandoffPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheKindIsTheTargetSemanticType(): void {
-		$this->assertSame(expected: 'https://schema.org/Case', actual: $this->plan(entry: ['targetSemanticType' => 'https://schema.org/Case'])->kindUri());
+		$this->assertSame('https://schema.org/Case', $this->plan(entry: ['targetSemanticType' => 'https://schema.org/Case'])->kindUri());
 	}//end testTheKindIsTheTargetSemanticType()
 
 	/**
@@ -58,7 +58,7 @@ class HandoffPlanTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTargetSemanticTypeIsAnEmptyKind(): void {
-		$this->assertSame(expected: '', actual: $this->plan(entry: [])->kindUri());
-		$this->assertSame(expected: '', actual: $this->plan(entry: ['targetSemanticType' => null])->kindUri());
+		$this->assertSame('', $this->plan(entry: [])->kindUri());
+		$this->assertSame('', $this->plan(entry: ['targetSemanticType' => null])->kindUri());
 	}//end testNoTargetSemanticTypeIsAnEmptyKind()
 }//end class

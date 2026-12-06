@@ -253,9 +253,9 @@ class PartyRoleServiceTest extends TestCase {
 		);
 		$this->service->addParty(objectUuid: 'case-1', registerId: 3, schemaId: null, payload: ['partyUuid' => 'party-b', 'role' => 'gemachtigde', 'linkedBy' => 'spoofed']);
 
-		$this->assertSame(expected: ['dossiq', null], actual: $linkers);
-		$this->assertSame(expected: '2026-12-31', actual: $link->getValidUntil()?->format('Y-m-d'));
-		$this->assertSame(expected: 'Awb 2:1', actual: $link->getNote());
+		$this->assertSame(['dossiq', null], $linkers);
+		$this->assertSame('2026-12-31', $link->getValidUntil()?->format('Y-m-d'));
+		$this->assertSame('Awb 2:1', $link->getNote());
 	}//end testImportNamesTheLinkerAndAddDoesNot()
 
 	/**
@@ -280,10 +280,10 @@ class PartyRoleServiceTest extends TestCase {
 			payload: ['partyUuid' => 'party-a', 'role' => 'aanvrager'],
 			linkedBy: 'portaliq'
 		);
-		$this->assertSame(expected: 'party-a', actual: $link->getPartyUuid());
+		$this->assertSame('party-a', $link->getPartyUuid());
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: 'Party not found');
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('Party not found');
 		$this->service->addParty(objectUuid: 'case-1', registerId: 1, schemaId: 7, payload: ['partyUuid' => 'party-a', 'role' => 'aanvrager']);
 	}//end testTheTrustedImportFindsAPartyTheCallerCouldNotRead()
 

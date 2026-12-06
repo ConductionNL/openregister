@@ -54,7 +54,7 @@ class PrincipalBarsTest extends TestCase {
 	 * @return PrincipalBars The bars.
 	 */
 	private function bars(): PrincipalBars {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -62,7 +62,7 @@ class PrincipalBarsTest extends TestCase {
 				return true;
 			}
 		);
-		$audit = $this->createMock(originalClassName: HardeningAuditWriter::class);
+		$audit = $this->createMock(HardeningAuditWriter::class);
 		$audit->method('accepted')->willReturnCallback(
 			function (HardeningFact $change): void {
 				$this->facts[] = $change;
@@ -79,18 +79,18 @@ class PrincipalBarsTest extends TestCase {
 	 */
 	public function testABarIsMadeWithAReasonAndLifted(): void {
 		$bars = $this->bars();
-		$this->assertNull(actual: $bars->barOf(userId: 'piet'));
+		$this->assertNull($bars->barOf(userId: 'piet'));
 
 		$bar = $bars->bar(userId: 'piet', reason: 'Herhaalde onredelijke verzoeken', barredBy: 'admin');
-		$this->assertSame(expected: 'Herhaalde onredelijke verzoeken', actual: $bar['reason']);
-		$this->assertSame(expected: 'admin', actual: $bars->barOf(userId: 'piet')['barredBy']);
+		$this->assertSame('Herhaalde onredelijke verzoeken', $bar['reason']);
+		$this->assertSame('admin', $bars->barOf(userId: 'piet')['barredBy']);
 
-		$this->assertTrue(condition: $bars->lift(userId: 'piet', liftedBy: 'admin'));
-		$this->assertNull(actual: $bars->barOf(userId: 'piet'));
-		$this->assertFalse(condition: $bars->lift(userId: 'piet', liftedBy: 'admin'));
+		$this->assertTrue($bars->lift(userId: 'piet', liftedBy: 'admin'));
+		$this->assertNull($bars->barOf(userId: 'piet'));
+		$this->assertFalse($bars->lift(userId: 'piet', liftedBy: 'admin'));
 		$this->assertSame(
-			expected: ['principal.barred', 'principal.lifted'],
-			actual: array_map(static fn (HardeningFact $fact): string => $fact->fact, $this->facts)
+			['principal.barred', 'principal.lifted'],
+			array_map(static fn (HardeningFact $fact): string => $fact->fact, $this->facts)
 		);
 	}//end testABarIsMadeWithAReasonAndLifted()
 
@@ -104,13 +104,13 @@ class PrincipalBarsTest extends TestCase {
 		foreach ([['piet', '  ', 'admin'], ['admin', 'reden', 'admin'], ['', 'reden', 'admin']] as [$uid, $reason, $by]) {
 			try {
 				$bars->bar(userId: $uid, reason: $reason, barredBy: $by);
-				$this->fail(message: 'Refused: '.$uid);
+				$this->fail('Refused: '.$uid);
 			} catch (InvalidArgumentException) {
-				$this->assertSame(expected: [], actual: $bars->all());
+				$this->assertSame([], $bars->all());
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $this->facts);
+		$this->assertSame([], $this->facts);
 	}//end testABarNeedsAReasonAndAnotherAccount()
 
 	/**
@@ -120,9 +120,9 @@ class PrincipalBarsTest extends TestCase {
 	 */
 	public function testAnUnreadableValueBarsNobody(): void {
 		$this->stored = 'not json';
-		$this->assertSame(expected: [], actual: $this->bars()->all());
+		$this->assertSame([], $this->bars()->all());
 
 		$this->stored = '{"piet":"x","jan":{"reason":"r","barredBy":"a","barredAt":"t"}}';
-		$this->assertSame(expected: ['jan'], actual: array_keys($this->bars()->all()));
+		$this->assertSame(['jan'], array_keys($this->bars()->all()));
 	}//end testAnUnreadableValueBarsNobody()
 }//end class

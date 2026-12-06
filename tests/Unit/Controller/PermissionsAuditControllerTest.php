@@ -69,10 +69,10 @@ class PermissionsAuditControllerTest extends TestCase {
 		array $schemas = [],
 		bool $isAdmin = true,
 	): PermissionsAuditController {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($mode);
 
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn($registers);
 		$registerMapper->method('find')->willReturnCallback(
 			static function () use ($registers) {
@@ -84,12 +84,12 @@ class PermissionsAuditControllerTest extends TestCase {
 			}
 		);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('findAll')->willReturn($schemas);
 
 		return PermissionsAuditControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			catalogue: new PermissionCatalogue(),
 			enforcement: new DenyEnforcementMode(appConfig: $appConfig, logger: new NullLogger()),
 			denyResolver: new DenyResolver(new DenyEntryMatcher()),
@@ -113,10 +113,10 @@ class PermissionsAuditControllerTest extends TestCase {
 	 * @return IUserSession The session.
 	 */
 	private function sessionFor(bool $isAdmin): IUserSession {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -130,7 +130,7 @@ class PermissionsAuditControllerTest extends TestCase {
 	 * @return IGroupManager The group manager.
 	 */
 	private function groupManagerFor(bool $isAdmin): IGroupManager {
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturn($isAdmin);
 
 		return $groupManager;

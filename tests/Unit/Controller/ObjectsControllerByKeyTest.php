@@ -1,0 +1,218 @@
+<?php
+
+/**
+ * ObjectsController showByKey, updateByKey, patchByKey and destroyByKey: finding the one object a key names.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.app
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
+namespace OCA\OpenRegister\Tests\Unit\Controller;
+
+use OCA\OpenRegister\Controller\ObjectsController;
+use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\RegisterMapper;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\ObjectKeyResolver;
+use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectsControllerFactory;
+use OCP\App\IAppManager;
+use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
+use OCP\IGroupManager;
+use OCP\IRequest;
+use OCP\IUserSession;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * A schema without identity, a key with a part missing, no match and more than one match are refused the same way by all four.
+ *
+ * @covers \OCA\OpenRegister\Controller\ObjectsController
+ */
+class ObjectsControllerByKeyTest extends TestCase {
+	/**
+	 * The object service double.
+	 *
+	 * @var ObjectService&MockObject
+	 */
+	private ObjectService&MockObject $objects;
+
+	/**
+	 * The key resolver double.
+	 *
+	 * @var ObjectKeyResolver&MockObject
+	 */
+	private ObjectKeyResolver&MockObject $keys;
+
+	/**
+	 * The controller under test.
+	 *
+	 * @var ObjectsController
+	 */
+	private ObjectsController $controller;
+
+	/**
+	 * The resolved register.
+	 *
+	 * @var Register
+	 */
+	private Register $register;
+
+	/**
+	 * The resolved schema.
+	 *
+	 * @var Schema
+	 */
+	private Schema $schema;
+
+	protected function setUp(): void {
+		$this->register = new Register();
+		$this->register->setId(1);
+		$this->schema = new Schema();
+		$this->schema->setId(2);
+
+		$this->objects = $this->createMock(ObjectService::class);
+		$this->objects->method('setRegister')->willReturnSelf();
+		$this->objects->method('setSchema')->willReturnSelf();
+		$this->objects->method('getRegister')->willReturn(1);
+		$this->objects->method('getSchema')->willReturn(2);
+		$this->objects->method('getCurrentRegisterEntity')->willReturn($this->register);
+		$this->objects->method('getCurrentSchemaEntity')->willReturn($this->schema);
+
+		$this->keys = $this->createMock(ObjectKeyResolver::class);
+
+		$request = $this->createMock(IRequest::class);
+		$request->method('getRequestUri')->willReturn('/api/objects/zaken/zaak/by-key?gemeentecode=0599&zaaknummer=Z-1');
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('getUserGroupIds')->willReturn([]);
+
+		$this->controller = ObjectsControllerFactory::create(
+			'openregister',
+			$request,
+			$this->createMock(IAppConfig::class),
+			$this->createMock(IAppManager::class),
+			$this->createMock(ContainerInterface::class),
+			$this->createMock(RegisterMapper::class),
+			$this->createMock(SchemaMapper::class),
+			$this->createMock(AuditTrailMapper::class),
+			$this->objects,
+			$this->createMock(IUserSession::class),
+			$groups,
+			$this->createMock(ExportService::class),
+			$this->createMock(ImportService::class),
+			$this->createMock(IEventDispatcher::class),
+			$this->createMock(LoggerInterface::class)
+		);
+	}
+
+	/**
+	 * Every by-key action, answered.
+	 *
+	 * @return array<string, \OCP\AppFramework\Http\JSONResponse>
+	 */
+	private function allFour(): array {
+		return [
+			'show'    => $this->controller->showByKey('zaken', 'zaak', $this->objects, $this->keys),
+			'update'  => $this->controller->updateByKey('zaken', 'zaak', $this->objects, $this->keys),
+			'patch'   => $this->controller->patchByKey('zaken', 'zaak', $this->objects, $this->keys),
+			'destroy' => $this->controller->destroyByKey('zaken', 'zaak', $this->objects, $this->keys),
+		];
+	}
+
+	public function testASchemaWithoutIdentityHasNoKeys(): void {
+		$this->keys->method('identityOf')->with($this->schema)->willReturn(null);
+		$this->keys->expects($this->never())->method('resolve');
+
+		foreach ($this->allFour() as $action => $response) {
+			$this->assertSame(404, $response->getStatus(), $action);
+			$this->assertSame(['message' => 'This schema declares no identity, so its objects have no key.'], $response->getData(), $action);
+		}
+	}
+
+	public function testAKeyWithAPartMissingIsABadRequest(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode', 'zaaknummer', 'jaar']);
+		$this->keys->method('missing')
+			->with(['gemeentecode', 'zaaknummer', 'jaar'], ['gemeentecode' => '0599', 'zaaknummer' => 'Z-1'])
+			->willReturn(['jaar', 'volgnummer']);
+		$this->keys->expects($this->never())->method('resolve');
+
+		foreach ($this->allFour() as $action => $response) {
+			$this->assertSame(400, $response->getStatus(), $action);
+			$this->assertSame(
+				['message' => 'The key needs a value for: jaar, volgnummer.', 'missing' => ['jaar', 'volgnummer']],
+				$response->getData(),
+				$action
+			);
+		}
+	}
+
+	public function testAKeyNoObjectHasIsNotFound(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode', 'zaaknummer']);
+		$this->keys->method('missing')->willReturn([]);
+		$this->keys->method('resolve')
+			->with($this->register, $this->schema, ['gemeentecode' => '0599', 'zaaknummer' => 'Z-1'])
+			->willReturn([]);
+
+		foreach ($this->allFour() as $action => $response) {
+			$this->assertSame(404, $response->getStatus(), $action);
+			$this->assertSame(['message' => 'No object has this key.'], $response->getData(), $action);
+		}
+	}
+
+	public function testAKeyMoreThanOneObjectHasIsAConflict(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode']);
+		$this->keys->method('missing')->willReturn([]);
+		$this->keys->method('resolve')->willReturn(['u-1', 'u-2']);
+
+		foreach ($this->allFour() as $action => $response) {
+			$this->assertSame(409, $response->getStatus(), $action);
+			$this->assertSame(['message' => 'More than one object has this key.', 'objects' => ['u-1', 'u-2']], $response->getData(), $action);
+		}
+	}
+
+	public function testOneMatchGoesOnToTheActionWithItsUuid(): void {
+		$this->keys->method('identityOf')->willReturn(['gemeentecode']);
+		$this->keys->method('missing')->willReturn([]);
+		$this->keys->method('resolve')->willReturn(['u-1']);
+		$asked = [];
+		$this->objects->method('setObject')->willReturnCallback(
+			function (mixed $object) use (&$asked) {
+				$asked[] = $object;
+				return $this->objects;
+			}
+		);
+		$this->objects->method('find')->willReturnCallback(
+			function (mixed $id) use (&$asked) {
+				$asked[] = $id;
+				return null;
+			}
+		);
+
+		$response = $this->controller->showByKey('zaken', 'zaak', $this->objects, $this->keys);
+		$this->assertNotContains($response->getData()['message'] ?? '', ['No object has this key.', 'More than one object has this key.']);
+		$this->assertContains('u-1', $asked);
+	}
+}

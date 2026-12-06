@@ -455,6 +455,99 @@ class MagicMapperDeletedRestoreTest extends TestCase {
 		);
 	}//end testTheFilteredCountMatchesTheFilteredRows()
 
+	/**
+	 * Serve the empty-table probe: both tables estimated empty, the lesson table (3_7) holds no row, the room table (3_8) three.
+	 *
+	 * @param array<int, string> $read Receives the table each deleted-row query reads.
+	 *
+	 * @return void
+	 */
+	private function lessonTableWithoutRows(array &$read): void {
+		$this->db->method('executeQuery')->willReturnCallback(function (string $sql): IResult {
+			$result = $this->createMock(IResult::class);
+			if (str_contains($sql, 'information_schema') === true) {
+				$result->method('fetchAll')->willReturn([['table_name' => 'oc_openregister_table_3_7'], ['table_name' => 'oc_openregister_table_3_8']]);
+				return $result;
+			}
+
+			preg_match_all('/SELECT (\d+) AS pair_index, c\d+\.\* FROM \(SELECT COUNT\(\*\) AS `count` FROM `oc_([a-z0-9_]+)`\)/', $sql, $parts, PREG_SET_ORDER);
+			$answer = [];
+			foreach ($parts as [, $index, $table]) {
+				$answer[] = ['pair_index' => (int) $index, 'count' => ($table === 'openregister_table_3_7' ? '0' : '3')];
+			}
+
+			$result->method('fetchAll')->willReturn($answer);
+			return $result;
+		});
+		$this->db->method('getQueryBuilder')->willReturnCallback(function () use (&$read): IQueryBuilder {
+			$table = '';
+			$qb = $this->createMock(IQueryBuilder::class);
+			$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+			$expr->method('isNotNull')->willReturn('cond');
+			$qb->method('expr')->willReturn($expr);
+			$func = $this->createMock(\OCP\DB\QueryBuilder\IFunctionBuilder::class);
+			$func->method('count')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			$qb->method('func')->willReturn($func);
+			$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
+			foreach (['select', 'selectAlias', 'where', 'andWhere', 'orderBy', 'setMaxResults', 'setFirstResult'] as $chain) {
+				$qb->method($chain)->willReturnSelf();
+			}
+
+			$qb->method('from')->willReturnCallback(function (string $name, ?string $alias = null) use ($qb, &$table, &$read): IQueryBuilder {
+				$table = $name;
+				if ($alias !== null) {
+					$read[] = $name;
+				}
+
+				return $qb;
+			});
+			$qb->method('getSQL')->willReturnCallback(function () use (&$table): string {
+				return 'SELECT COUNT(*) AS `count` FROM `oc_' . $table . '`';
+			});
+			$qb->method('getParameters')->willReturn([]);
+			$qb->method('getParameterTypes')->willReturn([]);
+			$result = $this->createMock(IResult::class);
+			$result->method('fetch')->willReturnOnConsecutiveCalls(['cnt' => 3], false);
+			$result->method('fetchAll')->willReturn([]);
+			$qb->method('executeQuery')->willReturn($result);
+			return $qb;
+		});
+	}//end lessonTableWithoutRows()
+
+	/**
+	 * The trash count passes by a table without any row: it holds no deleted row for anyone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedCountPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame(3, $mapper->countDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedCountPassesByATableWithoutRows()
+
+	/**
+	 * The trash listing passes by a table without any row as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
+	 */
+	public function testTheDeletedListingPassesByATableWithoutRows(): void {
+		$mapper = $this->makeMapper();
+		$this->discoverLessonAndRoomTables();
+		$read = [];
+		$this->lessonTableWithoutRows($read);
+
+		$this->assertSame([], $mapper->findDeletedAcrossAllMagicTables(_rbac: false, _multitenancy: false));
+		$this->assertSame(['openregister_table_3_8'], $read);
+	}//end testTheDeletedListingPassesByATableWithoutRows()
+
 	// -------------------------------------------------------------------------
 	// restoreObject()
 	// -------------------------------------------------------------------------

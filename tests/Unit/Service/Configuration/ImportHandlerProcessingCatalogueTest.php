@@ -61,31 +61,31 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('getSlugToIdMap')->willReturn([]);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('getSlugToIdMap')->willReturn([]);
-		$mappingMapper = $this->createMock(originalClassName: MappingMapper::class);
+		$mappingMapper = $this->createMock(MappingMapper::class);
 		$mappingMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$this->seeder  = $this->createMock(originalClassName: ProcessingCatalogueSeederInterface::class);
+		$this->seeder  = $this->createMock(ProcessingCatalogueSeederInterface::class);
 		$this->handler = new ImportHandler(
 			catalog: new SchemaCatalog(
 				registers: $registerMapper,
 				schemas: $schemaMapper,
-				tables: $this->createMock(originalClassName: MagicMapper::class)
+				tables: $this->createMock(MagicMapper::class)
 			),
 			records: new ConfigurationImportRecords(
-				configurations: $this->createMock(originalClassName: ConfigurationMapper::class),
+				configurations: $this->createMock(ConfigurationMapper::class),
 				mappings: $mappingMapper,
 				appConfig: $appConfig
 			),
 			schemaSteps: new SchemaImportSteps(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			appDataPath: '/tmp',
-			objectService: $this->createMock(originalClassName: ObjectService::class)
+			objectService: $this->createMock(ObjectService::class)
 		);
 		$this->handler->setProcessingCatalogueSeeder(catalogueSeeder: $this->seeder);
 	}//end setUp()
@@ -99,7 +99,7 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 		$counts = ['created' => ['act-a'], 'kept' => [], 'failed' => []];
 		$this->seeder->expects($this->once())
 			->method('seed')
-			->with($this->callback(callback: static fn (array $seen): bool => ($seen['x-test'] ?? null) === 'kept'))
+			->with($this->callback(static fn (array $seen): bool => ($seen['x-test'] ?? null) === 'kept'))
 			->willReturn($counts);
 
 		$result = $this->handler->importFromJson(
@@ -109,7 +109,7 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 			version: '1.0.0'
 		);
 
-		self::assertSame(expected: $counts, actual: $result['processingActivities']);
+		self::assertSame($counts, $result['processingActivities']);
 	}//end testTheDeclaredActivitiesReachTheSeederAndItsCountsTheResult()
 
 	/**
@@ -127,6 +127,6 @@ class ImportHandlerProcessingCatalogueTest extends TestCase {
 			version: '1.0.0'
 		);
 
-		self::assertArrayNotHasKey(key: 'processingActivities', array: $result);
+		self::assertArrayNotHasKey('processingActivities', $result);
 	}//end testAFailingSeederNeverStopsTheImport()
 }//end class

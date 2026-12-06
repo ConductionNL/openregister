@@ -40,6 +40,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -197,9 +198,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * The page size is the query's when that is positive and below the cap, else the cap.
-	 *
-	 * @dataProvider limits
 	 */
+	#[DataProvider('limits')]
 	public function testThePageSize(int $asked, int $sent): void {
 		$this->scope();
 
@@ -215,9 +215,8 @@ class SchemaScopedProvidersGoldenTest extends TestCase {
 
 	/**
 	 * A numeric cursor is the offset, never below zero; anything else starts at zero.
-	 *
-	 * @dataProvider cursors
 	 */
+	#[DataProvider('cursors')]
 	public function testTheOffset(int|string|null $cursor, int $offset): void {
 		$this->scope();
 

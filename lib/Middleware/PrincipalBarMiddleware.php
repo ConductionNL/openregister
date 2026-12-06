@@ -72,6 +72,7 @@ class PrincipalBarMiddleware extends Middleware {
 	 * @throws PrincipalBarredException When the account is barred and the request writes.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::beforeController().
 	 */
 	public function beforeController(Controller|string $controller, string $methodName): void {
 		if (in_array(strtoupper((string) $this->call->request->getMethod()), self::READS, true) === true) {
@@ -101,6 +102,7 @@ class PrincipalBarMiddleware extends Middleware {
 	 * @throws \Exception The exception itself, when it is not a bar.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller|string $controller, string $methodName, \Exception $exception): JSONResponse {
 		if (($exception instanceof PrincipalBarredException) === false) {

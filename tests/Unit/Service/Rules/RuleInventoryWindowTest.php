@@ -75,13 +75,13 @@ class RuleInventoryWindowTest extends TestCase {
 	public function testARuleThatNeverRanHasTheNeverRunFields(): void {
 		$row = (new RuleInventoryWindow(idleDays: 30, now: $this->now()))->rowOf(descriptor: $this->descriptor(), summary: null);
 
-		$this->assertNull(actual: $row['lastRun']);
-		$this->assertNull(actual: $row['lastVerdict']);
-		$this->assertNull(actual: $row['lastError']);
-		$this->assertNull(actual: $row['lastErrorAt']);
-		$this->assertFalse(condition: $row['ranInsideWindow']);
-		$this->assertSame(expected: 30, actual: $row['idleWindowDays']);
-		$this->assertSame(expected: $this->descriptor()->getId(), actual: $row['id']);
+		$this->assertNull($row['lastRun']);
+		$this->assertNull($row['lastVerdict']);
+		$this->assertNull($row['lastError']);
+		$this->assertNull($row['lastErrorAt']);
+		$this->assertFalse($row['ranInsideWindow']);
+		$this->assertSame(30, $row['idleWindowDays']);
+		$this->assertSame($this->descriptor()->getId(), $row['id']);
 	}//end testARuleThatNeverRanHasTheNeverRunFields()
 
 	/**
@@ -93,11 +93,11 @@ class RuleInventoryWindowTest extends TestCase {
 		$row = (new RuleInventoryWindow(idleDays: 30, now: $this->now()))->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: '2026-11-20T08:00:00+00:00'));
 
-		$this->assertTrue(condition: $row['ranInsideWindow']);
-		$this->assertSame(expected: 'pass', actual: $row['lastVerdict']);
-		$this->assertSame(expected: '2026-11-20T08:00:00+00:00', actual: $row['lastRun']);
-		$this->assertSame(expected: $this->descriptor()->getId(), actual: $row['id']);
-		$this->assertSame(expected: 'case', actual: $row['schema']);
+		$this->assertTrue($row['ranInsideWindow']);
+		$this->assertSame('pass', $row['lastVerdict']);
+		$this->assertSame('2026-11-20T08:00:00+00:00', $row['lastRun']);
+		$this->assertSame($this->descriptor()->getId(), $row['id']);
+		$this->assertSame('case', $row['schema']);
 	}//end testARunInsideTheWindowCountsAndTheDescriptorKeepsItsIdentity()
 
 	/**
@@ -108,9 +108,9 @@ class RuleInventoryWindowTest extends TestCase {
 	public function testTheCutoffIsInclusive(): void {
 		$window = new RuleInventoryWindow(idleDays: 30, now: $this->now());
 
-		$this->assertFalse(condition: $window->rowOf(descriptor: $this->descriptor(),
+		$this->assertFalse($window->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: '2026-11-05T11:59:59+00:00'))['ranInsideWindow']);
-		$this->assertTrue(condition: $window->rowOf(descriptor: $this->descriptor(),
+		$this->assertTrue($window->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: '2026-11-05T12:00:00+00:00'))['ranInsideWindow']);
 	}//end testTheCutoffIsInclusive()
 
@@ -123,7 +123,7 @@ class RuleInventoryWindowTest extends TestCase {
 		$row = (new RuleInventoryWindow(idleDays: 30, now: $this->now()))->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: null));
 
-		$this->assertFalse(condition: $row['ranInsideWindow']);
+		$this->assertFalse($row['ranInsideWindow']);
 	}//end testASummaryWithoutALastRunIsNotInsideTheWindow()
 
 	/**
@@ -135,11 +135,11 @@ class RuleInventoryWindowTest extends TestCase {
 		$now = $this->now();
 		$window = new RuleInventoryWindow(idleDays: 0, now: $now);
 
-		$this->assertSame(expected: 1, actual: $window->rowOf(descriptor: $this->descriptor(), summary: null)['idleWindowDays']);
-		$this->assertTrue(condition: $window->rowOf(descriptor: $this->descriptor(),
+		$this->assertSame(1, $window->rowOf(descriptor: $this->descriptor(), summary: null)['idleWindowDays']);
+		$this->assertTrue($window->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: '2026-12-04T13:00:00+00:00'))['ranInsideWindow']);
-		$this->assertFalse(condition: $window->rowOf(descriptor: $this->descriptor(),
+		$this->assertFalse($window->rowOf(descriptor: $this->descriptor(),
 			summary: $this->summary(lastRun: '2026-12-04T11:00:00+00:00'))['ranInsideWindow']);
-		$this->assertSame(expected: '2026-12-05T12:00:00+00:00', actual: $now->format(format: DATE_ATOM));
+		$this->assertSame('2026-12-05T12:00:00+00:00', $now->format(format: DATE_ATOM));
 	}//end testTheWindowIsAtLeastOneDayAndNowIsNotMoved()
 }//end class

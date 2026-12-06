@@ -2051,7 +2051,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool True when the boundary has a cross-organisation branch.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
 		return $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema);

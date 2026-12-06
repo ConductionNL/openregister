@@ -49,6 +49,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -336,16 +337,12 @@ class SaveObjectTest extends TestCase {
 		array $properties = [],
 		?string $title = 'Test Schema',
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		// Use real entity setters via __call (do NOT use named args).
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
 		$schema->setTitle($title);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -360,9 +357,7 @@ class SaveObjectTest extends TestCase {
 	 * @return Register&MockObject
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -376,13 +371,11 @@ class SaveObjectTest extends TestCase {
 	 * @return Schema&MockObject
 	 */
 	private function createSchemaWithSchemaObject(\stdClass $schemaObject): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
-		$schema->method('getSchemaObject')->willReturn($schemaObject);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema = new Schema();
+		$schema->setProperties(json_decode(json_encode($schemaObject->properties ?? []), associative: true));
+		if (isset($schemaObject->required) === true) {
+			$schema->setRequired($schemaObject->required);
+		}
 		return $schema;
 	}
 
@@ -2035,7 +2028,7 @@ class SaveObjectTest extends TestCase {
 			'list' => ['type' => 'array'],
 			'loose' => ['type' => ['string', 'null']],
 		];
-		$schemaObject->required = [];
+		$schemaObject->required = ['mandatory'];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 
 		$data = ['flag' => '', 'count' => '', 'mandatory' => '', 'list' => ['a' => '', 'b' => 'x'], 'loose' => ''];
@@ -2984,7 +2977,6 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
 
 		$register = $this->createMockRegister(1, 'test');
 
@@ -3014,7 +3006,6 @@ class SaveObjectTest extends TestCase {
 		$schemaObject->properties = [];
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
 
 		$register = $this->createMockRegister(1, 'test');
 
@@ -3226,15 +3217,9 @@ class SaveObjectTest extends TestCase {
 		// Set up schema resolution.
 		$targetSchemaObject = new \stdClass();
 		$targetSchemaObject->properties = ['deelnames' => ['type' => 'array']];
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = $this->createSchemaWithSchemaObject($targetSchemaObject);
 		$targetSchema->setId(2);
 		$targetSchema->setSlug('deelnemer');
-		$targetSchema->method('getSchemaObject')->willReturn($targetSchemaObject);
-		$targetSchema->method('getConfiguration')->willReturn([]);
-		$targetSchema->method('getProperties')->willReturn(['deelnames' => ['type' => 'array']]);
-		$targetSchema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
@@ -3304,15 +3289,9 @@ class SaveObjectTest extends TestCase {
 
 		$targetSchemaObject = new \stdClass();
 		$targetSchemaObject->properties = ['deelnames' => ['type' => 'array'], 'title' => ['type' => 'string']];
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = $this->createSchemaWithSchemaObject($targetSchemaObject);
 		$targetSchema->setId(2);
 		$targetSchema->setSlug('deelnemer');
-		$targetSchema->method('getSchemaObject')->willReturn($targetSchemaObject);
-		$targetSchema->method('getConfiguration')->willReturn([]);
-		$targetSchema->method('getProperties')->willReturn($targetSchemaObject->properties);
-		$targetSchema->method('hasPropertyAuthorization')->willReturn(false);
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
 		$register = $this->createMockRegister(1, 'test');
@@ -3376,13 +3355,13 @@ class SaveObjectTest extends TestCase {
 	/**
 	 * The saved target keeps its data and lists the source once in its inverse property.
 	 *
-	 * @dataProvider inverseValues
 	 *
 	 * @param array<string, mixed> $stored   The target's stored data.
 	 * @param array<int, string>   $expected The inverse property as saved.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('inverseValues')]
 	public function testWriteBackToTargetAddsTheSourceOnce(array $stored, array $expected): void {
 		$target = new ObjectEntity();
 		$target->setUuid('dec9ac6e-a4fd-40fc-be5f-e7ef6e5defb4');
@@ -3432,11 +3411,9 @@ class SaveObjectTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('parent-uuid');
 		$entity->setRegister('1');
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = new Schema();
 		$targetSchema->setId(2);
-		$targetSchema->method('getConfiguration')->willReturn([]);
+		$targetSchema->setConfiguration([]);
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister(1, 'test')]);
@@ -4679,8 +4656,6 @@ class SaveObjectTest extends TestCase {
 
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaCache', ['1' => $schema]);
 
@@ -4712,8 +4687,6 @@ class SaveObjectTest extends TestCase {
 
 		$schema = $this->createSchemaWithSchemaObject($schemaObject);
 		$schema->setId(1);
-		$schema->method('getConfiguration')->willReturn([]);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
 
 		$this->setPrivateProperty('schemaCache', ['1' => $schema]);
 

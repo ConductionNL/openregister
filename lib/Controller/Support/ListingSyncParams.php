@@ -120,7 +120,7 @@ final class ListingSyncParams {
 
 		$cursor = $params[self::CURSOR];
 		unset($params[self::CURSOR]);
-		if (is_string($cursor) === false || ($cursor !== '' && preg_match('/^[A-Za-z0-9-]{1,64}$/', $cursor) !== 1)) {
+		if (is_string($cursor) === false || ($cursor !== '' && preg_match('/^[A-Za-z0-9-]{1,64}$/D', $cursor) !== 1)) {
 			throw new InvalidArgumentException('_cursor must be empty for the first page or the _nextCursor of the previous page');
 		}
 

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
@@ -144,8 +145,8 @@ class ExampleSetRequirementsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: ['brp' => 'imported'], actual: $report['registers']);
-		$this->assertSame(expected: 1, actual: $this->registers->imports);
+		$this->assertSame(['brp' => 'imported'], $report['registers']);
+		$this->assertSame(1, $this->registers->imports);
 	}//end testARegisterBehindItsDescriptorIsImportedAgain()
 
 	/**
@@ -238,9 +239,7 @@ class ExampleSetRequirementsTest extends ExampleSetTestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider adminGroups
-	 */
+	#[DataProvider('adminGroups')]
 	public function testNobodyIsAddedToNextcloudsAdministrators(string $where): void {
 		$file = $this->castFile();
 		if ($where === 'cast') {

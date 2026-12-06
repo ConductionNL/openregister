@@ -126,6 +126,8 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer binds all mandatory contract fields)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public static function isCompleteBinding(HandoffKindBinding $kind): bool {
 		if ($kind->hasFields() === false) {
@@ -152,6 +154,8 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function kindErrors(HandoffKindBinding $binding, array $implemented): array {
 		$kindUri = $binding->kindUri;
@@ -177,6 +181,8 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Implementer omits a mandatory contract field)
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function fieldMapErrors(HandoffKindBinding $binding): array {
 		if ($binding->hasFields() === false) {
@@ -201,6 +207,8 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 * @param string             $contractField The contract field the entry declares.
 	 *
 	 * @return array{code: string, message: string}|null The error, or null when the entry is valid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function entryError(HandoffKindBinding $binding, string $contractField): ?array {
 		$allFields = HandoffKindContracts::allFields($binding->kindUri);
@@ -224,6 +232,8 @@ class HandoffContractBindingValidator implements HandoffContractBindingValidator
 	 * @param HandoffKindBinding $binding The kind's entry in the block.
 	 *
 	 * @return array<int, array{code: string, message: string}> One error, or none.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffKindContracts is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function omissionErrors(HandoffKindBinding $binding): array {
 		$missing = $binding->missingOf(mandatory: HandoffKindContracts::mandatoryFields($binding->kindUri));

@@ -141,12 +141,12 @@ class ProcessingLogServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubSchemaConfig(?array $config): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($config);
+		$schema = new Schema();
+		$schema->setConfiguration($config);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 	}//end stubSchemaConfig()
@@ -411,8 +411,8 @@ class ProcessingLogServiceTest extends TestCase {
 	 */
 	public function testCaptureIsFailSoftOnSchemaError(): void {
 		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('boom'));
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$this->registerMapper->method('find')->willReturn($register);
 
 		// Must NOT throw.

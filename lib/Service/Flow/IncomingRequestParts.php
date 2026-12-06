@@ -38,6 +38,7 @@ class IncomingRequestParts {
 	 * @return array<string, string>
 	 *
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @SuppressWarnings(PHPMD.Superglobals) This class is the seam over the raw request; IRequest cannot list every header.
 	 */
 	public function headers(): array {
 		$headers = [];
@@ -62,6 +63,7 @@ class IncomingRequestParts {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @SuppressWarnings(PHPMD.Superglobals) This class is the seam over the raw request; IRequest merges query and body parameters.
 	 */
 	public function query(): array {
 		return $_GET;
@@ -73,6 +75,7 @@ class IncomingRequestParts {
 	 * @return string
 	 *
 	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+	 * @SuppressWarnings(PHPMD.Superglobals) This class is the seam over the raw request, so callers test against a double.
 	 */
 	public function httpMethod(): string {
 		return strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'POST'));

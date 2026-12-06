@@ -117,14 +117,13 @@ final class SchemaCatalogue {
 	 */
 	private static function catalogueViolation(array $catalogue): ?array {
 		foreach (['maintainer', 'contact'] as $part) {
-			$value = ($catalogue[$part] ?? null);
-			if ($value !== null && (is_array($value) === false || ($value !== [] && array_is_list($value) === true))) {
+			if (self::isObjectOrAbsent(value: ($catalogue[$part] ?? null)) === false) {
 				return self::refusal(field: 'catalogue.' . $part, message: 'catalogue.' . $part . ' must be an object.');
 			}
 		}
 
 		$frequency = ($catalogue['updateFrequency'] ?? null);
-		if ($frequency !== null && (is_string($frequency) === false || in_array($frequency, self::UPDATE_FREQUENCIES, true) === false)) {
+		if ($frequency !== null && in_array($frequency, self::UPDATE_FREQUENCIES, true) === false) {
 			return self::refusal(
 				field: 'catalogue.updateFrequency',
 				message: 'catalogue.updateFrequency must be one of: ' . implode(', ', self::UPDATE_FREQUENCIES) . '.'
@@ -138,6 +137,21 @@ final class SchemaCatalogue {
 
 		return null;
 	}//end catalogueViolation()
+
+	/**
+	 * Whether a value is absent or a JSON object: null, an empty array or an array with keys.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isObjectOrAbsent(mixed $value): bool {
+		if ($value === null || $value === []) {
+			return true;
+		}
+
+		return is_array($value) === true && array_is_list($value) === false;
+	}//end isObjectOrAbsent()
 
 	/**
 	 * A refusal naming its field.

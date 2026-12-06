@@ -218,7 +218,7 @@ class HandoffServiceTest extends TestCase {
 					'action' => $action,
 					'context' => $context,
 				];
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -341,7 +341,7 @@ class HandoffServiceTest extends TestCase {
 		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context = []) use (&$auditActions) {
 				$auditActions[] = $action;
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 
@@ -572,7 +572,7 @@ class HandoffServiceTest extends TestCase {
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
 		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-			fn () => $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class)
+			fn () => new \OCA\OpenRegister\Db\AuditTrail()
 		));
 
 		$entry = $this->queueEntry();
@@ -625,7 +625,7 @@ class HandoffServiceTest extends TestCase {
 		$entry = $this->queueEntry();
 		$this->queueMapper->method('findParked')->willReturn([$entry]);
 
-		$requester = $this->createMock(originalClassName: IUser::class);
+		$requester = $this->createMock(IUser::class);
 		$requester->method('getUID')->willReturn('alice');
 		$this->userManager->method('get')->willReturn($requester);
 
@@ -635,8 +635,8 @@ class HandoffServiceTest extends TestCase {
 
 		$summary = SystemOperationContext::run(fn () => $this->service->drainParked());
 
-		$this->assertSame(expected: ['drained' => 0, 'failed' => 0, 'skipped' => 1], actual: $summary);
-		$this->assertSame(expected: HandoffQueueEntry::STATUS_PARKED, actual: $entry->getStatus());
+		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $summary);
+		$this->assertSame(HandoffQueueEntry::STATUS_PARKED, $entry->getStatus());
 
 	}//end testDrainInsideASystemScopeLeavesEntriesParked()
 
@@ -844,7 +844,7 @@ class HandoffServiceTest extends TestCase {
 		);
 		$this->objectMapper->method('update')->willReturnArgument(0);
 		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
-			fn () => $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class)
+			fn () => new \OCA\OpenRegister\Db\AuditTrail()
 		));
 
 		$result = $this->service->execute(register: '7', schema: '12', id: 'src-uuid', handoffId: 'request-to-case', correlationId: 'corr-fixed');
@@ -920,7 +920,7 @@ class HandoffServiceTest extends TestCase {
 		$this->auditTrailMapper->method('recordObjectEvent')->willReturnCallback(AuditTrailEvents::positional(
 			function (ObjectEntity $object, string $action, array $context = []) use (&$audits) {
 				$audits[] = [(string)$object->getUuid(), $action, array_keys($context), $context['deferred'], $context['handoffId']];
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 

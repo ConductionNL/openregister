@@ -54,7 +54,7 @@ class FileFormattingHandler {
 	 * The publication fields of a file that was never published; an OR-side
 	 * row overwrites them.
 	 *
-	 * @var array{published: null, depublished: null, isPublished: false}
+	 * @var array{published: null, depublished: null, isPublished: false, publishedDigest: null}
 	 */
 	private const UNPUBLISHED = ['published' => null, 'depublished' => null, 'isPublished' => false, 'publishedDigest' => null];
 
@@ -151,7 +151,7 @@ class FileFormattingHandler {
 	 * @throws Exception If formatting fails.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function formatFile(Node $file): array {
 		$metadata = $this->baseMetadata(file: $file);

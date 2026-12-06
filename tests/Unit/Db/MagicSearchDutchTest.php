@@ -89,8 +89,8 @@ final class MagicSearchDutchTest extends TestCase {
 	}
 
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([
+		$schema = new Schema();
+		$schema->setProperties([
 			'toelichting' => ['type' => 'string'],
 			'datum'       => ['type' => 'string', 'format' => 'date'],
 		]);

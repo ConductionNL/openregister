@@ -40,9 +40,11 @@ use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
+use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -491,6 +493,136 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame('page images of application/pdf files are not handed to detectors yet', $detection->detectors['anonymiq']['reason']);
 	}//end testAnInstalledDetectorIsNotHandedAPdfItCannotLookAt()
 
+	/**
+	 * The service with a PDF page image reader.
+	 *
+	 * @return ImageRedactionService
+	 */
+	private function pdfService(): ImageRedactionService {
+		return new ImageRedactionService(
+			$this->chunks,
+			$this->relations,
+			$this->entities,
+			new ImageRegionDetectorRegistry($this->anonymiq),
+			new OcrWordLocator(),
+			new ImageBurner(),
+			$this->runs,
+			null,
+			null,
+			new PdfImageBurner(new ImageBurner())
+		);
+	}//end pdfService()
+
+	/**
+	 * A born-digital PDF: text chunks, no OCR metadata chunk.
+	 *
+	 * @return void
+	 */
+	private function textChunksOnly(): void {
+		$content = new Chunk();
+		$content->setId(901);
+		$content->setChunkIndex(0);
+		$this->chunks->method('findBySource')->with('file', 42)->willReturn([$content]);
+	}//end textChunksOnly()
+
+	public function testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage(): void {
+		$this->textChunksOnly();
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->once())->method('detect')->with(
+			$this->callback(
+				static fn (string $png): bool => str_starts_with($png, "\x89PNG")
+					&& imagesx(imagecreatefromstring($png)) === PdfImageFixture::SIZE
+			),
+			1
+		)->willReturn(
+			[
+				'regions' => [
+					[
+						'page'       => null,
+						'box'        => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25],
+						'entityType' => 'SIGNATURE',
+						'confidence' => 0.9,
+					],
+				],
+				'detector' => ['name' => 'anonymiq', 'version' => '0.4.1'],
+			]
+		);
+		$this->entities->method('findOneInOrganisation')->willReturn(null);
+		$this->entities->method('insert')->willReturnCallback(
+			static function (GdprEntity $entity): GdprEntity {
+				$entity->setId(77);
+				return $entity;
+			}
+		);
+		$this->relations->method('findByEntityId')->willReturn([]);
+		$stored = null;
+		$this->relations->expects($this->once())->method('insert')->willReturnCallback(
+			static function (EntityRelation $relation) use (&$stored): EntityRelation {
+				$relation->setId(501);
+				$stored = $relation;
+				return $relation;
+			}
+		);
+
+		$pdf = PdfImageFixture::onePage(PdfImageFixture::jpegImage(), 'Born digital');
+		$detection = $this->pdfService()->detectImage($this->file('letter.pdf', 'application/pdf', $pdf));
+
+		$this->assertTrue($detection->detected);
+		$this->assertSame('ran', $detection->objectDetection());
+		$this->assertSame(1, $detection->regions[0]->page);
+		$this->assertSame(1, $stored->getPage());
+		$this->assertSame(901, $stored->getChunkId(), 'The region is stored on the file\'s first chunk.');
+	}//end testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage()
+
+	public function testItSaysWhetherPdfPageImagesReachTheDetectors(): void {
+		$this->assertTrue($this->pdfService()->detectsPdfPageImages());
+		$this->assertFalse($this->service()->detectsPdfPageImages());
+	}//end testItSaysWhetherPdfPageImagesReachTheDetectors()
+
+	public function testABornDigitalPdfWithoutAnImageIsStillNotDetected(): void {
+		$this->textChunksOnly();
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->never())->method('detect');
+		$pdf = PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>',
+				PdfImageFixture::stream('', 'q Q'),
+			]
+		);
+
+		$detection = $this->pdfService()->detectImage($this->file('text.pdf', 'application/pdf', $pdf));
+
+		$this->assertFalse($detection->detected);
+		$this->assertSame(ImageRedactionService::NO_OCR, $detection->reason);
+	}//end testABornDigitalPdfWithoutAnImageIsStillNotDetected()
+
+	public function testAPdfWithoutAnyChunkIsNotDetected(): void {
+		$this->chunks->method('findBySource')->willReturn([]);
+		$this->anonymiq->expects($this->never())->method('detect');
+
+		$pdf = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
+		$detection = $this->pdfService()->detectImage($this->file('letter.pdf', 'application/pdf', $pdf));
+
+		$this->assertFalse($detection->detected);
+	}//end testAPdfWithoutAnyChunkIsNotDetected()
+
+	public function testAScannedPdfWithOcrWordsAlsoHandsItsPageImage(): void {
+		$this->ocrWords(self::janJansen());
+		$this->relations->method('findEntitiesForFile')->willReturn([]);
+		$this->anonymiq->method('isInstalled')->willReturn(true);
+		$this->anonymiq->expects($this->once())->method('detect')->with($this->anything(), 1)->willReturn(
+			['regions' => [], 'detector' => ['name' => 'anonymiq', 'version' => '0.4.1']]
+		);
+
+		$pdf = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
+		$detection = $this->pdfService()->detectImage($this->file('scan.pdf', 'application/pdf', $pdf));
+
+		$this->assertSame(['anonymiq' => ['status' => 'ran', 'reason' => null]], $detection->detectors);
+	}//end testAScannedPdfWithOcrWordsAlsoHandsItsPageImage()
+
 	public function testARegionIsUniformFillAfterBurning(): void {
 		$region = new ImageRegion(null, ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
 
@@ -578,9 +710,7 @@ final class ImageRedactionServiceTest extends TestCase {
 		];
 	}//end unsupported()
 
-	/**
-	 * @dataProvider unsupported
-	 */
+	#[DataProvider('unsupported')]
 	public function testATypeThatCannotBeBurnedYetIsRefusedWithoutOutput(string $name, string $mimeType): void {
 		try {
 			$this->service()->redactImage($this->file($name, $mimeType), []);

@@ -5,7 +5,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.dialog === 'validateSchema'"
 		:name="t('openregister', 'Validate Objects')"
 		size="large"
@@ -229,14 +229,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				{{ t('openregister', 'Validate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -252,7 +252,7 @@ import { schemaObjectCount } from './schemaObjectCount.js'
 export default {
 	name: 'ValidateSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

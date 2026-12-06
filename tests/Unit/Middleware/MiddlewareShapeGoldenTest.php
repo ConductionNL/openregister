@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -139,9 +140,7 @@ final class MiddlewareShapeGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider oasRequests
-	 */
+	#[DataProvider('oasRequests')]
 	public function testOasLooksForASchemaOnlyForOptedInWrites(string $verb, ?string $validate, bool $looks): void {
 		$validator = $this->createMock(OasRequestValidator::class);
 		$validator->expects($this->never())->method('validate');
@@ -234,9 +233,7 @@ final class MiddlewareShapeGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider sourceLanguageRequests
-	 */
+	#[DataProvider('sourceLanguageRequests')]
 	public function testTheSourceLanguageHeaderIsDerivedForOneObject(array $params, ?string $uuid): void {
 		$mapper = $this->createMock(TranslationMapperInterface::class);
 		if ($uuid === null) {
@@ -282,9 +279,7 @@ final class MiddlewareShapeGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider queryOverrides
-	 */
+	#[DataProvider('queryOverrides')]
 	public function testQueryOverridesPickTheFirstValidTag(array $params, string $preferred, int $warnings): void {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $name, mixed $default = null): mixed => $params[$name] ?? $default);

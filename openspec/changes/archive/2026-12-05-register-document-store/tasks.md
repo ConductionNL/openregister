@@ -166,6 +166,14 @@ Follow `openspec/woo-build-rules.md`.
   command as every `git add`.
 - [x] V.2 Every test marked **fails today** fails on `origin/development` and passes on the branch. Run each new test
   file once with the change stashed and once with it applied, and quote both `Tests:` lines in the PR body.
+  - Seen (hermiq overflow, 5 Dec, Nextcloud 34): OpenRegister's integration branch is main, so "before" is
+    `ea4117fc`, the parent of the first build commit `bc4c8ebd`, with today's test files and test bootstrap copied
+    in; "after" is main `f5eb388a`. Before: `DocumentStoreTest` Tests: 11, Errors: 10, Failures: 1;
+    `DocumentStoreLiteralTest` Tests: 1, Failures: 1; `FileSettingsControllerTest` Tests: 34, Errors: 3;
+    `DocumentStoreStatusCommandTest` Tests: 3, Errors: 3; `DocumentReferenceMapTest` Tests: 6, Errors: 5;
+    `DocumentStoreMoveTest` Tests: 17, Errors: 17; `FilesControllerMoveGuardTest` Tests: 6, Errors: 5, Failures: 1;
+    `DocumentStoreMoveCommandTest` Tests: 6, Errors: 6. After: all nine files OK, 87 tests, 304 assertions
+    (`DocumentBytePathTest`, a guard and not marked fails today, passes on both).
   - 5 Dec (launchpad overflow): the implementation is on main, so the "before" side is main before the change landed: every fails-today test names a class the change added (`DocumentStore`, `DocumentReferenceMap`, `DocumentStoreMoveCommand`, the move guard), which does not exist there. On main 48f3c3b7 (Nextcloud 34) all ten test files pass: DocumentStoreMoveCommandTest 6, DocumentStoreStatusCommandTest 3, FilesControllerMoveGuardTest 6, FileSettingsControllerTest 34, DocumentBytePathTest 3, DocumentReferenceMapTest 6, DocumentStoreLiteralTest 1, DocumentStoreMoveTest 17, DocumentStoreTest 11, DocumentVersionsTest 4 (`OK` on each).
 - [x] V.3 Full unit suite: `./vendor/bin/phpunit -c phpunit-unit.xml --no-coverage`, judged by the `Tests:` line
   (`Failures:` and `Errors:`), never by the exit code alone, because a green suite exits 1 without a coverage driver.
@@ -176,6 +184,13 @@ Follow `openspec/woo-build-rules.md`.
   `COMPOSER_PROCESS_TIMEOUT=0 composer check:strict` and `npm run lint`. CI runs the gates on the full tree, and the
   coverage guard needs tests for every added statement, so project the coverage arithmetically and say in the PR
   body that it is arithmetic.
+  - Seen (hermiq overflow, 5 Dec): `run-hydra-gates.sh --scope-to-diff --base f5eb388a` on the phpcs/phpmd fix: 115
+    gate lines, 37 PASS, 60 NOT APPLICABLE, 2 FAIL, both outside this change (gate 67: 24 `lib/Contract/` files not
+    shipped in hydra-gates/contracts; gate 102: 6 manifest strings without an nl.json key). phpcs, phpmd, phpstan and
+    psalm are clean on the ten files this change added (phpcs had a 157-character line in `DocumentStore`, phpmd a
+    class length of 1007 in `DocumentStoreMove`; both fixed, the stream hash is now `DocumentStreamHash`). Still
+    open: `composer check:strict` on the whole tree is red on inherited findings (see near-duplicate-documents-by-text
+    V.3), and V.3's full suite does not finish in a sandbox run.
   - 5 Dec (launchpad overflow): `run-hydra-gates.sh --base origin/main` ran to the end: 28 gates PASS, 27 FAIL, all of the fails whole-tree gates on inherited debt (route-auth, no-admin-idor, route-reachability, composer-audit, ...). The delta gates judge this diff: 16 spec-coverage PASS, 47 PASS, 29/48/61 NOT APPLICABLE; 19 warns (advisory) on the 9 scenarios now in specs/file-actions without an `@e2e` line, which they also lacked in the change. The diff is docs plus `@spec` comment lines only: phpcs 0 errors and `php -l` clean on the 39 touched PHP files. `composer check:strict` gives no verdict on main (psalm OOM/crash in taint analysis, NOTEs or-07/or-10) and `npm run lint` was not run (comment-only edits in 4 src files). Coverage projection, arithmetic: no executable statement added.
 - [x] V.5 One PR with `--base development`. Merge `development` into the branch, never rebase a pushed branch. No
   `Co-Authored-By` trailer on any commit. Done means merged on `development` with CI green; 11.11 counts as

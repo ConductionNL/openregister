@@ -5,7 +5,7 @@ import { objectName } from './objectName.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'lockObject'"
 		:name="'Lock ' + (objectName(objectStore.objectItem) || 'Object')"
 		size="normal"
@@ -45,13 +45,13 @@ import { objectName } from './objectName.js'
 				:label="t('openregister', 'Duration in seconds (optional)')"
 				:disabled="loading" />
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -62,7 +62,7 @@ import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 export default {
 	name: 'LockObject',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcLoadingIcon,

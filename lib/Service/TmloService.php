@@ -240,7 +240,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 */
 	private function mergeSchemaDefaults(array $tmlo, array $defaults): array {
 		foreach (self::TMLO_FIELDS as $field) {
-			if (isset($tmlo[$field]) === false || $tmlo[$field] === null) {
+			if (isset($tmlo[$field]) === false) {
 				$tmlo[$field] = ($defaults[$field] ?? null);
 			}
 		}

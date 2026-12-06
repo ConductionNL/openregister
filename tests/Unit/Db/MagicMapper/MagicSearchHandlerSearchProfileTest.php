@@ -91,8 +91,8 @@ final class MagicSearchHandlerSearchProfileTest extends TestCase {
 		$handler = (new ReflectionClass(MagicSearchHandler::class))->newInstanceWithoutConstructor();
 		(new ReflectionProperty(MagicSearchHandler::class, 'searchProfile'))->setValue($handler, $profile);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$scope = new SearchLeafScope(schema: $schema, isPostgres: true);
 		$scope->connection = new class {
 			public function quote(string $value): string {

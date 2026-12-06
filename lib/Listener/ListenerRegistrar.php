@@ -1028,5 +1028,11 @@ final class ListenerRegistrar {
 	 */
 	private static function registerAutomationRecordListeners(IRegistrationContext $context): void {
 		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleActionRecordListener::class);
+
+		// A plain save that moved the object along a declared transition
+		// announces it as ObjectTransitionedEvent, as the engine does for its
+		// own moves (which this listener skips, so they fire once). After the
+		// action records, so a post-move listener reads them written.
+		$context->registerEventListener(ObjectUpdatedEvent::class, LifecycleMoveAnnounceListener::class);
 	}//end registerAutomationRecordListeners()
 }//end class

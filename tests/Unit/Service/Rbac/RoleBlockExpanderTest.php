@@ -140,7 +140,7 @@ class RoleBlockExpanderTest extends TestCase {
 
 		for ($row = 0; $row < 100; $row++) {
 			$block = (new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['read' => ['public'], 'roles' => ['editor' => ['staff']]], definitions: []);
-			$this->assertSame(expected: ['read' => ['public']], actual: $block);
+			$this->assertSame(['read' => ['public']], $block);
 			(new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['roles' => ['ghost' => ['staff']]], definitions: [['name' => 'viewer', 'actions' => ['read']]]);
 		}
 
@@ -148,13 +148,13 @@ class RoleBlockExpanderTest extends TestCase {
 		(new RoleBlockExpander(logger: $logger, schemaId: 9))->expand(authorization: ['roles' => ['other' => ['staff']]], definitions: [['name' => 'viewer', 'actions' => ['read']]]);
 
 		$this->assertSame(
-			expected: [
+			[
 				['[PermissionHandler] Schema has role references but register has no role definitions', 9, null],
 				['[PermissionHandler] Unknown role name referenced in authorization', 9, 'ghost'],
 				['[PermissionHandler] Schema has role references but register has no role definitions', 10, null],
 				['[PermissionHandler] Unknown role name referenced in authorization', 9, 'other'],
 			],
-			actual: $logged
+			$logged
 		);
 
 		$fresh = $this->createMock(LoggerInterface::class);

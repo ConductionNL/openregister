@@ -56,8 +56,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacMatchSql
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacSqlDialect
  * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacOperatorTerm
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacCollaborators
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RbacFallbacks
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacCollaborators
+ * @uses   \OCA\OpenRegister\Service\Rbac\RbacFallbacks
  * @uses   \OCA\OpenRegister\Db\Schema
  * @uses   \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
  * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules

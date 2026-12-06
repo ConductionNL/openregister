@@ -40,18 +40,17 @@ class ObjectServiceGetRegistersGoldenTest extends TestCase
 {
     public function testEachRegisterCarriesItsResolvableSchemas(): void
     {
-        $withSchemas = $this->createMock(Register::class);
-        $withSchemas->method('jsonSerialize')->willReturn(['id' => 1, 'schemas' => [10, 11]]);
-        $withSchemas->method('getSchemas')->willReturn([10, '11']);
-        $withoutSchemas = $this->createMock(Register::class);
-        $withoutSchemas->method('jsonSerialize')->willReturn(['id' => 2]);
-        $withoutSchemas->method('getSchemas')->willReturn([]);
+        $withSchemas = new Register();
+        $withSchemas->setId(1);
+        $withSchemas->setSchemas([10, '11']);
+        $withoutSchemas = new Register();
+        $withoutSchemas->setId(2);
 
         $registers = $this->createMock(RegisterMapper::class);
         $registers->method('findAll')->willReturn([$withSchemas, $withoutSchemas]);
 
-        $found = $this->createMock(Schema::class);
-        $found->method('jsonSerialize')->willReturn(['id' => 10]);
+        $found = new Schema();
+        $found->setId(10);
         $schemas = $this->createMock(SchemaMapper::class);
         $schemas->method('find')->willReturnCallback(
             static function (int $id) use ($found): Schema {
@@ -74,7 +73,10 @@ class ObjectServiceGetRegistersGoldenTest extends TestCase
         (new ReflectionProperty(ObjectService::class, 'logger'))->setValue($service, $logger);
 
         $this->assertSame(
-            [['id' => 1, 'schemas' => [['id' => 10]]], ['id' => 2, 'schemas' => []]],
+            [
+                array_merge($withSchemas->jsonSerialize(), ['schemas' => [$found->jsonSerialize()]]),
+                array_merge($withoutSchemas->jsonSerialize(), ['schemas' => []]),
+            ],
             $service->getRegisters()
         );
     }

@@ -29,10 +29,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
@@ -40,11 +38,8 @@ use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
 use InvalidArgumentException;
@@ -85,12 +80,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
-	 * Default 'no' — see {@see transitionEventScope()} for why a contract fix
+	 * Default 'no' — see {@see TransitionEventScope::of()} for why a contract fix
 	 * ships disabled.
 	 *
 	 * @var string
 	 */
-	public const SLUG_CONTRACT_FLAG = 'transition_event_slug_contract';
+	public const SLUG_CONTRACT_FLAG = TransitionEventScope::SLUG_CONTRACT_FLAG;
 
 	/**
 	 * Reads and saves the object.
@@ -107,11 +102,11 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Dispatches ObjectTransitionedEvent.
+	 * Dispatches ObjectTransitionedEvent for a committed move.
 	 *
-	 * @var IEventDispatcher
+	 * @var TransitionAnnouncer
 	 */
-	private readonly IEventDispatcher $eventDispatcher;
+	private readonly TransitionAnnouncer $announcer;
 
 	/**
 	 * Resolves the acting user.
@@ -119,20 +114,6 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @var IUserSession
 	 */
 	private readonly IUserSession $userSession;
-
-	/**
-	 * Resolves the object's register.
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * App config, for the slug-contract opt-in.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
 
 	/**
 	 * Logger for post-commit listener failures.
@@ -170,6 +151,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	private readonly GraphMoveCatalogue $graphMoves;
 
 	/**
+	 * Reads an edges-mode lifecycle's transitions off the object's definition.
+	 *
+	 * @var LifecycleEdgeResolver|null
+	 */
+	private readonly ?LifecycleEdgeResolver $edgeResolver;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TransitionSubjects                      $subjects          The object service and the schema catalog.
@@ -189,44 +177,33 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	) {
 		$this->objectService = $subjects->objectService;
 		$this->schemaMapper = $subjects->catalog->schemas();
-		$this->eventDispatcher = $dispatch->eventDispatcher;
 		$this->userSession = $platform->userSession;
-		$this->registerMapper = $subjects->catalog->registers();
-		$this->appConfig = $platform->appConfig;
 		$this->logger = $platform->logger;
 		$this->inputPaths = new TransitionInputPaths();
 		$this->writeBoundary = $dispatch->writeBoundary;
 		$this->providerRegistry = $dispatch->providerRegistry;
+		$this->edgeResolver = $dispatch->edgeResolver;
 		$this->graphMoves = new GraphMoveCatalogue();
+		$this->announcer = new TransitionAnnouncer(
+			eventDispatcher: $dispatch->eventDispatcher,
+			userSession: $platform->userSession,
+			writeBoundary: $dispatch->writeBoundary,
+			scope: new TransitionEventScope(
+				registerMapper: $subjects->catalog->registers(),
+				schemaMapper: $this->schemaMapper,
+				appConfig: $platform->appConfig,
+				logger: $platform->logger
+			),
+			logger: $platform->logger
+		);
 	}//end __construct()
 
 	/**
 	 * Dispatch `ObjectTransitionedEvent` without letting a listener undo the write.
 	 *
-	 * `ObjectTransitionedEvent` is a POST event: by the time it is dispatched the
-	 * lifecycle mutation has already been saved and committed. Propagating a
-	 * listener's exception out of here therefore reports failure for work that
-	 * succeeded — the caller sees a 500 (or a 422 "transition refused", when the
-	 * listener happens to throw a `RuntimeException` that
-	 * {@see \OCA\OpenRegister\Controller\TransitionController::transition()}
-	 * maps to that status) while the object sits in its NEW state. Retrying then
-	 * fails a second time with "not allowed from the current state", because the
-	 * transition it is being asked to repeat has in fact already happened.
-	 *
-	 * So a post-event listener MUST NOT be able to fail a committed transition.
-	 * That is deliberately NOT extended to the pre-event (`*ing`) family: those
-	 * exist precisely so a listener can veto, they are dispatched before the
-	 * save, and their exceptions must keep propagating. Nothing here touches
-	 * them — the veto path for a transition is `HookStoppedException` raised
-	 * inside `saveObject()`, which is upstream of this method and unaffected.
-	 *
-	 * Swallowing silently would trade a loud wrong answer for a quiet one, so
-	 * the failure is logged at ERROR with the exception attached: a listener
-	 * that throws here is a real bug, and the side effect it owns (a legal hold,
-	 * a ledger posting, an outbound notification) did not happen.
-	 *
-	 * The acting user is read from the session, as every transition path
-	 * snapshots it for its own write.
+	 * The announcer holds the rule (a listener that throws is logged and never
+	 * fails the committed move), the scope and the actor, so a plain save that
+	 * moved the object along a declared transition announces it the same way.
 	 *
 	 * @param ObjectEntity $object The saved object, in its post-transition state.
 	 * @param TransitionMove $move The action applied and the states it moved between.
@@ -236,156 +213,8 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function dispatchTransitioned(ObjectEntity $object, TransitionMove $move): void {
-		$scope = $this->transitionEventScope(object: $object);
-		$userId = $this->userSession->getUser()?->getUID();
-
-		// Read from the pass's ambient frame, never from a parameter on
-		// transition(): a caller that could pass `automatic: true` could claim
-		// a move a person asked for was made by a rule.
-		$applying = $this->writeBoundary->applyingAction();
-
-		try {
-			$this->eventDispatcher->dispatchTyped(
-				new ObjectTransitionedEvent(
-					object: $object,
-					move: $move,
-					scope: new RegisterSchemaRef(register: $scope['register'], schema: $scope['schema']),
-					actor: new TransitionActor(
-						userId: $userId,
-						automatic: ($applying !== null && $applying === $move->action)
-					)
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->error(
-				'[TransitionEngine] A listener threw on ObjectTransitionedEvent. '
-				. 'The transition itself is COMMITTED; the listener\'s side effect did not run.',
-				[
-					'app' => 'openregister',
-					'uuid' => $object->getUuid(),
-					'register' => $scope['register'],
-					'schema' => $scope['schema'],
-					'action' => $move->action,
-					'from' => $move->from,
-					'to' => $move->to,
-					'exception' => $e,
-				]
-			);
-		}//end try
-
+		$this->announcer->announce(object: $object, move: $move);
 	}//end dispatchTransitioned()
-
-	/**
-	 * Resolve the register/schema pair to advertise on ObjectTransitionedEvent.
-	 *
-	 * ObjectTransitionedEvent documents both params as SLUGS, but this engine has
-	 * always passed `(string) $object->getRegister()` / `getSchema()`, which are
-	 * numeric ids. Every listener comparing them to a slug literal has therefore
-	 * never matched and never run — 44 of them across scholiq, shillinq and
-	 * openbuild.
-	 *
-	 * Honouring the documented contract is a one-line change and a very large
-	 * behaviour change: it simultaneously activates dormant general-ledger
-	 * posting, outbound HTTP to external parties, and bulk-write handlers that
-	 * have never executed against this data. So the corrected contract ships
-	 * DISABLED and is opted into per instance, after that instance has assessed
-	 * its own listeners. See `docs/transition-event-slug-contract.md`.
-	 *
-	 * Resolution failures fall back to the id rather than throwing: a lifecycle
-	 * transition must not start failing because a slug lookup missed.
-	 *
-	 * @param ObjectEntity $object The object being transitioned.
-	 *
-	 * @return array{register: string, schema: string} Values for the event.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function transitionEventScope(ObjectEntity $object): array {
-		$registerRef = (string)$object->getRegister();
-		$schemaRef = (string)$object->getSchema();
-
-		if ($this->appConfig->getValueString('openregister', self::SLUG_CONTRACT_FLAG, 'no') !== 'yes') {
-			return [
-				'register' => $registerRef,
-				'schema' => $schemaRef,
-			];
-		}
-
-		return [
-			'register' => $this->registerSlugOrId(registerRef: $registerRef),
-			'schema' => $this->schemaSlugOrId(schemaRef: $schemaRef),
-		];
-	}//end transitionEventScope()
-
-	/**
-	 * The register's slug, or the id it was given when the slug does not resolve.
-	 *
-	 * @param string $registerRef The register id.
-	 *
-	 * @return string The slug, or the id.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function registerSlugOrId(string $registerRef): string {
-		try {
-			$register = $this->registerMapper->find($registerRef);
-			return self::slugOr(slug: $register->getSlug(), fallback: $registerRef);
-		} catch (\Throwable $e) {
-			// Keep the id; a missing slug must not break the transition.
-			$this->logger->debug(
-				message: '[TransitionEngine] Register slug not resolved, keeping the id',
-				context: [
-					'register' => $registerRef,
-					'exception' => $e->getMessage(),
-				]
-			);
-			return $registerRef;
-		}
-	}//end registerSlugOrId()
-
-	/**
-	 * The schema's slug, or the id it was given when the slug does not resolve.
-	 *
-	 * @param string $schemaRef The schema id.
-	 *
-	 * @return string The slug, or the id.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private function schemaSlugOrId(string $schemaRef): string {
-		try {
-			$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
-			return self::slugOr(slug: $schema->getSlug(), fallback: $schemaRef);
-		} catch (\Throwable $e) {
-			// Keep the id; a missing slug must not break the transition.
-			$this->logger->debug(
-				message: '[TransitionEngine] Schema slug not resolved, keeping the id',
-				context: [
-					'schema' => $schemaRef,
-					'exception' => $e->getMessage(),
-				]
-			);
-			return $schemaRef;
-		}
-	}//end schemaSlugOrId()
-
-	/**
-	 * A non-empty slug, else the fallback.
-	 *
-	 * @param string|null $slug     The slug, if any.
-	 * @param string      $fallback The id to keep otherwise.
-	 *
-	 * @return string The slug or the fallback.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md
-	 */
-	private static function slugOr(string|null $slug, string $fallback): string {
-		if ($slug !== null && $slug !== '') {
-			return $slug;
-		}
-
-		return $fallback;
-	}//end slugOr()
 
 	/**
 	 * Apply a named transition to an object.
@@ -567,7 +396,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			throw new RuntimeException(
 				sprintf('Schema "%s" does not declare x-openregister-lifecycle.', (string)$schema->getSlug())
@@ -1079,7 +908,7 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			);
 		}
 
-		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$annotation = $this->lifecycleAnnotationFor(schema: $schema, object: $object);
 		if ($annotation === null) {
 			return [];
 		}
@@ -2166,6 +1995,37 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return null;
 		}
 	}//end loadSchema()
+
+	/**
+	 * The lifecycle annotation as it applies to one object.
+	 *
+	 * In edges mode the object's definition's edges stand in for `transitions`,
+	 * so the named move and the available actions are the static path's own
+	 * code. No definition, two, or no resolver leave `transitions` empty: no
+	 * action is offered and a named move is "not declared". The listeners on
+	 * the save path refuse the write with the specific code.
+	 *
+	 * @param Schema       $schema The object's schema.
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return array<string, mixed>|null The annotation, or null when absent.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function lifecycleAnnotationFor(Schema $schema, ObjectEntity $object): ?array {
+		$annotation = $this->getLifecycleAnnotation(schema: $schema);
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === false || $edges === []) {
+			return $annotation;
+		}
+
+		$annotation['transitions'] = [];
+		if ($this->edgeResolver !== null) {
+			$annotation['transitions'] = $this->edgeResolver->transitionsFor(object: $object, edges: $edges)['transitions'];
+		}
+
+		return $annotation;
+	}//end lifecycleAnnotationFor()
 
 	/**
 	 * Pull the `x-openregister-lifecycle` annotation off a schema.

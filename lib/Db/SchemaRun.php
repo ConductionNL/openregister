@@ -72,6 +72,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setUpdated(?DateTime $updated)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_schema_runs`; Nextcloud's Entity maps each column to one property.
  */
 class SchemaRun extends Entity implements JsonSerializable {
 	use JsonFieldsTrait;

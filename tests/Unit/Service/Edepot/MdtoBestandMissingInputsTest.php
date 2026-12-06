@@ -83,14 +83,17 @@ final class MdtoBestandMissingInputsTest extends TestCase {
 			'a fractional size' => ['size', '1.5', 'size (a non-negative integer)'],
 			'a size with a unit' => ['size', '2 KB', 'size (a non-negative integer)'],
 			'an empty size' => ['size', '', 'size (a non-negative integer)'],
+			'a size with a trailing newline' => ['size', "12\n", 'size (a non-negative integer)'],
 			'a short checksum' => ['checksum', str_repeat('a', 63), 'checksum (a SHA-256)'],
 			'a long checksum' => ['checksum', str_repeat('a', 65), 'checksum (a SHA-256)'],
 			'a non-hex checksum' => ['checksum', str_repeat('a', 63) . 'g', 'checksum (a SHA-256)'],
+			'a checksum with a trailing newline' => ['checksum', str_repeat('a', 64) . "\n", 'checksum (a SHA-256)'],
 			'a prefixed checksum' => ['checksum', 'sha256:' . str_repeat('a', 64), 'checksum (a SHA-256)'],
 			'a date only' => ['checksumDate', '2026-12-05', 'checksumDate (an xsd:dateTime)'],
 			'a space for the T' => ['checksumDate', '2026-12-05 10:00:00', 'checksumDate (an xsd:dateTime)'],
 			'no seconds' => ['checksumDate', '2026-12-05T10:00', 'checksumDate (an xsd:dateTime)'],
 			'an offset without colon' => ['checksumDate', '2026-12-05T10:00:00+0100', 'checksumDate (an xsd:dateTime)'],
+			'a date-time with a trailing newline' => ['checksumDate', "2026-12-05T10:00:00Z\n", 'checksumDate (an xsd:dateTime)'],
 			'a timestamp' => ['checksumDate', 1796515200, 'checksumDate (an xsd:dateTime)'],
 		];
 	}//end malformed()

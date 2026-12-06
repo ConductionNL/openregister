@@ -312,7 +312,7 @@ final class HandoffServiceHelpersGoldenTest extends TestCase {
 			function (ObjectEntity $object, string $action, array $context = []) {
 				$this->audits[] = [(string)$object->getUuid(), $action, $context];
 
-				return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+				return new \OCA\OpenRegister\Db\AuditTrail();
 			}
 		));
 	}

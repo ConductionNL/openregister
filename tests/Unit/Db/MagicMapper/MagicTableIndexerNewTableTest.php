@@ -99,8 +99,8 @@ class MagicTableIndexerNewTableTest extends TestCase {
 			$reflection->getProperty($name)->setValue($mapper, $value);
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties([]);
 		(new ReflectionMethod(MagicMapper::class, $method))->invoke($mapper, 'openregister_table_1_2', $schema);
 
 		return $statements;

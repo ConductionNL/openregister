@@ -76,8 +76,8 @@ class VocabularyControllerTest extends TestCase {
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
 
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->options = $this->createMock(originalClassName: CodedOptionsBuilder::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->options = $this->createMock(CodedOptionsBuilder::class);
 
 		$this->controller = new VocabularyController(
 			request: $request,

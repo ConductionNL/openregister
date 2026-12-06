@@ -56,7 +56,7 @@ class ImportProgress {
 	 *
 	 * @var string
 	 */
-	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/';
+	private const TOKEN_PATTERN = '/^[A-Za-z0-9_-]{8,64}$/D';
 
 	/**
 	 * The cache, or null when no cache backend is available.

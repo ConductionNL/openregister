@@ -46,7 +46,7 @@ class ODataControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->odata = $this->createMock(originalClassName: ODataService::class);
+		$this->odata = $this->createMock(ODataService::class);
 	}//end setUp()
 
 	/**
@@ -58,9 +58,9 @@ class ODataControllerTest extends TestCase {
 	 * @return ODataController
 	 */
 	private function controller(string $route, array $params=[]): ODataController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->with('openregister.oData.service')->willReturn($route);
 
 		return new ODataController(request: $request, odata: $this->odata, urls: $urls);
@@ -90,9 +90,9 @@ class ODataControllerTest extends TestCase {
 
 		$response = $this->controller(route: 'https://nc.example/odata//')->service();
 
-		$this->assertSame(expected: ['value' => []], actual: $response->getData());
-		$this->assertSame(expected: '4.0', actual: $this->headerOf(response: $response, name: 'OData-Version'));
-		$this->assertSame(expected: 'application/json;odata.metadata=minimal', actual: $this->headerOf(response: $response, name: 'Content-Type'));
+		$this->assertSame(['value' => []], $response->getData());
+		$this->assertSame('4.0', $this->headerOf(response: $response, name: 'OData-Version'));
+		$this->assertSame('application/json;odata.metadata=minimal', $this->headerOf(response: $response, name: 'Content-Type'));
 	}//end testTheServiceDocumentGetsTheRootWithOneSlash()
 
 	/**
@@ -116,10 +116,10 @@ class ODataControllerTest extends TestCase {
 
 		$response = $this->controller(route: 'https://nc.example/odata/')->metadata();
 
-		$this->assertSame(expected: '<edmx:Edmx Version="4.0"/>', actual: $response->render());
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: 'application/xml', actual: $this->headerOf(response: $response, name: 'Content-Type'));
-		$this->assertSame(expected: '4.0', actual: $this->headerOf(response: $response, name: 'OData-Version'));
+		$this->assertSame('<edmx:Edmx Version="4.0"/>', $response->render());
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('application/xml', $this->headerOf(response: $response, name: 'Content-Type'));
+		$this->assertSame('4.0', $this->headerOf(response: $response, name: 'OData-Version'));
 	}//end testMetadataIsXml()
 
 	/**
@@ -135,9 +135,9 @@ class ODataControllerTest extends TestCase {
 
 		$response = $this->controller(route: 'https://nc.example/odata/', params: $params)->entitySet(register: 'woo', schema: 'besluit');
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: [['id' => 'u-1']], actual: $response->getData()['value']);
-		$this->assertSame(expected: '4.0', actual: $this->headerOf(response: $response, name: 'OData-Version'));
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['id' => 'u-1']], $response->getData()['value']);
+		$this->assertSame('4.0', $this->headerOf(response: $response, name: 'OData-Version'));
 	}//end testAnEntitySetPassesTheQueryOn()
 
 	/**
@@ -151,8 +151,8 @@ class ODataControllerTest extends TestCase {
 
 		$response = $this->controller(route: 'https://nc.example/odata/')->entitySet(register: 'woo', schema: 'geheim');
 
-		$this->assertSame(expected: 403, actual: $response->getStatus());
-		$this->assertSame(expected: $body, actual: $response->getData());
-		$this->assertSame(expected: '4.0', actual: $this->headerOf(response: $response, name: 'OData-Version'));
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame($body, $response->getData());
+		$this->assertSame('4.0', $this->headerOf(response: $response, name: 'OData-Version'));
 	}//end testARefusalAnswersWithItsStatusAndBody()
 }//end class

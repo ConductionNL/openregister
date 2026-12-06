@@ -86,7 +86,7 @@ class AssigneeFollowListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->watchers = $this->createMock(originalClassName: WatcherService::class);
+		$this->watchers = $this->createMock(WatcherService::class);
 
 	}//end setUp()
 
@@ -96,23 +96,24 @@ class AssigneeFollowListenerTest extends TestCase {
 	 * @return AssigneeFollowListener
 	 */
 	private function makeListener(): AssigneeFollowListener {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($this->properties);
+		$schema = new Schema();
+		$schema->setProperties($this->properties);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(fn (string $uid): bool => in_array($uid, $this->users, true));
 
-		$permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$permissions = $this->createMock(PermissionHandler::class);
 		$permissions->method('hasPermission')->willReturnCallback(PermissionAskArgs::spread(fn (): bool => $this->mayRead));
 
 		return new AssigneeFollowListener(
 			$schemaMapper,
 			new AssigneeFollowServices(new SemanticRoleHandler(), $users, $this->watchers),
 			$permissions,
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end makeListener()

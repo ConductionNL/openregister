@@ -230,7 +230,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringCandidateGroupExpandsToNobody(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$resolver = new TaskPerformerResolver(
 			tasks: $mapper,
 			groupManager: $this->backendWithGroup(groupId: 'Array', memberUids: ['mallory'])
@@ -240,7 +240,7 @@ class TaskPerformerResolverTest extends TestCase {
 		$task->setCandidateUsers(['anna']);
 		$task->setCandidateGroups([['type' => 'group', 'id' => 'reviewers']]);
 
-		$this->assertSame(expected: ['anna'], actual: $resolver->expandPool(task: $task));
+		$this->assertSame(['anna'], $resolver->expandPool(task: $task));
 	}//end testANonStringCandidateGroupExpandsToNobody()
 
 	/**

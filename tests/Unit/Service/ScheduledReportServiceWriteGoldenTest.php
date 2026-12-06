@@ -46,6 +46,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use OCP\Mail\IMailer;
 use OCP\Notification\IManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -175,10 +176,10 @@ class ScheduledReportServiceWriteGoldenTest extends TestCase {
 	 * @param array  $payload The payload
 	 * @param string $message The expected message
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testCreateRefusals(array $payload, string $message): void {
 		$this->mapper->expects($this->never())->method('insert');
 		try {

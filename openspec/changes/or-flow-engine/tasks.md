@@ -59,3 +59,10 @@
       in the run log.
 - [x] Tests: threading, fan-out with provenance, filtering to empty, and
       single-item seeding.
+
+> 6 Dec 2026 (dossiq-1, overflow): the delta no longer blocks archive. REQ-FE-002, -003 and -005
+> left it, because the canonical flow-engine spec carries them in a newer form (REQ-FE-009 era).
+> REQ-FE-004 (both edge dialects) left it too. `or-flow-action-nodes` REMOVED it on 5 Dec, and
+> `FlowDefinitionBuilder` normalises `{from, to}` only. REQ-FE-001, -006, -007 and -008 stay ADDED.
+> They are not in the canonical spec yet. `openspec validate` no longer reports "archive would refuse".
+> 4.2 and 4.4 stay blocked as written. DECISION in COORDINATOR-QUEUE.md.

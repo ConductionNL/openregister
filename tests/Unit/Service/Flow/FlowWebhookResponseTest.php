@@ -59,6 +59,13 @@ class FlowWebhookResponseTest extends TestCase {
 		FlowWebhookResponse::check(response: ['headers' => ['Set-Cookie' => 'a=b']]);
 	}//end testAReservedHeaderIsRefused()
 
+	public function testAHeaderNameWithATrailingNewlineIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('must be an object of header names to text values');
+
+		FlowWebhookResponse::check(response: ['headers' => ["X-Case\n" => 'zaak-1']]);
+	}//end testAHeaderNameWithATrailingNewlineIsRefused()
+
 	public function testAStatusOutsideTheRangeIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 

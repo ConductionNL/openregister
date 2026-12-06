@@ -183,8 +183,8 @@ class QueryHandlerPaginatedDatabaseTest extends TestCase {
 	private function handlerFor(array $case, \ArrayObject $calls): QueryHandler {
 		$answer = ($case['answer'] ?? []) + ['results' => [], 'total' => 0];
 		if (in_array('entity-authz', $answer['schemas'] ?? [], true) === true) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('hasPropertyAuthorization')->willReturn(true);
+			$schema = new Schema();
+			$schema->setProperties(['secret' => ['type' => 'string', 'authorization' => ['read' => ['g1']]]]);
 			$answer['schemas'] = [1 => $schema];
 		}
 

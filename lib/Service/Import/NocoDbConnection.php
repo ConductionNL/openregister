@@ -231,16 +231,8 @@ class NocoDbConnection {
 				token: $token,
 				baseId: $baseId
 			);
-			$list = (array) ($page['list'] ?? []);
-			if (array_is_list($list) === false) {
-				$list = [$list];
-			}
-
-			foreach ($list as $target) {
-				if (is_array($target) === true && isset($target['Id']) === true) {
-					$linked[] = ['Id' => $target['Id']];
-				}
-			}
+			$list   = self::pageList(page: $page);
+			$linked = [...$linked, ...self::idsOf(list: $list)];
 
 			$offset += count($list);
 			$last    = (($page['pageInfo']['isLastPage'] ?? true) === true || $list === []);
@@ -248,6 +240,40 @@ class NocoDbConnection {
 
 		return $linked;
 	}//end linked()
+
+	/**
+	 * A page's records as a list; a single record answered on its own is wrapped.
+	 *
+	 * @param array<string, mixed> $page The decoded page.
+	 *
+	 * @return array<int, mixed>
+	 */
+	private static function pageList(array $page): array {
+		$list = (array) ($page['list'] ?? []);
+		if (array_is_list($list) === false) {
+			return [$list];
+		}
+
+		return $list;
+	}//end pageList()
+
+	/**
+	 * The ids of the records in a list that carry one.
+	 *
+	 * @param array<int, mixed> $list The records.
+	 *
+	 * @return array<int, array{Id: mixed}>
+	 */
+	private static function idsOf(array $list): array {
+		$ids = [];
+		foreach ($list as $target) {
+			if (is_array($target) === true && isset($target['Id']) === true) {
+				$ids[] = ['Id' => $target['Id']];
+			}
+		}
+
+		return $ids;
+	}//end idsOf()
 
 	/**
 	 * The stored link columns of a table, by column id.
@@ -304,18 +330,33 @@ class NocoDbConnection {
 			throw new InvalidArgumentException('NocoDB at '.$address.' could not be reached.');
 		}
 
-		$status = $response->getStatusCode();
+		return self::decodedAnswer(
+			status: $response->getStatusCode(),
+			body: (string) $response->getBody(),
+			path: $path,
+			baseId: $baseId
+		);
+	}//end get()
+
+	/**
+	 * A NocoDB answer decoded, or the refusal that names what went wrong.
+	 *
+	 * @param int    $status  The HTTP status.
+	 * @param string $body    The body.
+	 * @param string $path    The path with query.
+	 * @param string $baseId  The base id, for messages.
+	 *
+	 * @return array<string, mixed> The decoded answer.
+	 *
+	 * @throws InvalidArgumentException When NocoDB refuses or answers something else than JSON.
+	 */
+	private static function decodedAnswer(int $status, string $body, string $path, string $baseId): array {
+		$decoded = json_decode($body, true);
 		if ($status === 401 || $status === 403) {
 			throw new InvalidArgumentException('NocoDB refused the token for base "'.$baseId.'".');
 		}
 
-		if ($status === 404 || ($status === 400 && str_contains($path, '/meta/bases/') === true)) {
-			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
-		}
-
-		$decoded = json_decode((string) $response->getBody(), true);
-		if ($status < 300 && is_array($decoded) === false && str_contains($path, '/meta/bases/') === true) {
-			// NocoDB answers an unknown base id with 200 and an empty body.
+		if (self::isNoBase(status: $status, path: $path, isJson: is_array($decoded)) === true) {
 			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
 		}
 
@@ -324,7 +365,29 @@ class NocoDbConnection {
 		}
 
 		return $decoded;
-	}//end get()
+	}//end decodedAnswer()
+
+	/**
+	 * Whether an answer says the base does not exist for this token: a 404, or on a base's
+	 * meta path a 400 or a success without JSON (NocoDB answers an unknown base id with 200 and an empty body).
+	 *
+	 * @param int    $status The HTTP status.
+	 * @param string $path   The path with query.
+	 * @param bool   $isJson Whether the body decoded to JSON.
+	 *
+	 * @return bool
+	 */
+	private static function isNoBase(int $status, string $path, bool $isJson): bool {
+		if ($status === 404) {
+			return true;
+		}
+
+		if (str_contains($path, '/meta/bases/') === false) {
+			return false;
+		}
+
+		return $status === 400 || ($status < 300 && $isJson === false);
+	}//end isNoBase()
 
 	/**
 	 * The address, checked: http or https, no credentials, no trailing slash.

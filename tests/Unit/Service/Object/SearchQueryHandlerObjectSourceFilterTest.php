@@ -42,8 +42,8 @@ class SearchQueryHandlerObjectSourceFilterTest extends TestCase {
 	 * as a literal top-level key, not be split into a nested array.
 	 */
 	public function testObjectSourceSchemaKeepsSnakeCaseColumnLiteral(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal-source', 'config' => []]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => []]]);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
@@ -68,8 +68,8 @@ class SearchQueryHandlerObjectSourceFilterTest extends TestCase {
 	 * unfilterable).
 	 */
 	public function testObjectSourceLookupBypassesRbacAndMultitenancy(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'dbal-source', 'config' => []]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'dbal-source', 'config' => []]]);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		// A tenant-scoped find() (the default) would throw for a cross-org
 		// schema; the handler MUST call it with _rbac=false, _multitenancy=false.

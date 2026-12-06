@@ -140,9 +140,9 @@ class MdtoContainmentTest extends TestCase {
 	 *
 	 * @return ObjectEntity&MockObject The record.
 	 */
-	private function record(string $uuid): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)->disableOriginalConstructor()->onlyMethods(['getUuid'])->getMock();
-		$object->method('getUuid')->willReturn($uuid);
+	private function record(string $uuid): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 
 		return $object;
 	}//end record()

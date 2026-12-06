@@ -137,11 +137,11 @@ final class SearchTermNode {
 	/**
 	 * Build a conjunction.
 	 *
-	 * @param SearchTermNode[] $children The operands.
+	 * @param SearchTermNode[] $children The operands, under any keys.
 	 *
-	 * @phpstan-param list<SearchTermNode> $children
+	 * @phpstan-param array<int, SearchTermNode> $children
 	 *
-	 * @psalm-param list<SearchTermNode> $children
+	 * @psalm-param array<int, SearchTermNode> $children
 	 *
 	 * @return self The `and` node, or the single child when there is only one.
 	 *
@@ -158,11 +158,11 @@ final class SearchTermNode {
 	/**
 	 * Build a disjunction.
 	 *
-	 * @param SearchTermNode[] $children The operands.
+	 * @param SearchTermNode[] $children The operands, under any keys.
 	 *
-	 * @phpstan-param list<SearchTermNode> $children
+	 * @phpstan-param array<int, SearchTermNode> $children
 	 *
-	 * @psalm-param list<SearchTermNode> $children
+	 * @psalm-param array<int, SearchTermNode> $children
 	 *
 	 * @return self The `or` node, or the single child when there is only one.
 	 *

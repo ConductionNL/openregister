@@ -308,9 +308,9 @@ final class MoveObjectTest extends TestCase {
 			)
 		);
 
-		self::assertFalse(condition: $outcome['moved']);
-		self::assertSame(expected: ['This object is locked, so it was not moved.'], actual: $outcome['errors']);
-		self::assertSame(expected: 'This object is locked, so it was not moved.', actual: $service->keptReason(object: $object));
+		self::assertFalse($outcome['moved']);
+		self::assertSame(['This object is locked, so it was not moved.'], $outcome['errors']);
+		self::assertSame('This object is locked, so it was not moved.', $service->keptReason(object: $object));
 	}
 
 	/**
@@ -328,7 +328,7 @@ final class MoveObjectTest extends TestCase {
 
 		$reason = $this->service()->keptReason(object: $object);
 
-		self::assertNotNull(actual: $reason);
+		self::assertNotNull($reason);
 		// The migration path gives the same reason a move refuses with.
 		$outcome = $this->service()->perform(
 			move: new ObjectMove(
@@ -338,7 +338,7 @@ final class MoveObjectTest extends TestCase {
 				actor: 'anna'
 			)
 		);
-		self::assertSame(expected: [$reason], actual: $outcome['errors']);
+		self::assertSame([$reason], $outcome['errors']);
 	}
 
 	/**
