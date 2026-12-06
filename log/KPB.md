@@ -111,3 +111,4 @@
 - 2026-12-06T02:02Z coordinator: portaliq#3801=MERGED f8e75696fb4b2334c28edf7ca6d1651c79b3785c; thematiq#3030=MERGED 6163c7f7d3e5c95fb8f955cfc0306046b977bbb3; [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T02:02Z KPB: portaliq #3801 merged f8e75696fb4b2334c28edf7ca6d1651c79b3785c; thematiq #3030 merged 6163c7f7d3e5c95fb8f955cfc0306046b977bbb3; NEEDS-COORDINATOR for both cleared. Run 47596047012 measures their branch heads (same trees); next pin candidates PORTALIQ_REF=f8e7569, THEMATIQ_REF=6163c7f.
 - RUNNING 2026-12-06T02:18Z
+- 2026-12-06T02:20Z KPB: run 47596047012 still in progress; building the signed-in tab bar (full width 1440x54, item room 16) behind generic nav-bar tokens. RUNNING 2026-12-06T02:20Z
