@@ -16,3 +16,4 @@
 - 2026-12-06T12:14:19Z START live-1 run 3 (live-1-20261206T121401-f241a9d4): repo thematiq; coordinator 11:09Z decision zuiddrecht DqSidebar (items radius 8, labels 500, New case 42px) and frankendesk LpToday/LpTeamLead card heads, live-verified; restricted-set measures stay blocked
 - 2026-12-06T14:13:55Z TAKEOVER stale lease app-live-1 from live-1-20261206T121401-f241a9d4 (silent since 12:14:19Z, lease expired 13:44Z)
 - 2026-12-06T14:13:55Z START live-1 run 4 (session-20261206T141346-2622f988): repo thematiq; frankendesk LpToday News gap + LpTeamLead bar-list head rule (live-1 10:41 NOTE, run 3 left no branch); restricted-set measures stay blocked
+- 2026-12-06T14:14:05Z TAKEOVER stale lease live-thematiq-frankendesk-card-heads from live-1-20261206T121401-f241a9d4 (silent since 12:35Z)
