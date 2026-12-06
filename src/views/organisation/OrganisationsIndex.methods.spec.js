@@ -166,10 +166,10 @@ describe('OrganisationsIndex menu and modals', () => {
 		const actions = page().organisationActions({ uuid: 'u1', owner: 'bob' })
 		expect(actions.map((action) => [action.label, Boolean(action.hidden)])).toEqual([
 			['View', false],
-			['t:Set as Active', true],
+			['t:Set as active', true],
 			['Edit', true],
 			['t:Go to organisation', true],
-			['t:Add User', false],
+			['t:Add user', false],
 			['Delete', true],
 		])
 	})

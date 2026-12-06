@@ -735,7 +735,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the register behind a clicked "Objects by Register" row.
+		 * Navigate to the register behind a clicked "Objects by register" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation
@@ -751,7 +751,7 @@ export default {
 		},
 
 		/**
-		 * Navigate to the schema behind a clicked "Objects by Schema" row.
+		 * Navigate to the schema behind a clicked "Objects by schema" row.
 		 *
 		 * @param {object} row The clicked row ({ label, count }).
 		 * @spec exclude UI plumbing — row-click navigation

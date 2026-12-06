@@ -22,7 +22,7 @@ exports[`ViewObject related-object tabs golden renders a row per related object 
           <td>register-u1</td>
           <td>
             <x-ncbutton>
-              <slot-default> t:View Object</slot-default>
+              <slot-default> t:View object</slot-default>
               <slot-icon>
                 <x-eye size="20"></x-eye>
               </slot-icon>
@@ -36,7 +36,7 @@ exports[`ViewObject related-object tabs golden renders a row per related object 
           <td>register-u2</td>
           <td>
             <x-ncbutton>
-              <slot-default> t:View Object</slot-default>
+              <slot-default> t:View object</slot-default>
               <slot-icon>
                 <x-eye size="20"></x-eye>
               </slot-icon>
@@ -67,7 +67,7 @@ exports[`ViewObject related-object tabs golden renders a row per related object 
           <td>register-b1</td>
           <td>
             <x-ncbutton>
-              <slot-default> t:View Object</slot-default>
+              <slot-default> t:View object</slot-default>
               <slot-icon>
                 <x-eye size="20"></x-eye>
               </slot-icon>
@@ -98,7 +98,7 @@ exports[`ViewObject related-object tabs golden renders a row per related object 
           <td>register-c1</td>
           <td>
             <x-ncbutton>
-              <slot-default> t:View Object</slot-default>
+              <slot-default> t:View object</slot-default>
               <slot-icon>
                 <x-eye size="20"></x-eye>
               </slot-icon>
@@ -112,7 +112,7 @@ exports[`ViewObject related-object tabs golden renders a row per related object 
           <td>register-c2</td>
           <td>
             <x-ncbutton>
-              <slot-default> t:View Object</slot-default>
+              <slot-default> t:View object</slot-default>
               <slot-icon>
                 <x-eye size="20"></x-eye>
               </slot-icon>

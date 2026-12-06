@@ -233,7 +233,7 @@ describe('RegistersIndex mounted', () => {
 		expect(zaken.find('x-cell-schemas').text()).toBe('2 schemas')
 		expect(zaken.find('x-cell-created').text()).toBe('at:2026-01-01')
 		expect(zaken.find('x-cell-updated').text()).toBe('at:2026-02-01')
-		expect(zaken.find('x-actions x-ActionMenu').text()).toContain('View Details')
+		expect(zaken.find('x-actions x-ActionMenu').text()).toContain('View details')
 		expect(zaken.find('x-card x-RegisterSchemaCard').exists()).toBe(true)
 
 		expect(wrapper.find('x-row[data-id="5"] x-cell-schemas').text()).toBe('1 schema')

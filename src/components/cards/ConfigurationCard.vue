@@ -853,7 +853,7 @@ function publishAction(card) {
  */
 function gitlabPublishAction(card) {
 	return {
-		label: t('openregister', 'Publish Configuration to GitLab'),
+		label: t('openregister', 'Publish configuration to GitLab'),
 		icon: CloudUploadOutline,
 		run: () => card.handlePublishGitLab(),
 		hidden: !card.isLocalConfiguration,

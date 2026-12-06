@@ -70,7 +70,7 @@
 			</div>
 
 			<div v-if="selectedBranch" class="formSection">
-				<h3>{{ t('openregister', 'File Path') }}</h3>
+				<h3>{{ t('openregister', 'File path') }}</h3>
 				<NcTextField
 					v-model="filePath"
 					:placeholder="copy.filePathPlaceholder"
@@ -82,7 +82,7 @@
 			</div>
 
 			<div v-if="filePath" class="formSection">
-				<h3>{{ t('openregister', 'Commit Message') }}</h3>
+				<h3>{{ t('openregister', 'Commit message') }}</h3>
 				<NcTextField
 					v-model="commitMessage"
 					:placeholder="copy.commitPlaceholder"

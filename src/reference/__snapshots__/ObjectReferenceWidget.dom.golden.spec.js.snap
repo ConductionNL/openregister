@@ -2,10 +2,10 @@
 
 exports[`ObjectReferenceWidget renders a empty rich object 1`] = `
 "<a href="#" class="openregister-reference-widget" target="_blank" rel="noopener noreferrer" title="t:View object">
-  <div class="openregister-reference-widget__icon"><img src="" alt="t:Unknown Object" class="openregister-reference-widget__icon-img"></div>
+  <div class="openregister-reference-widget__icon"><img src="" alt="t:Unknown object" class="openregister-reference-widget__icon-img"></div>
   <div class="openregister-reference-widget__content">
-    <h3 class="openregister-reference-widget__title">t:Unknown Object</h3>
-    <p class="openregister-reference-widget__subtitle"><span class="openregister-reference-widget__tag">t:Schema: t:Unknown Schema</span><span class="openregister-reference-widget__separator">|</span><span class="openregister-reference-widget__tag">t:Register: t:Unknown Register</span></p>
+    <h3 class="openregister-reference-widget__title">t:Unknown object</h3>
+    <p class="openregister-reference-widget__subtitle"><span class="openregister-reference-widget__tag">t:Schema: t:Unknown schema</span><span class="openregister-reference-widget__separator">|</span><span class="openregister-reference-widget__tag">t:Register: t:Unknown register</span></p>
     <!--v-if-->
     <!--v-if-->
   </div>

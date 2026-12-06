@@ -276,7 +276,7 @@ describe('RegisterDetail mounted', () => {
 		expect(detail(wrapper)).toMatchObject({
 			'data-title': 'Zaken',
 			'data-error': 'false',
-			'data-stats-title': 'Register Statistics',
+			'data-stats-title': 'Register statistics',
 			'data-stats-columns': 'type,total,size',
 		})
 		const rows = wrapper.findAll('tbody tr').map((row) => row.findAll('td').map((cell) => cell.text()))

@@ -4,7 +4,7 @@ import { translate as t } from '@nextcloud/l10n'
 
 <template>
 	<SettingsSection
-		:name="t('openregister', 'Permission Matrix')"
+		:name="t('openregister', 'Permission matrix')"
 		:description="
 			t(
 				'openregister',
@@ -63,7 +63,7 @@ import { translate as t } from '@nextcloud/l10n'
 					<thead>
 						<tr>
 							<th scope="col" class="name-column">
-								{{ t('openregister', 'Register / Schema') }}
+								{{ t('openregister', 'Register / schema') }}
 							</th>
 							<th
 								v-for="action in actions"
@@ -239,7 +239,7 @@ import { translate as t } from '@nextcloud/l10n'
 				class="bulk-actions">
 				<h4>
 					{{
-						t('openregister', 'Bulk Role Assignment: {title}', {
+						t('openregister', 'Bulk role assignment: {title}', {
 							title: register.title || 'Register #' + register.id,
 						})
 					}}

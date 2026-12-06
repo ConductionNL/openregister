@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`dialog application asks 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -20,7 +20,7 @@ exports[`dialog application asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-7" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+          <h2 id="cn-dialog-title-7" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete application</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -46,7 +46,7 @@ exports[`dialog application cancels 1`] = `
 `;
 
 exports[`dialog application confirms 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -65,7 +65,7 @@ exports[`dialog application confirms 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-10" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+          <h2 id="cn-dialog-title-10" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete application</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -110,7 +110,7 @@ exports[`dialog application dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog application reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -129,7 +129,7 @@ exports[`dialog application reports a refusal 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-11" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+          <h2 id="cn-dialog-title-11" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete application</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -143,7 +143,7 @@ exports[`dialog application reports a refusal 1`] = `
 `;
 
 exports[`dialog application shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
+"<x-ncdialog name="t:Delete application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -162,7 +162,7 @@ exports[`dialog application shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-12" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+          <h2 id="cn-dialog-title-12" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete application</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -736,7 +736,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog configuration asks 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -755,7 +755,7 @@ exports[`dialog configuration asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-13" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+          <h2 id="cn-dialog-title-13" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete configuration</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -813,7 +813,7 @@ exports[`dialog configuration dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog configuration reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -832,7 +832,7 @@ exports[`dialog configuration reports a refusal 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-17" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+          <h2 id="cn-dialog-title-17" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete configuration</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -855,7 +855,7 @@ exports[`dialog configuration reports a refusal 1`] = `
 `;
 
 exports[`dialog configuration shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -874,7 +874,7 @@ exports[`dialog configuration shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-18" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+          <h2 id="cn-dialog-title-18" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete configuration</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -1607,7 +1607,7 @@ exports[`dialog removeUser shows the busy state 1`] = `
 `;
 
 exports[`dialog schemaObjects asks 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1626,7 +1626,7 @@ exports[`dialog schemaObjects asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-66" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+          <h2 id="cn-dialog-title-66" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete objects</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -1643,7 +1643,7 @@ exports[`dialog schemaObjects asks 1`] = `
           <slot-icon>
             <x-alertcircle size="20"></x-alertcircle>
           </slot-icon>
-          <slot-title>t:Soft Delete Mode</slot-title>
+          <slot-title>t:Soft delete mode</slot-title>
         </x-ncnotecard>
       </div>
       <div class="object-count-info">
@@ -1671,7 +1671,7 @@ exports[`dialog schemaObjects cancels 1`] = `
 `;
 
 exports[`dialog schemaObjects confirms 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Close</slot-default>
@@ -1684,7 +1684,7 @@ exports[`dialog schemaObjects confirms 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-69" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+          <h2 id="cn-dialog-title-69" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete objects</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -1730,7 +1730,7 @@ exports[`dialog schemaObjects dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaObjects shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1743,7 +1743,7 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-70" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+          <h2 id="cn-dialog-title-70" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete objects</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -1762,7 +1762,7 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
 `;
 
 exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1775,7 +1775,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-71" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+          <h2 id="cn-dialog-title-71" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete objects</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -1792,7 +1792,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
           <slot-icon>
             <x-alertcircle size="20"></x-alertcircle>
           </slot-icon>
-          <slot-title>t:Soft Delete Mode</slot-title>
+          <slot-title>t:Soft delete mode</slot-title>
         </x-ncnotecard>
       </div>
       <div class="object-count-info">
@@ -2059,7 +2059,7 @@ exports[`dialog schemaProperty shows the busy state 1`] = `
 `;
 
 exports[`dialog view asks 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -2068,7 +2068,7 @@ exports[`dialog view asks 1`] = `
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> t:Delete View</slot-default>
+      <slot-default> t:Delete view</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -2078,7 +2078,7 @@ exports[`dialog view asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-19" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+          <h2 id="cn-dialog-title-19" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete view</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -2113,7 +2113,7 @@ exports[`dialog view cancels 1`] = `
 `;
 
 exports[`dialog view confirms 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Close</slot-default>
@@ -2126,7 +2126,7 @@ exports[`dialog view confirms 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-22" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+          <h2 id="cn-dialog-title-22" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete view</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -2169,7 +2169,7 @@ exports[`dialog view dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog view reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -2178,7 +2178,7 @@ exports[`dialog view reports a refusal 1`] = `
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> t:Delete View</slot-default>
+      <slot-default> t:Delete view</slot-default>
       <slot-icon>
         <x-delete size="20"></x-delete>
       </slot-icon>
@@ -2188,7 +2188,7 @@ exports[`dialog view reports a refusal 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-23" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+          <h2 id="cn-dialog-title-23" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete view</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>
@@ -2217,7 +2217,7 @@ exports[`dialog view reports a refusal 1`] = `
 `;
 
 exports[`dialog view shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
+"<x-ncdialog name="t:Delete view" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -2226,7 +2226,7 @@ exports[`dialog view shows the busy state 1`] = `
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> t:Delete View</slot-default>
+      <slot-default> t:Delete view</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
@@ -2236,7 +2236,7 @@ exports[`dialog view shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-24" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+          <h2 id="cn-dialog-title-24" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete view</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
           <slot-icon>

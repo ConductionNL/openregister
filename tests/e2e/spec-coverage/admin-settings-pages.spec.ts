@@ -146,7 +146,7 @@ test.describe('admin-settings-pages — real UI render + actions', () => {
 		await gotoPage(page, OrganisationsIndex)
 		await expectHeading(page, /^Organisations$/)
 		await expectButton(page, /Create Organisation/i)
-		// NOT "Switch Organisation": that button is `v-if="userStats.total > 1"`
+		// NOT "Switch organisation": that button is `v-if="userStats.total > 1"`
 		// (OrganisationsIndex.vue), so on a stock instance with exactly one
 		// organisation it correctly does not exist. Asserting it made this test
 		// pass only on a dev container that happened to have several.

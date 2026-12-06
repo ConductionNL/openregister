@@ -6,7 +6,7 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<div class="viewHeader">
-				<h1>{{ t('openregister', 'Merge Operations') }}</h1>
+				<h1>{{ t('openregister', 'Merge operations') }}</h1>
 				<p>
 					{{
 						t(

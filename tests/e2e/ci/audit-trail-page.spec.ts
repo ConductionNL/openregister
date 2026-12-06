@@ -163,7 +163,7 @@ test.describe('audit-trail-page', () => {
 		await expect(row).toBeVisible({ timeout: 30_000 })
 
 		await row.getByRole('button').last().click()
-		await page.getByRole('menuitem', { name: 'View Changes' }).click()
+		await page.getByRole('menuitem', { name: 'View changes' }).click()
 
 		const dialog = page.getByRole('dialog').filter({ hasText: 'in behandeling' })
 		await expect(dialog, 'the changes dialog shows the new value').toBeVisible({ timeout: 30_000 })

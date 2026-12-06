@@ -247,7 +247,7 @@ exports[`file configuration settings load golden loads known objects 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "all",
-  "label": "All Files",
+  "label": "All files",
   "description": "Extract text from all uploaded files in Nextcloud"
  },
  "textExtractor": {
@@ -1056,7 +1056,7 @@ exports[`file configuration settings load golden loads strings 1`] = `
   "fileSettings": "{
  "extractionScope": {
   "id": "all",
-  "label": "All Files",
+  "label": "All files",
   "description": "Extract text from all uploaded files in Nextcloud"
  },
  "textExtractor": {

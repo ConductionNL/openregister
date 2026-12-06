@@ -217,7 +217,7 @@ exports[`initial component data golden FileConfiguration starts from the recorde
     {
       "description": "Extract text from all uploaded files in Nextcloud",
       "id": "all",
-      "label": "All Files",
+      "label": "All files",
     },
     {
       "description": "Extract text from files in designated folders only",

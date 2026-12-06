@@ -72,7 +72,7 @@
 							</div>
 						</div>
 						<div class="cache-overview-card">
-							<h4>💾 {{ t('openregister', 'Total Size') }}</h4>
+							<h4>💾 {{ t('openregister', 'Total size') }}</h4>
 							<div class="cache-metric">
 								<span class="metric-value">{{
 									formatBytes(cacheStats.overview.totalCacheSize)

@@ -64,7 +64,7 @@ exports[`file configuration initial state starts from the recorded defaults 1`] 
     {
       "description": "Extract text from all uploaded files in Nextcloud",
       "id": "all",
-      "label": "All Files",
+      "label": "All files",
     },
     {
       "description": "Extract text from files in designated folders only",

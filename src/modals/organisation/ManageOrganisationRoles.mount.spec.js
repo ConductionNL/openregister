@@ -122,7 +122,7 @@ const chips = (wrapper) => wrapper.findAll('.role-chip .role-name').map((chip) =
 function saveButton(wrapper) {
 	return wrapper
 		.findAllComponents({ name: 'NcButton' })
-		.find((button) => button.text().endsWith('t:Save Roles'))
+		.find((button) => button.text().endsWith('t:Save roles'))
 }
 
 beforeEach(() => {
@@ -150,7 +150,7 @@ describe('ManageOrganisationRoles mounted', () => {
 		})
 		expect(wrapper.get('.organisation-info h3').text()).toBe('Gemeente')
 		expect(chips(wrapper)).toEqual(['admin'])
-		expect(wrapper.get('.selected-roles-section h4').text()).toBe('t:Selected Groups (1)')
+		expect(wrapper.get('.selected-roles-section h4').text()).toBe('t:Selected groups (1)')
 		expect(select(wrapper).vm.$attrs.options).toEqual([
 			{ id: 'editors', name: 'editors', userCount: 0, label: 'editors' },
 			{ id: 'viewers', name: 'viewers', userCount: 0, label: 'viewers' },

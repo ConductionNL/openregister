@@ -113,7 +113,7 @@ describe('ConfigurationCard imported', () => {
 			'Edit',
 			'Export',
 			'Update Published',
-			'Publish Configuration to GitLab',
+			'Publish configuration to GitLab',
 			'Delete',
 		])
 	})
@@ -143,7 +143,7 @@ describe('ConfigurationCard imported', () => {
 
 	it('publishes a local configuration to GitLab through its own dialog', () => {
 		const wrapper = mountCard({ id: 3, title: 'L', sourceType: 'manual' })
-		const label = Object.keys(actions(wrapper)).find((name) => name.includes('Publish Configuration to GitLab'))
+		const label = Object.keys(actions(wrapper)).find((name) => name.includes('Publish configuration to GitLab'))
 		actions(wrapper)[label].run()
 		expect(configurationStore.setConfigurationItem).toHaveBeenCalledWith(
 			expect.objectContaining({ id: 3 }),
