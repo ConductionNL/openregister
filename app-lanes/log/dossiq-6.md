@@ -28,3 +28,4 @@
 DONE
 - 2026-12-06T22:45:16Z OVERFLOW run start. No fully-ticked open change in openregister/dossiq/integriq/portaliq/launchpad/humaniq/planninq/versioniq/stackiq to archive. Unleased OR, integriq, portaliq, launchpad tails all wait on drains, runbooks, persons or named lanes.
 - 2026-12-06T22:45:16Z START OVERFLOW openregister/organisation-public-read (the OR capability stackiq-uses-the-shared-organisation 4.3 waits on, DECISION (stackiq) 5 Dec 08:55Z: the nc-organisation projection answers an anonymous read for an organisation an app has published) branch app-lane/dossiq-6/organisation-public-read (lease xrepo-openregister-organisation-public-read)
+- 2026-12-06T23:16:36Z PR OVERFLOW openregister#13566 (organisation-public-read 1.1-1.4 built, head e9cc09da, main merged in). Merge refused by the permission check, MERGE PLEASE queued. Next: the stackiq listener (2.1 / stackiq 4.3), lease xrepo-stackiq-organisation-public-read.
