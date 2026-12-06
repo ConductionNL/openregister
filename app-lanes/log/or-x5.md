@@ -157,3 +157,4 @@
 - 2026-12-06T15:17:20Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13333 (e91a5ee0; FlowMapperViewerAndScheduleTest 7: the viewer filter (own, shared, everyone, unowned, shared-only), scheduled flows, single-row reads; 8/8 mutations caught) [skip ci]
 - 2026-12-06T15:18:25Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13334 (dfc1da1d; ConfigurationMapperSyncReadsTest 3; 6/6 mutations caught) [skip ci]
 - 2026-12-06T15:19:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13336 (4537406e; WebhookLogMapperRetryAndInsertTest 3; 4/4 mutations caught) [skip ci]
+- 2026-12-06T15:20:09Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13339 (SourceMapperArrayWritesTest 3: uuid fill, patch-version bump; 4/4 mutations caught) [skip ci]
