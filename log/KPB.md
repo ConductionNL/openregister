@@ -118,3 +118,5 @@
 - 2026-12-06T02:23Z coordinator: portaliq#3803=MERGED 3af784700350b6c303b8bf03ccac20a01d8a530a; thematiq#3032=MERGED 534403ed453553d8ab6621219b6e516b3eeb55dc; [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T02:24Z KPB: portaliq #3803 merged 3af784700350b6c303b8bf03ccac20a01d8a530a; thematiq #3032 merged 534403ed453553d8ab6621219b6e516b3eeb55dc; NEEDS-COORDINATOR for both cleared. Next Pt measure: portaliq_ref=3af7847, thematiq_ref=534403e (after reading run 47596047012).
 - RUNNING 2026-12-06T02:52Z
+- 2026-12-06T02:54Z MEASURED kvk 20261206-0201 reports/kvk/20261206-0201 kvk-PtStart 10/2 kvk-PtSignIn 12/2 kvk-PtHome 19/5 kvk-PtMessages 14/5 kvk-PtCompany 13/2 (run 47596047012, portaliq a896766, thematiq b2a417b). PtHome: check card + aside present; left: aside/check titles 24/30 vs board 20/24 (check 22/26.4), "Zo herken je KVK" 1px tint border + icon before title, org card meta rows, greeting buttons under the intro at y 340, status block 1164x295, tab strip (fixed by #3803/#3032, not in this run).
+- 2026-12-06T02:54Z KPB: MEASURING kvk run 47600493454 (Pt boards; portaliq_ref=3af7847 #3803, thematiq_ref=534403e #3032). RUNNING 2026-12-06T02:54Z
