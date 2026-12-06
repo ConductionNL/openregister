@@ -193,3 +193,4 @@
 - 2026-12-06T07:46:37Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12910 (81991255): TableStructureSync::columnSql, ObjectActionDeclarations::macroRefusals direct tests (5 tests, 4/4 mutations).
 - 2026-12-06T07:48:29Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12912 (380040b0): tasks.md progress line for run 10.
 - 2026-12-06T07:48:29Z CHECK or-x7 run 10: ~17500 tests over every directory this run touched green on main 81991255 (one pre-existing ExampleSet warning).
+- 2026-12-06T07:50:19Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12918 (c03c8b37): ScheduleFlowStore::ofApplication, ConfidentialityReadGate::logFailClosed direct tests (5 tests, 7/7 mutations); progress line for this PR in this log only.
