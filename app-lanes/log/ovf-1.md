@@ -17,3 +17,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:53:57Z learniq#3167 extended: 'Learner(s): {ids}' through n() in 25 locales (runtime 0 blanks). MERGE PLEASE line stands.
 - 2026-12-06T19:55:04Z START OVERFLOW shillinq/count-nouns-word-forms (11 en/nl '{count} <nouns>' strings: releases, periods, months x2, rows, transactions, items x2, lines, readings, invoices) branch app-lane/ovf-1/count-nouns-word-forms-shillinq (lease overflow-shillinq-count-nouns-word-forms)
 - 2026-12-06T19:57:01Z PR OVERFLOW shillinq#3641 (count-nouns-word-forms, local green; MERGE PLEASE queued)
+- 2026-12-06T19:57:28Z MERGED (coordinator) buildiq#2123, decidiq#2746, hermiq#2234, filinq#2691, learniq#3167. Leases released.
