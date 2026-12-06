@@ -497,6 +497,7 @@ class ImportPreviewController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private static function forget(array|JSONResponse|null $source): void {
 		if (is_array($source) === true && $source['temporary'] === true && is_file($source['path']) === true) {

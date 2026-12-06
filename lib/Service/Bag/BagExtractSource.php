@@ -81,6 +81,7 @@ class BagExtractSource {
 	 * @throws InvalidArgumentException When there is no source, the file is missing or the download fails.
 	 *
 	 * @spec openspec/specs/bag-address-lookup/spec.md#requirement-the-bag-register-holds-the-national-address-set-req-bag-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function localPath(string $source): string {
 		$source = trim($source);

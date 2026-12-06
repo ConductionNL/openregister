@@ -134,6 +134,7 @@ class BaseImportRun {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	public function queue(
 		string $uid,
@@ -208,6 +209,7 @@ class BaseImportRun {
 	 * @return array<string, mixed> The completed or failed job.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function run(array $job, ?IUser $user): array {
 		$path = (string) ($job['selection']['path'] ?? '');
@@ -447,6 +449,7 @@ class BaseImportRun {
 	 * @param string         $path         The staged export, read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred, string $path=''): array {
 		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');
