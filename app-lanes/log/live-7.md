@@ -14,3 +14,4 @@
 - 2026-12-06T17:20:02Z RUN END live-7 run 1 (final): merged hermiq#2233; for the coordinator humaniq#1439, decidiq#2745, buildiq#2120; dialogs-8 toast position NOTE in COORDINATOR-QUEUE. Own-scope live tasks all blocked (see 16:40Z). Leases released.
 - 2026-12-06T17:20:43Z START live-7 run 2 (live-7-20261206T172030-a8628843): coordinator DECISION 16:54:33Z task: nextcloud-vue @nextcloud/dialogs peer ^8 + drop 3 style.css imports, branch app-lane/live-7/dialogs-8-nextcloud-vue
 - 2026-12-06T17:24:13Z MERGED buildiq#2120 (pinia 4, by the coordinator)
+- 2026-12-06T17:25:59Z PR nextcloud-vue#3123 dialogs 8 fleet move (build/css-entry/peers/sideeffects green, jest 322/322) -> MERGE PLEASE with humaniq#1439 decidiq#2745
