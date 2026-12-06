@@ -48,6 +48,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\TaskInboxOrder
  * @uses \OCA\OpenRegister\Db\TaskInboxSelection
  * @uses \OCA\OpenRegister\Service\Task\TaskTemporalProjection
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class FlowProgressServiceTest extends TestCase {
 
