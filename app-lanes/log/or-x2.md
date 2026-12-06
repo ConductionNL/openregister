@@ -181,3 +181,4 @@
 - 2026-12-06T10:27:10Z MERGED openregister#13106 (6c809e36): unit-test-coverage indirect-only 30: ReadableTrailRun, ObjectConfirmation, ObjectSourceBinding (6 tests, 3 mutations caught)
 - 2026-12-06T10:28:18Z MERGED openregister#13108 (a6fc0960): unit-test-coverage indirect-only 31: DeclaredTrigger (4 tests, 2 mutations caught)
 - 2026-12-06T10:29:29Z MERGED openregister#13110 (42e2fae3): unit-test-coverage indirect-only 32: LifecycleAnnotationCheck on a real Schema (4 tests, 3 mutations caught)
+- 2026-12-06T10:34:16Z MERGED openregister#13114 (6e82400b): unit-test-coverage indirect-only 33: PermissionCheck, RegisterSourceFetchersEvent, ExampleSetRestorePart (4 tests, 3 mutations caught)
