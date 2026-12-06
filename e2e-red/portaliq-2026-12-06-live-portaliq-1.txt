@@ -1,0 +1,24 @@
+# portaliq live e2e, live-portaliq-1, 2026-12-06 14:57-17:20Z: NC 34.0.6 + PostgreSQL 16 + Redis (distributed + locking), php -S (8 workers), files_antivirus 6.5.1 + clamscan (local EICAR-only signature; OR's MalwareScanGate refuses every upload without it), mailcatch.py (SMTP 1025 / Mailpit API 8025), admin mail admin@sandbox.test.
+# Apps: OpenRegister main; portaliq development eefe3841 (later 9ebd6ca7 for the site bundle); thematiq, integriq, dossiq, opencatalogi, buildiq, pipelinq, decidiq development; ci-seed.sh (needs PLAYWRIGHT_BASE_URL set; CI=1 exempts the shared-instance guard on :8080). Playwright 1.65.1 needs /opt/pw-browsers/chromium*-1255 -> -1243 symlinks.
+# FULL RUN development bundle (nc-vue 2.274.0), 2 workers: 538 tests, cut by my 60-min cap near the end; 61 failed (31 files) - most buildiq not yet installed (form specs) or dev-login AnonRateLimit 10/min at 2 workers.
+# Single-worker rerun of the 28 red files with buildiq/pipelinq/decidiq + mail: 116 passed / 15 failed.
+# FULL RUN #3126 bundle (nc-vue 2.312.0-dev.33), 2 workers: 419 passed, 38 failed, 6 flaky, 58 skipped, 17 did not run (33.8 min).
+# PRs this run (all spec/seed except #3865; merges refused by this session's permission check, MERGE PLEASE queued):
+#   portaliq#3854 operate-portals-per-organisation route table + 5 new routes (session/devices, account/export) 0/1 -> 1/1
+#   portaliq#3855 identity-registered-details :109 sets integriq's brp-haalcentraal mock off for its call (integriq's mock answered every BSN, red on CI too) 3/4 -> 4/4
+#   portaliq#3859 change-proposals-reach-the-case-page :330 Proposals from dossiq's tab strip or its More menu 4/5 -> 5/5
+#   portaliq#3861 ci-seed installs mijn-lindenmark (site-french-and-german: 200 not-found shell defeated its skip guard) 0/8 -> 8/8
+#   portaliq#3865 BrandHeader phone logo may shrink (S17 page 377>361 at 360px) + S14 skip link by #pq-main (words follow reader's language) 13/15 -> 15/15
+#   portaliq#3866 leaf-integrations :134 pages through the 8-a-page submissions list 3/4 -> 4/4
+#   portaliq#3868 woo-dossier-in-my-cases seeds the update action the citizen case read needs (was 403 portal-writes-not-declared -> "Deze zaak is niet van u.") 0/3 -> 3/3
+#   portaliq#3126 (own, now ready) nc-vue ^2.312.0-dev.33 (nc-vue#2614) + operate-availability-report 0/1 -> 1/1 + tests/e2e/detail-tab.ts for nc-vue 2.312's More-menu tab overflow (identity-staff-account-screens, operate-pages-per-portal-and-client, operate-show-per-case-type)
+#   portaliq#2807 closed: contained in development via #3038.
+# SANDBOX, not app reds: identity-staff-account-screens :84 / mail-templates :206 (green with mailcatch and an admin address off example.org); performance budget x6 (php -S floor); woo-search-at-scale (needs seed-woo-scale.sh); dev-login 429s at 2 workers (cases-my-cases, inbox-notifications, portal-cross-app-contributions, portal-document-download, portal-identity-*, identity-profile-page, change-proposal-queue retries): green single-worker.
+# STILL RED, with why:
+[chromium] › tests/e2e/site-content.spec.ts:181 S18 -- first load 445,717 B > 409,600 B (entry 359,601 + markdown chunk 81,129 asked at boot + 4,987); entry grew from 322,058 B (#3231, 1 Dec) through board PRs. PERF-HANDOFF item written.
+[chromium] › tests/e2e/headless-content-api.spec.ts:158 -- 245 successes > 240: Nextcloud core's rate limiter is read-modify-write, concurrent batches of 20 overshoot; not loosened.
+[chromium] › tests/e2e/partner-tasks.spec.ts:83 -- unchanged: OpenRegister main still has no portalTask#create route; portaliq answers 400 not_raised so the 404/503 skip guard does not fire.
+[chromium] › tests/e2e/signin-session-idle-warning.spec.ts:94 -- the dev sign-in click lands on "Inloggen" late in a run (dev-login throttle); green alone on 30 Nov.
+[chromium] › tests/e2e/woo-journey.spec.ts:513 J1 -- as 2 Dec (opencatalogi registers vs admin's active org).
+[chromium] › tests/e2e/site-without-javascript.spec.ts:218 -- DiWoo category metadata not seedable (as 30 Nov).
+[chromium] › tests/e2e/traffic-kpi-cards.spec.ts:203 -- needs real traffic (as 30 Nov).
