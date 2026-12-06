@@ -1,2 +1,3 @@
 - 2026-12-06T17:45Z coordinator: lane KPS created (LANE-KPS.md, Ruben 6 Dec): the Mijn KVK case status page via generic per-portal options.
 - RUNNING 2026-12-06T17:47Z
+- 2026-12-06T17:49Z KPS: plan: portaliq already has generic per-portal options for this (portal.texts for the je form, recordHeads for the head card, blockLayout top/main/aside, as mijnoverheid-voorbeeld uses for rijkshuisstijl/PtCase). Step 1 = mijn-kvk.json config on those (default unchanged for every other portal); then generic additions for what they cannot draw (aside cards, checklist, answer forms). RUNNING 2026-12-06T17:49:28Z
