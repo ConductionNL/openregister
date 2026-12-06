@@ -64,3 +64,4 @@
 - 2026-12-06T05:29:58Z START OVERFLOW openregister/unit-test-coverage (real entities instead of entity mocks, continued) branch app-lane/or-x9/utc-real-entities-2
 - 2026-12-06T05:46:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12769 (8530699a; 84 test files, 238 sites: entity mocks that stub nothing are new <Entity>(), 3 files use setters; every file same OK line before/after; entity mock calls ~605 -> 367 in 162 files).
 - 2026-12-06T05:49:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12770 (351b66ce; 25 test files: getMockBuilder entity mocks over plain getters are real entities; addMethods 144 -> 101; same result lines before/after; entity mock calls 302 in 143 files).
+- 2026-12-06T05:52:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12771 (f2c55400; 12 test files: Schema mocks of derived answers (getLinkedTypes/getObjectSource/has*) are real schemas; same OK lines before/after).
