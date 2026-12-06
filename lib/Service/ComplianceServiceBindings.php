@@ -196,6 +196,8 @@ final class ComplianceServiceBindings {
 		ReadableObjectHistoryInterface::class          => ObjectHistoryForReaders::class,
 		RecordArchivalReadingInterface::class          => RecordArchivalReading::class,
 		RegisterAccessChangeLogInterface::class        => AuthorizationAuditService::class,
+		\OCA\OpenRegister\Kernel\Contracts\RegisterGrantChangeRecorderInterface::class => AuthorizationAuditService::class,
+		\OCA\OpenRegister\Kernel\Contracts\SchemaGrantChangeRecorderInterface::class => AuthorizationAuditService::class,
 		SearchTrailRecorderInterface::class            => SearchTrailService::class,
 		SystemAuditLineInterface::class                => AuditEntryWriter::class,
 		AnonymisationBackendServiceInterface::class    => AnonymisationBackendService::class,
