@@ -491,3 +491,4 @@
 2026-12-06T20:16:47Z STALE prs=11900,11917,13398,13445 main=d85506a33a integrator-cloud (tree 9ae691de3e GREEN front=ok (inherited failures only, floor PASS, checker 64->92) but main moved to 2148ec44 before merge; rebuilding)
 2026-12-06T20:18:25Z LEASE-HELD prs=- main=d89acca64b integrator-cloud (lease held by integrator-20261206T181910-4d184fd5 until 23:26:18Z, last tree 20:16Z; this run took nothing)
 2026-12-06T20:28:01Z STALE prs=11900,11917,13398,13445 main=2148ec44a1 integrator-cloud (tree 7344cb4a32 GREEN front=ok (inherited failures only) but main moved to b34e0b03 before merge; rebuilding)
+2026-12-06T20:39:38Z STALE prs=11900,11917,13398,13445 main=b34e0b03e1 integrator-cloud (tree 8eec469d5f GREEN front=ok (inherited failures only) but main moved to c9e7a3fa before merge; 3rd GREEN-stale of this set (9ae691de3e, 7344cb4a32, 8eec469d5f); main takes a merge every ~2-3 min (or-x12 l10n bursts, coverage lanes) vs a ~11 min tree; MERGE PLEASE queued)
