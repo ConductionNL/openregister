@@ -16,7 +16,7 @@ the declaration.
 - **GIVEN** an app declaring `features: [{key: "ai-summary", default: true}]`
 - **WHEN** an administrator sets `ai-summary` to false on the admin page
 - **THEN** `index` returns `features.ai-summary` false and the change is audited
-- @e2e exclude {proposal only; task 3.1 adds tests/e2e/ci/feature-toggles.spec.ts when the section ships}
+- @e2e tests/e2e/ci/feature-toggles.spec.ts
 
 #### Scenario: an undeclared key is refused
 
@@ -37,4 +37,4 @@ the client as `runtime.features` of the app's manifest (`GET /api/manifest/{appI
 - **GIVEN** a manifest page with `visibleIf: {feature: "ai-summary"}` and the toggle off
 - **WHEN** a user opens the app
 - **THEN** the page is absent from navigation and its route answers the app's not-found page
-- @e2e exclude {manifest runtime, covered by vitest on the runtime and the e2e spec of task 3.1}
+- @e2e tests/e2e/ci/feature-toggles.spec.ts
