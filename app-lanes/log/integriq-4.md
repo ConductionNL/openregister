@@ -68,3 +68,5 @@ DONE
 - 2026-12-06T20:11:50Z PR OVERFLOW planninq#1475 (count-nouns pass 3, local green; MERGE PLEASE queued). planninq '(s)'/'{count} <nouns>' list from 19:15Z now fully covered by #1473/#1474/#1475.
 - 2026-12-06T20:15:13Z START OVERFLOW versioniq/count-nouns-word-forms (tokens 'Expires in 1 days', migration preview '1 rows', minimum age, cache keep, history retention) branch app-lane/integriq-4/count-nouns-word-forms-versioniq (lease overflow-versioniq-count-nouns-word-forms)
 - 2026-12-06T20:15:13Z PR OVERFLOW versioniq#963 (count-nouns-word-forms, local green; MERGE PLEASE queued). humaniq candidates seen, not taken: '{hours} hours will be booked' (HoursBookingDialog), '{type}: {left} of {entitled} hours left' (EmployeeHistoryWidget).
+- 2026-12-06T20:17:20Z START OVERFLOW humaniq/count-nouns-word-forms ('{hours} hours will be booked') branch app-lane/integriq-4/count-nouns-word-forms-humaniq (lease overflow-humaniq-count-nouns-word-forms)
+- 2026-12-06T20:17:20Z PR OVERFLOW humaniq#1440 (count-nouns-word-forms, local green; MERGE PLEASE queued). First plural key in humaniq: tests/validate-l10n-parity.js now accepts _singular_::_plural_ entries.
