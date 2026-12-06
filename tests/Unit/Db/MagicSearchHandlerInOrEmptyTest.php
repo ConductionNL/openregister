@@ -155,8 +155,8 @@ class MagicSearchHandlerInOrEmptyTest extends TestCase {
 	 * @return Schema The schema double.
 	 */
 	private function makeSchema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		return $schema;
 	}//end makeSchema()
 
