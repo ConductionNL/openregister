@@ -123,3 +123,4 @@
 - 2026-12-06T03:30:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12695 (cb46abcd): FlowSendAndLifecycleFormsTest FlowSend/LifecycleDeclarationForms (7 tests, 20/20 mutations).
 - 2026-12-06T04:11:40Z RUN START or-x7 run 7 (or-x7-20261206T041136-b4d2d7d1); continue OVERFLOW openregister/unit-test-coverage, method-level sweep (lease re-taken from run 6, same lane); branches app-lane/or-x7/utc-run7-<n>
 - 2026-12-06T04:16:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12696 (b7267085): WorkingCalendarRulesTest (8 tests, 16/16 mutations) + ConfigurationValueRulesTest (6 tests, 10/10 mutations). Fix: draftLifetimeDays accepted "7\n" as 7 days (pattern lacked D).
+- 2026-12-06T04:18:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12697 (02e59690): TaskBlockerGuardDirectTest hand-written blocked state, held back while blocker open, loop walk boundary 50/51 links (5 tests, 12/12 mutations).
