@@ -136,3 +136,4 @@
 - 2026-12-06T04:34:04Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12707 (902e9a6b): MetadataConditionFindingsDirectTest rule lists/match rules/principal/added findings/assertNone (4 tests, 12/12 mutations).
 - 2026-12-06T04:35:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12708 (d3c36471): RbacGroupCollectorDirectTest (6 tests, 15/16 mutations, 1 equivalent).
 - 2026-12-06T04:36:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12709 (032f52f4): WorkingCalendarDefinitionDirectTest personal days/declaresTimezone/validation (4 tests, 20/20 mutations).
+- 2026-12-06T04:37:52Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12710 (99f17a8a): PropertyVocabularyDirectTest hasType/constraintsFor/formatsFor/hasKey (5 tests, 9/9 mutations).
