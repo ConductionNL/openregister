@@ -1,0 +1,3 @@
+- 2026-12-06T09:33:44Z START live-3 run 1 (live-3-20261206T093333-06f84f13): repos portaliq launchpad pipelinq; archive first (launchpad 8 fully ticked), then live tasks
+- 2026-12-06T09:35:08Z MERGED launchpad#3627 (81bb9cf8): archived 8 fully ticked changes; widgets spec requirements moved back under ## Requirements so openspec can sync
+- 2026-12-06T09:37:10Z MERGED launchpad#3628 (dcd56e74): lock tasks ticked on evidence (lock 2.312.0-dev.30, gitHead 4e47fec5 contains nc-vue #3085 #3089 #2939): start-stat-card-board-header 5, people-birthday-sort 6, today-mail-initials 4 (archived)
