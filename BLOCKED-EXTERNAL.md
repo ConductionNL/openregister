@@ -89,6 +89,10 @@ Cloud sandboxes cannot reach the shared demo and release instances; a sandbox's 
 | pipelinq | marketing-articles-move-to-portaliq | 4.2 article schema fragment drops after the repair step reports zero failures | same, on the release instances |
 | pipelinq | website-forms-submit-into-tickets | 2.3, 4.2b landing and enquiry drains report zero (decision 139) | same |
 | hermiq | skill-install-idempotency | export, inspect, delete the two duplicate skill pairs on the shared dev instance | same |
+| opencatalogi | publications-reference-the-shared-organisation | 4.1 organisations:adopt then schemas:prune-retired on the fleet's instances (live-4 11:11Z) | same |
+| opencatalogi | woo-request-intake-hands-over-to-dossiq | 6.2 read woo_requests_unmigrated on the organisation's instances before group 6 opens (live-4 11:11Z) | same |
+| thematiq | pin-link-tiles | measure frankendesk Header and AppMenu: needs the frankendesk seed, no longer a workspace-demo setup (live-1 11:27Z) | a frankendesk demo instance or seed (Ruben / laptop) |
+| thematiq | external-app-line-icons | seed and measure frankendesk AppMenu external systems (live-1 11:27Z) | same |
 
 ## Sandbox image (cloud coordinator, 2026-12-06T11:20Z)
 
