@@ -292,7 +292,6 @@
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Object/PermissionHandler.php" method="resolveRegisterInheritFromPublic"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Object/RenderObject.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Object/RenderObject.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="lib/Service/Object/RenderObject.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Object/SaveObject.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Object/SaveObject/FilePropertyHandler.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Object/SaveObjectWriterInterface.php"/>
