@@ -81,9 +81,9 @@ class MagicMapperTableColumnsGoldenTest extends TestCase {
 		$actual = [];
 		foreach (self::schemas() as $name => [$properties, $linkedTypes]) {
 			$this->events = [];
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getProperties')->willReturn($properties);
-			$schema->method('getLinkedTypes')->willReturn($linkedTypes);
+			$schema = new Schema();
+			$schema->setProperties($properties);
+			$schema->setConfiguration(['linkedTypes' => $linkedTypes]);
 			$actual[$name] = ['columns' => $this->columnsOf($mapper, $schema), 'events' => $this->events];
 		}
 

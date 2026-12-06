@@ -107,10 +107,8 @@ class ObjectServiceFolderRevalidationTest extends TestCase
      */
     private function stored(?string $folder): ObjectEntity
     {
-        $object = $this->createMock(ObjectEntity::class);
-        $object->method('__call')->willReturnCallback(
-            static fn (string $name) => $name === 'getFolder' ? $folder : null
-        );
+        $object = new ObjectEntity();
+        $object->setFolder($folder);
         $this->mapper->method('find')->willReturn($object);
 
         return $object;
