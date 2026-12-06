@@ -117,3 +117,5 @@ DONE
 - 2026-12-06T06:27:36Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 2 (resolver) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-2
 - 2026-12-06T06:27:54Z MERGED OVERFLOW openregister#12806 (732cb07d): LifecycleEdgeResolver (one definition, as system, memo, fail closed) + 5 tests; lifecycle Unit 683 OK
 - 2026-12-06T06:31:18Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 3 (save-path wiring) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-3
+- 2026-12-06T06:31:37Z MERGED OVERFLOW openregister#12808 (786a6b77): save path enforces an edges lifecycle (edit reader resolves edges into transitions, no/two definitions refuse); Listener+Lifecycle Unit 2101 OK
+- 2026-12-06T06:38:48Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 4 (engine + validator) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-4
