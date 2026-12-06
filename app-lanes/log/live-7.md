@@ -7,3 +7,5 @@
 - 2026-12-06T16:45:13Z PR humaniq#1439 opened, merge refused (outside lane repos) -> MERGE PLEASE in COORDINATOR-QUEUE
 - 2026-12-06T16:50:25Z LIVE decidiq dependabot #2623 (dialogs 8) on NC 34.0.6 + PG16, nl: build green; dashboard 0 console errors; Burgerparticipatie success toast renders; vitest 265 files 3405 passed. Same stale style.css alias as hermiq, fixed
 - 2026-12-06T16:50:25Z PR decidiq#2745 -> MERGE PLEASE in COORDINATOR-QUEUE
+- 2026-12-06T16:51:16Z NOTE dialogs 8 toast position (bottom-start) + nextcloud-vue#2654 fleet-move context written to COORDINATOR-QUEUE
+- 2026-12-06T16:51:16Z RUN END live-7 run 1: merged hermiq#2233 (dialogs 8 live-checked, alias fix). PRs for the coordinator: humaniq#1439, decidiq#2745 (MERGE PLEASE). Own scope (opencatalogi keepiq hermiq integriq): no fully ticked change; all other open live tasks blocked external / NEEDS-DEMO-HOST / hydra repo / CI not reaching e2e (see 16:40Z line). pipelinq #3961 left to live-3 (its lane). Leases released.
