@@ -238,6 +238,19 @@ class GeneratedIdentifierDeclarationTest extends TestCase {
 	}//end testAnUnknownPlaceholderIsRefused()
 
 	/**
+	 * A placeholder with a line ending is unknown too: `{year\n}` would render as its own literal text.
+	 *
+	 * @return void
+	 */
+	public function testAPlaceholderWithALineEndingIsRefused(): void {
+		$this->expectException(exception: GeneratedIdentifierException::class);
+		GeneratedIdentifierDeclaration::fromProperty(
+			property: $this->property(overrides: ['format' => "Z-{year\n}-{seq:5}"]),
+			path: 'identifier'
+		);
+	}//end testAPlaceholderWithALineEndingIsRefused()
+
+	/**
 	 * A format with no sequence in it is refused.
 	 *
 	 * @return void

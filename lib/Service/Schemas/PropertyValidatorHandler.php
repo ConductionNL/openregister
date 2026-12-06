@@ -1278,7 +1278,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 			throw new Exception("'sourceLanguage' at '$path' must be a non-empty string");
 		}
 
-		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $sourceLanguage) !== 1) {
+		if (preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/D', $sourceLanguage) !== 1) {
 			throw new Exception(
 				"'sourceLanguage' at '$path' is not a valid BCP-47 language tag: '$sourceLanguage'"
 			);
