@@ -350,36 +350,7 @@ class ODataService {
 	 */
 	private function entity(Schema $schema, mixed $item, ODataQueryTranslator $translator, ?array $select): array {
 		$readable = fn (array $probe): array => $this->propertyRbac->filterReadableProperties($schema, $probe);
-		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: ($item->getObject() ?? []), filter: $readable);
-			$meta = [
-				'id' => $item->getUuid(),
-				'created' => $item->getCreated(),
-				'updated' => $item->getUpdated(),
-				'owner' => $item->getOwner(),
-				'organisation' => $item->getOrganisation(),
-			];
-		} else {
-			$row = [];
-			if (is_array($item) === true) {
-				$row = $item;
-			}
-
-			$self = [];
-			if (is_array(($row['@self'] ?? null)) === true) {
-				$self = $row['@self'];
-			}
-
-			$data = $readable($row);
-			unset($data['@self']);
-			$meta = [
-				'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
-				'created' => ($self['created'] ?? null),
-				'updated' => ($self['updated'] ?? null),
-				'owner' => ($self['owner'] ?? null),
-				'organisation' => ($self['organisation'] ?? null),
-			];
-		}//end if
+		[$data, $meta] = $this->recordAndMeta(item: $item, readable: $readable);
 
 		$data = ExplicitRevealMasks::maskAll(schema: $schema, object: $data);
 
@@ -413,6 +384,49 @@ class ODataService {
 
 		return $picked;
 	}//end entity()
+
+	/**
+	 * The readable record and the metadata of one search result row.
+	 *
+	 * @param mixed    $item     An ObjectEntity, or a row array with an `@self` block.
+	 * @param callable $readable Filters a record to the properties the caller may read.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The record and its metadata.
+	 */
+	private function recordAndMeta(mixed $item, callable $readable): array {
+		if ($item instanceof ObjectEntity === true) {
+			$data = $item->filterAsRecord(data: ($item->getObject() ?? []), filter: $readable);
+			$meta = [
+				'id' => $item->getUuid(),
+				'created' => $item->getCreated(),
+				'updated' => $item->getUpdated(),
+				'owner' => $item->getOwner(),
+				'organisation' => $item->getOrganisation(),
+			];
+			return [$data, $meta];
+		}
+
+		$row = [];
+		if (is_array($item) === true) {
+			$row = $item;
+		}
+
+		$self = [];
+		if (is_array(($row['@self'] ?? null)) === true) {
+			$self = $row['@self'];
+		}
+
+		$data = $readable($row);
+		unset($data['@self']);
+		$meta = [
+			'id' => ($self['id'] ?? $self['uuid'] ?? $row['id'] ?? null),
+			'created' => ($self['created'] ?? null),
+			'updated' => ($self['updated'] ?? null),
+			'owner' => ($self['owner'] ?? null),
+			'organisation' => ($self['organisation'] ?? null),
+		];
+		return [$data, $meta];
+	}//end recordAndMeta()
 
 	/**
 	 * Resolve a pair the caller may read.
