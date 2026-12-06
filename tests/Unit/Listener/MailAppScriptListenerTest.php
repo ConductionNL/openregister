@@ -93,6 +93,7 @@ class MailAppScriptListenerTest extends TestCase {
 			->method('findAll')
 			->with(1, 0)
 			->willReturn([]);
+		$this->logger->expects($this->never())->method('debug');
 
 		$this->listener->handle($event);
 		$this->assertTrue(true);
