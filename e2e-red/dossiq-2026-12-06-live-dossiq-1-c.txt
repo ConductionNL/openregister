@@ -5,3 +5,5 @@
 - case-lifecycle-on-the-page 11/11 alone; 2 closing tests ('records the result', 'confirm stays disabled') red only inside a 6-spec batch (dialog not shown): cross-spec interference, FLAKY IN BATCH.
 - markers-and-assessments-on-the-case 10/10 on development b5401de0 (#8629 by integriq-4: seeds adviesAanvraag, expired counts as overdue) after a register re-import (ci-seed forced import; the expired->received edge is in adviesAanvraag 1.3.0).
 - archive-opens-its-own-dialog, archived-cases-leave-the-lenses, case-type-rebind, checklist-per-status: green in the batch (were red on the edges before).
+- 2026-12-06T23:04:49Z SWEEP a* (17 files, development 37e23ed1, decidiq + scanner stub installed): 69 passed, 2 skipped, 0 failed.
+- citizen-lookup: built the coordinator DECISION (19:27Z, option a) as dossiq#8644: listForBurger reads past the read rules, multitenancy on, after the kcc gate, rows redacted. 'outside the group' red without, green with; spec 5/5 (429 test with the rate limiter on). check:strict running.
