@@ -27,3 +27,4 @@
 - 2026-12-06T14:51:20Z MERGED hermiq#2229 (b8b977dc) owner item ticked; Test/leaf-render items stay open (hydra repo)
 - 2026-12-06T14:57:20Z LIVE hermiq/tools-agent-workspace-and-installed-tools: over /api/mcp/run (no model): workspace on a fixture, installTool pip csvkit 2.1.0 via the registry allowlist proxy, csvstat --sum 440, build 1 published; 2nd user Bram's new conversation had the files but tool_not_installed (build kept no binaries, restore recorded no tools). After fix build 2: Bram's next conversation ran csvstat --mean 110 without installing
 - 2026-12-06T14:57:20Z MERGED hermiq#2230 (2844a456) fix + live and Test items ticked; change fully ticked, archiving next
+- 2026-12-06T14:58:50Z MERGED hermiq#2231 (76aaee15) tools-agent-workspace-and-installed-tools ARCHIVED (agent-workspace spec created, parity dm-agent-workspace/dm-install-cli-tool/dm-build-snapshot built); fixture branch deleted
