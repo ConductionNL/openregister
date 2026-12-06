@@ -58,6 +58,17 @@ behavioural change that is no longer being made.
       the production Access lock read `version.uuid` (the endpoint serves `id`), `useRole` ignored
       `group:<gid>` entries, and a typed group was dropped by the Access editor. Tick on merge.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
+      Measured (or-x5, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, OpenRegister main 864b3446, buildiq
+      development c3acfee + #2104, `ci-seed.sh`; the config's 36 min globalTimeout stops one run at about
+      230 of 505 tests, so it ran in four parts): about 365 passed, 68 failed, 56 skipped; the
+      `page-editor-coverage` tail and `visual/` (platform snapshots) were not run. Not green, and not an
+      OpenRegister read-gate problem: the four RBAC specs this change is about pass 15/15 (2.1). The reds
+      group as: an app not on the instance (integriq connection registry 4, docudesk templates 5, no AI
+      provider for copilot 2, the hello-world fixture globalSetup seeds only through a container), and
+      buildiq's own reds (`widget-placement-editor` 10, `schema-access-scopes` 3, `automations*` 6,
+      flow-run specs that need a background worker, `form-dutch-formats`, `form-live-values`,
+      `index-views`, `index-saved-views`, `record-restore`, `release-test-gate`, others). Blocked on
+      buildiq's suite itself: NOTE in COORDINATOR-QUEUE.md; the remainder belongs to a buildiq change.
       6 Dec 2026 (or-x5): buildiq#2100 (or-07's fixture + three app fixes, refused merge since 5 Dec 19:52Z) merged into buildiq development as dffc06ad after merging development in: vitest 5618 passed, the 2 reds (runtimeEdgeStates 'My approvals: a refused decision') fail on plain development too; eslint clean on the changed files. What is left for 2.1/2.2 is one live run of buildiq development's e2e (the four specs, then the full suite) on NC 34 + PostgreSQL 16; this run had no stack left in its hour.
       Open (or-08, 5 Dec): runs after 2.1's fixture; not run in this pass.
       Open (or-07, 5 Dec): not run in full (109 specs). Run with #2100's specs: `versionRouting`,
