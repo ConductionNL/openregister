@@ -1,0 +1,249 @@
+<?php
+
+/**
+ * Finds an object's one lifecycle definition and reads its edges.
+ *
+ * Edges mode (change lifecycle-edges-read-from-a-definition-object) reads a
+ * lifecycle's transitions from a definition object: the one object of the
+ * block's `schema` whose `match` properties equal the transitioning object's
+ * and whose `where` properties equal their constants. This class finds it and
+ * hands its data to {@see LifecycleEdgeList}. It fails closed: no definition,
+ * two, or a list with no usable edge all answer a refusal code and no
+ * transitions, never "anything goes".
+ *
+ * The definition is read as the system (no RBAC, no organisation scope): the
+ * definition governs the move whatever the caller may read, and `match` on the
+ * object's own references is what scopes it. A caller who cannot read the case
+ * type still has the case type's moves enforced on them.
+ *
+ * NOT WIRED into the engine or the listeners yet (task 3 of the change).
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Lifecycle
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git-id>
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Lifecycle;
+
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Resolves the transitions an `edges` block gives one object.
+ *
+ * @spec openspec/specs/object-lifecycle/spec.md
+ *
+ * @psalm-suppress UnusedClass
+ */
+final class LifecycleEdgeResolver {
+
+	/**
+	 * No definition matches the object.
+	 */
+	public const NO_DEFINITION = 'lifecycle-edges-no-definition';
+
+	/**
+	 * More than one definition matches the object.
+	 */
+	public const AMBIGUOUS = 'lifecycle-edges-ambiguous-definition';
+
+	/**
+	 * Resolutions already made in this request, keyed by the definition read.
+	 *
+	 * @var array<string, array{transitions: array<string, array<string, mixed>>, refusal: string|null}>
+	 */
+	private array $memo = [];
+
+	/**
+	 * Wire the resolver.
+	 *
+	 * @param ObjectOperationsInterface $objects The object read path.
+	 * @param LifecycleEdgeList         $list    Reads one definition's edges.
+	 * @param LoggerInterface           $logger  Where skipped edges are reported.
+	 */
+	public function __construct(
+		private readonly ObjectOperationsInterface $objects,
+		private readonly LifecycleEdgeList $list,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * The transitions the object's definition gives it, or the refusal that applies instead.
+	 *
+	 * @param ObjectEntity         $object The transitioning object.
+	 * @param array<string, mixed> $edges  The `edges` block.
+	 *
+	 * @return array{transitions: array<string, array<string, mixed>>, refusal: string|null}
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function transitionsFor(ObjectEntity $object, array $edges): array {
+		$wanted = $this->wantedValues(edges: $edges, data: $object->getObject());
+		$register = (string)$object->getRegister();
+		$key = json_encode([(string)($edges['schema'] ?? ''), $register, $wanted, ($edges['list'] ?? ''), ($edges['keys'] ?? [])]);
+		if (isset($this->memo[$key]) === true) {
+			return $this->memo[$key];
+		}
+
+		$this->memo[$key] = $this->resolve(edges: $edges, register: $register, wanted: $wanted);
+
+		return $this->memo[$key];
+	}//end transitionsFor()
+
+	/**
+	 * Find the one definition and read it.
+	 *
+	 * @param array<string, mixed>  $edges    The `edges` block.
+	 * @param string                $register The object's register.
+	 * @param array<string, scalar> $wanted   Definition property to the value it must hold.
+	 *
+	 * @return array{transitions: array<string, array<string, mixed>>, refusal: string|null}
+	 */
+	private function resolve(array $edges, string $register, array $wanted): array {
+		$matches = $this->definitions(schema: (string)($edges['schema'] ?? ''), register: $register, wanted: $wanted);
+		if (count($matches) !== 1) {
+			$refusal = self::NO_DEFINITION;
+			if (count($matches) > 1) {
+				$refusal = self::AMBIGUOUS;
+			}
+
+			return ['transitions' => [], 'refusal' => $refusal];
+		}
+
+		$definition = $matches[0];
+		$read = $this->list->read(definition: $definition->getObject(), edges: $edges);
+		if ($read['skipped'] !== []) {
+			$this->logger->warning(
+				message: 'Lifecycle edges skipped in definition {definition}: positions {positions} lack a usable from/to or repeat an id.',
+				context: ['definition' => (string)$definition->getUuid(), 'positions' => implode(', ', $read['skipped'])]
+			);
+		}
+
+		if ($read['transitions'] === []) {
+			return ['transitions' => [], 'refusal' => self::NO_DEFINITION];
+		}
+
+		return ['transitions' => $read['transitions'], 'refusal' => null];
+	}//end resolve()
+
+	/**
+	 * What every matching definition must hold: `match` read off the object, `where` as declared.
+	 *
+	 * @param array<string, mixed> $edges The `edges` block.
+	 * @param array<string, mixed> $data  The object's data.
+	 *
+	 * @return array<string, scalar> Definition property to value; an empty object value stays ''.
+	 */
+	private function wantedValues(array $edges, array $data): array {
+		$wanted = [];
+		foreach ((array)($edges['match'] ?? []) as $definitionProperty => $objectProperty) {
+			$value = ($data[(string)$objectProperty] ?? '');
+			if (is_scalar($value) === false) {
+				$value = '';
+			}
+
+			$wanted[(string)$definitionProperty] = $value;
+		}
+
+		foreach ((array)($edges['where'] ?? []) as $definitionProperty => $constant) {
+			if (is_scalar($constant) === true) {
+				$wanted[(string)$definitionProperty] = $constant;
+			}
+		}
+
+		return $wanted;
+	}//end wantedValues()
+
+	/**
+	 * The definitions that hold every wanted value.
+	 *
+	 * Non-empty string values narrow the read; every value is then checked
+	 * here, because a store's filter on a boolean or on an absent property is
+	 * not something this rule should depend on.
+	 *
+	 * @param string                $schema   The definition schema.
+	 * @param string                $register The object's register.
+	 * @param array<string, scalar> $wanted   Definition property to value.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function definitions(string $schema, string $register, array $wanted): array {
+		if ($schema === '' || $wanted === []) {
+			return [];
+		}
+
+		$filters = $this->narrowingFilters(schema: $schema, register: $register, wanted: $wanted);
+		$found = $this->objects->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
+		$matches = [];
+		foreach ($found as $candidate) {
+			if ($candidate instanceof ObjectEntity && $this->holds(data: $candidate->getObject(), wanted: $wanted) === true) {
+				$matches[] = $candidate;
+			}
+		}
+
+		return $matches;
+	}//end definitions()
+
+	/**
+	 * The store filters that narrow the read: schema, register and every non-empty string value.
+	 *
+	 * @param string                $schema   The definition schema.
+	 * @param string                $register The object's register.
+	 * @param array<string, scalar> $wanted   Definition property to value.
+	 *
+	 * @return array<string, scalar>
+	 */
+	private function narrowingFilters(string $schema, string $register, array $wanted): array {
+		$filters = ['schema' => $schema];
+		if ($register !== '') {
+			$filters['register'] = $register;
+		}
+
+		foreach ($wanted as $property => $value) {
+			if (is_string($value) === true && $value !== '') {
+				$filters[$property] = $value;
+			}
+		}
+
+		return $filters;
+	}//end narrowingFilters()
+
+	/**
+	 * Whether a definition holds every wanted value; an empty wanted value matches an empty or absent property.
+	 *
+	 * @param array<string, mixed>  $data   The definition's data.
+	 * @param array<string, scalar> $wanted Definition property to value.
+	 *
+	 * @return bool
+	 */
+	private function holds(array $data, array $wanted): bool {
+		foreach ($wanted as $property => $value) {
+			$actual = ($data[$property] ?? '');
+			if ($value === '' && $actual === '') {
+				continue;
+			}
+
+			if ($actual !== $value) {
+				return false;
+			}
+		}
+
+		return true;
+	}//end holds()
+}//end class
