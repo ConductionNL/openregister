@@ -490,3 +490,4 @@
 2026-12-06T20:04:45Z STALE prs=13445 main=b69250250c integrator-cloud (tree dc2a9339ed GREEN front=skip, inherited failures only, but main moved to d85506a3 before merge; main jest listActions golden green again, front PRs rejoin)
 2026-12-06T20:16:47Z STALE prs=11900,11917,13398,13445 main=d85506a33a integrator-cloud (tree 9ae691de3e GREEN front=ok (inherited failures only, floor PASS, checker 64->92) but main moved to 2148ec44 before merge; rebuilding)
 2026-12-06T20:18:25Z LEASE-HELD prs=- main=d89acca64b integrator-cloud (lease held by integrator-20261206T181910-4d184fd5 until 23:26:18Z, last tree 20:16Z; this run took nothing)
+2026-12-06T20:28:01Z STALE prs=11900,11917,13398,13445 main=2148ec44a1 integrator-cloud (tree 7344cb4a32 GREEN front=ok (inherited failures only) but main moved to b34e0b03 before merge; rebuilding)
