@@ -33,3 +33,4 @@ DONE
 - 2026-12-06T17:53:17Z MERGED (coordinator 17:53Z) pipelinq#4690. Only dossiq#8560 still open (MERGE PLEASE queued).
 - 2026-12-06T18:04:25Z OVERFLOW run start (integriq-4-20261206T180425-75b7142a)
 - 2026-12-06T18:06:11Z START OVERFLOW integriq/event-delivery-word-forms (EventDeliveriesPage bulk prompts and toast read 'Replay 1 messages now?', '1 messages processed'; SyncDeadLetterPage was fixed in #4397) branch app-lane/integriq-4/replay-discard-word-forms (lease overflow-integriq-event-delivery-word-forms)
+- 2026-12-06T18:08:05Z PR OVERFLOW integriq#4400 (event-delivery-word-forms, local green; merge refused, MERGE PLEASE queued)
