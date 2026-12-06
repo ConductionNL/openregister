@@ -82,6 +82,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
  * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
  * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
  */
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 

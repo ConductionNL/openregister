@@ -52,6 +52,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Contract\SavePolicy
  * @uses \OCA\OpenRegister\Controller\Support\WriteCaller
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\BulkJob
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest
+ * @uses \OCA\OpenRegister\Service\ObjectAction\ObjectActionSelection
  */
 class ObjectCreateAndActionsSelectionTest extends TestCase {
 	private function controls(array $params, WriteCaller $caller): ObjectCreateControls {

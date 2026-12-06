@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
  * @uses \OCA\OpenRegister\Files\Controller\Support\PolicyContextParam
  * @uses \OCA\OpenRegister\Files\Service\ProvidedTextRequest
+ * @uses \OCA\OpenRegister\Service\File\OcrWords
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */

@@ -249,6 +249,7 @@ use OCA\OpenRegister\Tests\Unit\Support\ProcessDeclarationChecksDispatcher;
  * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\HandoffDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
  */
 class SchemaMapperSaveGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -56,6 +56,10 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Support\NullFilter
+ * @uses \OCA\OpenRegister\Db\MagicMapper\BoundQueryColumn
+ * @uses \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 
