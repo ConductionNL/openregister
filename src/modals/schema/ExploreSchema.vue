@@ -884,10 +884,10 @@ function dateTimeFormatOptions() {
  */
 function commonFormatOptions() {
 	return [
-		{ label: 'None', value: '', key: 'none' },
+		{ label: t('openregister', 'None'), value: '', key: 'none' },
 		...dateTimeFormatOptions(),
-		{ label: 'Email', value: 'email', key: 'email' },
-		{ label: 'URL', value: 'url', key: 'url' },
+		{ label: t('openregister', 'Email'), value: 'email', key: 'email' },
+		{ label: t('openregister', 'URL'), value: 'url', key: 'url' },
 		{ label: 'UUID', value: 'uuid', key: 'uuid' },
 		{ label: 'Hostname', value: 'hostname', key: 'hostname' },
 		{ label: 'Color (Hex)', value: 'color', key: 'color' },
@@ -1056,10 +1056,10 @@ export default {
 			return [
 				{ label: 'String', value: 'string', key: 'string' },
 				{ label: 'Integer', value: 'integer', key: 'integer' },
-				{ label: 'Number', value: 'number', key: 'number' },
+				{ label: t('openregister', 'Number'), value: 'number', key: 'number' },
 				{ label: 'Boolean', value: 'boolean', key: 'boolean' },
 				{ label: 'Array', value: 'array', key: 'array' },
-				{ label: 'Object', value: 'object', key: 'object' },
+				{ label: t('openregister', 'Object'), value: 'object', key: 'object' },
 			]
 		},
 
