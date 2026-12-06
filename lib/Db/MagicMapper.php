@@ -972,7 +972,6 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	private function initializeAnalysisHandlers(): void {
 		$this->bulkHandler = new MagicBulkHandler(
 			sql: $this->tableSql(),
-			eventDispatcher: $this->eventDispatcher,
 			dateTimeNormalizer: $this->container->get(DateTimeNormalizerInterface::class),
 			objectIndex: $this->objectIndex()
 		);

@@ -49,7 +49,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\ObjectVersionHandler;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use Symfony\Component\Uid\Uuid;
 
@@ -121,13 +120,11 @@ class MagicBulkHandler {
 	 * Constructor for MagicBulkHandler
 	 *
 	 * @param MagicTableSql               $sql                The connection, the table prefix and the logger
-	 * @param IEventDispatcher            $eventDispatcher    Event dispatcher for business logic hooks
 	 * @param DateTimeNormalizerInterface $dateTimeNormalizer Normaliser for user-supplied datetime input
 	 * @param ObjectIndexMapper|null      $objectIndex        The object index the upserted and purged rows are kept current in
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
-		private readonly IEventDispatcher $eventDispatcher,
 		private readonly DateTimeNormalizerInterface $dateTimeNormalizer,
 		private readonly ?ObjectIndexMapper $objectIndex=null,
 	) {

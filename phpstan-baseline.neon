@@ -91,11 +91,6 @@ parameters:
 			path: lib/Db/FederatedShareMapper.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Db\\\\MagicMapper\\\\MagicBulkHandler\\:\\:\\$eventDispatcher is never read, only written\\.$#"
-			count: 1
-			path: lib/Db/MagicMapper/MagicBulkHandler.php
-
-		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Db\\\\MagicMapper\\\\MagicRbacHandler\\:\\:\\$userManager is never read, only written\\.$#"
 			count: 1
 			path: lib/Db/MagicMapper/MagicRbacHandler.php
