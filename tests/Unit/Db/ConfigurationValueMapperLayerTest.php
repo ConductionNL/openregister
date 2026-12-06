@@ -111,7 +111,9 @@ final class ConfigurationValueMapperLayerTest extends TestCase {
 		$this->assertNotNull($created->getUpdated());
 		$this->assertSame(['a' => 1], $this->mapper->findAtAddress('organisation', 'org-3', 'mail.sender')?->getConfigValue());
 
-		$kept = $this->mapper->createFromArray(['uuid' => 'fixed-uuid', 'layer' => 'instance', 'configKey' => 'x', 'created' => new DateTime('2026-01-01')]);
+		$kept = $this->mapper->createFromArray(
+			['uuid' => 'fixed-uuid', 'layer' => 'instance', 'configKey' => 'x', 'created' => new DateTime('2026-01-01')]
+		);
 		$this->assertSame('fixed-uuid', $kept->getUuid());
 		$this->assertSame('2026-01-01', $kept->getCreated()?->format('Y-m-d'));
 	}//end testACreatedValueGetsAUuidAndTimestampsAndKeepsAGivenOne()
