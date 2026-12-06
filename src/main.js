@@ -21,7 +21,8 @@ import pinia from './pinia.js'
 import registry from './registry.js'
 import { registerLibraryTranslations } from './services/libraryTranslations.js'
 import { followSchemaListMode } from './services/schemaListMode.js'
-import { navigationStore, schemaStore } from './store/store.js'
+import { useNavigationStore } from './store/modules/navigation.js'
+import { useSchemaStore } from './store/modules/schema.js'
 
 // The library's stylesheet is not imported here: the build copies it to
 // css/nextcloud-vue.css and templates/index.php links it, so the browser keeps
@@ -364,7 +365,10 @@ app.use(pinia)
 app.use(router)
 // Pages that read the schema list for names only boot with its summary; set before
 // mount, where the boot read starts.
-followSchemaListMode(router, { schemaStore, navigationStore })
+followSchemaListMode(router, {
+	schemaStore: useSchemaStore(pinia),
+	navigationStore: useNavigationStore(pinia),
+})
 
 // ⚠️ Mount on the app's OWN host element (templates/index.php renders
 // `<div id="openregister">`), NOT on `#content`.

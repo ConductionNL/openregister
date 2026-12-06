@@ -57,6 +57,9 @@ jest.mock('./menu-layout.json', () => ({ relocations: [] }))
 jest.mock('./pinia.js', () => ({ __esModule: true, default: { pinia: true } }))
 jest.mock('./registry.js', () => ({ __esModule: true, default: { Dashboard: { kind: 'page' } } }))
 jest.mock('./services/libraryTranslations.js', () => ({ __esModule: true, registerLibraryTranslations: jest.fn() }))
+jest.mock('./services/schemaListMode.js', () => ({ __esModule: true, followSchemaListMode: jest.fn() }))
+jest.mock('./store/modules/schema.js', () => ({ __esModule: true, useSchemaStore: jest.fn(() => ({ store: 'schema' })) }))
+jest.mock('./store/modules/navigation.js', () => ({ __esModule: true, useNavigationStore: jest.fn(() => ({ store: 'ui' })) }))
 jest.mock('./views/task/FlowTaskDetail.vue', () => ({ __esModule: true, default: { name: 'FlowTaskDetail' } }))
 jest.mock('./views/flows/FlowRunDetail.vue', () => ({ __esModule: true, default: { name: 'FlowRunDetail' } }))
 jest.mock('./views/flows/FlowOverview.vue', () => ({ __esModule: true, default: { name: 'FlowOverview' } }))
@@ -86,6 +89,7 @@ async function boot() {
 			router: require('vue-router'),
 			bootstrap: require('./integrations/bootstrap.js'),
 			l10n: require('./services/libraryTranslations.js'),
+			schemaListMode: require('./services/schemaListMode.js'),
 		}
 	})
 	// Let the lazily imported integration components resolve.
@@ -166,6 +170,17 @@ describe('main entry', () => {
 			expect(app.use).toHaveBeenNthCalledWith(1, { pinia: true })
 			expect(app.use).toHaveBeenNthCalledWith(2, router.createRouter.mock.results[0].value)
 			expect(app.mount).toHaveBeenCalledWith('#openregister')
+		})
+
+		// @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-schema-list-can-be-read-as-a-summary-without-property-definitions
+		it('sets the schema list form from the page before it mounts', async () => {
+			const { app, router, schemaListMode } = await boot()
+			expect(schemaListMode.followSchemaListMode).toHaveBeenCalledWith(
+				router.createRouter.mock.results[0].value,
+				{ schemaStore: { store: 'schema' }, navigationStore: { store: 'ui' } },
+			)
+			expect(schemaListMode.followSchemaListMode.mock.invocationCallOrder[0])
+				.toBeLessThan(app.mount.mock.invocationCallOrder[0])
 		})
 
 		it('renders App with the merged manifest and extensible copies of the registries', async () => {
