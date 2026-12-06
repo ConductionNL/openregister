@@ -521,7 +521,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool True when a marked update rule admits the caller.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function updateCrossesOrganisations(Schema $schema, ObjectEntity $row): bool {
 		$check = (new PermissionAsk(schema: $schema, action: 'update'))
