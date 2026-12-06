@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Controller\GenericHealthController;
 use OCA\OpenRegister\AppHost\Controller\GenericMetricsController;
+use OCA\OpenRegister\AppHost\Controller\GenericReadinessController;
 use OCA\OpenRegister\AppHost\IHealthCheckProvider;
 use OCA\OpenRegister\AppHost\IMetricsProvider;
 use OCA\OpenRegister\AppHost\Observability\HealthCheckExecutor;
@@ -152,13 +153,16 @@ class ObservabilityWiringTest extends TestCase
     {
         $health  = $this->resolve('AppHost\\Controller\\GenericHealthController');
         $metrics = $this->resolve('AppHost\\Controller\\GenericMetricsController');
+        $ready   = $this->resolve('AppHost\\Controller\\GenericReadinessController');
 
         self::assertInstanceOf(GenericHealthController::class, $health);
         self::assertInstanceOf(GenericMetricsController::class, $metrics);
+        self::assertInstanceOf(GenericReadinessController::class, $ready);
 
         $appName = new \ReflectionProperty(\OCP\AppFramework\Controller::class, 'appName');
         self::assertSame('leafapp', $appName->getValue($health));
         self::assertSame('leafapp', $appName->getValue($metrics));
+        self::assertSame('leafapp', $appName->getValue($ready));
     }
 
     public function testTheQueryTimerIsAnAliasNotAFactory(): void

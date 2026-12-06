@@ -161,4 +161,69 @@ class ApplicationFactoriesBuildTest extends TestCase
         self::assertGreaterThan(100, count($this->context->factories), 'The application registers its factories.');
         self::assertSame([], $failures);
     }
+
+    public function testEveryRouteReachesAPublicControllerMethod(): void
+    {
+        $this->context = new RecordingRegistrationContext();
+        $this->built[IClientService::class] = $this->createMock(IClientService::class);
+        (new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($this->context);
+
+        $aliases = array_column($this->context->aliases, 'target', 'alias');
+        $routes  = require dirname(__DIR__, 3).'/appinfo/routes.php';
+        $names   = array_merge(array_column(($routes['routes'] ?? []), 'name'), array_column(($routes['ocs'] ?? []), 'name'));
+        foreach (array_keys(($routes['resources'] ?? [])) as $resource) {
+            foreach (['index', 'show', 'create', 'update', 'destroy'] as $action) {
+                $names[] = lcfirst((string) $resource).'#'.$action;
+            }
+        }
+
+        $unreachable = [];
+        foreach (array_unique($names) as $name) {
+            [$controller, $method] = explode('#', $name);
+            $class = $this->controllerClass(name: $controller, aliases: $aliases);
+            if ($class === null) {
+                $unreachable[] = $name.': no controller';
+                continue;
+            }
+
+            $reflection = new ReflectionClass($class);
+            if ($reflection->hasMethod($method) === false || $reflection->getMethod($method)->isPublic() === false) {
+                $unreachable[] = $name.': '.$class.' has no public '.$method;
+            }
+        }
+
+        self::assertGreaterThan(1000, count($names), 'The route table is read.');
+        self::assertSame([], $unreachable);
+    }
+
+    /**
+     * The class a route's controller name resolves to, the way Nextcloud's App::main() looks it up: the literal
+     * name first, then under the app's Controller namespace unless the name already holds '\Controller\'.
+     *
+     * @param string                $name    The controller part of the route name.
+     * @param array<string, string> $aliases Registered service aliases.
+     *
+     * @return string|null The class, or null when the container cannot build it.
+     */
+    private function controllerClass(string $name, array $aliases): ?string
+    {
+        $id = preg_replace_callback('/_([a-z])/', static fn (array $m): string => strtoupper($m[1]), ucfirst($name)).'Controller';
+        $candidates = [$id];
+        if (str_contains($id, '\\Controller\\') === false) {
+            $candidates[] = 'OCA\\OpenRegister\\Controller\\'.$id;
+        }
+
+        foreach ($candidates as $candidate) {
+            $candidate = ($aliases[$candidate] ?? $candidate);
+            if (isset($this->context->factories[$candidate]) === true) {
+                return get_class($this->resolve($candidate));
+            }
+
+            if (str_starts_with($candidate, 'OCA\\OpenRegister\\') === true && class_exists($candidate) === true) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
 }
