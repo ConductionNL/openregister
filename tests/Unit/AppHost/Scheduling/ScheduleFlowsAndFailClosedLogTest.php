@@ -103,7 +103,7 @@ class ScheduleFlowsAndFailClosedLogTest extends TestCase {
 
 	public function testABrokenBlockIsLoggedOncePerSchemaWithItsErrors(): void {
 		$slug   = 'zaak-' . bin2hex(random_bytes(6));
-		$rule   = ConfidentialityRule::fromBlock('geheim', []);
+		$rule   = ConfidentialityRule::fromBlock(['tiers' => [], 'tierProperty' => 'tier', 'groundProperty' => 'grond'], []);
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'[Confidentiality] Invalid confidentiality annotation on schema "{schema}"; objects with a tier stay hidden until fixed: {errors}',
@@ -111,6 +111,7 @@ class ScheduleFlowsAndFailClosedLogTest extends TestCase {
 		);
 
 		$this->assertTrue($rule->failsClosed());
+		$this->assertGreaterThan(1, count($rule->errors()));
 		ConfidentialityReadGate::logFailClosed($logger, self::schema($slug), $rule);
 		ConfidentialityReadGate::logFailClosed($logger, self::schema($slug), $rule);
 	}//end testABrokenBlockIsLoggedOncePerSchemaWithItsErrors()
