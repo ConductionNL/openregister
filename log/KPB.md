@@ -246,3 +246,4 @@
 - 2026-12-06T11:10Z KPB: run ends (lease released). Next run: read run 47642319816 (artifact compdiff-kvk) -> reports/kvk/<stamp> + MEASURED; check PtMessages split (420 list, tabs with counts, detail card), grey ground on PtHome/PtMessages/PtCompany, cards white on it, Dashboard/LpTeamLead 0/0. Then fix what the split report flags, then the open items above.
 - RUNNING 2026-12-06T11:18Z
 - 2026-12-06T11:20Z KPB: run 47642319816 still in progress. Building PtCompany: portaliq detailsRecord (the details page draws manifest-configured sections from the account's linked record when it has no registration identifier) + kvk seed fields on Gouden Korst's kvkCompany. RUNNING 2026-12-06T11:20:48Z
+- 2026-12-06T11:24Z KPB: PtCompany build in progress in portaliq (LinkedRecord + recordDetails.js + RegisteredDetailsPage record branch + CSS done; register/shell/config/seed next). RUNNING 2026-12-06T11:24:09Z
