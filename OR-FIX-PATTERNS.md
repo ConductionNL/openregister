@@ -1114,3 +1114,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: precheck RED on BuiltinIntegrationProviderRegistrationTest::testEveryFactoryBuildsItsServiceFromTheExpectedEntries, diff shows an expected entry (e.g. 'OCA\\OpenRegister\\Service\\ObjectService') the factory no longer reads; green on main.
 - Cause: besides BuiltinIntegrationServicesTableTest's hash, tests/Unit/AppInfo/BuiltinIntegrationProviderRegistrationTest pins each factory's container entries by name; reviewers' Schema/Integration runs miss it.
 - Fix: delete (or add) the entry in that service's array in the test to match the factory; run tests/Unit/AppInfo. (#12444 772222cc)
+## Inherited red on main ee45c020: ControllerServicesWiringTest UserController (or-fix-3, 6 Dec)
+- Symptom: precheck parks a PR on ControllerServicesWiringTest::testEveryBundledServiceReachesTheController data set 'Controller/UserController': 'UserController loses UserPlatform::$l10n'.
+- Cause: main's #12843 (phpstan baseline 22 -> 21) dropped UserController's never-read l10n; the wiring test still expects every UserPlatform field. Red on main, not the PR.
+- Fix: none in the PR. Now in config/inherited.re; if a PR was parked on it alone, remove its parked.txt line and record GREEN (as #12023).

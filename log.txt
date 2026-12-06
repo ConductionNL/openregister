@@ -8772,3 +8772,7 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-06T07:36:55Z session-20261206T073440-3f0c2369 session-20261206T073655 cloud-or-reviewer-0 run end: shard N%8==0 has 6 open non-draft main PRs; #5968 #11040 APPROVE at head already; #9880 #10280 #10464 never-land; #11568 (REVERIFY, obsolete per or-fix-8) still conflicts with main d5a84812 (package.json, package-lock.json, sbom.cdx.json), no verdict; no verdicts written [skip ci]
 2026-12-06T07:48:39Z precheck-20261206T073813-0b932032 NORESULT tree cbb2ff585d: deps failed
 2026-12-06T07:54:27Z precheck-20261206T073813-0b932032 NORESULT tree c6b19aa35e prs 1: php-4.log: no Tests line
+2026-12-06T07:59:18Z precheck-20261206T073813-0b932032 RED tree f2cca72198 prs 1 front=skip: Tests: 74900, Assertions: 277991, Failures: 2, Warnings: 2, Deprecations: 4, PHPUnit Depre; first failures: OCA\OpenRegister\Tests\Unit\Controller\ControllerServicesWiringTest::testEveryBundledServiceReachesTheControll
+2026-12-06T08:01:33Z precheck-20261206T073813-0b932032 CONFLICT-DEV #12123 a4674b48
+2026-12-06T08:01:48Z precheck-20261206T073813-0b932032 CONFLICT-DEV #12153 cde872c1
+2026-12-06T08:04:26Z precheck-20261206T080009-93c22f78 RED tree 496cf326ad prs 1 front=skip: Tests: 74967, Assertions: 278145, Failures: 3, Warnings: 3, Deprecations: 4, PHPUnit Depre; first failures: OCA\OpenRegister\Tests\Unit\Controller\ControllerServicesWiringTest::testEveryBundledServiceReachesTheControll
