@@ -15,7 +15,7 @@
  * @spec openspec/specs/flow-object-attribution/spec.md
  */
 
-namespace Unit\Service\Flow;
+namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use PHPUnit\Framework\TestCase;

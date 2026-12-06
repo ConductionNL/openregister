@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Notifications\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- PHPUnit fixture properties are named by their type.
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Notifications\Service\NoteVisibilityMove;
 /**
  * Unit tests for NotesController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class NotesControllerTest extends TestCase {
 	private NotesController $controller;

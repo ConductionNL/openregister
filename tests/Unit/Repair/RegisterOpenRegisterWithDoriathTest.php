@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialStore;

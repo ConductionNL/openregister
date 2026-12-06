@@ -14,7 +14,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;

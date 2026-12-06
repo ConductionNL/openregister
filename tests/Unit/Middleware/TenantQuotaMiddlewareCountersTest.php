@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Middleware;
+namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Middleware\InboundCall;

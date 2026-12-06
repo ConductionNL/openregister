@@ -21,7 +21,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Notifications\Service\Timeline;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Timeline;
 
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry;

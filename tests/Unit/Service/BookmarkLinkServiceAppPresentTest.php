@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 require_once __DIR__ . '/Fixtures/BookmarksAppDoubles.php';
 
@@ -42,9 +42,9 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
-use Unit\Service\Fixtures\BookmarkMapperDouble;
-use Unit\Service\Fixtures\BookmarkRowDouble;
-use Unit\Service\Fixtures\TagMapperDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\BookmarkMapperDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\BookmarkRowDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\TagMapperDouble;
 
 /**
  * BookmarkLinkServiceAppPresentTest.

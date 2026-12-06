@@ -5,7 +5,7 @@
  * password by pasting it, the label, and the preview on one object.
  *
  * @category Test
- * @package  Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\PersonalTokenGrantsController;
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantsServices;

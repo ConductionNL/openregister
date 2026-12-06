@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Mcp\BuiltIn;
+namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapper;

@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Notifications\Db;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Db;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Db\Message;

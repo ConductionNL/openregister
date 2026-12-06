@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for HeartbeatController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class HeartbeatControllerTest extends TestCase {
 	private HeartbeatController $controller;

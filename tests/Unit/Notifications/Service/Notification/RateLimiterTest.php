@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Notifications\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCP\IAppConfig;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\ObjectsController;
@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * crossTableSearch, contracts pagination, normalizeFormDataValues edge cases,
  * and collectNamesForResponse.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerCoverageTest extends TestCase {
 	private ObjectsController $controller;

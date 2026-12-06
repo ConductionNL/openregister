@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @spec openspec/specs/referential-integrity/spec.md
  */
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;

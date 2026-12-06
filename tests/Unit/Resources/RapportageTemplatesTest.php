@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Resources;
+namespace OCA\OpenRegister\Tests\Unit\Resources;
 
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;

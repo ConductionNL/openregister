@@ -19,7 +19,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Dto;
+namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Dto\DeletionEffects;

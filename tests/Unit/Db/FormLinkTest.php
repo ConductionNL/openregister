@@ -7,7 +7,7 @@
  * REST surface (FormLinksController + FormsProvider).
  *
  * @category Tests
- * @package  Unit\Db
+ * @package  OCA\OpenRegister\Tests\Unit\Db
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -15,7 +15,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\FormLink;

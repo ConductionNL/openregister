@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Notifications\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\BackgroundJob;
 
 use OCA\OpenRegister\Notifications\Db\DedupeSighting;
 use OCA\OpenRegister\Notifications\Db\NotificationDedupeKey;
