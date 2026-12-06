@@ -101,3 +101,4 @@
 - 2026-12-06T02:41:28Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12653 (28e3d73b): MoveGuardAndTransitionNamingTest DocumentStoreMoveGuard id shapes/begin/end/assert + LifecycleTransitionResolver namesTransition/writesDeclaredState (6 tests, 7/7 mutations).
 - 2026-12-06T02:43:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12654 (e2416a4c): MagicTableIdentityIndexNamesTest columns/name/stale (5 tests, 7/7 mutations).
 - 2026-12-06T02:44:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12655 (d1833b56): ZaaktypeStageBuilderTest stageFor full shape, previous-milestone entry, slug fallback/cut (3 tests, 7/7 mutations).
+- 2026-12-06T02:45:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12656 (bb17840c): DeletionWalkAndCoSubjectTest DeletionGraphWalk + CoSubjectProbe::otherSubjectsOn (unreadable index assumes shared) (4 tests, 8/8 mutations).
