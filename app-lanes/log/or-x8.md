@@ -48,3 +48,4 @@
 - 2026-12-06T04:42:16Z START OVERFLOW filinq/dialog-shell 4.2 branch app-lane/or-x8/dialog-shell-filinq (lease xrepo-filinq-dialog-shell): 31 NcDialog swapped (pushed), 15 NcModal + 13 jest specs in progress.
 - 2026-12-06T04:49:43Z MERGED filinq#2688 (dialog-shell 4.2 filinq: 31 NcDialog + 15 NcModal dialogs onto CnDialog; jest 805/805, vitest 1206/1206 (one assertion merged), build ok). filinq mounts no NcDialog/NcModal directly.
 - 2026-12-06T04:54:29Z MERGED versioniq#962 (dialog-shell 4.2 versioniq: 17 NcDialog dialogs onto CnDialog; vitest 3528/3528, the one load-failing file HistoryPanel.sbom fails identically on development; build ok).
+- 2026-12-06T04:57:21Z MERGED larpinq#1236 (dialog-shell 4.2 larpinq: 10 NcDialog dialogs onto CnDialog; vitest 915/915, build ok).
