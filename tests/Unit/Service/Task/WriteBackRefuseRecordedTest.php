@@ -54,11 +54,15 @@ class WriteBackRefuseRecordedTest extends TestCase {
 
 	public function testARecordedRefusalReconcilesTellsAndLogsWithoutAuditingAgain(): void {
 		$task = new Task();
+		$task->setId(41);
 		$task->setUuid('task-1');
 		$attempt = new WriteBackAttempt('task-1', $task, 'complete', 'anna');
 
 		$audits = $this->createMock(TaskAuditMapperInterface::class);
-		$audits->expects($this->never())->method($this->anything());
+		$auditCalls = 0;
+		$audits->method($this->anything())->willReturnCallback(static function () use (&$auditCalls): void {
+			$auditCalls++;
+		});
 		$projections = $this->createMock(TaskProjectionService::class);
 		$projections->expects($this->once())->method('reconcileTask')->with($this->identicalTo($task));
 		$notices  = [];
@@ -83,6 +87,7 @@ class WriteBackRefuseRecordedTest extends TestCase {
 		);
 		$refusal->refuseRecorded($attempt, 'completed in another app');
 
+		$this->assertSame(0, $auditCalls, 'A recorded refusal must not write a second audit row');
 		$this->assertCount(1, $notices);
 		$this->assertSame(['writeBackActor' => 'anna', 'writeBackReason' => 'completed in another app'], $notices[0]->extra);
 		$this->assertSame(TaskNotificationRulesInterface::ACTION_WRITE_BACK_REFUSED, $notices[0]->context['action']);
