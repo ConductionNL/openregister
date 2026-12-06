@@ -140,3 +140,5 @@
 - 2026-12-06T04:39:11Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12711 (8af2d563): RelationTablesPinnedTest pinnedForUses/UsedBy/groups (5 tests, 11/11 mutations).
 - 2026-12-06T04:40:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12712 (2bed8502): SaveLookupsCacheTest (4 tests, 7/7 mutations).
 - 2026-12-06T04:41:26Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12713 (12b79543): SurveyTrailAndBreakGlassMomentsTest (3 tests; 3/3, 3/4 +1 equiv, 4/4 mutations).
+- 2026-12-06T04:42:53Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12716 (0a519a7f): ExplicitRevealGrantsTest (3 tests, 9/11 mutations, 2 equivalent).
+- 2026-12-06T04:42:53Z CHECK or-x7 run 7: all 20 run-7 test files green on main 0a519a7f, phpcs clean. Setup note for later runs: phpunit -c phpunit.xml exits 1 on every run here (no-coverage-driver warning), so a mutation helper must read the result line (OK / FAILURES! / ERRORS!), never the exit code.
