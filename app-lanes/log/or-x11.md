@@ -16,3 +16,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:56:08Z run end: open PRs #13393 (superseded by #13394), #13394, #13396, #13397, all MERGE PLEASE (this session's merges are refused). Leases released. Next run: if #13394/#13396/#13397 merged, unit-test-coverage Db/Files slices are done (left: findInTable, insertObjectIn, ultraFastBulkSaveGroup, ObjectFolderBrowser::createFolder need a query builder/folder tree); otherwise check their state.
 - 2026-12-06T16:56:43Z MERGED openregister#13396 (by coordinator): RoutePostureTest red on main fixed. Still MERGE PLEASE: #13394 (head 797e7dc9, conflict-free), #13397.
 - 2026-12-06T17:24:09Z MERGED openregister#13397 (by coordinator): extractEntities test. Still open: #13394 (MERGE PLEASE).
+- 2026-12-06T17:30:24Z MERGED openregister#13394 (by coordinator): MagicMapper carrier tests (includes #13393, which can be closed). All or-x11 PRs of this run merged: #13394 #13395 #13396 #13397.
