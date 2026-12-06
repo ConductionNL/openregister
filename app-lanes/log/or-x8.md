@@ -64,3 +64,4 @@
 - 2026-12-06T06:58:09Z MERGED stackiq#2443 (dialog-shell 4.2 stackiq: 24 NcDialog + 4 NcModal onto CnDialog; vitest stand-in + alias; vitest 3492/3492 = development, build ok). stackiq mounts no NcDialog/NcModal directly.
 - 2026-12-06T06:59:21Z START OVERFLOW humaniq/dialog-shell 4.2 (2 NcDialog) branch app-lane/or-x8/dialog-shell-humaniq (lease xrepo-humaniq-dialog-shell)
 - 2026-12-06T07:01:43Z MERGED humaniq#1437 (dialog-shell 4.2 humaniq: 2 NcDialog onto CnDialog; test:js 284/284, build ok). START OVERFLOW opencatalogi/dialog-shell 4.2 slice 1 (27 NcDialog; 13 NcModal later) branch app-lane/or-x8/dialog-shell-opencatalogi (lease xrepo-opencatalogi-dialog-shell)
+- 2026-12-06T07:07:33Z MERGED opencatalogi#3580 (dialog-shell 4.2 opencatalogi slice 1: 27 NcDialog onto CnDialog; jest 2133/2133 = development, vitest = development's 7 reds, build ok). START slice 2 branch app-lane/or-x8/dialog-shell-opencatalogi-2: 13 NcModal.
