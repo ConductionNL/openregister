@@ -152,7 +152,7 @@ import {
 					</NcEmptyContent>
 				</div>
 				<div v-else class="cardGrid">
-					<div v-for="schema in loadedSchemas" :key="schema.id" class="card">
+					<div v-for="schema in renderedSchemas" :key="schema.id" class="card">
 						<div class="cardHeader">
 							<h3>
 								<FileCodeOutline :size="20" />
@@ -261,6 +261,7 @@ import EditRegisterFormDialog from '../../modals/register/EditRegisterFormDialog
 import DetailChartGrid from './DetailChartGrid.vue'
 import RegisterModelDiagram from './RegisterModelDiagram.vue'
 import { findActiveRegister, isNumericId } from './activeRegister.js'
+import { FIRST_BATCH, renderInBatches } from './cardBatches.js'
 import {
 	auditTrailChartOptions,
 	distributionChartOptions,
@@ -295,6 +296,8 @@ export default {
 	data() {
 		return {
 			loadedSchemas: [],
+			// How many of loadedSchemas have a card mounted: they mount in batches.
+			renderedSchemaCount: 0,
 			loadingSchemas: false,
 			managingConfiguration: null,
 			showEditDialog: false,
@@ -307,6 +310,16 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The schemas whose card is mounted so far (the cards mount in batches).
+		 *
+		 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+		 * @return {Array<object>} The first renderedSchemaCount schemas.
+		 */
+		renderedSchemas() {
+			return this.loadedSchemas.slice(0, this.renderedSchemaCount)
+		},
+
 		/**
 		 * The options every schema's validity pie chart shares: built once
 		 * (no reactive input), so the charts are never handed a new object.
@@ -398,6 +411,25 @@ export default {
 	},
 
 	watch: {
+		/**
+		 * Mount the schema cards in batches whenever the schema list changes. A
+		 * list that changes keeps at least the cards it had, so a refresh never
+		 * takes cards away and puts them back.
+		 *
+		 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+		 * @return {void}
+		 */
+		loadedSchemas() {
+			this.stopSchemaBatches?.()
+			this.stopSchemaBatches = renderInBatches({
+				total: this.loadedSchemas.length,
+				first: Math.max(this.renderedSchemaCount, FIRST_BATCH),
+				onCount: (count) => {
+					this.renderedSchemaCount = count
+				},
+			})
+		},
+
 		register: {
 			/**
 			 * Reload schemas + managing configuration when the register changes.
@@ -413,6 +445,16 @@ export default {
 
 			deep: true,
 		},
+	},
+
+	/**
+	 * Stop mounting schema cards when the page goes away.
+	 *
+	 * @spec openspec/changes/register-detail-schema-cards-in-batches/tasks.md#task-1.1
+	 * @return {void}
+	 */
+	beforeUnmount() {
+		this.stopSchemaBatches?.()
 	},
 
 	/**
