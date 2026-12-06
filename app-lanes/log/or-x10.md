@@ -120,3 +120,5 @@
 - 2026-12-06T06:58:13Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12833 (e8fb4715; branch app-lane/or-x10/utc-contacts-cases-objects, same sub-lease): ContactsControllerCasesObjectsTest (4); 4/4 mutations.
 - 2026-12-06T06:59:25Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12836 (b5d76b85; branch app-lane/or-x10/utc-object-read-request, same sub-lease): ObjectReadRequestDelegationTest (6), ObjectReadRequest delegation + ObjectReadControllers seams; 8/8 mutations.
 - 2026-12-06T07:00:31Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12837 (30fd2ac2; branch app-lane/or-x10/utc-shown-entity, same sub-lease): ShownEntityExtrasTest (5); 5/5 mutations.
+- 2026-12-06T07:01:45Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12839 (a46e49d9; branch app-lane/or-x10/utc-link-journey-gate, same sub-lease): LinkJourneyGateTest (9); 7/7 mutations.
+- 2026-12-06T07:02:47Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12840 (ce8f8021; branch app-lane/or-x10/utc-mappings-patch, same sub-lease): MappingsController::patch (2 tests); mutation caught.
