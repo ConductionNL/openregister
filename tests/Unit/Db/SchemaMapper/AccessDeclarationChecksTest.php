@@ -107,4 +107,13 @@ final class AccessDeclarationChecksTest extends TestCase {
 		$schema = $this->schema(configuration: ['x-openregister-confidentiality' => 'secret']);
 		$this->assertNull($this->refusal(fn () => $checks->checkConfidentiality($schema)));
 	}//end testAnInvalidConfidentialityBlockIsLoggedNotRefused()
+
+	public function testAValidConfidentialityBlockIsNotLogged(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method($this->anything());
+		$block = ['tiers' => ['public', 'confidential'], 'tierProperty' => 'confidentialityTier', 'clearance' => ['confidential' => 'raadsleden']];
+		$schema = $this->schema(['confidentialityTier' => ['type' => 'string']], ['x-openregister-confidentiality' => $block]);
+
+		$this->assertNull($this->refusal(fn () => (new AccessDeclarationChecks($logger))->checkConfidentiality($schema)));
+	}//end testAValidConfidentialityBlockIsNotLogged()
 }//end class

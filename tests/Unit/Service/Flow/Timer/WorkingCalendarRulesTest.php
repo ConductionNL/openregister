@@ -112,6 +112,11 @@ final class WorkingCalendarRulesTest extends TestCase {
 		$this->assertSame(['whenWeekday' => 1, 'days' => 0], $rules[2]['observedShift']);
 		$this->assertSame(['whenWeekday' => 7, 'days' => 1], $rules[3]['observedShift']);
 		$this->assertArrayNotHasKey('observedShift', $this->rules()->validRules([['kind' => 'fixed', 'month' => 1, 'day' => 1]])[0]);
+
+		// An observedShift rule with a nested block uses the block, not flat keys.
+		$nested = ['kind' => 'observedShift', 'month' => 5, 'day' => 5, 'whenWeekday' => 1, 'days' => 9];
+		$nested['observedShift'] = ['whenWeekday' => 'saturday', 'days' => 2];
+		$this->assertSame(['whenWeekday' => 6, 'days' => 2], $this->rules()->validRules([$nested])[0]['observedShift']);
 	}//end testObservedShiftNestedOrFlatWithWeekdayNamesOrNumbers()
 
 	private function shifted(mixed $shift): array {
