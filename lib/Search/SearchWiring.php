@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
 use OCA\OpenRegister\Listener\UniqueHintDeclarationCheckListener;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewFinderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Configuration\PrivateViewCreatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
 use OCA\OpenRegister\Search\Service\PrivateViewCreator;
 use OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener;
 use OCA\OpenRegister\Kernel\Contracts\EmbeddingGeneratorInterface;

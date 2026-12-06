@@ -19,7 +19,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Configuration\PrivateViewCreatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
 
 /**
  * Saves a private view through the view service.

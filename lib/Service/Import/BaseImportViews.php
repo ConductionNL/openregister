@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Kernel\Contracts\Configuration\PrivateViewCreatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
