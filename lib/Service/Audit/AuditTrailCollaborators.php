@@ -137,11 +137,11 @@ final class AuditTrailCollaborators {
 	 *
 	 * @param ContainerInterface $container The app container.
 	 *
-	 * @return mixed The shared LifecycleOffEdgeMarks.
+	 * @return mixed The shared off-edge marks (LifecycleOffEdgeMarksInterface).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function offEdgeMarksFrom(ContainerInterface $container): mixed {
-		return $container->get(\OCA\OpenRegister\Service\Lifecycle\LifecycleOffEdgeMarks::class);
+		return $container->get(\OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class);
 	}//end offEdgeMarksFrom()
 }//end class

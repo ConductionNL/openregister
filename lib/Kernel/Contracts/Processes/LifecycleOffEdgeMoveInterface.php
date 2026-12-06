@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Contract
- * @package  OCA\OpenRegister\Kernel\Contracts\Compliance
+ * @package  OCA\OpenRegister\Kernel\Contracts\Processes
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
+namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 

@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
-use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleOffEdgeMoveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;

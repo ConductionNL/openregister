@@ -275,7 +275,7 @@ class LifecycleOffEdgeMoveTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $class): object {
-				if ($class === LifecycleOffEdgeMarks::class) {
+				if ($class === \OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface::class) {
 					return $this->marks;
 				}
 

@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
 use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
-use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
 
@@ -155,13 +154,11 @@ final class LifecycleOffEdgeSubject {
 	 * @return ObjectEntity The object.
 	 *
 	 * @throws LifecycleSubjectNotFoundException When it does not exist.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
 	private function findObject(string $objectId): ObjectEntity {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 		try {
-			$object = WriteCause::asLookup(fn () => $this->subjects->objectService->find(id: $objectId, _rbac: false, _multitenancy: false));
+			$object = $this->subjects->objectService->find(id: $objectId, _rbac: false, _multitenancy: false);
 		} catch (DoesNotExistException $e) {
 			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
 		}

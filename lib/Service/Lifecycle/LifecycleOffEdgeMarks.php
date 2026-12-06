@@ -20,6 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Lifecycle;
 
+use OCA\OpenRegister\Kernel\Contracts\LifecycleOffEdgeMarksInterface;
+
 /**
  * A per-request stack per object of the apps a move off the declared transitions is made for.
  *
@@ -30,7 +32,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
-class LifecycleOffEdgeMarks {
+class LifecycleOffEdgeMarks implements LifecycleOffEdgeMarksInterface {
 
 	/**
 	 * Marks per object uuid, innermost last: the app and the reason it gave.

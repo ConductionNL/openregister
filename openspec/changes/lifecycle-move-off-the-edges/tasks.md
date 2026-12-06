@@ -8,7 +8,7 @@
 - [x] 1.3 The audit trail row of such a save carries `offEdge`, the app and the reason; unit test.
 - [x] 1.4 Docs section in `docs/features/workflow-automation.md`.
 
-  - Done 6 Dec 2026 (dossiq-1): 1.2 `LifecycleOffEdgeMoveInterface` (Kernel/Contracts/Compliance) bound to `LifecycleOffEdgeMove` in FlowWiring; refusals are `LifecycleOffEdgeRefusedException` (`lifecycle-off-edge-refused: <reason>`). 1.3 `LifecycleOffEdgeMarks` carries the reason; `AuditTrailMapper::markTransitionOrigin()` writes `offEdge: {offEdge, app, reason}`. 1.4 section "Moving an object off its transitions". `LifecycleOffEdgeMoveTest` 12 tests.
+  - Done 6 Dec 2026 (dossiq-1): 1.2 `LifecycleOffEdgeMoveInterface` (Kernel/Contracts/Processes) bound to `LifecycleOffEdgeMove` in FlowWiring; refusals are `LifecycleOffEdgeRefusedException` (`lifecycle-off-edge-refused: <reason>`). 1.3 `LifecycleOffEdgeMarks` carries the reason; `AuditTrailMapper::markTransitionOrigin()` writes `offEdge: {offEdge, app, reason}`. 1.4 section "Moving an object off its transitions". `LifecycleOffEdgeMoveTest` 12 tests.
 
 ## 2. Verify
 
