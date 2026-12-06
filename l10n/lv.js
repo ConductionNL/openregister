@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Atbilstības politika",
     "Hit rate" : "Trāpījumu īpatsvars",
     "Hit rate:" : "Trāpījumu īpatsvars:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "HNSW indekss",
     "Host" : "Resursdators",
     "Host *" : "Resursdators *",
     "Host key fingerprint" : "Resursdatora atslēgas nospiedums",
