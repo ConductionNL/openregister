@@ -45,3 +45,4 @@
 - 2026-12-06T04:23:36Z run start (or-x8 run 7, session-20261206T042321-56fc82b8): run 6 silent since 03:25Z. All run-5 PRs merged; nextcloud-vue#3083 queued. START OVERFLOW integriq/dialog-shell 4.2 slice 2 (26 left) branch app-lane/or-x8/dialog-shell-integriq-2 (lease xrepo-integriq-dialog-shell)
 - 2026-12-06T04:30:41Z MERGED integriq#4378 (dialog-shell 4.2 slice 2: the last 6 NcDialog dialogs onto CnDialog; vitest 2684/2684, build ok). START slice 3 branch app-lane/or-x8/dialog-shell-integriq-3: 19 NcModal dialogs.
 - 2026-12-06T04:37:22Z MERGED integriq#4379 (dialog-shell 4.2 slice 3: the last 20 NcModal dialogs onto CnDialog; vitest 2684/2684, eslint 0 errors, build ok). integriq now mounts no NcModal/NcDialog directly.
+- 2026-12-06T04:42:16Z START OVERFLOW filinq/dialog-shell 4.2 branch app-lane/or-x8/dialog-shell-filinq (lease xrepo-filinq-dialog-shell): 31 NcDialog swapped (pushed), 15 NcModal + 13 jest specs in progress.
