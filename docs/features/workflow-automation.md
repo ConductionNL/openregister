@@ -293,6 +293,13 @@ everything a static transition does, an edge does too, on both routes: the
 `authorization` gate, the `requires` guard and the `actions[]` on a named move
 through `POST /api/objects/{id}/transition` and on a plain save of the field.
 
+In the available actions (`GET /api/objects/{id}/available-actions`) each edge
+with a `requires` guard is asked for the reader, as the move would be. An edge
+the guard refuses is listed with `blocked: true` and the guard's message as its
+`description`, so a list shows the move disabled with its reason before the
+click. A guard that cannot be resolved or throws leaves the edge as listed; the
+move itself is still checked when it is taken.
+
 It fails closed. With no matching definition, every move is refused with
 `lifecycle-edges-no-definition`; with two, with
 `lifecycle-edges-ambiguous-definition` (OpenRegister never picks one). An edge
