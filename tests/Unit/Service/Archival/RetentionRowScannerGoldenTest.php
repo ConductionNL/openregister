@@ -60,6 +60,27 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private array $preloaded = [];
 
 	/**
+	 * Table names the retention probe reports as holding a row; null: every table.
+	 *
+	 * @var array<int, string>|null
+	 */
+	private ?array $probeHolding = null;
+
+	/**
+	 * Whether the retention probe fails.
+	 *
+	 * @var bool
+	 */
+	private bool $probeFails = false;
+
+	/**
+	 * Probe statements prepared.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $probes = [];
+
+	/**
 	 * A scanner over $this->rows.
 	 *
 	 * @param array<int, mixed>|null $registers The registers findAll returns, or null to throw.
@@ -69,6 +90,25 @@ class RetentionRowScannerGoldenTest extends TestCase {
 	private function scanner(?array $registers): RetentionRowScanner {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
+		$db->method('prepare')->willReturnCallback(function (string $sql): \OCP\DB\IPreparedStatement {
+			$this->probes[] = $sql;
+			if ($this->probeFails === true) {
+				throw new Exception('probe not supported');
+			}
+
+			$rows = [];
+			preg_match_all('/SELECT (\\d+) AS probe_index FROM \\(SELECT 1 AS held FROM (\\S+) /', $sql, $arms, PREG_SET_ORDER);
+			foreach ($arms as [, $index, $table]) {
+				if ($this->probeHolding === null || in_array($table, $this->probeHolding, true) === true) {
+					$rows[] = ['probe_index' => $index];
+				}
+			}
+
+			$rows[] = false;
+			$stmt = $this->createMock(\OCP\DB\IPreparedStatement::class);
+			$stmt->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
+			return $stmt;
+		});
 
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		if ($registers === null) {
@@ -137,6 +177,8 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		$state = ['select' => '', 'table' => '', 'where' => '', 'offset' => 0, 'limit' => 0];
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $column): string => $column);
 		$qb->method('expr')->willReturn($expr);
+		$qb->method('getTableName')->willReturnCallback(static fn (string $table): string => $table);
+		$qb->method('getColumnName')->willReturnCallback(static fn (string $column): string => $column);
 		foreach (['select', 'from', 'where', 'setFirstResult', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnCallback(
 				static function ($value) use ($qb, $method, &$state): IQueryBuilder {
@@ -214,6 +256,55 @@ class RetentionRowScannerGoldenTest extends TestCase {
 		}
 
 		$this->assertSame(array_values($expected), $this->preloaded[0]);
+	}
+
+	/**
+	 * Only the tables the probe says hold a retention row are paged; the answer is the same.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 *
+	 * @return void
+	 */
+	public function testOnlyTablesHoldingARetentionRowArePaged(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$all = $this->scanner($this->registers())->scan($accept, 100);
+		$pagedAll = $this->queries;
+
+		$this->queries = [];
+		$this->probes = [];
+		$this->probeHolding = ['magic_4'];
+		$held = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertCount(1, $this->probes);
+		$this->assertSame(
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $all['objects']),
+			array_map(static fn (ObjectEntity $o): string => (string)$o->getUuid(), $held['objects'])
+		);
+		$this->assertSame($all['scanned'], $held['scanned']);
+		$this->assertLessThan(count($pagedAll), count($this->queries));
+	}
+
+	/**
+	 * A probe that cannot run leaves every table to be paged, with the same answer.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-the-retention-scan-reads-only-the-tables-that-hold-a-retention-row
+	 *
+	 * @return void
+	 */
+	public function testAFailingProbePagesEveryTable(): void {
+		$this->rows['magic_4'] = $this->magicRows(5);
+		$accept = static fn (ObjectEntity $object): bool => true;
+		$all = $this->scanner($this->registers())->scan($accept, 100);
+		$pagedAll = $this->queries;
+
+		$this->queries = [];
+		$this->probeFails = true;
+		$failed = $this->scanner($this->registers())->scan($accept, 100);
+
+		$this->assertSame($pagedAll, $this->queries);
+		$this->assertSame($all['scanned'], $failed['scanned']);
+		$this->assertCount(count($all['objects']), $failed['objects']);
 	}
 
 	public function testItReadsEveryTableOnceAndPagesThroughThem(): void {
