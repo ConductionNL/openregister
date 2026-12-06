@@ -19,3 +19,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:57:01Z PR OVERFLOW shillinq#3641 (count-nouns-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T19:57:28Z MERGED (coordinator) buildiq#2123, decidiq#2746, hermiq#2234, filinq#2691, learniq#3167. Leases released.
 - 2026-12-06T19:58:26Z START OVERFLOW learniq/count-nouns-word-forms pass 2 (skills gap learners, AI review strings, timetable week lessons; en/nl) branch app-lane/ovf-1/count-nouns-word-forms-learniq-2 (lease overflow-learniq-count-nouns-word-forms-2)
+- 2026-12-06T19:59:06Z PR OVERFLOW learniq#3168 (count-nouns pass 2, local green; MERGE PLEASE queued)
