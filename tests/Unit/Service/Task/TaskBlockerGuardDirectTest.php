@@ -90,8 +90,8 @@ final class TaskBlockerGuardDirectTest extends TestCase {
 		$this->assertTrue($this->guard(['open' => $blocker])->isHeldBack($this->task('t', 'open')));
 	}//end testANullTerminalFlagStillHoldsBack()
 
-	// A chain c1 -> ... -> cN -> t, keyed by uuid.
 	private function chainBackTo(int $links): array {
+		// A chain c1 -> ... -> cN -> t, keyed by uuid.
 		$byUuid = [];
 		for ($i = 1; $i <= $links; $i++) {
 			$next = 'c'.($i + 1);
