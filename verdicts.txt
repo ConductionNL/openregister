@@ -6687,3 +6687,4 @@
 10627 b3283ac8d894e33cde61dc0e7bf261d11566a691 NOTE or-fix-7: merges clean with main 02c42826b7 (main changed package.json/lock in #12350, auto-merged); merged npm ci ok, spectral 6.17.1 runs; APPROVE stands
 12261 65d6f65be3be789bac7620bf5aee78707237e948 REVERIFY or-fix-1: merged main 02c42826b7 (conflict only in scripts/component-map.csv rows, unioned, yaml regenerated: diff vs main only adds NamedUserScope), phpstan 0 on changed lib, Calendar 135 + Dav 23 + Service/Calendar 133 + NamedUserScope 4 green, Architecture only main's own ComponentDependencyRules; review needed
 12322 4fe7eb93d4f796c7d39de941343be01c0991a892 NOTE or-fix-2: APPROVE head merges clean with main 02c42826b7; main untouched in its files since 35cbc538bf green check; left per NO CHURN
+12302 30950628ca7ab9940da3aeadbb268ff72246d2ee NOTE or-fix-2: APPROVE head merges clean with main 02c42826b7; main untouched in its files since ed84e49071; left per NO CHURN
