@@ -132,3 +132,4 @@
 - 2026-12-06T07:14:50Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12865 (1795e962; branch app-lane/or-x10/utc-read-rate-limit, same sub-lease): ObjectReadRateLimitTest (3); 4/4 mutations.
 - 2026-12-06T07:15:42Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12867 (8dec8122; branch app-lane/or-x10/utc-form-links-index, same sub-lease): FormLinksController::index (3 tests); 3/3 mutations.
 - 2026-12-06T07:16:34Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12869 (f92ae515; branch app-lane/or-x10/utc-calendar-events-index, same sub-lease): CalendarEventsController::index (2 tests); 3/3 mutations.
+- 2026-12-06T07:18:05Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12871 (803e9656; branch app-lane/or-x10/utc-reference-options-answer, same sub-lease): ReferenceOptionsAnswerTest (7); 8/8 mutations.
