@@ -7,3 +7,8 @@
 - 2026-12-06T10:52:59Z START live-4 run 2: repos openregister opencatalogi; stack NC 34.0.6 + PG 16.16 (embedded), OR main 1fb79120; taking store-over-federated-config 6.3 (two instances + local GitHub-API fixture as registry)
 - 2026-12-06T11:10:06Z LIVE openregister store-over-federated-config 6.3: two instances (NC 34.0.6, PG 16.16 nc/nc2, OR main 1fb79120) + local GitHub-API registry fixture; publish 201 from A, B refuses off-allowlist/untrusted/wrong-key/tampered (403 x4), installs with A's key; found published objects dropped (slugless objects skipped silently), fixed, re-run 2/2 objects, re-install unchanged 2
 - 2026-12-06T11:10:06Z MERGED openregister#13158 (74a99ef4): exported slugless objects travel under their uuid; import counts slugless listed objects as skipped; 6.3 ticked
+- 2026-12-06T11:14:44Z LIVE opencatalogi officer-flow-accessibility 1.3 (no tick): run 47602024541 job 145934610908 stopped before tests, OR main lock refused by npm 11 (Node 24); recorded in tasks.md
+- 2026-12-06T11:14:44Z MERGED openregister#13166 (fda6dff3): lock gains glob's nested minimatch 3.1.5/brace-expansion/balanced-match; npm@11 ci installs (1699), npm 10 unchanged
+- 2026-12-06T11:14:44Z MERGED opencatalogi#3588 (2ecb2c65): 1.3 blocker line (closed my #3587: it reused merged branch name from #3356)
+- 2026-12-06T11:14:44Z NOTE example-set-access-links-and-grants 5.2 still blocked on dossiq (no change to CaseAccessLinkController/case parties since 5 Dec 19:05Z); lifecycle-move-off-the-edges 2.1 waits on dossiq-1's build (1.1 only on its branch)
+- 2026-12-06T11:14:44Z END run 2: 6.3 ticked (openregister#13158), npm 11 lock fixed (#13166); NEEDS-DEMO-HOST added for opencatalogi publications-reference 4.1 and woo-request-intake 6.2; leases released
