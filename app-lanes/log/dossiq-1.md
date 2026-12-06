@@ -131,3 +131,4 @@ DONE
 - 2026-12-06T07:34:38Z MERGED OVERFLOW dossiq#8516 (ba4845b8): case-status edges 1.1 inventory (+D-8, task 4.6) and 3.1 ticked. Next 2.1 CaseEdgeGuard
 - 2026-12-06T07:37:17Z MERGED OVERFLOW dossiq#8517 (79945cdd): case-status edges 2.1 CaseEdgeGuard (8 tests, Lifecycle 109 OK, phpcs/phpstan/phpmd clean; unwired). Next 2.2 CaseMoveEffects
 - 2026-12-06T07:39:00Z MERGED OVERFLOW dossiq#8518 (2e00493d): case-status edges D-3 revised: OR actions run pre-save (ObjectUpdatingEvent), so CaseMoveStamp (OR action: close+stamp) + CaseMoveEffects (listener on ObjectTransitionedEvent: retime, record, dispatch, write-back); tasks 2.2-2.4 renumbered. Next 2.2 CaseMoveStamp
+- 2026-12-06T07:40:53Z MERGED OVERFLOW dossiq#8519 (02346b0e): case-status edges 2.2 CaseMoveStamp (3 tests, Lifecycle 112 OK, static clean; resultType input consumed). Next 2.3 CaseMoveEffects listener
