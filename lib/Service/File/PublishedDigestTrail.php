@@ -64,6 +64,8 @@ class PublishedDigestTrail {
 	 *
 	 * @return string
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid's named constructor.
+	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function newSealUuid(): string {
@@ -132,6 +134,8 @@ class PublishedDigestTrail {
 	 * @param string       $current The digest the file has now, '' when it is gone.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid's named constructor.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */

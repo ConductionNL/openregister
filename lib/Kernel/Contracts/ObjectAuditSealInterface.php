@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 
 /**
  * Lets Files seal a publication without naming the audit trail's Db classes (ADR-013 Rule 1).
+ *
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 interface ObjectAuditSealInterface {
 

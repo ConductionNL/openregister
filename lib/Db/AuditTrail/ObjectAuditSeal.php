@@ -30,6 +30,8 @@ use Throwable;
 
 /**
  * The audit mapper behind {@see ObjectAuditSealInterface}.
+ *
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class ObjectAuditSeal implements ObjectAuditSealInterface {
 
