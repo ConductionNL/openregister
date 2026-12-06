@@ -38,6 +38,7 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterf
 use OCA\OpenRegister\Files\Service\File\Sanitizer\OdtSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ZipArchive;
@@ -108,12 +109,12 @@ class MetadataMaskTest extends TestCase {
 	/**
 	 * `Besluit op bezwaar Jan Jansen` becomes `Besluit op bezwaar [PERSOON: 1]`.
 	 *
-	 * @dataProvider officeFormats
 	 *
 	 * @param string $format The format.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('officeFormats')]
 	public function testATitleIsMaskedNotBlanked(string $format): void {
 		[$fields, $report] = $this->sanitise(format: $format, mask: new MetadataMask(substitutions: self::MAP));
 
@@ -150,12 +151,12 @@ class MetadataMaskTest extends TestCase {
 	 * Author, last modified by and creator are replaced by the sentinel, as
 	 * before, though the mask would only have replaced the name.
 	 *
-	 * @dataProvider officeFormats
 	 *
 	 * @param string $format The format.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('officeFormats')]
 	public function testIdentityFieldsAreStillStripped(string $format): void {
 		[$fields] = $this->sanitise(format: $format, mask: new MetadataMask(substitutions: self::MAP));
 
@@ -185,12 +186,12 @@ class MetadataMaskTest extends TestCase {
 	 * A binary custom property is removed and named with its reason; a text
 	 * custom property is masked and kept.
 	 *
-	 * @dataProvider officeFormats
 	 *
 	 * @param string $format The format.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('officeFormats')]
 	public function testANonTextCustomPropertyIsRemovedAndNamed(string $format): void {
 		[$fields, $report] = $this->sanitise(format: $format, mask: new MetadataMask(substitutions: self::MAP));
 
@@ -223,12 +224,12 @@ class MetadataMaskTest extends TestCase {
 	 * Without a mask the sanitisers behave as before: descriptive fields
 	 * go to the sentinel, the binary property stays, nothing is named.
 	 *
-	 * @dataProvider officeFormats
 	 *
 	 * @param string $format The format.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('officeFormats')]
 	public function testThePlainRunIsUnchanged(string $format): void {
 		[$fields, $report] = $this->sanitise(format: $format, mask: null);
 

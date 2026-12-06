@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlows
@@ -314,9 +315,8 @@ class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	 * @param string                           $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedWaits
 	 */
+	#[DataProvider('refusedWaits')]
 	public function testACheckRefusesAFaultyWaitAndWritesNothing(array $runs, array $tasks, string $reason): void {
 		$this->fragment(runs: $runs, tasks: $tasks);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];

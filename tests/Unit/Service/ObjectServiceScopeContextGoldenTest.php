@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -148,9 +149,7 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $this->assertFalse($captured['_multitenancy']);
     }
 
-    /**
-     * @dataProvider namesNothingProvider
-     */
+    #[DataProvider('namesNothingProvider')]
     public function testFindAllSetsNoContextFromAFilterThatNamesNothing(mixed $value): void
     {
         $registers = $this->createMock(RegisterMapper::class);

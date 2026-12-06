@@ -40,6 +40,7 @@ use OCA\OpenRegister\Exception\AuthorizationBlockException;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
@@ -165,9 +166,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testACollisionIsRefusedWhateverTheMode(string $stored): void {
 		$mode = $this->modeReading(stored: $stored);
 		$this->assertContains($mode->current(), DenyEnforcementMode::MODES);
@@ -196,9 +196,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testAnOrphanedManageIsRefusedWhateverTheMode(string $stored): void {
 		$mode = $this->modeReading(stored: $stored);
 		$this->assertContains($mode->current(), DenyEnforcementMode::MODES);
@@ -229,9 +228,8 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @param string $stored The mode the instance is in.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider modes
 	 */
+	#[DataProvider('modes')]
 	public function testAnHonestDenyIsStoredWhateverTheMode(string $stored): void {
 		$this->assertContains($this->modeReading(stored: $stored)->current(), DenyEnforcementMode::MODES);
 

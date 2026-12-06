@@ -29,6 +29,7 @@ use LogicException;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -143,8 +144,8 @@ final class GeneratedIdentifierRandomDeclarationTest extends TestCase {
 	 * @param array<string, mixed> $annotation The annotation.
 	 *
 	 * @return void
-	 * @dataProvider refused
 	 */
+	#[DataProvider('refused')]
 	public function testAnUnusableRandomKindIsRefused(array $annotation): void {
 		$this->expectException(exception: GeneratedIdentifierException::class);
 		GeneratedIdentifierDeclaration::fromProperty(['type' => 'string', 'x-openregister-generated' => $annotation], 'identifier');

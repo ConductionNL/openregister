@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -709,9 +710,7 @@ final class ImageRedactionServiceTest extends TestCase {
 		];
 	}//end unsupported()
 
-	/**
-	 * @dataProvider unsupported
-	 */
+	#[DataProvider('unsupported')]
 	public function testATypeThatCannotBeBurnedYetIsRefusedWithoutOutput(string $name, string $mimeType): void {
 		try {
 			$this->service()->redactImage($this->file($name, $mimeType), []);

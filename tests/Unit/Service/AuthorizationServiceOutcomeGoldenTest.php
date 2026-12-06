@@ -36,6 +36,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -214,9 +215,8 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected The outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider basicCases
 	 */
+	#[DataProvider('basicCases')]
 	public function testBasic(string $header, array $users, array $groups, array $expected): void {
 		$service = $this->service();
 		$this->assertSame($expected, $this->outcome(fn () => $service->authorizeBasic($header, $users, $groups)));

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Flow\FlowService;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -138,9 +139,7 @@ class ExampleSetFlowsBehaviourTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testRefusesWhatAFlowMayNotDeclare(array $data, string $expected): void {
 		$this->assertSame($expected, $this->flows()->refusal($data, []));
 	}

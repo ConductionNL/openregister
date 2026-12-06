@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
@@ -294,9 +295,8 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedAppointments
 	 */
+	#[DataProvider('refusedAppointments')]
 	public function testACheckRefusesAFaultyAppointment(array $data, string $reason): void {
 		$this->caseWithAppointments(rows: [['key' => 'bad', 'data' => $data]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];

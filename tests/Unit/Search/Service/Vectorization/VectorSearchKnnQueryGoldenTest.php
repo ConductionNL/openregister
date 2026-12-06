@@ -21,6 +21,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorSearchHandler;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorQuery;
@@ -123,9 +124,8 @@ final class VectorSearchKnnQueryGoldenTest extends TestCase {
 	 * @param array<string, mixed> $types   The parameter types.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filters
 	 */
+	#[DataProvider('filters')]
 	public function testQuery(array $filters, string $where, array $params, array $types): void {
 		$this->handler([self::row(1, 'a', 0.25)])->semanticSearch(new VectorQuery(embedding: [1.0, 0.0], limit: 0, filters: $filters));
 		$this->assertSame(

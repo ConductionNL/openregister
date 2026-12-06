@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
@@ -302,11 +303,11 @@ class ExampleSetViewsTest extends ExampleSetTestCase {
 	}
 
 	/**
-	 * @dataProvider refusedViews
 	 *
 	 * @param array<string, mixed> $data   The view's fields.
 	 * @param string               $reason A part of the refusal.
 	 */
+	#[DataProvider('refusedViews')]
 	public function testACheckRefusesAFaultyViewAndWritesNothing(array $data, string $reason): void {
 		$this->withViews([['key' => 'bad', 'data' => $data]]);
 

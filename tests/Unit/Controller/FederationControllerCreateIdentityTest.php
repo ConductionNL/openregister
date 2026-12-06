@@ -50,6 +50,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -286,9 +287,8 @@ class FederationControllerCreateIdentityTest extends TestCase {
 	 * @param ObjectEntity|null $stored The stored object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreachableTargets
 	 */
+	#[DataProvider('unreachableTargets')]
 	public function testAnUnreachableObjectIsNotUpdated(?ObjectEntity $stored): void {
 		$controller = $this->controller(['title' => 'Changed'], $stored);
 
@@ -304,9 +304,8 @@ class FederationControllerCreateIdentityTest extends TestCase {
 	 * @param ObjectEntity|null $stored The stored object.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unreachableTargets
 	 */
+	#[DataProvider('unreachableTargets')]
 	public function testAnUnreachableObjectIsNotDeleted(?ObjectEntity $stored): void {
 		$controller = $this->controller([], $stored);
 

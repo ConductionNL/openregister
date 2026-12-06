@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -252,11 +253,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * not empty; an unbounded one let a single tick attempt
 	 * MAX_PENDING_WINDOWS x batchSize files.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value as supplied by the caller.
 	 * @param int   $expected The value that must be stored.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnWrite(mixed $given, int $expected): void {
 		$result = $this->handler->updateFileSettingsOnly(['batchSize' => $given]);
 
@@ -269,11 +270,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * the cron job hands it straight to extractPendingFiles() with nothing in
 	 * between — so a bound that only guards the write path leaves them exposed.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value already stored in appconfig.
 	 * @param int   $expected The value that must come back out.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnRead(mixed $given, int $expected): void {
 		$this->appConfig->method('getValueString')
 			->willReturn(json_encode(['batchSize' => $given]));

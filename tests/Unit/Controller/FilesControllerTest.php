@@ -25,6 +25,7 @@ use OCP\Files\NotFoundException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -1947,9 +1948,7 @@ class FilesControllerTest extends TestCase {
 		$this->assertSame(['a', 'b'], $result[0]['tags']);
 	}
 
-	/**
-	 * @dataProvider shareValueProvider
-	 */
+	#[DataProvider('shareValueProvider')]
 	public function testExtractUploadedFilesShareParsing(mixed $shareInput, bool $expected): void {
 		$uploadedFile = [
 			'name' => 'single.txt',

@@ -16,6 +16,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -118,7 +119,7 @@ class FlowRunRetryTest extends TestCase {
 		$this->assertSame(expected: 'carla', actual: $new->getTriggeredBy());
 	}
 
-	/** @dataProvider terminalStatuses */
+	#[DataProvider('terminalStatuses')]
 	public function testEveryTerminalStatusCanBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);
@@ -135,7 +136,7 @@ class FlowRunRetryTest extends TestCase {
 		];
 	}
 
-	/** @dataProvider nonTerminalStatuses */
+	#[DataProvider('nonTerminalStatuses')]
 	public function testANonTerminalRunCannotBeRetried(string $status): void {
 		$run = $this->terminalRun();
 		$run->setStatus($status);

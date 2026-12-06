@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetParties
@@ -239,9 +240,8 @@ class ExampleSetPartiesTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedParties
 	 */
+	#[DataProvider('refusedParties')]
 	public function testACheckRefusesAFaultyLinkAndLinksNothing(array $data, string $reason): void {
 		$this->caseWithParties(parties: [['key' => 'bad', 'data' => $data]]);
 

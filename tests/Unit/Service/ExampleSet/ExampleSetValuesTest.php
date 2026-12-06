@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,9 +91,7 @@ class ExampleSetValuesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider filled
-	 */
+	#[DataProvider('filled')]
 	public function testFillsEveryForm(mixed $declared, mixed $expected): void {
 		$gaps = [];
 		$this->assertSame($expected, $this->values->fill(value: $declared, scope: new ExampleSetFillScope(context: $this->context, gaps: $gaps)));
@@ -107,10 +106,10 @@ class ExampleSetValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider moments
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-moment-placeholder-keeps-its-local-time-once-stored
 	 */
+	#[DataProvider('moments')]
 	public function testAMomentKeepsItsLocalTimeThroughADatetimeColumn(string $today): void {
 		$gaps      = [];
 		$amsterdam = new DateTimeZone('Europe/Amsterdam');
@@ -158,9 +157,8 @@ class ExampleSetValuesTest extends TestCase {
 
 	/**
 	 * An unresolved placeholder is reported and never becomes an empty string.
-	 *
-	 * @dataProvider unresolved
 	 */
+	#[DataProvider('unresolved')]
 	public function testAnUnresolvedPlaceholderIsAGapNotAnEmptyString(string $placeholder): void {
 		$gaps   = [];
 		$filled = $this->values->fill(value: ['x' => 'a '.$placeholder], scope: new ExampleSetFillScope(context: $this->context, gaps: $gaps));

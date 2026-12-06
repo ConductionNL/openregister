@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetTasks
@@ -387,11 +388,11 @@ class ExampleSetTasksTest extends ExampleSetTestCase {
 	}//end testARefreshAdoptsTheTaskThatHoldsTheKey()
 
 	/**
-	 * @dataProvider refusedTasks
 	 *
 	 * @param array<string, mixed> $data   The task's fields.
 	 * @param string               $reason A part of the refusal.
 	 */
+	#[DataProvider('refusedTasks')]
 	public function testACheckRefusesAFaultyTaskAndWritesNothing(array $data, string $reason): void {
 		$this->caseWithTasks([['key' => 'bad', 'data' => $data]]);
 

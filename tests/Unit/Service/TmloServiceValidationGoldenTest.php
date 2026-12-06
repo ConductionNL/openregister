@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\Edepot\MdtoXmlGenerator;
 use OCA\OpenRegister\Service\TmloService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -102,10 +103,10 @@ class TmloServiceValidationGoldenTest extends TestCase {
 	 * @param array<string, mixed> $tmlo     Input
 	 * @param list<string>         $expected Exact error list
 	 *
-	 * @dataProvider fieldValueCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('fieldValueCases')]
 	public function testFieldValues(array $tmlo, array $expected): void {
 		$this->assertSame($expected, $this->service->validateFieldValues($tmlo));
 	}//end testFieldValues()
@@ -201,10 +202,10 @@ class TmloServiceValidationGoldenTest extends TestCase {
 	 * @param string               $oldStatus Current status
 	 * @param list<string>         $expected  Exact error list
 	 *
-	 * @dataProvider transitionCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('transitionCases')]
 	public function testStatusTransition(array $tmlo, string $oldStatus, array $expected): void {
 		$this->assertSame($expected, $this->service->validateStatusTransition($tmlo, $oldStatus));
 	}//end testStatusTransition()

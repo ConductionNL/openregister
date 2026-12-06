@@ -40,6 +40,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\LinkTarget;
@@ -145,10 +146,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testAbsentTaskIsRefused(callable $verb): void {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$this->authorization->expects($this->never())->method('mayRead');
@@ -165,10 +166,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testInvisibleTaskIsRefused(callable $verb): void {
 		$task = $this->task();
 		$this->tasks->method('get')->with('t-1')->willReturn($task);

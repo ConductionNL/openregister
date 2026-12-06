@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -140,9 +141,7 @@ final class DraftServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider refusedKeys
-	 */
+	#[DataProvider('refusedKeys')]
 	public function testAMalformedOrReservedKeyIsRefusedBeforeAnythingIsStored(string $key, string $message): void {
 		$this->drafts->expects($this->never())->method('insert');
 

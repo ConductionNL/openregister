@@ -47,6 +47,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -169,10 +170,10 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $route The route.
 	 *
-	 * @dataProvider deliveryRoutes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveryRoutes')]
 	public function testDeliveryWithoutSession(callable $route): void {
 		$this->expectOutboxUntouched();
 		$response = $route($this->controller(uid: null, groups: $this->groupBackend(answer: true)));
@@ -185,10 +186,10 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $route The route.
 	 *
-	 * @dataProvider deliveryRoutes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deliveryRoutes')]
 	public function testDeliveryForNonAdmins(callable $route): void {
 		$this->expectOutboxUntouched();
 		$backends = [$this->groupBackend(answer: false), $this->groupBackend(answer: new Exception('ldap')), null];

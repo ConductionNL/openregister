@@ -9,6 +9,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -119,9 +120,7 @@ class PickOperatorTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedOperandIsRefused(mixed $args): void {
 		$this->expectException(EvaluationException::class);
 		$this->eval->evaluate(self::CASE, ['pick' => $args]);

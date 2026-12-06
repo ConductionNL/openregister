@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A fragment puts a conversation with a held call on a case, links it, and remove takes it away.
@@ -119,9 +120,8 @@ class ExampleSetTalkConversationsTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedConversations
 	 */
+	#[DataProvider('refusedConversations')]
 	public function testACheckRefusesAFaultyConversation(array $data, string $reason): void {
 		$this->caseWithConversations(rows: [['key' => 'bad', 'data' => $data]]);
 

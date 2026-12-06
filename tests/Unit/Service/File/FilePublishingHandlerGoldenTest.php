@@ -32,6 +32,7 @@ use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IServerContainer;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -108,9 +109,8 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 	 * @param string $method The handler method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPublishingMatchesGolden(string $name, string $method): void {
 		$actual = $this->runCase(case: self::corpus()[$name], method: $method);
 		$key = "$method $name";
