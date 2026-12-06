@@ -236,3 +236,9 @@ The `pages` workflow only runs on a push without [skip ci], or by hand. After me
 
 ## nextcloud-vue development goes through a merge queue (Ruben, 5 Dec 21:45Z)
 Do not merge into nextcloud-vue development yourself, and do not ask the coordinator to. Write `NEEDS-COORDINATOR MERGE PLEASE nextcloud-vue#<n>` in your log: the coordinator hands it to the app-lanes merge queue, which merges a batch and dispatches Release straight after, so the -dev package is actually published.
+
+## A pin never goes backwards (6 Dec)
+Two lanes write thematiq pins for the same demo (KC and KPB both for kvk). Before you write a NOTE PIN or FOR line, check that your ref contains the demo's current pin (`git merge-base --is-ancestor <current> <yours>`); if it doesn't, pin the newer one that contains both (usually the development head). A pin that goes backwards silently undoes another lane's visible fix in the movie.
+
+## When the GitHub API limit is exhausted
+All lanes share one token (5,000 core calls an hour). If `gh` returns 'API rate limit exceeded', use git over https (clone, fetch, ls-remote, merge-base) for reading, and wait for the reset (`gh api rate_limit` shows it and doesn't count against the limit) before gh pr / gh workflow calls. Don't loop on failing calls.
