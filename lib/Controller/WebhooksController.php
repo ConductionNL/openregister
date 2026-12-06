@@ -1653,7 +1653,7 @@ class WebhooksController extends Controller {
 	 * @throws DoesNotExistException When no log entry has this id; retry() answers 404.
 	 * @throws \Exception When reading or redelivering the log fails; retry() answers 500.
 	 */
-	private function retryLog(int $logId, bool $isAdmin=true): JSONResponse {
+	private function retryLog(int $logId, bool $isAdmin): JSONResponse {
 		$log = $this->webhookLogMapper->find($logId);
 		if ($isAdmin === false
 			&& $this->mayManage(webhook: $this->webhookMapper->find($log->getWebhook())) === false

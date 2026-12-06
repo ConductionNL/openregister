@@ -190,7 +190,7 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function confirm(string $id, string $confirmedBy): ?array {
-		return $this->settle(id: $id, by: $confirmedBy, fact: 'grant.confirmed');
+		return $this->settle(id: $id, secondAdmin: $confirmedBy, fact: 'grant.confirmed');
 	}//end confirm()
 
 	/**
@@ -206,34 +206,34 @@ class GrantHold implements GrantHoldInterface {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function reject(string $id, string $rejectedBy): ?array {
-		return $this->settle(id: $id, by: $rejectedBy, fact: 'grant.rejected');
+		return $this->settle(id: $id, secondAdmin: $rejectedBy, fact: 'grant.rejected');
 	}//end reject()
 
 	/**
 	 * Remove a held grant on a second administrator's word and record the outcome.
 	 *
-	 * @param string $id   The held grant.
-	 * @param string $by   The second administrator.
-	 * @param string $fact `grant.confirmed` or `grant.rejected`.
+	 * @param string $id          The held grant.
+	 * @param string $secondAdmin The second administrator.
+	 * @param string $fact        `grant.confirmed` or `grant.rejected`.
 	 *
 	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
 	 *
 	 * @throws InvalidArgumentException When the second administrator is the one who made the grant.
 	 */
-	private function settle(string $id, string $by, string $fact): ?array {
+	private function settle(string $id, string $secondAdmin, string $fact): ?array {
 		$all = $this->all();
 		if (isset($all[$id]) === false) {
 			return null;
 		}
 
 		$held = $all[$id];
-		if ($by === '' || $by === ($held['requestedBy'] ?? '')) {
+		if ($secondAdmin === '' || $secondAdmin === ($held['requestedBy'] ?? '')) {
 			throw new InvalidArgumentException('A held grant is settled by a different administrator than the one who made it.');
 		}
 
 		unset($all[$id]);
 		$this->store(held: $all);
-		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $by]));
+		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $secondAdmin]));
 
 		return $held;
 	}//end settle()
