@@ -1,1 +1,5 @@
 - 2026-12-06T09:49:52Z START live-4 run 1 (live-4-20261206T094942-676a64a3): repos openregister opencatalogi; archive first, then live tasks
+- 2026-12-06T09:55:06Z LIVE stack up: NC 34.0.6 + PostgreSQL 16.14 (embedded), OpenRegister main 15df17a3, opencatalogi development (build in place)
+- 2026-12-06T09:55:06Z LIVE re-check (no tick) openregister object-actions-declared-and-run 6.1, external-register-view-leaf 3.1, feature-toggle-surface 3.1, contacts-leaf-cases-panel 3.2, macro-flows-with-next-item 4.1: still no host page (evidence in the tasks.md lines)
+- 2026-12-06T09:55:06Z MERGED openregister#13047 (86a68053): dated re-check lines on those five tasks
+- 2026-12-06T09:55:06Z BLOCKED opencatalogi council-documents 4.2 (api.notubiz.nl and api.ibabs.eu refused by the sandbox network proxy, 000); publications 13 left: tilburg-woo-ui is the Softwarecatalogus UI (modules, koppelingen, beheer), out of bounds
