@@ -321,6 +321,12 @@ final class AnnotationVocabulary {
 		// every subsequent invite would answer 403 "does not allow", the
 		// same silent no-op class every entry above records.
 		'x-openregister-talk-participants',
+		// The profile fields an app manifest may copy into runtime.user,
+		// read by ManifestService beside the materialised calculations.
+		// Absent from this list setConfiguration() would drop it and only
+		// the default fields and materialised calculations would surface,
+		// the same silent no-op every entry above records.
+		'x-openregister-manifest-user-fields',
 		// An ordered classification vocabulary, the property carrying the
 		// label, group clearances, scope ceilings and a floor. Read by
 		// ClassificationScale, refused at save by

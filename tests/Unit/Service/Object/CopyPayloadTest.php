@@ -53,7 +53,7 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem B', 'tags' => ['a', 'b'], 'leverancier' => 'Conduction'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem B', 'tags' => ['a', 'b'], 'leverancier' => 'Conduction'], $body);
 	}//end testTheFieldsCarryOverAndTheOverridesWin()
 
 	/**
@@ -71,7 +71,7 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem A'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem A'], $body);
 	}//end testTheIdentityIsNeverCopied()
 
 	/**
@@ -86,6 +86,6 @@ final class CopyPayloadTest extends TestCase {
 			schema: $this->schema()
 		);
 
-		$this->assertSame(expected: ['naam' => 'Zaaksysteem A'], actual: $body);
+		$this->assertSame(['naam' => 'Zaaksysteem A'], $body);
 	}//end testAnOverrideCannotSetTheIdentity()
 }//end class

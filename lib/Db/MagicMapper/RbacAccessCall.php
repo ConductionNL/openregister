@@ -131,7 +131,7 @@ class RbacAccessCall {
 	 *
 	 * @return bool Nextcloud's verdict when one was set, else whether the caller is in the admin group.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function callerIsAdmin(): bool {
 		if ($this->administrator !== null) {

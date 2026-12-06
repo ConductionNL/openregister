@@ -27,6 +27,9 @@ namespace OCA\OpenRegister\Service\Hardening;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\GrantHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Authorization\AddedGrants;
 use OCP\IAppConfig;
 
@@ -44,7 +47,7 @@ use OCP\IAppConfig;
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
-class GrantHold {
+class GrantHold implements GrantHoldInterface {
 
 	/**
 	 * The app configuration key holding the threshold, in per cent.
@@ -91,15 +94,21 @@ class GrantHold {
 	/**
 	 * Hold an authorization edit when it adds a grant over the threshold.
 	 *
-	 * @param Register|Schema      $target      The register or schema being edited.
-	 * @param array<string, mixed> $document    The incoming document.
-	 * @param string               $requestedBy The administrator making the edit.
+	 * @param RegisterInterface|SchemaInterface $target      The register or schema being edited.
+	 * @param array<string, mixed>              $document    The incoming document.
+	 * @param string                            $requestedBy The administrator making the edit.
 	 *
 	 * @return array<string, mixed>|null The held grant, or null when the edit may go on.
 	 *
+	 * @throws InvalidArgumentException When the target is not a stored register or schema.
+	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
-	public function hold(Register|Schema $target, array $document, string $requestedBy): ?array {
+	public function hold(RegisterInterface|SchemaInterface $target, array $document, string $requestedBy): ?array {
+		if ($target instanceof Register === false && $target instanceof Schema === false) {
+			throw new InvalidArgumentException('A grant is held on a stored register or schema.');
+		}
+
 		$threshold = $this->threshold();
 		if ($threshold <= 0.0 || array_key_exists('authorization', $document) === false) {
 			return null;
@@ -181,7 +190,7 @@ class GrantHold {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function confirm(string $id, string $confirmedBy): ?array {
-		return $this->settle(id: $id, by: $confirmedBy, fact: 'grant.confirmed');
+		return $this->settle(id: $id, secondAdmin: $confirmedBy, fact: 'grant.confirmed');
 	}//end confirm()
 
 	/**
@@ -197,34 +206,34 @@ class GrantHold {
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
 	 */
 	public function reject(string $id, string $rejectedBy): ?array {
-		return $this->settle(id: $id, by: $rejectedBy, fact: 'grant.rejected');
+		return $this->settle(id: $id, secondAdmin: $rejectedBy, fact: 'grant.rejected');
 	}//end reject()
 
 	/**
 	 * Remove a held grant on a second administrator's word and record the outcome.
 	 *
-	 * @param string $id   The held grant.
-	 * @param string $by   The second administrator.
-	 * @param string $fact `grant.confirmed` or `grant.rejected`.
+	 * @param string $id          The held grant.
+	 * @param string $secondAdmin The second administrator.
+	 * @param string $fact        `grant.confirmed` or `grant.rejected`.
 	 *
 	 * @return array<string, mixed>|null The held grant, or null when there is none with that id.
 	 *
 	 * @throws InvalidArgumentException When the second administrator is the one who made the grant.
 	 */
-	private function settle(string $id, string $by, string $fact): ?array {
+	private function settle(string $id, string $secondAdmin, string $fact): ?array {
 		$all = $this->all();
 		if (isset($all[$id]) === false) {
 			return null;
 		}
 
 		$held = $all[$id];
-		if ($by === '' || $by === ($held['requestedBy'] ?? '')) {
+		if ($secondAdmin === '' || $secondAdmin === ($held['requestedBy'] ?? '')) {
 			throw new InvalidArgumentException('A held grant is settled by a different administrator than the one who made it.');
 		}
 
 		unset($all[$id]);
 		$this->store(held: $all);
-		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $by]));
+		$this->audit->accepted(change: new HardeningFact(fact: $fact, before: $held, after: ['id' => $id, 'by' => $secondAdmin]));
 
 		return $held;
 	}//end settle()

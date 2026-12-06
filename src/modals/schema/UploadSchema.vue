@@ -4,9 +4,9 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'uploadSchema'"
-		name="Upload Schema"
+		:name="t('openregister', 'Upload schema')"
 		size="normal"
 		noClose>
 		<NcNoteCard v-if="success" type="success">
@@ -54,14 +54,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				{{ t('openregister', 'Upload') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextField,
@@ -76,7 +76,7 @@ import { getTheme } from '../../services/getTheme.js'
 export default {
 	name: 'UploadSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcLoadingIcon,

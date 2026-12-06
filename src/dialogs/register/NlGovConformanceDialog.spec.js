@@ -28,6 +28,11 @@ jest.mock('@nextcloud/vue', () => ({
 	NcLoadingIcon: { name: 'NcLoadingIcon', template: '<span class="loading" />' },
 	NcNoteCard: { name: 'NcNoteCard', props: ['type'], template: '<div class="note"><slot /></div>' },
 }))
+// The dialog mounts CnDialog, the fleet dialog shell; serve it the NcDialog stand-in above under its own name.
+jest.mock('@conduction/nextcloud-vue', () => ({
+	...jest.requireActual('@conduction/nextcloud-vue'),
+	CnDialog: { ...jest.requireMock('@nextcloud/vue').NcDialog, name: 'CnDialog' },
+}))
 
 const report = {
 	ruleset: '2.2.1',

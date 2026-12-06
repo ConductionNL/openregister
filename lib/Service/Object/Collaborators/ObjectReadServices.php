@@ -39,7 +39,6 @@ final class ObjectReadServices {
 	 * @param GetObject       $getHandler      Handler for object retrieval.
 	 * @param RenderObject    $renderHandler   Handler for object rendering.
 	 * @param RelationHandler $relationHandler Handler for object relationships.
-	 * @param MetadataHandler $metadataHandler Handler for metadata operations.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
@@ -47,7 +46,6 @@ final class ObjectReadServices {
 		public readonly GetObject $getHandler,
 		public readonly RenderObject $renderHandler,
 		public readonly RelationHandler $relationHandler,
-		public readonly MetadataHandler $metadataHandler,
 	) {
 	}//end __construct()
 }//end class

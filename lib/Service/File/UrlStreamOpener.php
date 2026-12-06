@@ -15,7 +15,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\File;
 /**
  * The one place a URL is opened: 30 seconds, no redirects, any status read.
  *
- * @spec openspec/changes/files-create-from-url/specs
+ * @spec openspec/specs/file-actions/spec.md
  */
 class UrlStreamOpener {
 
@@ -53,7 +53,9 @@ class UrlStreamOpener {
 	 * @return array{stream: resource|null, status: int|null} The body stream and the HTTP status; a null
 	 *                                                         stream when the connection failed.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed connection is reported as a null stream, not as a PHP warning.
 	 */
 	public function open(string $url): array {
 		$stream = @fopen($url, 'rb', false, stream_context_create(self::OPTIONS));

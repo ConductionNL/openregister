@@ -71,7 +71,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 
 		$this->mapper = new AuditTrailMapper(
 			db: $this->database->idbConnection(),
-			services: new AuditTrailMapperServices(container: $this->createMock(originalClassName: ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(originalClassName: IUserSession::class), request: $this->createMock(originalClassName: IRequest::class))
+			services: new AuditTrailMapperServices(container: $this->createMock(ContainerInterface::class), logger: new NullLogger(), userSession: $this->createMock(IUserSession::class), request: $this->createMock(IRequest::class))
 		);
 
 		$rows = [
@@ -120,7 +120,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotInDropsTheActionsCaseInsensitively(): void {
-		$this->assertSame(expected: [1, 3, 5, 6], actual: $this->ids(filters: ['action' => ['notIn' => 'read']]));
+		$this->assertSame([1, 3, 5, 6], $this->ids(filters: ['action' => ['notIn' => 'read']]));
 	}//end testNotInDropsTheActionsCaseInsensitively()
 
 	/**
@@ -129,7 +129,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNotInKeepsRowsWithoutTheValue(): void {
-		$this->assertSame(expected: [1, 2, 4, 5, 6], actual: $this->ids(filters: ['user' => ['notIn' => 'System']]));
+		$this->assertSame([1, 2, 4, 5, 6], $this->ids(filters: ['user' => ['notIn' => 'System']]));
 	}//end testNotInKeepsRowsWithoutTheValue()
 
 	/**
@@ -144,7 +144,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 			'user' => ['notIn' => 'System'],
 		];
 
-		$this->assertSame(expected: [1, 5], actual: $this->ids(filters: $filters, limit: 2));
+		$this->assertSame([1, 5], $this->ids(filters: $filters, limit: 2));
 	}//end testTheExclusionsApplyBeforeTheLimit()
 
 	/**
@@ -153,7 +153,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testACommaSeparatedValueNamesSeveral(): void {
-		$this->assertSame(expected: [1, 5], actual: $this->ids(filters: ['action' => ['notIn' => 'read, update']]));
+		$this->assertSame([1, 5], $this->ids(filters: ['action' => ['notIn' => 'read, update']]));
 	}//end testACommaSeparatedValueNamesSeveral()
 
 	/**
@@ -162,7 +162,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlainListIsAnInList(): void {
-		$this->assertSame(expected: [3, 6], actual: $this->ids(filters: ['action' => ['update']]));
+		$this->assertSame([3, 6], $this->ids(filters: ['action' => ['update']]));
 	}//end testAPlainListIsAnInList()
 
 	/**
@@ -171,7 +171,7 @@ class AuditTrailNotInFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownOperatorIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->mapper->findTrail(ListQuery::unbounded(['action' => ['like' => 'read']], ['created' => 'DESC']));
 	}//end testAnUnknownOperatorIsRefused()

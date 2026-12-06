@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Handoff\HandoffService;
 use OCA\OpenRegister\Service\Handoff\HandoffSourceRef;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -78,9 +79,7 @@ class HandoffControllerGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider availabilityFailures
-	 */
+	#[DataProvider('availabilityFailures')]
 	public function testAvailabilityFailureMapping(Throwable $thrown, int $status, array $body): void {
 		$this->service->method('listAvailability')->willThrowException($thrown);
 		$this->logger->expects($status === 500 ? $this->once() : $this->never())
@@ -114,9 +113,7 @@ class HandoffControllerGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider executeResults
-	 */
+	#[DataProvider('executeResults')]
 	public function testExecuteSuccessStatus(array $result, int $status): void {
 		$this->service->expects($this->once())
 			->method('execute')
@@ -153,9 +150,7 @@ class HandoffControllerGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider executeFailures
-	 */
+	#[DataProvider('executeFailures')]
 	public function testExecuteFailureMapping(Throwable $thrown, int $status, array $body): void {
 		$this->service->method('execute')->willThrowException($thrown);
 		$this->logger->expects($status === 500 ? $this->once() : $this->never())

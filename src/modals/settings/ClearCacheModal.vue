@@ -1,7 +1,7 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="show"
-		name="Clear Cache"
+		:name="t('openregister', 'Clear cache')"
 		size="small"
 		:closable="!clearing"
 		:loading="clearing"

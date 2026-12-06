@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Unit\Resources;
 
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -45,9 +46,7 @@ class RapportageTemplatesTest extends TestCase {
 		return $cases;
 	}
 
-	/**
-	 * @dataProvider templateProvider
-	 */
+	#[DataProvider('templateProvider')]
 	public function testTemplateParsesAndCarriesOneDashboardObject(string $name, array $template): void {
 		$this->assertIsArray($template, "$name JSON must decode to an array");
 		$objects = $template['components']['objects'] ?? null;
@@ -66,9 +65,7 @@ class RapportageTemplatesTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider templateProvider
-	 */
+	#[DataProvider('templateProvider')]
 	public function testEveryWidgetPassesShapeValidation(string $name, array $template): void {
 		$widgets = $template['components']['objects'][0]['widgets'] ?? [];
 		$this->assertNotEmpty($widgets, "$name MUST declare at least one widget");

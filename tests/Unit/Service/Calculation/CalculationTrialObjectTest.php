@@ -39,8 +39,8 @@ class CalculationTrialObjectTest extends TestCase
 {
     private function schemaWith(array $properties): Schema
     {
-        $schema = $this->createPartialMock(Schema::class, ['getProperties']);
-        $schema->method('getProperties')->willReturn($properties);
+        $schema = new Schema();
+        $schema->setProperties($properties);
         return $schema;
     }//end schemaWith()
 

@@ -97,8 +97,8 @@ class MagicSearchHandlerNumericUuidFilterTest extends TestCase {
 	 * @return string[] Generated SQL conditions.
 	 */
 	private function invokeObjectFilters(array $query, array $properties, bool $isPostgres = true): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql');
 		$method->setAccessible(true);

@@ -5,14 +5,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
-		name="Analyze Schema Properties"
+	<CnDialog
+		:name="t('openregister', 'Analyze schema properties')"
 		size="large"
 		@update:open="handleDialogClose">
 		<NcNoteCard v-if="success" type="success">
 			<p>
-				Schema successfully updated with
-				{{ selectedProperties.length }} properties
+				{{ t('openregister', 'Schema successfully updated') }}.
+				{{ t('openregister', 'Properties') }}: {{ selectedProperties.length }}
 			</p>
 		</NcNoteCard>
 
@@ -114,7 +114,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<DatabaseSearch :size="20" />
 					</template>
-					Analyze Objects
+					{{ t('openregister', 'Analyze Objects') }}
 				</NcButton>
 
 				<NcButton
@@ -124,7 +124,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
-					Re-analyze
+					{{ t('openregister', 'Re-analyze') }}
 				</NcButton>
 			</div>
 
@@ -154,7 +154,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						}}</label>
 						<NcSelect
 							v-model="confidenceFilter"
-							inputLabel="Confidence Filter"
+							:inputLabel="t('openregister', 'Confidence Level')"
 							:options="confidenceFilterOptions" />
 					</div>
 
@@ -164,7 +164,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 						}}</label>
 						<NcSelect
 							v-model="typeFilter"
-							inputLabel="Type Filter"
+							:inputLabel="t('openregister', 'Property Type')"
 							:options="typeFilterOptions" />
 					</div>
 				</div>
@@ -323,7 +323,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 								}}</span>
 								<span class="detail-value"
 									>{{ suggestion.min_length }} -
-									{{ suggestion.max_length }} characters</span
+									{{ suggestion.max_length }}</span
 								>
 							</div>
 							<div
@@ -733,14 +733,14 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 				</div>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcProgressBar,
@@ -949,7 +949,7 @@ async function postPropertyUpdates(propertyUpdates) {
 export default {
 	name: 'ExploreSchema',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcButton,
 		NcProgressBar,

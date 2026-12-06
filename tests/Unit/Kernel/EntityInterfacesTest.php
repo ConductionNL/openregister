@@ -70,7 +70,7 @@ class EntityInterfacesTest extends TestCase {
 	 */
 	#[DataProvider('entities')]
 	public function testTheEntityImplementsItsInterface(string $entity, string $interface): void {
-		$this->assertInstanceOf(expected: $interface, actual: new $entity());
+		$this->assertInstanceOf($interface, new $entity());
 	}//end testTheEntityImplementsItsInterface()
 
 	/**
@@ -90,7 +90,7 @@ class EntityInterfacesTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: [], actual: $missing);
+		$this->assertSame([], $missing);
 	}//end testEveryColumnAccessorIsOnTheInterface()
 
 	/**
@@ -121,7 +121,7 @@ class EntityInterfacesTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $missing);
+		$this->assertSame([], $missing);
 	}//end testEveryExplicitPublicMethodIsOnTheInterface()
 
 	/**
@@ -130,13 +130,13 @@ class EntityInterfacesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTaskPerformerConstantsKeepTheirValues(): void {
-		$this->assertSame(expected: 'external', actual: Task::PERFORMER_EXTERNAL);
-		$this->assertSame(expected: 'party:', actual: Task::EXTERNAL_PARTY_PREFIX);
+		$this->assertSame('external', Task::PERFORMER_EXTERNAL);
+		$this->assertSame('party:', Task::EXTERNAL_PARTY_PREFIX);
 		$this->assertSame(
-			expected: ['user', 'group', 'agent', 'worker', 'external'],
-			actual: Task::PERFORMER_TYPES
+			['user', 'group', 'agent', 'worker', 'external'],
+			Task::PERFORMER_TYPES
 		);
-		$this->assertSame(expected: TaskInterface::PERFORMER_TYPES, actual: Task::PERFORMER_TYPES);
+		$this->assertSame(TaskInterface::PERFORMER_TYPES, Task::PERFORMER_TYPES);
 	}//end testTaskPerformerConstantsKeepTheirValues()
 
 	/**

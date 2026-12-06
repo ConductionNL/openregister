@@ -241,6 +241,11 @@ class ApiTokenSettingsController extends Controller {
 	 * @return JSONResponse The failure.
 	 */
 	private function storeFailure(string $action, Exception $e): JSONResponse {
+		$this->logger->error(
+			'[ApiTokenSettingsController] Failed to {action} API tokens',
+			['action' => $action, 'exception' => $e]
+		);
+
 		return new JSONResponse(
 			data: ['error' => 'Failed to ' . $action . ' API tokens: ' . $e->getMessage()],
 			statusCode: 500

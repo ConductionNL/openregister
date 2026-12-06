@@ -52,8 +52,8 @@ class QualityStatisticsListingGoldenTest extends TestCase {
 		$register->setSlug('reg');
 		$register->setSchemas([1]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-quality' => ['thresholds' => ['good' => 0.8, 'fair' => 0.5]]]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => ['thresholds' => ['good' => 0.8, 'fair' => 0.5]]]);
 
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);

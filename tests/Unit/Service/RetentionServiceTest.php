@@ -38,6 +38,7 @@ use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -105,8 +106,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setRetention([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'defaultNominatie' => 'vernietigen',
 			'defaultBewaartermijn' => 'P5Y',
@@ -140,8 +141,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setRetention([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'classification' => '4.1.2',
 		]);
@@ -172,8 +173,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setRetention([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'classification' => '4.1.2',
 		]);
@@ -202,8 +203,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setRetention([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'defaultNominatie' => 'vernietigen',
 			'defaultBewaartermijn' => 'P5Y',
@@ -258,8 +259,8 @@ class RetentionServiceTest extends TestCase {
 		$related->setObject(['ingangsdatum' => '2020-03-01']);
 		$this->objectMapper->method('find')->willReturn($related);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'ingangsdatum_besluit',
 			'sourceRelation' => 'besluit',
@@ -288,8 +289,8 @@ class RetentionServiceTest extends TestCase {
 			->with('first-uuid')
 			->willReturn($related);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'gerelateerde_zaak',
 			'sourceRelation' => 'zaken',
@@ -315,8 +316,8 @@ class RetentionServiceTest extends TestCase {
 
 		$this->objectMapper->method('find')->willThrowException(new \Exception('not found'));
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'ingangsdatum_besluit',
 			'sourceRelation' => 'besluit',
@@ -338,8 +339,8 @@ class RetentionServiceTest extends TestCase {
 		$object->setObject([]);
 		$object->setCreated(new \DateTime('2019-01-01'));
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'hoofdzaak',
 		]);
@@ -357,8 +358,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject(['vervaldatum' => '2022-12-31']);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'ander_datumkenmerk',
 			'sourceDateProperty' => 'vervaldatum',
@@ -380,8 +381,8 @@ class RetentionServiceTest extends TestCase {
 		$object->setObject([]);
 		$object->setCreated(new \DateTime('2019-01-01'));
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'afgehandeld',
 		]);
@@ -400,8 +401,8 @@ class RetentionServiceTest extends TestCase {
 		$object->setObject([]);
 		$object->setCreated(new \DateTime('2019-01-01'));
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'zomaar_iets',
 		]);
@@ -454,11 +455,11 @@ class RetentionServiceTest extends TestCase {
 	 * there is no migration, so a guard that only knew `transferred` would
 	 * unlock every record an existing install had already handed to an e-Depot.
 	 *
-	 * @dataProvider immutableSpellings
 	 *
 	 * @param string $stored   The spelling held in storage
 	 * @param string $expected The error code it must still produce
 	 */
+	#[DataProvider('immutableSpellings')]
 	public function testTheImmutabilityGuardKnowsBothVocabularies(string $stored, string $expected): void {
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefstatus' => $stored]);
@@ -486,10 +487,10 @@ class RetentionServiceTest extends TestCase {
 	 * The mirror of the test above: widening the guard until it matched
 	 * everything would pass that one and freeze every record in the install.
 	 *
-	 * @dataProvider liveSpellings
 	 *
 	 * @param string $stored The spelling held in storage
 	 */
+	#[DataProvider('liveSpellings')]
 	public function testALiveRecordIsNotImmutableInEitherVocabulary(string $stored): void {
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefstatus' => $stored]);
@@ -519,8 +520,8 @@ class RetentionServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setRetention([]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([]);
+		$schema = new Schema();
+		$schema->setArchive([]);
 
 		$result = $this->service->applyArchivalMetadata($object, $schema);
 		$retention = $result->getRetention();
@@ -681,8 +682,8 @@ class RetentionServiceTest extends TestCase {
 	 * @return Schema&MockObject The schema.
 	 */
 	private function clientSchema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'ander_datumkenmerk',
 			'sourceDateProperty' => 'relationshipEndedAt',
@@ -794,8 +795,8 @@ class RetentionServiceTest extends TestCase {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function testAChangedSourceRelationRecalculatesFromTheNewRelatedRecord(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn([
+		$schema = new Schema();
+		$schema->setArchive([
 			'enabled' => true,
 			'afleidingswijze' => 'gerelateerde_zaak',
 			'sourceRelation' => 'client',

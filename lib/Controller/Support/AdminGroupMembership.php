@@ -45,7 +45,7 @@ final class AdminGroupMembership {
 	 * @return bool True for a signed-in member of `admin`
 	 *
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public static function ofCaller(IUserSession $userSession, IGroupManager $groupManager): bool {
 		return AdministratorCheck::isAdministrator(groupManager: $groupManager, user: $userSession->getUser());

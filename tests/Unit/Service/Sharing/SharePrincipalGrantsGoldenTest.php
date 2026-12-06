@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 use OCA\OpenRegister\Service\Sharing\ShareGrantee;
 use OCA\OpenRegister\Service\Sharing\ShareListCheck;
 use OCA\OpenRegister\Service\Sharing\SharePrincipalDeriver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -88,9 +89,8 @@ class SharePrincipalGrantsGoldenTest extends TestCase {
 	 * @param bool                    $expected    The recorded outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testGrants(mixed $sharedWith, string $userId, array $groups, array $permissions, bool $expected): void {
 		$this->assertSame($expected, (new SharePrincipalDeriver())->grants(new ShareGrantee($userId, $groups), new ShareListCheck($sharedWith, $permissions)));
 	}//end testGrants()

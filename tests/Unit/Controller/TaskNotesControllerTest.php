@@ -98,9 +98,9 @@ class TaskNotesControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
-		$this->authorization = $this->createMock(originalClassName: TaskAuthorizationService::class);
-		$this->notes = $this->createMock(originalClassName: NoteService::class);
+		$this->tasks = $this->createMock(TaskService::class);
+		$this->authorization = $this->createMock(TaskAuthorizationService::class);
+		$this->notes = $this->createMock(NoteService::class);
 	}//end setUp()
 
 	/**
@@ -111,12 +111,12 @@ class TaskNotesControllerTest extends TestCase {
 	 * @return TaskNotesController The controller under test.
 	 */
 	private function controller(array $params = []): TaskNotesController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
 
 		return TaskNotesControllerFactory::create(
@@ -200,7 +200,7 @@ class TaskNotesControllerTest extends TestCase {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$absent = $this->controller()->index(uuid: 't-1');
 
-		$this->tasks = $this->createMock(originalClassName: TaskService::class);
+		$this->tasks = $this->createMock(TaskService::class);
 		$this->givenUnreadable();
 		$hidden = $this->controller()->index(uuid: 't-1');
 

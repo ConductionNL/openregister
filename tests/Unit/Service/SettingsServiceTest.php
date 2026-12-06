@@ -37,6 +37,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -1878,9 +1879,8 @@ class SettingsServiceTest extends TestCase {
 
 	/**
 	 * Serial and parallel runs re-save every object through the object service.
-	 *
-	 * @dataProvider massValidationModes
 	 */
+	#[DataProvider('massValidationModes')]
 	public function testMassValidateObjectsReSavesEveryObject(string $mode): void {
 		$objectMapper = $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class);
 		$objectMapper->method('countSearchObjects')->willReturn(2);

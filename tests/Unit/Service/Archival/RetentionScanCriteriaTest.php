@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 class RetentionScanCriteriaTest extends TestCase {
 
 	public function testOnlyAStrictFalseRejectsTheObject(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		$this->assertFalse((new RetentionScanCriteria(static fn (): bool => false, 3))->accepts($object));
 		$this->assertTrue((new RetentionScanCriteria(static fn (): bool => true, 3))->accepts($object));
@@ -44,7 +44,7 @@ class RetentionScanCriteriaTest extends TestCase {
 	}
 
 	public function testTheCallbackReceivesTheObjectAndTheRemainingBudgetIsKept(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$seen = null;
 		$criteria = new RetentionScanCriteria(
 			static function (ObjectEntity $candidate) use (&$seen): bool {

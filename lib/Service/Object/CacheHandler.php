@@ -37,10 +37,10 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCP\IAppConfig;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
-use OCP\IMemcache;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -197,9 +197,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Distributed cache for object names
 	 *
-	 * @var IMemcache|null
+	 * @var ICache|null
 	 */
-	private ?IMemcache $nameDistributedCache = null;
+	private ?ICache $nameDistributedCache = null;
 
 	/**
 	 * Cache hit statistics
@@ -220,9 +220,9 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Distributed cache for query results
 	 *
-	 * @var IMemcache|null
+	 * @var ICache|null
 	 */
-	private ?IMemcache $queryCache = null;
+	private ?ICache $queryCache = null;
 
 	/**
 	 * In-memory cache for frequently accessed query results
@@ -1157,12 +1157,12 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	/**
 	 * Clear a distributed cache, reporting a failure instead of raising it.
 	 *
-	 * @param IMemcache|null $cache   The cache, null when there is none.
-	 * @param array          $failure The warning's `message` and what it reports beside the error.
+	 * @param ICache|null $cache   The cache, null when there is none.
+	 * @param array       $failure The warning's `message` and what it reports beside the error.
 	 *
 	 * @return bool True when the cache was cleared.
 	 */
-	private function clearDistributed(?IMemcache $cache, array $failure): bool {
+	private function clearDistributed(?ICache $cache, array $failure): bool {
 		if ($cache === null) {
 			return false;
 		}

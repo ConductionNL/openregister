@@ -149,8 +149,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return string[]
 	 */
 	private function applyObject(array $filters, array $properties = self::PROPERTIES): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		$this->captured = [];
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
@@ -167,8 +167,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return string[]
 	 */
 	private function rawObject(array $query): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$connection = $this->createMock(IDBConnection::class);
 		$connection->method('quote')->willReturnCallback(static fn ($v) => "'{$v}'");
 
@@ -185,8 +185,8 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPathIntoAnUnreadablePropertyMatchesNothing(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 		$this->captured = [];
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');

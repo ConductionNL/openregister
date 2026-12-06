@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\File;
  * stream resource, is the content as given. The create pipeline and the
  * upload malware check share this, so the bytes scanned are the bytes written.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 final class PostedFileContent {
 
@@ -38,7 +38,7 @@ final class PostedFileContent {
 	 *
 	 * @return mixed The content to write.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	public function decoded(mixed $content): mixed {
 		if (is_resource($content) === true) {

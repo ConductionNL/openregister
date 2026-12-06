@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+ * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
  */
 
 declare(strict_types=1);

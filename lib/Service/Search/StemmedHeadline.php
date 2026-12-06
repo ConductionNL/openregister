@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * escapes it. Null when this database does not stem, nothing matched, or the
  * query failed.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 class StemmedHeadline {
 
@@ -78,7 +78,7 @@ class StemmedHeadline {
 	 *
 	 * @return string|null The marked text, or null.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function marked(string $text, string $search): ?string {
 		$configuration = $this->config->active();
@@ -117,7 +117,7 @@ class StemmedHeadline {
 	 *
 	 * @return string|null The passage with `<mark>` around each match, or null.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function passage(string $text, string $search, int $maxLength): ?string {
 		$marked = $this->marked(text: $text, search: $search);

@@ -122,10 +122,10 @@ class SchemasControllerIndexesTest extends TestCase {
 
 		$response = $this->controller->indexes(12);
 
-		self::assertSame(expected: 200, actual: $response->getStatus());
+		self::assertSame(200, $response->getStatus());
 		self::assertSame(
-			expected: ['results' => [['register' => 3, 'indexes' => [$sort]], ['register' => 5, 'indexes' => []]], 'textSearchIndex' => true],
-			actual: $response->getData()
+			['results' => [['register' => 3, 'indexes' => [$sort]], ['register' => 5, 'indexes' => []]], 'textSearchIndex' => true],
+			$response->getData()
 		);
 	}//end testTheIndexesOfEveryRegisterThatCarriesTheSchemaAreListed()
 
@@ -143,8 +143,8 @@ class SchemasControllerIndexesTest extends TestCase {
 
 		$response = $this->controller->indexes(12);
 
-		self::assertSame(expected: 200, actual: $response->getStatus());
-		self::assertSame(expected: ['results' => [], 'textSearchIndex' => false], actual: $response->getData());
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(['results' => [], 'textSearchIndex' => false], $response->getData());
 	}//end testTheListSaysWhenNoTextSearchIndexCanBeBuilt()
 
 	public function testAnUnknownSchemaIsNotFound(): void {

@@ -39,12 +39,12 @@ trait GuzzleClientServiceTrait {
 	 * @return IClientService The client service.
 	 */
 	private function guzzleClientService(array &$calls = []): IClientService {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('post')->willReturnCallback(
 			function (string $uri, array $options) use (&$calls): IResponse {
 				$calls[] = [$uri, $options];
 				$answer = (new Client())->post($uri, $options);
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(IResponse::class);
 				$response->method('getStatusCode')->willReturn($answer->getStatusCode());
 				$response->method('getBody')->willReturn((string)$answer->getBody());
 
@@ -52,7 +52,7 @@ trait GuzzleClientServiceTrait {
 			}
 		);
 
-		$service = $this->createMock(originalClassName: IClientService::class);
+		$service = $this->createMock(IClientService::class);
 		$service->method('newClient')->willReturn($client);
 
 		return $service;

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * the global {@see SchemaMapperInterface::find()} answer. Numeric ids and
  * uuids go straight to `find()`, unchanged.
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 final class SchemaRefInRegister {
 
@@ -51,7 +51,7 @@ final class SchemaRefInRegister {
 	 * @param RegisterMapperInterface|null $registers Reads a register named by id, uuid or slug; absent means only a
 	 *                                                Register entity scopes the lookup.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
@@ -71,7 +71,9 @@ final class SchemaRefInRegister {
 	 *
 	 * @throws DoesNotExistException When the global lookup finds nothing either.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior, as on SchemaMapper::find()
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function find(int|string $schemaRef, mixed $register, bool $_rbac = true, bool $_multitenancy = true): Schema {
 		$scoped = $this->inRegister(schemaRef: $schemaRef, register: $register, flags: [$_rbac, $_multitenancy]);
@@ -96,7 +98,9 @@ final class SchemaRefInRegister {
 	 *
 	 * @return Schema|null The register's schema; null for an id, a uuid, no register or a slug the register lacks.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior, as on SchemaMapper::find()
+	 *
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function findInRegister(int|string $schemaRef, mixed $register, bool $_rbac = true, bool $_multitenancy = true): ?Schema {
 		return $this->inRegister(schemaRef: $schemaRef, register: $register, flags: [$_rbac, $_multitenancy]);

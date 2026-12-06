@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
 use OCA\OpenRegister\Db\ObjectEntity;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -140,10 +141,10 @@ class CallerOrganisationsHoldTest extends TestCase {
 	}//end scopes()
 
 	/**
-	 * @dataProvider scopes
 	 *
 	 * @param array<int, string> $uuids
 	 */
+	#[DataProvider('scopes')]
 	public function testTheScopeHoldsTheRowAsTheReadFilterWould(string $mode, array $uuids, ?string $organisation, bool $held): void {
 		$this->assertSame($held, OrganisationScopeMembership::holds(['mode' => $mode, 'uuids' => $uuids], $organisation));
 	}

@@ -264,7 +264,7 @@ class FileTextController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the stored text, 400 on a bad body, 403 or 404 without access.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
 	public function provideFileText(int $fileId): JSONResponse {
 		$refusal = $this->refuseNonJsonBody(route: 'PUT /api/files/{fileId}/text');
@@ -458,37 +458,12 @@ class FileTextController extends Controller {
 			);
 
 			$fileNode = $this->fileService->getFileById($fileId);
-			$refusal  = $this->anonymizeRefusal(fileNode: $fileNode);
-			if ($refusal !== null) {
-				return $refusal;
+			$plan = $this->anonymizationPlan(fileId: $fileId, fileNode: $fileNode);
+			if ($plan instanceof JSONResponse) {
+				return $plan;
 			}
 
-			// The anonymised copy is a new file in the original's folder, so an
-			// object's file needs the object's addFiles right, not only read.
-			if ($this->fileAccess->objectAllowsAddingBeside(fileId: $fileId) === false) {
-				return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
-			}
-
-			$entities = $this->anonymizationEntities(fileId: $fileId);
-			if ($entities === []) {
-				return $this->anonymizeFailure(
-					message: 'No entities detected in this file. Run text extraction first.',
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
-
-			try {
-				[$entities, $profile] = $this->underProfile(entities: $entities);
-			} catch (InvalidArgumentException $unknownProfile) {
-				return $this->anonymizeFailure(message: $unknownProfile->getMessage(), statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
-			}
-
-			if ($entities === []) {
-				return $this->anonymizeFailure(
-					message: 'The redaction profile keeps every entity in this file visible; nothing to replace.',
-					statusCode: Http::STATUS_BAD_REQUEST
-				);
-			}
+			[$entities, $profile] = $plan;
 
 			// The anonymizeDocument call marks the relation rows itself, so this controller MUST NOT
 			// mark them again (a second UPDATE would overwrite anonymized_value).
@@ -528,6 +503,50 @@ class FileTextController extends Controller {
 			);
 		}//end try
 	}//end anonymizeFile()
+
+	/**
+	 * Check that a file may be anonymised and pick the entities to replace under the requested profile.
+	 *
+	 * @param int       $fileId   The file id.
+	 * @param File|null $fileNode The file node.
+	 *
+	 * @return JSONResponse|array The refusal, or [entities, profile].
+	 */
+	private function anonymizationPlan(int $fileId, ?File $fileNode): JSONResponse|array {
+		$refusal = $this->anonymizeRefusal(fileNode: $fileNode);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		// The anonymised copy is a new file in the original's folder, so an
+		// object's file needs the object's addFiles right, not only read.
+		if ($this->fileAccess->objectAllowsAddingBeside(fileId: $fileId) === false) {
+			return $this->anonymizeFailure(message: 'You may not add files to this file\'s folder', statusCode: Http::STATUS_FORBIDDEN);
+		}
+
+		$entities = $this->anonymizationEntities(fileId: $fileId);
+		if ($entities === []) {
+			return $this->anonymizeFailure(
+				message: 'No entities detected in this file. Run text extraction first.',
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		try {
+			[$entities, $profile] = $this->underProfile(entities: $entities);
+		} catch (InvalidArgumentException $unknownProfile) {
+			return $this->anonymizeFailure(message: $unknownProfile->getMessage(), statusCode: Http::STATUS_UNPROCESSABLE_ENTITY);
+		}
+
+		if ($entities === []) {
+			return $this->anonymizeFailure(
+				message: 'The redaction profile keeps every entity in this file visible; nothing to replace.',
+				statusCode: Http::STATUS_BAD_REQUEST
+			);
+		}
+
+		return [$entities, $profile];
+	}//end anonymizationPlan()
 
 	/**
 	 * Log a failed file-text action and answer 500.

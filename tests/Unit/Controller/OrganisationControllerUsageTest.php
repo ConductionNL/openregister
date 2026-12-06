@@ -155,7 +155,7 @@ class OrganisationControllerUsageTest extends TestCase {
 
 	public function testReadsThisHoursCountersFromApcuWhenItHoldsThem(): void {
 		if (self::apcuOn() === false) {
-			$this->markTestSkipped(message: 'APCu is not enabled for the CLI in this run.');
+			$this->markTestSkipped('APCu is not enabled for the CLI in this run.');
 		}
 
 		self::clearOrgCounters();
@@ -169,12 +169,12 @@ class OrganisationControllerUsageTest extends TestCase {
 
 		// The hour may roll over between store and read; then both counters read zero together.
 		if ($data['current']['period'] !== $bucket) {
-			$this->assertSame(expected: [0, 0], actual: [$data['current']['requests'], $data['current']['bandwidth']]);
+			$this->assertSame([0, 0], [$data['current']['requests'], $data['current']['bandwidth']]);
 			return;
 		}
 
-		$this->assertSame(expected: 7, actual: $data['current']['requests']);
-		$this->assertSame(expected: 2048, actual: $data['current']['bandwidth']);
+		$this->assertSame(7, $data['current']['requests']);
+		$this->assertSame(2048, $data['current']['bandwidth']);
 	}
 
 	public function testAMissingQuotaHasNoUtilisation(): void {

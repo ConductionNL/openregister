@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ConditionMatcher;
  * by construction. The part that reads who is asking cannot be answered for
  * everybody and is reported as relative instead.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 class GrantRuleFit {
 
@@ -72,7 +72,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{matchedOn: string[], relative: bool}|null The fit.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function fitOf(HeldRule $rule, array $envelope): ?array {
 		return $this->fitOfMatch(match: $rule->matchClause(), envelope: $envelope);
@@ -186,7 +186,7 @@ class GrantRuleFit {
 	 *
 	 * @return array{0: string, 1: string} The type and id.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function principalOf(string $principal, mixed $entry): array {
 		if (str_starts_with($principal, 'user:') === true) {
@@ -200,15 +200,8 @@ class GrantRuleFit {
 			return ['app', substr($principal, strlen('app:'))];
 		}
 
-		$entries = [$entry];
-		if (is_array($entry) === true && array_is_list($entry) === true) {
-			$entries = $entry;
-		}
-
-		foreach ($entries as $candidate) {
-			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
-				return ['user', $principal];
-			}
+		if (self::entryNamesUser(principal: $principal, entry: $entry) === true) {
+			return ['user', $principal];
 		}
 
 		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
@@ -217,4 +210,27 @@ class GrantRuleFit {
 
 		return ['group', $principal];
 	}//end principalOf()
+
+	/**
+	 * Whether the entry, or one of a role's holders, names the principal as a user (`{user: <id>}`).
+	 *
+	 * @param string $principal The principal.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return bool
+	 */
+	private static function entryNamesUser(string $principal, mixed $entry): bool {
+		$entries = [$entry];
+		if (is_array($entry) === true && array_is_list($entry) === true) {
+			$entries = $entry;
+		}
+
+		foreach ($entries as $candidate) {
+			if (is_array($candidate) === true && ($candidate['user'] ?? null) === $principal) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end entryNamesUser()
 }//end class

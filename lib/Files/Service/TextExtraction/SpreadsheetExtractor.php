@@ -116,7 +116,7 @@ class SpreadsheetExtractor {
 	 *
 	 * @return string The text of every sheet, or '' when no sheet holds a value.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function readBytes(string $content): string {
 		return $this->readText(content: $content);
@@ -131,6 +131,8 @@ class SpreadsheetExtractor {
 	 * @param string $content The file bytes.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PhpSpreadsheet only offers reader detection as a static factory.
 	 */
 	private function readText(string $content): string {
 		$tempFile = tmpfile();

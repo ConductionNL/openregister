@@ -100,10 +100,10 @@ final class DeletedControllerCascadeRestoreTest extends TestCase {
 
 	private function controller(bool $withCascade=true): DeletedController {
 		$deletion = new DeletionServiceBundle(
-			$this->createMock(originalClassName: DeletionWindowService::class),
-			$this->createMock(originalClassName: DestroyRightService::class),
-			$this->createMock(originalClassName: RetentionClockService::class),
-			new DestructionServices($this->createMock(originalClassName: DestructionScopeService::class), $this->createMock(originalClassName: DestructionRecorder::class)),
+			$this->createMock(DeletionWindowService::class),
+			$this->createMock(DestroyRightService::class),
+			$this->createMock(RetentionClockService::class),
+			new DestructionServices($this->createMock(DestructionScopeService::class), $this->createMock(DestructionRecorder::class)),
 			$withCascade === true ? $this->cascade : null,
 		);
 

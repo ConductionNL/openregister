@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskRelation;
 use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -245,10 +246,10 @@ class TaskBuilderGoldenTest extends TestCase {
 	}//end refused()
 
 	/**
-	 * @dataProvider refused
 	 *
 	 * @param array<string, mixed> $data
 	 */
+	#[DataProvider('refused')]
 	public function testRefusals(array $data, string $message): void {
 		$this->expectException(TaskValidationException::class);
 		$this->expectExceptionMessage($message);

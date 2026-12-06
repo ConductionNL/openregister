@@ -107,8 +107,8 @@ class SettingsConnectionReportTest extends TestCase {
 	protected function setUp(): void {
 		$this->reports = [];
 		$this->refreshes = [];
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->reporter = $this->getMockBuilder(className: ConnectionReporter::class)
+		$this->request = $this->createMock(IRequest::class);
+		$this->reporter = $this->getMockBuilder(ConnectionReporter::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['report', 'refreshFromSave'])
 			->getMock();
@@ -134,7 +134,7 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return LlmSettingsController
 	 */
 	private function llmController(?array $saved): LlmSettingsController {
-		$settings = $this->createMock(originalClassName: SettingsService::class);
+		$settings = $this->createMock(SettingsService::class);
 		if ($saved === null) {
 			$settings->method('updateLLMSettingsOnly')->willThrowException(new RuntimeException('disk full'));
 		} else {
@@ -146,11 +146,11 @@ class SettingsConnectionReportTest extends TestCase {
 		return LlmSettingsControllerFactory::create(
 			appName: 'openregister',
 			request: $this->request,
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class),
+			db: $this->createMock(IDBConnection::class),
+			container: $this->createMock(ContainerInterface::class),
 			settingsService: $settings,
-			vectorizationService: $this->createMock(originalClassName: VectorizationService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			vectorizationService: $this->createMock(VectorizationService::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $this->reporter
 		);
 	}//end llmController()
@@ -163,10 +163,10 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAnLlmSaveWithoutProvidersReportsUnconfigured(): void {
 		$response = $this->llmController(saved: ['chatProvider' => null, 'embeddingProvider' => null])->updateLLMSettings();
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertCount(expectedCount: 1, haystack: $this->reports);
-		$this->assertSame(expected: ['llm', 'unconfigured'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: '503', haystack: $this->reports[0][2]);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertCount(1, $this->reports);
+		$this->assertSame(['llm', 'unconfigured'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('503', $this->reports[0][2]);
 	}//end testAnLlmSaveWithoutProvidersReportsUnconfigured()
 
 	/**
@@ -177,10 +177,10 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAnLlmSaveWithBothProvidersReportsConfigured(): void {
 		$this->llmController(saved: ['chatProvider' => 'openai', 'embeddingProvider' => 'ollama'])->updateLLMSettings();
 
-		$this->assertSame(expected: ['llm', 'configured'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'openai', haystack: $this->reports[0][2]);
-		$this->assertStringContainsString(needle: 'ollama', haystack: $this->reports[0][2]);
-		$this->assertStringContainsString(needle: 'not tested', haystack: $this->reports[0][2]);
+		$this->assertSame(['llm', 'configured'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('openai', $this->reports[0][2]);
+		$this->assertStringContainsString('ollama', $this->reports[0][2]);
+		$this->assertStringContainsString('not tested', $this->reports[0][2]);
 	}//end testAnLlmSaveWithBothProvidersReportsConfigured()
 
 	/**
@@ -191,8 +191,8 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAnLlmSaveWithOneProviderReportsLimited(): void {
 		$this->llmController(saved: ['chatProvider' => 'fireworks', 'embeddingProvider' => 'none'])->updateLLMSettings();
 
-		$this->assertSame(expected: ['llm', 'limited'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'fireworks', haystack: $this->reports[0][2]);
+		$this->assertSame(['llm', 'limited'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('fireworks', $this->reports[0][2]);
 	}//end testAnLlmSaveWithOneProviderReportsLimited()
 
 	/**
@@ -203,8 +203,8 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAFailedLlmSaveReportsNothing(): void {
 		$response = $this->llmController(saved: null)->updateLLMSettings();
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
-		$this->assertSame(expected: [], actual: $this->reports);
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame([], $this->reports);
 	}//end testAFailedLlmSaveReportsNothing()
 
 	/**
@@ -216,7 +216,7 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return ApiTokenSettingsController
 	 */
 	private function tokenController(string $savedToken, ?IClient $client = null): ApiTokenSettingsController {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'github_api_token' => $savedToken,
@@ -224,7 +224,7 @@ class SettingsConnectionReportTest extends TestCase {
 			}
 		);
 
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		if ($client !== null) {
 			$clientService->method('newClient')->willReturn($client);
 		}
@@ -233,9 +233,9 @@ class SettingsConnectionReportTest extends TestCase {
 			appName: 'openregister',
 			request: $this->request,
 			config: $config,
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
+			settingsService: $this->createMock(SettingsService::class),
 			clientService: $clientService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $this->reporter
 		);
 	}//end tokenController()
@@ -256,9 +256,9 @@ class SettingsConnectionReportTest extends TestCase {
 
 		$response = $this->tokenController(savedToken: '')->saveApiTokens();
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: [['github_api_token', 'gitlab_api_url']], actual: $this->refreshes);
-		$this->assertSame(expected: [], actual: $this->reports);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame([['github_api_token', 'gitlab_api_url']], $this->refreshes);
+		$this->assertSame([], $this->reports);
 	}//end testATokenSaveRefreshesTheWrittenKeys()
 
 	/**
@@ -267,18 +267,18 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testATestOfTheSavedTokenReports(): void {
-		$body = $this->createMock(originalClassName: IResponse::class);
+		$body = $this->createMock(IResponse::class);
 		$body->method('getBody')->willReturn('{"login":"conduction-bot"}');
 		$body->method('getHeader')->willReturn('repo');
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($body);
 		$this->request->method('getParams')->willReturn([]);
 
 		$response = $this->tokenController(savedToken: 'ghp_saved', client: $client)->testGitHubToken();
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: ['github', 'configured'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'conduction-bot', haystack: $this->reports[0][2]);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['github', 'configured'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('conduction-bot', $this->reports[0][2]);
 	}//end testATestOfTheSavedTokenReports()
 
 	/**
@@ -287,15 +287,15 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingTestOfTheSavedTokenReportsAnError(): void {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('401 Bad credentials'));
 		$this->request->method('getParams')->willReturn(['token' => 'ghp_saved']);
 
 		$response = $this->tokenController(savedToken: 'ghp_saved', client: $client)->testGitHubToken();
 
-		$this->assertSame(expected: 400, actual: $response->getStatus());
-		$this->assertSame(expected: ['github', 'error'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: '401', haystack: $this->reports[0][2]);
+		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(['github', 'error'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('401', $this->reports[0][2]);
 	}//end testAFailingTestOfTheSavedTokenReportsAnError()
 
 	/**
@@ -304,13 +304,13 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return void
 	 */
 	public function testATestOfAnUnsavedTokenReportsNothing(): void {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('401 Bad credentials'));
 		$this->request->method('getParams')->willReturn(['token' => 'ghp_typed']);
 
 		$this->tokenController(savedToken: 'ghp_saved', client: $client)->testGitHubToken();
 
-		$this->assertSame(expected: [], actual: $this->reports);
+		$this->assertSame([], $this->reports);
 	}//end testATestOfAnUnsavedTokenReportsNothing()
 
 	/**
@@ -321,10 +321,10 @@ class SettingsConnectionReportTest extends TestCase {
 	 * @return EdepotSettingsController
 	 */
 	private function edepotController(bool|RuntimeException $outcome): EdepotSettingsController {
-		$transfer = $this->createMock(originalClassName: EdepotTransferService::class);
+		$transfer = $this->createMock(EdepotTransferService::class);
 		$transfer->method('getTransportConfig')->willReturn(['transport' => 'rest_api']);
 
-		$rest = $this->createMock(originalClassName: RestApiTransport::class);
+		$rest = $this->createMock(RestApiTransport::class);
 		$rest->method('getName')->willReturn('rest_api');
 		if ($outcome instanceof RuntimeException) {
 			$rest->method('testConnection')->willThrowException($outcome);
@@ -335,12 +335,12 @@ class SettingsConnectionReportTest extends TestCase {
 		return EdepotSettingsControllerFactory::create(
 			appName: 'openregister',
 			request: $this->request,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			transferService: $transfer,
-			sftpTransport: $this->createMock(originalClassName: SftpTransport::class),
+			sftpTransport: $this->createMock(SftpTransport::class),
 			restTransport: $rest,
-			ocTransport: $this->createMock(originalClassName: OpenConnectorTransport::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			ocTransport: $this->createMock(OpenConnectorTransport::class),
+			logger: $this->createMock(LoggerInterface::class),
 			connectionReporter: $this->reporter
 		);
 	}//end edepotController()
@@ -353,9 +353,9 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAPassingEdepotTestReportsConfigured(): void {
 		$response = $this->edepotController(outcome: true)->testEdepotConnection();
 
-		$this->assertTrue(condition: $response->getData()['success']);
-		$this->assertSame(expected: ['edepot', 'configured'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'rest_api', haystack: $this->reports[0][2]);
+		$this->assertTrue($response->getData()['success']);
+		$this->assertSame(['edepot', 'configured'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('rest_api', $this->reports[0][2]);
 	}//end testAPassingEdepotTestReportsConfigured()
 
 	/**
@@ -366,8 +366,8 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAFailingEdepotTestReportsAnError(): void {
 		$response = $this->edepotController(outcome: false)->testEdepotConnection();
 
-		$this->assertFalse(condition: $response->getData()['success']);
-		$this->assertSame(expected: ['edepot', 'error'], actual: array_slice($this->reports[0], 0, 2));
+		$this->assertFalse($response->getData()['success']);
+		$this->assertSame(['edepot', 'error'], array_slice($this->reports[0], 0, 2));
 	}//end testAFailingEdepotTestReportsAnError()
 
 	/**
@@ -378,8 +378,8 @@ class SettingsConnectionReportTest extends TestCase {
 	public function testAThrowingEdepotTestReportsTheReason(): void {
 		$response = $this->edepotController(outcome: new RuntimeException('connection refused'))->testEdepotConnection();
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
-		$this->assertSame(expected: ['edepot', 'error'], actual: array_slice($this->reports[0], 0, 2));
-		$this->assertStringContainsString(needle: 'connection refused', haystack: $this->reports[0][2]);
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['edepot', 'error'], array_slice($this->reports[0], 0, 2));
+		$this->assertStringContainsString('connection refused', $this->reports[0][2]);
 	}//end testAThrowingEdepotTestReportsTheReason()
 }//end class

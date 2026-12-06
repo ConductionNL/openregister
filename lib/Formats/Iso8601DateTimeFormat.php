@@ -68,7 +68,7 @@ class Iso8601DateTimeFormat implements Format {
 	 */
 	private const ISO8601_DATETIME_PATTERN = '/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])'
 		. 'T([01][0-9]|2[0-3]):([0-5][0-9])(:([0-5][0-9]|60)(\.[0-9]+)?)?'
-		. '(Z|(\+|-)([01][0-9]|2[0-3]):([0-5][0-9]))?$/i';
+		. '(Z|(\+|-)([01][0-9]|2[0-3]):([0-5][0-9]))?$/iD';
 
 	/**
 	 * Validates if a given value is an ISO 8601 date-time with optional seconds/timezone

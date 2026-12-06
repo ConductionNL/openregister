@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
 use OCA\OpenRegister\Service\Import\BaseImportRollback;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
+use OCA\OpenRegister\Service\Import\NocoDbConnection;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
@@ -175,6 +176,13 @@ class ImportPreviewController extends Controller {
 	private readonly ?BaseImportRollback $baseRollback;
 
 	/**
+	 * Reads a running NocoDB base with a personal token, or null where a test built the controller without it.
+	 *
+	 * @var NocoDbConnection|null
+	 */
+	private readonly ?NocoDbConnection $baseConnection;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request HTTP request.
@@ -196,6 +204,7 @@ class ImportPreviewController extends Controller {
 		$this->basePlanner = $services->domain->basePlanner;
 		$this->baseRun = $services->domain->baseRun;
 		$this->baseRollback = $services->domain->baseRollback;
+		$this->baseConnection = $services->domain->baseConnection;
 		$this->logger = $services->logger;
 	}//end __construct()
 
@@ -355,23 +364,26 @@ class ImportPreviewController extends Controller {
 			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
 		}
 
-		$uploadedFile = $this->request->getUploadedFile('file');
-		if ($uploadedFile === null || ($uploadedFile['tmp_name'] ?? '') === '') {
-			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
-		}
-
 		if ($this->basePlanner === null) {
 			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
 		}
 
+		$source = null;
 		try {
+			$source = $this->baseSource();
+			if ($source instanceof JSONResponse) {
+				return $source;
+			}
+
 			return new JSONResponse(
-				data: $this->basePlanner->plan(format: (string)$this->request->getParam('format', 'baserow'), filePath: (string)$uploadedFile['tmp_name'])
+				data: $this->basePlanner->plan(format: (string)$this->request->getParam('format', 'baserow'), filePath: $source['path'])
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (Throwable $exception) {
 			return new JSONResponse(data: ['error' => 'The base could not be read'], statusCode: 500);
+		} finally {
+			self::forget(source: $source);
 		}
 	}//end proposeBase()
 
@@ -401,11 +413,6 @@ class ImportPreviewController extends Controller {
 			return new JSONResponse(data: ['error' => 'Only administrators may create registers, so only they may import a whole base'], statusCode: 403);
 		}
 
-		$uploadedFile = $this->request->getUploadedFile('file');
-		if ($uploadedFile === null || ($uploadedFile['tmp_name'] ?? '') === '') {
-			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
-		}
-
 		if ($this->baseRun === null) {
 			return new JSONResponse(data: ['error' => 'Importing a whole base is not available'], statusCode: 503);
 		}
@@ -419,11 +426,17 @@ class ImportPreviewController extends Controller {
 			return new JSONResponse(data: ['error' => 'The proposal changes are not valid JSON'], statusCode: 400);
 		}
 
+		$source = null;
 		try {
+			$source = $this->baseSource();
+			if ($source instanceof JSONResponse) {
+				return $source;
+			}
+
 			$job = $this->baseRun->queue(
 				uid: $uid,
 				format: (string)$this->request->getParam('format', 'baserow'),
-				filePath: (string)$uploadedFile['tmp_name'],
+				filePath: $source['path'],
 				overrides: $overrides,
 				policy: $this->request->getParam('policy'),
 				trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
@@ -431,10 +444,66 @@ class ImportPreviewController extends Controller {
 			);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
+		} finally {
+			self::forget(source: $source);
 		}
 
 		return new JSONResponse(data: $job, statusCode: 202);
 	}//end confirmBase()
+
+	/**
+	 * Where the base comes from: the uploaded export, or a NocoDB base read with a personal token.
+	 *
+	 * The token is a request parameter only: it is passed to the connection
+	 * and never stored or logged. The base read through it lands in a
+	 * temporary file that forget() removes after the call.
+	 *
+	 * @return array{path: string, temporary: bool}|JSONResponse The file to read, or 400.
+	 *
+	 * @throws InvalidArgumentException When NocoDB refuses or the input is incomplete.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 */
+	private function baseSource(): array|JSONResponse {
+		$uploadedFile = $this->request->getUploadedFile('file');
+		if ($uploadedFile !== null && ($uploadedFile['tmp_name'] ?? '') !== '') {
+			return ['path' => (string)$uploadedFile['tmp_name'], 'temporary' => false];
+		}
+
+		$token = (string)$this->request->getParam('token', '');
+		if ($token === '' || strtolower((string)$this->request->getParam('format', '')) !== 'nocodb') {
+			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
+		}
+
+		if ($this->baseConnection === null) {
+			return new JSONResponse(data: ['error' => 'Reading a base over its connection is not available'], statusCode: 503);
+		}
+
+		return [
+			'path'      => $this->baseConnection->export(
+				address: (string)$this->request->getParam('address', ''),
+				baseId: (string)$this->request->getParam('baseId', ''),
+				token: $token
+			),
+			'temporary' => true,
+		];
+	}//end baseSource()
+
+	/**
+	 * Remove the temporary file a connection wrote.
+	 *
+	 * @param array{path: string, temporary: bool}|JSONResponse|null $source The source baseSource() gave.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
+	 */
+	private static function forget(array|JSONResponse|null $source): void {
+		if (is_array($source) === true && $source['temporary'] === true && is_file($source['path']) === true) {
+			@unlink($source['path']);
+		}
+	}//end forget()
 
 	/**
 	 * Roll a completed whole-base import back within seven days: the objects it
@@ -444,7 +513,7 @@ class ImportPreviewController extends Controller {
 	 *
 	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	#[NoAdminRequired]
 	public function rollbackBase(int $id): JSONResponse {

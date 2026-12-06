@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\File;
  * UNAVAILABLE and UNCHECKED are kept apart only for the log line: the gate
  * refuses both the same way, because a scan that did not happen is not a pass.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 final class AntivirusScan {
 

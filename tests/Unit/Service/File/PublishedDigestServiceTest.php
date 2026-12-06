@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 
 declare(strict_types=1);
@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCP\Files\File;
 use OCP\FilesMetadata\Exceptions\FilesMetadataNotFoundException;
 use OCP\FilesMetadata\IFilesMetadataManager;
@@ -86,7 +88,7 @@ class PublishedDigestServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->madePublic = false;
 
-		$this->service = new PublishedDigestService($this->digests, $this->auditTrails, $this->metadataManager, $this->db, $this->logger);
+		$this->service = new PublishedDigestService($this->digests, new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrails), $this->metadataManager), $this->db, $this->logger);
 	}//end setUp()
 
 	public function testAFileThatThrowsOnOpenIsNotPublished(): void {

@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * person's capacity from this policy; the settings that hold it belong to
  * Configuration, which binds its settings handler to this contract.
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
  */
 interface CapacityPolicyReaderInterface {
 
@@ -37,7 +37,7 @@ interface CapacityPolicyReaderInterface {
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.1
 	 */
 	public function capacityPolicy(): CapacityPolicy;
 }//end interface

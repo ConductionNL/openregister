@@ -94,7 +94,7 @@ class DeclarationNarrowingTest extends TestCase {
 			['method' => 'POST', 'pathPattern' => '/repos/*/issues'],
 		]);
 
-		self::assertNull(actual: (new DeclarationNarrowing())->narrowingError(entry: $entry, catalogue: self::catalogue()));
+		self::assertNull((new DeclarationNarrowing())->narrowingError(entry: $entry, catalogue: self::catalogue()));
 	}//end testNarrowerDeclarationHasNoError()
 
 	/**
@@ -109,8 +109,8 @@ class DeclarationNarrowingTest extends TestCase {
 		$missing = self::entry(rules: []);
 		unset($missing['extends']);
 
-		self::assertSame(expected: 'extends names no reviewed provider', actual: $narrowing->narrowingError(entry: $unknown, catalogue: self::catalogue()));
-		self::assertSame(expected: 'extends names no reviewed provider', actual: $narrowing->narrowingError(entry: $missing, catalogue: self::catalogue()));
+		self::assertSame('extends names no reviewed provider', $narrowing->narrowingError(entry: $unknown, catalogue: self::catalogue()));
+		self::assertSame('extends names no reviewed provider', $narrowing->narrowingError(entry: $missing, catalogue: self::catalogue()));
 	}//end testUnknownOrMissingBaseIsRefused()
 
 	/**
@@ -123,12 +123,12 @@ class DeclarationNarrowingTest extends TestCase {
 		$rule = [['method' => 'GET', 'pathPattern' => '/x']];
 
 		self::assertSame(
-			expected: 'extends names a provider that cannot be narrowed',
-			actual: $narrowing->narrowingError(entry: self::entry(rules: $rule, extends: 'vault'), catalogue: self::catalogue())
+			'extends names a provider that cannot be narrowed',
+			$narrowing->narrowingError(entry: self::entry(rules: $rule, extends: 'vault'), catalogue: self::catalogue())
 		);
 		self::assertSame(
-			expected: 'extends names a provider that cannot be narrowed',
-			actual: $narrowing->narrowingError(entry: self::entry(rules: $rule, extends: 'oauth'), catalogue: self::catalogue())
+			'extends names a provider that cannot be narrowed',
+			$narrowing->narrowingError(entry: self::entry(rules: $rule, extends: 'oauth'), catalogue: self::catalogue())
 		);
 	}//end testInjectOnlyAndKindProvidersCannotBeNarrowed()
 
@@ -145,8 +145,8 @@ class DeclarationNarrowingTest extends TestCase {
 		$scheme['authScheme'] = 'basic';
 
 		$refusal = 'extends must keep the base baseUrl and authScheme';
-		self::assertSame(expected: $refusal, actual: $narrowing->narrowingError(entry: $url, catalogue: self::catalogue()));
-		self::assertSame(expected: $refusal, actual: $narrowing->narrowingError(entry: $scheme, catalogue: self::catalogue()));
+		self::assertSame($refusal, $narrowing->narrowingError(entry: $url, catalogue: self::catalogue()));
+		self::assertSame($refusal, $narrowing->narrowingError(entry: $scheme, catalogue: self::catalogue()));
 	}//end testChangedBaseUrlOrAuthSchemeIsRefused()
 
 	/**
@@ -158,12 +158,12 @@ class DeclarationNarrowingTest extends TestCase {
 		$narrowing = new DeclarationNarrowing();
 
 		self::assertSame(
-			expected: 'the rule GET /users/* is not narrower than the base',
-			actual: $narrowing->narrowingError(entry: self::entry(rules: [['method' => 'GET', 'pathPattern' => '/users/*']]), catalogue: self::catalogue())
+			'the rule GET /users/* is not narrower than the base',
+			$narrowing->narrowingError(entry: self::entry(rules: [['method' => 'GET', 'pathPattern' => '/users/*']]), catalogue: self::catalogue())
 		);
 		self::assertSame(
-			expected: 'the rule DELETE /repos/x is not narrower than the base',
-			actual: $narrowing->narrowingError(entry: self::entry(rules: [['method' => 'DELETE', 'pathPattern' => '/repos/x']]), catalogue: self::catalogue())
+			'the rule DELETE /repos/x is not narrower than the base',
+			$narrowing->narrowingError(entry: self::entry(rules: [['method' => 'DELETE', 'pathPattern' => '/repos/x']]), catalogue: self::catalogue())
 		);
 	}//end testWiderRuleIsNamed()
 
@@ -174,8 +174,8 @@ class DeclarationNarrowingTest extends TestCase {
 	 */
 	public function testBaseWithoutRuleListCoversNothing(): void {
 		self::assertSame(
-			expected: 'the rule GET /x is not narrower than the base',
-			actual: (new DeclarationNarrowing())->narrowingError(
+			'the rule GET /x is not narrower than the base',
+			(new DeclarationNarrowing())->narrowingError(
 				entry: self::entry(rules: [['method' => 'GET', 'pathPattern' => '/x']], extends: 'norules'),
 				catalogue: self::catalogue()
 			)
@@ -224,6 +224,6 @@ class DeclarationNarrowingTest extends TestCase {
 	 */
 	#[DataProvider('patterns')]
 	public function testCovers(string $base, string $declared, bool $expected): void {
-		self::assertSame(expected: $expected, actual: (new DeclarationNarrowing())->covers(basePattern: $base, declaredPattern: $declared));
+		self::assertSame($expected, (new DeclarationNarrowing())->covers(basePattern: $base, declaredPattern: $declared));
 	}//end testCovers()
 }//end class

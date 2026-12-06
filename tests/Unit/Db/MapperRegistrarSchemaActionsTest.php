@@ -105,13 +105,13 @@ class MapperRegistrarSchemaActionsTest extends TestCase {
 	 * @return SchemaMapper
 	 */
 	private function registeredMapper(): SchemaMapper {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
-		$macros = $this->createMock(originalClassName: MacroActionValidator::class);
+		$macros = $this->createMock(MacroActionValidator::class);
 		$macros->method('refusals')->willReturn([]);
 
 		$services = [
@@ -121,10 +121,10 @@ class MapperRegistrarSchemaActionsTest extends TestCase {
 		];
 		$dispatcher = new ProcessDeclarationChecksDispatcher(objectActions: $services[ObjectActionValidatorInterface::class]);
 		$services['OCP\EventDispatcher\IEventDispatcher'] = $dispatcher;
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$services) {
-				$services[$id] ??= $this->createMock(originalClassName: $id);
+				$services[$id] ??= $this->createMock($id);
 				return $services[$id];
 			}
 		);

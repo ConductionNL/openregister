@@ -47,7 +47,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		FlowWiring::register(context: $context);
 
 		$doubles   = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
 				if (isset($doubles[$id]) === true) {
@@ -58,7 +58,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 				if ($class->isFinal() === true) {
 					$doubles[$id] = $class->newInstanceWithoutConstructor();
 				} else {
-					$doubles[$id] = $this->createMock(originalClassName: $id);
+					$doubles[$id] = $this->createMock($id);
 				}
 
 				return $doubles[$id];
@@ -67,7 +67,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 
 		$names = [LifecycleActionContext::class, AutoTransitionPass::class, TaskInboxService::class, PortalPartyResolver::class, TaskService::class, FlowLinkService::class];
 		foreach ($names as $name) {
-			$this->assertInstanceOf(expected: $name, actual: $context->factories[$name]($container), message: $name);
+			$this->assertInstanceOf($name, $context->factories[$name]($container), $name);
 		}
 	}//end testEachFactoryBuildsItsService()
 
@@ -82,7 +82,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		FlowWiring::register(context: $context);
 
 		$asked     = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$asked) {
 				$asked[] = $id;
@@ -91,15 +91,15 @@ final class FlowWiringTaskServicesTest extends TestCase {
 					return $class->newInstanceWithoutConstructor();
 				}
 
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
 		$inbox = $context->factories[TaskInboxService::class]($container);
 
-		$this->assertContains(needle: TaskSubstitution::class, haystack: $asked);
+		$this->assertContains(TaskSubstitution::class, $asked);
 		$property = new \ReflectionProperty(TaskInboxService::class, 'substitution');
-		$this->assertInstanceOf(expected: TaskSubstitution::class, actual: $property->getValue($inbox));
+		$this->assertInstanceOf(TaskSubstitution::class, $property->getValue($inbox));
 	}//end testTheTaskInboxIsBuiltWithTheSubstitutionService()
 
 	/**
@@ -114,7 +114,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		FlowWiring::register(context: $context);
 
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
 				$class = new ReflectionClass(objectOrClass: $id);
@@ -122,13 +122,13 @@ final class FlowWiringTaskServicesTest extends TestCase {
 					return $class->newInstanceWithoutConstructor();
 				}
 
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
 		$inbox    = $context->factories[TaskInboxService::class]($container);
 		$property = new \ReflectionProperty(TaskInboxService::class, 'blockers');
-		$this->assertInstanceOf(expected: TaskBlockerMapperInterface::class, actual: $property->getValue($inbox));
+		$this->assertInstanceOf(TaskBlockerMapperInterface::class, $property->getValue($inbox));
 	}//end testTheTaskInboxIsBuiltWithTheBlockerMapper()
 
 	/**
@@ -141,10 +141,10 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		FlowWiring::register(context: $context);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('debug');
 
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($logger) {
 				if ($id === TaskVtodoWriteBackGate::class) {
@@ -155,13 +155,13 @@ final class FlowWiringTaskServicesTest extends TestCase {
 					return $logger;
 				}
 
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
 		$this->assertInstanceOf(
-			expected: TaskService::class,
-			actual: $context->factories[TaskService::class]($container)
+			TaskService::class,
+			$context->factories[TaskService::class]($container)
 		);
 	}//end testTaskServiceIsBuiltWithoutTheWriteBackGate()
 
@@ -175,8 +175,8 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		FlowWiring::register(context: $context);
 
-		$this->assertArrayHasKey(key: FlowLinkService::class, array: $context->factories);
-		$this->assertArrayNotHasKey(key: FlowLinkService::class, array: BuiltinIntegrationServices::FACTORIES);
+		$this->assertArrayHasKey(FlowLinkService::class, $context->factories);
+		$this->assertArrayNotHasKey(FlowLinkService::class, BuiltinIntegrationServices::FACTORIES);
 	}//end testTheFlowLinkServiceIsWiredHereOnly()
 
 	/**
@@ -190,17 +190,17 @@ final class FlowWiringTaskServicesTest extends TestCase {
 		FlowWiring::register(context: $context);
 
 		$reads     = [];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$reads) {
 				$reads[] = $id;
-				return $this->createMock(originalClassName: $id);
+				return $this->createMock($id);
 			}
 		);
 
-		$this->assertInstanceOf(expected: FlowLinkService::class, actual: $context->factories[FlowLinkService::class]($container));
+		$this->assertInstanceOf(FlowLinkService::class, $context->factories[FlowLinkService::class]($container));
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Db\FlowLinkMapperInterface',
 				'OCP\IDBConnection',
 				'OCP\App\IAppManager',
@@ -208,7 +208,7 @@ final class FlowWiringTaskServicesTest extends TestCase {
 				'OCP\IGroupManager',
 				'Psr\Log\LoggerInterface',
 			],
-			actual: $reads
+			$reads
 		);
 	}//end testTheFlowLinkServiceReadsItsEntriesInOrder()
 }//end class

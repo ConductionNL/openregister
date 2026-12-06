@@ -248,7 +248,8 @@ class ChunkedUploadServiceTest extends TestCase {
 	}//end testTheSessionStatesItsPartBoundaries()
 
 	/**
-	 * A declaration without a name, a positive size or a SHA-256 opens nothing.
+	 * A declaration without a name, a positive size or exactly 64 hex digits of SHA-256 opens nothing;
+	 * a trailing newline is refused up front, not after every part is uploaded.
 	 *
 	 * @return void
 	 */
@@ -260,6 +261,10 @@ class ChunkedUploadServiceTest extends TestCase {
 			[['name' => 'a/b', 'size' => 5, 'sha256' => str_repeat('a', 64)], 'A file name without a slash is required'],
 			[['name' => 'a', 'size' => 0, 'sha256' => str_repeat('a', 64)], 'size must be a positive whole number of bytes'],
 			[['name' => 'a', 'size' => 5, 'sha256' => 'abc'], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 64) . "\n"], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 63)], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 65)], 'sha256 must be the 64 hex digit SHA-256 of the file'],
+			[['name' => 'a', 'size' => 5, 'sha256' => str_repeat('a', 63) . 'g'], 'sha256 must be the 64 hex digit SHA-256 of the file'],
 		] as [$declared, $message]) {
 			try {
 				$service->open(object: $this->object(), userId: 'user-a', declared: $declared);
@@ -393,7 +398,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		);
 		$this->sessions->expects($this->once())->method('delete')->with($session);
 
-		$this->assertSame(expected: $created, actual: $service->complete(session: $session, object: $this->object()));
+		$this->assertSame($created, $service->complete(session: $session, object: $this->object()));
 	}//end testCompletionSurvivesAWriteThatClosesTheStream()
 
 	/**

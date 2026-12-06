@@ -44,9 +44,9 @@ exports[`LLM settings section DOM golden LLM off 1`] = `
   </slot-actions>
   <slot-default>
     <div class="section-description-full">
-      <p class="main-description"> Large Language Models (LLMs) power AI features including semantic search, text generation, document summarization, and content classification. When enabled, OpenRegister will automatically vectorize objects and files for semantic search capabilities and provide AI-powered content understanding. Choose from providers like OpenAI, Fireworks AI, Ollama (local), or Azure OpenAI. </p>
-      <p class="main-description info-note"><strong>📝 Note:</strong> File vectorization requires text extraction to be enabled. Large files are split into smaller <strong>chunks</strong> (text portions), which are then converted into <strong>embeddings</strong> (vector representations) for semantic search. Without text extraction, files cannot be processed into chunks and embeddings. </p>
-      <p class="toggle-status"><strong>Current Status:</strong><span class="status-disabled">LLM features disabled</span></p>
+      <p class="main-description">Large Language Models (LLMs) power AI features such as semantic search, text generation, document summaries and content classification. When they are enabled, OpenRegister vectorizes objects and files for semantic search and adds AI-powered content understanding. Providers include OpenAI, Fireworks AI, Ollama (local) and Azure OpenAI.</p>
+      <p class="main-description info-note"><strong>📝 Note:</strong> File vectorization requires text extraction. Large files are split into smaller chunks (text portions), which are turned into embeddings (vector representations) for semantic search. Without text extraction, files cannot be split into chunks and embeddings.</p>
+      <p class="toggle-status"><strong>Status:</strong><span class="status-disabled">LLM features disabled</span></p>
     </div>
     <div class="option-section">
       <x-nccheckboxradioswitch modelvalue="false" disabled="false" type="switch" data-on="onUpdate:modelValue">
@@ -152,9 +152,9 @@ exports[`LLM settings section DOM golden LLM on 1`] = `
   </slot-actions>
   <slot-default>
     <div class="section-description-full">
-      <p class="main-description"> Large Language Models (LLMs) power AI features including semantic search, text generation, document summarization, and content classification. When enabled, OpenRegister will automatically vectorize objects and files for semantic search capabilities and provide AI-powered content understanding. Choose from providers like OpenAI, Fireworks AI, Ollama (local), or Azure OpenAI. </p>
-      <p class="main-description info-note"><strong>📝 Note:</strong> File vectorization requires text extraction to be enabled. Large files are split into smaller <strong>chunks</strong> (text portions), which are then converted into <strong>embeddings</strong> (vector representations) for semantic search. Without text extraction, files cannot be processed into chunks and embeddings. </p>
-      <p class="toggle-status"><strong>Current Status:</strong><span class="status-enabled">LLM features enabled</span></p>
+      <p class="main-description">Large Language Models (LLMs) power AI features such as semantic search, text generation, document summaries and content classification. When they are enabled, OpenRegister vectorizes objects and files for semantic search and adds AI-powered content understanding. Providers include OpenAI, Fireworks AI, Ollama (local) and Azure OpenAI.</p>
+      <p class="main-description info-note"><strong>📝 Note:</strong> File vectorization requires text extraction. Large files are split into smaller chunks (text portions), which are turned into embeddings (vector representations) for semantic search. Without text extraction, files cannot be split into chunks and embeddings.</p>
+      <p class="toggle-status"><strong>Status:</strong><span class="status-enabled">LLM features enabled</span></p>
     </div>
     <div class="option-section">
       <x-nccheckboxradioswitch modelvalue="true" disabled="false" type="switch" data-on="onUpdate:modelValue">
@@ -217,7 +217,7 @@ exports[`LLM settings section DOM golden LLM on 1`] = `
             <slot-icon>
               <x-refresh size="16"></x-refresh>
             </slot-icon>
-            <slot-default> Test Connection </slot-default>
+            <slot-default> Test Connection</slot-default>
           </x-ncbutton>
         </div>
       </div>

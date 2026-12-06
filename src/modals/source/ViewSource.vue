@@ -8,7 +8,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'viewSource'"
 		:name="`View Source: ${sourceStore.sourceItem?.title || 'Unknown'}`"
 		size="large"
@@ -114,9 +114,9 @@ import {
 				</template>
 				{{ t('openregister', 'Delete Source') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 
 	<EditRegisterFormDialog
 		v-if="showEditRegisterDialog"
@@ -126,10 +126,10 @@ import {
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcActionButton,
 	NcActions,
-	NcDialog,
 } from '@nextcloud/vue'
 import DatabaseOutline from 'vue-material-design-icons/DatabaseOutline.vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
@@ -148,7 +148,7 @@ export default {
 		TimestampProperties,
 		ViewDialogTabs,
 		EditRegisterFormDialog,
-		NcDialog,
+		CnDialog,
 		NcActions,
 		NcActionButton,
 		CloseCancelButton,

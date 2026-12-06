@@ -109,7 +109,7 @@ class MigrationPacksController extends Controller {
 	 * @param IRequest $request HTTP request.
 	 * @param MigrationPacksControllerServices $services The controller's collaborators.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function __construct(
 		IRequest $request,
@@ -160,7 +160,7 @@ class MigrationPacksController extends Controller {
 	 *
 	 * @return JSONResponse|null 401 when nobody is signed in, 403 for a non-admin.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	private function refuseNonAdmin(): ?JSONResponse {
 		$userId = $this->resolveUserId();
@@ -515,7 +515,7 @@ class MigrationPacksController extends Controller {
 	 * @auth admin-only Runs the mapping engine over caller-supplied input for the pack editor, which only
 	 *       Nextcloud administrators use; the body repeats the check.
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-a-pack-must-be-testable-against-sample-rows-without-saving-it
 	 */
 	public function preview(): JSONResponse {
 		$refusal = $this->refuseNonAdmin();

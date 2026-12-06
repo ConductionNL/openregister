@@ -256,7 +256,7 @@ class WebhookLogMapper extends QBMapper implements WebhookLogMapperInterface {
 	/**
 	 * Insert a new webhook log
 	 *
-	 * @param Entity $entity WebhookLog entity to insert
+	 * @param WebhookLog $entity WebhookLog entity to insert
 	 *
 	 * @return WebhookLog The inserted log
 	 *

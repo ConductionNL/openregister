@@ -214,7 +214,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 * @return string Numeric id when resolvable, otherwise `$ref`.
 	 *
 	 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function schemaQueryFilter(string $ref, string $register = ''): string {
 		$id = $this->resolveSchemaId(ref: $ref, register: $register);
@@ -290,7 +290,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 *
 	 * @throws Throwable When no schema answers.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function findSchema(string $ref, string $register): Schema {
 		if ($register === '') {

@@ -41,6 +41,27 @@ use OCP\AppFramework\Db\Entity;
  * @version   GIT: <git_id>
  * @link      https://OpenRegister.app
  *
+ * @method string|null getUuid()
+ * @method void setUuid(?string $uuid)
+ * @method int|null getStatusCode()
+ * @method void setStatusCode(?int $statusCode)
+ * @method string|null getStatusMessage()
+ * @method void setStatusMessage(?string $statusMessage)
+ * @method array|null getRequest()
+ * @method void setRequest(?array $request)
+ * @method array|null getResponse()
+ * @method void setResponse(?array $response)
+ * @method int|null getEndpointId()
+ * @method void setEndpointId(?int $endpointId)
+ * @method string|null getUserId()
+ * @method void setUserId(?string $userId)
+ * @method string|null getSessionId()
+ * @method void setSessionId(?string $sessionId)
+ * @method DateTime|null getExpires()
+ * @method void setExpires(?DateTime $expires)
+ * @method DateTime|null getCreated()
+ * @method void setCreated(?DateTime $created)
+ *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  */
 class EndpointLog extends Entity implements JsonSerializable {
@@ -132,7 +153,6 @@ class EndpointLog extends Entity implements JsonSerializable {
 	 * The expires date is set to one week from creation, and size defaults to 4KB.
 	 *
 	 * @psalm-api
-	 * @phpstan-api
 	 */
 	public function __construct() {
 		foreach (EndpointLogFieldTypes::TYPES as $fieldName => $type) {

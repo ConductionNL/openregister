@@ -233,10 +233,10 @@ class ExampleSetPrerequisitesBehaviourTest extends TestCase {
 		$result = $this->subject->ensure(plan: ['set' => 'demo', 'organisations' => [['slug' => 'waterland']]], record: $book);
 
 		$this->assertSame(
-			expected: ['OpenRegister organisation "waterland" could not be created or completed: its members could not join the default organisation: down'],
-			actual: $result['refusals']
+			['OpenRegister organisation "waterland" could not be created or completed: its members could not join the default organisation: down'],
+			$result['refusals']
 		);
-		$this->assertSame(expected: ['u-new'], actual: $book['organisations']);
+		$this->assertSame(['u-new'], $book['organisations']);
 	}//end testACreatedOrganisationIsRecordedEvenWhenCompletingItFailed()
 
 	/**

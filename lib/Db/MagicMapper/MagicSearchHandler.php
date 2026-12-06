@@ -303,7 +303,7 @@ class MagicSearchHandler {
 	 *
 	 * @var bool
 	 */
-	private bool $outsideOrganisationContext = false;
+	private bool $outsideOrgContext = false;
 
 	/**
 	 * The pg_trgm probe, built on first use.
@@ -893,11 +893,11 @@ class MagicSearchHandler {
 		$query['_multitenancy'] = false;
 		$query['_count']        = true;
 
-		$this->outsideOrganisationContext = true;
+		$this->outsideOrgContext = true;
 		try {
 			return (int) $this->searchTable(query: $query, tableSearch: $tableSearch);
 		} finally {
-			$this->outsideOrganisationContext = false;
+			$this->outsideOrgContext = false;
 		}
 	}//end countOrganisationless()
 
@@ -909,7 +909,7 @@ class MagicSearchHandler {
 	 * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is an ambient scope marker, read statically by design.
 	 */
 	private function organisationContextBounds(): bool {
-		return $this->outsideOrganisationContext === false && OrganisationContext::isActive() === true;
+		return $this->outsideOrgContext === false && OrganisationContext::isActive() === true;
 	}//end organisationContextBounds()
 
 	/**
@@ -1345,7 +1345,6 @@ class MagicSearchHandler {
 	private function applyContentFilters(TableFilterRun $run): void {
 		$qb     = $run->qb;
 		$query  = $run->query;
-		$schema = $run->schema();
 		// Extract and clean filters from the query.
 		$metadataFilters = $query['@self'] ?? [];
 		$objectFilters = array_filter(
@@ -2052,7 +2051,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool True when the boundary has a cross-organisation branch.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function organisationBoundaryHasCrossOrganisationBranch(Schema $schema): bool {
 		return $this->rbacHandler->hasCrossOrganisationBranch(schema: $schema);
@@ -2289,7 +2288,7 @@ class MagicSearchHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedLeafConditions(SearchLeaf $leaf): array {
 		$config = $leaf->scope->stemming;
@@ -2319,7 +2318,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string|null The configuration, or null for the substring match alone.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	private function stemmingConfiguration(bool $isPostgres, array $query = []): ?string {
@@ -3844,7 +3843,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function resolveArchivedMode(array $query): string {
 		if (array_key_exists('_archived', $query) === false) {
@@ -4469,7 +4468,7 @@ class MagicSearchHandler {
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-encrypted-fields-are-excluded-from-search-and-facets
 	 */
 	private function refuseEncryptedFieldFilters(array $filters, ?array $properties): void {
-		foreach ($filters as $field => $value) {
+		foreach (array_keys($filters) as $field) {
 			if (is_string($field) === true
 				&& ($properties[$field]['x-openregister-encrypted'] ?? false) === true
 			) {
@@ -5013,10 +5012,9 @@ class MagicSearchHandler {
 			$values = $value;
 		}
 
+		$colCast = "CAST(t.{$columnName} AS CHAR)";
 		if ($isPostgres === true) {
 			$colCast = "t.{$columnName}::text";
-		} else {
-			$colCast = "CAST(t.{$columnName} AS CHAR)";
 		}
 
 		if (count($values) === 1) {
@@ -5319,7 +5317,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function applyRelationsContainsFilter(IQueryBuilder $qb, string $uuid): void {
 		$param  = $qb->createNamedParameter($uuid);
@@ -5356,7 +5354,7 @@ class MagicSearchHandler {
 	 *
 	 * @return string The pattern, `%/<uuid>`.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private static function uriSuffixPattern(string $uuid): string {
 		return '%/'.addcslashes($uuid, '\\%_');
@@ -5846,7 +5844,7 @@ class MagicSearchHandler {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration writes the expressions the GIN index uses.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function stemmedSearchPredicates(SearchTermRun $run, IParameter|string $termParam): array {
 		$config = $run->scope->stemming;
@@ -6291,6 +6289,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function postgresTranslatableSortSql(string $column, array $codes): string {
 		// One JSON string value: quotes around anything but an unescaped quote.
@@ -6316,6 +6316,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function mysqlTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];
@@ -6341,6 +6343,8 @@ class MagicSearchHandler {
 	 * @return string The SQL expression.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Dispatched by name from the dialect map.
 	 */
 	private function sqliteTranslatableSortSql(string $column, array $codes): string {
 		$picks = [];
@@ -6390,7 +6394,7 @@ class MagicSearchHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function addMetadataOrder(IQueryBuilder $qb, string $column, string $direction): void {
 		$qb->addOrderBy($this->metadataSortExpression(qb: $qb, column: $column), $direction);
@@ -6410,7 +6414,7 @@ class MagicSearchHandler {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function isTextProperty(mixed $propertyConfig): bool {
 		return is_array($propertyConfig) === true

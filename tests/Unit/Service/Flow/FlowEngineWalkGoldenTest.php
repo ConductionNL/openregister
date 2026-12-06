@@ -54,6 +54,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
 use OCA\OpenRegister\Service\Flow\FlowTaskMootness;
 use OCA\OpenRegister\Service\Flow\IFlowOversightCheck;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use RuntimeException;
@@ -306,9 +307,7 @@ class FlowEngineWalkGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testWalkMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 

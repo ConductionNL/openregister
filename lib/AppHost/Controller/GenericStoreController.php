@@ -58,6 +58,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use stdClass;
 use Throwable;
 
 /**
@@ -79,7 +80,7 @@ class GenericStoreController extends Controller {
 	 * Kebab-case slug pattern for a remote store item. Bounds what reaches the
 	 * registry URL and the install path.
 	 */
-	private const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/';
+	private const SLUG_PATTERN = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/D';
 
 	/**
 	 * Constructor.
@@ -112,7 +113,7 @@ class GenericStoreController extends Controller {
 	 * making a network call, which is what lets the page fall back to the app's
 	 * built-in items (ADR-080 Decision 4).
 	 *
-	 * @return JSONResponse 200 with `{outcome, cards, kinds, builtIn, installed}`; 401 for anonymous.
+	 * @return JSONResponse 200 with `{outcome, cards, kinds, kindNames, builtIn, installed}`; 401 for anonymous.
 	 *
 	 * @no-admin-idor-exempt Addresses no object of this app. The query and kind
 	 *   filter are forwarded to an EXTERNAL registry, so there is nothing of
@@ -196,6 +197,7 @@ class GenericStoreController extends Controller {
 				'outcome' => $result['outcome'],
 				'cards' => $result['cards'],
 				'kinds' => $kinds,
+				'kindNames' => $this->kindNames(store: $store, kinds: $kinds),
 				'builtIn' => $store->builtIn,
 				'installed' => $this->services->install->ledger->installedIn(appId: $this->appName),
 			],
@@ -234,6 +236,31 @@ class GenericStoreController extends Controller {
 
 		return $store->kinds;
 	}//end searchKinds()
+
+	/**
+	 * The display names of the kinds a federated store offers, so the page
+	 * labels a chip "NL Design theme" rather than `nldesign.theme` before any
+	 * card of that type exists. Empty for a store with kinds of its own.
+	 *
+	 * @param StoreManifest      $store The declared store block.
+	 * @param array<int, string> $kinds The kinds the search answers with.
+	 *
+	 * @return array<string, string>|object Type id to name; an empty object when there are none.
+	 *
+	 * @spec openspec/changes/federated-config-sharing
+	 */
+	private function kindNames(StoreManifest $store, array $kinds): array|object {
+		if ($store->kinds !== [] || $store->isFederated() === false) {
+			return new stdClass();
+		}
+
+		$names = $this->services->sources->catalog->typeNames(typeIds: $kinds);
+		if ($names === []) {
+			return new stdClass();
+		}
+
+		return $names;
+	}//end kindNames()
 
 	/**
 	 * The declared type ids this store offers: those an installed app owns.

@@ -36,7 +36,7 @@ final class ConfigPublishTarget {
 	 *
 	 * @var bool
 	 */
-	private bool $userNamespaceFallback = true;
+	private bool $userNsFallback = true;
 
 	/**
 	 * The description a repository created on demand gets; '' sets none.
@@ -77,7 +77,7 @@ final class ConfigPublishTarget {
 	 */
 	public function withoutUserNamespaceFallback(): self {
 		$copy = clone $this;
-		$copy->userNamespaceFallback = false;
+		$copy->userNsFallback = false;
 
 		return $copy;
 	}//end withoutUserNamespaceFallback()
@@ -90,7 +90,7 @@ final class ConfigPublishTarget {
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function allowsUserNamespaceFallback(): bool {
-		return $this->userNamespaceFallback;
+		return $this->userNsFallback;
 	}//end allowsUserNamespaceFallback()
 
 	/**

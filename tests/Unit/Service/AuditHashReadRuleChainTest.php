@@ -35,6 +35,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -189,11 +190,11 @@ class AuditHashReadRuleChainTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider tampering
 	 *
 	 * @param string      $column The column changed in the database.
 	 * @param string|null $value  The value written over it.
 	 */
+	#[DataProvider('tampering')]
 	public function testTamperingWithASealedRuleBreaksTheChainAtThatEntry(string $column, ?string $value): void {
 		$this->seal(1, ['rule_digest' => null, 'rule_version' => null]);
 		$this->seal(2, ['rule_digest' => str_repeat('a', 64), 'rule_version' => '1.4.0']);

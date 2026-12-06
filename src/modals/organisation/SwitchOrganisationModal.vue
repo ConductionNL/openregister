@@ -1,10 +1,10 @@
 <template>
-	<NcModal
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'Switch Active Organisation')"
-		@close="$emit('close')">
+		:subtitle="t('openregister', 'Select Active Organisation')"
+		@closing="$emit('close')">
 		<div class="organisationSwitcher">
-			<h3>{{ t('openregister', 'Select Active Organisation') }}</h3>
 			<div class="organisationList">
 				<div
 					v-for="org in organisations"
@@ -33,17 +33,17 @@
 				</div>
 			</div>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcModal } from '@nextcloud/vue'
 
 export default {
 	name: 'SwitchOrganisationModal',
 	components: {
-		NcModal,
+		CnDialog,
 	},
 
 	props: {

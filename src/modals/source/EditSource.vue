@@ -4,7 +4,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'editSource'"
 		:name="
 			sourceStore.sourceItem?.id
@@ -165,15 +165,15 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 				}}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextArea,
@@ -247,7 +247,7 @@ const INITIAL_STATE = {
 export default {
 	name: 'EditSource',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcSelect,

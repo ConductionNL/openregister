@@ -12,7 +12,7 @@
 <template>
 	<NcSelect
 		:modelValue="handlingConfig.handling"
-		inputLabel="Properties Object Configuration Handling"
+		:inputLabel="t('openregister', 'Object handling')"
 		v-bind="handlingOptions"
 		@update:modelValue="$emit('set', handlingConfig, 'handling', $event)" />
 	<NcSelect

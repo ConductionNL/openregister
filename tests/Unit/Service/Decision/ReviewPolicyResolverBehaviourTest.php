@@ -98,8 +98,8 @@ class ReviewPolicyResolverBehaviourTest extends TestCase
     private function schemaWith(?array $configuration): Schema
     {
         // A double: the real setter runs the configuration validator, which is not under test here.
-        $schema = $this->createMock(Schema::class);
-        $schema->method('getConfiguration')->willReturn($configuration);
+        $schema = new Schema();
+        $schema->setConfiguration($configuration);
         return $schema;
     }//end schemaWith()
 

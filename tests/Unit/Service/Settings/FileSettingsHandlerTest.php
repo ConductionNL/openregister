@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -252,11 +253,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * not empty; an unbounded one let a single tick attempt
 	 * MAX_PENDING_WINDOWS x batchSize files.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value as supplied by the caller.
 	 * @param int   $expected The value that must be stored.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnWrite(mixed $given, int $expected): void {
 		$result = $this->handler->updateFileSettingsOnly(['batchSize' => $given]);
 
@@ -269,11 +270,11 @@ class FileSettingsHandlerTest extends TestCase {
 	 * the cron job hands it straight to extractPendingFiles() with nothing in
 	 * between — so a bound that only guards the write path leaves them exposed.
 	 *
-	 * @dataProvider provideBatchSizes
 	 *
 	 * @param mixed $given    The value already stored in appconfig.
 	 * @param int   $expected The value that must come back out.
 	 */
+	#[DataProvider('provideBatchSizes')]
 	public function testBatchSizeIsBoundedOnRead(mixed $given, int $expected): void {
 		$this->appConfig->method('getValueString')
 			->willReturn(json_encode(['batchSize' => $given]));
@@ -423,18 +424,18 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => true, 'entityRecognitionMethod' => 'regex', 'chunkSize' => 500]);
 
 		$result = $this->handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.6]]);
-		$this->assertTrue(condition: $result['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'regex', actual: $result['entityRecognitionMethod']);
-		$this->assertSame(expected: 500, actual: $result['chunkSize']);
-		$this->assertSame(expected: 0.6, actual: $result['anonymisation']['confidenceThreshold']);
+		$this->assertTrue($result['entityRecognitionEnabled']);
+		$this->assertSame('regex', $result['entityRecognitionMethod']);
+		$this->assertSame(500, $result['chunkSize']);
+		$this->assertSame(0.6, $result['anonymisation']['confidenceThreshold']);
 
 		$read = $this->handler->getFileSettingsOnly();
-		$this->assertTrue(condition: $read['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'regex', actual: $read['entityRecognitionMethod']);
+		$this->assertTrue($read['entityRecognitionEnabled']);
+		$this->assertSame('regex', $read['entityRecognitionMethod']);
 
 		// A key the save names is taken as sent; null still means the default.
-		$this->assertFalse(condition: $this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'auto', actual: $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
-		$this->assertSame(expected: 500, actual: $this->handler->getFileSettingsOnly()['chunkSize']);
+		$this->assertFalse($this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
+		$this->assertSame('auto', $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
+		$this->assertSame(500, $this->handler->getFileSettingsOnly()['chunkSize']);
 	}
 }

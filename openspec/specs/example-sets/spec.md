@@ -132,12 +132,17 @@ The loader SHALL keep an install record per set in OpenRegister's app config, li
 
 ### Requirement: An install proves what arrived (REQ-EXS-006)
 
-After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each.
+After writing, the loader SHALL read every object it created in this run back from the instance and compare it with what it sent, and SHALL check that every recorded account, group and membership exists. The command SHALL exit 0 when everything declared is on the instance, 1 when nothing was written (refused set, check failure, foreign account) and 2 when something is missing or was not kept, naming each. An object whose read back failed (anything but "it does not exist") SHALL be named as missing together with the read's error.
 
 #### Scenario: A key the schema drops is named
 - **GIVEN** an object whose declared key the schema does not keep
 - **WHEN** the install reads it back
 - **THEN** the output SHALL name the object and the key, and the command SHALL exit 2
+
+#### Scenario: A failed read back names its error
+- **GIVEN** an object the install wrote whose read back fails with an error
+- **WHEN** the install proves what arrived
+- **THEN** the output SHALL name the object as missing with the read's error, and the command SHALL exit 2
 
 ### Requirement: Remove deletes exactly what the install made (REQ-EXS-007)
 
@@ -762,6 +767,11 @@ with the set.
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
 
+#### Scenario: A flow whose publish is refused
+- GIVEN a flow with a step the flow publish gate refuses
+- WHEN the set is installed
+- THEN the flow is reported failed and no draft of it is left behind
+
 #### Scenario: Removing the set
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
@@ -1323,6 +1333,20 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **GIVEN** a fragment's flow whose case-opening step sets `handoffSource` to `planned-series:{{flow:self.uuid}}`
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
+
+### Requirement: A fragment's flow may carry the templates it fills when it runs
+
+A flow step reads its item through templates such as `{{ assignee }}`, which the set cannot fill and so would refuse. Inside a fragment's flow, `{{runtime:<expression>}}` SHALL fill to the flow template `{{ <expression> }}`, which the flow then fills per item when it runs. Outside a flow, and with an empty expression, the token SHALL be refused like any unresolvable placeholder.
+
+#### Scenario: A reminder to the handler
+- **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
+- **WHEN** the set is installed
+- **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+
+#### Scenario: Outside a flow
+- **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
+- **WHEN** the set is checked
+- **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
 
 ### Requirement: A fragment's flow may name its application and be switched on
 

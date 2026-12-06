@@ -2,7 +2,7 @@
 	<SettingsSection
 		id="section-llm"
 		:name="t('openregister', 'LLM Configuration')"
-		description="Configure Large Language Model settings for AI features"
+		:description="t('openregister', 'Configure Large Language Model settings for AI features')"
 		:loading="loadingStats"
 		:loadingMessage="t('openregister', 'Loading LLM configuration…')">
 		<template #actions>
@@ -66,31 +66,21 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				Large Language Models (LLMs) power AI features including semantic
-				search, text generation, document summarization, and content
-				classification. When enabled, OpenRegister will automatically
-				vectorize objects and files for semantic search capabilities and
-				provide AI-powered content understanding. Choose from providers like
-				OpenAI, Fireworks AI, Ollama (local), or Azure OpenAI.
+				{{ t('openregister', 'Large Language Models (LLMs) power AI features such as semantic search, text generation, document summaries and content classification. When they are enabled, OpenRegister vectorizes objects and files for semantic search and adds AI-powered content understanding. Providers include OpenAI, Fireworks AI, Ollama (local) and Azure OpenAI.') }}
 			</p>
 			<p class="main-description info-note">
-				<strong>📝 Note:</strong> File vectorization requires text extraction
-				to be enabled. Large files are split into smaller
-				<strong>chunks</strong> (text portions), which are then converted
-				into <strong>embeddings</strong> (vector representations) for
-				semantic search. Without text extraction, files cannot be processed
-				into chunks and embeddings.
+				<strong>📝 {{ t('openregister', 'Note:') }}</strong> {{ t('openregister', 'File vectorization requires text extraction. Large files are split into smaller chunks (text portions), which are turned into embeddings (vector representations) for semantic search. Without text extraction, files cannot be split into chunks and embeddings.') }}
 			</p>
 			<p class="toggle-status">
-				<strong>Current Status:</strong>
+				<strong>{{ t('openregister', 'Status') }}:</strong>
 				<span
 					:class="
 						llmSettings.enabled ? 'status-enabled' : 'status-disabled'
 					">
 					{{
 						llmSettings.enabled
-							? 'LLM features enabled'
-							: 'LLM features disabled'
+							? t('openregister', 'LLM features enabled')
+							: t('openregister', 'LLM features disabled')
 					}}
 				</span>
 			</p>
@@ -125,22 +115,22 @@
 		<!-- Provider Configuration Info -->
 		<div class="provider-info-grid">
 			<div class="provider-info-card">
-				<h5>Embedding Provider</h5>
+				<h5>{{ t('openregister', 'Embedding Provider') }}</h5>
 				<p v-if="providerConfig.embeddingProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.embeddingProvider) }}
 				</p>
-				<p v-else class="not-configured">Not configured</p>
+				<p v-else class="not-configured">{{ t('openregister', 'Not configured') }}</p>
 				<p v-if="providerConfig.embeddingModel" class="model-info">
 					{{ providerConfig.embeddingModel }}
 				</p>
 			</div>
 
 			<div class="provider-info-card">
-				<h5>Chat Provider (RAG)</h5>
+				<h5>{{ t('openregister', 'Chat Provider (RAG)') }}</h5>
 				<p v-if="providerConfig.chatProvider" class="provider-name">
 					{{ getProviderDisplayName(providerConfig.chatProvider) }}
 				</p>
-				<p v-else class="not-configured">Not configured</p>
+				<p v-else class="not-configured">{{ t('openregister', 'Not configured') }}</p>
 				<p v-if="providerConfig.chatModel" class="model-info">
 					{{ providerConfig.chatModel }}
 				</p>
@@ -150,7 +140,7 @@
 				class="provider-info-card"
 				:class="{ 'warning-card': !databaseInfo.vectorSupport }">
 				<div class="card-header">
-					<h5>Vector Storage</h5>
+					<h5>{{ t('openregister', 'Vector Storage') }}</h5>
 					<NcButton
 						variant="tertiary"
 						:disabled="refreshingDatabase"
@@ -201,7 +191,7 @@
 								:key="ext.name"
 								class="extension-item">
 								<span class="ext-name">{{ ext.name }}</span>
-								<span class="ext-version">v{{ ext.version }}</span>
+								<span class="ext-version">{{ ext.version }}</span>
 							</li>
 						</ul>
 					</details>
@@ -290,37 +280,37 @@
 				<div class="stat-value">
 					{{ formatNumber(chatStats.totalAgents) }}
 				</div>
-				<div class="stat-label">Agents</div>
+				<div class="stat-label">{{ t('openregister', 'Agents') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(chatStats.totalConversations) }}
 				</div>
-				<div class="stat-label">Conversations</div>
+				<div class="stat-label">{{ t('openregister', 'Conversations') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(chatStats.totalMessages) }}
 				</div>
-				<div class="stat-label">Messages</div>
+				<div class="stat-label">{{ t('openregister', 'Messages') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.totalVectors) }}
 				</div>
-				<div class="stat-label">Total Vectors</div>
+				<div class="stat-label">{{ t('openregister', 'Total Vectors') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.objectVectors) }}
 				</div>
-				<div class="stat-label">Object Embeddings</div>
+				<div class="stat-label">{{ t('openregister', 'Object Embeddings') }}</div>
 			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.fileVectors) }}
 				</div>
-				<div class="stat-label">File Embeddings</div>
+				<div class="stat-label">{{ t('openregister', 'File Embeddings') }}</div>
 			</div>
 		</div>
 
@@ -329,7 +319,7 @@
 			<!-- Loading State -->
 			<div v-if="loadingStats" class="loading-section">
 				<NcLoadingIcon :size="32" />
-				<p>Loading LLM statistics...</p>
+				<p>{{ t('openregister', 'Loading LLM statistics…') }}</p>
 			</div>
 
 			<!-- Error State -->
@@ -339,7 +329,7 @@
 					<template #icon>
 						<Refresh :size="20" />
 					</template>
-					Retry Connection
+					{{ t('openregister', 'Retry Connection') }}
 				</NcButton>
 			</div>
 
@@ -352,7 +342,7 @@
 						<template #icon>
 							<Refresh :size="16" />
 						</template>
-						Test Connection
+						{{ t('openregister', 'Test Connection') }}
 					</NcButton>
 				</div>
 			</div>

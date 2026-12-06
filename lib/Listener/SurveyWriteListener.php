@@ -189,6 +189,10 @@ class SurveyWriteListener implements IEventListener {
 			return 'This answer set names no survey that exists.';
 		}
 
+		if ($stored !== null) {
+			$answerSet['surveyVersion'] = ((array)$stored->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1);
+		}
+
 		if ($stored === null) {
 			$questions = $this->records->questions(within: $object, surveyUuid: $surveyUuid);
 			$missing = $this->rules->refuseSubmission(
@@ -200,8 +204,6 @@ class SurveyWriteListener implements IEventListener {
 			}
 
 			$answerSet['surveyVersion'] = (int)($survey['version'] ?? 1);
-		} else {
-			$answerSet['surveyVersion'] = ((array)$stored->getObject())['surveyVersion'] ?? (int)($survey['version'] ?? 1);
 		}
 
 		$object->setObject($this->rules->scrubRespondent(answerSet: $answerSet, survey: $survey));

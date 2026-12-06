@@ -31,6 +31,9 @@ use OCA\OpenRegister\Service\Configuration\PreviewHandler;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,20 +41,18 @@ use PHPUnit\Framework\TestCase;
  * and compares the preview (with its timestamp blanked) and every mapper call
  * with `fixtures/preview-changes-golden.json`. Set `OR_GOLDEN_WRITE=1` to
  * regenerate the fixture.
- *
- * @coversDefaultClass \OCA\OpenRegister\Service\Configuration\PreviewHandler
- * @uses \OCA\OpenRegister\Db\Configuration
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Configuration\ObjectChangePreview
- * @uses \OCA\OpenRegister\Service\Configuration\ObjectPreviewTargets
- * @uses \OCA\OpenRegister\Service\Configuration\PreviewHandler
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Configuration\ProposedDefinition
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\PreviewHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ObjectChangePreview::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ObjectPreviewTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ProposedDefinition::class)]
 class PreviewHandlerGoldenTest extends TestCase {
 
 	/**
@@ -124,11 +125,8 @@ class PreviewHandlerGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @covers ::previewConfigurationChanges
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testPreviewMatchesGolden(string $name): void {
 		$actual = $this->runCase(remote: self::corpus()[$name]);
 

@@ -21,7 +21,7 @@ final class SearchPagingWindowTest extends TestCase {
 	public function testAnOffsetFromTheQueryStringIsANumber(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_offset' => '10']);
 
-		$this->assertSame(expected: ['limit' => 10, 'offset' => 10, 'page' => 2], actual: $window);
+		$this->assertSame(['limit' => 10, 'offset' => 10, 'page' => 2], $window);
 	}//end testAnOffsetFromTheQueryStringIsANumber()
 
 	/**
@@ -32,7 +32,7 @@ final class SearchPagingWindowTest extends TestCase {
 	public function testAPageGivesTheOffset(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_page' => '3']);
 
-		$this->assertSame(expected: ['limit' => 10, 'offset' => 20, 'page' => 3], actual: $window);
+		$this->assertSame(['limit' => 10, 'offset' => 20, 'page' => 3], $window);
 	}//end testAPageGivesTheOffset()
 
 	/**
@@ -43,6 +43,6 @@ final class SearchPagingWindowTest extends TestCase {
 	public function testANonNumericOffsetCountsAsNoOffset(): void {
 		$window = (new SearchPaging())->window(['_limit' => '10', '_offset' => 'abc']);
 
-		$this->assertSame(expected: ['limit' => 10, 'offset' => 0, 'page' => 1], actual: $window);
+		$this->assertSame(['limit' => 10, 'offset' => 0, 'page' => 1], $window);
 	}//end testANonNumericOffsetCountsAsNoOffset()
 }//end class

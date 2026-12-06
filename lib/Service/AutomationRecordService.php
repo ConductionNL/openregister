@@ -109,6 +109,8 @@ class AutomationRecordService {
 	 * @param AutomationRecordFilter $filter The filters and page.
 	 *
 	 * @return array<int, AutomationRecord> The visible records.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function visiblePage(AutomationRecordFilter $filter): array {
 		$visible = [];

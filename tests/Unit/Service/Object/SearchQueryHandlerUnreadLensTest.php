@@ -53,28 +53,28 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(?string $uid = 'alice'): SearchQueryHandler {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
 
 		return new SearchQueryHandler(
-			$this->createMock(originalClassName: ViewScopeApplier::class),
+			$this->createMock(ViewScopeApplier::class),
 			$schemaMapper,
-			$this->createMock(originalClassName: SettingsService::class),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			$this->createMock(originalClassName: SearchTrailService::class),
+			$this->createMock(SettingsService::class),
+			$this->createMock(LoggerInterface::class),
+			$this->createMock(SearchTrailService::class),
 			$session
 		);
 
@@ -92,8 +92,8 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	public function testTheLensResolvesTheCallerForTheMapper(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_unread' => 'true'], 1, 777);
 
-		$this->assertSame(expected: 'alice', actual: ($query['_unreadFor'] ?? null));
-		$this->assertArrayNotHasKey(key: '_unread', array: $query);
+		$this->assertSame('alice', ($query['_unreadFor'] ?? null));
+		$this->assertArrayNotHasKey('_unread', $query);
 
 	}//end testTheLensResolvesTheCallerForTheMapper()
 
@@ -109,7 +109,7 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	public function testTheLensDoesNotMaterialiseAnIdSet(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_unread' => 'true'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_ids', array: $query);
+		$this->assertArrayNotHasKey('_ids', $query);
 
 	}//end testTheLensDoesNotMaterialiseAnIdSet()
 
@@ -122,10 +122,10 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 		$query = $this->makeHandler(uid: null)->buildSearchQuery(['_unread' => 'true'], 1, 777);
 
 		$ids = ($query['_ids'] ?? null);
-		$this->assertIsArray(actual: $ids);
-		$this->assertCount(expectedCount: 1, haystack: $ids);
-		$this->assertStringContainsString(needle: 'no-unread-reader', haystack: $ids[0]);
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $query);
+		$this->assertIsArray($ids);
+		$this->assertCount(1, $ids);
+		$this->assertStringContainsString('no-unread-reader', $ids[0]);
+		$this->assertArrayNotHasKey('_unreadFor', $query);
 
 	}//end testAnonymousCallerGetsAnImpossibleIdSet()
 
@@ -137,8 +137,8 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	public function testAnEmptyUidCountsAsNoReader(): void {
 		$query = $this->makeHandler(uid: '')->buildSearchQuery(['_unread' => 'true'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $query);
-		$this->assertStringContainsString(needle: 'no-unread-reader', haystack: ($query['_ids'][0] ?? ''));
+		$this->assertArrayNotHasKey('_unreadFor', $query);
+		$this->assertStringContainsString('no-unread-reader', ($query['_ids'][0] ?? ''));
 	}//end testAnEmptyUidCountsAsNoReader()
 
 	/**
@@ -149,14 +149,14 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	public function testARequestCannotNameAnotherReader(): void {
 		$handler = $this->makeHandler();
 
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $handler->buildSearchQuery(['_unreadFor' => 'mallory'], 1, 777));
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $handler->buildSearchQuery(['_unread' => 'false', '_unreadFor' => 'mallory'], 1, 777));
+		$this->assertArrayNotHasKey('_unreadFor', $handler->buildSearchQuery(['_unreadFor' => 'mallory'], 1, 777));
+		$this->assertArrayNotHasKey('_unreadFor', $handler->buildSearchQuery(['_unread' => 'false', '_unreadFor' => 'mallory'], 1, 777));
 
 		$query = $handler->buildSearchQuery(['_unread' => 'true', '_unreadFor' => 'mallory'], 1, 777);
-		$this->assertSame(expected: 'alice', actual: ($query['_unreadFor'] ?? null));
+		$this->assertSame('alice', ($query['_unreadFor'] ?? null));
 
 		$anonymous = $this->makeHandler(uid: null)->buildSearchQuery(['_unread' => 'true', '_unreadFor' => 'mallory'], 1, 777);
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $anonymous);
+		$this->assertArrayNotHasKey('_unreadFor', $anonymous);
 	}//end testARequestCannotNameAnotherReader()
 
 	/**
@@ -167,9 +167,9 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 	public function testAskingForUnreadFalseRestrictsNothing(): void {
 		$query = $this->makeHandler()->buildSearchQuery(['_unread' => 'false'], 1, 777);
 
-		$this->assertArrayNotHasKey(key: '_unreadFor', array: $query);
-		$this->assertArrayNotHasKey(key: '_unread', array: $query);
-		$this->assertArrayNotHasKey(key: '_ids', array: $query);
+		$this->assertArrayNotHasKey('_unreadFor', $query);
+		$this->assertArrayNotHasKey('_unread', $query);
+		$this->assertArrayNotHasKey('_ids', $query);
 
 	}//end testAskingForUnreadFalseRestrictsNothing()
 
@@ -189,11 +189,11 @@ class SearchQueryHandlerUnreadLensTest extends TestCase {
 		$method = new \ReflectionMethod(MagicSearchHandler::class, 'getReservedParams');
 		$method->setAccessible(true);
 		$reserved = $method->invoke(
-			$this->createMock(originalClassName: MagicSearchHandler::class)
+			$this->createMock(MagicSearchHandler::class)
 		);
 
-		$this->assertContains(needle: '_unread', haystack: $reserved);
-		$this->assertContains(needle: '_unreadFor', haystack: $reserved);
+		$this->assertContains('_unread', $reserved);
+		$this->assertContains('_unreadFor', $reserved);
 
 	}//end testTheLensParametersAreReserved()
 }//end class

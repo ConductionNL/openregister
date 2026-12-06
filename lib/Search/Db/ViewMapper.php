@@ -403,7 +403,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Create a new view from an Entity
 	 *
-	 * @param Entity $entity The view entity to create
+	 * @param View $entity The view entity to create
 	 *
 	 * @return View The created view
 	 * @throws \Exception If user doesn't have create permission
@@ -437,7 +437,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Update an existing view
 	 *
-	 * @param Entity $entity The view entity to update
+	 * @param View $entity The view entity to update
 	 *
 	 * @return View The updated view
 	 * @throws \Exception If user doesn't have update permission or access to this organisation
@@ -466,7 +466,7 @@ class ViewMapper extends QBMapper implements ViewMapperInterface {
 	/**
 	 * Delete a view
 	 *
-	 * @param Entity $entity The view entity to delete
+	 * @param View $entity The view entity to delete
 	 *
 	 * @return View The deleted view
 	 * @throws \Exception If user doesn't have delete permission or access to this organisation

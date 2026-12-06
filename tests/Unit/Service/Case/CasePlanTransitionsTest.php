@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Case;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Exception\CaseTransitionException;
 use OCA\OpenRegister\Service\Case\CasePlanTransitions;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,7 +69,6 @@ class CasePlanTransitionsTest extends TestCase {
 	/**
 	 * Every edge the table names is legal.
 	 *
-	 * @dataProvider legalEdges
 	 *
 	 * @param string $type The type.
 	 * @param string $from The from-state.
@@ -76,6 +76,7 @@ class CasePlanTransitionsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('legalEdges')]
 	public function testLegalEdgesPass(string $type, string $from, string $to): void {
 		$table = new CasePlanTransitions();
 		$this->assertContains($to, $table->targetsFor(type: $type, from: $from));

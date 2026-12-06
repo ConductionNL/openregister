@@ -126,7 +126,7 @@ describe('ExportConfiguration modal', () => {
 	it('asks to export the selected configuration', () => {
 		const wrapper = modal()
 
-		expect(wrapper.findComponent({ name: 'NcDialog' }).props('title')).toBe(
+		expect(wrapper.findComponent({ name: 'NcDialog' }).props('name')).toBe(
 			'Export Configuration',
 		)
 		expect(wrapper.find('.formContainer p').text()).toBe('Export configuration "Base"?')

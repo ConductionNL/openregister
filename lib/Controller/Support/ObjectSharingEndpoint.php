@@ -101,7 +101,7 @@ final class ObjectSharingEndpoint {
 	 *
 	 * @return bool True when the service is aimed at a row.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	private function aimAt(string $id): bool {
 		try {

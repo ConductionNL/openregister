@@ -1993,80 +1993,6 @@ The system SHALL accept a base from another product (such as Airtable, Baserow o
 - **THEN** that task is imported without the link and the outcome names the task and the missing project
 - @e2e exclude {specified only; covered by the unit test in task 8.2}
 
-## Current Implementation Status
-- **Implemented:**
-  - `ImportService` (`lib/Service/ImportService.php`) with `importFromCsv()` and `importFromExcel()` methods for batch import with ReactPHP optimization
-  - `ExportService` (`lib/Service/ExportService.php`) with `exportToCsv()` and `exportToExcel()` methods with RBAC-aware header generation, relation name resolution, and multi-tenancy support
-  - `Configuration/ImportHandler` (`lib/Service/Configuration/ImportHandler.php`) for importing OpenAPI 3.0.0 configuration data (registers, schemas, objects, workflows, mappings)
-  - `Configuration/ExportHandler` (`lib/Service/Configuration/ExportHandler.php`) for exporting configurations to OpenAPI format with slug-based references
-  - `Object/ExportHandler` (`lib/Service/Object/ExportHandler.php`) for coordinating export and import operations between controller and services
-  - `SaveObjects` (`lib/Service/Object/SaveObjects.php`) with internal chunked processing for bulk operations (60-70% fewer DB calls, 2-3x faster)
-  - `BulkRelationHandler` (`lib/Service/Object/SaveObjects/BulkRelationHandler.php`) for handling inverse relations during bulk import
-  - `BulkValidationHandler` (`lib/Service/Object/SaveObjects/BulkValidationHandler.php`) for schema analysis caching and bulk validation
-  - `ObjectsController::export()` endpoint returning `DataDownloadResponse` with CSV or XLSX
-  - `ObjectsController::import()` endpoint accepting file upload with optional schema, validation, events, rbac, and multitenancy parameters
-  - `BulkController` for API-based bulk object operations
-  - SOLR warmup scheduling after import via `IJobList` and `SolrWarmupJob`
-  - Deduplication efficiency reporting in import summaries
-  - Multi-sheet Excel import with per-sheet schema matching
-  - Two-pass UUID-to-name resolution in exports with pre-seeding optimization
-  - Property-level RBAC enforcement on export columns via `PropertyRbacHandler`
-  - Admin-only `@self.*` metadata columns in exports
-- **NOT implemented:**
-  - JSON and XML import formats (only CSV and Excel currently supported)
-  - JSON, XML, and ODS export formats (only CSV and Excel currently supported)
-  - JSON Lines (JSONL) export for very large datasets
-  - Interactive column mapping UI (upload CSV, map columns to schema properties, preview)
-  - Default values for unmapped properties during import
-  - Progress tracking UI and polling endpoint for large imports
-  - Downloadable error report CSV after import
-  - Import template generation (downloadable CSV/Excel with headers, example data, and documentation)
-  - Column selection for exports (`_columns` parameter)
-  - Streaming export for datasets exceeding 10,000 rows
-  - Scheduled/recurring imports from Nextcloud Files or external URLs
-  - i18n of export headers and template documentation
-  - Import rollback on critical failure (chunk-level transactions)
-  - UTF-8 BOM for CSV export
-- **Partial:**
-  - CSV and Excel import/export is fully functional at the service level but lacks the full user-facing workflow (mapping, preview, validation reporting, progress)
-  - Bulk operations exist with deduplication but without explicit upsert mode selection (skip/update/create options)
-  - Relation reference validation during import not yet enforced
-  - Validation during import is opt-in (`validation=false` by default) and uses SaveObjects infrastructure rather than full ValidateObject pipeline
-
-## Standards & References
-- **RFC 4180** -- CSV format specification
-- **RFC 7464** -- JSON Text Sequences (JSONL/NDJSON)
-- **ECMA-376 / ISO/IEC 29500** -- Office Open XML (XLSX) format
-- **ISO/IEC 26300** -- Open Document Format (ODS)
-- **PhpOffice/PhpSpreadsheet** -- PHP library for Excel/CSV/ODS file generation (already used)
-- **UTF-8 BOM (U+FEFF)** -- Required for Excel CSV compatibility
-- **Nextcloud QueuedJob (OCP\BackgroundJob\QueuedJob)** -- For async import processing
-- **Nextcloud INotifier (OCP\Notification\INotifier)** -- For import completion notifications
-- **OpenAPI 3.0.0** -- Configuration export/import format with `x-openregister` extensions
-- **Nextcloud Files WebDAV** -- For import template storage and scheduled file imports
-
-## Cross-References
-- **mock-registers** -- Mock register JSON files use the same `ConfigurationService -> ImportHandler` pipeline for seed data import. The `components.objects[]` array follows the `@self` envelope format processed by this import pipeline.
-- **data-sync-harvesting** -- The three-stage sync pipeline (gather, fetch, import) uses the import infrastructure for its final stage. Field mapping and transformation requirements overlap significantly with import mapping.
-- **workflow-in-import** -- Workflow definitions in import files are processed between schemas and objects. The `ImportHandler` handles workflow deployment during configuration import.
-- **workflow-engine-abstraction** -- Exported configurations include workflow definitions via `ExportHandler::exportWorkflowsForSchema()`.
-
-## Specificity Assessment
-- The spec is comprehensive with 15 requirements covering all requested areas: format support, bulk API, schema validation, error reporting, duplicate detection, progress tracking, export formats, export filtering, relation resolution, streaming, field mapping, rollback, templates, RBAC, i18n, configuration portability, and scheduled imports.
-- The core import/export services are mature and production-ready with significant optimization (chunked processing, bulk relation handling, deduplication, two-pass name resolution).
-- Primary gaps are in user-facing workflow (interactive mapping UI, progress UI, error report downloads) and format expansion (JSON, XML, ODS, JSONL).
-- Open questions resolved: imports run synchronously by default with async support planned; references are resolved by UUID; export currently outputs all columns with column selection as a planned feature; no hard file size limit but chunk size adapts to complexity.
-
-## Nextcloud Integration Analysis
-
-**Status**: Partially Implemented
-
-**Existing Implementation**: `ImportService` and `ExportService` provide CSV and Excel import/export at the service layer with comprehensive bulk optimization via `SaveObjects` (internal chunked processing), `BulkRelationHandler`, and `BulkValidationHandler`. Configuration import/export is handled by `Configuration/ImportHandler` and `Configuration/ExportHandler` using OpenAPI 3.0.0 format. Object-level export is available via `Object/ExportHandler`. The `ObjectsController` exposes `export()` and `import()` endpoints. RBAC is enforced via `PropertyRbacHandler` for column visibility and admin checks for metadata columns.
-
-**Nextcloud Core Integration**: The import pipeline leverages `QueuedJob` (OCP\BackgroundJob\QueuedJob) for SOLR warmup scheduling after imports. Completion notifications should use `INotifier` (OCP\Notification\INotifier). File handling should integrate with Nextcloud Files (WebDAV) for import template storage, scheduled file imports, and export file delivery. The `IJobList` service is already injected into `ImportService` for background job management.
-
-**Recommendation**: The core import/export services are solid and production-ready for backend operations. Priority enhancements should be: (1) Add JSON and XML import/export formats to match competitor feature parity, (2) Implement progress tracking with a polling endpoint for imports over 100 rows, (3) Add downloadable error report generation, (4) Implement import template generation per schema, (5) Add UTF-8 BOM to CSV exports for Excel compatibility. For streaming large exports, consider using `StreamResponse` or chunked transfer encoding rather than buffering in `ob_start()`. The existing `PropertyRbacHandler` integration is excellent and should be extended to import operations (rejecting writes to RBAC-protected properties for non-authorized users).
-
 ### Requirement: An instance set can be encrypted with a passphrase or an export key
 
 When an administrator serialises the instance, they SHALL be able to encrypt the set with a passphrase of at least 12 characters, stretched with Argon2id, or with an export key held in the credential broker. The set SHALL be written as authenticated chunks of XChaCha20-Poly1305 with a cleartext header that carries only the format, the key derivation parameters or the key fingerprint, and no instance name, count or date. A passphrase SHALL NOT be stored anywhere, including a background job's arguments.
@@ -2140,3 +2066,173 @@ The archival setting `destructionCopyEncryption` SHALL accept `off`, `when-key` 
 - **WHEN** an approved destruction list is carried out
 - **THEN** no record is destroyed and the report says the copy could not be encrypted because no export key exists
 - @e2e exclude {specified only; task 3.2 covers it in tests/Unit/Service/Exchange/DestructionCopyEncryptionTest.php}
+
+### Requirement: The whole-base import screen follows its board (REQ-WBB-001)
+
+The whole-base import screen SHALL offer the source as product tiles, show what each source table becomes in one table with rows and a remark, offer the board's options (saved views, update instead of duplicate, trial import of 100 rows), and show the running job's progress per table, as drawn in `screens-src/zuiddrecht/OrImport.dc.html`.
+
+#### Scenario: an administrator sees what a base becomes before importing
+
+- GIVEN an administrator has read a base with two tables, one linking to the other
+- WHEN step 2 is shown
+- THEN one row per source table names the type it becomes, its row count and that the link field becomes a relation
+- AND no raw policy identifier is shown
+
+#### Scenario: an administrator reads a NocoDB base with its id and a personal token
+
+- GIVEN a NocoDB base with two tables, one linking to the other, and a personal API token that can read it
+- WHEN an administrator chooses the NocoDB tile, fills in the address, the base id and the token, and reads the base
+- THEN step 2 shows the same proposal an export of that base gives
+- AND the token is used for that call only: it is not stored, not written to a file and not logged
+- AND a token NocoDB refuses, or a base id it does not know, is answered with a 400 naming the base, not the token
+
+#### Scenario: an administrator rolls a base import back within seven days
+
+- GIVEN a whole-base import completed less than seven days ago and was not rolled back before
+- WHEN an administrator chooses "Terugdraaien" on its task and confirms
+- THEN the records the import created are deleted through the normal delete path
+- AND records the import updated keep their new values, and the register and its types stay
+- AND the task says how many records were removed and no longer offers the rollback
+
+#### Scenario: a rollback after seven days, or a second one, is refused
+
+- GIVEN a whole-base import that finished more than seven days ago, or was rolled back before
+- WHEN its rollback is asked for
+- THEN the server answers 400 with a reason and deletes nothing
+
+#### Scenario: the base's record views become saved views
+
+- GIVEN an administrator has read a base whose table "Taken" has the views "Alle taken" (grid), "Per status" (kanban) and "Nieuwe taak" (form)
+- WHEN step 2 is shown
+- THEN the option to take over the views from the product as saved views shows the count 2
+- WHEN the administrator imports with the option ticked
+- THEN two private saved views named "Alle taken" and "Per status", owned by the administrator, list the objects of the new type "Taken"
+- AND the task says how many views were saved
+
+#### Scenario: attachments in a base become files on the imported objects
+
+- GIVEN an administrator has read a base whose table "Projectdossiers" holds a 24-byte text file on one row and declares a 200 MB video on another
+- WHEN step 2 is shown
+- THEN the table's remark says its attachments become files, with their total size
+- WHEN the administrator imports the base
+- THEN each attachment of a created record is read from the export archive (or fetched from the product's address), scanned as every upload is scanned, and stored in that record's folder with its scan verdict
+- AND the record's attachment property holds the file names
+- AND an attachment larger than 100 MB, one the scan refuses, or one that cannot be read is skipped and named in the task, while the rest of the table is imported
+- AND the task names per table how many files were stored and how many attachments were too large
+
+#### Scenario: a history table becomes the audit trail of the records it describes
+
+- GIVEN an administrator has read a base whose table "Statushistorie" has exactly one link field, to the table "Meldingen"
+- WHEN step 2 is shown
+- THEN "Statushistorie" is listed with its rows, the type "skipped" and the remark that it becomes the audit trail on "Meldingen"
+- AND no type is proposed for it, and a link field "Meldingen" has back to it is left out
+- WHEN the administrator imports the base
+- THEN every history row becomes one audit trail entry on the imported record it links to, carrying the row's values and its source table
+- AND a history row whose record was not imported is counted as skipped, and the task names per history table how many entries were written
+
+### Requirement: An installation is seeded from an operator's mounted directory without the admin (REQ-SMD-001)
+
+When `config.php` holds `openregister.seed_directory`, OpenRegister SHALL import every `*.json` file directly in that directory, in lexical order, through `ImportHandler::importFromJson()` as the system context with write cause `seed`. It SHALL do so from a repair step on install and upgrade, from a background job every five minutes when the SHA-256 over the directory's file names and contents differs from the last imported digest, and from `occ openregister:seed:import`. Registers, schemas and objects SHALL be matched by slug or uuid and updated or skipped, never duplicated. A file resolving outside the directory or larger than 50 MB SHALL be refused and named; a file that does not parse SHALL be named and the other files SHALL still be imported. When the setting is absent nothing SHALL happen. A path that is not absolute or not readable SHALL be reported as such and nothing imported.
+
+#### Scenario: a fresh container comes up with the organisation's data
+- **GIVEN** a new instance whose `config.php` names `/seed`, and a mounted `/seed` holding `10-registers.json` with a register and two schemas and `20-objects.json` with 25 objects
+- **WHEN** the instance is installed and cron has run once
+- **THEN** the register, both schemas and the 25 objects exist, created by `system` with cause `seed`, and nobody opened the admin
+
+#### Scenario: a restart does not duplicate
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASecondRunUpdatesOrSkips. -->
+
+- **GIVEN** the seeded instance above
+- **WHEN** the job runs again with the directory unchanged, and again after one object's title changed
+- **THEN** the first run imports nothing and the second updates exactly one object
+
+#### Scenario: a symlink out of the directory is refused
+<!-- @e2e exclude Covered by PHPUnit SeedDirectoryImporterTest::testASymlinkOutsideTheDirectoryIsRefused. -->
+
+- **GIVEN** `/seed/99-secrets.json` linking to `/etc/passwd`
+- **WHEN** the seed runs
+- **THEN** that file is refused and named, and the others import
+
+### Requirement: Every seed run reports what it did, and a partial run says it is partial (REQ-SMD-002)
+
+Each seed run SHALL produce a report: the digest, the moment, and per file the counts of created, updated, skipped and failed registers, schemas and objects with each failure named (file, entity, slug, reason). The run status SHALL be `success` only when nothing failed, otherwise `partial`, or `failed` when nothing imported. The last report SHALL be returned by `GET /api/settings/seed` (administrator only), shown on the operations console, logged, and printed by the occ command, whose exit code SHALL be non-zero for `partial` and `failed`.
+
+#### Scenario: a schema without a slug is named, not hidden
+- **GIVEN** a seed file holding a schema with no slug and ten objects of a valid schema
+- **WHEN** the seed runs
+- **THEN** the report says `partial`, names the schema without a slug as failed and counts the ten objects as created, and the occ command exits non-zero
+
+
+## Current Implementation Status
+- **Implemented:**
+  - `ImportService` (`lib/Service/ImportService.php`) with `importFromCsv()` and `importFromExcel()` methods for batch import with ReactPHP optimization
+  - `ExportService` (`lib/Service/ExportService.php`) with `exportToCsv()` and `exportToExcel()` methods with RBAC-aware header generation, relation name resolution, and multi-tenancy support
+  - `Configuration/ImportHandler` (`lib/Service/Configuration/ImportHandler.php`) for importing OpenAPI 3.0.0 configuration data (registers, schemas, objects, workflows, mappings)
+  - `Configuration/ExportHandler` (`lib/Service/Configuration/ExportHandler.php`) for exporting configurations to OpenAPI format with slug-based references
+  - `Object/ExportHandler` (`lib/Service/Object/ExportHandler.php`) for coordinating export and import operations between controller and services
+  - `SaveObjects` (`lib/Service/Object/SaveObjects.php`) with internal chunked processing for bulk operations (60-70% fewer DB calls, 2-3x faster)
+  - `BulkRelationHandler` (`lib/Service/Object/SaveObjects/BulkRelationHandler.php`) for handling inverse relations during bulk import
+  - `BulkValidationHandler` (`lib/Service/Object/SaveObjects/BulkValidationHandler.php`) for schema analysis caching and bulk validation
+  - `ObjectsController::export()` endpoint returning `DataDownloadResponse` with CSV or XLSX
+  - `ObjectsController::import()` endpoint accepting file upload with optional schema, validation, events, rbac, and multitenancy parameters
+  - `BulkController` for API-based bulk object operations
+  - SOLR warmup scheduling after import via `IJobList` and `SolrWarmupJob`
+  - Deduplication efficiency reporting in import summaries
+  - Multi-sheet Excel import with per-sheet schema matching
+  - Two-pass UUID-to-name resolution in exports with pre-seeding optimization
+  - Property-level RBAC enforcement on export columns via `PropertyRbacHandler`
+  - Admin-only `@self.*` metadata columns in exports
+- **NOT implemented:**
+  - JSON and XML import formats (only CSV and Excel currently supported)
+  - JSON, XML, and ODS export formats (only CSV and Excel currently supported)
+  - JSON Lines (JSONL) export for very large datasets
+  - Interactive column mapping UI (upload CSV, map columns to schema properties, preview)
+  - Default values for unmapped properties during import
+  - Progress tracking UI and polling endpoint for large imports
+  - Downloadable error report CSV after import
+  - Import template generation (downloadable CSV/Excel with headers, example data, and documentation)
+  - Column selection for exports (`_columns` parameter)
+  - Streaming export for datasets exceeding 10,000 rows
+  - Scheduled/recurring imports from Nextcloud Files or external URLs
+  - i18n of export headers and template documentation
+  - Import rollback on critical failure (chunk-level transactions)
+  - UTF-8 BOM for CSV export
+- **Partial:**
+  - CSV and Excel import/export is fully functional at the service level but lacks the full user-facing workflow (mapping, preview, validation reporting, progress)
+  - Bulk operations exist with deduplication but without explicit upsert mode selection (skip/update/create options)
+  - Relation reference validation during import not yet enforced
+  - Validation during import is opt-in (`validation=false` by default) and uses SaveObjects infrastructure rather than full ValidateObject pipeline
+
+## Standards & References
+- **RFC 4180** -- CSV format specification
+- **RFC 7464** -- JSON Text Sequences (JSONL/NDJSON)
+- **ECMA-376 / ISO/IEC 29500** -- Office Open XML (XLSX) format
+- **ISO/IEC 26300** -- Open Document Format (ODS)
+- **PhpOffice/PhpSpreadsheet** -- PHP library for Excel/CSV/ODS file generation (already used)
+- **UTF-8 BOM (U+FEFF)** -- Required for Excel CSV compatibility
+- **Nextcloud QueuedJob (OCP\BackgroundJob\QueuedJob)** -- For async import processing
+- **Nextcloud INotifier (OCP\Notification\INotifier)** -- For import completion notifications
+- **OpenAPI 3.0.0** -- Configuration export/import format with `x-openregister` extensions
+- **Nextcloud Files WebDAV** -- For import template storage and scheduled file imports
+
+## Cross-References
+- **mock-registers** -- Mock register JSON files use the same `ConfigurationService -> ImportHandler` pipeline for seed data import. The `components.objects[]` array follows the `@self` envelope format processed by this import pipeline.
+- **data-sync-harvesting** -- The three-stage sync pipeline (gather, fetch, import) uses the import infrastructure for its final stage. Field mapping and transformation requirements overlap significantly with import mapping.
+- **workflow-in-import** -- Workflow definitions in import files are processed between schemas and objects. The `ImportHandler` handles workflow deployment during configuration import.
+- **workflow-engine-abstraction** -- Exported configurations include workflow definitions via `ExportHandler::exportWorkflowsForSchema()`.
+
+## Specificity Assessment
+- The spec is comprehensive with 15 requirements covering all requested areas: format support, bulk API, schema validation, error reporting, duplicate detection, progress tracking, export formats, export filtering, relation resolution, streaming, field mapping, rollback, templates, RBAC, i18n, configuration portability, and scheduled imports.
+- The core import/export services are mature and production-ready with significant optimization (chunked processing, bulk relation handling, deduplication, two-pass name resolution).
+- Primary gaps are in user-facing workflow (interactive mapping UI, progress UI, error report downloads) and format expansion (JSON, XML, ODS, JSONL).
+- Open questions resolved: imports run synchronously by default with async support planned; references are resolved by UUID; export currently outputs all columns with column selection as a planned feature; no hard file size limit but chunk size adapts to complexity.
+
+## Nextcloud Integration Analysis
+
+**Status**: Partially Implemented
+
+**Existing Implementation**: `ImportService` and `ExportService` provide CSV and Excel import/export at the service layer with comprehensive bulk optimization via `SaveObjects` (internal chunked processing), `BulkRelationHandler`, and `BulkValidationHandler`. Configuration import/export is handled by `Configuration/ImportHandler` and `Configuration/ExportHandler` using OpenAPI 3.0.0 format. Object-level export is available via `Object/ExportHandler`. The `ObjectsController` exposes `export()` and `import()` endpoints. RBAC is enforced via `PropertyRbacHandler` for column visibility and admin checks for metadata columns.
+
+**Nextcloud Core Integration**: The import pipeline leverages `QueuedJob` (OCP\BackgroundJob\QueuedJob) for SOLR warmup scheduling after imports. Completion notifications should use `INotifier` (OCP\Notification\INotifier). File handling should integrate with Nextcloud Files (WebDAV) for import template storage, scheduled file imports, and export file delivery. The `IJobList` service is already injected into `ImportService` for background job management.
+
+**Recommendation**: The core import/export services are solid and production-ready for backend operations. Priority enhancements should be: (1) Add JSON and XML import/export formats to match competitor feature parity, (2) Implement progress tracking with a polling endpoint for imports over 100 rows, (3) Add downloadable error report generation, (4) Implement import template generation per schema, (5) Add UTF-8 BOM to CSV exports for Excel compatibility. For streaming large exports, consider using `StreamResponse` or chunked transfer encoding rather than buffering in `ob_start()`. The existing `PropertyRbacHandler` integration is excellent and should be extended to import operations (rejecting writes to RBAC-protected properties for non-authorized users).

@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Print the document store: root, backend, storage, mount point, separation and free space.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 class DocumentStoreStatusCommand extends Command {
 	/**
@@ -42,7 +42,7 @@ class DocumentStoreStatusCommand extends Command {
 	 *
 	 * @param DocumentStore $documentStore The store to describe.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly DocumentStore $documentStore,
@@ -55,7 +55,7 @@ class DocumentStoreStatusCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	protected function configure(): void {
 		$this->setName(name: 'openregister:document-store:status')
@@ -70,7 +70,8 @@ class DocumentStoreStatusCommand extends Command {
 	 *
 	 * @return int Command::SUCCESS, or Command::FAILURE when the root cannot be read.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute(); the command reads no input.
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {

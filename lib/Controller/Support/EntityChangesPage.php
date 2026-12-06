@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use InvalidArgumentException;
 
 /**
  * One page of a schema's or register's edit rows, newest first.
@@ -83,7 +84,7 @@ final class EntityChangesPage {
 	 */
 	public function read(string $kind, int $id, array $params): array {
 		if (in_array($kind, self::KINDS, true) === false) {
-			throw new \InvalidArgumentException('No edit history for ' . $kind);
+			throw new InvalidArgumentException('No edit history for ' . $kind);
 		}
 
 		$limit = min(self::MAX_LIMIT, max(1, (int) ($params['_limit'] ?? self::DEFAULT_LIMIT)));

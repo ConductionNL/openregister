@@ -10,7 +10,7 @@ import {
 /**
  * The capacity line and confirm control of a detected person (task 2.3).
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { patch: jest.fn() } }))

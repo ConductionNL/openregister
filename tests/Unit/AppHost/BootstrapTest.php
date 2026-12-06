@@ -19,7 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost;
 
 use OCA\OpenRegister\AppHost\Bootstrap;
 use OCA\OpenRegister\AppHost\LeafAdoption;
+use OCA\OpenRegister\Mcp\IMcpToolProvider;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 require_once __DIR__ . '/RecordingRegistrationContext.php';
 require_once __DIR__ . '/LeafOwnControllerFixture.php';
@@ -60,7 +63,18 @@ class BootstrapTest extends TestCase {
 
 		// Widget + MCP passthrough.
 		$this->assertSame(['OCA\\PetStoreFixture\\Dashboard\\ExampleWidget'], $context->widgets);
-		$this->assertSame('OCA\\OpenRegister\\Mcp\\IMcpToolProvider::petstore', $context->aliases[0]['alias']);
+		$listenerId = 'OCA\\PetStoreFixture\\Mcp\\ExampleToolProvider::mcpProviderListener';
+		$this->assertContains(['event' => 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent', 'listener' => $listenerId], $context->listeners);
+		$this->assertContains($listenerId, $services);
+		$this->assertSame([], array_filter($context->aliases, static fn (array $alias): bool => str_contains($alias['alias'], 'IMcpToolProvider')));
+
+		// The listener is built in the leaf's container with the leaf's provider.
+		$provider = $this->createMock(IMcpToolProvider::class);
+		$leafContainer = $this->createMock(ContainerInterface::class);
+		$leafContainer->method('get')->with('OCA\\PetStoreFixture\\Mcp\\ExampleToolProvider')->willReturn($provider);
+		$event = new RegisterMcpToolProvidersEvent();
+		($context->factories[$listenerId])($leafContainer)->handle($event);
+		$this->assertSame([$provider], $event->getProviders());
 	}//end testRegistersLeafControllerServiceNames()
 
 	/**

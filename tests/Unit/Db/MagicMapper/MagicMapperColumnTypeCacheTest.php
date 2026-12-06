@@ -154,8 +154,8 @@ class MagicMapperColumnTypeCacheTest extends TestCase {
 		$mapper = $this->makeMapper(rows: $this->rows());
 		$this->call($mapper, 'columnExistsInTable', 'openregister_table_1_2', 'title');
 
-		$this->assertStringNotContainsString(needle: 'LOWER(table_name)', haystack: $this->lastSql);
-		$this->assertMatchesRegularExpression(pattern: '/WHERE\s+table_name\s*=\s*\?/', string: $this->lastSql);
+		$this->assertStringNotContainsString('LOWER(table_name)', $this->lastSql);
+		$this->assertMatchesRegularExpression('/WHERE\s+table_name\s*=\s*\?/', $this->lastSql);
 	}//end testTheLookupDoesNotWrapTheTableNameColumn()
 
 	/**
@@ -166,7 +166,7 @@ class MagicMapperColumnTypeCacheTest extends TestCase {
 	public function testNoMapperLookupWrapsTheTableNameColumn(): void {
 		foreach (['MagicMapper.php', 'MagicMapper/MagicFacetHandler.php', 'MagicMapper/MagicBulkHandler.php'] as $file) {
 			$source = (string)file_get_contents(filename: __DIR__.'/../../../../lib/Db/'.$file);
-			$this->assertStringNotContainsString(needle: 'LOWER(table_name)', haystack: $source, message: $file);
+			$this->assertStringNotContainsString('LOWER(table_name)', $source, $file);
 		}
 	}//end testNoMapperLookupWrapsTheTableNameColumn()
 

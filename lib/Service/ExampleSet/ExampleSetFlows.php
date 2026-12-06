@@ -136,16 +136,19 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	}//end noun()
 
 	/**
-	 * A flow's own declaration may quote its own uuid (`{{flow:self.uuid}}`), which only exists once it is written.
+	 * A flow's own declaration may quote its own uuid (`{{flow:self.uuid}}`), which only exists once it is written,
+	 * and the templates it fills when it runs (`{{runtime:assignee}}`).
 	 *
 	 * @param array<string, mixed> $context The context placeholders draw on.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-quote-its-own-uuid
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-the-templates-it-fills-when-it-runs
 	 */
 	protected function fillContext(array $context): array {
 		$context['flows'] = (['self' => ['uuid' => self::OWN_UUID]] + (array) ($context['flows'] ?? []));
+		$context[ExampleSetValues::RUNTIME] = true;
 
 		return $context;
 	}//end fillContext()
@@ -354,8 +357,9 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-name-its-application-and-be-switched-on
 	 */
 	public function write(ExampleSetRow $row): array {
-		$app = $row->app;
-		$data = $row->data;
+		$app    = $row->app;
+		$data   = $row->data;
+		$stored = null;
 		try {
 			$flow = new Flow();
 			$flow->setUuid($this->newUuid());
@@ -388,11 +392,35 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 				)
 			);
 		} catch (Throwable $e) {
+			$this->dropDraft(flow: $stored);
 			return ['error' => $e->getMessage(), 'entry' => null];
 		}
 
 		return ['error' => '', 'entry' => $entry];
 	}//end write()
+
+	/**
+	 * Delete the flow a refused write had already stored, so a refused publish leaves no draft behind
+	 * that no record holds and a later install would write beside.
+	 *
+	 * @param Flow|null $flow The stored flow, or null when the write failed before storing it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-flows
+	 */
+	private function dropDraft(?Flow $flow): void {
+		if ($flow === null) {
+			return;
+		}
+
+		try {
+			$this->container->get(FlowService::class)->deleteStored(flow: $flow);
+		} catch (Throwable) {
+			// The write already reports its own refusal; a failed clean-up adds nothing the caller can act on.
+			return;
+		}
+	}//end dropDraft()
 
 	/**
 	 * A refresh updates a held flow where it is, so its uuid (and the pages that

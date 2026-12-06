@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Files\Controller\Support\ProvidedTextBody
  * @covers \OCA\OpenRegister\Files\Service\File\CallerFileAccess
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
  */
 final class FileTextControllerProvidedTextTest extends TestCase {
 

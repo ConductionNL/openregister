@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Sabre\VObject\Component\VEvent;
  * result rows. This turns the rows into components, property for property,
  * so the CalDAV calendar and the feed carry the same event.
  *
- * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+ * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
  */
 class VeventComponents {
 
@@ -54,7 +54,7 @@ class VeventComponents {
 	 *
 	 * @return bool True for the CalDAV wrapper's call: `search('')`, or a search on `UID` or `X-FILENAME` alone.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function wantsComponents(string $pattern, array $searchProperties, array $options): bool {
 		if ($options !== []) {
@@ -80,7 +80,7 @@ class VeventComponents {
 	 *
 	 * @return array<int, Component> The VEVENT components.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function components(array $results, array $searchProperties, string $pattern): array {
 		$components = [];
@@ -181,7 +181,7 @@ class VeventComponents {
 			 *
 			 * @return bool True when it exists.
 			 *
-			 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 			 */
 			public function offsetExists($offset): bool {
 				if (is_string($offset) === true) {
@@ -198,7 +198,7 @@ class VeventComponents {
 			 *
 			 * @return mixed The property or child.
 			 *
-			 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+			 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 			 */
 			public function offsetGet($offset): mixed {
 				if (is_string($offset) === true) {

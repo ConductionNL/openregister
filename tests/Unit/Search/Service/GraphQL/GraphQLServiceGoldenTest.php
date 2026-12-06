@@ -326,4 +326,50 @@ class GraphQLServiceGoldenTest extends TestCase {
 		);
 		$this->assertSame(['GraphQL execution error: generator broke'], $this->errors);
 	}//end testUnexpectedFailureIsLoggedAndHidden()
+
+	private function service(): GraphQLService {
+		$service = $this->build(GraphQLService::class);
+		$this->assertInstanceOf(GraphQLService::class, $service);
+		return $service;
+	}//end service()
+
+	public function testExecuteRequestAnswersTheSameAsExecute(): void {
+		$request = new \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequest(query: 'query Q { ctx }', variables: ['a' => 1], operationName: 'Q');
+		$this->assertSame($this->execute('query Q { ctx }', ['a' => 1], 'Q'), $this->service()->executeRequest($request));
+	}//end testExecuteRequestAnswersTheSameAsExecute()
+
+	public function testABoundedRunReportsRowsTruncationAndDurationNextToTheComplexity(): void {
+		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+
+		$this->assertSame(['ctx' => 'ok'], $result['data']);
+		$this->assertSame(['estimated' => 3, 'max' => 500, 'depth' => 1, 'maxDepth' => 10], $result['extensions']['complexity']);
+		$this->assertSame(0, $result['extensions']['rows']);
+		$this->assertFalse($result['extensions']['truncated']);
+		$this->assertIsInt($result['extensions']['durationMs']);
+		$this->assertGreaterThanOrEqual(0, $result['extensions']['durationMs']);
+		$this->assertInstanceOf(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::class, $this->context[\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::CONTEXT_KEY] ?? null, 'the resolvers get the bound');
+	}//end testABoundedRunReportsRowsTruncationAndDurationNextToTheComplexity()
+
+	public function testAnUnboundedRunCarriesNoBound(): void {
+		$this->execute('{ ctx }');
+		$this->assertArrayNotHasKey(\OCA\OpenRegister\Search\Service\GraphQL\BoundedRun::CONTEXT_KEY, $this->context);
+	}//end testAnUnboundedRunCarriesNoBound()
+
+	public function testABoundedSyntaxErrorIsFormattedAndStillReportsTheRun(): void {
+		$result = $this->service()->executeBounded('{ ctx', null, null, 25, microtime(true) + 60);
+		$this->assertStringStartsWith('Syntax Error', $result['errors'][0]['message']);
+		$this->assertSame(0, $result['extensions']['rows']);
+		$this->assertFalse($result['extensions']['truncated']);
+		$this->assertArrayHasKey('durationMs', $result['extensions']);
+		$this->assertArrayNotHasKey('complexity', $result['extensions']);
+	}//end testABoundedSyntaxErrorIsFormattedAndStillReportsTheRun()
+
+	public function testABoundedUnexpectedFailureIsLoggedHiddenAndStillReportsTheRun(): void {
+		$this->generateThrows = true;
+		$result = $this->service()->executeBounded('{ ctx }', null, null, 25, microtime(true) + 60);
+
+		$this->assertSame([['message' => 'Internal server error', 'extensions' => ['code' => 'INTERNAL_ERROR']]], $result['errors']);
+		$this->assertSame(['rows', 'truncated', 'durationMs'], array_keys($result['extensions']));
+		$this->assertSame(['GraphQL execution error: generator broke'], $this->errors);
+	}//end testABoundedUnexpectedFailureIsLoggedHiddenAndStillReportsTheRun()
 }//end class

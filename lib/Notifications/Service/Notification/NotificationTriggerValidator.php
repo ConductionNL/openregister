@@ -51,7 +51,7 @@ final class NotificationTriggerValidator {
 	/**
 	 * The app-event name shape: lowercase start, namespaced with at least one dot.
 	 */
-	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/';
+	private const APP_EVENT_PATTERN = '/^[a-z][A-Za-z0-9-]*(\.[A-Za-z0-9-]+)+$/D';
 
 	/**
 	 * Diagnostics reported as code and message: fault => [error code, sprintf format].

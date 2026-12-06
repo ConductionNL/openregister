@@ -184,7 +184,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->eventCatalog,
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			// A REAL FlowAccess over the same three mocks the controller used
@@ -338,7 +338,7 @@ class FlowControllerTest extends TestCase {
 			]
 		);
 
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->method('findByFlow')->willReturn($state);
 
 		$this->request->method('getParam')->willReturn('slots');
@@ -388,7 +388,7 @@ class FlowControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStateRefusesAFlowTheCallerMayNotSee(): void {
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->expects($this->never())->method('findByFlow');
 
 		$this->flows->method('find')
@@ -425,7 +425,7 @@ class FlowControllerTest extends TestCase {
 		$state->setFlowId('flow-1');
 		$state->setState(['slots' => ['1' => ['holder' => 'issue-7']]]);
 
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->expects($this->once())->method('findByFlow')->willReturn($state);
 
 		$this->flows->method('find')->willReturn(new \OCA\OpenRegister\Db\Flow());
@@ -485,7 +485,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
@@ -521,7 +521,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $this->actionAuth),
@@ -538,7 +538,7 @@ class FlowControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testStateWithoutListIsUnchanged(): void {
-		$mapper = $this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class);
+		$mapper = $this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class);
 		$mapper->method('findByFlow')->willReturn(null);
 
 		$this->request->method('getParam')->willReturn('');
@@ -784,7 +784,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $denying),
@@ -1071,7 +1071,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($this->userSession, $this->groupManager, $denying),
@@ -1099,7 +1099,7 @@ class FlowControllerTest extends TestCase {
 			$this->request,
 			$this->createMock(EventCatalogService::class),
 			$this->nodes,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Db\FlowStateMapper::class),
+			$this->createMock(\OCA\OpenRegister\Db\FlowStateMapper::class),
 			$this->preflight,
 			$this->flows,
 			$this->access($anonymous, $this->groupManager, $this->actionAuth),

@@ -17,6 +17,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\EncryptedFieldSortException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,9 +39,7 @@ class EncryptedOrderRefusalTest extends TestCase {
 		return $this->schema([$name => ['type' => 'string', 'x-openregister-encrypted' => true], 'title' => ['type' => 'string']]);
 	}//end encrypted()
 
-	/**
-	 * @dataProvider everyForm
-	 */
+	#[DataProvider('everyForm')]
 	public function testEveryFormOfOrderIsRefused(mixed $order): void {
 		$this->expectException(EncryptedFieldSortException::class);
 		$this->expectExceptionMessage('Property "bsn" is encrypted at rest and cannot be sorted on.');
@@ -78,9 +77,7 @@ class EncryptedOrderRefusalTest extends TestCase {
 		(new EncryptedOrderRefusal(order: [7 => 'asc']))->check(schemas: [$this->encrypted(name: '7')]);
 	}//end testADigitOnlyPropertyIsRefused()
 
-	/**
-	 * @dataProvider allowedOrders
-	 */
+	#[DataProvider('allowedOrders')]
 	public function testAnOrderOnAnythingElsePasses(mixed $order): void {
 		(new EncryptedOrderRefusal(order: $order))->check(schemas: [$this->encrypted(name: 'bsn')]);
 

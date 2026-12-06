@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\ContactMatchingService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -55,9 +56,7 @@ class ContactMatchingCacheInvalidationGoldenTest extends TestCase {
 		];
 	}//end objects()
 
-	/**
-	 * @dataProvider objects
-	 */
+	#[DataProvider('objects')]
 	public function testInvalidatedKeys(bool $withCache, array $object, array $expectedEmails): void {
 		$removed = [];
 		$factory = $this->createMock(ICacheFactory::class);

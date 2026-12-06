@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Service\Rbac
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
  */
 
 declare(strict_types=1);
@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,8 @@ final class UndecidablePostureTest extends TestCase {
 	 * @param string     $posture       The posture it declares.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider blocks
 	 */
+	#[DataProvider('blocks')]
 	public function testOnlyTheWordOpenOpens(?array $authorization, string $posture): void {
 		$this->assertSame($posture, (new UndecidablePosture())->of($authorization));
 		$this->assertSame($posture === 'open', (new UndecidablePosture())->admits($authorization));

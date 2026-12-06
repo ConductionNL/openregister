@@ -110,8 +110,8 @@ class FormLinksControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function resolvesTo(string $uuid): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn($uuid);
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 		$this->objectService->method('getObject')->willReturn($object);
 	}//end resolvesTo()
 
@@ -182,4 +182,30 @@ class FormLinksControllerTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['message' => 'objectUuid is malformed', 'error' => 'invalid-argument'], $response->getData());
 	}//end testATypedFailureOnTheAvailableListingKeepsItsStatus()
+
+	public function testIndexListsTheLinkedFormsWithTheirCount(): void {
+		$this->resolvesTo('uuid-1');
+		$this->service->expects($this->once())->method('getLinkedForms')->with('uuid-1')->willReturn([['formId' => 4], ['formId' => 9]]);
+
+		$response = $this->controller->index('reg', 'sch', 'uuid-1');
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => [['formId' => 4], ['formId' => 9]], 'total' => 2], $response->getData());
+	}//end testIndexListsTheLinkedFormsWithTheirCount()
+
+	public function testIndexOfAMissingObjectIs404(): void {
+		$this->objectService->method('getObject')->willReturn(null);
+		$this->service->expects($this->never())->method('getLinkedForms');
+
+		$response = $this->controller->index('reg', 'sch', 'gone');
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}//end testIndexOfAMissingObjectIs404()
+
+	public function testIndexOfAnObjectThatDoesNotExistIs404(): void {
+		$this->resolvesTo('uuid-1');
+		$this->service->method('getLinkedForms')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$response = $this->controller->index('reg', 'sch', 'uuid-1');
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}//end testIndexOfAnObjectThatDoesNotExistIs404()
 }//end class

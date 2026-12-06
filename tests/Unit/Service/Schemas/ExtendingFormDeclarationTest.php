@@ -93,21 +93,21 @@ class ExtendingFormDeclarationTest extends TestCase {
 		$declaration = $this->shippedForm();
 		$described = $this->declarations->describe(annotation: $declaration);
 
-		$this->assertSame(expected: 6, actual: $described['counts']['forwards']);
+		$this->assertSame(6, $described['counts']['forwards']);
 		$this->assertSame(
-			expected: ['title', 'description', 'type', 'enum', 'required', 'default'],
-			actual: $described['forwards']
+			['title', 'description', 'type', 'enum', 'required', 'default'],
+			$described['forwards']
 		);
 
 		// The keys it does not forward are derivable, which is the whole point.
 		$this->assertSame(
-			expected: (count($this->vocabulary->keys()) - 6),
-			actual: $described['counts']['narrows']
+			(count($this->vocabulary->keys()) - 6),
+			$described['counts']['narrows']
 		);
-		$this->assertContains(needle: 'pattern', haystack: $described['narrows']);
-		$this->assertNotContains(needle: 'type', haystack: $described['narrows']);
-		$this->assertTrue(condition: $described['forwardsType']);
-		$this->assertSame(expected: [], actual: $described['errors']);
+		$this->assertContains('pattern', $described['narrows']);
+		$this->assertNotContains('type', $described['narrows']);
+		$this->assertTrue($described['forwardsType']);
+		$this->assertSame([], $described['errors']);
 	}
 
 	/**
@@ -124,10 +124,10 @@ class ExtendingFormDeclarationTest extends TestCase {
 
 		$errors = $this->declarations->validate(annotation: $declaration);
 
-		$this->assertCount(expectedCount: 1, haystack: $errors);
-		$this->assertSame(expected: 'extends-form-unknown-key', actual: $errors[0]['code']);
-		$this->assertSame(expected: 'fieldKind', actual: $errors[0]['key']);
-		$this->assertStringContainsString(needle: 'fieldKind', haystack: $errors[0]['message']);
+		$this->assertCount(1, $errors);
+		$this->assertSame('extends-form-unknown-key', $errors[0]['code']);
+		$this->assertSame('fieldKind', $errors[0]['key']);
+		$this->assertStringContainsString('fieldKind', $errors[0]['message']);
 	}
 
 	/**
@@ -138,8 +138,8 @@ class ExtendingFormDeclarationTest extends TestCase {
 	public function testADeclarationThatForwardsNothingIsRefused(): void {
 		$errors = $this->declarations->validate(annotation: ['app' => 'dossiq']);
 
-		$this->assertCount(expectedCount: 1, haystack: $errors);
-		$this->assertSame(expected: 'extends-form-forwards-nothing', actual: $errors[0]['code']);
+		$this->assertCount(1, $errors);
+		$this->assertSame('extends-form-forwards-nothing', $errors[0]['code']);
 	}
 
 	/**
@@ -152,7 +152,7 @@ class ExtendingFormDeclarationTest extends TestCase {
 			annotation: ['definitions' => 'd', 'map' => ['title' => 'name'], 'forwards' => ['title']]
 		);
 
-		$this->assertSame(expected: 'extends-form-two-spellings', actual: $errors[0]['code']);
+		$this->assertSame('extends-form-two-spellings', $errors[0]['code']);
 	}
 
 	/**
@@ -167,7 +167,7 @@ class ExtendingFormDeclarationTest extends TestCase {
 	public function testADeclarationWithNoDefinitionsIsRefused(): void {
 		$errors = $this->declarations->validate(annotation: ['map' => ['title' => 'name']]);
 
-		$this->assertSame(expected: 'extends-form-no-definitions', actual: $errors[0]['code']);
+		$this->assertSame('extends-form-no-definitions', $errors[0]['code']);
 	}
 
 	/**
@@ -178,10 +178,10 @@ class ExtendingFormDeclarationTest extends TestCase {
 	public function testTheShortSpellingForwardsTheSameWay(): void {
 		$short = ['definitions' => 'caseTypeFieldDefinition', 'forwards' => ['type', 'title', 'pattern']];
 
-		$this->assertSame(expected: [], actual: $this->declarations->validate(annotation: $short));
+		$this->assertSame([], $this->declarations->validate(annotation: $short));
 		$this->assertSame(
-			expected: ['type', 'title', 'pattern'],
-			actual: $this->declarations->forwards(annotation: $short)
+			['type', 'title', 'pattern'],
+			$this->declarations->forwards(annotation: $short)
 		);
 	}
 
@@ -200,9 +200,9 @@ class ExtendingFormDeclarationTest extends TestCase {
 		$declaration = $this->shippedForm();
 		$declaration['map']['hideOnCreate'] = 'hideOnCreate';
 
-		$this->assertSame(expected: [], actual: $this->declarations->validate(annotation: $declaration));
-		$this->assertNotContains(needle: 'hideOnCreate', haystack: $this->declarations->forwards(annotation: $declaration));
-		$this->assertSame(expected: 6, actual: count($this->declarations->forwards(annotation: $declaration)));
+		$this->assertSame([], $this->declarations->validate(annotation: $declaration));
+		$this->assertNotContains('hideOnCreate', $this->declarations->forwards(annotation: $declaration));
+		$this->assertSame(6, count($this->declarations->forwards(annotation: $declaration)));
 	}
 
 	/**
@@ -224,12 +224,12 @@ class ExtendingFormDeclarationTest extends TestCase {
 		$declaration['map']['group'] = 'group';
 		$declaration['map']['placeholder'] = 'placeholder';
 
-		$this->assertSame(expected: [], actual: $this->declarations->validate(annotation: $declaration));
+		$this->assertSame([], $this->declarations->validate(annotation: $declaration));
 		$forwards = $this->declarations->forwards(annotation: $declaration);
 		foreach (['sort', 'group', 'placeholder'] as $role) {
-			$this->assertNotContains(needle: $role, haystack: $forwards);
+			$this->assertNotContains($role, $forwards);
 		}
-		$this->assertSame(expected: $forwarded, actual: count($forwards));
+		$this->assertSame($forwarded, count($forwards));
 	}
 
 	/**
@@ -266,7 +266,7 @@ class ExtendingFormDeclarationTest extends TestCase {
 			annotation: ['definitions' => 'caseTypeFieldDefinition', 'map' => $map]
 		);
 
-		$this->assertSame(expected: [], actual: $errors);
+		$this->assertSame([], $errors);
 	}
 
 	/**
@@ -284,8 +284,8 @@ class ExtendingFormDeclarationTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $errors);
-		$this->assertSame(expected: 'hideOnEdit', actual: $errors[0]['key']);
+		$this->assertCount(1, $errors);
+		$this->assertSame('hideOnEdit', $errors[0]['key']);
 	}
 
 	/**
@@ -303,11 +303,11 @@ class ExtendingFormDeclarationTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				'configuration/x-openregister-extends-form',
 				'properties/caseType/x-openregister-extends-form',
 			],
-			actual: array_keys($found)
+			array_keys($found)
 		);
 	}
 
@@ -330,13 +330,13 @@ class ExtendingFormDeclarationTest extends TestCase {
 		$stored = ($schema->getConfiguration() ?? []);
 
 		$this->assertArrayHasKey(
-			key: ExtendingFormDeclaration::ANNOTATION,
-			array: $stored,
-			message: 'the declaration was dropped on save, so the narrowing it states is invisible'
+			ExtendingFormDeclaration::ANNOTATION,
+			$stored,
+			'the declaration was dropped on save, so the narrowing it states is invisible'
 		);
 		$this->assertSame(
-			expected: 6,
-			actual: count($this->declarations->forwards(annotation: $stored[ExtendingFormDeclaration::ANNOTATION]))
+			6,
+			count($this->declarations->forwards(annotation: $stored[ExtendingFormDeclaration::ANNOTATION]))
 		);
 	}
 
@@ -348,6 +348,6 @@ class ExtendingFormDeclarationTest extends TestCase {
 	public function testANonObjectDeclarationIsRefused(): void {
 		$errors = $this->declarations->validate(annotation: 'type,title');
 
-		$this->assertSame(expected: 'extends-form-not-an-object', actual: $errors[0]['code']);
+		$this->assertSame('extends-form-not-an-object', $errors[0]['code']);
 	}
 }//end class

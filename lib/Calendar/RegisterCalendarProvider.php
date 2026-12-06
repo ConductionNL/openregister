@@ -58,7 +58,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 * @param RegisterCalendarSources $sources       Schema/register/object lookup, transformer and logger
 	 * @param DeclaredDateCalendars   $declaredDates The calendars of declared object dates and saved calendar views
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function __construct(
 		private readonly RegisterCalendarSources $sources,
@@ -102,7 +102,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 *
 	 * @return array<int, ICalendar> The calendars
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function calendarsFor(string $principalUri, array $calendarUris): array {
 		$calendars = [];
@@ -148,7 +148,7 @@ class RegisterCalendarProvider implements ICalendarProvider {
 	 *
 	 * @return ICalendar The calendar
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	private function calendarFor(array $schemaData, string $principalUri): ICalendar {
 		if ($this->declaredDates->declaresDates(schema: $schemaData['schema'], config: $schemaData['config']) === true) {

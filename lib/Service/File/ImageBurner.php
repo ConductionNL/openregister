@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use GdImage;
  * A JPEG fill is widened to the 16-pixel grid the encoder works in, so the
  * region reads back as one colour instead of carrying compression ringing.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class ImageBurner {
 
@@ -71,7 +71,7 @@ class ImageBurner {
 	 *
 	 * @throws ImageRegionNotBurnableException When the type is not supported, the image does not decode or a region does not fit.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
 		$format = (self::SUPPORTED[$mimeType] ?? null);
@@ -114,7 +114,7 @@ class ImageBurner {
 	 *
 	 * @throws ImageRegionNotBurnableException When the PDF does not load, or a region addresses no single burnable image.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function burnPdfPages(string $bytes, array $regions, string $fileName): string {
 		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions, fileName: $fileName);
@@ -135,7 +135,7 @@ class ImageBurner {
 	 *
 	 * @throws ImageRegionNotBurnableException When the TIFF does not decode or a region addresses a page it lacks.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	private function burnTiff(string $bytes, array $regions, string $fileName): string {
 		$codec = new TiffCodec();
@@ -174,6 +174,7 @@ class ImageBurner {
 	 * @return GdImage The image.
 	 *
 	 * @throws ImageRegionNotBurnableException When it does not decode.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decode(string $bytes, string $fileName): GdImage {
 		$image = false;
@@ -235,9 +236,13 @@ class ImageBurner {
 		if ($format === 'png') {
 			imagesavealpha($image, true);
 			imagepng($image);
-		} else if ($format === 'jpeg') {
+		}
+
+		if ($format === 'jpeg') {
 			imagejpeg($image, null, 92);
-		} else {
+		}
+
+		if ($format !== 'png' && $format !== 'jpeg') {
 			imagewebp($image, null, 90);
 		}
 

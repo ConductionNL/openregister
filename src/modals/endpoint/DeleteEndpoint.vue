@@ -6,7 +6,7 @@ import { endpointStore, navigationStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteEndpoint'"
-		name="Delete Endpoint"
+		:name="t('openregister', 'Delete endpoint')"
 		size="small"
 		closable
 		closeLabel="Cancel"

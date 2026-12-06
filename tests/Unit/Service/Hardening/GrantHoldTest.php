@@ -50,7 +50,7 @@ class GrantHoldTest extends TestCase {
 	 * @return GrantHold The hold.
 	 */
 	private function hold(float $share): GrantHold {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -61,11 +61,11 @@ class GrantHoldTest extends TestCase {
 			}
 		);
 
-		$measure = $this->createMock(originalClassName: GrantShare::class);
+		$measure = $this->createMock(GrantShare::class);
 		$measure->method('ofSchema')->willReturn($share);
 		$measure->method('ofRegister')->willReturn($share);
 
-		$audit = $this->createMock(originalClassName: HardeningAuditWriter::class);
+		$audit = $this->createMock(HardeningAuditWriter::class);
 		$audit->method('accepted')->willReturnCallback(
 			function (HardeningFact $change): void {
 				$this->facts[] = $change;

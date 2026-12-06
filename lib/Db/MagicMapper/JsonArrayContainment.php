@@ -75,13 +75,9 @@ final class JsonArrayContainment {
 			return null;
 		}
 
-		$entry = [];
-		foreach ($operand as $key => $part) {
-			if (is_string($key) === false || $key === '' || ($part !== null && is_scalar($part) === false)) {
-				return null;
-			}
-
-			$entry[$key] = self::scalar(value: $part);
+		$entry = self::entryOf(operand: $operand);
+		if ($entry === null) {
+			return null;
 		}
 
 		$json = json_encode([$entry], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
@@ -91,6 +87,26 @@ final class JsonArrayContainment {
 
 		return $json;
 	}//end json()
+
+	/**
+	 * The operand as one entry of named scalars, or null when a key is not a name or a value is not a scalar or null.
+	 *
+	 * @param array<mixed> $operand The `contains` operand.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function entryOf(array $operand): ?array {
+		$entry = [];
+		foreach ($operand as $key => $part) {
+			if (is_string($key) === false || $key === '' || ($part !== null && is_scalar($part) === false)) {
+				return null;
+			}
+
+			$entry[$key] = self::scalar(value: $part);
+		}
+
+		return $entry;
+	}//end entryOf()
 
 	/**
 	 * The containment condition on a column, with the JSON already in SQL form.

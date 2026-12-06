@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,9 +91,7 @@ class ExampleSetValuesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider filled
-	 */
+	#[DataProvider('filled')]
 	public function testFillsEveryForm(mixed $declared, mixed $expected): void {
 		$gaps = [];
 		$this->assertSame($expected, $this->values->fill(value: $declared, scope: new ExampleSetFillScope(context: $this->context, gaps: $gaps)));
@@ -107,10 +106,10 @@ class ExampleSetValuesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider moments
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-moment-placeholder-keeps-its-local-time-once-stored
 	 */
+	#[DataProvider('moments')]
 	public function testAMomentKeepsItsLocalTimeThroughADatetimeColumn(string $today): void {
 		$gaps      = [];
 		$amsterdam = new DateTimeZone('Europe/Amsterdam');
@@ -120,8 +119,8 @@ class ExampleSetValuesTest extends TestCase {
 		$column = (new DateTime($filled))->format('Y-m-d H:i:s');
 		$read   = new DateTime($column, new DateTimeZone('UTC'));
 
-		$this->assertSame(expected: [], actual: $gaps);
-		$this->assertSame(expected: '09:05', actual: $read->setTimezone($amsterdam)->format('H:i'));
+		$this->assertSame([], $gaps);
+		$this->assertSame('09:05', $read->setTimezone($amsterdam)->format('H:i'));
 	}
 
 	/**
@@ -158,9 +157,8 @@ class ExampleSetValuesTest extends TestCase {
 
 	/**
 	 * An unresolved placeholder is reported and never becomes an empty string.
-	 *
-	 * @dataProvider unresolved
 	 */
+	#[DataProvider('unresolved')]
 	public function testAnUnresolvedPlaceholderIsAGapNotAnEmptyString(string $placeholder): void {
 		$gaps   = [];
 		$filled = $this->values->fill(value: ['x' => 'a '.$placeholder], scope: new ExampleSetFillScope(context: $this->context, gaps: $gaps));
@@ -189,5 +187,30 @@ class ExampleSetValuesTest extends TestCase {
 
 		$this->assertSame('example-set-stand-in:case-2.identifier', $this->values->fill(value: '{{object:case-2.identifier}}', scope: new ExampleSetFillScope(context: $context, gaps: $gaps)));
 		$this->assertSame([], $gaps);
+	}
+
+	/**
+	 * In a flow, `{{runtime:...}}` becomes the template the flow fills when it runs; anywhere else it is a gap.
+	 *
+	 * @return void
+	 */
+	public function testARuntimePlaceholderFillsOnlyInAFlow(): void {
+		$gaps    = [];
+		$context = ($this->context + [ExampleSetValues::RUNTIME => true]);
+		$filled  = $this->values->fill(
+			value: ['recipients' => ['{{runtime:assignee}}'], 'match' => ['uuid' => '{{runtime:id}}'], 'body' => 'Voor {{runtime:client.name}}'],
+			scope: new ExampleSetFillScope(context: $context, gaps: $gaps)
+		);
+
+		$this->assertSame(['recipients' => ['{{ assignee }}'], 'match' => ['uuid' => '{{ id }}'], 'body' => 'Voor {{ client.name }}'], $filled);
+		$this->assertSame([], $gaps);
+
+		$outside = [];
+		$this->values->fill(value: '{{runtime:assignee}}', scope: new ExampleSetFillScope(context: $this->context, gaps: $outside));
+		$this->assertSame(['{{runtime:assignee}}'], $outside);
+
+		$empty = [];
+		$this->values->fill(value: '{{runtime:}}', scope: new ExampleSetFillScope(context: $context, gaps: $empty));
+		$this->assertSame(['{{runtime:}}'], $empty);
 	}
 }

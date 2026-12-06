@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
+use OCA\OpenRegister\Service\Relation\RelationDeclarationException;
 use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -462,5 +463,47 @@ final class LinkExposureWiringTest extends TestCase {
 			['id' => 'uuid-1', 'register' => 1, 'schema' => 9, 'name' => 'shown', 'description' => 'uuid-1'],
 			(new LinkExposure())->envelope(self: $self, shown: $shown)
 		);
+	}
+	/**
+	 * check() refuses the save with the exposure refusal, and passes a correct set.
+	 *
+	 * @return void
+	 */
+	public function testCheckRefusesAnUndeclaredExposedPropertyAndPassesACorrectSet(): void {
+		$mapper = $this->mapperResolving($this->farSchema());
+		$check  = new RelationDeclarationCheck(
+			findSchema: static fn (string $id): Schema => $mapper->find(id: $id, _rbac: false, _multitenancy: false)
+		);
+
+		$check->check(schema: $this->schemaLinkingTo(['zaaknummer', 'status']));
+
+		try {
+			$check->check(schema: $this->schemaLinkingTo(['zaknummer']));
+			$this->fail('An undeclared exposed property must refuse the save.');
+		} catch (RelationDeclarationException $e) {
+			$this->assertSame(['relation-exposes-unknown-property'], array_column($e->getErrors(), 'code'));
+			$this->assertStringContainsString('zaknummer', $e->getMessage());
+		}
+	}
+
+	/**
+	 * check() refuses a malformed relation vocabulary before it looks at exposure, without resolving any schema.
+	 *
+	 * @return void
+	 */
+	public function testCheckRefusesAMalformedVocabularyFirst(): void {
+		$check  = new RelationDeclarationCheck(
+			findSchema: static fn (string $id): Schema => throw new \LogicException('exposure must not be read')
+		);
+		$schema = $this->schemaLinkingTo(['zaknummer']);
+		$schema->setConfiguration(['x-openregister-relation-types' => 'nope']);
+
+		try {
+			$check->check(schema: $schema);
+			$this->fail('A malformed vocabulary must refuse the save.');
+		} catch (RelationDeclarationException $e) {
+			$this->assertContains('relation-vocabulary-malformed', array_column($e->getErrors(), 'code'));
+			$this->assertNotContains('relation-exposes-unknown-property', array_column($e->getErrors(), 'code'));
+		}
 	}
 }//end class

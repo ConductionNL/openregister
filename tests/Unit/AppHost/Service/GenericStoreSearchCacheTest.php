@@ -26,6 +26,7 @@ use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreRegistryAccess;
+use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -73,7 +74,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 	 * @return GenericStoreService
 	 */
 	private function service(string $url, ?string $body, bool $cache=true): GenericStoreService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'registry_url' => $url,
@@ -81,11 +82,11 @@ final class GenericStoreSearchCacheTest extends TestCase {
 			}
 		);
 
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn((string)$body);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function () use ($response, $body): IResponse {
 				$this->requests++;
@@ -96,7 +97,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 				return $response;
 			}
 		);
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($client);
 
 		$caches = null;
@@ -110,7 +111,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 				appConfig: $appConfig,
 				searchCache: new StoreSearchCache(cacheFactory: $caches)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -120,7 +121,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 	 * @return ICacheFactory
 	 */
 	private function caches(): ICacheFactory {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key) => $this->kept[$key] ?? null);
 		$cache->method('set')->willReturnCallback(
 			function (string $key, mixed $value, int $ttl=0): bool {
@@ -130,7 +131,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 			}
 		);
 
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn(true);
 		$factory->method('createDistributed')->willReturn($cache);
 
@@ -158,10 +159,10 @@ final class GenericStoreSearchCacheTest extends TestCase {
 		$first = $this->service(url: 'https://93.184.216.34/', body: $body)->search(descriptor: self::store());
 		$again = $this->service(url: 'https://93.184.216.34/', body: $body)->search(descriptor: self::store());
 
-		$this->assertSame(expected: 'ok', actual: $first['outcome']);
-		$this->assertSame(expected: $first, actual: $again);
-		$this->assertSame(expected: 1, actual: $this->requests);
-		$this->assertSame(expected: [StoreSearchCache::TTL], actual: $this->ttls);
+		$this->assertSame('ok', $first['outcome']);
+		$this->assertSame($first, $again);
+		$this->assertSame(1, $this->requests);
+		$this->assertSame([StoreSearchCache::TTL], $this->ttls);
 	}//end testASecondSearchIsAnsweredFromTheCache()
 
 	/**
@@ -173,9 +174,9 @@ final class GenericStoreSearchCacheTest extends TestCase {
 		$first = $this->service(url: 'https://93.184.216.34/', body: null)->search(descriptor: self::store());
 		$again = $this->service(url: 'https://93.184.216.34/', body: null)->search(descriptor: self::store());
 
-		$this->assertNotSame(expected: 'ok', actual: $first['outcome']);
-		$this->assertSame(expected: $first, actual: $again);
-		$this->assertSame(expected: 1, actual: $this->requests);
+		$this->assertNotSame('ok', $first['outcome']);
+		$this->assertSame($first, $again);
+		$this->assertSame(1, $this->requests);
 	}//end testAFailingRegistryIsKeptToo()
 
 	/**
@@ -190,7 +191,7 @@ final class GenericStoreSearchCacheTest extends TestCase {
 		$this->service(url: 'https://93.184.216.34/', body: $body)->search(descriptor: self::store(appId: 'pipelinq'));
 		$this->service(url: 'https://93.184.216.35/', body: $body)->search(descriptor: self::store());
 
-		$this->assertSame(expected: 4, actual: $this->requests);
+		$this->assertSame(4, $this->requests);
 	}//end testTermsAppAndRegistryEachGetTheirOwnEntry()
 
 	/**
@@ -203,6 +204,33 @@ final class GenericStoreSearchCacheTest extends TestCase {
 		$service->search(descriptor: self::store());
 		$service->search(descriptor: self::store());
 
-		$this->assertSame(expected: 2, actual: $this->requests);
+		$this->assertSame(2, $this->requests);
 	}//end testWithoutACacheEverySearchAsksTheRegistry()
+	/**
+	 * Called directly, searchStore answers not_configured for a blank registry URL without a request,
+	 * and otherwise searches with the given terms through the cache.
+	 *
+	 * @return void
+	 */
+	public function testSearchStoreAndIsConfiguredCalledDirectly(): void {
+		$blank = $this->service(url: '  ', body: '{"results":[]}');
+		$this->assertFalse($blank->isConfigured(descriptor: self::store()));
+		$this->assertSame(
+			['outcome' => GenericStoreService::OUTCOME_NOT_CONFIGURED, 'cards' => []],
+			$blank->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'))
+		);
+		$this->assertSame(0, $this->requests);
+
+		$body    = '{"results":[{"slug":"leave-policy","title":"Leave policy"}]}';
+		$service = $this->service(url: 'https://93.184.216.34/', body: $body);
+		$this->assertTrue($service->isConfigured(descriptor: self::store()));
+		$first = $service->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'));
+		$again = $service->searchStore(descriptor: self::store(), search: new StoreSearch(query: 'leave'));
+		$other = $service->searchStore(descriptor: self::store(), search: new StoreSearch(kind: 'app'));
+
+		$this->assertSame('ok', $first['outcome']);
+		$this->assertSame($first, $again);
+		$this->assertSame('ok', $other['outcome']);
+		$this->assertSame(2, $this->requests);
+	}//end testSearchStoreAndIsConfiguredCalledDirectly()
 }//end class

@@ -159,7 +159,7 @@ class ReferencedCalculationRefresherBranchesTest extends TestCase {
 
 		$data = ['startableFlows' => [1]];
 		$refreshed = $this->refresher()->refresh(updated: $this->caseType(data: $data), old: $this->caseType(data: $data));
-		$this->assertSame(expected: 0, actual: $refreshed);
+		$this->assertSame(0, $refreshed);
 	}
 
 	public function testAnUnresolvableSchemaOrRegisterRefreshesNothing(): void {

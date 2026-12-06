@@ -88,6 +88,11 @@
 		"Operator": "The engine's comparison/logic operator. German uses the identically-spelled international term \"operator\", capitalised as a German noun but spelled identically, so the value coincides with the English key; no distinct synonym exists.",
 		"Token": "Established loan; German security and API language uses 'das Token' unchanged, and this bundle already writes 'Neues Token erstellen'.",
 		"Polygon": "German GIS uses 'das Polygon' for the shape; QGIS de renders it identically.",
-		"Multipolygon": "German GIS uses 'das Multipolygon'; QGIS de renders it identically."
+		"Multipolygon": "German GIS uses 'das Multipolygon'; QGIS de renders it identically.",
+		"(optional)": "optional is a German adjective (Duden: optional), spelled as in English; the parenthesised field hint reads the same in German.",
+		"Audit": "Menu section label for the audit area. 'Audit' is the established German term (used for audits and audit trails), spelled the same as the English.",
+		"Integration": "Menu section label. 'Integration' is the standard German word, spelled the same as the English.",
+		"Flow": "Page title for one flow. German uses the loan 'der Flow' (de.js: 'Flows', 'Neuer Flow'), spelled the same as the English.",
+		"Downloads": "Column header for a download count on the export list. 'Downloads' is the established German plural loan for downloads, spelled the same as the English."
 	}
 }

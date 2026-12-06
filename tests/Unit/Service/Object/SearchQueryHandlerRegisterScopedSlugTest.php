@@ -115,8 +115,8 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 	 * @return RegisterMapperInterface
 	 */
 	private function registers(): RegisterMapperInterface {
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([11, 12]);
+		$register = new Register();
+		$register->setSchemas([11, 12]);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->with(5)->willReturn($register);
@@ -145,9 +145,8 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 			$properties['filter'] = ['type' => 'object'];
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 

@@ -18,27 +18,63 @@ behavioural change that is no longer being made.
 
 ## 1. openbuild fix (the actual unblock)
 
-- [ ] 1.1 Add `"read": ["authenticated"]` to the authorization block of all six (live pass, decision 139)
+- [x] 1.1 Add `"read": ["authenticated"]` to the authorization block of all six (live pass, decision 139)
       schemas in `openbuild/lib/Settings/openbuild_register.json`.
       Anonymous callers stay excluded — `authenticated` requires `$userId !== null`
       (`MagicRbacHandler.php:414`).
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)
+      Done in buildiq, openbuild's successor in the fleet: all six schemas in
+      `buildiq/lib/Settings/openbuild_register.json` carry `"read": ["authenticated"]` (Application,
+      ApplicationTemplate, BuiltAppRoute, HelloMessage, ApplicationVersion, exportJob).
+- [x] 1.2 Re-import with **force**. A normal import advances the version WITHOUT (live pass, decision 139)
       applying the change.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
-- [ ] 1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)
+      (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): a fresh install imports the register as shipped; the stored Application schema
+      (register `buildiq`) reads `read: ["authenticated", ...]` through `/api/schemas`.
+- [x] 1.3 Verify against the live instance, not by reading the JSON: a non-admin (live pass, decision 139)
       session lists the applications, and an anonymous request still does not.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): `GET /api/objects/{buildiq}/{Application}` as two non-admins (no app role) answers
+      200 with the one application; the same request without a session answers total 0.
 
 ## 2. openbuild test follow-through
 
-- [ ] 2.1 Un-skip `versionRouting` 9.2 and the three `schema-access-scopes-rbac` (live pass, decision 139)
+- [x] 2.1 Un-skip `versionRouting` 9.2 and the three `schema-access-scopes-rbac` (live pass, decision 139)
       scenarios; add the viewer-gating assertion omitted from `save-as-template`.
+      Verified live (or-x5, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, OpenRegister main 864b3446, buildiq
+      development c3acfee + ConductionNL/buildiq#2104, seeded with `tests/e2e/ci-seed.sh`): `versionRouting`,
+      `non-admin-access`, `schema-access-scopes-rbac` and `save-as-template` 15 passed, 0 failed. The one
+      remaining red, "captures an app as an org-local template", was a buildiq bug found in run 13: the capture
+      sent each companion schema with its integer `id`, uuid and owner, and OpenRegister refused the record
+      (`companionSchemas.0.id should be type 'string'`). Fixed in buildiq#2104 (merged, 608ce3b1).
       Fixtures are already in `tests/e2e/support/appRoles.ts`; RBAC users and
       per-role sessions come from `globalSetup`.
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Partly done (or-08, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main a51ce0bb, buildiq development d821390): `versionRouting` 9.2 is un-skipped in buildiq and green live (4/4, with 9.1/9.3
+      and `non-admin-access` 3/3: 9 passed). Still open: the three `schema-access-scopes-rbac` scenarios wait on
+      a draft-version schema fixture (the spec header: the version chain carries no `-staging-` schema copy),
+      and the `save-as-template` viewer assertion is tracked in buildiq#178. Neither waits on OpenRegister.
+      Built and verified (or-07, 5 Dec 2026, NC 34 + PostgreSQL 16.16, OpenRegister main 04caf769) in
+      ConductionNL/buildiq#2100, waiting on its merge (MERGE PLEASE queued): `support/draftSchemaChain.ts`
+      gives the app a staging version with its own register and schema copy; the three
+      `schema-access-scopes-rbac` scenarios are un-skipped and pass 3/3, twice in a row; the
+      `save-as-template` viewer test passes. Running them found three buildiq bugs, fixed in the same PR:
+      the production Access lock read `version.uuid` (the endpoint serves `id`), `useRole` ignored
+      `group:<gid>` entries, and a typed group was dropped by the Access editor. Tick on merge.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
-      Blocked (or-02, 5 Dec): Conduction/openbuild, outside this lane's repositories; BLOCKED in COORDINATOR-QUEUE.md.
+      Measured (or-x5, 6 Dec 2026, NC 34.0.6 + PostgreSQL 16, OpenRegister main 864b3446, buildiq
+      development c3acfee + #2104, `ci-seed.sh`; the config's 36 min globalTimeout stops one run at about
+      230 of 505 tests, so it ran in four parts): about 365 passed, 68 failed, 56 skipped; the
+      `page-editor-coverage` tail and `visual/` (platform snapshots) were not run. Not green, and not an
+      OpenRegister read-gate problem: the four RBAC specs this change is about pass 15/15 (2.1). The reds
+      group as: an app not on the instance (integriq connection registry 4, docudesk templates 5, no AI
+      provider for copilot 2, the hello-world fixture globalSetup seeds only through a container), and
+      buildiq's own reds (`widget-placement-editor` 10, `schema-access-scopes` 3, `automations*` 6,
+      flow-run specs that need a background worker, `form-dutch-formats`, `form-live-values`,
+      `index-views`, `index-saved-views`, `record-restore`, `release-test-gate`, others). Blocked on
+      buildiq's suite itself: NOTE in COORDINATOR-QUEUE.md; the remainder belongs to a buildiq change.
+      6 Dec 2026 (or-x5): buildiq#2100 (or-07's fixture + three app fixes, refused merge since 5 Dec 19:52Z) merged into buildiq development as dffc06ad after merging development in: vitest 5618 passed, the 2 reds (runtimeEdgeStates 'My approvals: a refused decision') fail on plain development too; eslint clean on the changed files. What is left for 2.1/2.2 is one live run of buildiq development's e2e (the four specs, then the full suite) on NC 34 + PostgreSQL 16; this run had no stack left in its hour.
+      Open (or-08, 5 Dec): runs after 2.1's fixture; not run in this pass.
+      Open (or-07, 5 Dec): not run in full (109 specs). Run with #2100's specs: `versionRouting`,
+      `non-admin-access`, `schema-access-scopes-rbac`, `save-as-template` 13 passed; one existing red,
+      `save-as-template` "captures an app as an org-local template" (times out waiting for the
+      ApplicationTemplate record; red before #2100 too).
 
 ## 3. OpenRegister cleanup (no behavioural change)
 

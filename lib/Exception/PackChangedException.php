@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Exception;
  * The error responder answers it with 409 `pack-changed`. The pack is left as
  * the other save stored it.
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  */
 class PackChangedException extends MigrationPackRefusedException {
 }//end class

@@ -419,6 +419,14 @@
             }
         },
         {
+            "log": "warning",
+            "message": "[ImportHandler] Listed object skipped: it has no @self.slug to find it by",
+            "context": {
+                "app": "app",
+                "uuid": null
+            }
+        },
+        {
             "log": "debug",
             "message": "[ImportHandler] Import object search filter",
             "context": {
@@ -555,7 +563,7 @@
                 "skipped": {
                     "registers": 0,
                     "schemas": 1,
-                    "objects": 2,
+                    "objects": 3,
                     "mappings": 0,
                     "flows": 0,
                     "seedObjects": 0
@@ -1011,6 +1019,14 @@
             }
         },
         {
+            "log": "warning",
+            "message": "[ImportHandler] Listed object skipped: it has no @self.slug to find it by",
+            "context": {
+                "app": "app",
+                "uuid": null
+            }
+        },
+        {
             "log": "debug",
             "message": "[ImportHandler] Import object search filter",
             "context": {
@@ -1147,7 +1163,7 @@
                 "skipped": {
                     "registers": 0,
                     "schemas": 1,
-                    "objects": 2,
+                    "objects": 3,
                     "mappings": 0,
                     "flows": 0,
                     "seedObjects": 0
@@ -1604,6 +1620,14 @@
             }
         },
         {
+            "log": "warning",
+            "message": "[ImportHandler] Listed object skipped: it has no @self.slug to find it by",
+            "context": {
+                "app": "app",
+                "uuid": null
+            }
+        },
+        {
             "log": "debug",
             "message": "[ImportHandler] Import object search filter",
             "context": {
@@ -1740,7 +1764,7 @@
                 "skipped": {
                     "registers": 0,
                     "schemas": 1,
-                    "objects": 2,
+                    "objects": 3,
                     "mappings": 0,
                     "flows": 0,
                     "seedObjects": 0
@@ -2197,6 +2221,14 @@
             }
         },
         {
+            "log": "warning",
+            "message": "[ImportHandler] Listed object skipped: it has no @self.slug to find it by",
+            "context": {
+                "app": "data-app",
+                "uuid": null
+            }
+        },
+        {
             "log": "debug",
             "message": "[ImportHandler] Import object search filter",
             "context": {
@@ -2333,7 +2365,7 @@
                 "skipped": {
                     "registers": 0,
                     "schemas": 1,
-                    "objects": 2,
+                    "objects": 3,
                     "mappings": 0,
                     "flows": 0,
                     "seedObjects": 0
@@ -2784,6 +2816,14 @@
             }
         },
         {
+            "log": "warning",
+            "message": "[ImportHandler] Listed object skipped: it has no @self.slug to find it by",
+            "context": {
+                "app": "app",
+                "uuid": null
+            }
+        },
+        {
             "log": "debug",
             "message": "[ImportHandler] Import object search filter",
             "context": {
@@ -2907,7 +2947,7 @@
                 "skipped": {
                     "registers": 0,
                     "schemas": 1,
-                    "objects": 2,
+                    "objects": 3,
                     "mappings": 0,
                     "flows": 0,
                     "seedObjects": 0

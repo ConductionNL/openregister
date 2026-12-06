@@ -114,7 +114,7 @@ class AggregationControllerValueGroupedTest extends TestCase {
 	}//end testGroupedSurfacesCacheHeader()
 
 	public function testTimeseriesSurfacesCacheHeader(): void {
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);

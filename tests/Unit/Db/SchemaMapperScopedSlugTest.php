@@ -62,7 +62,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  *
- * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+ * @spec openspec/specs/schema-slug-resolution/spec.md
  */
 class SchemaMapperScopedSlugTest extends TestCase {
 	use RecordingQueryBuilderTrait;

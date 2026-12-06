@@ -198,6 +198,8 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @param array $items The input items.
 	 *
 	 * @return array The items, re-paired.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function append(array $items): array {
 		$out = [];
@@ -220,6 +222,8 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array<int, array> One item per distinct key value.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function mergeByKey(array $items, string $key): array {
 		$groups = [];
@@ -254,6 +258,8 @@ class MergeNode extends LogicNodeBase implements IFlowNode, MergeNodeInterface, 
 	 * @return array<int, array> The deduplicated items.
 	 *
 	 * @spec openspec/specs/flow-merge/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function unique(array $items, string $key): array {
 		$seen = [];

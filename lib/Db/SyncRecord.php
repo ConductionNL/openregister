@@ -69,6 +69,9 @@ use OCP\AppFramework\Db\Entity;
  * @method void setResolutions(?array $resolutions)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
+ *
+ * @SuppressWarnings(PHPMD.TooManyFields) One property per column of
+ * `openregister_sync_records`; Nextcloud's Entity maps each column to one property.
  */
 class SyncRecord extends Entity implements JsonSerializable {
 	use JsonFieldsTrait;

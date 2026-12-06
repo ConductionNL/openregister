@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -479,9 +480,7 @@ class SaveObjectsOrganisationBoundaryTest extends TestCase {
 		];
 	}//end fallbacks()
 
-	/**
-	 * @dataProvider fallbacks
-	 */
+	#[DataProvider('fallbacks')]
 	public function testAfterAFailedPrefetchOnlyAMissingRowIsACreate(string $fallback, int $passed): void {
 		$this->prefetchFails = true;
 		$this->fallback = $fallback;

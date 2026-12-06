@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Psr\Container\ContainerInterface;
  * and the register and its types stay: they may hold objects that did not
  * come from this import. The rollback is recorded in the report, once.
  *
- * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
  */
 class BaseImportRollback {
 
@@ -70,7 +70,7 @@ class BaseImportRollback {
 	 *
 	 * @return DateTimeImmutable|null The last moment, or null for a job that is not a completed, not rolled back base import.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function until(array $job): ?DateTimeImmutable {
 		$report = (array) ($job['report'] ?? []);
@@ -102,7 +102,7 @@ class BaseImportRollback {
 	 *
 	 * @throws InvalidArgumentException When the job is no base import that can still be rolled back.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public function rollBack(int $jobId, string $uid, ?DateTimeImmutable $now=null): array {
 		$job = $this->records->find($jobId);

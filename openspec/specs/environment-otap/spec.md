@@ -72,6 +72,8 @@ Administrators MUST be able to promote configuration (schemas, mappings, sources
 
 ### Requirement: Database migration MUST add environment field to Organisation entity
 
+The database migration MUST add an `environment` column to the organisations table, with `production` as the value for existing organisations.
+
 #### Scenario: Migration adds environment column
 - **WHEN** the database migration runs
 - **THEN** the `openregister_organisations` table MUST have column `environment` added (varchar(20), default 'production')

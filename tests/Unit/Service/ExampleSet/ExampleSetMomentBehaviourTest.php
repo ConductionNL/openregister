@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetMoment;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,7 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 		];
 	}//end moments()
 
-	/**
-	 * @dataProvider moments
-	 */
+	#[DataProvider('moments')]
 	public function testResolvesRelativeToToday(string $kind, string $rest, string $expected): void {
 		$this->assertSame($expected, (new ExampleSetMoment())->dayOrMoment(['kind' => $kind, 'rest' => $rest], self::today()));
 	}
@@ -80,9 +79,7 @@ class ExampleSetMomentBehaviourTest extends TestCase {
 		];
 	}//end malformed()
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedTokenIsNoMoment(string $kind, string $rest): void {
 		$this->assertNull((new ExampleSetMoment())->dayOrMoment(['kind' => $kind, 'rest' => $rest], self::today()));
 	}

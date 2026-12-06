@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -139,9 +140,8 @@ final class SettingsStraightThroughTest extends TestCase {
 	 * @param string $handlerMethod The handler method it calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider updateMethods
 	 */
+	#[DataProvider('updateMethods')]
 	public function testWithNoGateWiredEveryDomainWritesStraightThrough(
 		string $facadeMethod,
 		string $handler,
@@ -168,9 +168,8 @@ final class SettingsStraightThroughTest extends TestCase {
 	 * @param string $handlerMethod The handler method it calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider updateMethods
 	 */
+	#[DataProvider('updateMethods')]
 	public function testWithDraftingOffEveryDomainWritesStraightThrough(
 		string $facadeMethod,
 		string $handler,
@@ -237,9 +236,8 @@ final class SettingsStraightThroughTest extends TestCase {
 	 * @param string $handlerMethod The handler method it calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider updateMethods
 	 */
+	#[DataProvider('updateMethods')]
 	public function testWithDraftingOnNoDomainEscapesTheLifecycle(
 		string $facadeMethod,
 		string $handler,

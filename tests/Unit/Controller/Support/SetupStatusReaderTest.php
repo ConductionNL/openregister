@@ -20,6 +20,7 @@ use OCA\OpenRegister\Controller\Support\SetupStatusReader;
 use OCA\OpenRegister\Service\DemoDataServiceInterface;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -36,9 +37,7 @@ class SetupStatusReaderTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider answers
-	 */
+	#[DataProvider('answers')]
 	public function testTheDemoStepIsDoneOnceAnswered(string $decided, string $picked, bool $done): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap([
@@ -59,9 +58,8 @@ class SetupStatusReaderTest extends TestCase {
 	/**
 	 * The page and the endpoint must report the same document (the controller
 	 * may not reference the reader across areas, so this test holds them together).
-	 *
-	 * @dataProvider answers
 	 */
+	#[DataProvider('answers')]
 	public function testThePageCarriesExactlyWhatTheEndpointAnswers(string $decided, string $picked, bool $done): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap([

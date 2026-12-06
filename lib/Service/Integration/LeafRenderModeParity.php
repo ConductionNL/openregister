@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+ * @spec openspec/specs/leaf-mount-render/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\Integration;
  * of parity, which this class does not judge. Leaves without the render-surface
  * kind have no render mode to correlate and are skipped.
  *
- * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+ * @spec openspec/specs/leaf-mount-render/spec.md
  */
 final class LeafRenderModeParity {
 
@@ -61,7 +61,7 @@ final class LeafRenderModeParity {
 	 * @return array<int, array{id: string, server: string, js: string}> One row per mismatch,
 	 *                                                                    in server registration order.
 	 *
-	 * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+	 * @spec openspec/specs/leaf-mount-render/spec.md
 	 */
 	public function mismatches(array $jsRenderModes): array {
 		$mismatches = [];
@@ -93,7 +93,7 @@ final class LeafRenderModeParity {
 	 *
 	 * @return array<int, string> The violation lines; empty when the layers agree.
 	 *
-	 * @spec openspec/changes/leaf-mount-render-escape-hatch/specs/leaf-mount-render/spec.md
+	 * @spec openspec/specs/leaf-mount-render/spec.md
 	 */
 	public function violations(array $jsRenderModes): array {
 		$lines = [];

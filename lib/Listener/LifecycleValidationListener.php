@@ -33,6 +33,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleGuardContext;
 use OCA\OpenRegister\Lifecycle\LifecycleTransitionGuardInterface;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionAccess;
 use OCA\OpenRegister\Listener\Support\LifecycleTransitionChecks;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWrite;
 use OCA\OpenRegister\Service\Lifecycle\TransitionAttempt;
 use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
@@ -155,6 +156,16 @@ class LifecycleValidationListener implements IEventListener {
 			return $this->invalidValue(edit: $edit);
 		}
 
+		// A move off the transitions an app asked for: the app checked its
+		// caller and LifecycleOffEdgeMove checked the target is a known state.
+		if ($this->access->edits->movesOffTheEdges(edit: $edit) === true) {
+			return null;
+		}
+
+		if ($edit->declaration->edgesRefusal !== null) {
+			return $this->edgesRefusal(edit: $edit, code: $edit->declaration->edgesRefusal);
+		}
+
 		if (empty($edit->declaration->transitions()) === true) {
 			return null;
 		}
@@ -178,6 +189,32 @@ class LifecycleValidationListener implements IEventListener {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return SystemOperationContext::isActive() === true && $this->access->edits->writesDeclaredState(edit: $edit) === true;
 	}//end writesDeclaredState()
+
+	/**
+	 * The refusal of an edges lifecycle whose object has no single definition.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 * @param string        $code `lifecycle-edges-no-definition` or `lifecycle-edges-ambiguous-definition`.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function edgesRefusal(LifecycleEdit $edit, string $code): array {
+		$field = $edit->declaration->field();
+		$message = sprintf('No lifecycle definition gives "%s" its moves, so it cannot change.', $field);
+		if ($code === LifecycleEdgeResolver::AMBIGUOUS) {
+			$message = sprintf('More than one lifecycle definition matches, so "%s" cannot change until one remains.', $field);
+		}
+
+		return [
+			'code' => $code,
+			'field' => $field,
+			'from' => $edit->getOldValue(),
+			'attempted' => $edit->getNewValue(),
+			'message' => $message,
+		];
+	}//end edgesRefusal()
 
 	/**
 	 * The refusal of a lifecycle value that is not a non-empty string.

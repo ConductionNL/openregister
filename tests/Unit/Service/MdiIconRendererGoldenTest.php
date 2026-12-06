@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\OpenRegister\Service\MdiIconRenderer;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClassConstant;
 
@@ -66,10 +67,10 @@ class MdiIconRendererGoldenTest extends TestCase {
 	 * @param string|null $icon The reference.
 	 * @param string|null $key  The curated key, or null.
 	 *
-	 * @dataProvider references
 	 *
 	 * @return void
 	 */
+	#[DataProvider('references')]
 	public function testReferenceResolution(?string $icon, ?string $key): void {
 		$this->assertSame($key !== null, MdiIconRenderer::has(icon: $icon));
 		if ($key === null) {

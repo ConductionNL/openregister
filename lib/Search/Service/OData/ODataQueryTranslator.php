@@ -463,26 +463,39 @@ final class ODataQueryTranslator {
 				continue;
 			}
 
-			$matched = false;
-			foreach ($patterns as $type => $pattern) {
-				if (preg_match($pattern, $filter, $match, 0, $pos) === 1) {
-					if ($type !== 'space') {
-						$tokens[] = [$type, $match[0]];
-					}
-
-					$pos += strlen($match[0]);
-					$matched = true;
-					break;
-				}
-			}
-
-			if ($matched === false) {
+			$token = self::patternToken(filter: $filter, pos: $pos, patterns: $patterns);
+			if ($token === null) {
 				throw new InvalidArgumentException('$filter: unexpected "'.$char.'"');
 			}
+
+			if ($token[0] !== 'space') {
+				$tokens[] = $token;
+			}
+
+			$pos += strlen($token[1]);
 		}//end while
 
 		return $tokens;
 	}//end tokenize()
+
+	/**
+	 * The first pattern's token at a position, as its type and text, or null when none matches.
+	 *
+	 * @param string                $filter   The filter.
+	 * @param int                   $pos      The position.
+	 * @param array<string, string> $patterns The token patterns by type, tried in order.
+	 *
+	 * @return array{0: string, 1: string}|null
+	 */
+	private static function patternToken(string $filter, int $pos, array $patterns): ?array {
+		foreach ($patterns as $type => $pattern) {
+			if (preg_match($pattern, $filter, $match, 0, $pos) === 1) {
+				return [$type, $match[0]];
+			}
+		}
+
+		return null;
+	}//end patternToken()
 
 	/**
 	 * A quoted string, `''` standing for one quote.

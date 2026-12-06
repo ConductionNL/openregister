@@ -234,7 +234,7 @@ class WorkingPatternProviders {
 				$name = trim((string)($entry['name'] ?? 'absence'));
 			}
 
-			if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) !== 1) {
 				throw new UnexpectedValueException(sprintf('absences holds %s, which is not a Y-m-d date.', var_export($date, true)));
 			}
 

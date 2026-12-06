@@ -21,6 +21,7 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IResponse;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -269,9 +270,7 @@ final class CodeRunnerClientTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableAnswers
-	 */
+	#[DataProvider('unusableAnswers')]
 	public function testAnAnswerTheRunnerDoesNotGiveIsRefused(array $answer, string $message): void {
 		$this->expectException(CodeRunFailedException::class);
 		$this->expectExceptionMessage($message);

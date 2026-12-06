@@ -86,9 +86,9 @@ final class MapperEntityContractsTest extends TestCase {
 		string $kernel,
 		string $entity
 	): void {
-		$this->assertSame(expected: $kernel, actual: $this->returnTypeOf(class: $contract, method: $method));
-		$this->assertSame(expected: $entity, actual: $this->returnTypeOf(class: $mapper, method: $method));
-		$this->assertContains(needle: $kernel, haystack: class_implements($entity), message: $entity . ' implements ' . $kernel);
+		$this->assertSame($kernel, $this->returnTypeOf(class: $contract, method: $method));
+		$this->assertSame($entity, $this->returnTypeOf(class: $mapper, method: $method));
+		$this->assertContains($kernel, class_implements($entity), $entity . ' implements ' . $kernel);
 	}//end testTheContractReturnsTheKernelTypeAndTheMapperTheEntity()
 
 	/**
@@ -100,7 +100,7 @@ final class MapperEntityContractsTest extends TestCase {
 		foreach ([SourceMapperInterface::class => Source::class, ApplicationMapperInterface::class => Application::class] as $contract => $entity) {
 			foreach ((new \ReflectionClass($contract))->getMethods() as $method) {
 				$name = $method->getName();
-				$this->assertNotSame(expected: $entity, actual: $this->returnTypeOf(class: $contract, method: $name), message: $contract . '::' . $name);
+				$this->assertNotSame($entity, $this->returnTypeOf(class: $contract, method: $name), $contract . '::' . $name);
 			}
 		}
 	}//end testTheContractsNameNoEntityInASignature()

@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -179,9 +180,8 @@ class OrganisationObjectSourceAccessGoldenTest extends TestCase {
 	 * @param bool        $expected Whether the read is allowed.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider findCases
 	 */
+	#[DataProvider('findCases')]
 	public function testFindIsAllowedOnlyToAnAdminOrAMember(?string $uid, bool $admin, bool $expected): void {
 		$this->acting(uid: $uid, admin: $admin);
 
@@ -269,9 +269,8 @@ class OrganisationObjectSourceAccessGoldenTest extends TestCase {
 	 * @param string|null $uid The acting user.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedWriters
 	 */
+	#[DataProvider('refusedWriters')]
 	public function testAWriteIsRefusedToAnyoneButTheAdministrator(?string $uid): void {
 		$this->acting(uid: $uid);
 		$this->organisationMapper->method('findByUuid')->willReturn($this->organisation(uuid: 'org-1', member: 'member'));

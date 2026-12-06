@@ -110,8 +110,8 @@ class MagicMapperIndexedPropertyTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(array $properties): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 

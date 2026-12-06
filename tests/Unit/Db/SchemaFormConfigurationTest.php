@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -61,9 +62,8 @@ class SchemaFormConfigurationTest extends TestCase {
 
 	/**
 	 * A lifetime that is neither a whole number of days, one or more, nor false is refused and reported; the rest is kept.
-	 *
-	 * @dataProvider refusedLifetimes
 	 */
+	#[DataProvider('refusedLifetimes')]
 	public function testAnUnusableDraftLifetimeIsDroppedAndReported(mixed $value): void {
 		$schema = new Schema();
 		$schema->setConfiguration(['draftLifetimeDays' => $value, 'staging' => true]);

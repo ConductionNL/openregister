@@ -59,6 +59,7 @@ final class ListingSyncParamsTest extends TestCase {
 	public static function refusedCursors(): array {
 		return [
 			'malformed' => [['_cursor' => "x' or 1=1"], '_cursor must be empty'],
+			'a line ending' => [['_cursor' => "7c1afc8a-f5b2-4c8e-83ac-d83d6fe597ad\n"], '_cursor must be empty'],
 			'array' => [['_cursor' => ['a']], '_cursor must be empty'],
 			'with order' => [['_cursor' => '', '_order' => ['naam' => 'asc']], 'cannot be combined with _order'],
 			'with page' => [['_cursor' => '', '_page' => '2'], 'cannot be combined with _page'],

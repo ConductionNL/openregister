@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetAppointments
@@ -193,36 +194,36 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 		$this->caseWithAppointments(rows: [['key' => 'toelichting', 'data' => self::appointment()]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->calendarObjects, message: 'the check writes no event');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->calendarObjects, 'the check writes no event');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 
-		$this->assertSame(expected: [1 => ['principal' => 'principals/users/esra.demir', 'uri' => 'personal']], actual: $this->calendars);
+		$this->assertSame([1 => ['principal' => 'principals/users/esra.demir', 'uri' => 'personal']], $this->calendars);
 		$ics = array_values($this->calendarObjects)[0];
-		$this->assertStringContainsString(needle: 'SUMMARY:Toelichting stukken aan de verzoeker', haystack: $ics);
-		$this->assertStringContainsString(needle: 'DTSTART:20261014T080000Z', haystack: $ics);
-		$this->assertStringContainsString(needle: 'LOCATION:Stadskantoor\, balie 3', haystack: $ics);
+		$this->assertStringContainsString('SUMMARY:Toelichting stukken aan de verzoeker', $ics);
+		$this->assertStringContainsString('DTSTART:20261014T080000Z', $ics);
+		$this->assertStringContainsString('LOCATION:Stadskantoor\, balie 3', $ics);
 		$invitee = 'ATTENDEE;CN="Sanne de Vries";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION:mailto:sanne@demo.example';
-		$this->assertStringContainsString(needle: $invitee, haystack: $ics);
+		$this->assertStringContainsString($invitee, $ics);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$link   = array_values($this->calendarLinks)[0];
-		$this->assertSame(expected: $caseId, actual: $link->getObjectUuid());
-		$this->assertSame(expected: 'personal', actual: $link->getCalendarUri());
-		$this->assertSame(expected: 'Stadskantoor, balie 3', actual: $link->getLocation());
-		$this->assertSame(expected: 'alpha', actual: $link->getLinkedBy());
-		$this->assertSame(expected: '2026-10-14 08:00 UTC', actual: $link->getDtstart()->format('Y-m-d H:i T'), message: 'the link holds the moment in UTC');
-		$this->assertSame(expected: '2026-10-14 08:30 UTC', actual: $link->getDtend()->format('Y-m-d H:i T'));
+		$this->assertSame($caseId, $link->getObjectUuid());
+		$this->assertSame('personal', $link->getCalendarUri());
+		$this->assertSame('Stadskantoor, balie 3', $link->getLocation());
+		$this->assertSame('alpha', $link->getLinkedBy());
+		$this->assertSame('2026-10-14 08:00 UTC', $link->getDtstart()->format('Y-m-d H:i T'), 'the link holds the moment in UTC');
+		$this->assertSame('2026-10-14 08:30 UTC', $link->getDtend()->format('Y-m-d H:i T'));
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 1, haystack: $this->calendarObjects, message: 'a kept appointment is written once');
+		$this->assertCount(1, $this->calendarObjects, 'a kept appointment is written once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->calendarObjects);
-		$this->assertSame(expected: [], actual: $this->calendarLinks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->calendarObjects);
+		$this->assertSame([], $this->calendarLinks);
 	}//end testAnAppointmentIsWrittenLinkedOnceAndTakenAway()
 
 	/**
@@ -235,8 +236,8 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 		$this->caseWithAppointments(rows: [['key' => 'toelichting', 'data' => self::appointment()]]);
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertCount(expectedCount: 1, haystack: $this->calendars);
-		$this->assertStringStartsWith(prefix: '7 ', string: array_keys($this->calendarObjects)[0]);
+		$this->assertCount(1, $this->calendars);
+		$this->assertStringStartsWith('7 ', array_keys($this->calendarObjects)[0]);
 	}//end testTheOwnersCalendarIsUsed()
 
 	/**
@@ -294,16 +295,15 @@ class ExampleSetAppointmentsTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedAppointments
 	 */
+	#[DataProvider('refusedAppointments')]
 	public function testACheckRefusesAFaultyAppointment(array $data, string $reason): void {
 		$this->caseWithAppointments(rows: [['key' => 'bad', 'data' => $data]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->calendarObjects);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->calendarObjects);
 	}//end testACheckRefusesAFaultyAppointment()
 
 	/**

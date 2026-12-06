@@ -4,7 +4,7 @@
 		<div class="activity-section__filters">
 			<NcSelect
 				v-model="typeFilter"
-				inputLabel="Type Filter"
+				:inputLabel="t('openregister', 'Filter by type')"
 				:options="typeOptions"
 				:placeholder="t('openregister', 'Filter by type')"
 				@update:modelValue="loadActivity" />

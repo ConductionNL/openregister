@@ -61,7 +61,7 @@ class ConflictTrailTest extends TestCase {
 		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
 			->interveningChanges(mismatch: self::mismatch(expected: '2026-05-01T10:00:00+00:00'));
 
-		$this->assertSame(expected: [$after], actual: $changes);
+		$this->assertSame([$after], $changes);
 	}//end testOnlyDatedAuditRecordsAfterTheReadAreIntervening()
 
 	/**
@@ -76,7 +76,7 @@ class ConflictTrailTest extends TestCase {
 		$changes = (new ConflictTrail(auditTrail: $trail, logger: $this->createMock(LoggerInterface::class)))
 			->interveningChanges(mismatch: self::mismatch(expected: 'not a date'));
 
-		$this->assertSame(expected: [], actual: $changes);
+		$this->assertSame([], $changes);
 	}//end testAnUnreadableVersionGivesNoChanges()
 
 	/**

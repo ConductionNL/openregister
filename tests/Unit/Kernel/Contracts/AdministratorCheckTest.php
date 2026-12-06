@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ final class AdministratorCheckTest extends TestCase {
 	 * Nextcloud answers `isAdmin()` false for an admin-group member whose address
 	 * is outside the range. The helper must take that answer, not the group list.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testAnAdminGroupMemberOutsideTheAllowedRangeIsNotAnAdministrator(): void {
 		$groupManager = $this->createMock(IGroupManager::class);
@@ -44,7 +44,7 @@ final class AdministratorCheckTest extends TestCase {
 	/**
 	 * Inside the range the same member is an administrator, by uid or by user.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testNextcloudsAnswerDecidesForAUserOrAUid(): void {
 		$user = $this->createMock(IUser::class);
@@ -60,7 +60,7 @@ final class AdministratorCheckTest extends TestCase {
 	/**
 	 * No manager, no user, or a manager that answers nothing: no administrator.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testTheHelperFailsClosed(): void {
 		$silent = $this->createMock(IGroupManager::class);

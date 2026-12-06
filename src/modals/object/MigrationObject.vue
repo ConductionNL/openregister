@@ -4,7 +4,7 @@ import { n, t } from './l10n.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			n(
 				'openregister',
@@ -418,13 +418,13 @@ import { n, t } from './l10n.js'
 				{{ t('openregister', 'Migrate objects') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -472,7 +472,7 @@ export default {
 	components: {
 		SelectedObjectsList,
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		NcNoteCard,
 		NcSelect,

@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\UiController;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,9 +46,8 @@ class UiControllerTest extends TestCase {
 	 * @param string $method The controller action to invoke.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider spaRouteProvider
 	 */
+	#[DataProvider('spaRouteProvider')]
 	public function testSpaRoutesReturnTemplateResponse(string $method): void {
 		$result = $this->controller->$method();
 

@@ -35,7 +35,7 @@ export default {
 	 * Composition entry wiring the integration registry into the view.
 	 *
 	 * @spec exclude UI plumbing — registry wiring for the screenshot harness; integration contract owned by ADR-019 / generic-integrations.
-	 * @return {object} exposed refs (providers, ready)
+	 * @return {object} exposed refs (providers, ready, routePattern)
 	 */
 	setup() {
 		const { integrations } = useIntegrationRegistry()
@@ -43,7 +43,9 @@ export default {
 		// CnIntegrationWidget reads the same singleton itself.
 		const providers = computed(() => integrations.value || [])
 		const ready = ref(true)
-		return { providers, ready }
+		// The route pattern is shown as-is: a path, not prose to translate.
+		const routePattern = '/integrations/:register/:schema/:objectId'
+		return { providers, ready, routePattern }
 	},
 
 	computed: {
@@ -99,16 +101,13 @@ export default {
 	<NcAppContent>
 		<div class="integrations-view">
 			<div v-if="!ok" class="integrations-view__empty">
-				<h2>Integrations view</h2>
-				<p>URL: <code>/integrations/:register/:schema/:objectId</code></p>
+				<h2>{{ t('openregister', 'Integrations') }}</h2>
+				<p>{{ t('openregister', 'URL') }}: <code>{{ routePattern }}</code></p>
 				<p v-if="!providers.length">
-					<em
-						>Waiting for the integration registry to publish
-						providers…</em
-					>
+					<em>{{ t('openregister', 'Waiting for the integration registry to publish providers…') }}</em>
 				</p>
 				<p v-else>
-					Provide all three params in the URL to load the per-leaf tabs.
+					{{ t('openregister', 'The URL needs a register, a schema and an object to load the integration tabs.') }}
 				</p>
 			</div>
 
@@ -118,10 +117,10 @@ export default {
 				</h1>
 				<p class="integrations-view__subtitle">
 					{{ t('openregister', 'Register') }}
-					<code>{{ register }}</code> &middot; Schema
-					<code>{{ schema }}</code> &middot; Object
+					<code>{{ register }}</code> &middot; {{ t('openregister', 'Schema') }}
+					<code>{{ schema }}</code> &middot; {{ t('openregister', 'Object') }}
 					<code>{{ objectId }}</code> &middot;
-					{{ providers.length }} providers
+					{{ t('openregister', 'Providers: {count}', { count: providers.length }) }}
 				</p>
 
 				<!--

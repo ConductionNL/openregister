@@ -72,8 +72,8 @@ class AuthorizationAuditServiceTest extends TestCase {
 	public function testLogRegisterAuthorizationChangeIncludesAffectedCount(): void {
 		$this->mockUser('admin', 'Admin User');
 
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([1, 2, 3]);
+		$register = new Register();
+		$register->setSchemas([1, 2, 3]);
 
 		$this->registerMapper->method('find')
 			->with(10)

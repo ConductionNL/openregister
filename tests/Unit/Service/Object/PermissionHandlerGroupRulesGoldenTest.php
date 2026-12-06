@@ -192,7 +192,7 @@ class PermissionHandlerGroupRulesGoldenTest extends TestCase {
 		$this->matcherCalls = [];
 		$this->warnings     = [];
 		(function (): void {
-			$this->deprecationWarnedActions = [];
+			$this->warnedDeprecations = [];
 		})->call($handler);
 
 		try {

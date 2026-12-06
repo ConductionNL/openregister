@@ -36,7 +36,7 @@ use Throwable;
  *
  * Authorization is the caller's: the broker runs its guards before it asks.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+ * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
  */
 final class OutsideVaultReader {
 
@@ -65,7 +65,7 @@ final class OutsideVaultReader {
 	 * @param IClientService  $clientService Makes the HTTP calls.
 	 * @param LoggerInterface $logger        Logs failures by status only.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function __construct(
 		private readonly IClientService $clientService,
@@ -83,7 +83,7 @@ final class OutsideVaultReader {
 	 *
 	 * @throws CredentialUpstreamException When the vault cannot be reached, refuses, or holds no such key.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function read(OutsideVaultConnection $connection, VaultReference $reference): string {
 		$cacheKey = $reference->connection."\0".$reference->path."\0".$reference->key;

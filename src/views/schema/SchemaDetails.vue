@@ -10,15 +10,15 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 		<!-- Loading and error states -->
 		<div v-if="dashboardStore.loading" class="error">
 			<NcEmptyContent
-				name="Loading"
-				description="Loading schema statistics...">
+				:name="t('openregister', 'Loading…')"
+				:description="t('openregister', 'Loading schema statistics…')">
 				<template #icon>
 					<NcLoadingIcon :size="64" />
 				</template>
 			</NcEmptyContent>
 		</div>
 		<div v-else-if="dashboardStore.error" class="error">
-			<NcEmptyContent name="Error" :description="dashboardStore.error">
+			<NcEmptyContent :name="t('openregister', 'Error')" :description="dashboardStore.error">
 				<template #icon>
 					<AlertCircle :size="64" />
 				</template>

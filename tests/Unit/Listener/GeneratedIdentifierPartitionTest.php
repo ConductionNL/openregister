@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException;
 use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -89,7 +90,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 		parent::setUp();
 		$this->counters = [];
 		$this->asked = [];
-		$this->sequences = $this->createMock(originalClassName: SequenceService::class);
+		$this->sequences = $this->createMock(SequenceService::class);
 		$this->sequences->method('reserveNext')->willReturnCallback(
 			function (SequenceScope $scope): int {
 				$this->asked[] = $scope->scopeKey;
@@ -97,16 +98,17 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 				return $this->counters[$scope->scopeKey];
 			}
 		);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->listener = new GeneratedIdentifierListener(
 			$this->schemaMapper,
 			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
+			$this->createMock(LoggerInterface::class),
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
 
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(['registrationNumber' => self::partitionedProperty()]);
+		$schema = new Schema();
+		$schema->setProperties(['registrationNumber' => self::partitionedProperty()]);
+
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 	}//end setUp()
@@ -157,11 +159,11 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	public function testTwoUnitsEachStartAtOne(): void {
 		$year = date('Y');
 
-		$this->assertSame(expected: $year.'-00001', actual: $this->create(body: ['unit' => 'Finance']));
-		$this->assertSame(expected: $year.'-00001', actual: $this->create(body: ['unit' => 'Housing']));
-		$this->assertSame(expected: $year.'-00002', actual: $this->create(body: ['unit' => 'Finance']));
-		$this->assertNotSame(expected: $this->asked[0], actual: $this->asked[1], message: 'two units must not share a counter');
-		$this->assertSame(expected: $this->asked[0], actual: $this->asked[2]);
+		$this->assertSame($year.'-00001', $this->create(body: ['unit' => 'Finance']));
+		$this->assertSame($year.'-00001', $this->create(body: ['unit' => 'Housing']));
+		$this->assertSame($year.'-00002', $this->create(body: ['unit' => 'Finance']));
+		$this->assertNotSame($this->asked[0], $this->asked[1], 'two units must not share a counter');
+		$this->assertSame($this->asked[0], $this->asked[2]);
 
 	}//end testTwoUnitsEachStartAtOne()
 
@@ -173,8 +175,8 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	public function testThePeriodStillKeysAPartitionedCounter(): void {
 		$this->create(body: ['unit' => 'Finance']);
 
-		$this->assertStringEndsWith(suffix: '|'.date('Y'), string: $this->asked[0]);
-		$this->assertStringContainsString(needle: 'post@Finance', haystack: $this->asked[0]);
+		$this->assertStringEndsWith('|'.date('Y'), $this->asked[0]);
+		$this->assertStringContainsString('post@Finance', $this->asked[0]);
 
 	}//end testThePeriodStillKeysAPartitionedCounter()
 
@@ -188,7 +190,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 		$this->create(body: ['unit' => '  ']);
 		$this->create(body: ['unit' => ['Finance']]);
 
-		$this->assertSame(expected: ['gen:post|'.date('Y')], actual: array_values(array_unique($this->asked)));
+		$this->assertSame(['gen:post|'.date('Y')], array_values(array_unique($this->asked)));
 
 	}//end testAnObjectWithoutAUnitKeepsTheSharedCounter()
 
@@ -200,7 +202,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	public function testAUnitValueIsEncodedInTheKey(): void {
 		$this->create(body: ['unit' => 'A|2020']);
 
-		$this->assertSame(expected: 'gen:post@A%7C2020|'.date('Y'), actual: $this->asked[0]);
+		$this->assertSame('gen:post@A%7C2020|'.date('Y'), $this->asked[0]);
 
 	}//end testAUnitValueIsEncodedInTheKey()
 
@@ -211,34 +213,35 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 * @return void
 	 */
 	public function testALongUnitValueStillFitsTheScopeKeyColumn(): void {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			['registrationNumber' => self::partitionedProperty(sequence: 'filinq-post-register')]
 		);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->listener = new GeneratedIdentifierListener(
 			$this->schemaMapper,
 			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
+			$this->createMock(LoggerInterface::class),
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
 		$year = date('Y');
 		$finance = '6f1c0d3e-2b4a-4c5d-9e8f-0a1b2c3d4e5f';
 		$housing = '7a2d1e4f-3c5b-4d6e-8f9a-1b2c3d4e5f60';
 
-		$this->assertSame(expected: $year.'-00001', actual: $this->create(body: ['unit' => $finance]));
-		$this->assertSame(expected: $year.'-00001', actual: $this->create(body: ['unit' => $housing]));
-		$this->assertSame(expected: $year.'-00002', actual: $this->create(body: ['unit' => $finance]));
+		$this->assertSame($year.'-00001', $this->create(body: ['unit' => $finance]));
+		$this->assertSame($year.'-00001', $this->create(body: ['unit' => $housing]));
+		$this->assertSame($year.'-00002', $this->create(body: ['unit' => $finance]));
 
 		foreach ($this->asked as $key) {
-			$this->assertLessThanOrEqual(expected: 64, actual: strlen($key), message: $key);
-			$this->assertStringEndsWith(suffix: '|'.$year, string: $key);
+			$this->assertLessThanOrEqual(64, strlen($key), $key);
+			$this->assertStringEndsWith('|'.$year, $key);
 		}
 
-		$this->assertNotSame(expected: $this->asked[0], actual: $this->asked[1], message: 'two units must not share a counter');
-		$this->assertSame(expected: $this->asked[0], actual: $this->asked[2]);
-		$this->assertSame(expected: 'gen:#'.sha1('filinq-post-register@'.$finance).'|'.$year, actual: $this->asked[0]);
+		$this->assertNotSame($this->asked[0], $this->asked[1], 'two units must not share a counter');
+		$this->assertSame($this->asked[0], $this->asked[2]);
+		$this->assertSame('gen:#'.sha1('filinq-post-register@'.$finance).'|'.$year, $this->asked[0]);
 
 	}//end testALongUnitValueStillFitsTheScopeKeyColumn()
 
@@ -259,7 +262,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 
 		$this->create(body: ['unit' => 'Housing', 'registrationNumber' => '2026-00042']);
 
-		$this->assertSame(expected: ['gen:post@Housing|2026', 42], actual: $seen);
+		$this->assertSame(['gen:post@Housing|2026', 42], $seen);
 
 	}//end testASuppliedNumberAdvancesItsOwnUnitsCounter()
 
@@ -269,11 +272,11 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeclarationReadsPartitionBy(): void {
-		$this->assertSame(expected: 'unit', actual: GeneratedIdentifierDeclaration::fromProperty(property: self::partitionedProperty())?->getPartitionBy());
+		$this->assertSame('unit', GeneratedIdentifierDeclaration::fromProperty(property: self::partitionedProperty())?->getPartitionBy());
 
 		$plain = self::partitionedProperty();
 		unset($plain[GeneratedIdentifierDeclaration::ANNOTATION]['partitionBy']);
-		$this->assertNull(actual: GeneratedIdentifierDeclaration::fromProperty(property: $plain)?->getPartitionBy());
+		$this->assertNull(GeneratedIdentifierDeclaration::fromProperty(property: $plain)?->getPartitionBy());
 
 	}//end testTheDeclarationReadsPartitionBy()
 
@@ -285,6 +288,7 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	public static function refusedPartitions(): array {
 		return [
 			'a path' => ['unit.name'],
+			'a line ending' => ["unit\n"],
 			'empty' => [''],
 			'a placeholder' => ['{unit}'],
 			'a number' => [7],
@@ -298,13 +302,13 @@ class GeneratedIdentifierPartitionTest extends TestCase {
 	 *
 	 * @param mixed $partitionBy The value declared.
 	 *
-	 * @dataProvider refusedPartitions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusedPartitions')]
 	public function testAMalformedPartitionByIsRefused(mixed $partitionBy): void {
-		$this->expectException(exception: GeneratedIdentifierException::class);
-		$this->expectExceptionMessage(message: 'partitionBy');
+		$this->expectException(GeneratedIdentifierException::class);
+		$this->expectExceptionMessage('partitionBy');
 
 		GeneratedIdentifierDeclaration::fromProperty(property: self::partitionedProperty(partitionBy: $partitionBy), path: 'registrationNumber');
 

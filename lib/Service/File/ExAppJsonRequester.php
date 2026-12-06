@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
  * Unlike that service it never answers null: every failure is an exception
  * with the reason, so a caller can record a detector as `failed` and say why.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
  */
 class ExAppJsonRequester {
 
@@ -56,7 +56,7 @@ class ExAppJsonRequester {
 	 *
 	 * @throws RuntimeException When AppAPI is absent, the request fails or the answer is not a JSON object.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function request(string $appId, string $route, array $params, string $method = 'POST'): array {
 		$publicFunctionsClass = self::PUBLIC_FUNCTIONS;
@@ -94,7 +94,7 @@ class ExAppJsonRequester {
 	 *
 	 * @throws RuntimeException When it is refused.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function decode(IResponse $response, string $appId): array {
 		$status = $response->getStatusCode();

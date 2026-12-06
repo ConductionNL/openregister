@@ -81,7 +81,7 @@ class ObjectFileCarrier implements ObjectFileCarrierInterface {
 	 * @throws MalwareScanRefusal    When the scan refuses the bytes; nothing is written.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	public function attach(string $objectUuid, ?int $registerId, string $name, string $content): void {
 		$check   = ($this->malwareCheck ?? throw new UploadScanUnavailable());

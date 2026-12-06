@@ -385,8 +385,6 @@ class LeafRegistry implements LeafRegistryInterface {
 	 * @spec openspec/changes/app-leaf-provider-registration/specs/leaf-provider-registration/spec.md
 	 */
 	private function collectLeaf(LeafDescriptor $descriptor, ?IntegrationProvider $provider): void {
-		$id = $descriptor->getId();
-
 		$refusal = $this->refusalForLeaf(descriptor: $descriptor, provider: $provider);
 		if ($refusal !== null) {
 			$this->logger->warning($refusal);
@@ -458,7 +456,7 @@ class LeafRegistry implements LeafRegistryInterface {
 	private static function identityRefusal(LeafDescriptor $descriptor): ?string {
 		$id = $descriptor->getId();
 
-		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $id) === 0) {
+		if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $id) === 0) {
 			return sprintf('[LeafRegistry] leaf id "%s" is not kebab-case — skipping', $id);
 		}
 

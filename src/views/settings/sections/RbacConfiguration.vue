@@ -1,7 +1,7 @@
 <template>
 	<SettingsSection
-		name="Role Based Access Control (RBAC)"
-		description="Configure access permissions and user groups"
+		:name="t('openregister', 'Role-based access control (RBAC)')"
+		:description="t('openregister', 'Configure access permissions and user groups')"
 		:loading="loading"
 		:loadingMessage="t('openregister', 'Loading RBAC settings...')">
 		<template #actions>
@@ -11,45 +11,38 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				Role Based Access Control (RBAC) allows you to control who can access
-				and modify different parts of your Open Register. When enabled, users
-				are assigned to specific Nextcloud groups that determine their
-				permissions for registers, schemas, and objects. Note: This system
-				uses Nextcloud's built-in group functionality rather than separate
-				roles.
+				{{ t('openregister', 'Role-based access control (RBAC) lets you control who can access and modify the different parts of your Open Register. When it is enabled, users are assigned to Nextcloud groups that set their permissions for registers, schemas and objects. It uses the built-in Nextcloud groups, not separate roles.') }}
 			</p>
 			<p class="toggle-status">
-				<strong>Current Status:</strong>
+				<strong>{{ t('openregister', 'Status') }}:</strong>
 				<span
 					:class="
 						rbacOptions.enabled ? 'status-enabled' : 'status-disabled'
 					">
 					{{
 						rbacOptions.enabled
-							? 'Role Based Access Control enabled'
-							: 'Role Based Access Control disabled'
+							? t('openregister', 'Role-based access control enabled')
+							: t('openregister', 'Role-based access control disabled')
 					}}
 				</span>
 			</p>
 			<p class="impact-description">
-				<strong
-					>{{ rbacOptions.enabled ? 'Disabling' : 'Enabling' }} RBAC
-					will:</strong
-				><br />
+				<strong>{{
+					rbacOptions.enabled
+						? t('openregister', 'Disabling RBAC will:')
+						: t('openregister', 'Enabling RBAC will:')
+				}}</strong><br>
 				<span v-if="!rbacOptions.enabled">
-					• Provide fine-grained access control over registers and
-					schemas<br />
-					• Allow you to assign users to specific Nextcloud groups (Viewer,
-					Editor, Admin)<br />
-					• Enable secure multi-user environments with proper permission
-					boundaries<br />
-					• Require group assignment for new users accessing the system
+					• {{ t('openregister', 'Provide fine-grained access control over registers and schemas') }}<br>
+					• {{ t('openregister', 'Let you assign users to Nextcloud groups (Viewer, Editor, Admin)') }}<br>
+					• {{ t('openregister', 'Keep multi-user environments secure with clear permission boundaries') }}<br>
+					• {{ t('openregister', 'Require a group for new users who access the system') }}
 				</span>
 				<span v-else>
-					• Remove all group-based restrictions and permissions<br />
-					• Grant all users full access to all registers and schemas<br />
-					• Simplify user management but reduce security controls<br />
-					• Allow unrestricted access to sensitive data and configurations
+					• {{ t('openregister', 'Remove all group-based restrictions and permissions') }}<br>
+					• {{ t('openregister', 'Give all users full access to all registers and schemas') }}<br>
+					• {{ t('openregister', 'Simplify user management but reduce security controls') }}<br>
+					• {{ t('openregister', 'Allow unrestricted access to sensitive data and configuration') }}
 				</span>
 			</p>
 		</div>
@@ -62,8 +55,8 @@
 				type="switch">
 				{{
 					rbacOptions.enabled
-						? 'Role Based Access Control enabled'
-						: 'Role Based Access Control disabled'
+						? t('openregister', 'Role-based access control enabled')
+						: t('openregister', 'Role-based access control disabled')
 				}}
 			</NcCheckboxRadioSwitch>
 
@@ -75,27 +68,25 @@
 					type="switch">
 					{{
 						rbacOptions.adminOverride
-							? 'Admin override enabled'
-							: 'Admin override disabled'
+							? t('openregister', 'Admin override enabled')
+							: t('openregister', 'Admin override disabled')
 					}}
 				</NcCheckboxRadioSwitch>
 				<p class="option-description">
-					Allow administrators to bypass all RBAC restrictions
+					{{ t('openregister', 'Allow administrators to bypass all RBAC restrictions') }}
 				</p>
 
-				<h4>Default User Groups</h4>
+				<h4>{{ t('openregister', 'Default user groups') }}</h4>
 				<p class="option-description">
-					Configure which Nextcloud groups different types of users are
-					assigned to by default
+					{{ t('openregister', 'Configure which Nextcloud groups each type of user gets by default') }}
 				</p>
 
 				<div class="groups-table">
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>Anonymous Users</strong>
+							<strong>{{ t('openregister', 'Anonymous users') }}</strong>
 							<p class="user-type-description">
-								Unidentified, non-logged-in users who access public
-								content without authentication
+								{{ t('openregister', 'Visitors who are not logged in and open public content without authentication') }}
 							</p>
 						</div>
 						<div class="group-select">
@@ -109,10 +100,9 @@
 
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>Default New Users</strong>
+							<strong>{{ t('openregister', 'Default new users') }}</strong>
 							<p class="user-type-description">
-								Authenticated users who have logged in but haven't
-								been assigned to specific groups yet
+								{{ t('openregister', 'Logged-in users who are not in a specific group yet') }}
 							</p>
 						</div>
 						<div class="group-select">
@@ -126,10 +116,9 @@
 
 					<div class="groups-row">
 						<div class="group-label">
-							<strong>Default Object Owner</strong>
+							<strong>{{ t('openregister', 'Default object owner') }}</strong>
 							<p class="user-type-description">
-								Default user assigned as owner when creating new
-								objects without explicit ownership
+								{{ t('openregister', 'The user who becomes owner of a new object when no owner is given') }}
 							</p>
 						</div>
 						<div class="group-select">

@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -157,9 +158,8 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	 * @param array       $log      The recorded calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider countCases
 	 */
+	#[DataProvider('countCases')]
 	public function testCountTable(bool $exists, bool $magic, ?string $expected, array $log): void {
 		$mapper = $this->mapper(exists: $exists);
 		$count  = new ReflectionMethod(MagicMapper::class, 'resolveCountTable');
@@ -176,9 +176,8 @@ class MagicMapperTableReadyGoldenTest extends TestCase {
 	 * @param array       $log      The recorded calls.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider countCases
 	 */
+	#[DataProvider('countCases')]
 	public function testEnsureTableWhenMagicEnabled(bool $exists, bool $magic, ?string $expected, array $log): void {
 		unset($expected);
 		$mapper = $this->mapper(exists: $exists);

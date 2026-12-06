@@ -94,7 +94,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItReshapesEveryItem(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$this->mapper->method('find')->willReturn($mapping);
 
 		$this->mappings->expects($this->once())
@@ -119,7 +119,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testItMapsPerItemNotPerList(): void {
-		$this->mapper->method('find')->willReturn($this->createMock(Mapping::class));
+		$this->mapper->method('find')->willReturn(new Mapping());
 		$this->mappings->expects($this->exactly(3))
 			->method('executeMapping')
 			->willReturn(['ok' => true]);
@@ -168,7 +168,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingMappingNamesTheItemItFailedOn(): void {
-		$this->mapper->method('find')->willReturn($this->createMock(Mapping::class));
+		$this->mapper->method('find')->willReturn(new Mapping());
 		$this->mappings->method('executeMapping')->willThrowException(
 			new \RuntimeException('bad template')
 		);
@@ -197,7 +197,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonNumericReferenceFallsBackToRefWhenItIsNotAUuidOrSlug(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 
 		// find() IS consulted first now, and is expected to miss here: it is what
 		// resolves a uuid or a slug, and this reference is neither. Asserting it
@@ -237,10 +237,10 @@ class MapNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function testAUuidResolvesThroughFindAndNeverReachesTheRefLookup(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$uuid = '7427bd97-103a-4965-a47a-5e3357afc479';
 
 		$this->mapper->expects($this->once())
@@ -274,7 +274,7 @@ class MapNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUuidReferenceResolvesThroughFind(): void {
-		$mapping = $this->createMock(Mapping::class);
+		$mapping = new Mapping();
 		$this->mapper->expects($this->once())
 			->method('find')
 			->with('018f2a1e-0c3d-7c2b-9f11-6f0c9a1b2c3d')

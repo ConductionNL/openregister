@@ -126,7 +126,7 @@ class NotificationGroupPreferencesController extends Controller {
 		}
 
 		$groupId = $this->nonEmptyString(value: $this->request->getParam('group'));
-		$refusal = $this->refuseRead(userId: $userId, groupId: $groupId);
+		$refusal = $this->refuseRead(groupId: $groupId);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -184,12 +184,11 @@ class NotificationGroupPreferencesController extends Controller {
 	 * Members of the group read its defaults, and so do the administrators and
 	 * sub-admins who set them.
 	 *
-	 * @param string      $userId  The caller.
 	 * @param string|null $groupId The group asked for.
 	 *
 	 * @return JSONResponse|null The refusal, or null when the read may proceed.
 	 */
-	private function refuseRead(string $userId, ?string $groupId): ?JSONResponse {
+	private function refuseRead(?string $groupId): ?JSONResponse {
 		if ($groupId === null) {
 			return new JSONResponse(data: ['error' => 'A "group" is required'], statusCode: 422);
 		}

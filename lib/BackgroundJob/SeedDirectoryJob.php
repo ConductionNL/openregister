@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Operations\JobScheduleServiceInterface;
  * the mounted volume arrives without a restart and an unchanged one costs a
  * directory read.
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 class SeedDirectoryJob extends RecordedTimedJob {
 
@@ -63,8 +63,9 @@ class SeedDirectoryJob extends RecordedTimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		$this->importer->importIfChanged();
 	}//end runRecorded()

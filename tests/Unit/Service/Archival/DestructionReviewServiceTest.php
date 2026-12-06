@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\ReviewerAnswer;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Archival\ReviewerAssignment;
 use OCA\OpenRegister\Service\Archival\PendingReviewQuery;
@@ -132,9 +133,7 @@ class DestructionReviewServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider answerProvider
-	 */
+	#[DataProvider('answerProvider')]
 	public function testEveryAnswerLandsInOneDecisionHistory(string $answer, ?string $newDate): void {
 		$listData = $this->clockedAt(new DateTimeImmutable('2026-03-02T11:30:00+00:00'))->recordAnswer(
 			listData: $this->list(),

@@ -68,6 +68,13 @@ class ExampleSetCatalogueBehaviourTest extends ExampleSetTestCase {
 		$this->catalogue->gather('../etc');
 	}
 
+	public function testGatherRefusesASetIdWithALineEnding(): void {
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('is not a set id');
+
+		$this->catalogue->gather("demo\n");
+	}
+
 	public function testGatherRefusesASetWhoseCastFileHasNoCast(): void {
 		$cast = $this->castFile();
 		unset($cast['cast']);

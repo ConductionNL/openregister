@@ -74,7 +74,7 @@ final class C04InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSomeInterfaceIsGuarded(): void {
-		$this->assertNotSame(expected: [], actual: self::guardedInterfaces());
+		$this->assertNotSame([], self::guardedInterfaces());
 	}//end testSomeInterfaceIsGuarded()
 
 	/**
@@ -87,10 +87,10 @@ final class C04InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('guardedInterfaces')]
 	public function testDbRegistrarBindsTheInterfaceToItsMapper(string $interface, ?string $class): void {
-		$this->assertTrue(condition: interface_exists(interface: $interface), message: $interface . ' exists');
-		$this->assertNotNull(actual: $class, message: $interface . ' is bound');
-		$this->assertStringStartsWith(prefix: 'OCA\\OpenRegister\\Db\\', string: (string)$class);
-		$this->assertTrue(condition: is_subclass_of(object_or_class: (string)$class, class: $interface), message: $class . ' implements ' . $interface);
+		$this->assertTrue(interface_exists(interface: $interface), $interface . ' exists');
+		$this->assertNotNull($class, $interface . ' is bound');
+		$this->assertStringStartsWith('OCA\\OpenRegister\\Db\\', (string)$class);
+		$this->assertTrue(is_subclass_of(object_or_class: (string)$class, class: $interface), $class . ' implements ' . $interface);
 	}//end testDbRegistrarBindsTheInterfaceToItsMapper()
 
 	/**
@@ -117,7 +117,7 @@ final class C04InterfaceBindingsTest extends TestCase {
 		}
 
 		sort($naming);
-		$this->assertSame(expected: [], actual: $naming, message: $class . ' is named outside lib/Db; type the caller against ' . $interface);
+		$this->assertSame([], $naming, $class . ' is named outside lib/Db; type the caller against ' . $interface);
 	}//end testNoFileOutsideDbNamesTheMapper()
 
 	/**

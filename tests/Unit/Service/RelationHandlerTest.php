@@ -228,8 +228,8 @@ class RelationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsReturnsContractsFromObject(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'contracts' => ['contract-1', 'contract-2', 'contract-3'],
 		]);
 
@@ -256,8 +256,8 @@ class RelationHandlerTest extends TestCase {
 			$contracts[] = 'contract-' . $i;
 		}
 
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'contracts' => $contracts,
 		]);
 
@@ -282,8 +282,8 @@ class RelationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetContractsReturnsEmptyWhenNoContracts(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getObject')->willReturn([]);
+		$object = new ObjectEntity();
+		$object->setObject([]);
 
 		$this->objectMapper
 			->method('find')

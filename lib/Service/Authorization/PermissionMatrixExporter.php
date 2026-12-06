@@ -177,7 +177,8 @@ final class PermissionMatrixExporter {
 	/**
 	 * One CSV cell, quoted when it holds a separator, a quote or a line break.
 	 *
-	 * A cell starting with a formula character is prefixed with a quote, so a
+	 * A cell starting with a formula character (or a tab or carriage return,
+	 * which some spreadsheets skip before reading one) is prefixed with a quote, so a
 	 * spreadsheet opening the matrix shows the name rather than running it.
 	 *
 	 * @param string $value The value.
@@ -185,7 +186,7 @@ final class PermissionMatrixExporter {
 	 * @return string The cell.
 	 */
 	private static function csvCell(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 			$value = "'".$value;
 		}
 

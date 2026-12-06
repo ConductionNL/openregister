@@ -2453,7 +2453,8 @@
                         "@self": {
                             "id": "o0",
                             "register": "reg-one",
-                            "schema": "item"
+                            "schema": "item",
+                            "slug": "o0"
                         },
                         "name": "n0"
                     },
@@ -2461,7 +2462,8 @@
                         "@self": {
                             "id": "o1",
                             "register": "7",
-                            "schema": 99
+                            "schema": 99,
+                            "slug": "o1"
                         },
                         "name": "n1"
                     },
@@ -2469,7 +2471,8 @@
                         "@self": {
                             "id": "o0",
                             "register": "reg-one",
-                            "schema": "person"
+                            "schema": "person",
+                            "slug": "o0"
                         },
                         "name": "n0"
                     },
@@ -2477,7 +2480,8 @@
                         "@self": {
                             "id": "o1",
                             "register": "7",
-                            "schema": 99
+                            "schema": 99,
+                            "slug": "o1"
                         },
                         "name": "n1"
                     },
@@ -2485,7 +2489,8 @@
                         "@self": {
                             "id": "o0",
                             "register": "reg-two",
-                            "schema": "person"
+                            "schema": "person",
+                            "slug": "o0"
                         },
                         "name": "n0"
                     },
@@ -2493,7 +2498,8 @@
                         "@self": {
                             "id": "o1",
                             "register": "7",
-                            "schema": 99
+                            "schema": 99,
+                            "slug": "o1"
                         },
                         "name": "n1"
                     }
@@ -3167,7 +3173,8 @@
                         "@self": {
                             "id": "o0",
                             "register": "reg-one",
-                            "schema": "item"
+                            "schema": "item",
+                            "slug": "o0"
                         },
                         "name": "n0"
                     },
@@ -3175,7 +3182,8 @@
                         "@self": {
                             "id": "o1",
                             "register": "7",
-                            "schema": 99
+                            "schema": 99,
+                            "slug": "o1"
                         },
                         "name": "n1"
                     },
@@ -3183,7 +3191,8 @@
                         "@self": {
                             "id": "o0",
                             "register": "reg-one",
-                            "schema": "person"
+                            "schema": "person",
+                            "slug": "o0"
                         },
                         "name": "n0"
                     },
@@ -3191,7 +3200,8 @@
                         "@self": {
                             "id": "o1",
                             "register": "7",
-                            "schema": 99
+                            "schema": 99,
+                            "slug": "o1"
                         },
                         "name": "n1"
                     }

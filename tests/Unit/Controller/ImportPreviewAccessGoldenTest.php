@@ -48,6 +48,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -163,9 +164,7 @@ final class ImportPreviewAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider manageRules
-	 */
+	#[DataProvider('manageRules')]
 	public function testTheManageRuleDecidesWhoMayPreview(mixed $authorization, array|RuntimeException $groups, int $status): void {
 		$this->signIn('alice', false, $groups);
 		$this->register($authorization);

@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Hardening;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\PrincipalBarReaderInterface;
 use OCP\IAppConfig;
 
 /**
@@ -37,7 +38,7 @@ use OCP\IAppConfig;
  *
  * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
-class PrincipalBars {
+class PrincipalBars implements PrincipalBarReaderInterface {
 
 	/**
 	 * The app configuration key holding the bars.

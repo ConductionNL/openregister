@@ -36,10 +36,10 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 	 * @return TranslationHandler The handler.
 	 */
 	private function handler(bool $all = false): TranslationHandler {
-		$languages = $this->createMock(originalClassName: LanguageService::class);
+		$languages = $this->createMock(LanguageService::class);
 		$languages->method('shouldReturnAllTranslations')->willReturn($all);
 
-		return new TranslationHandler(languageService: $languages, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new TranslationHandler(languageService: $languages, logger: $this->createMock(LoggerInterface::class));
 	}//end handler()
 
 	/**
@@ -68,8 +68,8 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$resolved = ['title' => 'Complaint handling', 'code' => 'KL'];
 
 		self::assertSame(
-			expected: 'Complaint handling',
-			actual: $this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $this->schema(), name: 'Klacht behandeling')
+			'Complaint handling',
+			$this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $this->schema(), name: 'Klacht behandeling')
 		);
 	}//end testANameFromATranslatablePropertyFollowsTheReader()
 
@@ -83,7 +83,7 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$resolved = ['title' => 'Complaint handling', 'code' => 'KL'];
 
 		self::assertNull(
-			actual: $this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $this->schema(), name: 'KL')
+			$this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $this->schema(), name: 'KL')
 		);
 	}//end testANameFromElsewhereStays()
 
@@ -98,9 +98,9 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$handler = $this->handler();
 		$schema  = $this->schema();
 
-		self::assertNull(actual: $handler->translatedName(stored: $map, resolved: ['title' => 'Complaint handling'], schema: $schema, name: null));
-		self::assertNull(actual: $handler->translatedName(stored: ['title' => 'Klacht'], resolved: ['title' => 'Klacht'], schema: $schema, name: 'Klacht'));
-		self::assertNull(actual: $handler->translatedName(stored: $map, resolved: $map, schema: $schema, name: 'Klacht behandeling'));
+		self::assertNull($handler->translatedName(stored: $map, resolved: ['title' => 'Complaint handling'], schema: $schema, name: null));
+		self::assertNull($handler->translatedName(stored: ['title' => 'Klacht'], resolved: ['title' => 'Klacht'], schema: $schema, name: 'Klacht'));
+		self::assertNull($handler->translatedName(stored: $map, resolved: $map, schema: $schema, name: 'Klacht behandeling'));
 	}//end testNothingToReplace()
 
 	/**
@@ -120,8 +120,8 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$resolved = ['subject' => 'Omgevingsvergunning', 'title' => 'Environmental permit'];
 
 		self::assertSame(
-			expected: 'Environmental permit',
-			actual: $this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $schema, name: 'Omgevingsvergunning')
+			'Environmental permit',
+			$this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $schema, name: 'Omgevingsvergunning')
 		);
 	}//end testAnUntranslatedPropertyWithTheSameTextDoesNotWin()
 
@@ -143,8 +143,8 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$resolved = ['subject' => 'Permit topic', 'title' => 'Permit'];
 
 		self::assertSame(
-			expected: 'Permit',
-			actual: $this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $schema, name: 'Vergunning')
+			'Permit',
+			$this->handler()->translatedName(stored: $stored, resolved: $resolved, schema: $schema, name: 'Vergunning')
 		);
 	}//end testTheConfiguredNameFieldDecides()
 
@@ -157,7 +157,7 @@ class TranslationHandlerTranslatedNameTest extends TestCase {
 		$stored = ['title' => ['nl' => 'Klacht behandeling', 'en' => 'Complaint handling']];
 
 		self::assertNull(
-			actual: $this->handler(all: true)->translatedName(stored: $stored, resolved: $stored, schema: $this->schema(), name: 'Klacht behandeling')
+			$this->handler(all: true)->translatedName(stored: $stored, resolved: $stored, schema: $this->schema(), name: 'Klacht behandeling')
 		);
 	}//end testAllTranslationsKeepTheStoredName()
 }//end class

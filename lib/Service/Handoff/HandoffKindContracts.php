@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ namespace OCA\OpenRegister\Service\Handoff;
 /**
  * Static registry of the canonical handoff kind contracts (field sets).
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: Kind contract binding on the implementing schema)
  */
 final class HandoffKindContracts {
@@ -89,7 +89,7 @@ final class HandoffKindContracts {
 	 *
 	 * @return bool True when a contract is registered for the kind.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	public static function isContractKind(string $kindUri): bool {
@@ -103,7 +103,7 @@ final class HandoffKindContracts {
 	 *
 	 * @return array<int, string> Mandatory field names.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	public static function mandatoryFields(string $kindUri): array {
@@ -117,7 +117,7 @@ final class HandoffKindContracts {
 	 *
 	 * @return array<int, string> All declared field names (empty for unknown kinds).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public static function allFields(string $kindUri): array {
@@ -134,7 +134,7 @@ final class HandoffKindContracts {
 	 *
 	 * @return array<int, string> The known contract-carrying kind URIs.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	public static function kinds(): array {
