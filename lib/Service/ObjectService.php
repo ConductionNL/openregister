@@ -111,7 +111,6 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
-use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
@@ -126,8 +125,6 @@ use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCA\OpenRegister\Service\Object\CrudHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourcePageReader;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
-use OCA\OpenRegister\Service\Object\FacetHandler;
-use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
@@ -176,6 +173,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
 
@@ -397,11 +395,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly SaveObjects $saveObjectsHandler;
 
     /**
-     * Collaborator taken from the search bundle.
+     * Search collaborators (search query, query, facets), the query bundle's own group.
      *
-     * @var SearchQueryHandler
+     * @var ObjectSearchServices
      */
-    private readonly SearchQueryHandler $searchQueryHandler;
+    private readonly ObjectSearchServices $search;
 
     /**
      * Collaborator taken from the save bundle.
@@ -430,20 +428,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var MergeHandler
      */
     private readonly MergeHandler $mergeHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var FacetHandler
-     */
-    private readonly FacetHandler $facetHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var QueryHandler
-     */
-    private readonly QueryHandler $queryHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -601,13 +585,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->renderHandler = $query->read->renderHandler;
         $this->saveHandler = $write->save->saveHandler;
         $this->saveObjectsHandler = $write->save->saveObjectsHandler;
-        $this->searchQueryHandler = $query->search->searchQueryHandler;
+        $this->search = $query->search;
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
         $this->relationHandler = $query->read->relationHandler;
         $this->mergeHandler = $write->removal->mergeHandler;
-        $this->facetHandler = $query->search->facetHandler;
-        $this->queryHandler = $query->search->queryHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
         $this->cascadingHandler = $write->removal->cascadingHandler;
@@ -5334,7 +5316,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         int | string | array | null $schema=null,
         ?array $ids=null
     ): array {
-        return $this->searchQueryHandler->buildSearchQuery(
+        return $this->search->searchQueryHandler->buildSearchQuery(
             requestParams: $requestParams,
             register: $register,
             schema: $schema,
@@ -5400,7 +5382,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         SearchOptions $options=new SearchOptions()
     ): array|int {
         // ARCHITECTURAL DELEGATION: Delegate to QueryHandler for all search operations.
-        return $this->queryHandler->searchObjects(
+        return $this->search->queryHandler->searchObjects(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $_multitenancy,
@@ -5607,7 +5589,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true,
         ObjectSelection $selection=new ObjectSelection()
     ): int {
-        return $this->queryHandler->countSearchObjects(
+        return $this->search->queryHandler->countSearchObjects(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $_multitenancy,
@@ -5645,7 +5627,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
         // This provides clean separation of concerns and centralized faceting logic.
-        return $this->facetHandler->getFacetsForObjects($query);
+        return $this->search->facetHandler->getFacetsForObjects($query);
     }//end getFacetsForObjects()
 
     /**
@@ -5681,7 +5663,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function getFacetableFields(array $baseQuery=[], int $sampleSize=100): array
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
-        return $this->facetHandler->getFacetableFields(baseQuery: $baseQuery, _sampleSize: $sampleSize);
+        return $this->search->facetHandler->getFacetableFields(baseQuery: $baseQuery, _sampleSize: $sampleSize);
     }//end getFacetableFields()
 
     /**
@@ -5817,7 +5799,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $query = $this->scopeSearchQuery(query: $query, options: $options);
 
-        $result = $this->queryHandler->searchObjectsPaginatedDatabase(
+        $result = $this->search->queryHandler->searchObjectsPaginatedDatabase(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
@@ -5842,7 +5824,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         (new SearchTrailRecorder(
-            searchQueryHandler: $this->searchQueryHandler,
+            searchQueryHandler: $this->search->searchQueryHandler,
             logger: $this->logger,
             startTime: $searchStartTime
         ))->record(query: $query, result: $result);
@@ -5918,7 +5900,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $query = $this->scopeQueryToContext(query: $query);
 
         if (empty($options->views) === false) {
-            $query = $this->searchQueryHandler->applyViewsToQuery(
+            $query = $this->search->searchQueryHandler->applyViewsToQuery(
                 query: $query,
                 viewIds: $options->views,
                 _viewScopeRequired: $options->viewScopeRequired
