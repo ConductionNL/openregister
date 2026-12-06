@@ -166,3 +166,4 @@
 - 2026-12-06T06:30Z KPB: portaliq #3818 merged 451ad43ccaac0a05638ff7b00e5c0ead8ba1fd99; NEEDS-COORDINATOR cleared. Next Pt measure: portaliq_ref=451ad43 (after reading run 47617384011).
 - RUNNING 2026-12-06T06:52:43Z
 - 2026-12-06T06:53Z MEASURED kvk 20261206-0643 reports/kvk/20261206-0643 kvk-PtStart 9/2 kvk-PtSignIn 11/2 kvk-PtHome 15/5 kvk-PtMessages 12/5 kvk-PtCompany 11/2 kvk-Dashboard 0/0 kvk-LpTeamLead 0/0 (run 47617384011, workspace-demo cadc415, portaliq d3b11f5, thematiq 5a30f8a). Seed green: PtHome shows both dated task rows and HR-2026-0431. RUNNING 2026-12-06T06:53:06Z
+- 2026-12-06T06:54Z KPB: workspace-demo #166 merged 0725ec14d90597214f8268e0870dfc5d2a4da5b7 ([skip ci]): Fenna's case HR-2026-0431 + two open requests in the kvk seed; demos/kvk/apps.env PORTALIQ_REF=d3b11f5, THEMATIQ_REF=5a30f8a. RUNNING 2026-12-06T06:54:07Z
