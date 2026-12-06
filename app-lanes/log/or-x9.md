@@ -121,3 +121,4 @@
 - 2026-12-06T11:43:09Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13201 (b3ab6fd4; RunAndChangelogMapperReadsTest 4 tests: JobRunMapper findPage/countMatching, SchemaChangelogMapper findLatestBreakingSince/recordNotice; 3 mutations caught).
 - 2026-12-06T11:44:02Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13202 (29260ea2; SingleMapperReadsDirectTest 5 tests: FlowMapper findIdsOwnedBy, SchemaRunEntryMapper deleteByRun, BulkJobMapper findJobsOf, ImportPreviewMapper findUnprunedBefore, ConfigurationValueMapper findByKey; 2 mutations caught).
 - 2026-12-06T11:44:49Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13203 (37f83293; AuditTrailMapperPurgeReadsTest 2 tests: findObjectUuidsAfter, findPurgedHorizons; 2 mutations caught).
+- 2026-12-06T11:45:37Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13204 (ed343c47; ConsumerMapperDirectTest 2 tests: insert seals/opens, findPage; 2 mutations caught).
