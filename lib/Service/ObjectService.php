@@ -170,6 +170,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
@@ -358,11 +359,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly ObjectRemovalServices $removal;
 
     /**
-     * Collaborator taken from the read bundle.
+     * Read collaborators (get, render, relations), the query bundle's own group.
      *
-     * @var GetObject
+     * @var ObjectReadServices
      */
-    private readonly GetObject $getHandler;
+    private readonly ObjectReadServices $read;
 
     /**
      * Collaborator taken from the authorisation bundle.
@@ -370,13 +371,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var PermissionHandlerInterface
      */
     private readonly PermissionHandlerInterface $permissionHandler;
-
-    /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var RenderObject
-     */
-    private readonly RenderObject $renderHandler;
 
     /**
      * Collaborator taken from the save bundle.
@@ -412,13 +406,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var LockHandler
      */
     private readonly LockHandler $lockHandler;
-
-    /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var RelationHandler
-     */
-    private readonly RelationHandler $relationHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -557,15 +544,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectPlatformServices $platform
     ) {
         $this->removal = $write->removal;
-        $this->getHandler = $query->read->getHandler;
+        $this->read = $query->read;
         $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->renderHandler = $query->read->renderHandler;
         $this->saveHandler = $write->save->saveHandler;
         $this->saveObjectsHandler = $write->save->saveObjectsHandler;
         $this->search = $query->search;
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
-        $this->relationHandler = $query->read->relationHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
@@ -1851,7 +1836,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new TypeError('GetObject::find(): Argument #1 ($id) must be of type string, '.get_debug_type($request->id).' given');
         }
 
-        return $this->getHandler->find(request: $request, scope: new ReadScope(register: $scope->register, schema: $scope->schema));
+        return $this->read->getHandler->find(request: $request, scope: new ReadScope(register: $scope->register, schema: $scope->schema));
     }//end getForFind()
 
     /**
@@ -1944,7 +1929,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // gated on the schema's `x-openregister-processing` opt-in.
         $this->logProcessingRead(object: $object);
 
-        return $this->renderHandler->renderEntity(
+        return $this->read->renderHandler->renderEntity(
             entity: $object,
             _extend: $request->extend,
             registers: $registers,
@@ -2078,7 +2063,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 $this->discardPendingSchemaRef();
                 $this->applyScope(register: $target->register, schema: $target->schema);
 
-                return $this->getHandler->findSilent(
+                return $this->read->getHandler->findSilent(
                     request: new ObjectFindRequest(
                         id: (string) $request->id,
                         extend: $request->extend,
@@ -2154,7 +2139,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // only with the relation/file caches pre-warmed, so output is unchanged;
         // registers/schemas were a pre-resolution optimization renderEntity()
         // reproduces internally, not a correctness input.
-        return $this->renderHandler->renderEntities(
+        return $this->read->renderHandler->renderEntities(
             entities: $this->loadFindAllRows(config: $config, access: $access),
             _extend: ($config['extend'] ?? []),
             _filter: ($config['unset'] ?? null),
@@ -2179,7 +2164,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function loadFindAllRows(array $config, AccessFlags $access): array
     {
-        return $this->getHandler->findAll(
+        return $this->read->getHandler->findAll(
             request: $this->findAllSelection(config: $config),
             _rbac: $access->rbac,
             _multitenancy: $access->multitenancy
@@ -2380,7 +2365,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        return $this->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
+        return $this->read->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
     }//end getLogs()
 
     /**
@@ -2785,7 +2770,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderSave(ObjectSaveRun $run, ObjectEntity $saved): ObjectEntity
     {
-        $renderedObject = $this->renderHandler->renderEntity(
+        $renderedObject = $this->read->renderHandler->renderEntity(
             entity: $saved,
             _extend: $run->options['extend'] ?? [],
             registers: null,
@@ -6118,7 +6103,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // list answered the raw keys while a single read answered the objects.
         $extend = ($query['_extend'] ?? []);
         if (empty($extend) === false) {
-            $page['results'] = $this->renderHandler->renderEntities(
+            $page['results'] = $this->read->renderHandler->renderEntities(
                 entities: $page['results'],
                 _extend: $extend,
                 _rbac: $_rbac
@@ -6252,7 +6237,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
     {
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
-        return $this->renderHandler->render(
+        return $this->read->renderHandler->render(
             entity: $entity,
             request: RenderRequest::page(selection: $selection),
             _rbac: $_rbac,
@@ -6271,7 +6256,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getExtendedObjects(): array
     {
-        return $this->renderHandler->getObjectsCache();
+        return $this->read->renderHandler->getObjectsCache();
     }//end getExtendedObjects()
 
     /**
@@ -7886,7 +7871,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getObjectContracts(string $objectId, array $filters=[]): array
     {
-        return $this->relationHandler->getContracts(objectId: $objectId, filters: $filters);
+        return $this->read->relationHandler->getContracts(objectId: $objectId, filters: $filters);
     }//end getObjectContracts()
 
     /**
@@ -7912,7 +7897,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
-        return $this->relationHandler->getUses(lookup: $lookup);
+        return $this->read->relationHandler->getUses(lookup: $lookup);
     }//end getObjectUses()
 
     /**
@@ -7938,7 +7923,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
-        return $this->relationHandler->getUsedBy(lookup: $lookup);
+        return $this->read->relationHandler->getUsedBy(lookup: $lookup);
     }//end getObjectUsedBy()
 
     /**

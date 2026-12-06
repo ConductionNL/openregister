@@ -44,6 +44,9 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\RelationHandler;
+use OCA\OpenRegister\Service\Object\GetObject;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use PHPUnit\Framework\TestCase;
@@ -200,7 +203,11 @@ class PaginateObjectSourceTest extends TestCase {
 			'currentRegister' => $register,
 			'currentSchema' => $schema,
 			'permissionHandler' => $permissionHandler,
-			'renderHandler' => ($renderHandler ?? $this->createMock(RenderObject::class)),
+			'read' => new ObjectReadServices(
+				getHandler: $this->createMock(originalClassName: GetObject::class),
+				renderHandler: ($renderHandler ?? $this->createMock(RenderObject::class)),
+				relationHandler: $this->createMock(originalClassName: RelationHandler::class)
+			),
 		] as $property => $value
 		) {
 			$prop = $reflection->getProperty($property);

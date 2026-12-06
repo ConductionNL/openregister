@@ -70,6 +70,7 @@ use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SearchTrailService;
@@ -270,7 +271,8 @@ class ObjectServiceTest extends TestCase {
 	 */
 	private function getProperty(string $name): mixed {
 		if ($this->reflection->hasProperty($name) === false) {
-			return $this->getProperty(name: 'removal')->$name;
+			$bundle = property_exists(\OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices::class, $name) === true ? 'removal' : 'read';
+			return $this->getProperty(name: $bundle)->$name;
 		}
 
 		$property = $this->reflection->getProperty($name);
