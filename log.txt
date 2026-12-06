@@ -8828,3 +8828,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-06T16:25:59Z precheck-20261206T162456-d58f53aa CONFLICT-DEV #12195 246e2491
 2026-12-06T16:26:17Z precheck-20261206T162456-d58f53aa CONFLICT-DEV #12205 50d60aed
 2026-12-06T16:42:05Z session-20261206T163503-986ad789 live-thematiq-1 run start: full live e2e + Newman on thematiq development fe1c0e69 (last full run 5 Dec on 1718d8b); NC 34.0.6 + PG16, php -S, OR main; remaining board measures need restricted sets (BLOCKED-EXTERNAL) [skip ci]
+2026-12-06T17:03:43Z session-20261206T141544-7c6beedf live-launchpad-1 full suite pass 1 on cd369396 (OR main stack, workers=2, 1.8h): 2205 passed, 148 red in 103 files, 47 skipped, 259 not run; pass 2 serial over the 103 files running (55 min cap) [skip ci]
