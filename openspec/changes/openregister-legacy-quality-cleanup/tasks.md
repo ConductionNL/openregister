@@ -84,9 +84,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       PreviewUrlTemplate::validated, FlowShares::entry, MessageDispatchController::composedEmail, SyncConfigurationsJob::refuseElevation,
       SearchIndexSyncJob::sync, JsonArrayContainment::json, MagicTableIndexer::createOptInIndexes, XlsxSanitizer::removeSheetComments.
       Checked per file: PHPMD against the same file on main drops only these findings, phpcs and phpstan clean, the unit tests naming
-      each class green, ComponentDependencyRulesTest at main's 33 edges. Still on the list: TiffCodec (decodePage CC 27, colourModel,
-      normalise), PdfImageBurner::raster, PdfInfoText::unescape, PdfPayloadStripper::stripCatalog, PdfReachableSerialiser::serialise,
-      ODataQueryTranslator::tokenize, MiddlewareWiring::register (length; a wiring list).
+      each class green, ComponentDependencyRulesTest at main's 33 edges.
+      Slice 7 (or-x3, 6 Dec): ODataQueryTranslator::tokenize (patternToken), PdfReachableSerialiser::serialise (versionOf, xrefTable),
+      PdfImageBurner::raster (jpegRaster, pixelRaster), TiffCodec::normalise (bilevel, inverted, paletted). Still on the list
+      (cache/or-complexity-remaining-2026-12-06.txt on the state branch): TiffCodec::decodePage (CC 27) and ::colourModel,
+      PdfInfoText::unescape, PdfPayloadStripper::stripCatalog, MiddlewareWiring::register (length; a wiring list).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

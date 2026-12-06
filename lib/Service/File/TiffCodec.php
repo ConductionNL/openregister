@@ -465,51 +465,89 @@ class TiffCodec {
 	 */
 	private function normalise(string $raw, int $width, int $height, int $rowBytes, array $colour): string {
 		if ($colour['bits'] === 1) {
-			$out = '';
-			$white = 1;
-			if ($colour['kind'] === 'white-is-zero') {
-				$white = 0;
-			}
-
-			$shades = [0 => "\x00", 1 => "\x00"];
-			$shades[$white] = "\xFF";
-			for ($y = 0; $y < $height; $y++) {
-				for ($x = 0; $x < $width; $x++) {
-					$bit = ((ord($raw[($y * $rowBytes) + intdiv($x, 8)]) >> (7 - ($x % 8))) & 1);
-					$out .= $shades[$bit];
-				}
-			}
-
-			return $out;
+			return self::bilevel(raw: $raw, width: $width, height: $height, rowBytes: $rowBytes, whiteIsZero: $colour['kind'] === 'white-is-zero');
 		}
 
 		if ($colour['kind'] === 'white-is-zero') {
-			$out = '';
-			$length = strlen($raw);
-			for ($index = 0; $index < $length; $index++) {
-				if ($colour['samples'] === 2 && ($index % 2) === 1) {
-					$out .= $raw[$index];
-					continue;
-				}
-
-				$out .= chr(255 - ord($raw[$index]));
-			}
-
-			return $out;
+			return self::inverted(raw: $raw, withAlpha: $colour['samples'] === 2);
 		}
 
 		if ($colour['kind'] === 'palette') {
-			$palette = ($colour['palette'] ?? []);
-			$lookup = [];
-			for ($index = 0; $index < 256; $index++) {
-				$lookup[$index] = chr($palette[$index] >> 8) . chr($palette[(256 + $index)] >> 8) . chr($palette[(512 + $index)] >> 8);
-			}
-
-			return strtr($raw, array_combine(array_map('chr', range(0, 255)), $lookup));
+			return self::paletted(raw: $raw, palette: ($colour['palette'] ?? []));
 		}
 
 		return $raw;
 	}//end normalise()
+
+	/**
+	 * One-bit rows as 8-bit grey, one byte per pixel.
+	 *
+	 * @param string $raw         The decompressed rows.
+	 * @param int    $width       Page width.
+	 * @param int    $height      Page height.
+	 * @param int    $rowBytes    Bytes per stored row.
+	 * @param bool   $whiteIsZero Whether a 0 bit is white.
+	 *
+	 * @return string The pixels.
+	 */
+	private static function bilevel(string $raw, int $width, int $height, int $rowBytes, bool $whiteIsZero): string {
+		$out = '';
+		$white = 1;
+		if ($whiteIsZero === true) {
+			$white = 0;
+		}
+
+		$shades = [0 => "\x00", 1 => "\x00"];
+		$shades[$white] = "\xFF";
+		for ($y = 0; $y < $height; $y++) {
+			for ($x = 0; $x < $width; $x++) {
+				$bit = ((ord($raw[($y * $rowBytes) + intdiv($x, 8)]) >> (7 - ($x % 8))) & 1);
+				$out .= $shades[$bit];
+			}
+		}
+
+		return $out;
+	}//end bilevel()
+
+	/**
+	 * White-is-zero grey samples inverted to black-is-zero; an alpha sample kept as stored.
+	 *
+	 * @param string $raw       The decompressed rows.
+	 * @param bool   $withAlpha Whether every second sample is alpha.
+	 *
+	 * @return string The pixels.
+	 */
+	private static function inverted(string $raw, bool $withAlpha): string {
+		$out = '';
+		$length = strlen($raw);
+		for ($index = 0; $index < $length; $index++) {
+			if ($withAlpha === true && ($index % 2) === 1) {
+				$out .= $raw[$index];
+				continue;
+			}
+
+			$out .= chr(255 - ord($raw[$index]));
+		}
+
+		return $out;
+	}//end inverted()
+
+	/**
+	 * Palette indexes as RGB, from the 16-bit colour map.
+	 *
+	 * @param string    $raw     The decompressed rows.
+	 * @param list<int> $palette The colour map: 256 reds, 256 greens, 256 blues.
+	 *
+	 * @return string The pixels.
+	 */
+	private static function paletted(string $raw, array $palette): string {
+		$lookup = [];
+		for ($index = 0; $index < 256; $index++) {
+			$lookup[$index] = chr($palette[$index] >> 8) . chr($palette[(256 + $index)] >> 8) . chr($palette[(512 + $index)] >> 8);
+		}
+
+		return strtr($raw, array_combine(array_map('chr', range(0, 255)), $lookup));
+	}//end paletted()
 
 	/**
 	 * Undo horizontal differencing on 8-bit rows.
