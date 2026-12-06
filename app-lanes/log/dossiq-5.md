@@ -69,3 +69,4 @@ PHASE 1 BUILD
 - 2026-12-06T22:42:14Z MERGED by coordinator: nextcloud-vue#3140 (550c0250) and #3142 (508c55af, all three commits). Still open, MERGE PLEASE: dossiq#8628 (on dev.44, verified).
 - 2026-12-06T22:53:42Z MERGED by coordinator: dossiq#8628 (DqContact Delete contact with case/ticket counts, on nextcloud-vue dev.44). Nothing of this run left open.
 - 2026-12-06T22:58:31Z run start (app-dossiq-5-20261206T225825). PHASE 1 BUILD
+- 2026-12-06T23:03:27Z dossiq scope re-read on development 37e23ed1: unchanged (drains, releases, externals, other lanes); OR or-11/or-12 tails all carry blocker lines. OVERFLOW: live-6's free item (case-timeline same-second order). PR openregister#13561 (audit trail sort id tie-break; unit 3405 green). Merge refused -> MERGE PLEASE queued.
