@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Contract;
  * OpenRegister matches on that property and answers only where the row lives
  * and its display name: never the number, never another field.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 interface IdentifierMatchInterface {
 
@@ -67,7 +67,7 @@ interface IdentifierMatchInterface {
 	 *         and `url`, the owning app's own page for the row, when that app claimed the register and
 	 *         schema with a deep link (resolved from the row's uuid only, never from its fields).
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	public function findByIdentifier(string $identifier, string $value, array $kindUris, string $callingApp=''): array;
 }//end interface

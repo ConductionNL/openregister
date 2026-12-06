@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Throwable;
  * only where the row lives and its display name. Organisation scoping stays
  * on, so only rows of the calling account's organisations are matched.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  *
  */
 final class IdentifierMatchService implements IdentifierMatchInterface {
@@ -91,7 +91,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 	 *
 	 * @return list<array{app: string, register: string, schema: string, id: string, displayName: string}>
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	#[\Override]
 	public function findByIdentifier(string $identifier, string $value, array $kindUris, string $callingApp=''): array {
