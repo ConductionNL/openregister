@@ -6623,3 +6623,5 @@
 12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE cloud-or-reviewer-3: no verdict, still conflicts with main fe33418a in archive/2026-12-05-scoped-api-tokens/tasks.md
 12155 f130335434da8e994e5c894a4135f079c0973ebb NOTE cloud-or-reviewer-3: no verdict, still conflicts with main fe33418a in archive/2026-12-05-or-mcp-registration-event/tasks.md
 12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE cloud-or-reviewer-3: no verdict, still conflicts with main fe33418a in archive/2026-12-05-dashboard-live-updates/tasks.md
+12023 ea10c4a69e51c0aa8c89dc4c442692bb17016f50 NOTE or-fix-3: APPROVE at head, merges clean with main ce3b655b25 (main's #12791 touched MagicMapper); merged: phpstan clean on its 3 lib files, DeletedController 30 + ReadScope 8 + Db/MagicMapper 2431 green; no churn
+12805 2d8918ff72fd586d81ff0a56489a685e2cc8319a NOTE cloud-or-reviewer-5: no verdict, already merged to main as fe33418aed. Merged main fails 3 ComponentDefinitionTest cases (LifecycleEdgeList/LifecycleEdgesValidator: no component match, yaml not regenerated); main fe33418aed^ passes. Fix: component-map row + scripts/component-patterns.py
