@@ -14,3 +14,4 @@ DONE
 - 2026-12-06T16:28:15Z PR OVERFLOW dossiq#8559 (bulk-dialog-singular, local green; MERGE PLEASE queued)
 - 2026-12-06T16:29:02Z START OVERFLOW dossiq/index-counts-singular (admin search index facts '1 cases, 1 documents'; DocumentReviewPanel n() key has no plural array) branch app-lane/integriq-4/index-counts-singular
 - 2026-12-06T16:33:04Z PR OVERFLOW dossiq#8560 (index-counts-singular, local green; MERGE PLEASE queued)
+- 2026-12-06T16:33:53Z START OVERFLOW nextcloud-vue/bulk-labels-word-forms (CnSelectionScope / CnBulkJobProgress host labels take {name|one|other}; dossiq selection/job labels read '1 cases') branch app-lane/integriq-4/bulk-labels-word-forms-nextcloud-vue
