@@ -53,13 +53,6 @@ final class LifecycleEdgesValidator {
 	public const EDGE_KEYS = ['id', 'from', 'to', 'label', 'authorization', 'requires', 'actions'];
 
 	/**
-	 * The edge keys `edges.defaults` may fill when an edge does not set them.
-	 *
-	 * @var list<string>
-	 */
-	public const DEFAULTABLE_KEYS = ['label', 'authorization', 'requires', 'actions'];
-
-	/**
 	 * The errors of an annotation that declares `edges`.
 	 *
 	 * @param array<string, mixed> $annotation The normalised annotation block.
@@ -79,8 +72,7 @@ final class LifecycleEdgesValidator {
 			$this->missingKeys(edges: $edges),
 			$this->malformedMaps(edges: $edges),
 			$this->malformedKeys(keys: ($edges['keys'] ?? [])),
-			$this->malformedPin(edges: $edges),
-			$this->malformedDefaults(defaults: ($edges['defaults'] ?? []))
+			(new LifecycleEdgesOptionsCheck())->errors(edges: $edges)
 		);
 	}//end validate()
 
@@ -196,62 +188,6 @@ final class LifecycleEdgesValidator {
 	 *
 	 * @return bool
 	 */
-	/**
-	 * Refuse a `pin` that is not a non-empty property name.
-	 *
-	 * @param array<string, mixed> $edges The `edges` block.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors.
-	 */
-	private function malformedPin(array $edges): array {
-		if (array_key_exists('pin', $edges) === false || (is_string($edges['pin']) === true && $edges['pin'] !== '')) {
-			return [];
-		}
-
-		return [$this->error(code: 'lifecycle-edges-malformed', message: 'x-openregister-lifecycle.edges.pin must name the object property that holds the definition id.')];
-	}//end malformedPin()
-
-	/**
-	 * Refuse `defaults` that fill an unknown key or give a key a value of the wrong kind.
-	 *
-	 * @param mixed $defaults The declared `defaults` value.
-	 *
-	 * @return array<int, array{code: string, message: string}> List of errors.
-	 */
-	private function malformedDefaults(mixed $defaults): array {
-		if ($defaults === []) {
-			return [];
-		}
-
-		if (is_array($defaults) === false || array_is_list($defaults) === true) {
-			return [$this->error(code: 'lifecycle-edges-malformed', message: 'x-openregister-lifecycle.edges.defaults must map edge keys to values.')];
-		}
-
-		$errors = [];
-		$unknown = array_diff(array_keys($defaults), self::DEFAULTABLE_KEYS);
-		if ($unknown !== []) {
-			$message = sprintf(
-				'x-openregister-lifecycle.edges.defaults names edge key(s) %s it cannot fill; it fills %s.',
-				implode(', ', $unknown),
-				implode(', ', self::DEFAULTABLE_KEYS)
-			);
-			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
-		}
-
-		foreach (['label', 'requires'] as $key) {
-			if (isset($defaults[$key]) === true && (is_string($defaults[$key]) === false || $defaults[$key] === '')) {
-				$message = sprintf('x-openregister-lifecycle.edges.defaults.%s must be a non-empty string.', $key);
-				$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: $message);
-			}
-		}
-
-		if (isset($defaults['actions']) === true && (is_array($defaults['actions']) === false || array_is_list($defaults['actions']) === false)) {
-			$errors[] = $this->error(code: 'lifecycle-edges-malformed', message: 'x-openregister-lifecycle.edges.defaults.actions must be a list.');
-		}
-
-		return $errors;
-	}//end malformedDefaults()
-
 	private function isStringMap(mixed $map): bool {
 		if (is_array($map) === false || array_is_list($map) === true) {
 			return false;

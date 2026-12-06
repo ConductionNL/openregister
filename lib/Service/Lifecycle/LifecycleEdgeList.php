@@ -143,7 +143,7 @@ final class LifecycleEdgeList {
 		}
 
 		$transition = ['from' => $from, 'to' => $to];
-		foreach (LifecycleEdgesValidator::DEFAULTABLE_KEYS as $key) {
+		foreach (LifecycleEdgesOptionsCheck::DEFAULTABLE_KEYS as $key) {
 			if (isset($edge[$keys[$key]]) === true) {
 				$transition[$key] = $edge[$keys[$key]];
 				continue;
