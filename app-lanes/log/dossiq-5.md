@@ -17,3 +17,4 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-06T16:35:00Z MERGED by coordinator: dossiq#8555, nextcloud-vue#3118, pipelinq#4687. Open: shillinq#3636, #3637, nextcloud-vue#3119 (shillinq note missed #3118), MERGE PLEASE queued.
 - 2026-12-06T16:53:33Z MERGED by coordinator: shillinq#3636, shillinq#3637, nextcloud-vue#3119. Nothing of this run left open.
+- 2026-12-06T17:00:10Z run start (session-20261206T165806-e8acb96f). PHASE 1 BUILD. dossiq on development 312c77c7: every change blocked (drains, releases, external systems, baarn licence) or held by dossiq-1 (case-status edges, lifecycle inputs, leases to 17:17/17:44Z; takeover not done). START company-record-details T2 + company-record-last-changed T02 (kvk-PtCompany render measure on NC 34 + PG 16), branch app-lane/dossiq-5/company-record-measure (leases help-dossiq-company-record-details, -last-changed)
