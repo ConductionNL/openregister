@@ -494,6 +494,8 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	/**
 	 * The service with a PDF page image reader.
+	 *
+	 * @return ImageRedactionService
 	 */
 	private function pdfService(): ImageRedactionService {
 		return new ImageRedactionService(
@@ -512,6 +514,8 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	/**
 	 * A born-digital PDF: text chunks, no OCR metadata chunk.
+	 *
+	 * @return void
 	 */
 	private function textChunksOnly(): void {
 		$content = new Chunk();
@@ -525,11 +529,21 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->relations->method('findEntitiesForFile')->willReturn([]);
 		$this->anonymiq->method('isInstalled')->willReturn(true);
 		$this->anonymiq->expects($this->once())->method('detect')->with(
-			$this->callback(static fn (string $png): bool => str_starts_with($png, "\x89PNG") && imagesx(imagecreatefromstring($png)) === PdfImageFixture::SIZE),
+			$this->callback(
+				static fn (string $png): bool => str_starts_with($png, "\x89PNG")
+					&& imagesx(imagecreatefromstring($png)) === PdfImageFixture::SIZE
+			),
 			1
 		)->willReturn(
 			[
-				'regions' => [['page' => null, 'box' => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25], 'entityType' => 'SIGNATURE', 'confidence' => 0.9]],
+				'regions' => [
+					[
+						'page'       => null,
+						'box'        => ['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25],
+						'entityType' => 'SIGNATURE',
+						'confidence' => 0.9,
+					],
+				],
 				'detector' => ['name' => 'anonymiq', 'version' => '0.4.1'],
 			]
 		);

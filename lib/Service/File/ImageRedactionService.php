@@ -46,6 +46,8 @@ use Throwable;
  * the detection says so, and a region that cannot be burned leaves no output.
  *
  * @spec openspec/specs/image-anonymisation/spec.md
+ *
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One detection and burn path for OCR words, detectors, office media and PDF page images.
  */
 class ImageRedactionService {
 
@@ -77,6 +79,8 @@ class ImageRedactionService {
 	 * @param PdfImageBurner|null         $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nextcloud DI requires constructor injection
 	 */
 	public function __construct(
 		private readonly ChunkSourceReaderInterface $chunks,
@@ -493,7 +497,13 @@ class ImageRedactionService {
 				foreach ($answer['regions'] as $region) {
 					$found = ImageRegion::fromDetector(region: $region, source: $source);
 					if ($onPage !== null) {
-						$found = new ImageRegion(page: $onPage, box: $found->box, entityType: $found->entityType, confidence: $found->confidence, source: $found->source);
+						$found = new ImageRegion(
+							page: $onPage,
+							box: $found->box,
+							entityType: $found->entityType,
+							confidence: $found->confidence,
+							source: $found->source
+						);
 					}
 
 					$regions[] = $found;

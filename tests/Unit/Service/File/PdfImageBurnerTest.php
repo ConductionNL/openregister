@@ -56,7 +56,8 @@ final class PdfImageBurnerTest extends TestCase {
 	}//end testOnlyAPdfIsHandled()
 
 	public function testThePageImageIsReadAsPngOfTheImageItself(): void {
-		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages(PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1)), 'scan.pdf');
+		$pdf   = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1));
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($pdf, 'scan.pdf');
 
 		$this->assertSame([], $pages['skipped']);
 		$png = imagecreatefromstring($pages['images'][1]);

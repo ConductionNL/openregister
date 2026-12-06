@@ -144,7 +144,13 @@ class PdfImageBurner {
 		$skipped = [];
 		$pageCount = (int)$doc->get_page_count();
 		for ($page = 1; $page <= $pageCount; $page++) {
-			$probe = new ImageRegion(page: $page, box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0], entityType: 'IMAGE', confidence: 0.0, source: 'page-images');
+			$probe = new ImageRegion(
+				page: $page,
+				box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0],
+				entityType: 'IMAGE',
+				confidence: 0.0,
+				source: 'page-images'
+			);
 			try {
 				$image = $this->pageImage(doc: $doc, page: $page, fileName: $fileName, region: $probe);
 				$size = [
