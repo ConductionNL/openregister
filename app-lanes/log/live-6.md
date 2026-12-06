@@ -14,3 +14,4 @@
 - 2026-12-06T17:38:31Z OPEN (live-6 next run): api-test-coverage PCOV task ticks once a CI run on main shows 'Server coverage of the Newman run'; other openregister/dossiq live tasks unchanged since run 1 (held by dossiq-1/live-4 leases, external, or NEEDS-DEMO-HOST already queued)
 - 2026-12-06T17:38:31Z END run 2: openregister#13401 #13403 merged; leases released
 - 2026-12-06T18:10:12Z START live-6 run 3 (live-6-20261206T181003-5726326e): repos openregister dossiq
+- 2026-12-06T18:11:02Z TAKEOVER stale lease xrepo-openregister-lifecycle-input-options-from-the-app from dossiq-1-20261206T1517 (silent since 15:44Z): building dossiq 3.1 of openregister/lifecycle-edge-inputs-from-the-guard under xrepo-dossiq-lifecycle-edge-inputs-from-the-guard, then 2.1 live
