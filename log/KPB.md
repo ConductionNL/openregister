@@ -92,3 +92,4 @@
 - 2026-12-06T00:50Z KPB: next measure for PtHome uses portaliq_ref=6df4c07 (#3797) and thematiq_ref=e67ebd7 (#3027).
 - RUNNING 2026-12-06T01:18Z
 - 2026-12-06T01:25Z MEASURED kvk 20261206-0048 reports/kvk/20261206-0048 kvk-PtStart 10/2 kvk-PtSignIn 10/2 kvk-PtHome 22/5 kvk-PtMessages 14/5 kvk-PtCompany 13/1 (run 47587841028, portaliq 2f87873, thematiq 4a9c356). Seed green; PtHome reached through the portal form (greeting "Goedemorgen, Fenna"): sign-in proven on the runner. NOTE PIN kvk PORTALIQ_REF=2f87873e933acb28b1b97cd7ce64403926af0333 (superseded by the next measured pin).
+- 2026-12-06T01:19Z KPB: MEASURING kvk run 47592500578 (kvk-PtStart,kvk-PtSignIn,kvk-PtHome,kvk-PtMessages,kvk-PtCompany; portaliq_ref=6df4c07 #3797, thematiq_ref=e67ebd7 #3027). RUNNING 2026-12-06T01:19Z
