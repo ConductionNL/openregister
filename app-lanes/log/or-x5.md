@@ -73,3 +73,4 @@
 - 2026-12-06T01:19:11Z PR OVERFLOW nextcloud-vue#3062: dossiq admin settings re-measure (no duplicate reads, seeded URLs never sent; php -S timings labelled), 2 settings-reads changes archived; MERGE PLEASE queued
 - 2026-12-06T01:23:31Z PR OVERFLOW nextcloud-vue#3064: kvk set installed live (4 packages + example set), detail-header-facts + detail-header-fields-plain verified against kvk/DqCompany and the HR case line, archived; MERGE PLEASE queued
 - 2026-12-06T01:25:16Z closed my nextcloud-vue #3055 #3058 #3059 as duplicates of earlier unleased PRs (#3042, #3045/#3051, #3050); kept #3062 #3064, opened #3066 (display-names 4 tick). MERGE PLEASE for #3066 in the NOTE line
+- 2026-12-06T01:26:27Z PR OVERFLOW nextcloud-vue#3067 detail-tabs-in-header 5 live (kvk/DqCompany) + archived; MERGE PLEASE queued
