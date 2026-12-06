@@ -423,6 +423,43 @@ class ReadableAuditTrailListerTest extends TestCase {
 	}//end testAnObjectLocatedTwiceIsReadOnce()
 
 	/**
+	 * A page that fills on the batch's first object never redacts the objects behind it.
+	 *
+	 * @return void
+	 */
+	public function testAFullPageDoesNotRedactTheObjectsBehindIt(): void {
+		$auditMapper = $this->createMock(AuditTrailMapper::class);
+		$auditMapper->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
+			fn (...$args): array => (($args[1] ?? 0) > 0) ? [] : [
+				$this->entry(objectUuid: 'first', action: 'create'),
+				$this->entry(objectUuid: 'second', action: 'create'),
+				$this->entry(objectUuid: 'first', action: 'update'),
+			]
+		));
+		$objectMapper = $this->createMock(MagicMapper::class);
+		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: 'first'), $this->object(uuid: 'second')]);
+		$redacted = [];
+		$history = $this->createMock(ObjectHistoryForReaders::class);
+		$history->method('readerEntries')->willReturnCallback(
+			function (mixed $located, array $rows) use (&$redacted): array {
+				$redacted[] = $located->getUuid();
+				return array_map(fn (AuditTrail $row): array => ['uuid' => $row->getUuid()], $rows);
+			}
+		);
+
+		$page = (new ReadableAuditTrailLister(
+			auditTrailMapper: $auditMapper,
+			objectMapper: $objectMapper,
+			history: $history,
+			cursors: $this->auditCursors()
+		))->page(userId: 'alice', options: new TrailPageOptions(limit: 1));
+
+		$this->assertSame([['uuid' => 'audit-first-create']], $page['results']);
+		$this->assertSame(['first'], $redacted, 'An object behind a full page was redacted.');
+		$this->assertNotNull($page['nextCursor']);
+	}//end testAFullPageDoesNotRedactTheObjectsBehindIt()
+
+	/**
 	 * A redaction that does not answer one entry per row hides the rows instead of failing the page.
 	 *
 	 * @return void

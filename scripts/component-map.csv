@@ -2022,6 +2022,7 @@ Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
+Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance
 Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configuration/Service/Audit/SecuritySettingAnnouncer.php,0,,Compliance
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
 Service/Audit/TokenAttribution.php,71,Service,Compliance,Compliance/Service/Audit/TokenAttribution.php,0,,Compliance
