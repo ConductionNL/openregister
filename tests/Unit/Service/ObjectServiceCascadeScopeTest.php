@@ -146,25 +146,25 @@ class ObjectServiceCascadeScopeTest extends TestCase {
 	private array $savedData = [];
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&IUserSession */
-	private MockObject $session;
+	private IUserSession&MockObject $session;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	/** @var list<string> The scope and cascade calls, in order. */
 	private array $calls = [];
