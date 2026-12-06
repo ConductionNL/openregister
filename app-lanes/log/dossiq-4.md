@@ -73,3 +73,4 @@ PHASE 1 BUILD
 - 2026-12-06T09:49:50Z run start (dossiq-4-20261206T094950-dq4). LANE dossiq-4, no scope file. Log says PHASE 1 BUILD; dossiq development e577ec02 re-checked: 26 open changes, all drains/releases/persons/external or leased (case-status edges: dossiq-1). Checking integriq#4382, then OVERFLOW (archive-first).
 - 2026-12-06T09:50:52Z START OVERFLOW openregister/deleted-scans-skip-empty-tables (archive only: all tasks ticked, built by #12023 09:39Z) branch app-lane/dossiq-4/deleted-scans-skip-empty-tables
 - 2026-12-06T09:51:42Z MERGED OVERFLOW openregister#13044 (24319622): deleted-scans-skip-empty-tables ARCHIVED (2 requirements into specs/deletion-audit-trail, 10 @spec tags repointed to them).
+- 2026-12-06T09:53:43Z MERGED OVERFLOW launchpad#3631 (0d38f17f): absent-registers-answered-in-page + calendar-search-in-scope ARCHIVED (REQ-TMPL-022c into admin-templates, REQ-CAL-024 into calendar-widget, 14 @spec repointed).
