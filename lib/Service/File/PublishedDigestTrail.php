@@ -45,7 +45,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class PublishedDigestTrail {
 
@@ -69,7 +69,7 @@ class PublishedDigestTrail {
 	 *
 	 * @return AuditTrail
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function publicationRow(ObjectEntity $object, FileDigest $record): AuditTrail {
 		return $this->row(
@@ -93,7 +93,7 @@ class PublishedDigestTrail {
 	 *
 	 * @throws Exception When the row cannot be written; the file then stays private.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function seal(AuditTrail $auditRow): void {
 		try {
@@ -110,7 +110,7 @@ class PublishedDigestTrail {
 	 *
 	 * @return array{uuid: string|null, hash: string|null, previousHash: string|null} The seal; the hashes null when the row cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function sealOf(FileDigest $record): array {
 		$uuid = $record->getAuditTrailUuid();
@@ -142,7 +142,7 @@ class PublishedDigestTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
 		$row = $this->row(
@@ -168,7 +168,7 @@ class PublishedDigestTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function stampMetadata(int $fileId, string $sha256): void {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
@@ -183,7 +183,7 @@ class PublishedDigestTrail {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function removeMetadata(int $fileId): void {
 		try {

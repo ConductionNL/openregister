@@ -49,7 +49,7 @@ use Throwable;
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
 class PublishedDigestService {
 
@@ -132,7 +132,7 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the digest cannot be computed, recorded or sealed, or the share cannot be created.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function publishSealed(ObjectEntity $object, File $file, Closure $makePublic): FileDigest {
 		$record = $this->newRecord(object: $object, file: $file);
@@ -168,7 +168,7 @@ class PublishedDigestService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function closePublication(int $fileId): void {
 		try {
@@ -191,7 +191,7 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the file cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function digestOf(File $file): array {
 		try {
@@ -231,7 +231,7 @@ class PublishedDigestService {
 	 *
 	 * @throws Exception When the file cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function verify(FileDigest $record, File $file): array {
 		$recorded = (string)$record->getSha256();
@@ -255,7 +255,7 @@ class PublishedDigestService {
 	 *
 	 * @return array{uuid: string|null, hash: string|null, previousHash: string|null} The seal; the hashes null when the row cannot be read.
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function sealOf(FileDigest $record): array {
 		return $this->trail->sealOf(record: $record);
@@ -272,7 +272,7 @@ class PublishedDigestService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function flagMismatch(FileDigest $record, string $current): void {
 		$this->digests->flagMismatch(id: (int)$record->getId(), moment: new DateTime(), current: $current);
@@ -287,7 +287,7 @@ class PublishedDigestService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
 		$this->trail->recordMismatch(object: $object, record: $record, current: $current);
