@@ -15,7 +15,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			t('openregister', 'Transform for row {number}', { number: rowNumber })
 		"
@@ -269,14 +269,14 @@
 				{{ t('openregister', 'Apply') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -320,7 +320,7 @@ export default {
 		KeyValueRows,
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcTextField,
 		Plus,

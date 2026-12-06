@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'Object Vectorization')"
 		size="large"
@@ -280,13 +280,14 @@
 				@save="saveConfiguration"
 				@cancel="$emit('closing')" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import AlertCircle from 'vue-material-design-icons/AlertCircle.vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import SettingsSaveActions from './SettingsSaveActions.vue'
@@ -323,7 +324,7 @@ export default {
 	name: 'ObjectManagementModal',
 
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcCheckboxRadioSwitch,
 		InformationOutline,

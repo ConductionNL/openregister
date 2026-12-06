@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'importConfiguration'"
 		name="importConfiguration"
 		:title="t('openregister', 'Import Configuration')"
@@ -361,16 +361,16 @@ import {
 				{{ t('openregister', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -469,7 +469,7 @@ function branchOption(branch) {
 export default {
 	name: 'ImportConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

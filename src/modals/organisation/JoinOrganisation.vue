@@ -4,7 +4,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Add User to Organisation')"
 		size="normal"
 		@update:open="handleDialogClose">
@@ -135,13 +135,13 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 				{{ t('openregister', 'Add User') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcSelect,
@@ -171,7 +171,7 @@ function preselectedOption(organisation) {
 export default {
 	name: 'JoinOrganisation',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcButton,
 		NcLoadingIcon,

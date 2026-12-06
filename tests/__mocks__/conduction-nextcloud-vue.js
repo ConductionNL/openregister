@@ -109,4 +109,13 @@ module.exports = {
 	loadLazyComponent: (component) => Promise.resolve(component || null),
 	// The field access editor renders nothing here; its own tests live in the library.
 	CnPropertyAccessEditor: { name: 'CnPropertyAccessEditor', props: ['modelValue', 'groups', 'required', 'schemaAuthorization', 'disabled'], render: () => require('vue').h('div') },
+	// The dialog shell hands everything to NcDialog, whatever stand-in the spec gives @nextcloud/vue,
+	// so a dialog's own markup reads as it did; the shell itself is tested in the library.
+	CnDialog: {
+		name: 'CnDialog',
+		inheritAttrs: false,
+		render() {
+			return require('vue').h(require('@nextcloud/vue').NcDialog, this.$attrs, this.$slots)
+		},
+	},
 }
