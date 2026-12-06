@@ -155,8 +155,8 @@ class TransitionEngineInputsTest extends TestCase {
 	 */
 	private function wire(ObjectEntity $object, array $annotation): void {
 		$this->objectService->method('find')->willReturn($object);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}//end wire()
 
@@ -529,20 +529,20 @@ class TransitionEngineInputsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredInputsReadsTheTransitionOrAnswersNull(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			['x-openregister-lifecycle' => $this->annotation([['field' => 'reason', 'required' => true]])]
 		);
 
 		$this->assertSame([['field' => 'reason', 'required' => true]], $this->engine->declaredInputs($schema, 'submit'));
 		$this->assertNull($this->engine->declaredInputs($schema, 'vanish'));
 
-		$plain = $this->createMock(Schema::class);
-		$plain->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $this->annotation()]);
+		$plain = new Schema();
+		$plain->setConfiguration(['x-openregister-lifecycle' => $this->annotation()]);
 		$this->assertSame([], $this->engine->declaredInputs($plain, 'submit'), 'declared without inputs is an empty list');
 
-		$lifeless = $this->createMock(Schema::class);
-		$lifeless->method('getConfiguration')->willReturn([]);
+		$lifeless = new Schema();
+		$lifeless->setConfiguration([]);
 		$this->assertNull($this->engine->declaredInputs($lifeless, 'submit'));
 	}//end testDeclaredInputsReadsTheTransitionOrAnswersNull()
 

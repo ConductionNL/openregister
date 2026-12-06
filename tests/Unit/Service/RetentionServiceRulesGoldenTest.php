@@ -169,9 +169,9 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(?array $archive, array $configuration=[]): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getArchive')->willReturn($archive);
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setArchive($archive);
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schema()
 

@@ -307,8 +307,8 @@ final class TransitionEngineDelegatedAccessGoldenTest extends TestCase {
 	}
 
 	private function engine(ObjectService $objects, array $annotation, bool $allowed, LifecycleActionProviderRegistry $registry): TransitionEngine {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($schema);
 

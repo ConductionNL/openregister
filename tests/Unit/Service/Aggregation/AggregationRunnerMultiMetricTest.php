@@ -417,8 +417,8 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 
 		$entities = [];
 		foreach ($this->dataset() as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
@@ -438,8 +438,8 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 
 		$entities = [];
 		foreach ($this->dataset() as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
