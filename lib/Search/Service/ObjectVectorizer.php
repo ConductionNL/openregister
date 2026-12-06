@@ -34,6 +34,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface;
  * database, without RBAC or multitenancy (the endpoints are admin-only), and
  * with the views as a required bound, so a view that cannot be applied fails
  * instead of counting every object.
+ *
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 final class ObjectVectorizer implements ObjectVectorizerInterface {
 
