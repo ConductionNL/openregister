@@ -41,3 +41,4 @@
 - 2026-12-06T03:01:10Z START OVERFLOW openregister/unit-test-coverage (lib/Controller/Support: 14 carriers no test named; sub-lease overflow-openregister-unit-test-coverage-controller-support) branch app-lane/or-x9/utc-controller-support
 - 2026-12-06T03:02:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12673 (7ab35077; ControllerSupportCarriersTest 5 tests: fourteen Controller/Support classes no test named; 3/3 mutations).
 - 2026-12-06T03:02:50Z START OVERFLOW openregister/unit-test-coverage (Service/Hinge + Service/ObjectSource carriers no test named; sub-lease overflow-openregister-unit-test-coverage-hinge-objectsource, or-x7 not in these folders) branch app-lane/or-x9/utc-hinge-objectsource
+- 2026-12-06T03:04:02Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12675 (5af9ae2b; HingeAndObjectSourceCarriersTest 6 tests: eight Service/Hinge + ObjectSource classes no test named; 3/3 mutations).
