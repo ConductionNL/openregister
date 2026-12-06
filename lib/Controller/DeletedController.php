@@ -667,17 +667,9 @@ class DeletedController extends Controller {
 			query: new DeletionWindowQuery(object: $object, schema: $this->services->access->authorizer->resolveSchema(object: $object))
 		);
 
-		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
-		$result = null;
-		if ($cascadeRestore === null) {
-			// Objects live in per-register/schema magic tables, so the restore goes through MagicMapper.
-			$this->services->store->objectEntityMapper->restoreObject(uuid: (string)$object->getUuid());
-		} else {
-			try {
-				$result = $cascadeRestore->restore(root: $object, cascade: $this->cascadeRequested());
-			} catch (CascadeRestoreRefusedException $refusal) {
-				return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
-			}
+		$result = $this->runRestore(object: $object);
+		if ($result instanceof JSONResponse) {
+			return $result;
 		}
 
 		// A restore is one act, and it is recorded with its actor. Without
@@ -707,6 +699,29 @@ class DeletedController extends Controller {
 
 		return new JSONResponse(data: $data);
 	}//end restoreFound()
+
+	/**
+	 * Restore the object, with its cascade when the cascade service is wired.
+	 *
+	 * @param ObjectEntity $object The soft-deleted row.
+	 *
+	 * @return CascadeRestoreResult|JSONResponse|null The cascade outcome, the refusal
+	 *                                                 answer, or null when restored alone.
+	 */
+	private function runRestore(ObjectEntity $object): CascadeRestoreResult|JSONResponse|null {
+		$cascadeRestore = $this->services->store->deletion->cascadeRestore;
+		if ($cascadeRestore === null) {
+			// Objects live in per-register/schema magic tables, so the restore goes through MagicMapper.
+			$this->services->store->objectEntityMapper->restoreObject(uuid: (string)$object->getUuid());
+			return null;
+		}
+
+		try {
+			return $cascadeRestore->restore(root: $object, cascade: $this->cascadeRequested());
+		} catch (CascadeRestoreRefusedException $refusal) {
+			return new JSONResponse(data: ['error' => $refusal->getMessage()] + $refusal->details, statusCode: $refusal->status);
+		}
+	}//end runRestore()
 
 	/**
 	 * Whether the caller asked for the cascade, which is the default.
