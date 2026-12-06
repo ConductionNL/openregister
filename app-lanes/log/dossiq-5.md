@@ -50,3 +50,4 @@ PHASE 1 BUILD
 - 2026-12-06T20:29:30Z MERGED by coordinator: dossiq#8596 (Notities card; zuiddrecht set installs again). Still open, MERGE PLEASE: nextcloud-vue#3132, dossiq#8597.
 - 2026-12-06T20:36:41Z MERGED by coordinator: nextcloud-vue#3132 (parties primaryPill + makePrimary). Still open, MERGE PLEASE: dossiq#8597 (takes effect once dossiq bumps to the next nextcloud-vue -dev.N).
 - 2026-12-06T20:37:00Z MERGED by coordinator: dossiq#8597 (org contact persons pill + Make main contact; active once dossiq takes the -dev.N carrying nextcloud-vue#3132). Nothing of this run left open.
+- 2026-12-06T20:58:23Z run start (session-20261206T205813-977ab470). PHASE 1 BUILD
