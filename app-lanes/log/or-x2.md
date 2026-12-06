@@ -135,3 +135,4 @@
 - 2026-12-06T07:21:58Z MERGED openregister#12882 (21249845): unit-test-coverage indirect-only 4: RecipientEntry, ObjectChange, RegisterSchemaPair (9 tests)
 - 2026-12-06T07:23:18Z MERGED openregister#12884 (2867a4e5): unit-test-coverage indirect-only 5: ExpressionDefaultDeclarations direct (5 tests)
 - 2026-12-06T07:24:14Z MERGED openregister#12886 (8c791e22): unit-test-coverage indirect-only 6: DeclaredActionCheck direct (5 tests)
+- 2026-12-06T07:25:20Z MERGED openregister#12887 (650dca37): unit-test-coverage indirect-only 7: ObjectImage, PartyPropertyFields direct (15 tests)
