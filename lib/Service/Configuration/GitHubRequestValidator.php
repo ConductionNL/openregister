@@ -61,7 +61,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	/**
 	 * SpecRef format regex: kebab-case slug (task 1.16).
 	 */
-	private const SPECREF_REGEX = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/';
+	private const SPECREF_REGEX = '/^[a-z0-9][a-z0-9-]*[a-z0-9]$/D';
 
 	/**
 	 * Maximum specRef length (task 1.16).
@@ -71,7 +71,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	/**
 	 * Single per-label regex (task 1.20b).
 	 */
-	private const LABEL_REGEX = '/^[a-z][a-z0-9_-]*$/';
+	private const LABEL_REGEX = '/^[a-z][a-z0-9_-]*$/D';
 
 	/**
 	 * Validate the repo parameter against the strict `<owner>/<repo>` regex.
@@ -83,7 +83,7 @@ class GitHubRequestValidator implements GitHubRequestValidatorInterface {
 	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-3
 	 */
 	public function validateRepoFormat(string $repo): ?JSONResponse {
-		if (preg_match('#^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$#', $repo) === 1) {
+		if (preg_match('#^[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*$#D', $repo) === 1) {
 			return null;
 		}
 
