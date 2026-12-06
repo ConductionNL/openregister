@@ -475,6 +475,8 @@ final class ProcessesServiceBindings {
 		ZaaktypeCaseSkeletonMapperInterface::class       => ZaaktypeCaseSkeletonMapper::class,
 		CalculationEvaluatorInterface::class             => CalculationEvaluator::class,
 		TaskServiceInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
+		\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => \OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class,
+		\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => \OCA\OpenRegister\Service\Task\TaskCalendarProjector::class,
 		FlowRunServiceInterface::class                   => FlowRunService::class,
 		AgentPrincipalResolverInterface::class           => AgentPrincipalResolver::class,
 		DecisionTableValidatorInterface::class           => DecisionTableValidator::class,

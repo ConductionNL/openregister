@@ -84,7 +84,7 @@ class ExampleSetTasksBehaviourTest extends TestCase {
 			[
 				[TaskMapper::class, $this->mapper],
 				[TaskServiceInterface::class, $this->service],
-				[TaskCalendarProjector::class, $this->projector],
+				[\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class, $this->projector],
 			]
 		);
 		$this->tasks = new ExampleSetTasks($container);
