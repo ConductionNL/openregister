@@ -2,7 +2,6 @@
 <phpmd-baseline>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/AppHost/Observability/MetricDescriptor.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/AppHost/Observability/MetricsEngine.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/BulkController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/CredentialController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/CredentialController.php"/>
@@ -10,7 +9,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/EntityRelationsController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/FederationController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/ObjectIntegrationsController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ObjectsController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaImportController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/SchemaMigrationController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/SearchTrailController.php"/>
@@ -21,7 +19,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/FederatedShare.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Db/FlowRunMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/MagicMapper.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/MagicMapper.php"/>
   <violation rule="PHPMD\Rule\ExcessivePublicCount" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/Schema.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyFields" file="lib/Db/SchemaRun.php"/>
@@ -58,8 +55,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/LifecycleAnnotationValidator.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Lifecycle/TransitionEngine.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Lifecycle/TransitionEngine.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Object/SaveObject.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ObjectService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/ObjectSource/DbalObjectSourceProvider.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ObjectSource/DbalObjectSourceProvider.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/ProcessingLogService.php"/>
