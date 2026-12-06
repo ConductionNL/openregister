@@ -1,0 +1,1 @@
+- 2026-12-06T22:44:12Z helper-integriq-1: integriq nothing startable (25 open changes, all external/live/decision-gated; admin-settings-tabs archived 2026-11-29). OVERFLOW MERGED openregister#13546 (264dc448, main): NotificationsValueObjectsDirectTest, 15 lib/Notifications indirect-only classes, 10 tests, 4/4 mutations, tests/Unit/Notifications 1820 OK. Leases released.
