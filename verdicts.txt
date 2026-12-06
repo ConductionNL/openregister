@@ -6670,3 +6670,4 @@
 12287 34b0b5a0ffcd88acbc08292fc6a430729a604e0b NOTE or-fix-7: merges clean with main 46a58e0612d; merged: Unit/Service/Flow 3489 + AppHost 1067, only FlowNodeRegistryTest::testAStepIsTimedOnAClockThatCannotJump and BootstrapTest::testSettingsPlaneRegistrationIsLazy (main's own); Architecture 1 fail ComponentDependencyRulesTest edges none in Flow (main's own); phpstan FlowLocator clean; APPROVE stands
 11917 e3c3d068f2254469a4eb59f2ed69a725c8302dd7 NOTE or-fix-7: merges clean with main 46a58e0612d; merged: jest renderInBatches+dashboard+register 20 suites 243 green, eslint 0 errors; APPROVE stands
 10627 b3283ac8d894e33cde61dc0e7bf261d11566a691 NOTE or-fix-7: merges clean with main 46a58e0612d; merged npm ci ok, spectral 6.17.1 runs; APPROVE stands
+12131 714b42a3e1e33f1306724b7af877a6c6c2507ffc NOTE or-fix-1: merges clean with main ed84e49071 (docs only, 2 files); not red, APPROVE stands (NO CHURN)
