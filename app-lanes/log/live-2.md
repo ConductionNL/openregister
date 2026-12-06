@@ -1,3 +1,5 @@
 - 2026-12-06T10:26:34Z START live-2 run (session-20261206T102622-403723bd): repos hermiq, keepiq; first hermiq/hydra-console-agent-leaves Playwright + leaf render on NC34+PG16
 - 2026-12-06T10:45:45Z LIVE hermiq/exapp-stage-workload 9: flow start->hermiq.workload-step through AppAPI to the runner /stage on NC34+PG16 (manual-install ExApp, host node): run completed, exitCode 0, output = ref head 8b2e9d89, owner admin
 - 2026-12-06T10:45:45Z MERGED hermiq#2218 (43e6fdb7) exapp-stage-workload task 9 ticked; 10/11 stay BLOCKED-EXTERNAL
+- 2026-12-06T10:57:22Z LIVE hermiq/tools-code-sandbox test task: flow start->hermiq.code-step through AppAPI to the code-sandbox ExApp completed (item {mean 3.875, max 9}, /run 200 in 49 ms). Found: RunCodeTool/ComputerUse/ImageGeneration gated on a non-existent AiFeature.enabled field (schema has lifecycle), so the features could never be on
+- 2026-12-06T10:57:22Z MERGED hermiq#2219 (79c9a264) fix: the three gates read lifecycle; 119 unit tests green; tools-code-sandbox test task ticked
