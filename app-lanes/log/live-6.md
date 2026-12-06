@@ -10,3 +10,6 @@
 - 2026-12-06T17:10:25Z START live-6 run 2 (live-6-20261206T171019-87ae2c49): repos openregister dossiq
 - 2026-12-06T17:33:11Z LIVE openregister/api-test-coverage PCOV half: collect.php + report.php live on NC 34.0.6 + PG 16, OR main bd5fef94; CI default Newman domains -> 288 request files, lines 10.37% (29605/285582); workflow steps Load PCOV + Server coverage report (continue-on-error). Not ticked: pecl build in nextcloud:32-apache not runnable here (pecl.php.net unreachable); tick on first CI run on main
 - 2026-12-06T17:33:11Z MERGED openregister#13401 (aa5f2a52)
+- 2026-12-06T17:38:31Z MERGED openregister#13403 (0f7b8147): flow-subjects teardown accepts 409 runs-in-flight (answer resumes via the worker; cron.php completes the run), builder carries the hand-added prerequest event; crud 19. Delete Configuration accepts 404. Live: flow-subjects 39/39, crud only the sandbox's file 503s
+- 2026-12-06T17:38:31Z OPEN (live-6 next run): api-test-coverage PCOV task ticks once a CI run on main shows 'Server coverage of the Newman run'; other openregister/dossiq live tasks unchanged since run 1 (held by dossiq-1/live-4 leases, external, or NEEDS-DEMO-HOST already queued)
+- 2026-12-06T17:38:31Z END run 2: openregister#13401 #13403 merged; leases released
