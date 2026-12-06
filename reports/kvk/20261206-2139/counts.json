@@ -1,0 +1,16 @@
+{
+ "boards": {
+  "kvk-PtStart": {
+   "high": 0,
+   "medium": 0
+  },
+  "kvk-PtMessages": {
+   "high": 0,
+   "medium": 2
+  },
+  "kvk-PtCompany": {
+   "high": 0,
+   "medium": 0
+  }
+ }
+}
