@@ -52,7 +52,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Task\TaskAuthorizationService
  * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses   \OCA\OpenRegister\Service\Task\TaskAct
- * @uses   \OCA\OpenRegister\Service\Task\TaskVerbAttempt
+ * @uses   \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
  * @uses   \OCA\OpenRegister\Service\Task\InboxListing
  * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
  * @uses   \OCA\OpenRegister\Service\Task\TaskTemporalProjection
