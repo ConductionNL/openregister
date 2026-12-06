@@ -205,3 +205,5 @@
 - 2026-12-06T08:22Z coordinator: portaliq#3830 MERGED f4193cd11a4ffe632c8788c4fa0c3218418e4e43 [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T08:23Z KPB: portaliq #3830 merged f4193cd11a4ffe632c8788c4fa0c3218418e4e43 (NEEDS-COORDINATOR cleared). Next measure: portaliq_ref=f4193cd11a4ffe632c8788c4fa0c3218418e4e43 thematiq_ref=a7496be73612ea4c2768893218bc9c2a9a6a83c3.
 - RUNNING 2026-12-06T09:15:01Z
+- 2026-12-06T09:15Z MEASURED kvk 20261206-0806 reports/kvk/20261206-0806 kvk-PtStart 4/2 kvk-PtSignIn 7/2 kvk-PtHome 6/0 kvk-PtMessages 9/5 kvk-PtCompany 9/2 kvk-Dashboard 0/0 kvk-LpTeamLead 0/0 (run 47626141169, portaliq 08a19d1, thematiq c37352a).
+- 2026-12-06T09:15Z KPB: MEASURING kvk run 47632125418 (portaliq_ref=f4193cd #3830, thematiq_ref=a7496be; kvk-Pt* + Dashboard + LpTeamLead). RUNNING 2026-12-06T09:15:31Z
