@@ -48,7 +48,8 @@ class LanguageKeyedMapPredicateTest extends TestCase {
 			'list'             => [['a', 'b'], false],
 			'mixed keys'       => [['nl' => 'a', 0 => 'b'], false],
 			'one bad key'      => [['nl' => 'a', 'title' => 'b'], false],
-			'trailing newline' => [["nl\n" => 'a'], true],
+			// Was true while the tag pattern lacked `D`; a key with a newline is no language tag.
+			'trailing newline' => [["nl\n" => 'a'], false],
 		];
 	}//end maps()
 
