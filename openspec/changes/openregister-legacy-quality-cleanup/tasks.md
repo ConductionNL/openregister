@@ -88,8 +88,11 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       Slice 7 (or-x3, 6 Dec): ODataQueryTranslator::tokenize (patternToken), PdfReachableSerialiser::serialise (versionOf, xrefTable),
       PdfImageBurner::raster (jpegRaster, pixelRaster), TiffCodec::normalise (bilevel, inverted, paletted).
       Slice 8 (or-x3, 6 Dec): PdfInfoText::unescape (escapeAt, octalAt), TiffCodec::colourModel (isGreyModel, isRgbModel),
-      PdfPayloadStripper::stripCatalog (stripActions, stripNames). Of the 79 findings in cache/or-complexity-outside-baseline-2026-12-06.txt
-      two methods are left: TiffCodec::decodePage (CC 27, one tag-reading pass) and MiddlewareWiring::register (length; a wiring list).
+      PdfPayloadStripper::stripCatalog (stripActions, stripNames).
+      Slice 9 (or-x3, 6 Dec): TiffCodec::decodePage (CC 27, NPath 921600: refuseLayout, refuseEncoding, stripRows, resolutionOf) and
+      MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
+      diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
+      complexity scan of lib is the next step for 3.2.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
