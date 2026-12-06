@@ -67,14 +67,14 @@ final class ExternalRegisterLookupTest extends TestCase {
 
 	private ITimeFactory&MockObject $time;
 
-	private Schema&MockObject $schema;
+	private Schema $schema;
 
 	protected function setUp(): void {
 		$register = new Register();
 		$register->setId(4);
 		$this->registers = $this->createMock(RegisterMapperInterface::class);
 		$this->registers->method('find')->willReturn($register);
-		$this->schema  = $this->createMock(Schema::class);
+		$this->schema  = new Schema();
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->schemas->method('find')->willReturn($this->schema);
 		$this->permissions = $this->createMock(PermissionCheckInterface::class);
@@ -100,7 +100,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 	}
 
 	private function sourced(array $declaration=['provider' => 'openconnector-http', 'config' => self::CONFIG]): void {
-		$this->schema->method('getObjectSource')->willReturn($declaration);
+		$this->schema->setConfiguration(['x-openregister-object-source' => $declaration]);
 	}
 
 	public function testARecordIsAnsweredWithItsFetchTimeAndSourceAndCachedForItsState(): void {
@@ -189,7 +189,6 @@ final class ExternalRegisterLookupTest extends TestCase {
 
 	public function testAnEmptyKeyIsNoKeyBeforeAnythingElse(): void {
 		$this->permissions->method('hasPermission')->willReturn(true);
-		$this->schema->method('getObjectSource')->willReturn(null);
 
 		$this->assertSame('no-key', $this->lookup()->read('4', 'bag-adres', ' ', true)['state']);
 	}
