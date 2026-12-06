@@ -126,3 +126,4 @@
 - 2026-12-06T02:59Z coordinator: portaliq#3807=MERGED a88f491f30af444de0f1b190b3c091d2dbc52acd; thematiq#3034=MERGED b16683cb8c61bee94c778a2f9cb63e429e424dae; [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T02:59Z KPB: portaliq #3807 merged a88f491f30af444de0f1b190b3c091d2dbc52acd; thematiq #3034 merged b16683cb8c61bee94c778a2f9cb63e429e424dae; NEEDS-COORDINATOR for both cleared. Next Pt measure: portaliq_ref=a88f491, thematiq_ref=b16683c (after reading run 47600493454).
 - RUNNING 2026-12-06T03:18Z
+- 2026-12-06T03:19Z MEASURED kvk 20261206-0254 reports/kvk/20261206-0254 kvk-PtStart 11/2 kvk-PtSignIn 13/2 kvk-PtHome 19/5 kvk-PtMessages 14/5 kvk-PtCompany 13/2 (run 47600493454, portaliq 3af7847, thematiq 534403e). Tab strip now at x 0 but 938 wide (board 1440): min width too small. RUNNING 2026-12-06T03:19Z
