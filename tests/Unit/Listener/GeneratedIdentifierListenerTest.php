@@ -174,6 +174,36 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	}//end testAnEmptyIdentifierIsFilled()
 
 	/**
+	 * An object without a schema, or whose schema cannot be read, takes no number; the unreadable schema is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableSchemaNoNumberIsTaken(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('debug')
+			->with('[GeneratedIdentifierListener] schema 777 not readable: schema gone');
+		$this->schemaMapper->method('find')->willThrowException(new \RuntimeException('schema gone'));
+		$this->sequences->expects($this->never())->method('reserveNext');
+		$listener = new GeneratedIdentifierListener(
+			$this->schemaMapper,
+			new RunningNumbers($this->sequences),
+			$logger,
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
+		);
+
+		$unreadable = $this->objectWith(body: ['title' => 'A case']);
+		$listener->handle(new ObjectCreatingEvent($unreadable));
+
+		$schemaless = new ObjectEntity();
+		$schemaless->setObject(['title' => 'No schema']);
+		$listener->handle(new ObjectCreatingEvent($schemaless));
+
+		$this->assertArrayNotHasKey('identifier', $unreadable->getObject());
+		$this->assertSame('A case', $unreadable->getObject()['title']);
+		$this->assertSame('No schema', $schemaless->getObject()['title']);
+	}//end testWithoutAReadableSchemaNoNumberIsTaken()
+
+	/**
 	 * A named counter is drawn at register 0 and schema 0, keyed by its name.
 	 *
 	 * That sentinel is what lets two schemas share one counter. Scoped to the

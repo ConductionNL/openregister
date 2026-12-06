@@ -43,7 +43,7 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 
 /**
  * NoteService wraps ICommentsManager for OpenRegister object notes.
@@ -135,7 +135,7 @@ class NoteService implements NoteServiceInterface {
 	 * @param NoteLockService|null               $lock            The lock rules of a note; built from these collaborators when omitted
 	 * @param IEventDispatcher|null              $events          Announces a saved note (ObjectNoteAddedEvent); none is announced without it
 	 * @param EntryClosureCheckInterface|null    $closures        Refuses a note on an object closed to new entries; none is refused without it
-	 * @param TimelineAudience|null              $audience        The reader's groups; without it a note for named groups is read by nobody
+	 * @param AudienceGroupCheckInterface|null   $audience        The reader's groups; without it a note for named groups is read by nobody
 	 *
 	 * @return void
 	 */
@@ -147,7 +147,7 @@ class NoteService implements NoteServiceInterface {
 		private readonly ?NoteLockService $lock = null,
 		private readonly ?IEventDispatcher $events = null,
 		private readonly ?EntryClosureCheckInterface $closures = null,
-		private readonly ?TimelineAudience $audience = null,
+		private readonly ?AudienceGroupCheckInterface $audience = null,
 	) {
 		$this->lockService = ($lock ?? new NoteLockService(commentsManager: $commentsManager, accounts: $accounts));
 	}//end __construct()

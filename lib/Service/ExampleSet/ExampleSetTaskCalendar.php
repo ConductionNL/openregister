@@ -35,7 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\DAV\CalDAV\CalDavBackend;
-use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
+use OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface;
 use Psr\Container\ContainerInterface;
 use Throwable;
 
@@ -84,8 +84,8 @@ class ExampleSetTaskCalendar {
 
 		try {
 			$caldav  = $this->container->get(CalDavBackend::class);
-			$locator = $this->container->get(VtodoCalendarLocator::class);
-			if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarLocator === false) {
+			$locator = $this->container->get(VtodoCalendarCheckInterface::class);
+			if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarCheckInterface === false) {
 				return false;
 			}
 

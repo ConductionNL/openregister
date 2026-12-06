@@ -124,6 +124,22 @@ class FileSettingsUploadTest extends TestCase {
 	}//end testAPartSizeOutsideTheBoundsIsRefused()
 
 	/**
+	 * A save that does not name the upload settings keeps the stored ones.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutUploadKeepsTheStoredUploadSettings(): void {
+		$handler = $this->handler();
+		$handler->updateFileSettingsOnly(['upload' => ['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H']]);
+
+		$saved = $handler->updateFileSettingsOnly(['vectorizationEnabled' => true, 'batchSize' => 25]);
+
+		$this->assertSame(['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H'], $saved['upload']);
+		$this->assertSame(['partSizeBytes' => 2097152, 'sessionTtl' => 'PT2H'], $handler->uploadSettings());
+		$this->assertTrue($handler->getFileSettingsOnly()['vectorizationEnabled']);
+	}//end testASaveWithoutUploadKeepsTheStoredUploadSettings()
+
+	/**
 	 * Unusable stored values read as the defaults.
 	 *
 	 * @return void

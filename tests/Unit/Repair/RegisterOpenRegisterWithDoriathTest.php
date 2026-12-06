@@ -191,6 +191,26 @@ class RegisterOpenRegisterWithDoriathTest extends TestCase {
 	}
 
 	/**
+	 * A key that cannot be stored stops the registration with a warning, not a failed upgrade,
+	 * and nothing is registered or persisted.
+	 */
+	public function testAKeyThatCannotBeStoredIsAWarning(): void {
+		$credentialsManager = $this->createMock(ICredentialsManager::class);
+		$credentialsManager->method('store')->willThrowException(new \RuntimeException('credentials table read-only'));
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$appConfig->expects($this->never())->method('setValueString');
+
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Doriath self-registration skipped: credentials table read-only');
+
+		$this->makeStep(doriathEnabled: true, appConfig: $appConfig, credentialsManager: $credentialsManager)->run($output);
+
+		$this->assertSame([], $this->applicationService->registerCalls);
+	}
+
+	/**
 	 * An app manager reporting the credential app under ONE concrete id.
 	 *
 	 * Parameterised by id rather than pinned to `doriath`, because the whole

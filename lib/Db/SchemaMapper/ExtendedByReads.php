@@ -47,6 +47,12 @@ final class ExtendedByReads {
 	/**
 	 * The uuids of the schemas that reference any of the given identifiers in composition.
 	 *
+	 * Each composition entry is read the way reverseMap() reads it (through
+	 * ParentReference), so a `{"$ref": "#/components/schemas/person"}` entry or a
+	 * bare integer id counts, and an inline schema that merely contains the
+	 * identifier as a value does not. A text match on the quoted identifier missed
+	 * the first two and counted the third.
+	 *
 	 * @param array<int, string|null> $identifiers The id, uuid and slug of the target.
 	 *
 	 * @return array<int, mixed> Uuids, in row order.
@@ -54,21 +60,45 @@ final class ExtendedByReads {
 	 * @spec exclude moved unchanged from SchemaMapper, which named no spec for it
 	 */
 	public function referencing(array $identifiers): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid')
-			->from($this->tableName);
+		$wanted = [];
+		foreach ($identifiers as $identifier) {
+			if ($identifier !== null && $identifier !== '') {
+				$wanted[$identifier] = true;
+			}
+		}
 
-		$given = array_filter($identifiers, static fn (?string $value): bool => $value !== null && $value !== '');
-		$conditions = $this->conditions(qb: $qb, identifiers: $given);
-		if ($conditions === []) {
+		if ($wanted === []) {
 			return [];
 		}
 
-		$qb->where($qb->expr()->orX(...$conditions));
-		$rows = $this->rows(qb: $qb);
+		$uuids = [];
+		foreach ($this->extendingRows() as $row) {
+			if ($this->names(row: $row, wanted: $wanted) === true) {
+				$uuids[] = $row['uuid'];
+			}
+		}
 
-		return array_values(array_filter(array_column($rows, 'uuid'), static fn (mixed $uuid): bool => $uuid !== null));
+		return $uuids;
 	}//end referencing()
+
+	/**
+	 * Whether any composition entry of a row names one of the wanted identifiers.
+	 *
+	 * @param array<string, mixed> $row    The composition row.
+	 * @param array<string, true>  $wanted The identifiers, as keys.
+	 *
+	 * @return bool
+	 */
+	private function names(array $row, array $wanted): bool {
+		foreach ($this->referencesOf(row: $row) as $entry) {
+			$identifier = (new ParentReference())->fromEntry(entry: $entry);
+			if ($identifier !== null && isset($wanted[(string)$identifier]) === true) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end names()
 
 	/**
 	 * Find all schema extension relationships in a single query.
@@ -94,25 +124,6 @@ final class ExtendedByReads {
 
 		return array_map(static fn (array $uuids): array => array_values(array_unique($uuids)), $extendedByMap);
 	}//end reverseMap()
-
-	/**
-	 * One LIKE per column and identifier, by column.
-	 *
-	 * @param IQueryBuilder      $qb          The query.
-	 * @param array<int, string> $identifiers The non-empty identifiers.
-	 *
-	 * @return array<int, mixed>
-	 */
-	private function conditions(IQueryBuilder $qb, array $identifiers): array {
-		$conditions = [];
-		foreach (self::COMPOSITION_COLUMNS as $column) {
-			foreach ($identifiers as $identifier) {
-				$conditions[] = $qb->expr()->like($column, $qb->createNamedParameter('%"' . $identifier . '"%'));
-			}
-		}
-
-		return $conditions;
-	}//end conditions()
 
 	/**
 	 * The rows that carry any composition.

@@ -87,6 +87,20 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 
 	private int $nextTaskId = 1;
 
+	/**
+	 * Running-sequence duplicates the database reports regardless of what the migration wrote, when set.
+	 *
+	 * @var list<array<string, mixed>>|null
+	 */
+	private ?array $strayRunningRows = null;
+
+	/**
+	 * Enabled migrated tasks the database holds beyond the ones this run wrote.
+	 *
+	 * @var int
+	 */
+	private int $strayEnabledTasks = 0;
+
 	protected function setUp(): void {
 		parent::setUp();
 		$this->chains = [
@@ -127,9 +141,9 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 			} elseif (str_contains($sql, 'approval_steps') === true) {
 				$rows = $this->steps;
 			} elseif (str_contains($sql, 'task_sequences') === true) {
-				$rows = $this->duplicateRunningRows();
+				$rows = ($this->strayRunningRows ?? $this->duplicateRunningRows());
 			} elseif (str_contains($sql, 'openregister_tasks') === true) {
-				$rows = [['n' => $this->enabledMigratedCount()]];
+				$rows = [['n' => $this->enabledMigratedCount() + $this->strayEnabledTasks]];
 			}
 
 			$result = $this->createMock(IResult::class);
@@ -380,6 +394,34 @@ class MigrateApprovalChainsToTasksTest extends TestCase {
 			self::assertStringContainsString('did NOT succeed', $failure->getMessage());
 		}
 	}//end testAnUnreconcilableStepFailsLoudlyNamingIt()
+
+	public function testTwoRunningSequencesForOneObjectFailTheMigrationNamingThem(): void {
+		$this->strayRunningRows = [['anchor_object_uuid' => 'obj-a', 'template_id' => 'submit-approval', 'n' => 2]];
+
+		try {
+			$this->step()->run($this->createMock(IOutput::class));
+			self::fail('the verification must stop the migration');
+		} catch (RuntimeException $failure) {
+			self::assertSame(
+				'Approval migration failed: object obj-a holds 2 running sequences for template submit-approval. The migration did NOT succeed.',
+				$failure->getMessage()
+			);
+		}
+	}//end testTwoRunningSequencesForOneObjectFailTheMigrationNamingThem()
+
+	public function testMoreEnabledTasksThanPendingStepsFailTheMigration(): void {
+		$this->strayEnabledTasks = 1;
+
+		try {
+			$this->step()->run($this->createMock(IOutput::class));
+			self::fail('the verification must stop the migration');
+		} catch (RuntimeException $failure) {
+			self::assertSame(
+				'Approval migration failed: 2 enabled migrated task(s) against 1 pending step(s). The migration did NOT succeed.',
+				$failure->getMessage()
+			);
+		}
+	}//end testMoreEnabledTasksThanPendingStepsFailTheMigration()
 
 	public function testAMissingLegacyTableMeansNothingToMigrate(): void {
 		$db = $this->createMock(IDBConnection::class);

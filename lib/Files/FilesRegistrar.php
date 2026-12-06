@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files;
 
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\BasePatternSetInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntryClosureCheckInterface;
 use OCA\OpenRegister\Service\File\AntivirusScannerAdapter;
@@ -199,7 +199,7 @@ final class FilesRegistrar
             versions: $container->get(NoteVersionService::class),
             events: $container->get('OCP\EventDispatcher\IEventDispatcher'),
             closures: $container->get(EntryClosureCheckInterface::class),
-            audience: $container->get(TimelineAudience::class)
+            audience: $container->get(AudienceGroupCheckInterface::class)
         );
     }//end buildNoteService()
 }//end class

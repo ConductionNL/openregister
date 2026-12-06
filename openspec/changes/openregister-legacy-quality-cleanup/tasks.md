@@ -114,6 +114,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       $runtime); the six first-use helpers sit in SaveHelperMemo behind memo(), the cascade state in SaveCascadeState behind
       cascade(). Left: SaveObject 21 (four mappers, the platform four, lookups, per-save flags, the three promoted handlers),
       ObjectService 42.
+      Slices 16-17 (or-x8 run 16, 6 Dec; #13297 #13311): ObjectService TooManyFields 42 -> 37, the same pattern: it keeps
+      ObjectSearchServices ($search) and ObjectRemovalServices ($removal). ObjectServiceCollaboratorsWiringTest now accepts a leaf
+      held inside a final bundle ObjectService keeps whole. Next: the history, shaping, storage and caller groups (autoTransitions
+      and userSession are poked by many tests), SaveObject's four mappers (23 test pokes).
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except
