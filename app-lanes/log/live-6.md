@@ -24,3 +24,4 @@
 - 2026-12-06T18:39:33Z LIVE dossiq task-defaults-to-case-handler + checklist-per-status 9/9 on NC 34 + PG 16 with OR frontend built: dossiq-1's 'task-defaults UI element' red was the sandbox (OR frontend not built), not the app
 - 2026-12-06T18:39:33Z OPEN (live-6 next run): openregister live tasks left are external, operator, demo-host or wait on host apps (contacts-leaf-cases-panel 3.2, macro 4.1, object-actions 6.1a, feature-toggle 3.1) or on a CI run on main (api-test-coverage PCOV); dossiq case-status edges 1.2/5.x under dossiq-1
 - 2026-12-06T18:39:33Z END run 3: dossiq #8571 #8577 #8578, openregister #13423 (lifecycle-edge-inputs-from-the-guard archived); leases released
+- 2026-12-06T19:10:11Z START live-6 run 4 (live-6-20261206T191006-1e40321c): repos openregister dossiq
