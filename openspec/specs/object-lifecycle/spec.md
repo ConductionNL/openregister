@@ -4311,7 +4311,7 @@ readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
 ### Requirement: Edges mode fills absent edge keys from defaults
 
 An `edges` block MAY name `defaults`, values for `label`, `authorization`,
-`requires` and `actions`. Each edge that does not set one of those keys MUST get
+`requires`, `actions` and `inputs`. Each edge that does not set one of those keys MUST get
 the default; an edge's own value MUST win. Schema validation MUST report
 `defaults` for any other key, and a `pin` that is not a non-empty string, as
 `lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
@@ -4371,6 +4371,37 @@ undo the committed save.
 - WHEN a client saves the object from a to b along `start`
 - THEN the object is stored in state b
 - AND the failure is logged at ERROR with the object's uuid and the action
+
+### Requirement: An edge may declare the inputs its move accepts
+
+In the `edges` mode `inputs` MUST be an edge key like `label` or `requires`:
+`keys.inputs` MAY rename it inside an edge, an edge that sets it MUST get exactly
+that list, and `edges.defaults.inputs` MUST fill it for every edge that does not
+set it. The resolved inputs MUST be read, published and enforced as a static
+transition's `inputs` are. Schema validation MUST report `edges.defaults.inputs`
+that is not a list as `lifecycle-edges-malformed`, advisory like the other
+`lifecycle-edges-*` codes.
+
+#### Scenario: a default input on every edge
+
+- GIVEN `edges.defaults.inputs` declares an optional `comment`
+- AND a definition whose edges declare no inputs
+- WHEN the available actions are read
+- THEN every edge publishes the `comment` input
+- AND a move along an edge that carries a `comment` is accepted
+
+#### Scenario: an edge's own inputs win
+
+- GIVEN `edges.defaults.inputs` declares `comment`
+- AND an edge that declares a required `reason`
+- WHEN that edge's available action is read
+- THEN it publishes `reason` and not `comment`
+
+#### Scenario: defaults inputs that are not a list are reported
+
+- GIVEN a schema whose `edges.defaults.inputs` is a map
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed` naming `inputs`
 
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
