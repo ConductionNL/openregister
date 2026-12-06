@@ -94,3 +94,4 @@
 - 2026-12-06T02:14:16Z START OVERFLOW nextcloud-vue/time-capture-widget (task 6 live: pipelinq mobile timer offline on TimeManager) branch app-lane/pipelinq/time-capture-live
 - 2026-12-06T02:15:12Z LEFT OVERFLOW nextcloud-vue/time-capture-widget task 6: installing the downloaded TimeManager 0.3.27 tarball into the sandbox Nextcloud was refused by this session's permission check; not worked around. Needs a stack where TimeManager is preinstalled (or a session that may install it). Lease released, no branch.
 - 2026-12-06T02:17:46Z PR OVERFLOW nextcloud-vue#3079: screens-relation-pages pipelinq half measured (compdiff PqCustomer 21 flagged / PqOrganisation 24, mostly theme noise; header title 300,77 vs 292,96; record-list cards lack the title rule). Not ticked. MERGE PLEASE queued.
+- 2026-12-06T02:18:25Z START OVERFLOW pipelinq/specify-capability-rows 27.1 (portal-sign live with filinq native signing) branch app-lane/pipelinq/portal-sign-live
