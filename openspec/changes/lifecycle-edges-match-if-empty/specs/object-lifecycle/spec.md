@@ -2,13 +2,10 @@
 
 ### Requirement: Edges mode may name the value an empty match stands for
 
-An `edges` block MAY name `matchIfEmpty`, a map of definition property to a
-constant. When an object's value for a `match` pair is empty, the definition
-MUST be matched on that constant instead; a non-empty object value MUST be
-matched as it is. Without `matchIfEmpty` an empty object value MUST keep
-matching only an empty or absent definition property. Schema validation MUST
-report a `matchIfEmpty` that is not a map of scalars as
-`lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
+An `edges` block MAY name `matchIfEmpty`, definition property to constant. When
+an object's value for a `match` pair is empty, the definition MUST be matched on
+that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
+is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
 
 #### Scenario: an object without a route uses the default route's definition
 
