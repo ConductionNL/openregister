@@ -264,7 +264,7 @@ class AccessReviewGateGoldenTest extends TestCase {
 	public function testResolveIsNullWhenTheLookupFindsNoReadableRow(): void {
 		$objectService = $this->createMock(ObjectService::class);
 		$objectService->expects($this->once())->method('setObject')->with('id-1')
-			->willThrowException(exception: new DoesNotExistException(msg: 'Object not found in magic table'));
+			->willThrowException(new DoesNotExistException(msg: 'Object not found in magic table'));
 		$objectService->expects($this->never())->method('getObject');
 
 		$gate = $this->build(
@@ -288,7 +288,7 @@ class AccessReviewGateGoldenTest extends TestCase {
 	 */
 	public function testResolveLetsAnyOtherLookupFailurePropagate(): void {
 		$objectService = $this->createMock(ObjectService::class);
-		$objectService->method('setObject')->willThrowException(exception: new RuntimeException(message: 'database gone'));
+		$objectService->method('setObject')->willThrowException(new RuntimeException(message: 'database gone'));
 
 		$gate = $this->build(
 			objectService: $objectService,

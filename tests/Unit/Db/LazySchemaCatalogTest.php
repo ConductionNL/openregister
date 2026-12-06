@@ -48,8 +48,7 @@ class LazySchemaCatalogTest extends TestCase {
 		$tables    = $this->createMock(MagicMapperInterface::class);
 		$asked     = [];
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(callback:
-			static function (string $id) use (&$asked, $registers, $schemas, $tables) {
+		$container->method('get')->willReturnCallback(static function (string $id) use (&$asked, $registers, $schemas, $tables) {
 				$asked[] = $id;
 				return [
 					RegisterMapperInterface::class => $registers,

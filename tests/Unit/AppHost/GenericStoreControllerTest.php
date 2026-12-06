@@ -1054,13 +1054,13 @@ class GenericStoreControllerTest extends TestCase {
 	public function testAFederatedInstallCarriesTheChosenTarget(): void {
 		$this->signIn(isAdmin: true);
 		$this->manifestLoader->method('loadStore')->willReturn($this->worldStore());
-		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, 'world-1']]);
+		$this->request->method('getParam')->willReturnMap([['target', null, 'world-1']]);
 		$this->catalog->method('resolve')->willReturn(
 			value: ['typeId' => 'openregister.configset', 'repo' => 'a/b', 'source' => 's', 'bundle' => []]
 		);
 		$stamps = [];
 		$this->catalog->expects($this->once())
-			->method(constraint: 'install')
+			->method('install')
 			->willReturnCallback(
 				callback: static function (array $ref, ?BundleObjectStamp $stamp=null) use (&$stamps): array {
 					$stamps[] = $stamp;
@@ -1084,9 +1084,9 @@ class GenericStoreControllerTest extends TestCase {
 	public function testAnUndeclaredTargetIsRefused(): void {
 		$this->signIn(isAdmin: true);
 		$this->manifestLoader->method('loadStore')->willReturn($this->federatedStore());
-		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, 'world-1']]);
-		$this->catalog->expects($this->never())->method(constraint: 'resolve');
-		$this->catalog->expects($this->never())->method(constraint: 'install');
+		$this->request->method('getParam')->willReturnMap([['target', null, 'world-1']]);
+		$this->catalog->expects($this->never())->method('resolve');
+		$this->catalog->expects($this->never())->method('install');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(appId: 'decidiq')->install(slug: 'a-set')->getStatus());
 	}//end testAnUndeclaredTargetIsRefused()
@@ -1101,8 +1101,8 @@ class GenericStoreControllerTest extends TestCase {
 	public function testAMalformedTargetIsRefused(): void {
 		$this->signIn(isAdmin: true);
 		$this->manifestLoader->method('loadStore')->willReturn($this->worldStore());
-		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, '../other']]);
-		$this->catalog->expects($this->never())->method(constraint: 'install');
+		$this->request->method('getParam')->willReturnMap([['target', null, '../other']]);
+		$this->catalog->expects($this->never())->method('install');
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
 	}//end testAMalformedTargetIsRefused()
@@ -1115,7 +1115,7 @@ class GenericStoreControllerTest extends TestCase {
 	public function testThePostureIsCheckedBeforeTheTarget(): void {
 		$this->signIn(isAdmin: false);
 		$this->manifestLoader->method('loadStore')->willReturn($this->worldStore());
-		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, '../other']]);
+		$this->request->method('getParam')->willReturnMap([['target', null, '../other']]);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller(appId: 'larpinq')->install(slug: 'a-set')->getStatus());
 	}//end testThePostureIsCheckedBeforeTheTarget()
@@ -1133,7 +1133,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->catalog->method('ownedTypes')->willReturn(['openregister.configset']);
 		$this->catalog->method('search')->willReturn(['outcome' => 'ok', 'cards' => [['slug' => 'a-set']]]);
 		$this->ledger->expects($this->once())
-			->method(constraint: 'installedIn')
+			->method('installedIn')
 			->with('larpinq')
 			->willReturn(['a-set' => ['world-1']]);
 
@@ -1152,12 +1152,12 @@ class GenericStoreControllerTest extends TestCase {
 	public function testAWholeInstallIsRecordedWithItsTarget(): void {
 		$this->signIn(isAdmin: true);
 		$this->manifestLoader->method('loadStore')->willReturn($this->worldStore());
-		$this->request->method('getParam')->willReturnMap(valueMap: [['target', null, 'world-1']]);
+		$this->request->method('getParam')->willReturnMap([['target', null, 'world-1']]);
 		$this->catalog->method('resolve')->willReturn(
 			value: ['typeId' => 'openregister.configset', 'repo' => 'a/b', 'source' => 's', 'bundle' => []]
 		);
 		$this->catalog->method('install')->willReturn(['success' => true, 'components' => []]);
-		$this->ledger->expects($this->once())->method(constraint: 'record')->with('larpinq', 'a-set', 'world-1');
+		$this->ledger->expects($this->once())->method('record')->with('larpinq', 'a-set', 'world-1');
 
 		$this->assertTrue($this->controller(appId: 'larpinq')->install(slug: 'a-set')->getData()['success']);
 	}//end testAWholeInstallIsRecordedWithItsTarget()
@@ -1176,7 +1176,7 @@ class GenericStoreControllerTest extends TestCase {
 		$this->installer->method('install')->willReturn(
 			value: ['success' => false, 'components' => [['schema' => 'x', 'status' => 'refused', 'message' => '']]]
 		);
-		$this->ledger->expects($this->never())->method(constraint: 'record');
+		$this->ledger->expects($this->never())->method('record');
 
 		$this->assertFalse($this->controller()->install(slug: 'vth')->getData()['success']);
 	}//end testAPartialInstallIsNotRecorded()

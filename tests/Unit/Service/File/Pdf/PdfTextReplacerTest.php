@@ -263,7 +263,7 @@ class PdfTextReplacerTest extends TestCase {
 
 		$this->logger
 			->expects(matcher: self::once())
-			->method(constraint: 'warning')
+			->method('warning')
 			->with(
 				self::matchesRegularExpression('/Partial anonymisation/i'),
 				self::callback(function (array $context): bool {
@@ -338,7 +338,7 @@ class PdfTextReplacerTest extends TestCase {
 	public function testValidateOutputSkipsUnreadableOutputWhenLenient(): void {
 		$this->logger
 			->expects(matcher: self::once())
-			->method(constraint: 'warning')
+			->method('warning')
 			->with(
 				self::matchesRegularExpression('/re-extraction skipped/i'),
 				self::callback(static function (array $context): bool {

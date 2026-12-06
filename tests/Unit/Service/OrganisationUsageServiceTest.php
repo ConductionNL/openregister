@@ -171,7 +171,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStorageThatCannotBeReadIsNullNotZero(): void {
-		$this->magicMapper->method('findFolderIdsByOrganisation')->willThrowException(exception: new Exception(message: 'db down'));
+		$this->magicMapper->method('findFolderIdsByOrganisation')->willThrowException(new Exception(message: 'db down'));
 
 		$this->assertNull($this->service(available: false)->measure($this->organisation())['storage']);
 	}
@@ -268,7 +268,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testObjectsThatCannotBeCountedAreNullNotZero(): void {
 		$organisation = $this->organisation();
 		$organisation->setObjectQuota(5000);
-		$this->magicMapper->method('countObjectsByOrganisation')->willThrowException(exception: new Exception(message: 'db down'));
+		$this->magicMapper->method('countObjectsByOrganisation')->willThrowException(new Exception(message: 'db down'));
 
 		$this->assertNull($this->service(available: false)->measure($organisation)['objects']);
 	}

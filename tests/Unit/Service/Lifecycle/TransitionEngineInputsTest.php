@@ -618,7 +618,7 @@ class TransitionEngineInputsTest extends TestCase {
 
 		$captured = null;
 		$this->objectService->expects($this->once())
-			->method(constraint: 'saveObject')
+			->method('saveObject')
 			->willReturnCallback(
 				callback: function (array|ObjectEntity $object) use (&$captured): ObjectEntity {
 					$captured = $object;
@@ -647,7 +647,7 @@ class TransitionEngineInputsTest extends TestCase {
 	public function testDottedInputRefusesAMissingOrUndeclaredChild(): void {
 		$inputs = [['field' => 'feedback.route', 'required' => true]];
 		$this->wire(object: $this->timesheet(), annotation: $this->annotation(inputs: $inputs));
-		$this->objectService->expects($this->never())->method(constraint: 'saveObject');
+		$this->objectService->expects($this->never())->method('saveObject');
 
 		$cases = [
 			[['feedback' => ['other' => 'x']], ['feedback.other']],

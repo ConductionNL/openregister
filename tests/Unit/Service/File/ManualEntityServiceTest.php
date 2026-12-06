@@ -240,7 +240,7 @@ class ManualEntityServiceTest extends TestCase {
 		// Two audit trails written.
 		$this->auditMapper->expects($this->exactly(2))
 			->method('insert')
-			->willReturnArgument(argumentIndex: 0);
+			->willReturnArgument(0);
 
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');
@@ -289,9 +289,9 @@ class ManualEntityServiceTest extends TestCase {
 		$actor = $this->setupWritableFile(fileId: 42);
 		$this->chunkMapper->method('findBySource')->willReturn([$this->makeChunk(id: 100, text: $text)]);
 		$this->gdprMapper->method('findOneInOrganisation')->willReturn(null);
-		$this->gdprMapper->method('insert')->willReturnArgument(argumentIndex: 0);
+		$this->gdprMapper->method('insert')->willReturnArgument(0);
 		$this->relationMapper->method('existsForFileAtPosition')->willReturn(false);
-		$this->auditMapper->method('insert')->willReturnArgument(argumentIndex: 0);
+		$this->auditMapper->method('insert')->willReturnArgument(0);
 
 		$seen = [];
 		$this->relationMapper->method('insertBatch')->willReturnCallback(
@@ -386,7 +386,7 @@ class ManualEntityServiceTest extends TestCase {
 		// Exactly one audit trail row.
 		$this->auditMapper->expects($this->once())
 			->method('insert')
-			->willReturnArgument(argumentIndex: 0);
+			->willReturnArgument(0);
 
 		$this->db->expects($this->once())->method('commit');
 
@@ -435,7 +435,7 @@ class ManualEntityServiceTest extends TestCase {
 				}
 			);
 
-		$this->auditMapper->method('insert')->willReturnArgument(argumentIndex: 0);
+		$this->auditMapper->method('insert')->willReturnArgument(0);
 		$this->db->expects($this->once())->method('commit');
 
 		$result = $this->service->addManualEntity(
@@ -603,7 +603,7 @@ class ManualEntityServiceTest extends TestCase {
 		$this->relationMapper->method('insertBatch')->willReturn([new EntityRelation()]);
 
 		$this->auditMapper->method('insert')
-			->willThrowException(exception: new RuntimeException(message: 'audit insert failed'));
+			->willThrowException(new RuntimeException(message: 'audit insert failed'));
 
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('rollBack');

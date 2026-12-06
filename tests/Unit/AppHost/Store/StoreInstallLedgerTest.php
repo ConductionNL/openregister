@@ -157,7 +157,7 @@ class StoreInstallLedgerTest extends TestCase {
 	public function testAFailingWriteIsLoggedNotThrown(): void {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
-		$config->method('setValueString')->willThrowException(exception: new RuntimeException(message: 'db down'));
+		$config->method('setValueString')->willThrowException(new RuntimeException(message: 'db down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
