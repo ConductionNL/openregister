@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ObjectSource\TablesTableReader;
 use OCA\OpenRegister\Service\ObjectSource\TablesUuidDeriver;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -423,13 +424,13 @@ class TablesObjectSourceProviderTest extends TestCase {
 	/**
 	 * Filters, search, ids and sort narrow and order the result, in each shape callers send.
 	 *
-	 * @dataProvider narrowingQueries
 	 *
 	 * @param array<string, mixed> $query The query.
 	 * @param array<int, string> $expected The row ids, in order.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('narrowingQueries')]
 	public function testAQueryIsApplied(array $query, array $expected): void {
 		[$register, $schema] = $this->binding();
 		$this->threeRows();

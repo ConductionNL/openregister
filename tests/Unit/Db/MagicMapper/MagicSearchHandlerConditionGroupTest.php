@@ -40,6 +40,7 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -255,9 +256,8 @@ class MagicSearchHandlerConditionGroupTest extends TestCase {
 	/**
 	 * @param array<string, mixed> $leaf    The refused leaf.
 	 * @param string               $message The refusal.
-	 *
-	 * @dataProvider refusedLeaves
 	 */
+	#[DataProvider('refusedLeaves')]
 	public function testALeafTheSchemaCannotAnswerIsRefusedWithItsPathOnBothPaths(array $leaf, string $message): void {
 		$tree = ['type' => 'AND', 'children' => [['field' => 'place', 'operator' => 'eq', 'value' => 'x'], ['type' => 'OR', 'children' => [$leaf]]]];
 		foreach (['builder', 'raw'] as $path) {

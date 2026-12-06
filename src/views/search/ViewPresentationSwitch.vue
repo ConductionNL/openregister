@@ -14,7 +14,7 @@
 			{{ t('openregister', 'Save as new view') }}
 		</NcButton>
 
-		<NcDialog
+		<CnDialog
 			v-if="dialog === 'switch'"
 			:name="t('openregister', 'Presentation')"
 			size="normal"
@@ -37,9 +37,9 @@
 					{{ t('openregister', 'Show') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 
-		<NcDialog
+		<CnDialog
 			v-if="dialog === 'saveAsNew'"
 			:name="t('openregister', 'Save as new view')"
 			size="small"
@@ -61,15 +61,15 @@
 					{{ t('openregister', 'Save') }}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { presentationErrorsFrom, saveFailureMessage } from '../../modals/view/presentationErrors.js'
 import { objectStore, viewsStore } from '../../store/store.js'
 import { newViewFrom, switchPresentation } from './presentationSwitch.js'
@@ -84,7 +84,7 @@ import { newViewFrom, switchPresentation } from './presentationSwitch.js'
 export default {
 	name: 'ViewPresentationSwitch',
 
-	components: { CnViewPresentationPicker, NcButton, NcDialog, NcTextField },
+	components: { CnViewPresentationPicker, NcButton, CnDialog, NcTextField },
 
 	props: {
 		/** The open view. */

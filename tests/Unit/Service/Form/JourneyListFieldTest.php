@@ -35,13 +35,13 @@ class JourneyListFieldTest extends TestCase {
 	 */
 	public function testAListTypeOrWidgetHoldsItems(): void {
 		foreach (JourneyListField::LIST_TYPES as $type) {
-			$this->assertTrue(condition: (new JourneyListField(declaration: ['type' => $type]))->holdsItems());
-			$this->assertTrue(condition: (new JourneyListField(declaration: ['type' => 'string', 'widget' => $type]))->holdsItems());
+			$this->assertTrue((new JourneyListField(declaration: ['type' => $type]))->holdsItems());
+			$this->assertTrue((new JourneyListField(declaration: ['type' => 'string', 'widget' => $type]))->holdsItems());
 		}
 
-		$this->assertFalse(condition: (new JourneyListField(declaration: ['type' => 'string']))->holdsItems());
-		$this->assertFalse(condition: (new JourneyListField(declaration: ['type' => 'object', 'widget' => 'select']))->holdsItems());
-		$this->assertFalse(condition: (new JourneyListField(declaration: []))->holdsItems());
+		$this->assertFalse((new JourneyListField(declaration: ['type' => 'string']))->holdsItems());
+		$this->assertFalse((new JourneyListField(declaration: ['type' => 'object', 'widget' => 'select']))->holdsItems());
+		$this->assertFalse((new JourneyListField(declaration: []))->holdsItems());
 	}//end testAListTypeOrWidgetHoldsItems()
 
 	/**
@@ -62,8 +62,8 @@ class JourneyListFieldTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: ['fiets', 'auto', 'boot'], actual: $field->valuesOf(itemField: 'product'));
-		$this->assertSame(expected: ['1', '2'], actual: $field->valuesOf(itemField: 'aantal'));
+		$this->assertSame(['fiets', 'auto', 'boot'], $field->valuesOf(itemField: 'product'));
+		$this->assertSame(['1', '2'], $field->valuesOf(itemField: 'aantal'));
 	}//end testTheColumnOptionsGiveTheValues()
 
 	/**
@@ -80,7 +80,7 @@ class JourneyListFieldTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: ['huur', 'koop'], actual: $field->valuesOf(itemField: 'soort'));
+		$this->assertSame(['huur', 'koop'], $field->valuesOf(itemField: 'soort'));
 	}//end testWithoutColumnOptionsTheItemEnumGivesTheValues()
 
 	/**
@@ -93,7 +93,7 @@ class JourneyListFieldTest extends TestCase {
 			declaration: ['items' => ['properties' => ['code' => ['enum' => ['a', '', 'b', 'a', 3, null, ['x'], true, 3]]]]]
 		);
 
-		$this->assertSame(expected: ['a', 'b', '3', '1'], actual: $field->valuesOf(itemField: 'code'));
+		$this->assertSame(['a', 'b', '3', '1'], $field->valuesOf(itemField: 'code'));
 	}//end testValuesAreDistinctNonEmptyStrings()
 
 	/**
@@ -102,10 +102,10 @@ class JourneyListFieldTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownItemFieldHasNoValues(): void {
-		$this->assertSame(expected: [], actual: (new JourneyListField(declaration: []))->valuesOf(itemField: 'product'));
+		$this->assertSame([], (new JourneyListField(declaration: []))->valuesOf(itemField: 'product'));
 		$this->assertSame(
-			expected: [],
-			actual: (new JourneyListField(declaration: ['items' => ['properties' => ['soort' => ['enum' => ['huur']]]]]))->valuesOf(itemField: 'product')
+			[],
+			(new JourneyListField(declaration: ['items' => ['properties' => ['soort' => ['enum' => ['huur']]]]]))->valuesOf(itemField: 'product')
 		);
 	}//end testAnUnknownItemFieldHasNoValues()
 }//end class

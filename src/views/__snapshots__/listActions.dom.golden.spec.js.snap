@@ -199,6 +199,9 @@ exports[`list page action menus golden auditTrails 2`] = `
 [
   [
     "t:Export",
+    [
+      "auditTrailStore.listFilters",
+    ],
   ],
   [
     "t:View Details",
@@ -377,7 +380,7 @@ exports[`list page action menus golden cardDiscovered 1`] = `
 </x-cogoutline> Found <span class="configBadge configBadge--app">x</span>
 <span class="configBadge configBadge--discovered">
 <x-magnify size="16">
-</x-magnify> Discovered </span>
+</x-magnify> t:Discovered</span>
 </h2>
 <x-ncactions>
 <slot-default>
@@ -416,10 +419,10 @@ exports[`list page action menus golden cardRemote 1`] = `
 <x-cogoutline size="20">
 </x-cogoutline> Remote <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 <span class="configBadge configBadge--update">
 <x-update size="16">
-</x-update> Update Available </span>
+</x-update> t:Update available</span>
 </h2>
 <x-ncactions>
 <slot-default>
@@ -478,7 +481,7 @@ exports[`list page action menus golden cardRemote 1`] = `
 </x-tag> v1</span>
 <span class="metaItem">
 <x-update size="16">
-</x-update> v2 available </span>
+</x-update> t:{version} available{"version":"v2"}</span>
 </div>
 </div>
 </div>"
@@ -522,10 +525,10 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="viewActions">
 <div class="viewModeSwitchContainer">
 <x-nccheckboxradioswitch modelvalue="table" title="See configurations as cards" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="cards">
-<slot-default> Cards</slot-default>
+<slot-default>t:Cards</slot-default>
 </x-nccheckboxradioswitch>
 <x-nccheckboxradioswitch modelvalue="table" title="See configurations as a table" buttonvariant="true" name="view_mode_radio" type="radio" buttonvariantgrouped="horizontal" value="table">
-<slot-default> Table</slot-default>
+<slot-default>t:Table</slot-default>
 </x-nccheckboxradioswitch>
 </div>
 <x-ncactions>
@@ -611,7 +614,7 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="statusPillsContainer">
 <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 </div>
 </td>
 <td>-</td>
@@ -665,10 +668,10 @@ exports[`list page action menus golden configurations 1`] = `
 <div class="statusPillsContainer">
 <span class="configBadge configBadge--external">
 <x-cloud size="16">
-</x-cloud> External </span>
+</x-cloud> t:External</span>
 <span class="configBadge configBadge--update">
 <x-update size="16">
-</x-update> Update Available </span>
+</x-update> t:Update available</span>
 </div>
 </td>
 <td>-</td>
@@ -877,14 +880,14 @@ exports[`list page action menus golden deleted 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton disabled="true" closeafterclick="">
-<slot-default> Restore</slot-default>
+<slot-default> t:Restore</slot-default>
 <slot-icon>
 <x-restore size="20">
 </x-restore>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton disabled="true" closeafterclick="">
-<slot-default> Purge</slot-default>
+<slot-default> t:Purge</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -983,10 +986,10 @@ exports[`list page action menus golden deleted 1`] = `
 exports[`list page action menus golden deleted 2`] = `
 [
   [
-    "Restore",
+    "t:Restore",
   ],
   [
-    "Purge",
+    "t:Purge",
   ],
   [
     "Refresh",
@@ -2723,6 +2726,23 @@ exports[`list page index-page settings golden schemas 2`] = `
       "key": "properties",
       "label": "t:Properties",
       "type": "integer",
+    },
+    {
+      "enum": [
+        "open",
+        "internal",
+        "confidential",
+        "strictly-confidential",
+      ],
+      "enumLabels": {
+        "confidential": "t:Confidential",
+        "internal": "t:Internal",
+        "open": "t:Public",
+        "strictly-confidential": "t:Strictly confidential",
+      },
+      "key": "classification",
+      "label": "t:Classification",
+      "sortable": true,
     },
     {
       "key": "created",

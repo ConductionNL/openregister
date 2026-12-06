@@ -292,7 +292,7 @@ class TableMetricSource implements MetricSourceInterface {
 	 * @throws ObservabilityValidationException When the column name is unsafe.
 	 */
 	private function assertColumn(string $column): void {
-		if (preg_match('/^[a-zA-Z0-9_]+$/', $column) !== 1) {
+		if (preg_match('/^[a-zA-Z0-9_]+$/D', $column) !== 1) {
 			$errorMessage = sprintf('Unsafe column identifier "%s".', $column);
 			throw new ObservabilityValidationException(message: $errorMessage);
 		}

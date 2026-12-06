@@ -38,10 +38,10 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConstantsKeepTodaysValues(): void {
-		$this->assertSame(expected: 'openregister.seed_directory', actual: SeedDirectoryInterface::CONFIG_KEY);
-		$this->assertSame(expected: 'success', actual: SeedOutcomeInterface::STATUS_SUCCESS);
-		$this->assertSame(expected: 'export', actual: ExportRightInterface::ACTION);
-		$this->assertSame(expected: 'read', actual: ExportRightInterface::FALLBACK_ACTION);
+		$this->assertSame('openregister.seed_directory', SeedDirectoryInterface::CONFIG_KEY);
+		$this->assertSame('success', SeedOutcomeInterface::STATUS_SUCCESS);
+		$this->assertSame('export', ExportRightInterface::ACTION);
+		$this->assertSame('read', ExportRightInterface::FALLBACK_ACTION);
 	}//end testTheConstantsKeepTodaysValues()
 
 	/**
@@ -50,10 +50,10 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheConcreteClassesStillAnswerTheirConstants(): void {
-		$this->assertSame(expected: SeedDirectoryInterface::CONFIG_KEY, actual: SeedDirectoryImporter::CONFIG_KEY);
-		$this->assertSame(expected: SeedOutcomeInterface::STATUS_SUCCESS, actual: SeedReport::STATUS_SUCCESS);
-		$this->assertSame(expected: ExportRightInterface::ACTION, actual: ExportRightService::ACTION);
-		$this->assertSame(expected: ExportRightInterface::FALLBACK_ACTION, actual: ExportRightService::FALLBACK_ACTION);
+		$this->assertSame(SeedDirectoryInterface::CONFIG_KEY, SeedDirectoryImporter::CONFIG_KEY);
+		$this->assertSame(SeedOutcomeInterface::STATUS_SUCCESS, SeedReport::STATUS_SUCCESS);
+		$this->assertSame(ExportRightInterface::ACTION, ExportRightService::ACTION);
+		$this->assertSame(ExportRightInterface::FALLBACK_ACTION, ExportRightService::FALLBACK_ACTION);
 	}//end testTheConcreteClassesStillAnswerTheirConstants()
 
 	/**
@@ -62,9 +62,9 @@ final class PlatformFacingContractsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWorkingClassesImplementTheContracts(): void {
-		$this->assertTrue(condition: is_subclass_of(SeedDirectoryImporter::class, SeedDirectoryInterface::class));
-		$this->assertTrue(condition: is_subclass_of(SeedReport::class, SeedOutcomeInterface::class));
-		$this->assertTrue(condition: is_subclass_of(ExportRightService::class, ExportRightInterface::class));
+		$this->assertTrue(is_subclass_of(SeedDirectoryImporter::class, SeedDirectoryInterface::class));
+		$this->assertTrue(is_subclass_of(SeedReport::class, SeedOutcomeInterface::class));
+		$this->assertTrue(is_subclass_of(ExportRightService::class, ExportRightInterface::class));
 	}//end testTheWorkingClassesImplementTheContracts()
 
 	/**
@@ -83,13 +83,13 @@ final class PlatformFacingContractsTest extends TestCase {
 
 		sort($marked);
 		$this->assertSame(
-			expected: [
+			[
 				OperationsConsistencyController::class,
 				OperationsConsoleController::class,
 				OperationsDependenciesController::class,
 				OperationsMaintenanceController::class,
 			],
-			actual: $marked
+			$marked
 		);
 	}//end testExactlyTheOperationsControllersCarryTheMarker()
 }//end class

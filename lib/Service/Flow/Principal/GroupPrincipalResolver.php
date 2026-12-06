@@ -63,6 +63,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function type(): string {
 		return self::TYPE;
 
@@ -81,6 +82,7 @@ class GroupPrincipalResolver implements IPrincipalResolver, GroupPrincipalResolv
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function resolve(string $id): array {
 		$gid = trim($id);
 		if ($gid === '') {

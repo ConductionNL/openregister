@@ -43,7 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
-use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
@@ -51,16 +51,14 @@ use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\Files\IRootFolder;
+use OCP\Files\File;
+use OCP\Files\Folder;
 use OCP\Files\NotFoundException;
 use OCP\IConfig;
-use OCP\IUserManager;
-use OCP\IUserSession;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
 use OCP\Mail\IMailer;
-use OCP\Notification\IManager;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Psr\Log\LoggerInterface;
@@ -178,32 +176,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private readonly ExportService $exportService;
 
 	/**
-	 * Collaborator, assigned from its bundle in the constructor.
+	 * The owner's user manager, session, Files root and notifications.
 	 *
-	 * @var IRootFolder
+	 * @var ScheduledReportOwnerServices
 	 */
-	private readonly IRootFolder $rootFolder;
-
-	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var IManager
-	 */
-	private readonly IManager $notificationManager;
+	private readonly ScheduledReportOwnerServices $ownerServices;
 
 	/**
 	 * Collaborator, assigned from its bundle in the constructor.
@@ -257,9 +234,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	/**
 	 * Runs the report-template kind; null when it was not wired in.
 	 *
-	 * @var ScheduledTemplateReport|null
+	 * @var ScheduledTemplateReportInterface|null
 	 */
-	private readonly ?ScheduledTemplateReport $templateReports;
+	private readonly ?ScheduledTemplateReportInterface $templateReports;
 
 	/**
 	 * Expands the `@admins` recipient token; null when it was not wired in.
@@ -286,10 +263,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$this->registerMapper = $stores->registerMapper;
 		$this->schemaMapper = $stores->schemaMapper;
 		$this->exportService = $exporters->exportService;
-		$this->rootFolder = $delivery->owner->rootFolder;
-		$this->userManager = $delivery->owner->userManager;
-		$this->userSession = $delivery->owner->userSession;
-		$this->notificationManager = $delivery->owner->notificationManager;
+		$this->ownerServices = $delivery->owner;
 		$this->logger = $logger;
 		$this->mailer = $delivery->mailer;
 		$this->l10nFactory = $delivery->l10nFactory;
@@ -586,7 +560,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return;
 		}
 
-		if ($kind === ScheduledTemplateReport::KIND) {
+		if ($kind === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
 			$this->validateTemplateReport(data: $data);
 			return;
 		}
@@ -617,6 +591,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is a stateless validator
+	 *     (no static property), and validation must work when the kind itself is not wired in.
 	 */
 	private function validateConnectionHealth(array $data): void {
 		if (empty($data['name']) === true) {
@@ -649,8 +626,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
-	 *                                                                          ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -664,8 +640,27 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$this->assertMonthlyDay(scheduleType: $scheduleType, data: $data);
 		$this->assertDeliveryMode(deliveryMode: ($data['deliveryMode'] ?? 'files'));
 		$this->validateRecipients(recipients: ($data['recipients'] ?? []));
-		ScheduledTemplateReport::options(options: ($data['options'] ?? null));
+		$this->templateOptions(options: ($data['options'] ?? null));
 	}//end validateTemplateReport()
+
+	/**
+	 * The validated options of a report-template report; refused when this instance cannot run one.
+	 *
+	 * @param mixed $options The submitted options.
+	 *
+	 * @return array{templateId: string, period: string, format: string} The options.
+	 *
+	 * @throws InvalidArgumentException When the options are not valid or report templates are not available.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 */
+	private function templateOptions(mixed $options): array {
+		if ($this->templateReports === null) {
+			throw new InvalidArgumentException('Report templates are not available on this instance.');
+		}
+
+		return $this->templateReports->validOptions(options: $options);
+	}//end templateOptions()
 
 	/**
 	 * Set the kind and its options; a connection-health report has no register,
@@ -677,14 +672,13 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
-	 *                                                                          ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
 		$report->setKind($kind);
-		if ($kind === ScheduledTemplateReport::KIND) {
-			$options = ScheduledTemplateReport::options(options: ($data['options'] ?? null));
+		if ($kind === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
+			$options = $this->templateOptions(options: ($data['options'] ?? null));
 			$report->setRegisterId(null);
 			$report->setSchemaId(null);
 			$report->setProfileId(null);
@@ -1068,7 +1062,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$ownerUid = $report->getOwner();
 		$owner = null;
 		if ($ownerUid !== null) {
-			$owner = $this->userManager->get($ownerUid);
+			$owner = $this->ownerServices->userManager->get($ownerUid);
 		}
 
 		if ($owner === null) {
@@ -1080,8 +1074,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return;
 		}
 
-		$previousUser = $this->userSession->getUser();
-		$this->userSession->setUser($owner);
+		$previousUser = $this->ownerServices->userSession->getUser();
+		$this->ownerServices->userSession->setUser($owner);
 
 		try {
 			$run = new ScheduledReportRun(report: $report, owner: $owner);
@@ -1133,7 +1127,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			$this->markFailed(report: $report, error: $e->getMessage());
 			$this->notifyFailed(report: $report, reason: $e->getMessage());
 		} finally {
-			$this->userSession->setUser($previousUser);
+			$this->ownerServices->userSession->setUser($previousUser);
 		}//end try
 	}//end runOne()
 
@@ -1203,7 +1197,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 			return $this->runConnectionReport(report: $report);
 		}
 
-		if ($report->getKindOrDefault() === ScheduledTemplateReport::KIND) {
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
 			if ($this->templateReports === null) {
 				throw new RuntimeException('Report templates are not available on this instance.');
 			}
@@ -1396,8 +1390,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
-	 *                                                                          ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ConnectionReportKind::options() is that kind's pure option validator.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
@@ -1411,8 +1404,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		};
 
 		// A template report writes the format its options name (ods and html included).
-		if ($report->getKindOrDefault() === ScheduledTemplateReport::KIND) {
-			$extension = ScheduledTemplateReport::options(options: $report->getOptionsArray())['format'];
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE && $this->templateReports !== null) {
+			$extension = $this->templateReports->validOptions(options: $report->getOptionsArray())['format'];
 		}
 
 		// A profile writes its own format, and the name has to say so: a file
@@ -1460,15 +1453,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param ScheduledReportRun $run The run, with its export and filename.
 	 *
-	 * @return \OCP\Files\Node|null The file it wrote, so the export run can name it. Without a file id
-	 *                              the sweep has nothing to delete and the retention is a label on a row.
+	 * @return File The file it wrote, so the export run can name it. Without a file id
+	 *              the sweep has nothing to delete and the retention is a label on a row.
 	 *
 	 * @throws RuntimeException When the delivery folder is rejected or the user folder is unavailable.
 	 */
-	private function deliverToFiles(ScheduledReportRun $run): ?\OCP\Files\Node {
+	private function deliverToFiles(ScheduledReportRun $run): File {
 		$filename = $run->filename;
 		try {
-			$userFolder = $this->rootFolder->getUserFolder(userId: $run->owner->getUID());
+			$userFolder = $this->ownerServices->rootFolder->getUserFolder(userId: $run->owner->getUID());
 		} catch (NotFoundException $e) {
 			throw new RuntimeException('Owner Nextcloud Files folder unavailable: ' . $e->getMessage());
 		}
@@ -1487,8 +1480,16 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
 			$existing->putContent(data: $run->bytes());
 
 			// The node is RETURNED rather than discarded so the run can name
@@ -1830,7 +1831,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return IL10N|null
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private function mailL10n(IUser $owner): ?IL10N {
 		if ($this->l10nFactory === null) {
@@ -1853,7 +1854,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function rendered(?IL10N $l10n, string $text, array $parameters): string {
 		if ($l10n !== null) {
@@ -1873,7 +1874,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
 		if ($l10n !== null) {
@@ -2071,14 +2072,14 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		try {
-			$notification = $this->notificationManager->createNotification();
+			$notification = $this->ownerServices->notificationManager->createNotification();
 			$notification->setApp('openregister')
 				->setUser($ownerUid)
 				->setDateTime(new DateTime())
 				->setObject(type: 'scheduled_report', id: (string)$report->getId())
 				->setSubject(subject: $notice->subject, parameters: $notice->parameters);
 
-			$this->notificationManager->notify($notification);
+			$this->ownerServices->notificationManager->notify($notification);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ScheduledReportService] Failed to send outcome notification',

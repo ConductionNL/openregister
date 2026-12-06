@@ -96,8 +96,8 @@ class GeneratedIdentifierListenerRefusalGoldenTest extends TestCase {
 	 * @return void
 	 */
 	private function schemaWith(array $properties): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 	}//end schemaWith()

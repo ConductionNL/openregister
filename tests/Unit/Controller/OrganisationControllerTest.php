@@ -22,6 +22,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,7 +62,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->usageService = $this->createMock(originalClassName: OrganisationUsageService::class);
+		$this->usageService = $this->createMock(OrganisationUsageService::class);
 
 		$this->controller = OrganisationControllerFactory::create(
 			'openregister',
@@ -135,8 +136,9 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testSetActiveReturnsSuccess(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('Org');
 
 		$this->organisationService->method('setActiveOrganisation')->willReturn(true);
 		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
@@ -146,7 +148,8 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
 		$data = $result->getData();
 		$this->assertSame('Active organisation set successfully', $data['message']);
-		$this->assertSame(['uuid' => 'uuid-1', 'name' => 'Org'], $data['activeOrganisation']);
+		$this->assertSame('uuid-1', $data['activeOrganisation']['uuid']);
+		$this->assertSame('Org', $data['activeOrganisation']['name']);
 	}
 
 	public function testSetActiveSuccessWithNullActiveOrg(): void {
@@ -187,8 +190,8 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testGetActiveReturnsOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 
 		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
 
@@ -197,7 +200,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('activeOrganisation', $data);
-		$this->assertSame(['uuid' => 'uuid-1'], $data['activeOrganisation']);
+		$this->assertSame('uuid-1', $data['activeOrganisation']['uuid']);
 	}
 
 	public function testGetActiveReturnsNullWhenNoActive(): void {
@@ -226,8 +229,9 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testCreateReturnsCreatedOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'New Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('New Org');
 
 		$this->organisationService->method('createOrganisation')->willReturn($org);
 		$this->request->method('getParams')->willReturn([]);
@@ -237,12 +241,12 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CREATED, $result->getStatus());
 		$data = $result->getData();
 		$this->assertSame('Organisation created successfully', $data['message']);
-		$this->assertSame(['uuid' => 'uuid-1', 'name' => 'New Org'], $data['organisation']);
+		$this->assertSame('uuid-1', $data['organisation']['uuid']);
+		$this->assertSame('New Org', $data['organisation']['name']);
 	}
 
 	public function testCreateWithUuidFromRequestBody(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'custom-uuid', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn(['uuid' => 'custom-uuid']);
 		$this->organisationService->expects($this->once())
@@ -503,8 +507,8 @@ class OrganisationControllerTest extends TestCase {
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 */
 	public function testShowReturnsMeasuredUsage(): void {
-		$org = $this->createMock(originalClassName: Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'usage' => ['storage' => null, 'requests' => null, 'users' => 2]]);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 		$measured = ['storage' => 4096, 'bandwidth' => null, 'requests' => null, 'users' => 2, 'groups' => 0];
 		$this->usageService->expects($this->once())->method('measure')->with($org)->willReturn($measured);
 
@@ -514,7 +518,7 @@ class OrganisationControllerTest extends TestCase {
 
 		$data = $this->controller->show('uuid-1')->getData();
 
-		$this->assertSame(expected: $measured, actual: $data['organisation']['usage']);
+		$this->assertSame($measured, $data['organisation']['usage']);
 	}
 
 	/**
@@ -528,7 +532,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(false);
 		$this->usageService->expects($this->never())->method('measure');
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->show('uuid-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->show('uuid-1')->getStatus());
 	}
 
 	public function testShowReturnsForbiddenWhenNoAccess(): void {
@@ -542,8 +546,9 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Test Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('Test Org');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -558,9 +563,8 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsOrganisationWithChildren(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'children' => ['child-1']]);
-		$org->expects($this->once())->method('setChildren')->with([['uuid' => 'child-1']]);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -569,6 +573,7 @@ class OrganisationControllerTest extends TestCase {
 		$result = $this->controller->show('uuid-1');
 
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame([['uuid' => 'child-1']], $org->getChildren());
 	}
 
 	public function testShowReturns404OnException(): void {
@@ -1227,13 +1232,7 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testSearchReturnsOrganisations(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Org',
-			'users' => ['user1'],
-			'owner' => 'user1',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->method('findAll')->willReturn([$org]);
 		$this->request->method('getParam')
@@ -1256,13 +1255,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchWithQueryUsesFindByName(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Search Result',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')
@@ -1479,8 +1472,7 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testCreateWithDefaultDescription(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->expects($this->once())
@@ -1573,7 +1565,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowExceptionFromFindChildrenChain(): void {
-		$org = $this->createMock(Organisation::class);
+		$org = new Organisation();
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -1814,20 +1806,8 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchWithMultipleResults(): void {
-		$org1 = $this->createMock(Organisation::class);
-		$org1->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Org One',
-			'users' => ['user1'],
-			'owner' => 'user1',
-		]);
-		$org2 = $this->createMock(Organisation::class);
-		$org2->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-2',
-			'name' => 'Org Two',
-			'users' => ['user2'],
-			'owner' => 'user2',
-		]);
+		$org1 = new Organisation();
+		$org2 = new Organisation();
 
 		$this->organisationMapper->method('findAll')->willReturn([$org1, $org2]);
 		$this->request->method('getParam')
@@ -1850,13 +1830,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchByNameWithCustomPagination(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Found',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')
@@ -2193,11 +2167,9 @@ class OrganisationControllerTest extends TestCase {
 	public function testUpdateReturnsSavedOrganisationData(): void {
 		$org = $this->createRealOrganisation();
 
-		$savedOrg = $this->createMock(Organisation::class);
-		$savedOrg->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Saved Name',
-		]);
+		$savedOrg = new Organisation();
+		$savedOrg->setUuid('uuid-1');
+		$savedOrg->setName('Saved Name');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -2215,8 +2187,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testCreateWithUuidNotInParams(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'auto-gen', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn(['someOtherKey' => 'value']);
 		$this->organisationService->expects($this->once())
@@ -2230,13 +2201,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchQueryTrimsWhitespace(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Trimmed',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')
@@ -2275,7 +2240,7 @@ class OrganisationControllerTest extends TestCase {
 			$this->createMock(TenantUsageMapper::class),
 			$this->userSession,
 			$this->groupManager,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\OrganisationUsageService::class)
+			$this->createMock(\OCA\OpenRegister\Service\OrganisationUsageService::class)
 		);
 	}
 
@@ -2336,9 +2301,7 @@ class OrganisationControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider lifecycleFailures
-	 */
+	#[DataProvider('lifecycleFailures')]
 	public function testLifecycleFailureAnswersTheErrorWithItsStatus(string $action, int $code, int $status): void {
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \Exception('no such organisation', $code));
 
@@ -2346,5 +2309,47 @@ class OrganisationControllerTest extends TestCase {
 
 		$this->assertSame($status, $result->getStatus());
 		$this->assertSame(['error' => 'no such organisation'], $result->getData());
+	}
+	/**
+	 * Suspending an unknown organisation answers the lookup failure; it used to read
+	 * the never-assigned $organisation in the catch block and die with an Error.
+	 */
+	public function testSuspendUnknownOrganisationAnswersTheLookupFailure(): void {
+		$this->organisationMapper->method('findByUuid')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('Organisation not found'));
+
+		$response = $this->controller->suspend('no-such-uuid');
+
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'Organisation not found'], $response->getData());
+	}
+
+	/**
+	 * A refused suspend of a known organisation still lists the valid transitions.
+	 */
+	public function testSuspendRefusedListsTheValidTransitions(): void {
+		$organisation = new Organisation();
+		$organisation->setStatus('archived');
+		$this->organisationMapper->method('findByUuid')->willReturn($organisation);
+		$lifecycle = $this->createMock(TenantLifecycleService::class);
+		$lifecycle->method('suspend')->willThrowException(new \Exception('Invalid transition', 409));
+		$lifecycle->method('getValidTransitions')->with('archived')->willReturn(['active']);
+		$controller = OrganisationControllerFactory::create(
+			'openregister',
+			$this->request,
+			$this->organisationService,
+			$this->organisationMapper,
+			$this->logger,
+			$lifecycle,
+			$this->createMock(TenantUsageMapper::class),
+			$this->userSession,
+			$this->groupManager,
+			$this->usageService
+		);
+
+		$response = $controller->suspend('known-uuid');
+
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['active'], $response->getData()['validTransitions']);
 	}
 }

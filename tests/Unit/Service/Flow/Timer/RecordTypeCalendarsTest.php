@@ -51,9 +51,9 @@ class RecordTypeCalendarsTest extends TestCase {
 	/**
 	 * @param array<string, mixed>|null $configuration
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+	private function schemaWith(?array $configuration): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 
 		return $schema;
 	}//end schemaWith()

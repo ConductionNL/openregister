@@ -1,8 +1,16 @@
 # object-interactions (delta)
 
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: File Attachments on Objects
+
+**Reason**: the listing repaired the ownership record with `FileMapper::setFileOwnership()`, which renamed the file's whole storage; that repair and the method are gone. The requirement returns below as "Object file attachments", whose listing only reads.
+
+**Migration**: none for callers. The endpoints, the response shape and every other scenario are unchanged.
+
+## ADDED Requirements
+
+### Requirement: Object file attachments
 
 The system SHALL provide file attachment operations as sub-resource endpoints under objects. Files MUST be stored in Nextcloud's filesystem via `OCP\Files\IRootFolder` and linked to OpenRegister objects. The system MUST support upload, download, listing, deletion, and publish/depublish operations. The listing operation MUST honour any positive user-supplied `_limit` parameter without imposing an upper cap (default 30, floor 1), MUST NOT fail when individual files are held under a Nextcloud file lock, and MUST include `locked` and optional `lock` metadata on every entry when the caller is authenticated. For unauthenticated callers the listing MUST NOT include `locked` or `lock` in any file entry.
 

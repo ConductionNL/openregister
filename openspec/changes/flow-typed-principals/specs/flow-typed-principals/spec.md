@@ -179,6 +179,15 @@ all is a `flow-tasks` question and not this capability's to redefine.
 - **WHEN** alice attempts to answer
 - **THEN** the attempt MUST be refused, because the reference names a user
 
+#### Scenario: A group as the direct assignee lets its members read and complete the task
+
+- **GIVEN** a task whose stored assignee is `group:vergunningen`, requested by rita
+- **AND** jamal is a member of `vergunningen` and bram is not
+- **WHEN** jamal opens the task by its uuid and completes it
+- **THEN** the task MUST be returned and the completion MUST be accepted, as the inbox already lists the task for him
+- **AND** bram MUST get the same "No such task" answer as for a uuid that does not exist
+- **AND** a stored `agent:<id>` assignee MUST NOT be read or completed by any person
+
 ---
 
 ### Requirement: Stored assignee strings are migrated once, and what cannot be migrated is reported

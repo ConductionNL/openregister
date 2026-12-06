@@ -1247,6 +1247,8 @@ class SchemaDerivedToolProvider implements IMcpToolProvider {
 	 * @param array<string, mixed> $result The verb's return value.
 	 *
 	 * @return array<string, mixed> The result summary.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ToolInvocationDigest is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resultSummary(string $verb, array $result): array {
 		if ($verb === 'search') {

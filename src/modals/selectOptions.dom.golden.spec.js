@@ -170,6 +170,7 @@ function configurationModal() {
 		...Object.fromEntries(names.map((name) => [name, blank(name)])),
 		NcSelect: SELECT,
 		NcDialog: PASS,
+		CnDialog: PASS,
 		AppTabs: PASS,
 		AppTab: PASS,
 		SettingsTab: PASS,
@@ -196,6 +197,7 @@ async function optionsOf(component) {
 			stubs: {
 				NcSelect: SELECT,
 				NcDialog: PASS,
+				CnDialog: PASS,
 				AppTabs: PASS,
 				AppTab: PASS,
 				SettingsTab: PASS,

@@ -27,7 +27,7 @@ class SettingsControllerCoverageTest extends TestCase {
 	private IDBConnection&MockObject $db;
 	private ContainerInterface&MockObject $container;
 	private IAppManager&MockObject $appManager;
-	private MockObject $settingsService;
+	private SettingsService&MockObject $settingsService;
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {

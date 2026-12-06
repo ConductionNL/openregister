@@ -5,19 +5,18 @@ import { navigationStore, objectStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcModal
+	<CnDialog
 		v-if="navigationStore.modal === 'uploadFiles'"
-		ref="modalRef"
-		labelId="AddAttachmentModal"
-		@close="closeModal()">
+		:name="t('openregister', 'Add Attachment')"
+		size="normal"
+		@closing="closeModal()">
 		<div class="modal__content TestMappingMainModal">
-			<h2>{{ t('openregister', 'Add Attachment') }}</h2>
 
 			<div class="labelAndShareContainer">
 				<NcSelect
 					v-bind="labelOptions"
 					v-model="labelOptions.value"
-					inputLabel="Label Options Value"
+					:inputLabel="t('openregister', 'Labels')"
 					:disabled="loading || tagsLoading"
 					:loading="tagsLoading"
 					:taggable="true"
@@ -264,15 +263,15 @@ import { navigationStore, objectStore } from '../../store/store.js'
 				</table>
 			</div>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcLoadingIcon,
-	NcModal,
 	NcNoteCard,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -310,7 +309,7 @@ export default {
 	name: 'UploadFiles',
 	components: {
 		UploadNotice,
-		NcModal,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

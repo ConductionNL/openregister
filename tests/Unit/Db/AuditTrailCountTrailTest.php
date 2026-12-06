@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -115,9 +116,8 @@ class AuditTrailCountTrailTest extends TestCase {
 	 * @param int                  $expected The number of matching rows.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filters
 	 */
+	#[DataProvider('filters')]
 	public function testTheCountIsTheNumberOfRowsTheListReturns(array $filters, int $expected): void {
 		$this->assertCount($expected, $this->mapper->findTrail(ListQuery::unbounded($filters, ['created' => 'DESC'])));
 		$this->assertSame($expected, $this->mapper->countTrail($filters));

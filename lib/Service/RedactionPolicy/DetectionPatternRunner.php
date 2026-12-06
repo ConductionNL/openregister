@@ -96,13 +96,37 @@ final class DetectionPatternRunner {
 		return array_values(
 			array_filter(
 				$patterns,
-				static fn (array $pattern): bool => ($pattern['active'] ?? true) !== false
-					&& is_string($pattern['pattern'] ?? null) === true && $pattern['pattern'] !== ''
-					&& is_string($pattern['entityType'] ?? null) === true && $pattern['entityType'] !== ''
+				static fn (array $pattern): bool => self::isComplete(pattern: $pattern)
 					&& (($pattern['layer'] ?? 'local') !== 'base' || in_array((string)($pattern['slug'] ?? ''), $switchedOff, true) === false)
 			)
 		);
 	}//end applicable()
+
+	/**
+	 * Whether a pattern is active and names both its pattern and its entity type.
+	 *
+	 * @param array<string, mixed> $pattern The pattern.
+	 *
+	 * @return bool
+	 */
+	private static function isComplete(array $pattern): bool {
+		if (($pattern['active'] ?? true) === false) {
+			return false;
+		}
+
+		return self::isFilled(value: ($pattern['pattern'] ?? null)) === true && self::isFilled(value: ($pattern['entityType'] ?? null)) === true;
+	}//end isComplete()
+
+	/**
+	 * Whether a value is a non-empty string.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isFilled(mixed $value): bool {
+		return is_string($value) === true && $value !== '';
+	}//end isFilled()
 
 	/**
 	 * Every match of one pattern, as value and byte offset, or null when it could not run.

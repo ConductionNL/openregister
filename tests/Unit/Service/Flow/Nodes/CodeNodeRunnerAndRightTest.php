@@ -34,6 +34,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -192,9 +193,7 @@ final class CodeNodeRunnerAndRightTest extends TestCase {
 		$this->assertSame(['flow.code'], array_keys($this->node->declaredRights()));
 	}
 
-	/**
-	 * @dataProvider authors
-	 */
+	#[DataProvider('authors')]
 	public function testTheGuardRefusesAnAuthorWithoutFlowCode(bool $holds): void {
 		$registry = $this->createMock(FlowNodeRegistryInterface::class);
 		$registry->method('get')->willReturn($this->node);

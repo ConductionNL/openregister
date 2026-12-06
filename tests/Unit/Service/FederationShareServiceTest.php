@@ -24,6 +24,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Federation\ShareGrantor;
 use OCA\OpenRegister\Service\FederationShareService;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -300,12 +301,12 @@ class FederationShareServiceTest extends TestCase {
 	/**
 	 * A query filter that moves the search or is not a set of conditions is refused.
 	 *
-	 * @dataProvider retargetingFilters
 	 *
 	 * @param mixed $filter The requested filter.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('retargetingFilters')]
 	public function testAQueryFilterThatMovesTheSearchIsRefused(mixed $filter): void {
 		$this->shareMapper->expects($this->never())->method('createFromArray');
 

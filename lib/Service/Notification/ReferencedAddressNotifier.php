@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\RelationCascadeHandler;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
+use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
+use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 
 /**
  * Resolves and mails the addresses an `email` recipient entry names.
@@ -287,7 +289,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 		}
 
 		return $this->delivery->email->sendMailTo(
-			addressee: new \OCA\OpenRegister\Notifications\Service\Notification\MailAddressee(address: $entry['address'], displayName: ''),
+			addressee: new MailAddressee(address: $entry['address'], displayName: ''),
 			content: $this->contentFor(mailing: $mailing, unsubscribe: $this->unsubscribeOf(decision: $decision))
 		);
 	}//end sendOne()
@@ -335,7 +337,7 @@ class ReferencedAddressNotifier implements ReferencedAddressNotifierInterface {
 	 * @return \OCA\OpenRegister\Notifications\Service\Notification\MailContent The content.
 	 */
 	private function contentFor(ClearedMailing $mailing, ?array $unsubscribe): \OCA\OpenRegister\Notifications\Service\Notification\MailContent {
-		return new \OCA\OpenRegister\Notifications\Service\Notification\MailContent(
+		return new MailContent(
 			subject: $mailing->subject,
 			body: $this->delivery->optOut->withLink(body: $mailing->body, unsubscribe: $unsubscribe),
 			unsubscribe: $unsubscribe

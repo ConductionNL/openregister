@@ -6,10 +6,9 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'exportConfiguration'"
-		name="export-configuration-dialog"
-		:title="t('openregister', 'Export Configuration')"
+		:name="t('openregister', 'Export Configuration')"
 		size="small"
 		noClose>
 		<NcNoteCard v-if="errorMessage" type="error">
@@ -29,7 +28,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 		</div>
 
 		<template #actions>
-			<CloseCancelButton label="Cancel" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Cancel')" @click="closeModal" />
 			<BusyButton
 				:busy="loading"
 				:disabled="loading || !isValid"
@@ -41,10 +40,11 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				{{ t('openregister', 'Export') }}
 			</BusyButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * The file name of an export: the one the server names, or a dated default.
  *
@@ -80,7 +80,6 @@ function downloadExport(response, id) {
 
 import {
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 } from '@nextcloud/vue'
 import Export from 'vue-material-design-icons/Export.vue'
@@ -126,7 +125,7 @@ function exportFailureText(error) {
 export default {
 	name: 'ExportConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcCheckboxRadioSwitch,
 		// Icons

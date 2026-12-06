@@ -24,10 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Hardening;
 
-use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableRowReaderInterface;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapper;
-use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use Throwable;
 
@@ -46,14 +45,14 @@ class GrantShare {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapper $registers Finds a register's schemas and a schema's registers.
-	 * @param MagicMapper    $objects   Counts the objects of a register and schema.
+	 * @param RegisterMapperInterface      $registers Finds a register's schemas and a schema's registers.
+	 * @param MagicTableRowReaderInterface $objects   Counts the objects of a register and schema.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly RegisterMapper $registers,
-		private readonly MagicMapper $objects,
+		private readonly RegisterMapperInterface $registers,
+		private readonly MagicTableRowReaderInterface $objects,
 	) {
 	}//end __construct()
 
@@ -115,9 +114,10 @@ class GrantShare {
 	private function countsOf(Register $register): array {
 		$counts = [];
 		foreach ($this->registers->getSchemasOfRegister(register: $register, _rbac: false) as $schema) {
-			$counts[(int) $schema->getId()] = $this->objects->countIn(
-				table: new RegisterSchema(register: $register, schema: $schema),
-				query: []
+			$counts[(int) $schema->getId()] = $this->objects->countObjectsInRegisterSchemaTable(
+				query: [],
+				register: $register,
+				schema: $schema
 			);
 		}
 

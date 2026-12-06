@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-007
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007
  */
 
 declare(strict_types=1);
@@ -85,7 +85,7 @@ final class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-001
 	 */
 	public function testNoOwnIdentityClient(): void {
 		$this->assertSame([], $this->filesMatching(dir: 'lib', pattern: self::IDENTITY_CLIENT));
@@ -96,7 +96,7 @@ final class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-003
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-003
 	 */
 	public function testNoOwnSessionTable(): void {
 		$this->assertSame([], $this->filesMatching(dir: 'lib/Migration', pattern: self::SESSION_TABLE));
@@ -107,7 +107,7 @@ final class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
 	 */
 	public function testNoOwnStorageClient(): void {
 		$this->assertSame([], $this->filesMatching(dir: 'lib', pattern: self::STORAGE_CLIENT));
@@ -118,7 +118,7 @@ final class PlatformPropertiesTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-007
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-007
 	 */
 	public function testTheAppDependsOnlyOnPhpADatabaseAndNextcloud(): void {
 		$info = simplexml_load_string((string)file_get_contents($this->root() . '/appinfo/info.xml'));

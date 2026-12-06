@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'New {name}', { name: schemaName })"
 		:noClose="saving"
@@ -92,10 +92,11 @@
 				{{ t('openregister', 'Create and connect') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 /**
  * Create-object dialog for the mail sidebar: renders the schema's
  * mailObjectTemplate fields prefilled from the open email, lets the user
@@ -110,7 +111,7 @@
 import axios from '@nextcloud/axios'
 import { loadTranslations, translate as t } from '@nextcloud/l10n'
 import { generateOcsUrl, generateUrl } from '@nextcloud/router'
-import { NcButton, NcDateTimePicker, NcDialog, NcLoadingIcon } from '@nextcloud/vue'
+import { NcButton, NcDateTimePicker, NcLoadingIcon } from '@nextcloud/vue'
 import Plus from 'vue-material-design-icons/Plus.vue'
 import { itemName, sentenceName } from '../../mail-sidebar/sentenceName.js'
 
@@ -272,7 +273,7 @@ export default {
 	components: {
 		NcButton,
 		NcDateTimePicker,
-		NcDialog,
+		CnDialog,
 		NcLoadingIcon,
 		Plus,
 	},

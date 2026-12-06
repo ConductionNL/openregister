@@ -115,8 +115,8 @@ final class F02HingeGeoInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		$contract = self::CLASSES[$class][0];
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -129,10 +129,10 @@ final class F02HingeGeoInterfaceBindingsTest extends TestCase {
 	#[DataProvider('boundClasses')]
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
-		$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', (string) $registrar)[2], message: 'Bound in its own component');
+		$this->assertSame(explode('\\', $class)[2], explode('\\', (string) $registrar)[2], 'Bound in its own component');
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -151,7 +151,7 @@ final class F02HingeGeoInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: (self::KEPT_CALLERS[$class] ?? []), actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame((self::KEPT_CALLERS[$class] ?? []), $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**
@@ -175,7 +175,7 @@ final class F02HingeGeoInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('factories')]
 	public function testTheFactoryBuildsTheClass(object $built, string $class): void {
-		$this->assertInstanceOf(expected: $class, actual: $built);
+		$this->assertInstanceOf($class, $built);
 	}//end testTheFactoryBuildsTheClass()
 
 	/**

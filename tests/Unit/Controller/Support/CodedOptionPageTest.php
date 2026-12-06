@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\CodedOptionPage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,9 +59,8 @@ class CodedOptionPageTest extends TestCase {
 	 * @param array{0: int, 1: int, 2: string} $expected Limit, offset and query.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider parameters
 	 */
+	#[DataProvider('parameters')]
 	public function testFromParametersClampsAndNormalises(mixed $limit, mixed $offset, mixed $query, array $expected): void {
 		$page = CodedOptionPage::fromParameters(limit: $limit, offset: $offset, query: $query);
 

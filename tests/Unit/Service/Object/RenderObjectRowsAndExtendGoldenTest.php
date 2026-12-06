@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -102,7 +103,6 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * Every extend form normalises as pinned.
 	 *
-	 * @dataProvider extendForms
 	 *
 	 * @param mixed $extend   The extend parameter.
 	 * @param array $data     The object data.
@@ -110,6 +110,7 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('extendForms')]
 	public function testNormalizeExtend(mixed $extend, array $data, mixed $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'normalizeExtend', [$extend, $data]));
 	}
@@ -153,13 +154,13 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * Every row shape answers its pinned uuid.
 	 *
-	 * @dataProvider rowShapes
 	 *
 	 * @param mixed       $row      The row.
 	 * @param string|null $expected The uuid.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('rowShapes')]
 	public function testExtractRowUuid(mixed $row, ?string $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'extractRowUuid', [$row]));
 	}
@@ -201,13 +202,13 @@ class RenderObjectRowsAndExtendGoldenTest extends TestCase {
 	/**
 	 * A page shares a register only when every entity has that same register.
 	 *
-	 * @dataProvider pages
 	 *
 	 * @param array    $entities The page.
 	 * @param int|null $expected The shared register id.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('pages')]
 	public function testSharedRegisterIdOf(array $entities, ?int $expected): void {
 		$this->assertSame($expected, $this->call($this->handlerWith([]), 'sharedRegisterIdOf', [$entities]));
 	}

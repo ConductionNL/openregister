@@ -184,7 +184,7 @@ describe('Settings', () => {
 		it('puts the overview on the first tab and every other section under its own tab', async () => {
 			const wrapper = await mountIt()
 			expect(sectionsIn(wrapper, 'default')).toEqual(['StatisticsOverview', 'RegisterDescriptors'])
-			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'ActionRights', 'ReadEventVisibilityConfiguration'])
+			expect(sectionsIn(wrapper, 'tab-access')).toEqual(['RbacConfiguration', 'PermissionMatrix', 'MultitenancyConfiguration', 'OrganisationConfiguration', 'ApiTokenConfiguration', 'MachineCredentials', 'ActionRights', 'ReadEventVisibilityConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-flows')).toEqual(['FlowConfiguration', 'WorkingCalendars'])
 			expect(sectionsIn(wrapper, 'tab-retention')).toEqual(['RetentionConfiguration', 'LogIntegrity', 'EdepotHostKeyConfiguration'])
 			expect(sectionsIn(wrapper, 'tab-search')).toEqual(['SearchConfiguration', 'FileConfiguration', 'LlmConfiguration', 'TranslationConfiguration'])

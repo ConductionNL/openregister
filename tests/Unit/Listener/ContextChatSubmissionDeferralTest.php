@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -123,9 +124,7 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider events
-	 */
+	#[DataProvider('events')]
 	public function testEachEventEnqueuesOneEntryInsteadOfCallingContextChat(Event $event): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: true));

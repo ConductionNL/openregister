@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -113,4 +114,20 @@ final class AuditDiffStoreTest extends TestCase {
 
 		return ['result' => $call(new AuditDiffStore($db)), 'queries' => $this->queryLog];
 	}//end recorded()
+	/**
+	 * recordAct inserts the act entry as given and answers the stored row.
+	 *
+	 * @return void
+	 */
+	public function testRecordActInsertsTheEntry(): void {
+		$entry  = new AuditTrail();
+		$stored = new AuditTrail();
+		$store  = $this->getMockBuilder(AuditDiffStore::class)
+			->setConstructorArgs([$this->createMock(IDBConnection::class)])
+			->onlyMethods(['insert'])
+			->getMock();
+		$store->expects($this->once())->method('insert')->with($this->identicalTo($entry))->willReturn($stored);
+
+		$this->assertSame($stored, $store->recordAct(entry: $entry));
+	}//end testRecordActInsertsTheEntry()
 }//end class

@@ -63,11 +63,6 @@ class GitHubHandler implements GitHubClientInterface {
 	private const API_BASE = 'https://api.github.com';
 
 	/**
-	 * Rate limit for code search (per minute)
-	 */
-	private const SEARCH_RATE_LIMIT = 30;
-
-	/**
 	 * The tag every GitHub log message starts with.
 	 */
 	private const LOG_TAG = '[GitHubHandler] ';

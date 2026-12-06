@@ -56,19 +56,19 @@ final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 	public function testValuesAndPatternsAreReserved(): void {
 		$declaration = self::declared(reserved: ['Z-0666', '/^Z-00(00|13)$/']);
 
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0666'));
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0013'));
-		$this->assertTrue(condition: $declaration?->isReserved(value: 'Z-0000'));
-		$this->assertFalse(condition: $declaration?->isReserved(value: 'Z-06660'));
-		$this->assertFalse(condition: $declaration?->isReserved(value: 'Z-0014'));
-		$this->assertFalse(condition: self::declared(reserved: [])?->isReserved(value: 'Z-0666'));
-		$this->assertTrue(condition: self::declared(reserved: ['/'])?->isReserved(value: '/'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0666'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0013'));
+		$this->assertTrue($declaration?->isReserved(value: 'Z-0000'));
+		$this->assertFalse($declaration?->isReserved(value: 'Z-06660'));
+		$this->assertFalse($declaration?->isReserved(value: 'Z-0014'));
+		$this->assertFalse(self::declared(reserved: [])?->isReserved(value: 'Z-0666'));
+		$this->assertTrue(self::declared(reserved: ['/'])?->isReserved(value: '/'));
 
 		$plain = GeneratedIdentifierDeclaration::fromProperty(
 			property: ['type' => 'string', 'x-openregister-generated' => ['sequence' => 'case', 'format' => 'Z-{seq}']],
 			path: 'identifier'
 		);
-		$this->assertFalse(condition: $plain?->isReserved(value: 'Z-1'));
+		$this->assertFalse($plain?->isReserved(value: 'Z-1'));
 	}//end testValuesAndPatternsAreReserved()
 
 	/**
@@ -89,9 +89,9 @@ final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 		foreach ($cases as [$reserved, $message]) {
 			try {
 				self::declared(reserved: $reserved);
-				$this->fail(message: 'expected a refusal for '.json_encode($reserved));
+				$this->fail('expected a refusal for '.json_encode($reserved));
 			} catch (GeneratedIdentifierException $e) {
-				$this->assertSame(expected: $message, actual: $e->getMessage());
+				$this->assertSame($message, $e->getMessage());
 			}
 		}
 	}//end testUnusableListsAreRefused()

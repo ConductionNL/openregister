@@ -38,8 +38,8 @@ class ObjectSaveChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testViolationsOfEveryCheckAreCollected(): void {
-		$schema   = $this->createMock(Schema::class);
-		$existing = $this->createMock(ObjectEntity::class);
+		$schema   = new Schema();
+		$existing = new ObjectEntity();
 		$object   = ['status' => 'x'];
 
 		$coded = $this->createMock(CodedValueValidationListener::class);
@@ -64,6 +64,6 @@ class ObjectSaveChecksTest extends TestCase {
 		$dependent = $this->createMock(DependentValueListener::class);
 		$dependent->method('check')->willReturn([]);
 
-		$this->assertSame([], (new ObjectSaveChecks($coded, $dependent))->violations([], $this->createMock(Schema::class), null));
+		$this->assertSame([], (new ObjectSaveChecks($coded, $dependent))->violations([], new Schema(), null));
 	}//end testCleanChecksGiveNoViolations()
 }//end class

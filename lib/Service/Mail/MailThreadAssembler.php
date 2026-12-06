@@ -103,13 +103,11 @@ class MailThreadAssembler {
 		foreach ($byId as $key => $message) {
 			$inReplyTo  = trim((string)($message['inReplyTo'] ?? ''));
 			$references = array_values(array_filter(array_map('strval', ($message['references'] ?? []))));
-			if ($inReplyTo !== '') {
-				$parents[$key] = $inReplyTo;
-			} else if ($references !== []) {
-				$parents[$key] = (string)end($references);
-			} else {
-				$parents[$key] = '';
-			}
+			$parents[$key] = match (true) {
+				$inReplyTo !== '' => $inReplyTo,
+				$references !== [] => (string)end($references),
+				default => '',
+			};
 		}
 
 		return $parents;
@@ -224,6 +222,8 @@ class MailThreadAssembler {
 	 * @param array<string, mixed> $right The other.
 	 *
 	 * @return int
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Passed to usort as a callable.
 	 */
 	private function byDate(array $left, array $right): int {
 		$a = (string)($left['sentAt'] ?? '');

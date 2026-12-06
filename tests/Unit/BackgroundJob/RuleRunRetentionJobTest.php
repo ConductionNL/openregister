@@ -49,7 +49,7 @@ class RuleRunRetentionJobTest extends TestCase {
 	 * @return RuleRunRetentionJob The job.
 	 */
 	private function job(int $days, array &$cutoffs, bool $pruneThrows = false): RuleRunRetentionJob {
-		$runs = $this->createMock(originalClassName: RuleRunMapper::class);
+		$runs = $this->createMock(RuleRunMapper::class);
 		$runs->method('pruneBefore')->willReturnCallback(
 			static function (DateTime $before, int $batches = 25) use (&$cutoffs, $pruneThrows): int {
 				if ($pruneThrows === true) {
@@ -61,14 +61,14 @@ class RuleRunRetentionJobTest extends TestCase {
 			}
 		);
 
-		$recorder = $this->createMock(originalClassName: RuleRunRecorder::class);
+		$recorder = $this->createMock(RuleRunRecorder::class);
 		$recorder->method('retentionDays')->willReturn($days);
 
 		return new RuleRunRetentionJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			runs: $runs,
 			recorder: $recorder,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end job()
@@ -98,11 +98,11 @@ class RuleRunRetentionJobTest extends TestCase {
 		$cutoffs = [];
 		$this->sweep(job: $this->job(days: 7, cutoffs: $cutoffs));
 
-		$this->assertCount(expectedCount: 1, haystack: $cutoffs);
+		$this->assertCount(1, $cutoffs);
 		$elapsed = ((new DateTime())->getTimestamp() - $cutoffs[0]->getTimestamp());
 		// Seven days, give or take the second the test took to get here.
-		$this->assertGreaterThanOrEqual(expected: (7 * 86400 - 5), actual: $elapsed);
-		$this->assertLessThanOrEqual(expected: (7 * 86400 + 5), actual: $elapsed);
+		$this->assertGreaterThanOrEqual((7 * 86400 - 5), $elapsed);
+		$this->assertLessThanOrEqual((7 * 86400 + 5), $elapsed);
 
 	}//end testThePruneCutsAtTheConfiguredPeriod()
 
@@ -122,8 +122,8 @@ class RuleRunRetentionJobTest extends TestCase {
 			dirname(__DIR__, 3) . '/lib/BackgroundJob/RuleRunRetentionJob.php'
 		);
 
-		$this->assertStringNotContainsString(needle: 'RuleRunSummaryMapper', haystack: $source);
-		$this->assertStringContainsString(needle: 'pruneBefore', haystack: $source);
+		$this->assertStringNotContainsString('RuleRunSummaryMapper', $source);
+		$this->assertStringContainsString('pruneBefore', $source);
 
 	}//end testThePruneNeverReachesTheSummary()
 
@@ -140,7 +140,7 @@ class RuleRunRetentionJobTest extends TestCase {
 
 		$this->sweep(job: $this->job(days: 30, cutoffs: $cutoffs, pruneThrows: true));
 
-		$this->assertSame(expected: [], actual: $cutoffs);
+		$this->assertSame([], $cutoffs);
 
 	}//end testAFailingPruneEndsTheJobRatherThanThrowing()
 }//end class

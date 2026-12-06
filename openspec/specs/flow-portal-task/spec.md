@@ -373,27 +373,31 @@ its generic form.
 
 #### Scenario: The party is sent to the app action
 
-- GIVEN an open external task for `party:bsn-1` with `metadata.completeVia` = `{app: dossiq, action: completeChecklistTask}`
-- WHEN subject `bsn-1` posts a completion to the portal seam
-- THEN the answer is 409 with code `complete-via-app` and `completeVia` = `{app: dossiq, action: completeChecklistTask}`
-- AND no file is stored and the task stays open
+- **GIVEN** an open external task for `party:bsn-1` with `metadata.completeVia` = `{app: dossiq, action: completeChecklistTask}`
+- **WHEN** subject `bsn-1` posts a completion to the portal seam
+- **THEN** the answer is 409 with code `complete-via-app` and `completeVia` = `{app: dossiq, action: completeChecklistTask}`
+- **AND** no file is stored and the task stays open
+- @e2e exclude seam answer covered by PortalTaskControllerTest::testACompletionPastTheNamedAppNamesTheAction; live with dossiq in the change's task 2.1
 
 #### Scenario: The named app completes the task
 
-- GIVEN the same task
-- WHEN dossiq completes it in-process for subject `bsn-1` with `viaApp` = `dossiq`
-- THEN the task is completed
+- **GIVEN** the same task
+- **WHEN** dossiq completes it in-process for subject `bsn-1` with `viaApp` = `dossiq`
+- **THEN** the task is completed
+- @e2e exclude in-process app call, covered by PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Another app or a stranger cannot
 
-- GIVEN the same task
-- WHEN another app completes it with `viaApp` = `pipelinq`
-- THEN the completion is refused with `complete-via-app`
-- WHEN subject `bsn-2` completes it
-- THEN the completion is refused as an access denial, read as an absent task
+- **GIVEN** the same task
+- **WHEN** another app completes it with `viaApp` = `pipelinq`
+- **THEN** the completion is refused with `complete-via-app`
+- **WHEN** subject `bsn-2` completes it
+- **THEN** the completion is refused as an access denial, read as an absent task
+- @e2e exclude covered by PortalTaskServiceTest::testATaskNamingItsAppIsCompletedByThatAppOnly
 
 #### Scenario: Half a completeVia locks nothing
 
-- GIVEN a task whose `metadata.completeVia` names an app but no action
-- WHEN its party completes it through the portal seam
-- THEN the completion proceeds as for any portal task
+- **GIVEN** a task whose `metadata.completeVia` names an app but no action
+- **WHEN** its party completes it through the portal seam
+- **THEN** the completion proceeds as for any portal task
+- @e2e exclude covered by PortalTaskServiceTest::testOnlyAWholeCompleteViaCounts

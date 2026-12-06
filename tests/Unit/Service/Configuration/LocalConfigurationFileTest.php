@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\LocalConfigurationFile;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -110,9 +111,8 @@ class LocalConfigurationFileTest extends TestCase {
 
 	/**
 	 * Every refusal stops the import with its own message.
-	 *
-	 * @dataProvider refusals
 	 */
+	#[DataProvider('refusals')]
 	public function testAFileIsRefusedWithItsReason(string $path, string $reason): void {
 		$handler = new ImportHandler(
 			catalog: new \OCA\OpenRegister\Db\SchemaCatalog(

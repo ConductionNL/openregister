@@ -56,6 +56,8 @@ class FlowStop extends RuntimeException {
 	 *                             Stop step. Structured rather than folded into
 	 *                             the reason so "which gate closed" stays a
 	 *                             query instead of a substring search.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
 	 */
 	public function __construct(
 		string $reason = 'stopped',

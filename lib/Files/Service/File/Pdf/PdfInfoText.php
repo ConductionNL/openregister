@@ -116,36 +116,62 @@ final class PdfInfoText {
 				continue;
 			}
 
-			$next = $literal[++$i];
-			if (isset(self::ESCAPES[$next]) === true) {
-				$bytes .= self::ESCAPES[$next];
-				continue;
-			}
-
-			if ($next >= '0' && $next <= '7') {
-				$octal = $next;
-				while (strlen($octal) < 3 && $i + 1 < $length && $literal[$i + 1] >= '0' && $literal[$i + 1] <= '7') {
-					$octal .= $literal[++$i];
-				}
-
-				$bytes .= chr(octdec($octal) & 0xFF);
-				continue;
-			}
-
-			// A backslash before a line end continues the line; before any
-			// other character it is ignored.
-			if ($next === "\r" && $i + 1 < $length && $literal[$i + 1] === "\n") {
-				$i++;
-				continue;
-			}
-
-			if ($next !== "\n" && $next !== "\r") {
-				$bytes .= $next;
-			}
-		}//end for
+			[$decoded, $i] = self::escapeAt(literal: $literal, pos: ($i + 1), length: $length);
+			$bytes .= $decoded;
+		}
 
 		return $bytes;
 	}//end unescape()
+
+	/**
+	 * The bytes one escape stands for, and the position of its last character.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the character after the backslash.
+	 * @param int    $length  The body's length.
+	 *
+	 * @return array{0: string, 1: int}
+	 */
+	private static function escapeAt(string $literal, int $pos, int $length): array {
+		$next = $literal[$pos];
+		if (isset(self::ESCAPES[$next]) === true) {
+			return [self::ESCAPES[$next], $pos];
+		}
+
+		if ($next >= '0' && $next <= '7') {
+			return self::octalAt(literal: $literal, pos: $pos, length: $length);
+		}
+
+		// A backslash before a line end continues the line; before any
+		// other character it is ignored.
+		if ($next === "\r" && $pos + 1 < $length && $literal[$pos + 1] === "\n") {
+			return ['', ($pos + 1)];
+		}
+
+		if ($next === "\n" || $next === "\r") {
+			return ['', $pos];
+		}
+
+		return [$next, $pos];
+	}//end escapeAt()
+
+	/**
+	 * The byte an octal escape of one to three digits stands for, and the position of its last digit.
+	 *
+	 * @param string $literal The literal string body.
+	 * @param int    $pos     The position of the first digit.
+	 * @param int    $length  The body's length.
+	 *
+	 * @return array{0: string, 1: int}
+	 */
+	private static function octalAt(string $literal, int $pos, int $length): array {
+		$octal = $literal[$pos];
+		while (strlen($octal) < 3 && $pos + 1 < $length && $literal[$pos + 1] >= '0' && $literal[$pos + 1] <= '7') {
+			$octal .= $literal[++$pos];
+		}
+
+		return [chr(octdec($octal) & 0xFF), $pos];
+	}//end octalAt()
 
 	/**
 	 * UTF-8 text from string bytes: UTF-16BE after a byte order mark, else

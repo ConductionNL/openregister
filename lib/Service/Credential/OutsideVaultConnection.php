@@ -76,7 +76,7 @@ final class OutsideVaultConnection {
 			throw new InvalidArgumentException('AppRole login needs a role id');
 		}
 
-		if (preg_match('/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/', $mount) !== 1) {
+		if (preg_match('/^[A-Za-z0-9_-]+(\/[A-Za-z0-9_-]+)*$/D', $mount) !== 1) {
 			throw new InvalidArgumentException('The vault mount must be a plain path');
 		}
 	}//end __construct()

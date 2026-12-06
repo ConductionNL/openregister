@@ -175,7 +175,7 @@ final class OoxmlCommonParts {
 			return;
 		}
 
-		foreach ($package->names(pattern: '#(^|/)_rels/[^/]+\.rels$#') as $relsName) {
+		foreach ($package->names(pattern: '#(^|/)_rels/[^/]*\.rels$#') as $relsName) {
 			$directory = dirname(dirname($relsName));
 			$source    = substr(basename($relsName), 0, -strlen('.rels'));
 			if ($directory !== '.') {

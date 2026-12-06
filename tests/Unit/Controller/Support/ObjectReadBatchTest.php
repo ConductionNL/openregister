@@ -27,6 +27,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\Security\RateLimiting\ILimiter;
 use OCP\Security\RateLimiting\IRateLimitExceededException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -165,9 +166,7 @@ final class ObjectReadBatchTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedBatches
-	 */
+	#[DataProvider('malformedBatches')]
 	public function testAMalformedBatchRunsNothing(mixed $reads): void {
 		$response = $this->batch()->respond(reads: $reads);
 

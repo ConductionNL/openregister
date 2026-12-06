@@ -32,7 +32,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+ * @spec openspec/specs/flow-mapping/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function registerFunction(TwigFunction $function): void {
 		$this->functions[] = $function;
@@ -81,7 +81,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<int, TwigFunction> The functions.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function getFunctions(): array {
 		return $this->functions;
@@ -92,7 +92,7 @@ class RegisterMappingFunctionsEvent extends Event {
 	 *
 	 * @return array<int, string> The allowed function names.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 */
 	public function getAllowedNames(): array {
 		return $this->allowedNames;

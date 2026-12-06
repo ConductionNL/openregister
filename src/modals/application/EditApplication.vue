@@ -8,7 +8,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			applicationStore.applicationItem?.uuid
 				? t('openregister', 'Edit Application')
@@ -64,7 +64,7 @@ import {
 
 							<GroupSelect
 								v-model="selectedGroups"
-								label="Nextcloud Groups"
+								:label="t('openregister', 'Nextcloud Groups')"
 								:options="availableGroups"
 								:disabled="loading"
 								:loading="loadingGroups"
@@ -89,7 +89,7 @@ import {
 						<div class="form-editor">
 							<NcTextField
 								:disabled="loading"
-								label="Storage Quota (MB)"
+								:label="t('openregister', 'Storage Quota (MB)')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="storageQuotaMB"
@@ -97,7 +97,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								label="Bandwidth Quota (MB/month)"
+								:label="t('openregister', 'Bandwidth Quota (MB/month)')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="bandwidthQuotaMB"
@@ -113,7 +113,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								label="User Quota"
+								:label="t('openregister', 'User Quota')"
 								type="number"
 								placeholder="0 = unlimited (not applicable for applications)"
 								:modelValue="applicationItem.quota?.users || 0"
@@ -121,7 +121,7 @@ import {
 
 							<NcTextField
 								:disabled="loading"
-								label="Group Quota"
+								:label="t('openregister', 'Group Quota')"
 								type="number"
 								placeholder="0 = unlimited"
 								:modelValue="applicationItem.quota?.groups || 0"
@@ -178,13 +178,13 @@ import {
 				{{ applicationStore.applicationItem?.uuid ? 'Save' : 'Create' }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import {
 	NcButton,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -238,7 +238,7 @@ export default {
 	name: 'EditApplication',
 	components: {
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,

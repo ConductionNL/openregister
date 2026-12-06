@@ -209,6 +209,17 @@ class GitHubRequestValidatorTest extends TestCase {
 	}//end testLabelExceedingFiftyCharsReturns400()
 
 	/**
+	 * A slug, spec ref or label with one trailing newline is refused: `$` alone matched before it.
+	 *
+	 * @return void
+	 */
+	public function testATrailingNewlineIsRefusedEverywhere(): void {
+		$this->assertEquals('repo_invalid_format', $this->extractErrorCode(response: $this->validator->validateRepoFormat("ConductionNL/openregister\n")));
+		$this->assertEquals('specref_invalid_format', $this->extractErrorCode(response: $this->validator->validateSpecRef("add-features-roadmap-menu\n")));
+		$this->assertEquals('labels_invalid_format', $this->extractErrorCode(response: $this->validator->validateLabels(["enhancement\n"])));
+	}//end testATrailingNewlineIsRefusedEverywhere()
+
+	/**
 	 * Extract the HTTP status code from a JSONResponse.
 	 *
 	 * @param JSONResponse|null $response Response to inspect.

@@ -49,7 +49,7 @@ class ExampleSetCatalogue implements ExampleSetCatalogueInterface {
 	/**
 	 * What a set id may look like; it becomes part of a file name and a config key.
 	 */
-	private const SET_ID = '/^[a-z0-9][a-z0-9-]{0,62}$/';
+	private const SET_ID = '/^[a-z0-9][a-z0-9-]{0,62}$/D';
 
 	/**
 	 * Constructor.

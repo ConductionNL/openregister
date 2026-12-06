@@ -181,43 +181,21 @@ class CacheHandlerCoverageTest extends TestCase {
 	}
 
 	/**
-	 * Create an ObjectEntity mock with basic properties.
+	 * A real ObjectEntity with basic properties.
 	 *
-	 * ObjectEntity extends Nextcloud Entity which uses __call for getters/setters.
-	 * Magic methods (getId, getUuid, etc.) use addMethods().
-	 * Real methods (getObject, getSource, etc.) use onlyMethods().
+	 * `register`, `schema` and `organisation` are string fields, so they are set as strings.
 	 */
 	private function createObjectEntity(int $id = 1, string $uuid = 'abc-123-def'): ObjectEntity {
-		$obj = $this->getMockBuilder(ObjectEntity::class)
-			->addMethods([
-				'getId',
-				'getName',
-				'getSlug',
-				'getUri',
-			])
-			->onlyMethods([
-				'getObject',
-				'getUuid',
-				'getRegister',
-				'getSchema',
-				'getOrganisation',
-			])
-			->getMock();
-
-		$obj->method('getId')->willReturn($id);
-		$obj->method('getUuid')->willReturn($uuid);
-		// STRINGS, not ints. `register`, `schema` and `organisation` are
-		// `addType(…, 'string')` fields backed by `?string` properties, so an
-		// int is a value the entity cannot hold. The ints went unnoticed while
-		// these getters were magic and therefore untyped; declaring them for
-		// ObjectEntityInterface (ADR-084) is what surfaced it.
-		$obj->method('getRegister')->willReturn('1');
-		$obj->method('getSchema')->willReturn('2');
-		$obj->method('getOrganisation')->willReturn('1');
-		$obj->method('getName')->willReturn('Test Object');
-		$obj->method('getObject')->willReturn(['name' => 'Test']);
-		$obj->method('getSlug')->willReturn('test-object');
-		$obj->method('getUri')->willReturn('http://example.com/test');
+		$obj = new ObjectEntity();
+		$obj->setId($id);
+		$obj->setUuid($uuid);
+		$obj->setRegister('1');
+		$obj->setSchema('2');
+		$obj->setOrganisation('1');
+		$obj->setName('Test Object');
+		$obj->setObject(['name' => 'Test']);
+		$obj->setSlug('test-object');
+		$obj->setUri('http://example.com/test');
 
 		return $obj;
 	}

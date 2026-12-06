@@ -12,7 +12,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Import records')"
 		size="large"
 		@closing="close">
@@ -133,11 +133,12 @@
 				{{ t('openregister', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog, NcNoteCard, NcProgressBar } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcNoteCard, NcProgressBar } from '@nextcloud/vue'
 import { n, t } from '../../modals/object/l10n.js'
 import {
 	dryRunImport,
@@ -175,7 +176,7 @@ function errorText(failure) {
 
 export default {
 	name: 'RecordImportDialog',
-	components: { NcButton, NcDialog, NcNoteCard, NcProgressBar },
+	components: { NcButton, CnDialog, NcNoteCard, NcProgressBar },
 
 	data() {
 		return {

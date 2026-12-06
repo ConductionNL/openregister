@@ -145,7 +145,7 @@ final class ImportedSchemaComparison
 	{
 		$stored = ($existing->getConfiguration() ?? []);
 
-		foreach ($this->declaredKeys(data: $data) as $key => $value) {
+		foreach ($this->asStored(declared: $this->declaredKeys(data: $data)) as $key => $value) {
 			if ($this->normalised(value: $value) !== $this->normalised(value: ($stored[$key] ?? null))) {
 				return true;
 			}
@@ -153,6 +153,41 @@ final class ImportedSchemaComparison
 
 		return false;
 	}//end annotationsDiffer()
+
+	/**
+	 * The declared keys in the form a schema stores them.
+	 *
+	 * The schema's configuration setter normalises some keys (a `partyKinds`
+	 * shorthand list becomes key/label entries), so the incoming value is run
+	 * through the same setter before it is compared; a key the setter refuses
+	 * or drops is compared as declared.
+	 *
+	 * @param array<string,mixed> $declared The compared keys an incoming schema declares.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function asStored(array $declared): array
+	{
+		if ($declared === []) {
+			return [];
+		}
+
+		try {
+			$probe = new Schema();
+			$probe->setConfiguration($declared);
+			$normalised = ($probe->getConfiguration() ?? []);
+		} catch (\Throwable) {
+			return $declared;
+		}
+
+		foreach (array_keys($declared) as $key) {
+			if (array_key_exists($key, $normalised) === true) {
+				$declared[$key] = $normalised[$key];
+			}
+		}
+
+		return $declared;
+	}//end asStored()
 
 	/**
 	 * The compared keys an incoming schema declares.

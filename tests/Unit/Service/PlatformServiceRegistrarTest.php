@@ -33,8 +33,8 @@ final class PlatformServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		PlatformServiceRegistrar::register(context: $context);
 
-		$this->assertNotSame(expected: [], actual: PlatformServiceRegistrar::BINDINGS);
-		$this->assertSame(expected: PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, actual: array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], PlatformServiceRegistrar::BINDINGS);
+		$this->assertSame(PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
 
 	/**
@@ -44,7 +44,7 @@ final class PlatformServiceRegistrarTest extends TestCase {
 	 */
 	public function testEveryBindingIsImplementedByItsClass(): void {
 		foreach (PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS as $interface => $class) {
-			$this->assertTrue(condition: (new ReflectionClass($class))->implementsInterface($interface), message: $class . ' implements ' . $interface);
+			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryBindingIsImplementedByItsClass()
 
@@ -55,6 +55,6 @@ final class PlatformServiceRegistrarTest extends TestCase {
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
 		$twice = array_intersect_key(PlatformServiceRegistrar::BINDINGS + PlatformServiceRegistrar::LISTENER_BINDINGS, ContractBindings::BINDINGS);
-		$this->assertSame(expected: [], actual: $twice);
+		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 }//end class

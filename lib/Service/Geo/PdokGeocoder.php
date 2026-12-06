@@ -262,8 +262,8 @@ class PdokGeocoder implements PdokGeocoderInterface {
 			return [null, null];
 		}
 
-		if (preg_match('/POINT\(([-0-9.]+)\s+([-0-9.]+)\)/i', $point, $m) === 1) {
-			return [(float)$m[1], (float)$m[2]];
+		if (preg_match('/POINT\(([-0-9.]+)\s+([-0-9.]+)\)/i', $point, $matches) === 1) {
+			return [(float)$matches[1], (float)$matches[2]];
 		}
 
 		return [null, null];

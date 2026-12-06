@@ -96,7 +96,7 @@ class AccessLinkReaderEdgeTest extends TestCase {
 		$this->users      = $this->createMock(IUserManager::class);
 		$timeline         = $this->createMock(PublicTimeline::class);
 		$timeline->method('forObject')->willReturn([]);
-		$this->schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemas->method('find')->willReturn(new Schema());
 		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
 
 		$this->reader = new AccessLinkReader(

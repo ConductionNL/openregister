@@ -63,7 +63,7 @@ class RuleRunRecorderTest extends TestCase {
 		array &$summaries,
 		bool $summaryThrows = false,
 	): RuleRunRecorder {
-		$runs = $this->createMock(originalClassName: RuleRunMapper::class);
+		$runs = $this->createMock(RuleRunMapper::class);
 		$runs->method('insert')->willReturnCallback(
 			static function (RuleRun $run) use (&$rows): RuleRun {
 				$rows[] = $run;
@@ -71,7 +71,7 @@ class RuleRunRecorderTest extends TestCase {
 			}
 		);
 
-		$summaryMapper = $this->createMock(originalClassName: RuleRunSummaryMapper::class);
+		$summaryMapper = $this->createMock(RuleRunSummaryMapper::class);
 		$summaryMapper->method('record')->willReturnCallback(
 			static function (RuleRun $run, RuleEvaluation $evaluation) use (&$summaries, $summaryThrows): RuleRunSummary {
 				if ($summaryThrows === true) {
@@ -83,7 +83,7 @@ class RuleRunRecorderTest extends TestCase {
 			}
 		);
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($logEnabled): string {
 				if ($key === RuleRunRecorder::CONFIG_ENABLED) {
@@ -96,9 +96,9 @@ class RuleRunRecorderTest extends TestCase {
 
 		return new RuleRunRecorder(
 			stores: new RuleRunStores(runs: $runs, summaries: $summaryMapper),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end recorder()
@@ -123,13 +123,13 @@ class RuleRunRecorderTest extends TestCase {
 			)
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $rows);
-		$this->assertSame(expected: RuleVocabulary::VERDICT_NO_MATCH, actual: $rows[0]->getVerdict());
-		$this->assertSame(expected: 'bedrag', actual: $rows[0]->getOperand());
-		$this->assertSame(expected: '120', actual: $rows[0]->getOperandValue());
-		$this->assertSame(expected: 'uuid-1', actual: $rows[0]->getObjectUuid());
-		$this->assertSame(expected: 'zaken', actual: $rows[0]->getRegisterSlug());
-		$this->assertCount(expectedCount: 1, haystack: $summaries);
+		$this->assertCount(1, $rows);
+		$this->assertSame(RuleVocabulary::VERDICT_NO_MATCH, $rows[0]->getVerdict());
+		$this->assertSame('bedrag', $rows[0]->getOperand());
+		$this->assertSame('120', $rows[0]->getOperandValue());
+		$this->assertSame('uuid-1', $rows[0]->getObjectUuid());
+		$this->assertSame('zaken', $rows[0]->getRegisterSlug());
+		$this->assertCount(1, $summaries);
 
 	}//end testARefusalIsRecordedWithItsDecidingOperand()
 
@@ -150,8 +150,8 @@ class RuleRunRecorderTest extends TestCase {
 			trace: RuleTrace::fired()
 		);
 
-		$this->assertSame(expected: [], actual: $rows);
-		$this->assertCount(expectedCount: 1, haystack: $summaries);
+		$this->assertSame([], $rows);
+		$this->assertCount(1, $summaries);
 
 	}//end testSwitchingTheDetailLogOffKeepsTheSummary()
 
@@ -172,8 +172,8 @@ class RuleRunRecorderTest extends TestCase {
 			trace: RuleTrace::errored(message: 'Unknown property "ontvangstdatum".')
 		);
 
-		$this->assertSame(expected: 'Unknown property "ontvangstdatum".', actual: $summaries[0]['error']);
-		$this->assertSame(expected: RuleVocabulary::VERDICT_ERROR, actual: $rows[0]->getVerdict());
+		$this->assertSame('Unknown property "ontvangstdatum".', $summaries[0]['error']);
+		$this->assertSame(RuleVocabulary::VERDICT_ERROR, $rows[0]->getVerdict());
 
 	}//end testAnErrorCarriesItsMessageIntoTheSummary()
 
@@ -200,8 +200,8 @@ class RuleRunRecorderTest extends TestCase {
 			trace: RuleTrace::fired()
 		);
 
-		$this->assertSame(expected: [], actual: $summaries);
-		$this->assertCount(expectedCount: 1, haystack: $rows);
+		$this->assertSame([], $summaries);
+		$this->assertCount(1, $rows);
 
 	}//end testAFailingLogStoreNeverReachesTheSave()
 
@@ -230,8 +230,8 @@ class RuleRunRecorderTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: '2026-03-04 05:06:07',
-			actual: $rows[0]->getCreated()->format('Y-m-d H:i:s')
+			'2026-03-04 05:06:07',
+			$rows[0]->getCreated()->format('Y-m-d H:i:s')
 		);
 
 	}//end testTheRecordedMomentIsTheOneTheCallerNamed()
@@ -245,7 +245,7 @@ class RuleRunRecorderTest extends TestCase {
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function testAnUnreadableRetentionPeriodFallsBackToTheDefault(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				if ($key === RuleRunRecorder::CONFIG_RETENTION_DAYS) {
@@ -257,13 +257,13 @@ class RuleRunRecorderTest extends TestCase {
 		);
 
 		$recorder = new RuleRunRecorder(
-			stores: new RuleRunStores(runs: $this->createMock(originalClassName: RuleRunMapper::class), summaries: $this->createMock(originalClassName: RuleRunSummaryMapper::class)),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			stores: new RuleRunStores(runs: $this->createMock(RuleRunMapper::class), summaries: $this->createMock(RuleRunSummaryMapper::class)),
+			userSession: $this->createMock(IUserSession::class),
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$this->assertSame(expected: RuleRunRecorder::DEFAULT_RETENTION_DAYS, actual: $recorder->retentionDays());
+		$this->assertSame(RuleRunRecorder::DEFAULT_RETENTION_DAYS, $recorder->retentionDays());
 
 	}//end testAnUnreadableRetentionPeriodFallsBackToTheDefault()
 }//end class

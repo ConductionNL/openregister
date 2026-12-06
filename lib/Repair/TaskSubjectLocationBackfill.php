@@ -91,6 +91,8 @@ final class TaskSubjectLocationBackfill {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Called on another instance of this class.
 	 */
 	private function loadUnlocatedSubjects(): void {
 		$qb = $this->unlocated();

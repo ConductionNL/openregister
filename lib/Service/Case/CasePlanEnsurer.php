@@ -356,11 +356,13 @@ class CasePlanEnsurer {
 	private function ensureNode(CasePlanPlacement $placed, CaseEnsureRun $run): void {
 		$key = (string)$placed->node['key'];
 		$row = ($run->existing[$key] ?? null);
+		if ($row instanceof CaseItem === true) {
+			$run->kept[] = $key;
+		}
+
 		if ($row instanceof CaseItem === false) {
 			$row = $this->insert(placed: $placed, run: $run);
 			$run->created[] = $key;
-		} else {
-			$run->kept[] = $key;
 		}
 
 		foreach (($placed->node['children'] ?? []) as $position => $child) {

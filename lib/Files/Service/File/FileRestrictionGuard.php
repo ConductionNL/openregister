@@ -264,7 +264,7 @@ class FileRestrictionGuard implements FileRestrictionGuardInterface {
 	 *
 	 * @return bool True when admitted.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function admits(FileRestrictionAdmitEvent $question, array $groups, bool $administrator): bool {
 		$userId = $question->getUserId();

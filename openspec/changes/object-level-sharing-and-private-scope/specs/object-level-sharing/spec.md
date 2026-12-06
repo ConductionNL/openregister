@@ -81,6 +81,21 @@ granted read-only who can see the object MUST still be refused the action.
 - **THEN** the action is refused
 - **AND** they can still read the object
 
+### Requirement: A caller can list what was shared with them
+
+`GET /api/shared-with-me/objects` SHALL list the objects other people granted to the caller, across every register, newest change first, each with its register and schema so a consumer can open the object's own page. Every listed object SHALL be read again as the caller with RBAC and the organisation boundary on, so the list SHALL NOT show an object the caller could not open directly. The `shared-with-me` dashboard widget SHALL read this list.
+
+#### Scenario: A grant in another organisation is not listed
+
+- **WHEN** a caller holds grants on one object in their own organisation and one in another
+- **THEN** the list answers only the object in their own organisation
+- **AND** `total` counts only that object
+
+#### Scenario: The widget shows a few, the total counts all
+
+- **WHEN** a caller holding two grants asks with `_limit=1`
+- **THEN** one row comes back, the newest
+- **AND** `total` is 2
 ### Requirement: One sharing primitive across the fleet
 
 Consumers SHALL use this primitive rather than a per-schema copy. The bespoke

@@ -63,10 +63,12 @@ trait OrganisationWriteGuardTrait {
 
 		$activeOrgUuid = $this->getActiveOrganisationUuid();
 		if ($activeOrgUuid !== null) {
+			// @phpstan-ignore-next-line Entity::setOrganisation() is dispatched via __call.
 			$entity->setOrganisation($activeOrgUuid);
 			return;
 		}
 
+		// @phpstan-ignore-next-line Entity::getOrganisation() is dispatched via __call.
 		if ($entity->getOrganisation() === null && isset($this->appConfig) === true) {
 			$this->setDefaultOrganisation(entity: $entity, appConfig: $this->appConfig);
 		}
@@ -83,6 +85,7 @@ trait OrganisationWriteGuardTrait {
 	private function setDefaultOrganisation(Entity $entity, IAppConfig $appConfig): void {
 		$defaultOrgUuid = $appConfig->getValueString('openregister', 'defaultOrganisation', '');
 		if (empty($defaultOrgUuid) === false) {
+			// @phpstan-ignore-next-line Entity::setOrganisation() is dispatched via __call.
 			$entity->setOrganisation($defaultOrgUuid);
 		}
 	}//end setDefaultOrganisation()

@@ -288,6 +288,19 @@ class SchemaTableMigratorBehaviourTest extends TestCase {
 	}//end testCountRowsRefusesUnsafeTableName()
 
 	/**
+	 * A table name with a trailing newline is no plain identifier either.
+	 *
+	 * @return void
+	 */
+	public function testCountRowsRefusesATableNameWithALineEnding(): void {
+		$this->config->method('getSystemValue')->willReturn('oc_');
+		$this->tableProbe(answer: 1);
+		$this->db->expects($this->never())->method('executeQuery');
+
+		$this->assertSame(-1, $this->migrator()->countRows(table: "openregister_table_1_2\n"));
+	}//end testCountRowsRefusesATableNameWithALineEnding()
+
+	/**
 	 * migrate() with no source table moves nothing and touches no DDL.
 	 *
 	 * @return void

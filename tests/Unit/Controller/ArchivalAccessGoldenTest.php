@@ -46,6 +46,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -345,12 +346,12 @@ class ArchivalAccessGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider badObjectsProvider
 	 *
 	 * @param mixed $objects The posted objects.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('badObjectsProvider')]
 	public function testABadObjectsBodyIsRefusedBeforeAnythingIsJudged(mixed $objects): void {
 		$this->signIn('els', true);
 		$this->params = ['objects' => $objects];

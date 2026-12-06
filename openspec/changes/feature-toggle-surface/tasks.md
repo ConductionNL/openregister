@@ -39,6 +39,7 @@
 - [ ] 3.1 `tests/e2e/ci/feature-toggles.spec.ts`: flip a toggle, see a page vanish. (not run: e2e needs a browser and 2.1/2.2)
   - Blocked 5 Dec 2026 (or-05): 2.1 and 2.2 are in nextcloud-vue development, not yet in a published -dev build this app locks; and no app on the CI stack declares a feature in its manifest yet. Runs once an app declares one and takes the next -dev.
   - Update 5 Dec 2026 (or-05): OpenRegister locks 2.312.0-dev.19 now (#12148), which carries 2.1/2.2. Still blocked on a declaring app: neither OpenRegister, opencatalogi nor filinq declares a `features` block, and OpenRegister's own admin page is not on the AppHost settings plane, so the toggle switch the spec flips lives on a leaf app's page.
+  - 6 Dec 2026 10:15Z (live-4): re-checked, still open. No `features` block or `visibleIf.feature` in the manifests of OpenRegister, opencatalogi, dossiq, pipelinq or integriq development, so there is no toggle to flip and no page to see vanish.
 - [x] 3.2a Unit tests for the merge, the refusal, the cache invalidation and
       the two coercion traps: a stored `"false"` reading as false (`(bool)"false"`
       is true, and `IAppConfig` hands back strings), and an unreadable override

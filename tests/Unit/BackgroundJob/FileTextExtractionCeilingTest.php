@@ -153,7 +153,7 @@ final class FileTextExtractionCeilingTest extends TestCase {
 			}
 		}
 
-		$this->fail(message: 'no metadata chunk was stored');
+		$this->fail('no metadata chunk was stored');
 	}//end metadataChunk()
 
 	/**

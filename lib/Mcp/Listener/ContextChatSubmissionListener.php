@@ -67,6 +67,7 @@ use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -425,8 +426,10 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		$userIds = [];
 		try {
 			$this->userManager->callForSeenUsers(
-				function ($user) use (&$userIds): void {
+				function (IUser $user) use (&$userIds): bool {
 					$userIds[] = $user->getUID();
+					// True keeps callForSeenUsers going; false would stop it.
+					return true;
 				}
 			);
 		} catch (Throwable $e) {

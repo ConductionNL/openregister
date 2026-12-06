@@ -191,6 +191,7 @@ class HarvestHttpClient {
 	 * @param array<string, string> $headers Request headers.
 	 *
 	 * @return array<string, mixed> The options.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Guzzle's on_redirect callback receives request, response and uri; the guard checks the uri only.
 	 */
 	private function options(array $headers): array {
 		return [

@@ -4,7 +4,7 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			organisationStore.organisationItem?.uuid && !createAnother
 				? t('openregister', 'Edit Organisation')
@@ -261,15 +261,15 @@ import { navigationStore, organisationStore } from '../../store/store.js'
 			:removing="removingUser !== null"
 			@cancel="cancelRemoveUser"
 			@confirm="confirmRemoveUser" />
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcNoteCard,
 	NcTextArea,
@@ -371,7 +371,7 @@ export default {
 	name: 'EditOrganisation',
 	components: {
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcTextArea,
 		NcButton,

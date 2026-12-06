@@ -234,11 +234,11 @@ class ShippedConflictServiceTest extends TestCase {
 	public function testThePendingConflictsNameTheReleaseAndBothDefinitions(): void {
 		$pending = $this->service(schema: $this->storedSchema(), actor: null, conflicts: self::pendingConflicts())->pending(schema: 'learner-profile');
 
-		$this->assertSame(expected: 'learner-profile', actual: $pending['schema']);
-		$this->assertSame(expected: 329, actual: $pending['schemaId']);
-		$this->assertSame(expected: 'learniq', actual: $pending['app']);
-		$this->assertSame(expected: '1.5.0', actual: $pending['appVersion']);
-		$this->assertSame(expected: self::pendingConflicts(), actual: $pending['conflicts']);
+		$this->assertSame('learner-profile', $pending['schema']);
+		$this->assertSame(329, $pending['schemaId']);
+		$this->assertSame('learniq', $pending['app']);
+		$this->assertSame('1.5.0', $pending['appVersion']);
+		$this->assertSame(self::pendingConflicts(), $pending['conflicts']);
 	}//end testThePendingConflictsNameTheReleaseAndBothDefinitions()
 
 	/**
@@ -248,11 +248,11 @@ class ShippedConflictServiceTest extends TestCase {
 	 */
 	public function testWithoutARecordThereIsNothingPending(): void {
 		$none = $this->service(schema: $this->storedSchema(), actor: null, conflicts: null)->pending(schema: 'learner-profile');
-		$this->assertSame(expected: [], actual: $none['conflicts']);
-		$this->assertSame(expected: '', actual: $none['app']);
+		$this->assertSame([], $none['conflicts']);
+		$this->assertSame('', $none['app']);
 
 		$junk = $this->service(schema: $this->storedSchema(), actor: null, conflicts: ['nonsense', ['shipped' => 1]])->pending(schema: 'learner-profile');
-		$this->assertSame(expected: [], actual: $junk['conflicts']);
+		$this->assertSame([], $junk['conflicts']);
 	}//end testWithoutARecordThereIsNothingPending()
 
 	/**
@@ -265,30 +265,30 @@ class ShippedConflictServiceTest extends TestCase {
 		$outcome = $this->service(schema: $schema, actor: $this->admin(), conflicts: self::pendingConflicts())
 			->accept(schema: 'learner-profile', path: ' properties.level ');
 
-		$this->assertTrue(condition: $outcome['applied']);
-		$this->assertSame(expected: 'properties.level', actual: $outcome['path']);
-		$this->assertSame(expected: self::LOCAL, actual: $outcome['from']);
-		$this->assertSame(expected: self::SHIPPED, actual: $outcome['to']);
+		$this->assertTrue($outcome['applied']);
+		$this->assertSame('properties.level', $outcome['path']);
+		$this->assertSame(self::LOCAL, $outcome['from']);
+		$this->assertSame(self::SHIPPED, $outcome['to']);
 
 		// Only that leaf: `code` keeps its local enum order.
-		$this->assertSame(expected: [$schema], actual: $this->written);
-		$this->assertSame(expected: ['level' => self::SHIPPED, 'code' => ['type' => 'string', 'enum' => ['b', 'a']]], actual: $schema->getProperties());
+		$this->assertSame([$schema], $this->written);
+		$this->assertSame(['level' => self::SHIPPED, 'code' => ['type' => 'string', 'enum' => ['b', 'a']]], $schema->getProperties());
 
 		$baseline = $this->baselines['schema:learner-profile'];
-		$this->assertSame(expected: self::SHIPPED, actual: $baseline->definition['properties']['level']);
-		$this->assertSame(expected: ['type' => 'string'], actual: $baseline->definition['properties']['code']);
-		$this->assertSame(expected: '1.5.0', actual: $baseline->appVersion);
+		$this->assertSame(self::SHIPPED, $baseline->definition['properties']['level']);
+		$this->assertSame(['type' => 'string'], $baseline->definition['properties']['code']);
+		$this->assertSame('1.5.0', $baseline->appVersion);
 
 		$remaining = $this->conflictRecords['learner-profile'];
-		$this->assertSame(expected: [self::pendingConflicts()[1]], actual: $remaining->definition['conflicts']);
-		$this->assertSame(expected: 'learniq', actual: $remaining->app);
+		$this->assertSame([self::pendingConflicts()[1]], $remaining->definition['conflicts']);
+		$this->assertSame('learniq', $remaining->app);
 
-		$this->assertCount(expectedCount: 1, haystack: $this->rows);
-		$this->assertSame(expected: ShippedConfigurationGuard::ACTION_DECIDED, actual: $this->rows[0]->getAction());
-		$this->assertSame(expected: 'admin', actual: $this->rows[0]->getUser());
+		$this->assertCount(1, $this->rows);
+		$this->assertSame(ShippedConfigurationGuard::ACTION_DECIDED, $this->rows[0]->getAction());
+		$this->assertSame('admin', $this->rows[0]->getUser());
 		$this->assertSame(
-			expected: ['schema' => 'learner-profile', 'path' => 'properties.level', 'decision' => 'accepted-shipped', 'from' => self::LOCAL, 'to' => self::SHIPPED],
-			actual: $this->rows[0]->getChanged()
+			['schema' => 'learner-profile', 'path' => 'properties.level', 'decision' => 'accepted-shipped', 'from' => self::LOCAL, 'to' => self::SHIPPED],
+			$this->rows[0]->getChanged()
 		);
 	}//end testAcceptingTakesTheShippedDefinitionAndPutsItOnTheRecord()
 
@@ -303,11 +303,11 @@ class ShippedConflictServiceTest extends TestCase {
 
 		$outcome = $this->service(schema: $schema, actor: $this->admin(), conflicts: $conflicts)->accept(schema: 'learner-profile', path: 'properties.code');
 
-		$this->assertTrue(condition: $outcome['applied']);
-		$this->assertNull(actual: $outcome['to']);
-		$this->assertSame(expected: ['level' => self::LOCAL], actual: $schema->getProperties());
-		$this->assertArrayNotHasKey(key: 'code', array: $this->baselines['schema:learner-profile']->definition['properties']);
-		$this->assertSame(expected: [], actual: $this->conflictRecords['learner-profile']->definition['conflicts']);
+		$this->assertTrue($outcome['applied']);
+		$this->assertNull($outcome['to']);
+		$this->assertSame(['level' => self::LOCAL], $schema->getProperties());
+		$this->assertArrayNotHasKey('code', $this->baselines['schema:learner-profile']->definition['properties']);
+		$this->assertSame([], $this->conflictRecords['learner-profile']->definition['conflicts']);
 	}//end testAcceptingAnUpstreamRemovalRemovesThePart()
 
 	/**
@@ -327,16 +327,16 @@ class ShippedConflictServiceTest extends TestCase {
 			$outcome = $this->service(schema: $schema, actor: $case['actor'], conflicts: self::pendingConflicts())
 				->accept(schema: 'learner-profile', path: $case['path']);
 
-			$this->assertFalse(condition: $outcome['applied']);
-			$this->assertStringContainsString(needle: $case['reason'], haystack: $outcome['reason']);
-			$this->assertNull(actual: $outcome['to']);
-			$this->assertSame(expected: self::LOCAL, actual: $schema->getProperties()['level']);
+			$this->assertFalse($outcome['applied']);
+			$this->assertStringContainsString($case['reason'], $outcome['reason']);
+			$this->assertNull($outcome['to']);
+			$this->assertSame(self::LOCAL, $schema->getProperties()['level']);
 		}
 
-		$this->assertSame(expected: [], actual: $this->written);
-		$this->assertSame(expected: [], actual: $this->baselines);
-		$this->assertSame(expected: [], actual: $this->conflictRecords);
-		$this->assertSame(expected: [], actual: $this->rows);
+		$this->assertSame([], $this->written);
+		$this->assertSame([], $this->baselines);
+		$this->assertSame([], $this->conflictRecords);
+		$this->assertSame([], $this->rows);
 	}//end testNothingIsAcceptedWithoutAnActorOrAPendingConflict()
 
 	/**

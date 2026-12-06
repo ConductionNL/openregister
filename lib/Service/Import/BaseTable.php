@@ -76,7 +76,7 @@ final class BaseTable {
 	 *
 	 * @return array<int, string> The names, in source order, each once.
 	 *
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
 	 */
 	public static function viewNames(mixed $views): array {
 		$names = [];

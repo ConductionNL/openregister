@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class JsonLdBranchesGoldenTest extends TestCase {
@@ -372,9 +373,7 @@ class JsonLdBranchesGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider nextLinkCases
-	 */
+	#[DataProvider('nextLinkCases')]
 	public function testNextLink(array $result, ?string $expected): void {
 		$doc = $this->serializer->serializeCollectionIn(
 			paginatedResult: $result + ['results' => []],

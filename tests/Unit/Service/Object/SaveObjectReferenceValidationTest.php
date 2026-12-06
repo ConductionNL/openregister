@@ -123,12 +123,10 @@ class SaveObjectReferenceValidationTest extends TestCase {
 	}//end invoke()
 
 	private function buildSchemaWithReference(mixed $validateReference = true): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId(1);
 		$schema->setSlug('referrer');
-		$schema->method('getProperties')->willReturn(
+		$schema->setProperties(
 			[
 				'organisation' => [
 					'type' => 'string',
@@ -146,9 +144,7 @@ class SaveObjectReferenceValidationTest extends TestCase {
 	 * walk `#/components/schemas/organisations` to a real ID.
 	 */
 	private function makeSchemaMapperResolvingTarget(): SchemaMapper {
-		$target = $this->getMockBuilder(Schema::class)
-			->onlyMethods([])
-			->getMock();
+		$target = new Schema();
 		$target->setId(2);
 		$target->setSlug('organisations');
 
@@ -818,12 +814,10 @@ class SaveObjectReferenceValidationTest extends TestCase {
 			schemaMapper: $this->makeSchemaMapperResolvingTarget(),
 		);
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId(1);
 		$schema->setSlug('referrer');
-		$schema->method('getProperties')->willReturn(
+		$schema->setProperties(
 			[
 				'organisation' => [
 					'type' => 'string',
@@ -863,12 +857,10 @@ class SaveObjectReferenceValidationTest extends TestCase {
 			unifiedObjectMapper: $unifiedMapper,
 		);
 
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId(1);
 		$schema->setSlug('referrer');
-		$schema->method('getProperties')->willReturn(
+		$schema->setProperties(
 			[
 				'organisation' => [
 					'type' => 'string',
@@ -923,8 +915,8 @@ class SaveObjectReferenceValidationTest extends TestCase {
 	public function testAStrictnessWithoutTheSwitchValidatesNothing(): void {
 		$unifiedMapper = $this->createMock(MagicMapper::class);
 		$unifiedMapper->expects($this->never())->method('find');
-		$schema = $this->getMockBuilder(Schema::class)->onlyMethods(['getProperties'])->getMock();
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			['organisation' => ['type' => 'string', '$ref' => '#/components/schemas/organisation', 'validationStrictness' => 'strict']]
 		);
 

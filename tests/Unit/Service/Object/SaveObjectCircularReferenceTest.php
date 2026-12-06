@@ -143,12 +143,10 @@ class SaveObjectCircularReferenceTest extends TestCase {
 	}
 
 	private function buildSchemaWithReference(): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getProperties'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId(1);
 		$schema->setSlug('parent');
-		$schema->method('getProperties')->willReturn(
+		$schema->setProperties(
 			[
 				'parent' => [
 					'type' => 'string',

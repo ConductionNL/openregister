@@ -116,8 +116,8 @@ class QualityStatisticsServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubQualityAnnotation(array $quality): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-quality' => $quality]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-quality' => $quality]);
 		$this->stubScopedSchema($schema);
 	}//end stubQualityAnnotation()
 

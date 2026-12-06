@@ -20,8 +20,15 @@ const HELD_BACK = '/apps/openregister/api/v1/archival/held-back'
 
 const fragment = readJson('src', 'manifest.d', 'archival-overview-page.json')
 const menuLayout = readJson('src', 'menu-layout.json')
-const nl = readJson('l10n', 'nl.json').translations
 const nlJs = read('l10n', 'nl.js')
+// The page's labels are frontend strings, so they live in the frontend
+// catalogue (l10n/nl.js) only; the backend nl.json no longer carries them.
+const nl = (() => {
+	let translations = {}
+	const OC = { L10N: { register: (app, t) => { translations = t } } }
+	new Function('OC', nlJs)(OC)
+	return translations
+})()
 const page = fragment.pages.find((p) => p.id === 'archival')
 const widgets = Object.fromEntries(page.config.widgets.map((w) => [w.id, w]))
 
@@ -68,7 +75,7 @@ describe('the Archival page', () => {
 		])
 	})
 
-	it('translates every label it shows into Dutch, in both catalogues', () => {
+	it('translates every label it shows into Dutch, in the frontend catalogue', () => {
 		const strings = [page.title, page.config.description, ...page.config.headerActions.flatMap((a) => [a.label, a.successMessage])]
 		for (const w of page.config.widgets) {
 			const c = w.content

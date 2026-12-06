@@ -63,7 +63,7 @@ class TransferController extends Controller {
 	 *
 	 * @var TransferRecordServiceInterface
 	 */
-	private readonly TransferRecordServiceInterface $transferRecordService;
+	private readonly TransferRecordServiceInterface $transferRecords;
 
 	/**
 	 * Background-job scheduler (dispatch execution).
@@ -106,7 +106,7 @@ class TransferController extends Controller {
 		private readonly IUserSession $userSession,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->transferRecordService = $services->transferRecords;
+		$this->transferRecords = $services->transferRecords;
 		$this->jobList = $services->jobList;
 		$this->logger = $services->logger;
 		$this->transferListService = $services->transferListService;
@@ -124,7 +124,7 @@ class TransferController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function index(): JSONResponse {
-		$lists = $this->transferRecordService->listTransferLists();
+		$lists = $this->transferRecords->listTransferLists();
 
 		return new JSONResponse(data: ['results' => $lists, 'total' => count($lists)]);
 	}//end index()
@@ -152,7 +152,7 @@ class TransferController extends Controller {
 		}
 
 		$onActiveLists = $transferRun->getObjectsOnActiveTransferLists(
-			activeTransferLists: $this->transferRecordService->listTransferLists()
+			activeTransferLists: $this->transferRecords->listTransferLists()
 		);
 
 		$results = [];
@@ -181,7 +181,7 @@ class TransferController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function show(string $id): JSONResponse {
-		$list = $this->transferRecordService->loadTransferList($id);
+		$list = $this->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -253,7 +253,7 @@ class TransferController extends Controller {
 	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
 	 */
 	private function decide(string $id, array $decision): JSONResponse {
-		$list = $this->transferRecordService->loadTransferList($id);
+		$list = $this->transferRecords->loadTransferList($id);
 		if ($list === null) {
 			return $this->notFound(id: $id);
 		}
@@ -356,7 +356,7 @@ class TransferController extends Controller {
 			);
 		}
 
-		$list = $this->transferRecordService->loadTransferList($transferListUuid);
+		$list = $this->transferRecords->loadTransferList($transferListUuid);
 		if ($list === null) {
 			return $this->notFound(id: $transferListUuid);
 		}

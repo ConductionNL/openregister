@@ -202,6 +202,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When an expression is not valid.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function assertExpressionsAreValid(array $compute): void {
 		foreach ($compute as $field => $logic) {
@@ -243,6 +245,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @param array         $items The input items.
 	 *
 	 * @return array The output items, one per input item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function reshapeEach(SetFieldsPlan $plan, array $items): array {
 		$out = [];
@@ -370,6 +374,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
+	 * FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applySet(array &$json, array $set): void {
 		foreach ($set as $field => $value) {
@@ -408,6 +415,9 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When a path segment cannot be rendered.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
+	 * FlowFieldPath is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function applyCompute(array &$json, SetFieldsPlan $plan): void {
 		foreach ($plan->compute as $field => $logic) {
@@ -431,6 +441,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @return array The expression data.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function expressionData(array $json, SetFieldsPlan $plan): array {
 		return FlowExpression::documentFor(
@@ -494,6 +506,8 @@ class SetFieldsNode extends LogicNodeBase implements IFlowNode, SetFieldsNodeInt
 	 * @throws UnexpectedValueException When the segment renders empty or introduces a dot.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowValueTemplate is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function renderSegment(string $segment, array $json): string {
 		if (str_contains($segment, '{{') === false) {

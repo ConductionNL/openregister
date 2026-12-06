@@ -113,15 +113,15 @@ class MagicMapperIdentityIndexTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(bool $identity, array $properties = ['gemeentecode', 'zaaknummer']): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'gemeentecode' => ['type' => 'string'],
 				'zaaknummer' => ['type' => 'string'],
 				'titel' => ['type' => 'string'],
 			]
 		);
-		$schema->method('getConfiguration')->willReturn(
+		$schema->setConfiguration(
 			[
 				'uniqueConstraints' => [
 					['name' => 'zaaksleutel', 'properties' => $properties, 'action' => 'refuse', 'identity' => $identity],

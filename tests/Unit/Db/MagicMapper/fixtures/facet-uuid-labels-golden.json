@@ -149,13 +149,7 @@
                     "u4": "Four"
                 }
             },
-            "warmedFields": [],
-            "uuidLabelCache": {
-                "u1": "One",
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
-            }
+            "warmedFields": []
         }
     ],
     "distributed empty": [
@@ -347,12 +341,6 @@
             "warmedFields": {
                 "facet_labels_1_2_f": true,
                 "facet_labels_1_2_g": true
-            },
-            "uuidLabelCache": {
-                "u1": "One",
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
             }
         }
     ],
@@ -517,8 +505,7 @@
             "warmedFields": {
                 "facet_labels_1_2_f": true,
                 "facet_labels_1_2_g": true
-            },
-            "uuidLabelCache": []
+            }
         }
     ],
     "distributed partial": [
@@ -711,11 +698,6 @@
             "warmedFields": {
                 "facet_labels_1_2_f": true,
                 "facet_labels_1_2_g": true
-            },
-            "uuidLabelCache": {
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
             }
         }
     ],
@@ -908,12 +890,6 @@
             "warmedFields": {
                 "facet_labels_1_2_f": true,
                 "facet_labels_1_2_g": true
-            },
-            "uuidLabelCache": {
-                "u1": "One",
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
             }
         }
     ],
@@ -1116,12 +1092,6 @@
             "warmedFields": {
                 "facet_labels_1_2_f": true,
                 "facet_labels_1_2_g": true
-            },
-            "uuidLabelCache": {
-                "u1": "One",
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
             }
         }
     ],
@@ -1329,13 +1299,7 @@
                     "u4": "Four"
                 }
             },
-            "warmedFields": [],
-            "uuidLabelCache": {
-                "u1": "One",
-                "u2": "Two",
-                "u3": "Three",
-                "u4": "Four"
-            }
+            "warmedFields": []
         }
     ],
     "no object name cache": [
@@ -1421,8 +1385,7 @@
         },
         {
             "fieldLabelCache": [],
-            "warmedFields": [],
-            "uuidLabelCache": []
+            "warmedFields": []
         }
     ],
     "nothing at all": [
@@ -1488,8 +1451,7 @@
         },
         {
             "fieldLabelCache": [],
-            "warmedFields": [],
-            "uuidLabelCache": []
+            "warmedFields": []
         }
     ]
 }

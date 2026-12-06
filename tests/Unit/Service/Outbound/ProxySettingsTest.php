@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Outbound;
 use OCA\OpenRegister\Service\Outbound\ProxySettings;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -152,9 +153,7 @@ class ProxySettingsTest extends TestCase {
 		$this->assertSame(['configured' => false], $this->settings()->describe());
 	}//end testAnUnconfiguredProxyIsDescribedAsAbsent()
 
-	/**
-	 * @dataProvider provideCredentialUrls
-	 */
+	#[DataProvider('provideCredentialUrls')]
 	public function testCredentialsAreStripped(string $url, string $expected): void {
 		$this->assertSame($expected, ProxySettings::withoutCredentials(url: $url));
 	}//end testCredentialsAreStripped()

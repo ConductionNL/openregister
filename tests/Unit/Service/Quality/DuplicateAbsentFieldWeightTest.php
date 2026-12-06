@@ -62,10 +62,10 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
-		$dismissals = $this->createMock(originalClassName: DismissedPairStore::class);
+		$this->objectService = $this->createMock(ObjectService::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
+		$registerMapper = $this->createMock(RegisterMapper::class);
+		$dismissals = $this->createMock(DismissedPairStore::class);
 		$dismissals->method('activeFor')->willReturn([]);
 
 		$register = new Register();
@@ -97,7 +97,7 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 			$this->objectService,
 			new \OCA\OpenRegister\Search\Service\Quality\DedupScoringSources(new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)), new SimilarityCalculator()),
 			$dismissals,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$this->createMock(\OCA\OpenRegister\Search\Service\Quality\TextGroupFinder::class)
 		);
 	}//end setUp()
@@ -129,8 +129,8 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 	 */
 	public function testAFieldNeitherSideHoldsDoesNotLowerTheScore(): void {
 		$this->assertSame(
-			expected: 1.0,
-			actual: $this->scoreOf(
+			1.0,
+			$this->scoreOf(
 				stored: ['requester' => 'p-1', 'title' => 'Kosten zwembad Sportpark Zuid'],
 				candidate: ['requester' => 'p-1', 'title' => 'Kosten zwembad Sportpark Zuid', 'permitApplicationRef' => '']
 			)
@@ -145,8 +145,8 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 	 */
 	public function testAFieldOneSideHoldsStillCounts(): void {
 		$this->assertSame(
-			expected: 0.65,
-			actual: $this->scoreOf(
+			0.65,
+			$this->scoreOf(
 				stored: ['requester' => 'p-1', 'title' => 'Kosten zwembad', 'permitApplicationRef' => 'OLO-1'],
 				candidate: ['requester' => 'p-1', 'title' => 'Kosten zwembad']
 			)
@@ -165,8 +165,8 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 			candidate: ['requester' => 'p-1', 'title' => 'Kosten zwembad Sportpark Zuid']
 		);
 
-		$this->assertGreaterThan(expected: 0.53, actual: $score);
-		$this->assertLessThan(expected: 0.6, actual: $score);
+		$this->assertGreaterThan(0.53, $score);
+		$this->assertLessThan(0.6, $score);
 	}//end testTheRequesterAloneWeighsAgainstTheRulesThatCompared()
 
 	/**
@@ -175,6 +175,6 @@ class DuplicateAbsentFieldWeightTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingToCompareIsNoMatch(): void {
-		$this->assertSame(expected: 0.0, actual: $this->scoreOf(stored: ['other' => 'x'], candidate: ['other' => 'x']));
+		$this->assertSame(0.0, $this->scoreOf(stored: ['other' => 'x'], candidate: ['other' => 'x']));
 	}//end testNothingToCompareIsNoMatch()
 }//end class

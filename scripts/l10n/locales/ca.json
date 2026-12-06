@@ -136,7 +136,9 @@
 		"Versions": "Same spelling and meaning in Catalan (plural of versió).",
 		"Context": "Same spelling and meaning in Catalan.",
 		"Decisions": "Same spelling and meaning in Catalan (plural of decisió is decisions).",
-		"Monumental": "Same spelling and meaning in Catalan as an adjective (here: listed as a monument)."
+		"Monumental": "Same spelling and meaning in Catalan as an adjective (here: listed as a monument).",
+		"Important:": "Native Catalan word \"important\" (adjective), spelled as in English; the colon is part of the source.",
+		"Errors": "Native Catalan plural of error (l'error, els errors); spelled the same as the English, not a loan."
 	},
 	"corrections": {
 		"Settings": "TERM-SETTINGS",

@@ -84,9 +84,9 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	/**
 	 * Schema mock whose annotation declares the object-form initial + graph.
 	 */
-	private function schema(): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+	private function schema(): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',
@@ -178,8 +178,8 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	public function testLiteralStringInitialIsNotSeeded(): void {
 		$this->mapper->expects($this->never())->method('find');
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			[
 				'x-openregister-lifecycle' => [
 					'field' => 'status',
@@ -201,8 +201,8 @@ class LifecycleSeedOnCreateTest extends TestCase {
 	public function testIncompleteInitialIsNotSeededAndPropertyNamesTheField(): void {
 		$this->mapper->method('find')->willReturn($this->parent(self::S1));
 		$seed = function (array $annotation): array {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+			$schema = new Schema();
+			$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 			return $this->sut->seedLifecycleFieldOnCreate($schema, ['caseType' => self::PARENT]);
 		};
 

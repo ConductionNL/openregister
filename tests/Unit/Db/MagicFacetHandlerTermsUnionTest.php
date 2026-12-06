@@ -198,12 +198,11 @@ class MagicFacetHandlerTermsUnionTest extends TestCase {
 	 * @return array<string, mixed> The table configuration.
 	 */
 	private function table(int $schemaId, array $properties): array {
-		$schema = $this->getMockBuilder(Schema::class)->disableOriginalConstructor()
-			->onlyMethods(['getProperties'])->addMethods(['getId'])->getMock();
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getId')->willReturn($schemaId);
-		$register = $this->getMockBuilder(Register::class)->disableOriginalConstructor()->addMethods(['getId'])->getMock();
-		$register->method('getId')->willReturn(7);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setId($schemaId);
+		$register = new Register();
+		$register->setId(7);
 
 		return ['tableName' => 'openregister_table_7_'.$schemaId, 'schema' => $schema, 'register' => $register];
 	}//end table()

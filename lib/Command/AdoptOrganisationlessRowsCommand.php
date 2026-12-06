@@ -86,6 +86,7 @@ class AdoptOrganisationlessRowsCommand extends MagicTableCommand {
 	 * @return void
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::initialize().
 	 */
 	protected function initialize(InputInterface $input, OutputInterface $output): void {
 		if ($input->getOption('apply') !== true) {

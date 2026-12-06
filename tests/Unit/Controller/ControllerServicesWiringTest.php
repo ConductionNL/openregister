@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionNamedType;
@@ -62,9 +63,8 @@ class ControllerServicesWiringTest extends TestCase {
 	 * @param class-string $class The controller.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider controllerProvider
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testEveryBundledServiceReachesTheController(string $class): void {
 		$leaves = [];
 		$args   = [];
@@ -92,7 +92,7 @@ class ControllerServicesWiringTest extends TestCase {
 		}
 
 		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $this->reaches(held: $held, leaf: $leaf), message: $class . ' loses ' . $name);
+			$this->assertTrue($this->reaches(held: $held, leaf: $leaf), $class . ' loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesTheController()
 
@@ -107,7 +107,7 @@ class ControllerServicesWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];

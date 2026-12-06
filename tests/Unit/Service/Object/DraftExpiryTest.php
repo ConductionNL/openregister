@@ -438,9 +438,8 @@ class DraftExpiryTest extends TestCase {
 	 * A schema served from an object source holds no drafts of its own; that source is never asked.
 	 */
 	public function testASchemaServedFromAnObjectSourceIsNotListed(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'view']);
-		$schema->method('getConfiguration')->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'view']]);
 		$this->schemas[5] = $schema;
 		$this->register(id: 10, slug: 'service', schemaIds: [5]);
 

@@ -252,7 +252,7 @@ class ExampleSetInstance {
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-cast-organisation-may-declare-its-quota-and-its-members
 	 */
-	private function create(array $declared, bool $active=false): array {
+	private function create(array $declared, bool $active): array {
 		try {
 			$organisation = $this->newOrganisation(declared: $declared);
 			$saved        = $this->mapper()->insert(entity: $organisation);

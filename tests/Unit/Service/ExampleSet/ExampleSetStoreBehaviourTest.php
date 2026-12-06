@@ -346,8 +346,8 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testOwnerOfReadsTheStoredOwnerOrNull(): void {
-		$owned = $this->createMock(ObjectEntity::class);
-		$owned->method('getOwner')->willReturn('esra');
+		$owned = new ObjectEntity();
+		$owned->setOwner('esra');
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ?ObjectEntity => match ($id) {
 			'owned' => $owned,
 			'gone' => null,
@@ -414,7 +414,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'gone' => throw new DoesNotExistException('gone'),
 			'null' => null,
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->expects($this->once())->method('deleteObject')->willReturn(false);
 		$store = $this->store();
@@ -427,7 +427,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	public function testAFailedReadOrDeleteIsLogged(): void {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'unreadable' => throw new RuntimeException('db down'),
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->method('deleteObject')->willThrowException(new RuntimeException('relation'));
 		$logged = [];
@@ -523,10 +523,10 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testAHeldRowStaysAndAnotherIsDeletedThroughTheRetentionPath(): void {
-		$held = $this->createMock(ObjectEntity::class);
-		$held->method('hasActiveLegalHold')->willReturn(true);
-		$free = $this->createMock(ObjectEntity::class);
-		$free->method('hasActiveLegalHold')->willReturn(false);
+		$held = new ObjectEntity();
+		$held->setRetention(['legalHold' => ['active' => true]]);
+		$free = new ObjectEntity();
+		$free->setRetention(['legalHold' => ['active' => false]]);
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ObjectEntity => ($id === 'held' ? $held : $free));
 		$this->objects->expects($this->once())->method('deleteObject')->with(
 			$this->callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'free' && $deletion->target->register === 'r' && $deletion->target->schema === 's'),

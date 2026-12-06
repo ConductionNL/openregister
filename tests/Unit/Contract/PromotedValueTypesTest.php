@@ -118,7 +118,7 @@ class PromotedValueTypesTest extends TestCase {
 		$old = self::oldName(type: $type);
 		$new = self::newName(type: $type);
 
-		$this->assertSame(expected: get_object_vars(new $new(...$args)), actual: get_object_vars(new $old(...$args)));
+		$this->assertSame(get_object_vars(new $new(...$args)), get_object_vars(new $old(...$args)));
 	}//end testBothNamesBuildEqualValues()
 
 	/**
@@ -137,10 +137,10 @@ class PromotedValueTypesTest extends TestCase {
 
 		$this->assertTrue($old->isFinal());
 		$this->assertFalse($new->isFinal());
-		$this->assertSame(expected: $new->getName(), actual: $old->getParentClass()->getName());
-		$this->assertSame(expected: $new->getConstants(), actual: $old->getConstants());
-		$this->assertSame(expected: $new->getConstructor()?->getName(), actual: $old->getConstructor()?->getName());
-		$this->assertSame(expected: $new->getName(), actual: $old->getConstructor()?->getDeclaringClass()->getName());
+		$this->assertSame($new->getName(), $old->getParentClass()->getName());
+		$this->assertSame($new->getConstants(), $old->getConstants());
+		$this->assertSame($new->getConstructor()?->getName(), $old->getConstructor()?->getName());
+		$this->assertSame($new->getName(), $old->getConstructor()?->getDeclaringClass()->getName());
 	}//end testTheOldNameIsAnEmptyFinalSubclass()
 
 	/**
@@ -151,8 +151,8 @@ class PromotedValueTypesTest extends TestCase {
 	public function testBothNamesCarryTheActingUser(): void {
 		$user = $this->createMock(IUser::class);
 
-		$this->assertSame(expected: $user, actual: (new Value\SaveActor(currentUser: $user))->currentUser);
-		$this->assertSame(expected: $user, actual: (new Contract\SaveActor(currentUser: $user))->currentUser);
+		$this->assertSame($user, (new Value\SaveActor(currentUser: $user))->currentUser);
+		$this->assertSame($user, (new Contract\SaveActor(currentUser: $user))->currentUser);
 	}//end testBothNamesCarryTheActingUser()
 
 	/**
@@ -161,18 +161,18 @@ class PromotedValueTypesTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothNamesHaveTheSameDefaults(): void {
-		$this->assertSame(expected: get_object_vars(new Contract\SavePolicy()), actual: get_object_vars(new Value\SavePolicy()));
-		$this->assertSame(expected: get_object_vars(new Contract\SaveActor()), actual: get_object_vars(new Value\SaveActor()));
-		$this->assertSame(expected: get_object_vars(new Contract\ObjectFindTarget()), actual: get_object_vars(new Value\ObjectFindTarget()));
-		$this->assertSame(expected: get_object_vars(new Contract\BulkBatchDefaults()), actual: get_object_vars(new Value\BulkBatchDefaults()));
-		$this->assertEquals(expected: get_object_vars(new Contract\ObjectSaveOptions()), actual: get_object_vars(new Value\ObjectSaveOptions()));
-		$this->assertEquals(expected: get_object_vars(new Contract\BulkSaveOptions()), actual: get_object_vars(new Value\BulkSaveOptions()));
-		$this->assertEquals(expected: get_object_vars(new Contract\LockRequest(identifier: 'a')), actual: get_object_vars(new Value\LockRequest(identifier: 'a')));
-		$this->assertSame(expected: get_object_vars(new Contract\UnlockRequest(identifier: 'a')), actual: get_object_vars(new Value\UnlockRequest(identifier: 'a')));
-		$this->assertSame(expected: get_object_vars(new Contract\ObjectFindOptions()), actual: get_object_vars(new Value\ObjectFindOptions()));
-		$this->assertEquals(expected: get_object_vars(new Contract\ObjectDeletion(uuid: 'a')), actual: get_object_vars(new Value\ObjectDeletion(uuid: 'a')));
-		$this->assertEquals(expected: get_object_vars(new Contract\ObjectPatch(objectId: 'a', data: [])), actual: get_object_vars(new Value\ObjectPatch(objectId: 'a', data: [])));
-		$this->assertSame(expected: get_object_vars(new Contract\ObjectValidationVerdict()), actual: get_object_vars(new Value\ObjectValidationVerdict()));
+		$this->assertSame(get_object_vars(new Contract\SavePolicy()), get_object_vars(new Value\SavePolicy()));
+		$this->assertSame(get_object_vars(new Contract\SaveActor()), get_object_vars(new Value\SaveActor()));
+		$this->assertSame(get_object_vars(new Contract\ObjectFindTarget()), get_object_vars(new Value\ObjectFindTarget()));
+		$this->assertSame(get_object_vars(new Contract\BulkBatchDefaults()), get_object_vars(new Value\BulkBatchDefaults()));
+		$this->assertEquals(get_object_vars(new Contract\ObjectSaveOptions()), get_object_vars(new Value\ObjectSaveOptions()));
+		$this->assertEquals(get_object_vars(new Contract\BulkSaveOptions()), get_object_vars(new Value\BulkSaveOptions()));
+		$this->assertEquals(get_object_vars(new Contract\LockRequest(identifier: 'a')), get_object_vars(new Value\LockRequest(identifier: 'a')));
+		$this->assertSame(get_object_vars(new Contract\UnlockRequest(identifier: 'a')), get_object_vars(new Value\UnlockRequest(identifier: 'a')));
+		$this->assertSame(get_object_vars(new Contract\ObjectFindOptions()), get_object_vars(new Value\ObjectFindOptions()));
+		$this->assertEquals(get_object_vars(new Contract\ObjectDeletion(uuid: 'a')), get_object_vars(new Value\ObjectDeletion(uuid: 'a')));
+		$this->assertEquals(get_object_vars(new Contract\ObjectPatch(objectId: 'a', data: [])), get_object_vars(new Value\ObjectPatch(objectId: 'a', data: [])));
+		$this->assertSame(get_object_vars(new Contract\ObjectValidationVerdict()), get_object_vars(new Value\ObjectValidationVerdict()));
 	}//end testBothNamesHaveTheSameDefaults()
 
 	/**
@@ -185,10 +185,10 @@ class PromotedValueTypesTest extends TestCase {
 		$options = new Value\ObjectSaveOptions($target, 'abc-123');
 		$lock    = new Value\LockRequest('abc-123', 'import', 60, new Value\LockRunStep('run-1', 'node-2'));
 
-		$this->assertSame(expected: $target, actual: $options->target);
-		$this->assertSame(expected: 'abc-123', actual: $options->uuid);
-		$this->assertSame(expected: 'run-1', actual: $lock->runUuid);
-		$this->assertSame(expected: 'node-2', actual: $lock->nodeId);
+		$this->assertSame($target, $options->target);
+		$this->assertSame('abc-123', $options->uuid);
+		$this->assertSame('run-1', $lock->runUuid);
+		$this->assertSame('node-2', $lock->nodeId);
 		$this->assertTrue((new Value\ObjectDeletion('abc-123', $target))->isScoped());
 	}//end testPositionalConstructionKeepsWorkingUnderTheOldName()
 
@@ -200,7 +200,7 @@ class PromotedValueTypesTest extends TestCase {
 	public function testTheInheritedMethodsAnswerTheSame(): void {
 		$errors = [['property' => 'title', 'message' => 'Required', 'rule' => 'schema']];
 
-		$this->assertSame(expected: (new Contract\ObjectValidationVerdict(errors: $errors))->jsonSerialize(), actual: (new Value\ObjectValidationVerdict(errors: $errors))->jsonSerialize());
+		$this->assertSame((new Contract\ObjectValidationVerdict(errors: $errors))->jsonSerialize(), (new Value\ObjectValidationVerdict(errors: $errors))->jsonSerialize());
 		$this->assertFalse((new Value\ObjectValidationVerdict(errors: $errors))->isValid());
 		$this->assertTrue((new Value\ObjectValidationVerdict())->isValid());
 		$this->assertFalse((new Value\ObjectDeletion(uuid: 'a'))->isScoped());
@@ -215,10 +215,10 @@ class PromotedValueTypesTest extends TestCase {
 	public function testAValueOfThePublishedNameIsAcceptedInsideTheOldValues(): void {
 		$target = new Contract\ObjectFindTarget(register: 'publications', schema: 'person');
 
-		$this->assertSame(expected: $target, actual: (new Value\ObjectSaveOptions(target: $target))->target);
-		$this->assertSame(expected: $target, actual: (new Value\ObjectDeletion(uuid: 'a', target: $target))->target);
-		$this->assertSame(expected: $target, actual: (new Value\ObjectPatch(objectId: 'a', data: [], target: $target))->target);
-		$this->assertSame(expected: $target->register, actual: Value\ObjectFindTarget::fromFindOptions(options: new Contract\ObjectFindOptions(register: 'publications'))->register);
+		$this->assertSame($target, (new Value\ObjectSaveOptions(target: $target))->target);
+		$this->assertSame($target, (new Value\ObjectDeletion(uuid: 'a', target: $target))->target);
+		$this->assertSame($target, (new Value\ObjectPatch(objectId: 'a', data: [], target: $target))->target);
+		$this->assertSame($target->register, Value\ObjectFindTarget::fromFindOptions(options: new Contract\ObjectFindOptions(register: 'publications'))->register);
 	}//end testAValueOfThePublishedNameIsAcceptedInsideTheOldValues()
 
 	/**
@@ -232,11 +232,11 @@ class PromotedValueTypesTest extends TestCase {
 		$old = Value\ObjectFindTarget::fromFindOptions(options: $options);
 		$new = Contract\ObjectFindTarget::fromFindOptions(options: $options);
 
-		$this->assertSame(expected: Value\ObjectFindTarget::class, actual: $old::class);
-		$this->assertSame(expected: Contract\ObjectFindTarget::class, actual: $new::class);
-		$this->assertSame(expected: get_object_vars($new), actual: get_object_vars($old));
-		$this->assertSame(expected: 'publications', actual: $old->register);
-		$this->assertSame(expected: 7, actual: $old->schema);
+		$this->assertSame(Value\ObjectFindTarget::class, $old::class);
+		$this->assertSame(Contract\ObjectFindTarget::class, $new::class);
+		$this->assertSame(get_object_vars($new), get_object_vars($old));
+		$this->assertSame('publications', $old->register);
+		$this->assertSame(7, $old->schema);
 	}//end testTheNamedConstructorReturnsTheClassItIsCalledOn()
 
 	/**

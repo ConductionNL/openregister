@@ -23,7 +23,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ final class HandoffAnnotationEntry {
 	 *
 	 * @var string
 	 */
-	private const ID_PATTERN = '/^[a-z0-9][a-z0-9-]*$/';
+	private const ID_PATTERN = '/^[a-z0-9][a-z0-9-]*$/D';
 
 	/**
 	 * Constructor.

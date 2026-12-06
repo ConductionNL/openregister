@@ -1621,7 +1621,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$field = substr($header, 0, $underscore);
 		$long = substr($header, $underscore + 1);
 		if ($field === '' || $long === ''
-			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/', $long) !== 1
+			|| preg_match('/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D', $long) !== 1
 		) {
 			return null;
 		}

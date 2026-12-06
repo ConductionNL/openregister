@@ -37,9 +37,9 @@ class ObjectActionSelfAssignShapeTest extends TestCase {
 	public function testAWellFormedSelfAssignPasses(): void {
 		$body = ['selfAssign' => ['field' => 'behandelaar']];
 
-		$this->assertSame(expected: [], actual: ObjectActionSelfAssignShape::refusals(key: 'oppakken', definition: $body));
+		$this->assertSame([], ObjectActionSelfAssignShape::refusals(key: 'oppakken', definition: $body));
 		$synced = $body + ['mode' => 'sync', 'label' => 'Oppakken'];
-		$this->assertSame(expected: [], actual: ObjectActionSelfAssignShape::refusals(key: 'oppakken', definition: $synced));
+		$this->assertSame([], ObjectActionSelfAssignShape::refusals(key: 'oppakken', definition: $synced));
 	}//end testAWellFormedSelfAssignPasses()
 
 	/**
@@ -53,7 +53,7 @@ class ObjectActionSelfAssignShapeTest extends TestCase {
 	 */
 	#[DataProvider('malformed')]
 	public function testAMalformedSelfAssignIsRefused(string $key, array $definition, string $refusal): void {
-		$this->assertSame(expected: [$refusal], actual: ObjectActionSelfAssignShape::refusals(key: $key, definition: $definition));
+		$this->assertSame([$refusal], ObjectActionSelfAssignShape::refusals(key: $key, definition: $definition));
 	}//end testAMalformedSelfAssignIsRefused()
 
 	/**
@@ -92,9 +92,9 @@ class ObjectActionSelfAssignShapeTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFieldIsNonBlankText(): void {
-		$this->assertSame(expected: 'behandelaar', actual: ObjectActionSelfAssignShape::fieldOf(body: ['field' => 'behandelaar']));
-		$this->assertNull(actual: ObjectActionSelfAssignShape::fieldOf(body: ['field' => '']));
-		$this->assertNull(actual: ObjectActionSelfAssignShape::fieldOf(body: ['field' => 12]));
-		$this->assertNull(actual: ObjectActionSelfAssignShape::fieldOf(body: []));
+		$this->assertSame('behandelaar', ObjectActionSelfAssignShape::fieldOf(body: ['field' => 'behandelaar']));
+		$this->assertNull(ObjectActionSelfAssignShape::fieldOf(body: ['field' => '']));
+		$this->assertNull(ObjectActionSelfAssignShape::fieldOf(body: ['field' => 12]));
+		$this->assertNull(ObjectActionSelfAssignShape::fieldOf(body: []));
 	}//end testTheFieldIsNonBlankText()
 }//end class

@@ -89,6 +89,15 @@
             "message": "Notification \"rule-event-underscore\" app event \"booking.con_firmed\" must be namespaced with a dot and start lowercase (e.g. \"booking.confirmed\", \"lifecycle.optIn\"), so it can never collide with a reserved trigger type."
         }
     ],
+    "event-trailing-newline": [
+        {
+            "code": "notification-bad-app-event",
+            "ruleKey": "rule-event-trailing-newline",
+            "field": "trigger",
+            "value": "booking.confirmed\n",
+            "message": "Notification \"rule-event-trailing-newline\" app event \"booking.confirmed\n\" must be namespaced with a dot and start lowercase (e.g. \"booking.confirmed\", \"lifecycle.optIn\"), so it can never collide with a reserved trigger type."
+        }
+    ],
     "event-object-ok": [],
     "event-object-empty": [
         {

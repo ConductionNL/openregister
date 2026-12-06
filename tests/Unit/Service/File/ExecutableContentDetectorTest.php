@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -48,9 +49,7 @@ class ExecutableContentDetectorTest extends TestCase {
 	// matchExecutableSignature — universal, unchanged by the #2776 scoping
 	// =========================================================================
 
-	/**
-	 * @dataProvider executableSignatureProvider
-	 */
+	#[DataProvider('executableSignatureProvider')]
 	public function testMatchExecutableSignature(string $content, ?string $expected): void {
 		$this->assertSame($expected, $this->detector->matchExecutableSignature($content));
 	}//end testMatchExecutableSignature()
@@ -96,9 +95,7 @@ class ExecutableContentDetectorTest extends TestCase {
 	// sniffBinaryContentType
 	// =========================================================================
 
-	/**
-	 * @dataProvider sniffProvider
-	 */
+	#[DataProvider('sniffProvider')]
 	public function testSniffBinaryContentType(string $content, ?string $expected): void {
 		$this->assertSame($expected, $this->detector->sniffBinaryContentType($content));
 	}//end testSniffBinaryContentType()
@@ -152,9 +149,7 @@ class ExecutableContentDetectorTest extends TestCase {
 	// hasAlwaysScannedExtension
 	// =========================================================================
 
-	/**
-	 * @dataProvider extensionProvider
-	 */
+	#[DataProvider('extensionProvider')]
 	public function testHasAlwaysScannedExtension(string $fileName, bool $expected): void {
 		$this->assertSame($expected, $this->detector->hasAlwaysScannedExtension($fileName));
 	}//end testHasAlwaysScannedExtension()
@@ -194,9 +189,7 @@ class ExecutableContentDetectorTest extends TestCase {
 		$this->assertFalse($this->detector->containsEmbeddedPhpTag($content, 'Gegevens weergeven.PNG'));
 	}//end testRealPngReproducerIsNotFlagged()
 
-	/**
-	 * @dataProvider embeddedPhpProvider
-	 */
+	#[DataProvider('embeddedPhpProvider')]
 	public function testContainsEmbeddedPhpTag(string $content, string $fileName, bool $expected): void {
 		$this->assertSame($expected, $this->detector->containsEmbeddedPhpTag($content, $fileName));
 	}//end testContainsEmbeddedPhpTag()

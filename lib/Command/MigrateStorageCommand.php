@@ -251,8 +251,8 @@ class MigrateStorageCommand extends Command {
 		$output->writeln('');
 		$output->writeln('<info>OpenRegister Storage Migration</info>');
 		$output->writeln('================================');
-		$output->writeln('  Register: <comment>' . $register->getName() . '</comment> (ID: ' . $register->getId() . ')');
-		$output->writeln('  Schema:   <comment>' . $schema->getName() . '</comment> (ID: ' . $schema->getId() . ')');
+		$output->writeln('  Register: <comment>' . $register->getTitle() . '</comment> (ID: ' . $register->getId() . ')');
+		$output->writeln('  Schema:   <comment>' . $schema->getTitle() . '</comment> (ID: ' . $schema->getId() . ')');
 		$output->writeln('');
 	}//end writeHeader()
 

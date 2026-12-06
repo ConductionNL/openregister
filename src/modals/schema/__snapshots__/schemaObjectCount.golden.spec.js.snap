@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`DeleteSchemaObjects object count counts the objects of the schema on mount 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
 <slot-default>Cancel</slot-default>
@@ -20,7 +20,7 @@ exports[`DeleteSchemaObjects object count counts the objects of the schema on mo
 </slot-actions>
 <slot-default>
 <div>
-<p>Are you sure you want to delete<strong>all objects</strong>in the schema<strong>Books</strong>?</p>
+<p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
 <div class="deletion-warning-section">
 </div>
 <div class="object-count-info">
@@ -36,7 +36,7 @@ exports[`DeleteSchemaObjects object count counts the objects of the schema on mo
 `;
 
 exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] = `
-"<x-ncdialog name="Delete Schema Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
 <slot-actions>
 <x-ncbutton>
 <slot-default>Cancel</slot-default>
@@ -48,7 +48,7 @@ exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] =
 </slot-actions>
 <slot-default>
 <div>
-<p>Are you sure you want to delete<strong>all objects</strong>in the schema<strong>Books</strong>?</p>
+<p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
 <div class="no-objects-info">
 <x-schemastatsblock objectcount="0" objectstats="null" loading="false" failed="true" title="t:Objects in schema">
 </x-schemastatsblock>
@@ -58,6 +58,66 @@ exports[`DeleteSchemaObjects object count marks a failed count and logs it 1`] =
 </x-ncdialog>"
 `;
 
-exports[`ValidateSchema object count counts the objects of the schema on mount 1`] = `""`;
+exports[`ValidateSchema object count counts the objects of the schema on mount 1`] = `
+"<x-ncdialog name="t:Validate Objects" size="large" noclose="">
+<slot-actions>
+<x-ncbutton>
+<slot-default>t:Cancel</slot-default>
+<slot-icon>
+<x-cancel size="20">
+</x-cancel>
+</slot-icon>
+</x-ncbutton>
+</slot-actions>
+<slot-default>
+<div class="confirmation-container">
+<div class="object-count-section">
+<x-schemastatsblock objectcount="12" objectstats="{&quot;total&quot;:12,&quot;deleted&quot;:2,&quot;invalid&quot;:1}" loading="false" failed="false" title="t:Objects to be validated">
+</x-schemastatsblock>
+</div>
+<div class="steps-section">
+<h4>t:Validation steps:</h4>
+<ol class="steps-list">
+<li>t:Retrieve all objects for this schema</li>
+<li>t:Validate each object against the schema definition</li>
+<li>t:Check required fields and data types</li>
+<li>t:Verify format constraints and patterns</li>
+<li>t:Generate detailed validation results</li>
+</ol>
+</div>
+</div>
+</slot-default>
+</x-ncdialog>"
+`;
 
-exports[`ValidateSchema object count marks a failed count and logs it 1`] = `""`;
+exports[`ValidateSchema object count marks a failed count and logs it 1`] = `
+"<x-ncdialog name="t:Validate Objects" size="large" noclose="">
+<slot-actions>
+<x-ncbutton>
+<slot-default>t:Cancel</slot-default>
+<slot-icon>
+<x-cancel size="20">
+</x-cancel>
+</slot-icon>
+</x-ncbutton>
+</slot-actions>
+<slot-default>
+<div class="confirmation-container">
+<div class="object-count-section">
+<x-schemastatsblock objectcount="0" objectstats="null" loading="false" failed="true" title="t:Objects to be validated">
+</x-schemastatsblock>
+</div>
+<div class="steps-section">
+<h4>t:Validation steps:</h4>
+<ol class="steps-list">
+<li>t:Retrieve all objects for this schema</li>
+<li>t:Validate each object against the schema definition</li>
+<li>t:Check required fields and data types</li>
+<li>t:Verify format constraints and patterns</li>
+<li>t:Generate detailed validation results</li>
+</ol>
+</div>
+</div>
+</slot-default>
+</x-ncdialog>"
+`;

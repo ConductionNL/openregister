@@ -453,7 +453,7 @@ final class BulkJobExecutorTest extends TestCase {
 				function (ObjectEntity $object, string $action, array $ctx = [], ?string $actorId = null, ?string $actorName = null) use (&$context) {
 					$context = ['action' => $action, 'context' => $ctx, 'actor' => $actorId];
 
-					return $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+					return new \OCA\OpenRegister\Db\AuditTrail();
 				}
 			));
 

@@ -42,6 +42,15 @@ use RuntimeException;
  * @version   GIT: <git_id>
  * @link      https://OpenRegister.app
  *
+ * @method string|null getName()
+ * @method void setName(?string $name)
+ * @method string|null getMethod()
+ * @method void setMethod(?string $method)
+ * @method string|null getTargetType()
+ * @method void setTargetType(?string $targetType)
+ * @method string|null getTargetId()
+ * @method void setTargetId(?string $targetId)
+ *
  * @SuppressWarnings(PHPMD.TooManyFields) Domain entity requires many fields for complete endpoint configuration
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class

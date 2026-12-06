@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ final class HandoffSuccessUpdateChecks {
 	 *
 	 * @return array<int, array{code: string, message: string}> The success-update errors.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: `onSuccess.set` names a property missing from the source schema)
 	 */
 	public function errors(HandoffAnnotationEntry $entry): array {

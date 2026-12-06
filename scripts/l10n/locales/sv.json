@@ -135,6 +135,8 @@
 		"Diagram": "The native word for a drawn diagram is spelled identically to English.",
 		"Polygon": "Swedish uses 'polygon' for the shape; QGIS sv renders it identically.",
 		"Multipolygon": "Swedish GIS uses 'multipolygon'; QGIS sv renders it identically.",
-		"Session": "Swedish uses the same word for a login or browser session; Nextcloud core sv renders it identically."
+		"Session": "Swedish uses the same word for a login or browser session; Nextcloud core sv renders it identically.",
+		"Administration": "Menu section label. 'Administration' is the standard Swedish word for administration, spelled the same as the English.",
+		"Integration": "Menu section label. 'Integration' is the standard Swedish word, spelled the same as the English."
 	}
 }

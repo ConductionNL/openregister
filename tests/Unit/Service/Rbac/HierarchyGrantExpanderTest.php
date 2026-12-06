@@ -134,11 +134,8 @@ class HierarchyGrantExpanderTest extends TestCase {
 	 * @return Schema The schema.
 	 */
 	private function schema(?array $hierarchy): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getConfiguration'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn(
+		$schema = new Schema();
+		$schema->setConfiguration(
 			$hierarchy === null ? [] : [HierarchyGrantExpander::ANNOTATION => $hierarchy]
 		);
 

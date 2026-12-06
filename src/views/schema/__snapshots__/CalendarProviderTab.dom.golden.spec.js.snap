@@ -25,17 +25,17 @@ exports[`CalendarProviderTab renders saving 1`] = `
     </x-nccolorpicker>
   </div><!-- DTSTART field -->
   <div class="fieldRow"><label for="cal-dtstart">Start Date Field *</label>
-    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Local Config Dtstart" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start Date Field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- DTEND field -->
   <div class="fieldRow"><label for="cal-dtend">End Date Field</label>
-    <x-ncselect id="cal-dtend" inputlabel="Local Config Dtend" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-dtend" inputlabel="End Date Field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- Title template -->
   <div class="fieldRow"><label for="cal-title">Title Template *</label>
     <x-nctextfield id="cal-title" modelvalue="{title}" placeholder="{property} - {other}" data-on="onUpdate:modelValue"></x-nctextfield><small class="hint">Available placeholders: <span class="placeholder">{start}</span><span class="placeholder">{place}</span></small>
   </div><!-- Description template -->
   <div class="fieldRow"><label for="cal-desc">Description Template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
   <div class="fieldRow"><label for="cal-location">Location Field</label>
-    <x-ncselect id="cal-location" inputlabel="Local Config Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-location" inputlabel="Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- All day toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch indeterminate="true" type="switch" data-on="onUpdate:modelValue">
@@ -91,17 +91,17 @@ exports[`CalendarProviderTab renders switched on 1`] = `
     </x-nccolorpicker>
   </div><!-- DTSTART field -->
   <div class="fieldRow"><label for="cal-dtstart">Start Date Field *</label>
-    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Local Config Dtstart" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-dtstart" modelvalue="start" inputlabel="Start Date Field" options="start" placeholder="Select a date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- DTEND field -->
   <div class="fieldRow"><label for="cal-dtend">End Date Field</label>
-    <x-ncselect id="cal-dtend" inputlabel="Local Config Dtend" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-dtend" inputlabel="End Date Field" options="start" placeholder="Optional end date property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- Title template -->
   <div class="fieldRow"><label for="cal-title">Title Template *</label>
     <x-nctextfield id="cal-title" modelvalue="{title}" placeholder="{property} - {other}" data-on="onUpdate:modelValue"></x-nctextfield><small class="hint">Available placeholders: <span class="placeholder">{start}</span><span class="placeholder">{place}</span></small>
   </div><!-- Description template -->
   <div class="fieldRow"><label for="cal-desc">Description Template</label><textarea id="cal-desc" class="ncTextarea" rows="3" placeholder="Optional event description template"></textarea></div><!-- Location field -->
   <div class="fieldRow"><label for="cal-location">Location Field</label>
-    <x-ncselect id="cal-location" inputlabel="Local Config Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
+    <x-ncselect id="cal-location" inputlabel="Location Field" options="start,place" placeholder="Optional location property" data-on="onUpdate:modelValue"></x-ncselect>
   </div><!-- All day toggle -->
   <div class="fieldRow">
     <x-nccheckboxradioswitch indeterminate="true" type="switch" data-on="onUpdate:modelValue">

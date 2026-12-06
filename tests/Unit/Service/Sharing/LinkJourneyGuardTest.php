@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -192,9 +193,7 @@ class LinkJourneyGuardTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unfit
-	 */
+	#[DataProvider('unfit')]
 	public function testAJourneyThatDoesNotFitTheObjectIsRefused(?array $body, string $message): void {
 		$this->journeyBody = $body;
 		$this->permissions->method('hasPermission')->willReturn(true);

@@ -115,7 +115,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return CapacityPolicy
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function capacityPolicy(): CapacityPolicy;
 
@@ -124,7 +124,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-1-1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1-1
 	 */
 	public function officialsSource(): ?array;
 
@@ -133,7 +133,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return array<string, string>|null The source and its purpose.
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegister(): ?array;
 
@@ -142,7 +142,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function personRegisterBoost(): float;
 
@@ -151,7 +151,7 @@ interface RedactionSettingsInterface {
 	 *
 	 * @return array<string, string>|null
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.1
 	 */
 	public function placeRegister(): ?array;
 }//end interface

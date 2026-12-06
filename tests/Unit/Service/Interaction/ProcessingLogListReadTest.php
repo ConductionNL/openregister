@@ -83,13 +83,13 @@ class ProcessingLogListReadTest extends TestCase {
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturnCallback(
 			function ($id): Schema {
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn(($this->schemaConfig[(string)$id] ?? []));
+				$schema = new Schema();
+				$schema->setConfiguration(($this->schemaConfig[(string)$id] ?? []));
 				return $schema;
 			}
 		);
-		$register = $this->createMock(Register::class);
-		$register->method('getConfiguration')->willReturn([]);
+		$register = new Register();
+		$register->setConfiguration([]);
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn($register);
 

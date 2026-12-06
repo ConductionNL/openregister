@@ -72,7 +72,7 @@ interface MappingServiceInterface {
 	 *
 	 * @throws \Twig\Error\Error When the template does not parse or render
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-mapping/spec.md#requirement-one-mapping-engine
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-one-mapping-engine
 	 */
 	public function renderTemplateString(string $template, array $context = []): string;
 }//end interface

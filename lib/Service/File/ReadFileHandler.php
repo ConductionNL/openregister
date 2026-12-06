@@ -207,11 +207,11 @@ class ReadFileHandler {
 	 * @param Folder|null $folder The object folder.
 	 * @param string      $file   The file name or path.
 	 *
-	 * @return Node|null The node, or null without a folder or when neither path exists.
+	 * @return File|null The file, or null without a folder, when neither path exists or when it is a folder.
 	 *
 	 * @throws NotPermittedException If the session cannot read the node.
 	 */
-	private function fileInFolderByPath(?Folder $folder, string $file): ?Node {
+	private function fileInFolderByPath(?Folder $folder, string $file): ?File {
 		$pathInfo = $this->fileService->extractFileNameFromPath($file);
 		if ($folder instanceof Folder === false) {
 			return null;
@@ -219,7 +219,7 @@ class ReadFileHandler {
 
 		// First try with just the filename, then with the full path.
 		$node = ($this->nodeAt(folder: $folder, path: $pathInfo['fileName']) ?? $this->nodeAt(folder: $folder, path: $pathInfo['cleanPath']));
-		if ($node === null) {
+		if ($node instanceof File === false) {
 			return null;
 		}
 

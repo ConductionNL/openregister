@@ -73,9 +73,9 @@ class ExactMultipleOfKeywordTest extends TestCase {
 
 		$result = $validator->validate($data, $schema);
 
-		self::assertSame(expected: $expected, actual: $result->isValid());
+		self::assertSame($expected, $result->isValid());
 		if ($expected === false) {
-			self::assertSame(expected: 'multipleOf', actual: $result->error()?->subErrors()[0]?->keyword() ?? $result->error()?->keyword());
+			self::assertSame('multipleOf', $result->error()?->subErrors()[0]?->keyword() ?? $result->error()?->keyword());
 		}
 	}//end testValidatorJudgesMultiplesExactly()
 
@@ -85,7 +85,7 @@ class ExactMultipleOfKeywordTest extends TestCase {
 	 * @return void
 	 */
 	public function testIsMultipleOfComparesDecimalsNotFloats(): void {
-		self::assertTrue(condition: ExactMultipleOfKeyword::isMultipleOf(value: 1234.56, divisor: 0.01));
-		self::assertFalse(condition: ExactMultipleOfKeyword::isMultipleOf(value: 1234.561, divisor: 0.01));
+		self::assertTrue(ExactMultipleOfKeyword::isMultipleOf(value: 1234.56, divisor: 0.01));
+		self::assertFalse(ExactMultipleOfKeyword::isMultipleOf(value: 1234.561, divisor: 0.01));
 	}//end testIsMultipleOfComparesDecimalsNotFloats()
 }//end class

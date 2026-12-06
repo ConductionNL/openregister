@@ -34,6 +34,7 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -94,7 +95,7 @@ class ObjectsControllerTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->writeRequestDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// resolveRegisterSchemaRef() reuses the entities resolved by
@@ -1224,8 +1225,8 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
-		$this->assertSame(expected: ['error' => 'Not Found'], actual: $result->getData());
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Not Found'], $result->getData());
 	}//end testShowAnswers404ForAnObjectOfAnotherSchema()
 
 	/**
@@ -1240,7 +1241,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
+		$this->assertSame(404, $result->getStatus());
 	}//end testShowAnswers404ForAnObjectOfAnotherRegister()
 
 	/**
@@ -1255,7 +1256,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowAnswersAnObjectOfTheAskedSchema()
 
 	/**
@@ -1268,7 +1269,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowKeepsAnObjectWithoutARecordedSchema()
 
 	public function testShowReturns404WhenObjectNotFound(): void {
@@ -5449,13 +5450,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * A move hands both ends and the actor over, and says 422 when the object does not fit.
 	 *
-	 * @dataProvider moveOutcomes
 	 *
 	 * @param bool $moved    Whether the object moved.
 	 * @param int  $expected The status.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('moveOutcomes')]
 	public function testMoveHandsOverBothEnds(bool $moved, int $expected): void {
 		$object = $this->prepareMove(['targetRegister' => ' r ', 'targetSchema' => 's']);
 		$registers = ['a' => new \OCA\OpenRegister\Db\Register(), 'r' => new \OCA\OpenRegister\Db\Register()];
@@ -5562,13 +5563,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An incomplete migration is refused with the first thing it misses.
 	 *
-	 * @dataProvider incompleteMigrations
 	 *
 	 * @param array  $params   The request.
 	 * @param string $expected The refusal.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteMigrations')]
 	public function testMigrateRefusals(array $params, string $expected): void {
 		$this->request->method('getParams')->willReturn($params);
 		$this->objectService->expects($this->never())->method('migrate');
@@ -5610,13 +5611,13 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An incomplete merge is refused.
 	 *
-	 * @dataProvider incompleteMerges
 	 *
 	 * @param array  $params   The request.
 	 * @param string $expected The refusal.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('incompleteMerges')]
 	public function testMergeRefusals(array $params, string $expected): void {
 		$this->request->method('getParams')->willReturn($params);
 		$this->objectService->expects($this->never())->method('mergeObjects');
@@ -5706,7 +5707,6 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * Every delete failure keeps its status and body.
 	 *
-	 * @dataProvider deleteFailures
 	 *
 	 * @param \Throwable $failure  The failure.
 	 * @param int        $status   The status.
@@ -5714,6 +5714,7 @@ class ObjectsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('deleteFailures')]
 	public function testDestroyFailureAnswers(\Throwable $failure, int $status, mixed $expected): void {
 		$this->objectService->method('deleteObject')->willThrowException($failure);
 

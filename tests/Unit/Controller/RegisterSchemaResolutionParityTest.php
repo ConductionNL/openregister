@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\BulkController;
 use OCA\OpenRegister\Controller\ObjectsController;
 use OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use OCA\OpenRegister\Tests\Unit\Architecture\ControllerSources;
@@ -54,10 +55,10 @@ class RegisterSchemaResolutionParityTest extends TestCase {
 	 *
 	 * @param string $controller the controller class
 	 *
-	 * @dataProvider controllerProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('controllerProvider')]
 	public function testEveryResolvingControllerUsesTheSharedTrait(string $controller): void {
 		$traits = [];
 		for ($class = new ReflectionClass($controller); $class !== false; $class = $class->getParentClass()) {

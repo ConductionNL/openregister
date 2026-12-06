@@ -44,8 +44,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithDatetimeReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1, 'uuid' => 'uuid-123']);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'datetime' => '2024-01-01T00:00:00',
@@ -58,8 +57,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithAuditTrailIdReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1]);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'auditTrailId' => 42,
@@ -72,8 +70,7 @@ class RevertControllerTest extends TestCase {
 	}
 
 	public function testRevertWithVersionReturnsSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('jsonSerialize')->willReturn(['id' => 1]);
+		$object = new ObjectEntity();
 
 		$this->request->method('getParams')->willReturn([
 			'version' => '1.0.0',

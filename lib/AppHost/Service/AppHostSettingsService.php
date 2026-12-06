@@ -587,6 +587,8 @@ class AppHostSettingsService {
 	 * @SuppressWarnings(PHPMD.StaticAccess)
 	 *
 	 * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function loadConfiguration(bool $force = false): array {
 		if ($this->isOpenRegisterAvailable() === false) {

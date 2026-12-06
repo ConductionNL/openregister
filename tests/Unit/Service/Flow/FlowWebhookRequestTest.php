@@ -19,7 +19,7 @@ use PHPUnit\Framework\TestCase;
  * flow reads an id from it the same way whether the run was triggered or started
  * by hand with the same context.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-trigger-binds-the-incoming-request
  */
 class FlowWebhookRequestTest extends TestCase {
 

@@ -2585,11 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper porta numurs (neobligāts, noklusējuma vērtība 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F NEATGRIEZENISKAS DZĒŠANAS BRĪDINĀJUMS \\u26A0\\uFE0F\n\nJūs gatavojaties NEATGRIEZENISKI dzēst VISUS shēmas \"{schema}\" objektus:\n\n\\u2022 Aktīvie objekti: {active}\n\\u2022 Mīksti dzēstie objekti: {deleted}\n\\u2022 Kopā: {total}\n\nŠie objekti tiks pilnībā noņemti no datubāzes un NEVARĒS tikt atjaunoti.\n\nVai esat pilnīgi pārliecināts?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F NEATGRIEZENISKAS DZĒŠANAS BRĪDINĀJUMS \\u26A0\\uFE0F\n\nJūs gatavojaties NEATGRIEZENISKI dzēst {count} mīksti dzēstos shēmas \"{schema}\" objektus.\n\nŠie objekti tiks pilnībā noņemti no datubāzes un NEVARĒS tikt atjaunoti.\n\nVai esat pilnīgi pārliecināts?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n ierakstam vēl nav jaucējkoda",
-            "%n ierakstiem vēl nav jaucējkoda",
-            "%n ierakstu vēl nav jaucējkoda"
-        ],
         "across {count} registers": "{count} reģistros",
         "and accessible to all users in selected groups (or all users if no groups selected).": "un pieejams visiem lietotājiem atlasītajās grupās (vai visiem lietotājiem, ja nav atlasīta neviena grupa).",
         "and add the files there.": "un pievienojiet failus tur.",
@@ -2757,81 +2752,6 @@
         "Open Flows in the menu": "Atveriet Plūsmas izvēlnē",
         "Copied": "Nokopēts",
         "Creating…": "Notiek izveide…",
-        "_object_::_objects_": [
-            "objekts",
-            "objekti",
-            "objektu"
-        ],
-        "_log_::_logs_": [
-            "žurnāls",
-            "žurnāli",
-            "žurnālu"
-        ],
-        "_file_::_files_": [
-            "fails",
-            "faili",
-            "failu"
-        ],
-        "_register_::_registers_": [
-            "reģistrs",
-            "reģistri",
-            "reģistru"
-        ],
-        "_schema_::_schemas_": [
-            "shēma",
-            "shēmas",
-            "shēmu"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} shēma",
-            "{count} shēmas",
-            "{count} shēmu"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "trūkst %n reģistra",
-            "trūkst %n reģistru",
-            "trūkst %n reģistru"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n ir novecojis",
-            "%n ir novecojuši",
-            "%n ir novecojuši"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n deklarēts kopā",
-            "%n deklarēti kopā",
-            "%n deklarētu kopā"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-pasts",
-            "{count} e-pasti",
-            "{count} e-pastu"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Dzēst {count} objektu",
-            "Dzēst {count} objektus",
-            "Dzēst {count} objektu"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekts veiksmīgi dzēsts",
-            "Objekti veiksmīgi dzēsti",
-            "Objekti veiksmīgi dzēsti"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Iztīrīt {count} objektu no datubāzes",
-            "Iztīrīt {count} objektus no datubāzes",
-            "Iztīrīt {count} objektu no datubāzes"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Atjaunot {count} objektu",
-            "Atjaunot {count} objektus",
-            "Atjaunot {count} objektu"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Veiksmīgi atjaunots {count} objekts",
-            "Veiksmīgi atjaunoti {count} objekti",
-            "Veiksmīgi atjaunoti {count} objekti"
-        ],
         "A message identity the notification subsystem resolves.": "Ziņojuma identitāte, ko atrisina paziņojumu sistēma.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Aprēķinātie brīvdienu noteikumi. Veids fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Veids easter: {offset, name}, nobīde dienās no Lieldienu svētdienas. Veids observedShift: fiksēts datums ar obligātu pārcelšanu.",
         "Date": "Datums",
@@ -2920,11 +2840,6 @@
         "Open settings": "Atvērt iestatījumus",
         "Add integration": "Pievienot integrāciju",
         "Last checked": "Pēdējoreiz pārbaudīts",
-        "_%n day left_::_%n days left_": [
-            "Atlikusi %n diena",
-            "Atlikušas %n dienas",
-            "Atlikušas %n dienu"
-        ],
         "A date every year": "Datums katru gadu",
         "Accept only the most specific value": "Pieņemt tikai visspecifiskāko vērtību",
         "Add a calendar": "Pievienot kalendāru",
@@ -3277,26 +3192,6 @@
         "Whether this survey is being sent.": "Vai šī aptauja tiek izsūtīta.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kurš atbildēja. Anonīmā aptaujā tā pilnībā nav, nevis ir tukša.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Kāpēc tas nekad netika nosūtīts, vārdiem. Bloķēts stāvoklis bez iemesla ir robs, ko neviens nespēj izskaidrot.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n fona uzdevumu nereģistrē iznākumu, tāpēc šis saraksts nevar parādīt, kā tiem klājās.",
-            "%n fona uzdevums nereģistrē iznākumu, tāpēc šis saraksts nevar parādīt, kā tam klājās.",
-            "%n fona uzdevumi nereģistrē iznākumu, tāpēc šis saraksts nevar parādīt, kā tiem klājās."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n prasa uzmanību.",
-            "%n prasa uzmanību.",
-            "%n prasa uzmanību."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n platformas notikumu nav teksta. Tie nostrādā, nepasakot neko.",
-            "%n platformas notikumam nav teksta. Tas nostrādā, nepasakot neko.",
-            "%n platformas notikumiem nav teksta. Tie nostrādā, nepasakot neko."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Saskaitīts pēdējās %n stundās.",
-            "Saskaitīts pēdējā %n stundā.",
-            "Saskaitīts pēdējās %n stundās."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Saite ļauj kādam bez konta piekļūt šim objektam. Tā beidzas izvēlētajā datumā, un katra izmantošana tiek reģistrēta.",
         "Access links": "Piekļuves saites",
         "Comment": "Komentārs",
@@ -3335,7 +3230,55 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Jūsu audita pieraksta eksports ar %1$s ierakstiem saglabāts %2$s%3$s.",
         "Open Files": "Atvērt Datnes",
         "Its ancestor %1$s has appraisal %2$s": "Tā priekštecim %1$s ir novērtējums %2$s",
-        "Its ancestor %s could not be read": "Tā priekšteci %s nevarēja nolasīt"
+        "Its ancestor %s could not be read": "Tā priekšteci %s nevarēja nolasīt",
+        "OpenRegister operations": "OpenRegister darbība",
+        "Only administrators see the OpenRegister operations figures.": "OpenRegister darbības rādītājus redz tikai administratori.",
+        "Server errors in the last %s minutes": "Servera kļūdas pēdējās %s minūtēs",
+        "no requests": "nav pieprasījumu",
+        "Average response time in the last %s minutes": "Vidējais atbildes laiks pēdējās %s minūtēs",
+        "No OpenRegister figures are available yet.": "OpenRegister rādītāju vēl nav.",
+        "OpenRegister error rate is over its alert threshold": "OpenRegister kļūdu īpatsvars pārsniedz brīdinājuma slieksni",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% pieprasījumu pēdējās %2$s minūtēs beidzās ar servera kļūdu; slieksnis ir %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "OpenRegister atbildes laiks pārsniedz brīdinājuma slieksni",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Atbildes laiks 95. procentilē pēdējās %1$s minūtēs bija %2$s ms; slieksnis ir %3$s ms.",
+        "This file changed after it was published and is not served": "Šis fails pēc publicēšanas ir mainīts un netiek izsniegts",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Shēma “%1$s” ir mainīta tā, ka tas var sabojāt tavu tās lietošanu (versija %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Nesaderīgas izmaiņas shēmā “%1$s” ieviestas kā versija %2$s. Pirms nākamā izsaukuma pārbaudi izmaiņu žurnālu.",
+        "Note from the administrator: %s": "Administratora piezīme: %s",
+        "Open changelog": "Atvērt izmaiņu žurnālu",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Tavi saglabātie skati un objekti, kuriem seko. Paši objekti paliek tavā organizācijā.",
+        "Scheduled report \"%s\"": "Ieplānotā atskaite “%s”",
+        "all schemas": "visas shēmas",
+        "Source: %1$s / %2$s.": "Avots: %1$s / %2$s.",
+        "Schedule: %s.": "Grafiks: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksports (%1$s) pārsniedz e-pasta pielikumu %2$s MB ierobežojumu un netika pievienots. Tā vietā tas saglabāts tavās Nextcloud datnēs: %3$s%4$s.",
+        "LICENSE_PLATE": "NUMURZĪME",
+        "New note on \"%1$s\"": "Jauna piezīme pie “%1$s”",
+        "New note on \"%1$s\" in register \"%2$s\"": "Jauna piezīme pie “%1$s” reģistrā “%2$s”",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Tava ieplānotā atskaite “%s” izpildīta un atgrieza %n rindu.",
+            "Tava ieplānotā atskaite “%s” izpildīta un atgrieza %n rindas.",
+            "Tava ieplānotā atskaite “%s” izpildīta un atgrieza %n rindu."
+        ],
+        "_%n record_::_%n records_": [
+            "%n ieraksts",
+            "%n ieraksti",
+            "%n ierakstu"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategorija",
+            "%n kategorijas",
+            "%n kategoriju"
+        ],
+        "Awaiting approval": "Gaida apstiprinājumu",
+        "Awaiting second approval": "Gaida otro apstiprinājumu",
+        "Destroyed": "Iznīcināts",
+        "Transferring": "Notiek nodošana",
+        "Transferred": "Nodots",
+        "Partly failed": "Daļēji neizdevās",
+        "Stored": "Saglabāts",
+        "Destruction list": "Iznīcināšanas saraksts",
+        "Destruction list of %s": "%s iznīcināšanas saraksts"
     },
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : 2);",
     "plurals": {

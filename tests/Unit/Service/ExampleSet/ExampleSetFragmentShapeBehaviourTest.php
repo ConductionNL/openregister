@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFragmentShape;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -92,9 +93,7 @@ class ExampleSetFragmentShapeBehaviourTest extends TestCase {
 		];
 	}//end unsafeFiles()
 
-	/**
-	 * @dataProvider unsafeFiles
-	 */
+	#[DataProvider('unsafeFiles')]
 	public function testAnObjectWithAnUnsafeFileIsRefused(mixed $file): void {
 		$this->expectRefusal('object 0 needs');
 
@@ -131,9 +130,7 @@ class ExampleSetFragmentShapeBehaviourTest extends TestCase {
 		];
 	}//end incompleteChanges()
 
-	/**
-	 * @dataProvider incompleteChanges
-	 */
+	#[DataProvider('incompleteChanges')]
 	public function testAChangeWithoutTargetOrOperationIsRefused(array $change): void {
 		$this->expectRefusal('alpha/demo.json: change 0 needs a key, a register, a schema, a where or an object, and a set or an append.');
 
@@ -165,9 +162,7 @@ class ExampleSetFragmentShapeBehaviourTest extends TestCase {
 		];
 	}//end badKeyedRows()
 
-	/**
-	 * @dataProvider badKeyedRows
-	 */
+	#[DataProvider('badKeyedRows')]
 	public function testAKeyedRowNeedsAKeyAndData(array $row): void {
 		$this->expectRefusal('alpha/demo.json: watcher 0 needs a key and its fields (data).');
 
@@ -203,9 +198,7 @@ class ExampleSetFragmentShapeBehaviourTest extends TestCase {
 		];
 	}//end badAccounts()
 
-	/**
-	 * @dataProvider badAccounts
-	 */
+	#[DataProvider('badAccounts')]
 	public function testAServiceAccountNeedsAKeyAndASafeUid(array $account): void {
 		$this->expectRefusal('alpha/demo.json: service account 0 needs a key and an account id of lower-case letters, digits, dots, dashes or underscores.');
 

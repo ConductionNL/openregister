@@ -228,21 +228,12 @@ class BagBulkLoader {
 		foreach ($chunk as $identificatie => $address) {
 			$identificatie = (string) $identificatie;
 			$stored        = ($existing[$identificatie] ?? null);
-			$withdrawn     = $address['status'] === BagAddressLookup::WITHDRAWN;
-			if ($stored !== null && self::sameAddress(stored: $stored['data'], address: $address) === true) {
-				$counts['unchanged']++;
+			$bucket        = self::bucketFor(stored: $stored, address: $address);
+			$counts[$bucket]++;
+			if ($bucket === 'unchanged') {
 				continue;
 			}
 
-			$wasWithdrawn = $stored !== null && ($stored['data']['status'] ?? null) === BagAddressLookup::WITHDRAWN;
-			$bucket       = 'updated';
-			if ($withdrawn === true && $wasWithdrawn === false) {
-				$bucket = 'withdrawn';
-			} else if ($stored === null) {
-				$bucket = 'created';
-			}
-
-			$counts[$bucket]++;
 			$uuid   = ($stored['uuid'] ?? self::uuidFor(identificatie: $identificatie));
 			$save[] = $address + ['@self' => ['id' => $uuid, 'slug' => $identificatie]];
 		}
@@ -271,6 +262,32 @@ class BagBulkLoader {
 			);
 		}
 	}//end flush()
+
+	/**
+	 * Which count an address falls in against its stored copy: unchanged, withdrawn (newly), created or updated.
+	 *
+	 * @param array<string, mixed>|null $stored  The stored object (uuid and data), or null when there is none.
+	 * @param array<string, mixed>      $address The address from the extract.
+	 *
+	 * @return string
+	 */
+	private static function bucketFor(?array $stored, array $address): string {
+		if ($stored !== null && self::sameAddress(stored: $stored['data'], address: $address) === true) {
+			return 'unchanged';
+		}
+
+		$withdrawn    = $address['status'] === BagAddressLookup::WITHDRAWN;
+		$wasWithdrawn = $stored !== null && ($stored['data']['status'] ?? null) === BagAddressLookup::WITHDRAWN;
+		if ($withdrawn === true && $wasWithdrawn === false) {
+			return 'withdrawn';
+		}
+
+		if ($stored === null) {
+			return 'created';
+		}
+
+		return 'updated';
+	}//end bucketFor()
 
 	/**
 	 * The stored addresses among the given ids, with their uuid.

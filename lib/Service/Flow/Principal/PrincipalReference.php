@@ -216,6 +216,7 @@ final class PrincipalReference implements JsonSerializable {
 	 *
 	 * @spec openspec/changes/flow-typed-principals/specs/flow-typed-principals/spec.md
 	 */
+	#[\Override]
 	public function jsonSerialize(): array {
 		return ['type' => $this->type, 'id' => $this->id];
 

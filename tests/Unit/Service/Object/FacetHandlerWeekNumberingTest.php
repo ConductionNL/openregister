@@ -64,7 +64,7 @@ class FacetHandlerWeekNumberingTest extends TestCase {
 	 * @return void
 	 */
 	public function testWeekBucketsFollowTheFacetedSchemasCalendar(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->expects($this->once())->method('findMultiple')->with([7])->willReturn([$schema]);
 

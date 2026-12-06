@@ -43,6 +43,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -323,7 +324,7 @@ class MagicMapperRefusedCreateComposedTest extends TestCase {
 		return $out;
 	}
 
-	/** @dataProvider deleteMoments */
+	#[DataProvider('deleteMoments')]
 	public function testDeleteBeforeAnyRead(int $find, string $kind): void {
 		$this->onFind[$find] = function () use ($kind): void {
 			if ($kind === 'soft') {

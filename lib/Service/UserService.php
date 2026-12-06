@@ -1782,7 +1782,7 @@ class UserService implements UserServiceInterface {
 			'm' => 'minutes',
 		];
 
-		$interval = $intervalMap[$unit] ?? 'days';
+		$interval = $intervalMap[$unit];
 		$date = new DateTime();
 		$date->modify('+' . $value . ' ' . $interval);
 

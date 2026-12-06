@@ -951,16 +951,12 @@ class MdtoXmlGeneratorTest extends TestCase {
 	 * naam falls back to the entity's own name column before the uuid.
 	 */
 	public function testNaamFallsBackToTheEntityName(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getUuid', 'getObject'])
-			->addMethods(['getRetention', 'getTmlo', 'getName'])
-			->getMock();
-		$object->method('getUuid')->willReturn('name-uuid');
-		$object->method('getObject')->willReturn([]);
-		$object->method('getName')->willReturn('Besluit 14');
-		$object->method('getRetention')->willReturn(['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P5Y']);
-		$object->method('getTmlo')->willReturn([]);
+		$object = new ObjectEntity();
+		$object->setUuid('name-uuid');
+		$object->setObject([]);
+		$object->setName('Besluit 14');
+		$object->setRetention(['archiefnominatie' => 'bewaren', 'bewaartermijn' => 'P5Y']);
+		$object->setTmlo([]);
 
 		$this->assertStringContainsString('<mdto:naam>Besluit 14</mdto:naam>', $this->generator->generate($object));
 	}
@@ -973,24 +969,19 @@ class MdtoXmlGeneratorTest extends TestCase {
 	 * @param array<string,mixed> $objectData The object data.
 	 * @param array<string,mixed> $tmlo The TMLO data.
 	 *
-	 * @return ObjectEntity&MockObject The mock object entity.
+	 * @return ObjectEntity The mock object entity.
 	 */
 	private function createObjectEntity(
 		string $uuid = 'test-uuid',
 		array $retention = [],
 		array $objectData = [],
 		array $tmlo = [],
-	): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize', 'getObject'])
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRetention', 'getTmlo'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getRetention')->willReturn($retention);
-		$object->method('getTmlo')->willReturn($tmlo);
-		$object->method('getObject')->willReturn($objectData);
+	): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setRetention($retention);
+		$object->setTmlo($tmlo);
+		$object->setObject($objectData);
 
 		return $object;
 	}
@@ -1004,7 +995,7 @@ class MdtoXmlGeneratorTest extends TestCase {
 	 * @return ObjectArchivalAnnotation The resolver.
 	 */
 	private function objectAnnotations(): ObjectArchivalAnnotation {
-		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
+		return new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $this->createMock(SchemaMapper::class), logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
 	}
 
 }

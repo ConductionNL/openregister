@@ -126,7 +126,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyFields)            File service orchestrates many handler classes
  * @SuppressWarnings(PHPMD.LongVariable)             Handler properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
@@ -315,33 +315,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @var array<string, true>
 	 */
 	private array $folderAccessRevalidationCache = [];
-
-	/**
-	 * Application group name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_GROUP = 'openregister';
-
-	/**
-	 * Application user name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_USER = 'OpenRegister';
-
-	/**
-	 * File tag type identifier.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const FILE_TAG_TYPE = 'files';
 
 	/**
 	 * The handlers, by property name, that get this service through setFileService() as
@@ -693,33 +666,22 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *   (unified file listing for a Register or ObjectEntity via the stored folder, with optional shared-only filter)
 	 */
 	public function getFilesForEntity(Register|ObjectEntity $entity, ?bool $sharedFilesOnly = false): array {
+		$folder = null;
 		if ($entity instanceof Register) {
 			$folder = $this->getRegisterFolderById(register: $entity);
 
 			if ($folder === null) {
 				throw new Exception('Cannot access folder for entity ' . $entity->getId());
 			}
-		} else {
-			// Read/list path for an object. Objects that have never had a files
-			// folder created (null/legacy/empty folder property), whose bound
-			// folder node no longer resolves, or whose folder is not accessible
-			// to the current caller simply have no files to list. Resolving the
-			// folder must not fail the whole request: degrade to an empty list
-			// (HTTP 200) instead of surfacing a 500. See ObjectFilesController::index.
-			try {
-				$folder = $this->getObjectFolder(objectEntity: $entity);
-			} catch (\Throwable $e) {
-				$this->logger->info(
-					message: '[FileService] No accessible files folder for object ' . $entity->getId() . '; returning empty list: ' . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-				return [];
-			}
+		}
 
-			if ($folder === null) {
-				return [];
-			}
-		}//end if
+		if ($entity instanceof ObjectEntity) {
+			$folder = $this->listableObjectFolder(objectEntity: $entity);
+		}
+
+		if ($folder === null) {
+			return [];
+		}
 
 		$files = $folder->getDirectoryListing();
 
@@ -735,6 +697,32 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
 		return array_values($files);
 	}//end getFilesForEntity()
+
+	/**
+	 * The files folder of an object for listing, or null when it has none to list.
+	 *
+	 * Objects that have never had a files folder created (null/legacy/empty
+	 * folder property), whose bound folder node no longer resolves, or whose
+	 * folder is not accessible to the current caller simply have no files to
+	 * list. Resolving the folder must not fail the whole request: the caller
+	 * degrades to an empty list (HTTP 200) instead of surfacing a 500. See
+	 * ObjectFilesController::index.
+	 *
+	 * @param ObjectEntity $objectEntity The object whose files are listed.
+	 *
+	 * @return Folder|null The folder, or null when there is nothing to list.
+	 */
+	private function listableObjectFolder(ObjectEntity $objectEntity): ?Folder {
+		try {
+			return $this->getObjectFolder(objectEntity: $objectEntity);
+		} catch (\Throwable $e) {
+			$this->logger->info(
+				message: '[FileService] No accessible files folder for object ' . $objectEntity->getId() . '; returning empty list: ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+			return null;
+		}
+	}//end listableObjectFolder()
 
 	/**
 	 * Get a register folder by its stored ID.

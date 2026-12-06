@@ -31,6 +31,7 @@ namespace Unit\Service\Credential;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,7 @@ class OAuth2InstanceHostTest extends TestCase {
 		$this->assertSame('https://mastodon.example', OAuth2InstanceHost::normalise(candidate: 'https://mastodon.example:443'));
 	}
 
-	/**
-	 * @dataProvider unsafeHosts
-	 */
+	#[DataProvider('unsafeHosts')]
 	public function testAnUnsafeHostIsRefused(string $candidate): void {
 		$this->expectException(InvalidArgumentException::class);
 		OAuth2InstanceHost::normalise(candidate: $candidate);
@@ -60,9 +59,7 @@ class OAuth2InstanceHostTest extends TestCase {
 		$this->assertSame('https://mastodon.example', $host->origin(candidate: ' https://Mastodon.Example/ '));
 	}
 
-	/**
-	 * @dataProvider unsafeHosts
-	 */
+	#[DataProvider('unsafeHosts')]
 	public function testTheInterfaceOriginRefusesAnUnsafeHost(string $candidate): void {
 		$this->expectException(InvalidArgumentException::class);
 		(new OAuth2InstanceHost())->origin(candidate: $candidate);

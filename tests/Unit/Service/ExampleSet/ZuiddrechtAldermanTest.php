@@ -41,12 +41,12 @@ class ZuiddrechtAldermanTest extends TestCase {
 		$orgs   = array_column($set['cast']['openregisterOrganisations'], null, 'key');
 
 		$alderman = $people['karinverbeek'] ?? [];
-		$this->assertSame(expected: 'karin.verbeek', actual: $alderman['uid'] ?? null);
-		$this->assertSame(expected: 'Karin Verbeek', actual: $alderman['displayName'] ?? null);
-		$this->assertSame(expected: 'karin.verbeek@zuiddrecht.example', actual: $alderman['email'] ?? null);
-		$this->assertSame(expected: 'Wethouder verkeer en openbare ruimte', actual: $alderman['function'] ?? null);
-		$this->assertContains(needle: 'college', haystack: $alderman['groups'] ?? []);
-		$this->assertSame(expected: 'zuiddrecht-college', actual: $groups['college']['gid'] ?? null);
-		$this->assertContains(needle: 'karinverbeek', haystack: $orgs['gemeente']['members'] ?? []);
+		$this->assertSame('karin.verbeek', $alderman['uid'] ?? null);
+		$this->assertSame('Karin Verbeek', $alderman['displayName'] ?? null);
+		$this->assertSame('karin.verbeek@zuiddrecht.example', $alderman['email'] ?? null);
+		$this->assertSame('Wethouder verkeer en openbare ruimte', $alderman['function'] ?? null);
+		$this->assertContains('college', $alderman['groups'] ?? []);
+		$this->assertSame('zuiddrecht-college', $groups['college']['gid'] ?? null);
+		$this->assertContains('karinverbeek', $orgs['gemeente']['members'] ?? []);
 	}//end testTheAldermanIsInTheCast()
 }//end class

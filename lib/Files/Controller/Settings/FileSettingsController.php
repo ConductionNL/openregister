@@ -217,15 +217,10 @@ class FileSettingsController extends Controller {
 					'data' => $result,
 				]
 			);
-		} catch (ConfidenceThresholdOutOfRangeException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownPatternSetException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UnknownMaskFormException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (UploadPartSizeOutOfRangeException $e) {
-			return $this->error(message: $e->getMessage(), status: 400);
-		} catch (PersonRegisterPurposeMissingException $e) {
+		} catch (ConfidenceThresholdOutOfRangeException | UnknownPatternSetException | UnknownMaskFormException
+			| UploadPartSizeOutOfRangeException | PersonRegisterPurposeMissingException $e
+		) {
+			// A rejected setting value: the client's mistake.
 			return $this->error(message: $e->getMessage(), status: 400);
 		} catch (Exception $e) {
 			return $this->error(message: $e->getMessage());

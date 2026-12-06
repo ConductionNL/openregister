@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A held change proves only the fields it still declares and a refresh puts back what an import undid; a held
@@ -121,9 +122,8 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 	 * @param bool $reordered Whether the store gives the rules back with their keys in another order.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider storedOrders
 	 */
+	#[DataProvider('storedOrders')]
 	public function testARefreshWritesAFieldWhoseDeclarationChanged(bool $reordered): void {
 		$this->store->offer(register: 'int', schema: 'connection');
 		$id  = $this->store->seed(register: 'int', schema: 'connection', data: ['key' => 'stuf', 'rules' => null]);
@@ -131,7 +131,7 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$new = [['field' => 'note', 'rule' => 'hidden', 'groups' => ['intake', 'staff']]];
 		$this->connectionChange(set: ['rules' => $old]);
 		$plan = $this->catalogue->gather(set: 'demo');
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['ok']);
 		if ($reordered === true) {
 			$this->store->rows['int connection'][$id]['rules'] = [['groups' => ['intake'], 'rule' => 'hidden', 'field' => 'note']];
 		}
@@ -139,9 +139,9 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$this->connectionChange(set: ['rules' => $new]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: $new, actual: $this->store->rows['int connection'][$id]['rules']);
-		$this->assertSame(expected: 'refreshed', actual: $report['changes']['alpha/stuf-bron']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame($new, $this->store->rows['int connection'][$id]['rules']);
+		$this->assertSame('refreshed', $report['changes']['alpha/stuf-bron']);
 	}//end testARefreshWritesAFieldWhoseDeclarationChanged()
 
 	/**
@@ -156,7 +156,7 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$new = [['field' => 'note', 'rule' => 'hidden', 'groups' => ['intake', 'staff']]];
 		$object = ['key' => 'bron', 'register' => 'int', 'schema' => 'connection', 'data' => ['key' => 'stuf', 'rules' => $old]];
 		$this->app(app: 'alpha', fragment: ['objects' => [$object]]);
-		$this->assertTrue(condition: $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
+		$this->assertTrue($this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['ok']);
 		$id = $this->store->ids(register: 'int', schema: 'connection')[0];
 		$this->store->rows['int connection'][$id]['rules'] = [['groups' => ['intake'], 'rule' => 'hidden', 'field' => 'note']];
 
@@ -164,8 +164,8 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$this->app(app: 'alpha', fragment: ['objects' => [$object]]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: ($this->catalogue->gather(set: 'demo') + ['refresh' => true]), today: $this->today()));
 
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: $new, actual: $this->store->rows['int connection'][$id]['rules']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame($new, $this->store->rows['int connection'][$id]['rules']);
 	}//end testARefreshRewritesAnObjectFieldTheStoreReordered()
 
 	/**
@@ -221,8 +221,8 @@ class ExampleSetHeldEntriesTest extends ExampleSetTestCase {
 		$uuid = ExampleSetViews::uuidFor(app: 'alpha', key: 'zoek-lindelaan');
 		$this->assertSame([$uuid], array_keys($this->savedViews));
 		$this->assertSame(
-			expected: '[{"id":"'.$uuid.'","page":"Search","name":"Lindelaan"}]',
-			actual: $this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
+			'[{"id":"'.$uuid.'","page":"Search","name":"Lindelaan"}]',
+			$this->userValues['esra.demir']['alpha']['pref_cn_saved_view_menu']
 		);
 		$this->assertSame('kept', $report['userPreferences']['alpha/esra.demir/pref_cn_saved_view_menu']);
 	}//end testAPreferenceKeepsQuotingAViewARefreshUpdated()

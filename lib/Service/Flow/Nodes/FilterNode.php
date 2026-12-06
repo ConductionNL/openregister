@@ -129,6 +129,8 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @throws UnexpectedValueException When the condition is missing or malformed.
 	 *
 	 * @spec openspec/specs/flow-nodes/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	public function validateConfig(array $config): void {
 		$condition = ($config['condition'] ?? null);
@@ -214,6 +216,8 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $context Run-level metadata.
 	 *
 	 * @return array<int|string, array> One data document per item.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function documentsFor(array $items, array $context): array {
 		$count = count($items);
@@ -239,6 +243,8 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $documents The data documents, keyed by input index.
 	 *
 	 * @return array<int|string, bool> The verdict per input index.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowExpression wraps the static json-logic engine; its operators register once per request.
 	 */
 	private function verdicts(mixed $condition, array $documents): array {
 		$verdicts = [];
@@ -256,6 +262,8 @@ class FilterNode extends LogicNodeBase implements IFlowNode, FilterNodeInterface
 	 * @param array $verdicts The verdict per input index.
 	 *
 	 * @return array The items that matched.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function kept(array $items, array $verdicts): array {
 		$kept = [];

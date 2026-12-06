@@ -101,8 +101,8 @@ class MagicMapperLowerIndexTest extends TestCase {
 	 * @return void
 	 */
 	private function runCreateIndexes(MagicMapper $mapper, string $tableName, array $properties): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicMapper::class, 'createTableIndexes');
 		$method->setAccessible(true);

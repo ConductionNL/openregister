@@ -908,48 +908,7 @@ class CredentialBrokerService {
 		?string $actingUserId = null,
 		?string $actingOrganisationId = null,
 	): ObjectEntity {
-		// A sessionless caller (a counterparty request, a background job) has no
-		// active organisation, so a tenant-filtered lookup never finds an
-		// organisation credential and every guard below is skipped with
-		// "credential not found". Without a session the lookup is unscoped and
-		// Guard 1 alone decides, on the explicit acting user and organisation;
-		// with a session it stays scoped to that session's tenant.
-		$sessionless = ($this->sessionUser() === null);
-		try {
-			$credential = WriteCause::asLookup(fn () => $this->sources->objectService->find(
-				id: $credentialId,
-				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
-				_rbac: false,
-				_multitenancy: ($sessionless === false)
-			));
-		} catch (Throwable $e) {
-			// Log the REASON. A credential that is genuinely absent and a lookup
-			// that THREW are entirely different problems, and collapsing both
-			// into `$credential = null` makes them indistinguishable — the
-			// operator is told "credential not found" about a credential that
-			// demonstrably exists.
-			//
-			// Measured 2026-08-01: a brokered call that returns 200 outside a
-			// flow run is denied inside one with `credential not found`, and the
-			// reason it is really failing was sitting in this swallowed
-			// exception. Diagnosing it without this meant guessing at guards
-			// that were never reached.
-			//
-			// Not re-thrown: a missing credential must still deny rather than
-			// 500, and the caller's contract is unchanged. Only the diagnosis
-			// improves.
-			$this->outbound->logger->warning(
-				'[CredentialBrokerService] the credential lookup threw; treating as not found',
-				[
-					'credential' => $credentialId,
-					'reason' => $e->getMessage(),
-					'class' => get_class($e),
-				]
-			);
-
-			$credential = null;
-		}//end try
-
+		$credential = $this->findCredential(credentialId: $credentialId);
 		if ($credential === null) {
 			$this->deny(reason: 'credential not found', credentialId: $credentialId);
 		}
@@ -1006,6 +965,59 @@ class CredentialBrokerService {
 			actingOrganisationId: $actingOrganisationId
 		);
 	}//end loadAdmittedCredential()
+
+	/**
+	 * Look up a credential object; a lookup that throws is logged with its reason and answers null.
+	 *
+	 * @param string $credentialId The `credential` object UUID.
+	 *
+	 * @return ObjectEntity|null The credential, or null when absent or the lookup threw.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function findCredential(string $credentialId): ?ObjectEntity {
+		// A sessionless caller (a counterparty request, a background job) has no
+		// active organisation, so a tenant-filtered lookup never finds an
+		// organisation credential and every guard below is skipped with
+		// "credential not found". Without a session the lookup is unscoped and
+		// Guard 1 alone decides, on the explicit acting user and organisation;
+		// with a session it stays scoped to that session's tenant.
+		$sessionless = ($this->sessionUser() === null);
+		try {
+			return WriteCause::asLookup(fn () => $this->sources->objectService->find(
+				id: $credentialId,
+				options: new ObjectFindOptions(register: self::REGISTER, schema: self::SCHEMA),
+				_rbac: false,
+				_multitenancy: ($sessionless === false)
+			));
+		} catch (Throwable $e) {
+			// Log the REASON. A credential that is genuinely absent and a lookup
+			// that THREW are entirely different problems, and collapsing both
+			// into `$credential = null` makes them indistinguishable — the
+			// operator is told "credential not found" about a credential that
+			// demonstrably exists.
+			//
+			// Measured 2026-08-01: a brokered call that returns 200 outside a
+			// flow run is denied inside one with `credential not found`, and the
+			// reason it is really failing was sitting in this swallowed
+			// exception. Diagnosing it without this meant guessing at guards
+			// that were never reached.
+			//
+			// Not re-thrown: a missing credential must still deny rather than
+			// 500, and the caller's contract is unchanged. Only the diagnosis
+			// improves.
+			$this->outbound->logger->warning(
+				'[CredentialBrokerService] the credential lookup threw; treating as not found',
+				[
+					'credential' => $credentialId,
+					'reason' => $e->getMessage(),
+					'class' => get_class($e),
+				]
+			);
+
+			return null;
+		}//end try
+	}//end findCredential()
 
 	/**
 	 * The scope half of Guard 1 — organisation membership, or personal ownership.

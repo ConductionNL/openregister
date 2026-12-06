@@ -192,6 +192,7 @@ final class ObjectReadRequest implements IRequest {
 	 * @return null Always null.
 	 *
 	 * @spec openspec/changes/object-list-reads-in-one-request/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP IRequest::getUploadedFile(); a read carries no upload.
 	 */
 	public function getUploadedFile(string $key) {
 		return null;

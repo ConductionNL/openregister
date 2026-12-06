@@ -75,3 +75,28 @@ A detector SHALL implement `IImageRegionDetector::detect(string $imageBytes, ?in
 - **GIVEN** a PDF with a decided text entity and a decided image region
 - **WHEN** `FileService::anonymizeDocument()` is called the way `DocumentRedactor` calls it
 - **THEN** the text is replaced and the region is burned in one output file
+
+### Requirement: A born-digital PDF's embedded images reach the detectors (REQ-AIS-005)
+
+Detection SHALL hand every installed detector the image of each PDF page that holds exactly one readable image XObject, as PNG with its 1-based page, with or without OCR words. A region found in it SHALL be stored on that page, its box relative to that image, which is the image the burn replaces. A PDF without OCR words SHALL be detected only when it has such a page image and a chunk to store regions on, and `detectsPdfPageImages()` SHALL answer true so a consuming app can tell.
+
+#### Scenario: a signature in a born-digital PDF is found
+<!-- @e2e exclude Needs a detector ExApp; covered by PHPUnit ImageRedactionServiceTest::testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage. -->
+
+- **GIVEN** a PDF exported from a word processor, with text chunks, no OCR words, and one embedded image on page 1
+- **WHEN** detection runs and the detector answers one SIGNATURE region for that image
+- **THEN** an `EntityRelation` of type SIGNATURE is stored for page 1 with the returned box, on the file's first chunk
+
+#### Scenario: a born-digital PDF without an image is not called clean
+<!-- @e2e exclude Server-side refusal; covered by PHPUnit ImageRedactionServiceTest::testABornDigitalPdfWithoutAnImageIsStillNotDetected. -->
+
+- **GIVEN** a PDF with text only and no OCR words
+- **WHEN** detection runs
+- **THEN** no detector is called and the result says the file was not detected and names the missing OCR step
+
+#### Scenario: a page with several images is skipped with its reason
+<!-- @e2e exclude Library behaviour; covered by PHPUnit PdfImageBurnerTest::testAPageWithoutAnImageIsSkippedWithItsReason. -->
+
+- **GIVEN** a PDF page holding no image or more than one
+- **WHEN** its page images are read
+- **THEN** the page is listed as skipped with the number of images it holds, and no image of it is handed to a detector

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -100,9 +101,7 @@ class ProcessingLogRetentionJobTest extends TestCase {
 		$this->assertSame('2021-11-05', $this->cutoffs[0]->format('Y-m-d'));
 	}
 
-	/**
-	 * @dataProvider unusableRetention
-	 */
+	#[DataProvider('unusableRetention')]
 	public function testAnUnusableSettingFallsBackToTheDefault(string $configured): void {
 		$this->runJob($configured);
 

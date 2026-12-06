@@ -107,7 +107,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * Inserts conversation entity into database with automatic UUID and timestamp
 	 * generation. Dispatches ConversationCreatedEvent after successful insertion.
 	 *
-	 * @param Entity $entity The conversation entity to insert
+	 * @param Conversation $entity The conversation entity to insert
 	 *
 	 * @return Conversation The inserted conversation entity with database-generated ID
 	 */
@@ -147,7 +147,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * Updates conversation entity in database with automatic updated timestamp.
 	 * Dispatches ConversationUpdatedEvent with both old and new entity states.
 	 *
-	 * @param Entity $entity The conversation entity to update
+	 * @param Conversation $entity The conversation entity to update
 	 *
 	 * @return Conversation The updated conversation entity
 	 *
@@ -181,7 +181,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	/**
 	 * Delete a conversation entity
 	 *
-	 * @param Entity $entity The conversation entity to delete
+	 * @param Conversation $entity The conversation entity to delete
 	 *
 	 * @return Conversation The deleted conversation entity
 	 *

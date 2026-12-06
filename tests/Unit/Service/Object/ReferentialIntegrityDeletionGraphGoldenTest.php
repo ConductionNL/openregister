@@ -113,10 +113,10 @@ class ReferentialIntegrityDeletionGraphGoldenTest extends TestCase {
 		}
 
 		$expected = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertSame(expected: $expected, actual: $actual);
+		$this->assertSame($expected, $actual);
 
 		// An unknown onDelete value adds no target and no blocker.
-		$this->assertStringNotContainsString(needle: 'odd-uuid', haystack: (string) json_encode($actual['mixed']));
+		$this->assertStringNotContainsString('odd-uuid', (string) json_encode($actual['mixed']));
 	}//end testAnalysesMatchTheGolden()
 
 	/**

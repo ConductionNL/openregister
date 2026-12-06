@@ -49,7 +49,7 @@ final class VaultReference {
 			throw new InvalidArgumentException('A vault reference names its connection and key');
 		}
 
-		if (preg_match('/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/', $path) !== 1 || preg_match('/(^|\/)\.\.?(\/|$)/', $path) === 1) {
+		if (preg_match('/^[A-Za-z0-9_.-]+(\/[A-Za-z0-9_.-]+)*$/D', $path) !== 1 || preg_match('/(^|\/)\.\.?(\/|$)/', $path) === 1) {
 			throw new InvalidArgumentException('A vault path is a plain relative path');
 		}
 	}//end __construct()

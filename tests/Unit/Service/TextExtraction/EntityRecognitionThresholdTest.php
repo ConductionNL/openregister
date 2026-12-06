@@ -144,14 +144,12 @@ class EntityRecognitionThresholdTest extends TestCase {
 	 * @return Chunk
 	 */
 	private function chunk(): Chunk {
-		$chunk = $this->getMockBuilder(Chunk::class)
-			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
-			->getMock();
-		$chunk->method('getId')->willReturn(1);
-		$chunk->method('getSourceType')->willReturn('file');
-		$chunk->method('getSourceId')->willReturn(7);
-		$chunk->method('getTextContent')->willReturn('Mail jan@example.nl or call +31612345678.');
-		$chunk->method('getChunkIndex')->willReturn(0);
+		$chunk = new Chunk();
+		$chunk->setId(1);
+		$chunk->setSourceType('file');
+		$chunk->setSourceId(7);
+		$chunk->setTextContent('Mail jan@example.nl or call +31612345678.');
+		$chunk->setChunkIndex(0);
 
 		return $chunk;
 	}//end chunk()

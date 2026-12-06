@@ -84,7 +84,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGaugeCarriesTheMappersOverdueCount(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->expects($this->once())
 			->method('countOverdueOpen')
 			->willReturn(17);
@@ -111,7 +111,7 @@ class TaskMetricsProviderTest extends TestCase {
 			$open['flow-' . $i] = (200 - $i);
 		}
 
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOpenByFlow')->willReturnCallback(
 			static fn (?DateTime $overdueAt): array => $overdueAt === null ? $open : ['flow-120' => 3, 'flow-1' => 2, 'flow-50' => 1]
 		);
@@ -142,7 +142,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-operators-can-chart-open-and-overdue-work-per-flow
 	 */
 	public function testFewFlowsHaveNoOtherSeries(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOpenByFlow')->willReturnCallback(
 			static fn (?DateTime $overdueAt): array => $overdueAt === null ? ['flow-a' => 4, 'flow-b' => 1] : []
 		);
@@ -169,7 +169,7 @@ class TaskMetricsProviderTest extends TestCase {
 		$temporal = new TaskTemporalProjection();
 		$seen = null;
 
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$mapper->method('countOverdueOpen')->willReturnCallback(
 			static function (DateTime $at) use (&$seen): int {
 				$seen = $at;
@@ -195,7 +195,7 @@ class TaskMetricsProviderTest extends TestCase {
 	 */
 	public function testTheProviderIsAnEngineMetricsProvider(): void {
 		$provider = new TaskMetricsProvider(
-			mapper: $this->createMock(originalClassName: TaskMapper::class),
+			mapper: $this->createMock(TaskMapper::class),
 			temporal: new TaskTemporalProjection()
 		);
 

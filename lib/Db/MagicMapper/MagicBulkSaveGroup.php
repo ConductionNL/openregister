@@ -50,6 +50,8 @@ final class MagicBulkSaveGroup {
 	 *
 	 * @param array $insertObjects       The objects to insert or upsert.
 	 * @param bool  $needsPreUpdateState Whether anything downstream reads the pre-update rows.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A value-object field carried as data, not a behaviour switch.
 	 */
 	public function __construct(
 		public readonly array $insertObjects,

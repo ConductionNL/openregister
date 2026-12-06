@@ -82,6 +82,8 @@ class ImportFailedRowsCsv {
 	 * @return string The CSV.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-failed-rows-of-an-import-are-exportable-and-retryable-req-rcn-006
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	public function render(ImportPreview $run): string {
 		$runId = (int)$run->getId();
@@ -122,6 +124,8 @@ class ImportFailedRowsCsv {
 	 * @param int $runId The run's id.
 	 *
 	 * @return array<int, string> The column names.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
 	 */
 	private function columns(int $runId): array {
 		$columns = [];

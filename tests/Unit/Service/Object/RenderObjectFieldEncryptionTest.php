@@ -331,6 +331,6 @@ class RenderObjectFieldEncryptionTest extends TestCase {
 
 		$this->handler->redactWriteOnlyFromRows($rows, false);
 
-		$this->assertSame(expected: '222222222', actual: $rows[0]['bsn']);
+		$this->assertSame('222222222', $rows[0]['bsn']);
 	}
 }

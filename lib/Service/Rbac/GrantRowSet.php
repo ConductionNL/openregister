@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  *
  * Built per call by {@see ObjectGrantsReport::rowsFor()} and never shared.
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 final class GrantRowSet {
 	/**
@@ -58,7 +58,7 @@ final class GrantRowSet {
 	 *
 	 * @param array<string, mixed> $envelope The record as the matcher reads it.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(array $envelope) {
 		$this->envelope = $envelope;
@@ -69,7 +69,7 @@ final class GrantRowSet {
 	 *
 	 * @return array<string, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function rows(): array {
 		return $this->rows;
@@ -89,7 +89,7 @@ final class GrantRowSet {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function fold(array $row): void {
 		$key = self::keyOf(row: $row);
@@ -156,7 +156,7 @@ final class GrantRowSet {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function strip(array $principal, string $action): void {
 		[$type, $principalId] = $principal;

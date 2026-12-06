@@ -66,49 +66,49 @@ class BulkMetadataHandlingTest extends TestCase {
 	 *
 	 * @var MockObject|MagicMapper
 	 */
-	private MockObject $mockObjectMapper;
+	private MagicMapper&MockObject $mockObjectMapper;
 
 	/**
 	 * Mock schema mapper
 	 *
 	 * @var MockObject|SchemaMapper
 	 */
-	private MockObject $mockSchemaMapper;
+	private SchemaMapper&MockObject $mockSchemaMapper;
 
 	/**
 	 * Mock register mapper
 	 *
 	 * @var MockObject|RegisterMapper
 	 */
-	private MockObject $mockRegisterMapper;
+	private RegisterMapper&MockObject $mockRegisterMapper;
 
 	/**
 	 * Mock save object handler
 	 *
 	 * @var MockObject|SaveObject
 	 */
-	private MockObject $mockSaveHandler;
+	private SaveObject&MockObject $mockSaveHandler;
 
 	/**
 	 * Mock user session
 	 *
 	 * @var MockObject|IUserSession
 	 */
-	private MockObject $mockUserSession;
+	private IUserSession&MockObject $mockUserSession;
 
 	/**
 	 * Mock organisation service
 	 *
 	 * @var MockObject|OrganisationService
 	 */
-	private MockObject $mockOrganisationService;
+	private OrganisationService&MockObject $mockOrganisationService;
 
 	/**
 	 * Mock user object
 	 *
 	 * @var MockObject|IUser
 	 */
-	private MockObject $mockUser;
+	private IUser&MockObject $mockUser;
 
 	/**
 	 * Register entity for testing

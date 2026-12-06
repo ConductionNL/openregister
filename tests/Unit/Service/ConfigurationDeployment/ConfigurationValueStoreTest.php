@@ -265,6 +265,50 @@ final class ConfigurationValueStoreTest extends TestCase {
 		$this->assertSame('{"enabled":true}', $undo['raw']);
 	}//end testRemovingAnInstanceKeyDeletesItFromAppConfig()
 
+	public function testRemovingBelowTheInstanceRemovesOnlyTheRow(): void {
+		$row = $this->row(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail', ['host' => 'smtp.example'], 'dep-2');
+
+		$mapper = $this->createMock(ConfigurationValueMapper::class);
+		$mapper->expects($this->once())
+			->method('findAtAddress')
+			->with(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail')
+			->willReturn($row);
+		$mapper->expects($this->once())->method('remove')->with($row);
+
+		// A layer below the instance has no app config side: nothing is read or deleted there.
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('hasKey');
+		$appConfig->expects($this->never())->method('deleteKey');
+
+		$store = new ConfigurationValueStore($mapper, $appConfig);
+		$undo = $store->removeAt(new ConfigurationAddress(ConfigurationLayer::REGISTER, 'reg-1', 'integration.mail'));
+
+		$this->assertSame(
+			['layer' => ConfigurationLayer::REGISTER, 'key' => 'integration.mail', 'present' => false, 'raw' => ''],
+			$undo
+		);
+	}//end testRemovingBelowTheInstanceRemovesOnlyTheRow()
+
+	public function testRemovingAnInstanceKeyWithoutARowStillDeletesItFromAppConfig(): void {
+		$mapper = $this->createMock(ConfigurationValueMapper::class);
+		$mapper->method('findAtAddress')->willReturn(null);
+		$mapper->expects($this->never())->method('remove');
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('hasKey')->with('openregister', 'archival')->willReturn(false);
+		$appConfig->expects($this->never())->method('getValueString');
+		$appConfig->expects($this->once())->method('deleteKey')->with('openregister', 'archival');
+
+		$store = new ConfigurationValueStore($mapper, $appConfig);
+		$undo = $store->removeAt(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'archival'));
+
+		// Undo says the key was absent, so restore deletes it again instead of writing a value.
+		$this->assertSame(
+			['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => false, 'raw' => ''],
+			$undo
+		);
+	}//end testRemovingAnInstanceKeyWithoutARowStillDeletesItFromAppConfig()
+
 	public function testABooleanIsStoredTheWayTheSettingsReadersReadIt(): void {
 		$mapper = $this->createMock(ConfigurationValueMapper::class);
 		$mapper->method('findAtAddress')->willReturn(null);

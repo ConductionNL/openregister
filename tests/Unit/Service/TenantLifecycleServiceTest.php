@@ -13,6 +13,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,9 +50,7 @@ class TenantLifecycleServiceTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider validTransitionsProvider
-	 */
+	#[DataProvider('validTransitionsProvider')]
 	public function testValidTransitions(string $from, string $to): void {
 		// Each allowed pair must not be refused, and must be what the service
 		// itself offers as a next state from $from.
@@ -80,9 +79,7 @@ class TenantLifecycleServiceTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider invalidTransitionsProvider
-	 */
+	#[DataProvider('invalidTransitionsProvider')]
 	public function testInvalidTransitions(string $from, string $to): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionCode(409);

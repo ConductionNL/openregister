@@ -98,11 +98,10 @@ final class SearchQueryHandlerFieldTermsTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function handler(string $language, ?string $uid): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			['assignee' => ['type' => 'string', 'titles' => ['nl' => 'behandelaar']], 'title' => ['type' => 'string']]
 		);
-		$schema->method('getObjectSource')->willReturn(null);
 
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);

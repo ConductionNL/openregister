@@ -54,7 +54,7 @@ class AdministeredValidationCheckTest extends TestCase {
 		$check->check(schema: $this->schema(configuration: ['x-openregister-validations' => 'not an object']));
 		$check->check(schema: new Schema());
 
-		$this->addToAssertionCount(count: 3);
+		$this->addToAssertionCount(3);
 	}//end testASchemaWithoutTheAnnotationPasses()
 
 	/**
@@ -65,7 +65,7 @@ class AdministeredValidationCheckTest extends TestCase {
 	public function testAWellFormedValidationPasses(): void {
 		(new AdministeredValidationCheck())->check(schema: $this->schema(configuration: ['x-openregister-validations' => ['mandaat' => self::VALID]]));
 
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testAWellFormedValidationPasses()
 
 	/**
@@ -76,8 +76,8 @@ class AdministeredValidationCheckTest extends TestCase {
 	public function testAnUndeclaredPropertyIsRefused(): void {
 		$validation = array_merge(self::VALID, ['properties' => ['mandaat']]);
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: 'x-openregister-validations: validation "mandaat" points at "mandaat", which this schema does not declare');
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('x-openregister-validations: validation "mandaat" points at "mandaat", which this schema does not declare');
 
 		(new AdministeredValidationCheck())->check(schema: $this->schema(configuration: ['x-openregister-validations' => ['mandaat' => $validation]]));
 	}//end testAnUndeclaredPropertyIsRefused()
@@ -91,8 +91,8 @@ class AdministeredValidationCheckTest extends TestCase {
 		$validation = self::VALID;
 		unset($validation['message']);
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionMessage(message: 'x-openregister-validations: validation "mandaat" carries no message');
+		$this->expectException(Exception::class);
+		$this->expectExceptionMessage('x-openregister-validations: validation "mandaat" carries no message');
 
 		(new AdministeredValidationCheck())->check(schema: $this->schema(configuration: ['x-openregister-validations' => ['mandaat' => $validation]]));
 	}//end testAValidationWithoutAMessageIsRefused()
@@ -108,7 +108,7 @@ class AdministeredValidationCheckTest extends TestCase {
 
 		(new AdministeredValidationCheck())->check(schema: $schema);
 
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testWithoutDeclaredPropertiesThePropertyCheckIsSkipped()
 
 	/**

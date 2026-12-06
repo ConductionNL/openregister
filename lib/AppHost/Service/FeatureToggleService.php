@@ -241,10 +241,12 @@ class FeatureToggleService implements FeatureTogglesInterface {
 		$defaults = $this->defaults(declarations: $declarations);
 		$stored   = $this->storedOverrides(app: $app);
 
+		// Unreadable: each toggle falls back the way it declared it should.
 		if ($stored === null) {
-			// Unreadable: each toggle falls back the way it declared it should.
 			$merged = $this->failSafe(defaults: $defaults, declarations: $declarations);
-		} else {
+		}
+
+		if ($stored !== null) {
 			$merged = $this->withOverrides(defaults: $defaults, stored: $stored);
 		}
 

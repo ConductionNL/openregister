@@ -59,7 +59,7 @@ class PhpstanBaselinePathsExistTest extends TestCase {
 		);
 
 		try {
-			$this->assertSame(expected: ['lib/A.php', 'lib/Sub/B.php'], actual: self::baselinePaths(file: $file));
+			$this->assertSame(['lib/A.php', 'lib/Sub/B.php'], self::baselinePaths(file: $file));
 		} finally {
 			unlink($file);
 		}
@@ -72,7 +72,7 @@ class PhpstanBaselinePathsExistTest extends TestCase {
 	 */
 	public function testEveryBaselineEntryNamesAnExistingFile(): void {
 		$files = glob(self::ROOT . '/phpstan-baseline*.neon');
-		$this->assertNotEmpty(actual: $files, message: 'No phpstan-baseline*.neon found at the repository root.');
+		$this->assertNotEmpty($files, 'No phpstan-baseline*.neon found at the repository root.');
 
 		$missing = [];
 		foreach ($files as $file) {
@@ -84,9 +84,9 @@ class PhpstanBaselinePathsExistTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: [],
-			actual: array_values(array_unique($missing)),
-			message: 'These baseline entries name files that no longer exist; delete the entries.'
+			[],
+			array_values(array_unique($missing)),
+			'These baseline entries name files that no longer exist; delete the entries.'
 		);
 	}//end testEveryBaselineEntryNamesAnExistingFile()
 }//end class

@@ -58,6 +58,7 @@ use OCP\IDBConnection;
 use OCP\IUserSession;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -85,9 +86,8 @@ final class FileStoragePortsTest extends TestCase {
 	 * @param class-string $fileInterface The file storage interface.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider portsAndTheirFileInterfaces
 	 */
+	#[DataProvider('portsAndTheirFileInterfaces')]
 	public function testEachFileInterfaceExtendsItsCorePort(string $port, string $fileInterface): void {
 		$this->assertTrue(is_subclass_of($fileInterface, $port), $fileInterface . ' extends ' . $port);
 	}

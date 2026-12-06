@@ -15,6 +15,7 @@ use GuzzleHttp\Psr7\Response;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
 use OCA\OpenRegister\Service\ConfigurationService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -119,9 +120,7 @@ class ConfigurationServiceCheckRemoteVersionGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testCheckRemoteVersionGolden(array $s): void {
 		$configuration = new Configuration();
 		$configuration->setId(42);

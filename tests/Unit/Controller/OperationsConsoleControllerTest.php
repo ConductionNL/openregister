@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\OperationsConsoleService;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OperationsConsoleControllerFactory;
@@ -347,9 +348,8 @@ final class OperationsConsoleControllerTest extends TestCase {
 	 * @param string $method The controller method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider consoleReads
 	 */
+	#[DataProvider('consoleReads')]
 	public function testTheConsoleIsNotReachableByANonAdministrator(string $method): void {
 		$reflected = new ReflectionMethod(OperationsConsoleController::class, $method);
 
@@ -376,9 +376,8 @@ final class OperationsConsoleControllerTest extends TestCase {
 	 * @param string $method     The controller method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider movedOperationsEndpoints
 	 */
+	#[DataProvider('movedOperationsEndpoints')]
 	public function testTheMovedOperationsEndpointsStayAdministratorOnly(string $controller, string $method): void {
 		$reflected = new ReflectionMethod($controller, $method);
 

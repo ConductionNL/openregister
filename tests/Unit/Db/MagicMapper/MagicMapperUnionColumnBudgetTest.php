@@ -174,8 +174,8 @@ class MagicMapperUnionColumnBudgetTest extends TestCase {
 	 * @return \OCA\OpenRegister\Db\Schema
 	 */
 	private function schemaWith(array $names): \OCA\OpenRegister\Db\Schema {
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('getProperties')->willReturn(array_fill_keys($names, ['type' => 'string']));
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setProperties(array_fill_keys($names, ['type' => 'string']));
 		return $schema;
 	}//end schemaWith()
 

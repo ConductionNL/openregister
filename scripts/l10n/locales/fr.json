@@ -98,6 +98,11 @@
 		"Conversation": "Same spelling and meaning in French (une conversation), the usual word for a mail thread.",
 		"Point": "French writes the geometry shape 'point' identically; QGIS and Nextcloud fr use 'Point' for a point geometry.",
 		"Migrations": "Same spelling and meaning in French (les migrations).",
-		"Session": "French uses the same word for a login or browser session; Nextcloud core fr renders it identically."
+		"Session": "French uses the same word for a login or browser session; Nextcloud core fr renders it identically.",
+		"Messages": "Native French plural noun \"messages\", spelled as in English.",
+		"Administration": "Menu section label. 'Administration' is the standard French word for administration, spelled the same as the English.",
+		"Audit": "Menu section label for the audit area. 'Audit' is the established French term (used for audits and audit trails), spelled the same as the English.",
+		"Documentation": "Menu link label. 'Documentation' is the standard French word, spelled the same as the English.",
+		"Application": "Page title for one application. 'Application' is the standard French word (fr.js: 'Applications'), spelled the same as the English."
 	}
 }

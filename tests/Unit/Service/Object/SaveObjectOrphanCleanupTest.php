@@ -55,6 +55,7 @@ use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Container\ContainerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -532,10 +533,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end incompleteScopes()
 
 	/**
-	 * @dataProvider incompleteScopes
 	 *
 	 * @param array $scope The orphan scope.
 	 */
+	#[DataProvider('incompleteScopes')]
 	public function testAnIncompleteScopeLooksNothingUp(array $scope): void {
 		(new ReflectionClass(SaveObject::class))->getMethod('deleteOrphanedRelatedObjects')->invoke($this->handler(), [self::ROW], $scope);
 
@@ -645,10 +646,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end cleanupOff()
 
 	/**
-	 * @dataProvider cleanupOff
 	 *
 	 * @param array $config The incident schema's configuration.
 	 */
+	#[DataProvider('cleanupOff')]
 	public function testWithoutTheOptInARemovedReferenceOnlyLosesTheReference(array $config): void {
 		$this->stored = ['notes' => [self::ROW]];
 
@@ -658,10 +659,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider cleanupOff
 	 *
 	 * @param array $config The incident schema's configuration.
 	 */
+	#[DataProvider('cleanupOff')]
 	public function testWithoutTheOptInASlugNamedInASaveTouchesNothing(array $config): void {
 		$this->assertFalse($this->saveRemovesRow(notes: ['row-slug'], config: $config));
 		$this->assertNotContains('row-slug', $this->finds);
@@ -732,10 +733,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end dependants()
 
 	/**
-	 * @dataProvider dependants
 	 *
 	 * @param DeletionAnalysis $analysis The integrity analysis.
 	 */
+	#[DataProvider('dependants')]
 	public function testARowOthersDependOnIsNotDeleted(DeletionAnalysis $analysis): void {
 		$this->stored = ['notes' => [self::ROW]];
 		$this->analysis = $analysis;
@@ -798,10 +799,10 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	}//end sameRow()
 
 	/**
-	 * @dataProvider sameRow
 	 *
 	 * @param string $spelling The kept reference.
 	 */
+	#[DataProvider('sameRow')]
 	public function testAnotherSpellingOfAKeptReferenceIsKept(string $spelling): void {
 		$lower = strtolower($spelling);
 		$stored = str_contains($lower, 'abcdef12') === true ? $lower : self::ROW;
@@ -814,8 +815,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testAStaleOrphanOfARefusedSaveIsNotDeletedByTheNextSave(): void {
 		$handler = $this->handler();
 		$this->stored = ['notes' => [self::ROW]];
-		(new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->setValue(
-			$handler,
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
@@ -825,15 +825,14 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testASettledOrphanIsNotDeletedAgain(): void {
 		$handler = $this->handler();
 		$settle = (new ReflectionClass(SaveObject::class))->getMethod('settleOrphans');
-		$pending = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans');
-		$pending->setValue(
-			$handler,
+		$cascade = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler);
+		$cascade->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
 		$settle->invoke($handler, self::PARENT);
 
-		$this->assertSame([], $pending->getValue($handler));
+		$this->assertSame([], $cascade->pendingOrphans);
 	}
 
 	public function testAConsumerOfASharedRegisterDeletesNothing(): void {

@@ -3,7 +3,7 @@
 exports[`clear cache modal renders when hidden 1`] = `""`;
 
 exports[`clear cache modal renders with all selected 1`] = `
-"<x-ncdialog name="Clear Cache" size="small" noclose="false">
+"<x-ncdialog name="Clear cache" size="small" noclose="false">
 <slot-actions>
 <x-ncbutton>
 <slot-default>Cancel</slot-default>
@@ -54,7 +54,7 @@ exports[`clear cache modal renders with all selected 1`] = `
 `;
 
 exports[`clear cache modal renders with the facet cache selected while clearing 1`] = `
-"<x-ncdialog name="Clear Cache" size="small" noclose="true">
+"<x-ncdialog name="Clear cache" size="small" noclose="true">
 <slot-actions>
 <x-ncbutton disabled="true">
 <slot-default>Cancel</slot-default>

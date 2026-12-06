@@ -2654,6 +2654,8 @@ deptrac:
         - type: directory
           value: 'lib/Listener/Support/NotifyPushPlatform[.]php$'
         - type: directory
+          value: 'lib/Listener/Support/OwnerFolderWalk[.]php$'
+        - type: directory
           value: 'lib/Listener/Support/PartyCarryOver[.]php$'
         - type: directory
           value: 'lib/Listener/Support/PushSlugResolver[.]php$'

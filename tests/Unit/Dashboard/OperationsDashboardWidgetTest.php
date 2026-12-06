@@ -51,6 +51,21 @@ use RuntimeException;
 final class OperationsDashboardWidgetTest extends TestCase {
 
 	/**
+	 * Whether reading the last request window throws.
+	 *
+	 * @var bool
+	 */
+	private bool $windowFails = false;
+
+	/**
+	 * The logger the widget gets, when a test watches it.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $logger = null;
+
+
+	/**
 	 * Rows per counted table; a missing table throws.
 	 *
 	 * @var array<string, int>
@@ -66,6 +81,18 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		['labels' => ['register' => '1', 'schema' => '5'], 'value' => 500],
 		['labels' => ['register' => '1', 'schema' => '6'], 'value' => 200],
 	];
+
+	public function testAWindowThatCannotBeReadIsLeftOutAndLogged(): void {
+		$this->windowFails = true;
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger->expects($this->once())->method('warning')
+			->with('[OperationsDashboardWidget] the request window could not be read: apcu gone');
+		$withWindow = count($this->widget()->getItemsV2('admin')->getItems());
+		$this->windowFails = false;
+		$this->logger = null;
+
+		$this->assertLessThan(count($this->widget()->getItemsV2('admin')->getItems()), $withWindow);
+	}//end testAWindowThatCannotBeReadIsLeftOutAndLogged()
 
 	/**
 	 * The last window, or null.
@@ -129,6 +156,9 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		$this->assertSame('OpenRegister operations', $widget->getTitle());
 		$this->assertSame('https://nc/apps/openregister/', $widget->getUrl());
 		$this->assertSame('https://nc/apps/openregister/img/app-dark.svg', $widget->getIconUrl());
+		$this->assertSame(30, $widget->getOrder());
+		$this->assertSame('', $widget->getIconClass(), 'the icon is the url, not a class');
+		$widget->load();
 	}//end testIdentity()
 
 	private function widget(?string $viewer = 'admin'): OperationsDashboardWidget {
@@ -163,7 +193,11 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		}
 
 		$windows = $this->createMock(RequestAlertEvaluator::class);
-		$windows->method('lastWindow')->willReturn($this->window);
+		if ($this->windowFails === true) {
+			$windows->method('lastWindow')->willThrowException(new RuntimeException('apcu gone'));
+		} else {
+			$windows->method('lastWindow')->willReturn($this->window);
+		}
 
 		return new OperationsDashboardWidget(
 			l10n: $l10n,
@@ -173,7 +207,7 @@ final class OperationsDashboardWidgetTest extends TestCase {
 			db: $this->db(),
 			objects: $objects,
 			windows: $windows,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: $this->logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end widget()
 

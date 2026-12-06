@@ -60,17 +60,17 @@ final class ApiTokenAuditRowTest extends TestCase {
 			actor: $this->user(uid: 'beheerder', name: 'Beheerder')
 		);
 
-		$this->assertInstanceOf(expected: AuditEntry::class, actual: $entry);
-		$this->assertSame(expected: 'api-token.created', actual: $entry->action);
-		$this->assertSame(expected: 'beheerder', actual: $entry->user);
-		$this->assertSame(expected: 'Beheerder', actual: $entry->userName);
+		$this->assertInstanceOf(AuditEntry::class, $entry);
+		$this->assertSame('api-token.created', $entry->action);
+		$this->assertSame('beheerder', $entry->user);
+		$this->assertSame('Beheerder', $entry->userName);
 		$this->assertSame(
-			expected: ['token' => ['id' => 'tok1', 'name' => 'gis', 'expires' => '2027-01-01T00:00:00+00:00'], 'owner' => 'jan'],
-			actual: $entry->changed
+			['token' => ['id' => 'tok1', 'name' => 'gis', 'expires' => '2027-01-01T00:00:00+00:00'], 'owner' => 'jan'],
+			$entry->changed
 		);
-		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', string: $entry->uuid);
-		$this->assertGreaterThanOrEqual(expected: $before, actual: $entry->created);
-		$this->assertNull(actual: $entry->objectUuid);
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/', $entry->uuid);
+		$this->assertGreaterThanOrEqual($before, $entry->created);
+		$this->assertNull($entry->objectUuid);
 	}//end testTheEntryCopiesOnlyTheTokensIdNameAndLifetime()
 
 	/**
@@ -81,10 +81,10 @@ final class ApiTokenAuditRowTest extends TestCase {
 	public function testWithoutAnActorTheEntryReadsAsTheSystem(): void {
 		$entry = (new ApiTokenAuditRow())->row(action: ApiTokenAuditRow::REVOKED, token: [], ownerId: 'jan', actor: null);
 
-		$this->assertSame(expected: 'api-token.revoked', actual: $entry->action);
-		$this->assertSame(expected: 'system', actual: $entry->user);
-		$this->assertSame(expected: 'System', actual: $entry->userName);
-		$this->assertSame(expected: ['token' => ['id' => '', 'name' => '', 'expires' => null], 'owner' => 'jan'], actual: $entry->changed);
+		$this->assertSame('api-token.revoked', $entry->action);
+		$this->assertSame('system', $entry->user);
+		$this->assertSame('System', $entry->userName);
+		$this->assertSame(['token' => ['id' => '', 'name' => '', 'expires' => null], 'owner' => 'jan'], $entry->changed);
 	}//end testWithoutAnActorTheEntryReadsAsTheSystem()
 
 	/**
@@ -105,17 +105,17 @@ final class ApiTokenAuditRowTest extends TestCase {
 
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(entries: [$entry]);
 
-		$this->assertCount(expectedCount: 1, haystack: $stored);
+		$this->assertCount(1, $stored);
 		$row = $stored[0];
-		$this->assertInstanceOf(expected: AuditTrail::class, actual: $row);
-		$this->assertSame(expected: $entry->uuid, actual: $row->getUuid());
-		$this->assertSame(expected: 'api-token.created', actual: $row->getAction());
-		$this->assertSame(expected: 'beheerder', actual: $row->getUser());
-		$this->assertSame(expected: 'Beheerder', actual: $row->getUserName());
-		$this->assertSame(expected: $entry->changed, actual: $row->getChanged());
-		$this->assertSame(expected: $entry->created->format('U.u'), actual: $row->getCreated()?->format('U.u'));
-		$this->assertNull(actual: $row->getObjectUuid());
-		$this->assertNull(actual: $row->getRegister());
-		$this->assertNull(actual: $row->getSchema());
+		$this->assertInstanceOf(AuditTrail::class, $row);
+		$this->assertSame($entry->uuid, $row->getUuid());
+		$this->assertSame('api-token.created', $row->getAction());
+		$this->assertSame('beheerder', $row->getUser());
+		$this->assertSame('Beheerder', $row->getUserName());
+		$this->assertSame($entry->changed, $row->getChanged());
+		$this->assertSame($entry->created->format('U.u'), $row->getCreated()?->format('U.u'));
+		$this->assertNull($row->getObjectUuid());
+		$this->assertNull($row->getRegister());
+		$this->assertNull($row->getSchema());
 	}//end testTheTrailStoresTheSameRowAsBefore()
 }//end class

@@ -127,7 +127,7 @@ trait PdfAnonymiseHarness {
 				sanitizer: $sanitizer,
 				anonymisationLogMapper: $logMapper,
 				images: new ImageRedactionService(
-					($this->chunkReader ?? $this->createMock(originalClassName: ChunkSourceReaderInterface::class)),
+					($this->chunkReader ?? $this->createMock(ChunkSourceReaderInterface::class)),
 					$this->relations,
 					$entities,
 					new ImageRegionDetectorRegistry($anonymiq),

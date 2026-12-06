@@ -146,32 +146,32 @@ class BulkControllerStreamTest extends TestCase {
 	public function testAManagerWhoIsNoAdministratorMayNotStream(): void {
 		$response = $this->save(uid: 'mallory', params: ['stream' => true]);
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
 		$this->assertSame(
-			expected: 'Streaming bulk saves are for administrators. Send the batch without "stream".',
-			actual: $response->getData()['error']
+			'Streaming bulk saves are for administrators. Send the batch without "stream".',
+			$response->getData()['error']
 		);
-		$this->assertSame(expected: [], actual: $this->writes);
+		$this->assertSame([], $this->writes);
 	}
 
 	public function testAStreamFlagSentAsTextIsRefusedToo(): void {
 		$response = $this->save(uid: 'mallory', params: ['stream' => 'true']);
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
-		$this->assertSame(expected: [], actual: $this->writes);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame([], $this->writes);
 	}
 
 	public function testTheSameManagerWithoutStreamTakesTheCheckedPath(): void {
 		$response = $this->save(uid: 'mallory', params: []);
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['checked'], actual: $this->writes);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['checked'], $this->writes);
 	}
 
 	public function testAnAdministratorMayStream(): void {
 		$response = $this->save(uid: 'root', params: ['stream' => true]);
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
-		$this->assertSame(expected: ['stream'], actual: $this->writes);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame(['stream'], $this->writes);
 	}
 }//end class

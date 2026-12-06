@@ -64,6 +64,12 @@ use OCP\IDBConnection;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength) The length is that same vocabulary,
  * each question with its own documented query; splitting the table's reads over
  * two mappers would leave callers guessing which one asks what.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Thirteen, one over the limit:
+ * the query builder's types, the Task entity and its inbox criteria, the
+ * paging contract, and the dispatcher plus TaskTerminalEvent that cancel a
+ * task's business timers in the same write. Each is used by the questions
+ * above; moving the terminal event out would let a task end without its
+ * timers being told.
  *
  * @template-extends QBMapper<Task>
  *
@@ -127,6 +133,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function insert(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -148,6 +155,7 @@ class TaskMapper extends QBMapper {
 	 *
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-task-is-a-first-class-record-not-a-flow-artefact
 	 */
+	#[\Override]
 	public function update(Entity $entity): Task {
 		if ($entity instanceof Task === false) {
 			throw new InvalidArgumentException('TaskMapper persists Task entities only.');
@@ -1193,7 +1201,7 @@ class TaskMapper extends QBMapper {
 			return [];
 		}
 
-		$unique = array_values(array_unique(array_map(static fn (string $w): string => mb_strtolower($w), $words)));
+		$unique = array_values(array_unique(array_map(static fn (string $word): string => mb_strtolower($word), $words)));
 
 		return array_slice($unique, 0, self::MAX_TERM_WORDS);
 	}//end termWords()

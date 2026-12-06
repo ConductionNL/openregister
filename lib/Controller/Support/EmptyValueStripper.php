@@ -26,9 +26,12 @@ namespace OCA\OpenRegister\Controller\Support;
  * Strips empty values from API responses.
  *
  * Null, empty strings and empty arrays go; 0, false and "0" stay. Scalars
- * inside a list stay as they are, so a list keeps its positions.
+ * inside a list stay as they are, so a list keeps its positions. One empty
+ * value stays: an object's `@self.files`, which is always an array, `[]` when
+ * the object has no files (opt-in-files-extend).
  *
  * @spec openspec/specs/object-interactions/spec.md
+ * @spec openspec/specs/files-render-extension/spec.md
  */
 final class EmptyValueStripper {
 
@@ -45,6 +48,10 @@ final class EmptyValueStripper {
 		$result = [];
 		foreach ($data as $key => $value) {
 			$kept = $this->strippedValue(value: $value);
+			if ($key === '@self' && is_array($value) === true) {
+				$kept = self::withEmptyFiles(block: $value, kept: $kept);
+			}
+
 			if (in_array($kept, [null, '', []], true) === false) {
 				$result[$key] = $kept;
 			}
@@ -52,6 +59,23 @@ final class EmptyValueStripper {
 
 		return $result;
 	}//end stripped()
+
+	/**
+	 * A stripped `@self` that keeps `files` as `[]` when the object has no files.
+	 *
+	 * @param array $block The `@self` block before stripping.
+	 * @param mixed $kept The `@self` block after stripping.
+	 *
+	 * @return mixed The stripped block, with `files: []` put back.
+	 */
+	private static function withEmptyFiles(array $block, mixed $kept): mixed {
+		if (($block['files'] ?? null) !== [] || is_array($kept) === false) {
+			return $kept;
+		}
+
+		$kept['files'] = [];
+		return $kept;
+	}//end withEmptyFiles()
 
 	/**
 	 * Result rows without their empty values; a row that serializes is serialized first.

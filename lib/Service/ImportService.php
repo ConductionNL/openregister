@@ -107,34 +107,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
 class ImportService implements ObjectImporterInterface {
 
 	/**
-	 * Default chunk size for processing
-	 *
-	 * @var int
-	 */
-	private const DEFAULT_CHUNK_SIZE = 5;
-
-	/**
-	 * Minimum chunk size for very complex data
-	 *
-	 * @var int
-	 */
-	private const MINIMAL_CHUNK_SIZE = 2;
-
-	/**
-	 * Maximum concurrent operations
-	 *
-	 * @var int
-	 */
-	private const MAX_CONCURRENT = 5;
-
-	/**
-	 * Minimum chunk size for concurrent processing
-	 *
-	 * @var int
-	 */
-	private const MIN_CONCURRENT_CHUNK_SIZE = 5;
-
-	/**
 	 * Cache for schema properties during import operations
 	 *
 	 * @var array<string, array>
@@ -1205,10 +1177,7 @@ class ImportService implements ObjectImporterInterface {
 				continue;
 			}
 
-			$object = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
-			if ($object !== null) {
-				$objects[] = $object;
-			}
+			$objects[] = $this->transformExcelRowToObject(rowData: $rowData, target: $target);
 		}
 
 		return $objects;
@@ -1585,11 +1554,12 @@ class ImportService implements ObjectImporterInterface {
 			$result = $this->stores->validator->validateObject(object: $object, schema: $batch->schema);
 			$isValid = $result->isValid();
 
+			$tally = 'invalidRows';
 			if ($isValid === true) {
-				$summary['validRows']++;
-			} else {
-				$summary['invalidRows']++;
+				$tally = 'validRows';
 			}
+
+			$summary[$tally]++;
 
 			$rowErrors = [];
 			if ($isValid === false) {
@@ -1777,10 +1747,9 @@ class ImportService implements ObjectImporterInterface {
 	 * @param array        $rowData Row data from Excel
 	 * @param ImportTarget $target  The optional register and schema, and the importing user
 	 *
-	 * @return array<string, mixed>|null Object data or null if transformation fails
-	 *
+	 * @return array<string, mixed> Object data
 	 */
-	private function transformExcelRowToObject(array $rowData, ImportTarget $target): ?array {
+	private function transformExcelRowToObject(array $rowData, ImportTarget $target): array {
 		[$selfData, $objectData] = $this->splitRowColumns(rowData: $rowData, isAdmin: $this->isUserAdmin(user: $target->currentUser));
 
 		return $this->castRowObject(
@@ -1939,7 +1908,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return Schema The schema or null if not found
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function getSchemaBySlug(string $slug, ?Register $register = null): Schema {
 		// NO ERROR SUPPRESSION: Let schema lookup errors bubble up immediately!

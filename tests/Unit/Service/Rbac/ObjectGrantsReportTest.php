@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+ * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -283,7 +283,7 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel(): void {
 		$report = $this->rowsFor(
@@ -292,10 +292,10 @@ class ObjectGrantsReportTest extends TestCase {
 		);
 
 		$rows = $this->rowsNaming(report: $report, principalId: 'woo-team');
-		$this->assertCount(expectedCount: 1, haystack: $rows);
-		$this->assertSame(expected: 'rule:schema:group:woo-team', actual: $rows[0]['id']);
-		$this->assertSame(expected: 'schema', actual: $rows[0]['level']);
-		$this->assertSame(expected: ['read', 'update'], actual: $rows[0]['verbs']);
+		$this->assertCount(1, $rows);
+		$this->assertSame('rule:schema:group:woo-team', $rows[0]['id']);
+		$this->assertSame('schema', $rows[0]['level']);
+		$this->assertSame(['read', 'update'], $rows[0]['verbs']);
 	}//end testRulesForOneGroupAtTwoLevelsAreOneRowAtTheWiderLevel()
 
 	/**
@@ -303,20 +303,20 @@ class ObjectGrantsReportTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-an-object-lists-its-grants-with-their-origin/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAppARuleNamesIsAnAppRow(): void {
 		$report = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team'], 'create' => ['app:portaliq']]);
 
 		$rows = $this->rowsNaming(report: $report, principalId: 'portaliq');
-		$this->assertCount(expectedCount: 1, haystack: $rows);
-		$this->assertSame(expected: ['type' => 'app', 'id' => 'portaliq', 'displayName' => 'portaliq'], actual: $rows[0]['principal']);
-		$this->assertSame(expected: 'rule:schema:app:portaliq', actual: $rows[0]['id']);
-		$this->assertSame(expected: [], actual: $this->rowsNaming(report: $report, principalId: 'app:portaliq'));
+		$this->assertCount(1, $rows);
+		$this->assertSame(['type' => 'app', 'id' => 'portaliq', 'displayName' => 'portaliq'], $rows[0]['principal']);
+		$this->assertSame('rule:schema:app:portaliq', $rows[0]['id']);
+		$this->assertSame([], $this->rowsNaming(report: $report, principalId: 'app:portaliq'));
 
 		$people = $this->rowsFor(schemaBlock: ['read' => ['app:portaliq', 'woo-team']], types: ['user', 'group']);
-		$this->assertSame(expected: [], actual: $this->rowsNaming(report: $people, principalId: 'portaliq'));
-		$this->assertCount(expectedCount: 1, haystack: $this->rowsNaming(report: $people, principalId: 'woo-team'));
+		$this->assertSame([], $this->rowsNaming(report: $people, principalId: 'portaliq'));
+		$this->assertCount(1, $this->rowsNaming(report: $people, principalId: 'woo-team'));
 	}//end testAnAppARuleNamesIsAnAppRow()
 
 	/**
@@ -332,14 +332,14 @@ class ObjectGrantsReportTest extends TestCase {
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-a']],
 			organisation: 'org-b'
 		);
-		$this->assertSame(expected: [], actual: $this->rowsNaming(report: $forged, principalId: 'woo-team'));
+		$this->assertSame([], $this->rowsNaming(report: $forged, principalId: 'woo-team'));
 
 		$own = $this->rowsFor(
 			schemaBlock: ['read' => [$orgRule]],
 			record: ['caseType' => 'ct-1', '@self' => ['organisation' => 'org-b']],
 			organisation: 'org-a'
 		);
-		$this->assertCount(expectedCount: 1, haystack: $this->rowsNaming(report: $own, principalId: 'woo-team'));
+		$this->assertCount(1, $this->rowsNaming(report: $own, principalId: 'woo-team'));
 	}//end testTheRecordsOwnOrganisationDecidesTheFit()
 
 	/**

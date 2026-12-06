@@ -80,6 +80,8 @@ function withStubs(component) {
 	const names = ['NcDialog', 'NcButton', 'NcCheckboxRadioSwitch', 'NcLoadingIcon', 'NcNoteCard', 'NcSelect', 'ChevronDown', 'Import', 'Upload', 'CloseCancelButton']
 	const bindings = {
 		...Object.fromEntries(names.map((name) => [name, mockStub(name)])),
+		// The dialog shell, as the NcDialog stand-in.
+		CnDialog: mockStub('NcDialog'),
 		...stores,
 		t: jest.requireMock('@nextcloud/l10n').translate,
 	}

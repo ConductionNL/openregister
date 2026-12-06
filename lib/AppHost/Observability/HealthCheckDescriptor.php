@@ -217,7 +217,7 @@ final class HealthCheckDescriptor {
 	 */
 	private static function appId(array $raw): string {
 		$app = $raw['app'] ?? null;
-		if (is_string($app) === false || preg_match('/^[a-z0-9_-]+$/i', $app) !== 1) {
+		if (is_string($app) === false || preg_match('/^[a-z0-9_-]+$/iD', $app) !== 1) {
 			throw new ObservabilityValidationException('appEnabled check requires a valid "app" id.');
 		}
 

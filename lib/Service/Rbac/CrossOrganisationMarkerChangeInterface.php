@@ -39,7 +39,7 @@ interface CrossOrganisationMarkerChangeInterface {
 	 *
 	 * @return bool True when the change adds a crossing.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function widens(mixed $old, mixed $new): bool;
 
@@ -51,7 +51,7 @@ interface CrossOrganisationMarkerChangeInterface {
 	 *
 	 * @return mixed The decoded block, or the value itself when it is no text.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function asStored(mixed $authorization): mixed;
 }//end interface

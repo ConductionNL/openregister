@@ -24,6 +24,7 @@ use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -163,9 +164,7 @@ class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider pendingScenarios
-	 */
+	#[DataProvider('pendingScenarios')]
 	public function testExtractPendingFilesGolden(array $s): void {
 		$service = $this->service($s);
 		$this->calls[] = ['result', $service->extractPendingFiles($s['limit'])];
@@ -196,9 +195,7 @@ class TextExtractionServicePendingAndSplitGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider splitScenarios
-	 */
+	#[DataProvider('splitScenarios')]
 	public function testRecursiveSplitGolden(string $text, array $separators, int $size, int $overlap): void {
 		$service = $this->service([]);
 		$method = new ReflectionMethod(TextExtractionService::class, 'recursiveSplit');

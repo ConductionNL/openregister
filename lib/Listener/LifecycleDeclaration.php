@@ -33,14 +33,18 @@ final class LifecycleDeclaration {
 	/**
 	 * Constructor.
 	 *
-	 * @param Schema               $schema     The schema that declares the lifecycle.
-	 * @param array<string, mixed> $annotation Its `x-openregister-lifecycle` block.
+	 * @param Schema               $schema       The schema that declares the lifecycle.
+	 * @param array<string, mixed> $annotation   Its `x-openregister-lifecycle` block; in edges mode with the
+	 *                                           object's resolved edges under `transitions`.
+	 * @param string|null          $edgesRefusal In edges mode, why the object has no transitions (no or two
+	 *                                           definitions); null otherwise.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly Schema $schema,
 		public readonly array $annotation,
+		public readonly ?string $edgesRefusal=null,
 	) {
 	}//end __construct()
 

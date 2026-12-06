@@ -327,8 +327,9 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('dl-1');
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2'],
 		]);
@@ -354,13 +355,13 @@ class ArchivalControllerTest extends TestCase {
 		// D3 (openregister#393): the approval MUST be written back. It previously was
 		// not, so the list stayed `in_review` in storage and the execution job — which
 		// reloads by uuid and requires status `approved` — refused to run.
-		$object->expects($this->once())->method('setObject')->with($approved);
 		$this->objectMapper->expects($this->once())->method('update')->with($object);
 
 		$response = $this->controller->approveDestructionList('dl-1');
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(DestructionService::STATUS_APPROVED, $response->getData()['status']);
+		$this->assertSame(expected: ['id' => 'dl-1'] + $approved, actual: $object->getObject());
 	}
 
 	/**
@@ -369,8 +370,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListPartial(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2', 'obj-3'],
 		]);
@@ -404,8 +405,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListDualApprovalConflict(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_AWAITING_SECOND,
 		]);
 
@@ -457,8 +458,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testRejectDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 		]);
 
@@ -548,9 +549,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Lopende rechtszaak',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => true, 'reason' => 'Lopende rechtszaak'],
 		]);
 
@@ -673,9 +674,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Rechtszaak afgerond',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => false],
 		]);
 

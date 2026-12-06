@@ -36,11 +36,11 @@ class LifecycleMessageValidatorTest extends TestCase {
 	public function testWellFormedMessagesPass(): void {
 		$validator = new LifecycleMessageValidator();
 
-		$this->assertSame(expected: [], actual: $validator->validate(message: 'Zaak afgesloten.', action: 'sluiten'));
-		$this->assertSame(expected: [], actual: $validator->validate(message: ['nl' => 'Afgesloten.', 'en' => 'Closed.'], action: 'sluiten'));
+		$this->assertSame([], $validator->validate(message: 'Zaak afgesloten.', action: 'sluiten'));
+		$this->assertSame([], $validator->validate(message: ['nl' => 'Afgesloten.', 'en' => 'Closed.'], action: 'sluiten'));
 		$this->assertSame(
-			expected: [],
-			actual: $validator->validate(message: ['nl' => 'Afgesloten.', 'en' => 'Closed.', 'defaultLocale' => 'en'], action: 'sluiten')
+			[],
+			$validator->validate(message: ['nl' => 'Afgesloten.', 'en' => 'Closed.', 'defaultLocale' => 'en'], action: 'sluiten')
 		);
 	}//end testWellFormedMessagesPass()
 
@@ -51,8 +51,8 @@ class LifecycleMessageValidatorTest extends TestCase {
 	 */
 	public function testAnEmptyStringIsRefused(): void {
 		$this->assertSame(
-			expected: [['code' => 'lifecycle-message-malformed', 'message' => 'Transition "sluiten" `message` must be a non-empty string when present.']],
-			actual: (new LifecycleMessageValidator())->validate(message: '', action: 'sluiten')
+			[['code' => 'lifecycle-message-malformed', 'message' => 'Transition "sluiten" `message` must be a non-empty string when present.']],
+			(new LifecycleMessageValidator())->validate(message: '', action: 'sluiten')
 		);
 	}//end testAnEmptyStringIsRefused()
 
@@ -65,7 +65,7 @@ class LifecycleMessageValidatorTest extends TestCase {
 		foreach ([42, true, null] as $message) {
 			$errors = (new LifecycleMessageValidator())->validate(message: $message, action: 'sluiten');
 
-			$this->assertSame(expected: 'Transition "sluiten" `message` must be a string or a per-locale map.', actual: $errors[0]['message']);
+			$this->assertSame('Transition "sluiten" `message` must be a string or a per-locale map.', $errors[0]['message']);
 		}
 	}//end testANonStringNonMapIsRefused()
 
@@ -78,15 +78,15 @@ class LifecycleMessageValidatorTest extends TestCase {
 		$validator = new LifecycleMessageValidator();
 		$noLocale  = 'Transition "sluiten" `message` map must declare at least one locale (e.g. nl, en).';
 
-		$this->assertSame(expected: $noLocale, actual: $validator->validate(message: [], action: 'sluiten')[0]['message']);
-		$this->assertSame(expected: $noLocale, actual: $validator->validate(message: ['Gesloten.'], action: 'sluiten')[0]['message']);
+		$this->assertSame($noLocale, $validator->validate(message: [], action: 'sluiten')[0]['message']);
+		$this->assertSame($noLocale, $validator->validate(message: ['Gesloten.'], action: 'sluiten')[0]['message']);
 
 		$onlyDefault = $validator->validate(message: ['defaultLocale' => 'nl'], action: 'sluiten');
-		$this->assertCount(expectedCount: 2, haystack: $onlyDefault);
-		$this->assertSame(expected: $noLocale, actual: $onlyDefault[0]['message']);
+		$this->assertCount(2, $onlyDefault);
+		$this->assertSame($noLocale, $onlyDefault[0]['message']);
 		$this->assertSame(
-			expected: 'Transition "sluiten" `message` defaultLocale "nl" is not declared in the message map.',
-			actual: $onlyDefault[1]['message']
+			'Transition "sluiten" `message` defaultLocale "nl" is not declared in the message map.',
+			$onlyDefault[1]['message']
 		);
 	}//end testAMapWithoutALocaleIsRefused()
 
@@ -99,11 +99,11 @@ class LifecycleMessageValidatorTest extends TestCase {
 		$errors = (new LifecycleMessageValidator())->validate(message: ['nl' => '', 'en' => 'Closed.', 'de' => ['Geschlossen']], action: 'sluiten');
 
 		$this->assertSame(
-			expected: [
+			[
 				'Transition "sluiten" `message` for locale "nl" must be a non-empty string.',
 				'Transition "sluiten" `message` for locale "de" must be a non-empty string.',
 			],
-			actual: array_column($errors, 'message')
+			array_column($errors, 'message')
 		);
 	}//end testEveryEmptyLocaleTextIsRefused()
 
@@ -116,12 +116,12 @@ class LifecycleMessageValidatorTest extends TestCase {
 		$validator = new LifecycleMessageValidator();
 
 		$fr = $validator->validate(message: ['nl' => 'Afgesloten.', 'defaultLocale' => 'fr'], action: 'sluiten');
-		$this->assertSame(expected: 'Transition "sluiten" `message` defaultLocale "fr" is not declared in the message map.', actual: $fr[0]['message']);
+		$this->assertSame('Transition "sluiten" `message` defaultLocale "fr" is not declared in the message map.', $fr[0]['message']);
 
 		$number = $validator->validate(message: ['nl' => 'Afgesloten.', 'defaultLocale' => 3], action: 'sluiten');
 		$this->assertSame(
-			expected: 'Transition "sluiten" `message` defaultLocale "integer" is not declared in the message map.',
-			actual: $number[0]['message']
+			'Transition "sluiten" `message` defaultLocale "integer" is not declared in the message map.',
+			$number[0]['message']
 		);
 	}//end testAnUndeclaredDefaultLocaleIsRefused()
 }//end class
