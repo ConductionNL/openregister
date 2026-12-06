@@ -24,3 +24,4 @@ DONE
 - 2026-12-06T17:04:22Z OVERFLOW run start (integriq-4-20261206T170422-20d8a400)
 - 2026-12-06T17:05:50Z START OVERFLOW dossiq/contact-persons-link-word-forms (follow-up owed from 16:11Z: OrganisationDetail main-contact link 'All 1 contact persons'; nc-vue 2.312.0-dev.34 carries #3116) branch app-lane/integriq-4/contact-persons-link-word-forms (lease overflow-dossiq-contact-persons-link-word-forms)
 - 2026-12-06T17:17:37Z PR OVERFLOW dossiq#8565 (contact-persons-link-word-forms, local green; merge refused, MERGE PLEASE queued). Closes the follow-up owed since 16:11Z.
+- 2026-12-06T17:20:32Z START OVERFLOW pipelinq/view-all-singular (client page 'View all 1 tickets' / 'View all 1 cases', same as dossiq#8554) branch app-lane/integriq-4/view-all-singular-pipelinq (lease overflow-pipelinq-view-all-singular)
