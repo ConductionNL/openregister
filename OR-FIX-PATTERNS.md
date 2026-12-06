@@ -1110,3 +1110,11 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: a suite errors on 'Typed property ...::$x must not be accessed before initialization' or calls a method on null (e.g. #12444: tests/Unit/Service/Schema 12 errors + 2 failures; revalidation counts 0) after a PR removes a constructor-copied property such as $objectService.
 - Cause: traits like SchemaRunPopulation document the host's properties in their docblock and read them directly; grep on the class alone misses them.
 - Fix: grep -rn '$this->/<prop>' lib/ including the 'use <Trait>' hosts; route the trait through the new accessor (e.g. $this->runs->objects()) and keep that holder on every host. If the PR also changed BuiltinIntegrationServices::FACTORIES, re-pin BuiltinIntegrationServicesTableTest's hash (#12444 93fe77c4).
+## Constructor arg dropped from a FACTORIES service: second pin in BuiltinIntegrationProviderRegistrationTest (or-fix-4, 6 Dec)
+- Symptom: precheck RED on BuiltinIntegrationProviderRegistrationTest::testEveryFactoryBuildsItsServiceFromTheExpectedEntries, diff shows an expected entry (e.g. 'OCA\\OpenRegister\\Service\\ObjectService') the factory no longer reads; green on main.
+- Cause: besides BuiltinIntegrationServicesTableTest's hash, tests/Unit/AppInfo/BuiltinIntegrationProviderRegistrationTest pins each factory's container entries by name; reviewers' Schema/Integration runs miss it.
+- Fix: delete (or add) the entry in that service's array in the test to match the factory; run tests/Unit/AppInfo. (#12444 772222cc)
+## Inherited red on main ee45c020: ControllerServicesWiringTest UserController (or-fix-3, 6 Dec)
+- Symptom: precheck parks a PR on ControllerServicesWiringTest::testEveryBundledServiceReachesTheController data set 'Controller/UserController': 'UserController loses UserPlatform::$l10n'.
+- Cause: main's #12843 (phpstan baseline 22 -> 21) dropped UserController's never-read l10n; the wiring test still expects every UserPlatform field. Red on main, not the PR.
+- Fix: none in the PR. Now in config/inherited.re; if a PR was parked on it alone, remove its parked.txt line and record GREEN (as #12023).

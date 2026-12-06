@@ -3,7 +3,8 @@
 Ruben, 5 Dec 2026 09:15Z: a lane that finished its own scope keeps working instead of idling. Every hourly run of a DONE lane:
 
 1. Write `- <UTC> OVERFLOW run start` in your own log (below DONE; DONE stays).
-2. Pick ONE open openspec change nobody holds, in this order:
+2. Archive first (6 Dec): any open change in any fleet repo whose tasks are ALL ticked gets archived before anything else (openspec archive, delta specs synced, one docs-only PR, merged).
+3. Otherwise pick ONE open openspec change nobody holds, in this order:
    1. dossiq (`openspec/changes/` on development) not leased and not listed in a dossiq-N.txt whose lane has a START line for it;
    2. openregister (main): take from the END of `app-lanes/or-12.txt`, then or-11, ... (the OR lanes work from the top);
    3. integriq, then pipelinq, launchpad, portaliq;
