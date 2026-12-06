@@ -3,3 +3,4 @@
 - 2026-12-06T19:38:43Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 phpstan-baseline burn-down branch app-lane/or-x14/legacy-quality-phpstan-N [skip ci]
 - 2026-12-06T19:49:39Z PR openregister#13446 (branch app-lane/or-x14/legacy-quality-phpstan-1): phpstan baseline 21 -> 16 via AuditTrail::stampObjectScope; verified locally; merge refused -> MERGE PLEASE. [skip ci]
 - 2026-12-06T19:50:50Z PR openregister#13447 (branch app-lane/or-x14/legacy-quality-phpstan-2, stacked on #13446): 18 dead phpstan baseline entries dropped (53 -> 30 entries in 3 files across both PRs), jsonresponse-invariance baseline deleted. MERGE PLEASE. [skip ci]
+- 2026-12-06T20:01:49Z MERGED openregister#13446 (152fa722, coordinator): phpstan baseline 21 -> 16. #13447 conflicted after the squash: main merged in (main's tasks.md/baseline equal #13446's, branch side kept), phpstan no errors, mergeable again; MERGE PLEASE stands. [skip ci]
