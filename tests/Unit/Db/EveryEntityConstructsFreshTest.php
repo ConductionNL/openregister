@@ -226,7 +226,14 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 	 */
 	#[DataProvider('entities')]
 	public function testARowOfTextHydratesEveryFieldAsItsType(string $class): void {
-		$columns = ['string' => 'value-1', 'integer' => '7', 'boolean' => '1', 'float' => '1.5', 'json' => '{"key":1}', 'datetime' => '2026-01-02 03:04:05'];
+		$columns = [
+			'string'   => 'value-1',
+			'integer'  => '7',
+			'boolean'  => '1',
+			'float'    => '1.5',
+			'json'     => '{"key":1}',
+			'datetime' => '2026-01-02 03:04:05',
+		];
 		$checks  = [
 			'string'   => 'is_string',
 			'integer'  => 'is_int',
