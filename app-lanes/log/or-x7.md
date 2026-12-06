@@ -188,3 +188,4 @@
 - 2026-12-06T07:37:19Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12901 (346973ba): WorkingCalendarHolidays::cached/remember direct tests (5 tests, 9/10 mutations, 1 equivalent).
 - 2026-12-06T07:38:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12902 (b1ffe4c5): DestructionListConflictRefresh::forEntry direct tests (4 tests, 5/5 mutations).
 - 2026-12-06T07:39:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12903 (e9618163): RbacCollaborators, AuditTrailCollaborators, TenancyCollaborators, PropertyAccessCollaborators::fieldEncryptionFrom direct tests (5 tests, 7/7 mutations).
+- 2026-12-06T07:41:59Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12904 (db2c71be): SchemaDeclarationValidators factories + SearchListenerRegistrar::declarationChecks direct tests (3 tests, 3/3 mutations).
