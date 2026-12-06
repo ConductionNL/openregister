@@ -1842,7 +1842,7 @@ OC.L10N.register(
     "Hit policy" : "Samsvörunarregla",
     "Hit rate" : "Smellahlutfall",
     "Hit rate:" : "Smellahlutfall:",
-    "HNSW index" : "HNSW index",
+    "HNSW index" : "HNSW-skrá",
     "Host" : "Hýsill",
     "Host *" : "Hýsill *",
     "Host key fingerprint" : "Fingrafar hýsillykils",
