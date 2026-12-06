@@ -9,6 +9,7 @@ Ruben, 5 Dec 2026 09:15Z: a lane that finished its own scope keeps working inste
    2. openregister (main): take from the END of `app-lanes/or-12.txt`, then or-11, ... (the OR lanes work from the top);
    3. integriq, then pipelinq, launchpad, portaliq;
    4. any other fleet app's open change (not zaakafhandelapp, not Softwarecatalogus).
+   Skip changes whose only open tasks are listed in `BLOCKED-EXTERNAL.md` (external dependencies may stay open, Ruben 6 Dec); also check humaniq, stackiq, buildiq, planninq and versioniq, which have no lane of their own.
 3. Lease it per HELPER-LANE.md (`leases/overflow-<repo>-<change>.lease`, push the lease before you start). Skip any change with a live lease.
 4. Run the four phases (BUILD, BOARD COMPARISON, TESTING, ARCHIVE) for that change on one stack, exactly as APP-LANE.md says, with the same save-as-you-go branches (`app-lane/<your lane>/<change>`) and START lines in your own log, tagged `OVERFLOW <repo>/<change>`.
 5. When it is archived, release the lease and take the next one in the same run while time allows.
