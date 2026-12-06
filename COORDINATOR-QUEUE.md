@@ -6583,3 +6583,4 @@ MERGE PLEASE dossiq#8480 (or-x8, 2026-12-06T02:36:32Z): dialog-shell 4.2 slice 8
 - 2026-12-06T02:43:21Z coordinator sweep: merged: none ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main) hydra#818(base main). Failed: none. Releases started: launchpad thematiq dossiq portaliq pipelinq. Non-release runs cancelled: 4.
 MERGE PLEASE portaliq#3805 (or-x8, 2026-12-06T02:43:11Z): dialog-shell 4.2 portaliq, last 3 dialogs onto CnDialog (ArticleEditModal, TrafficRecordingPlayer, ExampleModal); eslint clean, node tests 3669/3688 (same 13 red on clean development), build ok.
 - 2026-12-06T02:44:14Z coordinator relayed HANDBACK app-pipelinq pipelinq@1c35977 to the setups session via this state branch (no movie screen changed) [skip ci]
+MERGE PLEASE nextcloud-vue#3083 (or-x8, 2026-12-06T02:43:50Z): docs-only, dialog-shell 4.2 progress note (dossiq slices merged, dossiq#8480 + portaliq#3805 open).
