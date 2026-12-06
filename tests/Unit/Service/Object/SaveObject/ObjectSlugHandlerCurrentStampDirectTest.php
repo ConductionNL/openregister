@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugLog
  * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugBatch
+ * @uses   \OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugClientValue
  */
 final class ObjectSlugHandlerCurrentStampDirectTest extends TestCase {
 	use BuildsObjectSlugHandler;

@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\InverseRelationCache
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
  */
 final class InverseRelationCacheTest extends TestCase {
 
