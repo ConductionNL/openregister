@@ -57,6 +57,7 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\StreamingSave
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Object\ObjectFindRequest
+ * @uses \OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices
  */
 class ObjectServiceScopeContextGoldenTest extends TestCase
 {

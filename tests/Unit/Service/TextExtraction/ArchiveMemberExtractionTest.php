@@ -107,6 +107,9 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun
+ * @uses \OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource
+ * @uses \OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends
  */
 class ArchiveMemberExtractionTest extends TestCase {
 

@@ -72,6 +72,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Sync\HarvestBatch
  * @uses \OCA\OpenRegister\Service\Sync\HarvestHttpClient
  * @uses \OCA\OpenRegister\Service\Http\OutboundUrlGuard
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
+ * @uses \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  */
 class HarvestPipelineServiceTest extends TestCase {
 

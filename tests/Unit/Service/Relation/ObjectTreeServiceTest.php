@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Relation\ObjectTreeSources
  * @uses \OCA\OpenRegister\Service\Relation\RelationGraphSources
  * @uses \OCA\OpenRegister\Service\Relation\TreeDescentRun
+ * @uses \OCA\OpenRegister\Service\Party\PartyParent
  */
 class ObjectTreeServiceTest extends TestCase {
 

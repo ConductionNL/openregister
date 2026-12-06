@@ -30,6 +30,19 @@ use PHPUnit\Framework\TestCase;
  * `indexed` and `searchable` are vocabulary keys; a key beside them that is not still refuses.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler
+ * @uses \OCA\OpenRegister\Service\Schemas\CodedChoiceDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertySourceDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
+ * @uses \OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
+ * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationValidator
+ * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
 final class PropertyIndexFlagsTest extends TestCase {
 

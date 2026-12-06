@@ -1124,6 +1124,7 @@
 		"This provider is not set up on this server yet. Ask your administrator to configure it.": "register: rm is formal (Vus / Voss with 2pl verbs, as \"Essas Vus absolutamain segir?\" in the bundle); this value used ti / tes / tias, rewritten in the formal form.",
 		"This runs the condition you edited, not the one the schema declares.": "register: rm is formal (Vus / Voss with 2pl verbs, as \"Essas Vus absolutamain segir?\" in the bundle); this value used ti / tes / tias, rewritten in the formal form.",
 		"This schema has an unpublished draft. Records are checked against the published version until you publish it.": "register: rm is formal (Vus / Voss with 2pl verbs, as \"Essas Vus absolutamain segir?\" in the bundle); this value used ti / tes / tias, rewritten in the formal form.",
-		"Why you are doing this": "register: rm is formal (Vus / Voss with 2pl verbs, as \"Essas Vus absolutamain segir?\" in the bundle); this value used ti / tes / tias, rewritten in the formal form."
+		"Why you are doing this": "register: rm is formal (Vus / Voss with 2pl verbs, as \"Essas Vus absolutamain segir?\" in the bundle); this value used ti / tes / tias, rewritten in the formal form.",
+		"Loading retention settings…": "The value was still Portuguese (a leftover of the 5 Dec pt -> rm conversion); written in Romansh after its sibling \"Loading text extraction settings…\"."
 	}
 }

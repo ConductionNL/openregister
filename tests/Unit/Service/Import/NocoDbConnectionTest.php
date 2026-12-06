@@ -35,9 +35,15 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(NocoDbConnection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseExportDocuments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\NocoDbBaseReader::class)]
 final class NocoDbConnectionTest extends TestCase {
 
 	/**

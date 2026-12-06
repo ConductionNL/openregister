@@ -35,6 +35,8 @@ use PHPUnit\Framework\TestCase;
  * Whether a schema declares a confidentiality block.
  *
  * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
  */
 final class ConfidentialityReadGateDeclaresTest extends TestCase {
 

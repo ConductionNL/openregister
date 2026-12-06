@@ -26,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  * Without the property the value would evaluate and then be dropped at save time.
  *
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Calculation\CalculationWalk
+ * @uses \OCA\OpenRegister\Service\Calculation\DependencyCycleFinder
  */
 class MaterialisedOutputPropertyTest extends TestCase {
 

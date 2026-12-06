@@ -57,6 +57,8 @@ use Stringable;
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
  * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
  */
 final class TransitionEngineHelpersGoldenTest extends TestCase {
 

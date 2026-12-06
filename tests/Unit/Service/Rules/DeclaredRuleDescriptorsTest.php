@@ -26,6 +26,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rules\DeclaredRuleDescriptors
+ * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptor
+ * @uses \OCA\OpenRegister\Service\Rules\RuleDescriptorJson
+ * @uses \OCA\OpenRegister\Service\Rules\RuleEffect
+ * @uses \OCA\OpenRegister\Service\Rules\RuleOrigin
+ * @uses \OCA\OpenRegister\Service\Rules\RuleScope
+ * @uses \OCA\OpenRegister\Service\Rules\RuleVocabulary
  */
 final class DeclaredRuleDescriptorsTest extends TestCase {
 

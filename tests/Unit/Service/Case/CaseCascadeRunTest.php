@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Case\CaseCascadeRun
  * @covers \OCA\OpenRegister\Service\Case\CaseSentryOccasion
+ * @uses \OCA\OpenRegister\Service\Case\CasePassState
+ * @uses \OCA\OpenRegister\Service\Case\CasePlanTree
  */
 final class CaseCascadeRunTest extends TestCase {
 

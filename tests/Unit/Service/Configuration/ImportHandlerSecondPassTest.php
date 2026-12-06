@@ -45,6 +45,28 @@ use Psr\Log\NullLogger;
 /**
  * @covers \OCA\OpenRegister\Service\Configuration\ImportHandler
  * @covers \OCA\OpenRegister\Service\Configuration\FirstPassWrites
+ * @uses \OCA\OpenRegister\Service\Configuration\AppConfigurationRecord
+ * @uses \OCA\OpenRegister\Service\Configuration\ArrayStructure
+ * @uses \OCA\OpenRegister\Service\Configuration\ConfigurationImportRecords
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportComponent
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportDuplicates
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportReferenceMap
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportRun
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaChangeLog
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaLookup
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaShape
+ * @uses \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
+ * @uses \OCA\OpenRegister\Service\Configuration\MockImportTarget
+ * @uses \OCA\OpenRegister\Service\Configuration\PendingSchemaBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\RejectedSchemaReport
+ * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportOptions
+ * @uses \OCA\OpenRegister\Service\Configuration\SchemaImportSteps
+ * @uses \OCA\OpenRegister\Service\Configuration\SeedImport
+ * @uses \OCA\OpenRegister\Service\Configuration\SeedRelatedItems
+ * @uses \OCA\OpenRegister\Service\Configuration\SeedVersionLedger
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedSchemaBaseline
+ * @uses \OCA\OpenRegister\Service\Configuration\TraceArguments
  *
  * @spec openspec/specs/data-import-export/spec.md#requirement-the-second-schema-pass-must-write-only-what-resolving-references-changed
  */

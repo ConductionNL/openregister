@@ -26,6 +26,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 final class ExplicitRevealGrantsTest extends TestCase {
 

@@ -2561,7 +2561,7 @@
         "X-Custom-Header: value\nAuthorization: Bearer token": "X-Custom-Header: value\nAuthorization: Bearer token",
         "X-Custom-Header: value\\nAuthorization: Bearer token": "X-Custom-Header: value\\nAuthorization: Bearer token",
         "Yes": "Jah",
-        "You": "Sinu",
+        "You": "Sina",
         "You are not yet a member of any organisations.": "Te ei ole veel ühegi organisatsiooni liige.",
         "You can create new ConfigSets based on the _default template, or upload custom ones directly to your SOLR server.": "Saate luua uusi ConfigSet'e _default malli põhjal või laadida kohandatud komplekte otse oma SOLR-i serverisse üles.",
         "You can create new configsets based on the _default template, or upload custom ones directly to your SOLR server.": "Saate luua uusi configset'e _default malli põhjal või laadida kohandatud komplekte otse oma SOLR-i serverisse üles.",

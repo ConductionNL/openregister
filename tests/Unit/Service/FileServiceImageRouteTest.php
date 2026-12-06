@@ -29,6 +29,21 @@ use ReflectionProperty;
  * same handler, so both burn the decided regions in the output that replaces the text.
  *
  * @covers \OCA\OpenRegister\Service\FileService
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPdfRouteReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Service\File\ImageBurner
+ * @uses \OCA\OpenRegister\Service\File\ImageRedactionService
+ * @uses \OCA\OpenRegister\Service\File\ImageRegion
+ * @uses \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
+ * @uses \OCA\OpenRegister\Service\File\OcrWords
+ * @uses \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\File\PdfImageBurner
+ * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */

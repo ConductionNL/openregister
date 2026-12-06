@@ -36,6 +36,9 @@ use ReflectionClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
+ * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
+ * @uses \OCA\OpenRegister\Service\Object\ValidateObject
+ * @uses \OCA\OpenRegister\Service\Object\ValidationErrorMessages
  */
 class ErrorEntryIdentityTest extends TestCase {
 

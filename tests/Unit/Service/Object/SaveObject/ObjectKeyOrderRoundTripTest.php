@@ -49,6 +49,7 @@ use ReflectionClass;
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\PropertyDefaults
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
+ * @uses \OCA\OpenRegister\Service\Object\SaveObject\DefaultValueContext
  */
 class ObjectKeyOrderRoundTripTest extends TestCase {
 
