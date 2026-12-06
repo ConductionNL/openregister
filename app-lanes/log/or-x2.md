@@ -163,3 +163,4 @@
 - 2026-12-06T10:05:51Z run 19 start (overflow); continuing openregister/unit-test-coverage slice indirect-only under lease overflow-openregister-unit-test-coverage-indirect-only-or-x2 (re-taken)
 - 2026-12-06T10:10:09Z MERGED openregister#13075 (5b0e0de8): unit-test-coverage indirect-only 17: LinkPageWindow, FlowFieldPath, VisibleText (DOM-built script/style nodes), ContactLinkJson, EmptyJsonHydration on a real Source (21 tests, mutations caught)
 - 2026-12-06T10:10:34Z MERGED nextcloud-vue#3094 (by coordinator): nc-widget-initials-icons archived
+- 2026-12-06T10:10:37Z MERGED nextcloud-vue#3098 (coordinator): board-look-sheet-on-demand + board-look-sheet-in-app-bundles archived
