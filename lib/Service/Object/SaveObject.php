@@ -49,7 +49,6 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedObject;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions;
-use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -70,6 +69,8 @@ use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRules;
@@ -128,11 +129,9 @@ use OCA\OpenRegister\Service\Quality\UniqueHintCandidate;
 use OCA\OpenRegister\Service\Quality\UniqueHintScope;
 use OCA\OpenRegister\Kernel\Contracts\CreateCandidate;
 use OCA\OpenRegister\Kernel\Contracts\CreateGuardInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCA\OpenRegister\Service\TmloServiceInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -141,12 +140,10 @@ use OCP\IURLGenerator;
 use InvalidArgumentException;
 use OCP\IUser;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 use Symfony\Component\Uid\Uuid;
-use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RecordRetentionStampsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -408,11 +405,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly IUserSession $userSession;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * Record collaborators (audit trail, settings, archival metadata, user activity), the services bundle's own group.
 	 *
-	 * @var AuditTrailMapperInterface
+	 * @var SaveObjectRecords
 	 */
-	private readonly AuditTrailMapperInterface $auditTrailMapper;
+	private readonly SaveObjectRecords $records;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -443,18 +440,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly SaveObjectTenancy $tenancy;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * Runtime collaborators (cache, object sources, flow run, container), the services bundle's own group.
 	 *
-	 * @var CacheHandlerInterface
+	 * @var SaveObjectRuntime
 	 */
-	private readonly CacheHandlerInterface $cacheHandler;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var SettingsServiceInterface
-	 */
-	private readonly SettingsServiceInterface $settingsService;
+	private readonly SaveObjectRuntime $runtime;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -464,46 +454,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
-	 * Stamps and checks the archival (TMLO) metadata, taken from the services bundle.
-	 *
-	 * @var ObjectArchivalMetadataInterface
-	 */
-	private readonly ObjectArchivalMetadataInterface $tmloService;
-
-	/**
 	 * Collaborator, taken from the services bundle.
 	 *
 	 * @var IEventDispatcher|null
 	 */
 	private readonly ?IEventDispatcher $eventDispatcher;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry|null
-	 */
-	private readonly ?\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry $objectSourceRegistry;
-
-	/**
-	 * Which flow run is writing, taken from the services bundle.
-	 *
-	 * @var CurrentFlowRunInterface|null
-	 */
-	private readonly ?CurrentFlowRunInterface $runContext;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var ContainerInterface|null
-	 */
-	private readonly ?ContainerInterface $container;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var UserActivityStamper|null
-	 */
-	private readonly ?UserActivityStamper $userActivity;
 
 	/**
 	 * Constructor for SaveObject handler.
@@ -526,8 +481,8 @@ class SaveObject implements SaveObjectInterface {
 		private readonly FolderManagementHandler $folderManagementHandler,
 	) {
 		$mappers = $services->persistence->mappers;
-		$records = $services->persistence->records;
-		$runtime = $services->persistence->runtime;
+		$this->records = $services->persistence->records;
+		$this->runtime = $services->persistence->runtime;
 		$this->properties = $services->handlers->properties;
 		$this->values = $services->handlers->values;
 		$platform = $services->platform;
@@ -536,14 +491,6 @@ class SaveObject implements SaveObjectInterface {
 		$this->unifiedObjectMapper = $mappers->unifiedObjectMapper;
 		$this->schemaMapper = $mappers->catalog->schemas();
 		$this->registerMapper = $mappers->catalog->registers();
-		$this->auditTrailMapper = $records->auditTrailMapper;
-		$this->settingsService = $records->settingsService;
-		$this->tmloService = $records->tmloService;
-		$this->userActivity = $records->userActivity;
-		$this->cacheHandler = $runtime->cacheHandler;
-		$this->objectSourceRegistry = $runtime->objectSourceRegistry;
-		$this->runContext = $runtime->runContext;
-		$this->container = $runtime->container;
 		$this->userSession = $platform->userSession;
 		$this->urlGenerator = $platform->urlGenerator;
 		$this->logger = $platform->logger;
@@ -679,7 +626,7 @@ class SaveObject implements SaveObjectInterface {
 				target: new AuditedObject(register: $registerId, schema: $schemaId, objectUuid: $uuid),
 				actor: new NamedActor(id: $actorId, name: $redactor->pseudonym(userId: $actorId))
 			);
-			$this->auditTrailMapper->recordSharedMasterDataRefusal(
+			$this->records->auditTrailMapper->recordSharedMasterDataRefusal(
 				refusal: new SharedMasterDataRefusal(
 					holderOrganisation: $refusal->getHolderUuid(),
 					sourceOrganisation: ($activeOrgUuid ?? ''),
@@ -711,7 +658,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function containerService(string $id, string $label): ?object {
 		try {
-			$service = $this->container?->get($id);
+			$service = $this->runtime->container?->get($id);
 		} catch (\Throwable $e) {
 			$this->logger->debug('[SaveObject] ' . $label . ' not available: ' . $e->getMessage());
 			return null;
@@ -1160,11 +1107,11 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function applyExpressionDefaults(Schema $schema, array $data): array {
-		if ($this->container === null) {
+		if ($this->runtime->container === null) {
 			return $data;
 		}
 
-		$defaults = $this->container->get(ExpressionDefaultsInterface::class);
+		$defaults = $this->runtime->container->get(ExpressionDefaultsInterface::class);
 		if ($defaults instanceof ExpressionDefaultsInterface === false) {
 			throw new LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
 		}
@@ -2095,7 +2042,7 @@ class SaveObject implements SaveObjectInterface {
 			objectMapper: $this->objectEntityMapper,
 			permissionHandler: $this->permissionHandler,
 			userSession: $this->userSession,
-			container: $this->container
+			container: $this->runtime->container
 		);
 
 		return $this->orphanGuard->allows(row: $orphan, table: new RegisterSchema(register: $scope['register'], schema: $scope['schema']));
@@ -3357,7 +3304,7 @@ class SaveObject implements SaveObjectInterface {
 			$currentUserId = $currentUser->getUID();
 		}
 
-		$callerRun = $this->runContext?->currentRunUuid();
+		$callerRun = $this->runtime->runContext?->currentRunUuid();
 		if ($existingObject->isLockedBySomeoneElse(userId: $currentUserId, runUuid: $callerRun) === true) {
 			throw LockedException::forObject($existingObject);
 		}
@@ -3730,7 +3677,7 @@ class SaveObject implements SaveObjectInterface {
 		$objectEntity->setSchema((string)$call->schemaId);
 		$objectEntity->setCreated(new DateTime());
 		$objectEntity->setUpdated(new DateTime());
-		$this->userActivity?->stamp(object: $objectEntity);
+		$this->records->userActivity?->stamp(object: $objectEntity);
 
 		if ($call->uuid !== null) {
 			$objectEntity->setUuid($call->uuid);
@@ -3792,7 +3739,7 @@ class SaveObject implements SaveObjectInterface {
 		$savedName = $savedEntity->getName();
 		$savedUuid = $savedEntity->getUuid();
 		if ($savedUuid !== null && $savedName !== null && trim($savedName) !== '') {
-			$this->cacheHandler->setObjectName(
+			$this->runtime->cacheHandler->setObjectName(
 				identifier: $savedUuid,
 				name: $savedName,
 				organisation: $savedEntity->getOrganisation()
@@ -3827,7 +3774,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$this->noteClientCauseAttempt(call: $call, object: $savedEntity);
-		$log = $this->auditTrailMapper->recordChange(change: new AuditedChange(old: null, new: $savedEntity, action: $action));
+		$log = $this->records->auditTrailMapper->recordChange(change: new AuditedChange(old: null, new: $savedEntity, action: $action));
 
 		$savedEntity->setLastLog($log->jsonSerialize());
 		\OCA\OpenRegister\Service\WritePhaseProbe::mark('sv:AUDIT');
@@ -4567,7 +4514,7 @@ class SaveObject implements SaveObjectInterface {
 		// update path; ensure they are valid before stamping defaults).
 		$this->assertStoredTmloValid(objectEntity: $objectEntity);
 
-		$this->tmloService->populateDefaults($objectEntity, new RegisterSchema(register: $register, schema: $schema));
+		$this->records->tmloService->populateDefaults($objectEntity, new RegisterSchema(register: $register, schema: $schema));
 	}//end populateTmloDefaults()
 
 	/**
@@ -4591,7 +4538,7 @@ class SaveObject implements SaveObjectInterface {
 			return null;
 		}
 
-		if ($this->tmloService->isTmloEnabled($register) === false) {
+		if ($this->records->tmloService->isTmloEnabled($register) === false) {
 			return null;
 		}
 
@@ -4630,7 +4577,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function assertTmloFieldValues(array $tmlo): void {
-		$errors = $this->tmloService->validateFieldValues($tmlo);
+		$errors = $this->records->tmloService->validateFieldValues($tmlo);
 		if (empty($errors) === false) {
 			throw new Exception('TMLO validation failed: ' . implode('; ', $errors));
 		}
@@ -4688,7 +4635,7 @@ class SaveObject implements SaveObjectInterface {
 
 		// Merge old TMLO with new for complete validation context.
 		$mergedTmlo = array_merge(($oldTmlo ?? []), $newTmlo);
-		$transitionErrors = $this->tmloService->validateStatusTransition($mergedTmlo, $oldStatus);
+		$transitionErrors = $this->records->tmloService->validateStatusTransition($mergedTmlo, $oldStatus);
 		if (empty($transitionErrors) === false) {
 			throw new Exception('TMLO status transition failed: ' . implode('; ', $transitionErrors));
 		}
@@ -5184,7 +5131,7 @@ class SaveObject implements SaveObjectInterface {
 			return;
 		}
 
-		$this->cacheHandler->setObjectName(
+		$this->runtime->cacheHandler->setObjectName(
 			identifier: (string)$objectEntity->getUuid(),
 			name: $name,
 			organisation: $parentOrganisation
@@ -5309,7 +5256,7 @@ class SaveObject implements SaveObjectInterface {
 		$preparedObject->setRegister((string)$registerId);
 		$preparedObject->setSchema((string)$schemaId);
 		$preparedObject->setUpdated(new DateTime());
-		$this->userActivity?->stamp(object: $preparedObject);
+		$this->records->userActivity?->stamp(object: $preparedObject);
 
 		$this->logger->debug(
 			message: '[SaveObject] Updating object using MagicMapper',
@@ -5392,7 +5339,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	private function auditUpdate(ObjectUpdateRun $run, ObjectEntity $updatedEntity): AuditTrail {
-		return $this->auditTrailMapper->recordChange(
+		return $this->records->auditTrailMapper->recordChange(
 			change: new AuditedChange(old: $run->oldObject, new: $updatedEntity, action: $run->origin, marks: $run->marks)
 		);
 	}//end auditUpdate()
@@ -5406,7 +5353,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function isAuditTrailsEnabled(): bool {
 		try {
-			$retentionSettings = $this->settingsService->getRetentionSettingsOnly();
+			$retentionSettings = $this->records->settingsService->getRetentionSettingsOnly();
 			return $retentionSettings['auditTrailsEnabled'] ?? true;
 		} catch (Exception $e) {
 			// If we can't get settings, default to enabled for safety.
@@ -5468,8 +5415,8 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function writableObjectSourceProvider(ObjectSaveCall $call, array $objectSource): WritableObjectSourceProvider {
 		$provider = null;
-		if ($this->objectSourceRegistry !== null) {
-			$provider = $this->objectSourceRegistry->get((string)$objectSource['provider']);
+		if ($this->runtime->objectSourceRegistry !== null) {
+			$provider = $this->runtime->objectSourceRegistry->get((string)$objectSource['provider']);
 		}
 
 		$writableOptIn = (($objectSource['readOnly'] ?? true) === false);
@@ -5537,7 +5484,7 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		try {
-			$this->auditTrailMapper->recordChange(change: new AuditedChange(old: $change->old, new: $change->new, action: $change->action));
+			$this->records->auditTrailMapper->recordChange(change: new AuditedChange(old: $change->old, new: $change->new, action: $change->action));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid())
