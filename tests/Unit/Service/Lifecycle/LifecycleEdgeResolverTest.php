@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeList;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -98,7 +99,10 @@ class LifecycleEdgeResolverTest extends TestCase {
 			}
 		);
 
-		return new LifecycleEdgeResolver(objects: $store, list: new LifecycleEdgeList(), logger: $logger ?? $this->createMock(LoggerInterface::class));
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($store);
+
+		return new LifecycleEdgeResolver(container: $container, list: new LifecycleEdgeList(), logger: $logger ?? $this->createMock(LoggerInterface::class));
 	}
 
 	/**

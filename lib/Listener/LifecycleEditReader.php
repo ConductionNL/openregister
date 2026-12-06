@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Listener;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateMove;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
-use Psr\Log\LoggerInterface;
 
 /**
  * Finds an object's lifecycle declaration, and the transition an update amounts to.
@@ -40,33 +39,21 @@ use Psr\Log\LoggerInterface;
  */
 class LifecycleEditReader {
 	/**
-	 * Schema lookup mapper.
-	 *
-	 * @var SchemaMapperInterface
-	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Logger for failed lookups.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param SchemaReading                        $schemas            Schema lookup mapper and the logger for failed lookups.
 	 * @param LifecycleTransitionResolverInterface $transitionResolver Decides which declared transition an edit is.
+	 * @param LifecycleEdgeResolver|null           $edgeResolver       Reads an edges lifecycle's transitions off the
+	 *                                                                 object's definition; without it an edges
+	 *                                                                 lifecycle refuses every move.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
-		SchemaReading $schemas,
+		private readonly SchemaReading $schemas,
 		private readonly LifecycleTransitionResolverInterface $transitionResolver,
+		private readonly ?LifecycleEdgeResolver $edgeResolver=null,
 	) {
-		$this->schemaMapper = $schemas->schemaMapper;
-		$this->logger = $schemas->logger;
 	}//end __construct()
 
 	/**
@@ -111,12 +98,44 @@ class LifecycleEditReader {
 
 		$config = ($schema->getConfiguration() ?? []);
 		$annotation = ($config['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === true) {
-			return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
+		if (is_array($annotation) === false) {
+			return null;
 		}
 
-		return null;
+		$edges = ($annotation['edges'] ?? null);
+		if (is_array($edges) === true && $edges !== []) {
+			return $this->edgesDeclaration(schema: $schema, annotation: $annotation, edges: $edges, object: $object);
+		}
+
+		return new LifecycleDeclaration(schema: $schema, annotation: $annotation);
 	}//end declarationOf()
+
+	/**
+	 * An edges-mode declaration: the object's definition's edges stand in for `transitions`.
+	 *
+	 * Without a resolver (a caller that built this reader by hand) the edges
+	 * cannot be read, and that refuses like a missing definition: an edges
+	 * lifecycle never falls open.
+	 *
+	 * @param Schema               $schema     The schema.
+	 * @param array<string, mixed> $annotation Its lifecycle block.
+	 * @param array<string, mixed> $edges      The `edges` block.
+	 * @param ObjectEntity         $object     The object whose definition is read.
+	 *
+	 * @return LifecycleDeclaration
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function edgesDeclaration(Schema $schema, array $annotation, array $edges, ObjectEntity $object): LifecycleDeclaration {
+		$resolved = ['transitions' => [], 'refusal' => LifecycleEdgeResolver::NO_DEFINITION];
+		if ($this->edgeResolver !== null) {
+			$resolved = $this->edgeResolver->transitionsFor(object: $object, edges: $edges);
+		}
+
+		$annotation['transitions'] = $resolved['transitions'];
+
+		return new LifecycleDeclaration(schema: $schema, annotation: $annotation, edgesRefusal: $resolved['refusal']);
+	}//end edgesDeclaration()
 
 	/**
 	 * The declared transition this edit is, or null when none allows it.
@@ -192,10 +211,10 @@ class LifecycleEditReader {
 	 */
 	private function find(string $schemaRef, string $logAs): ?Schema {
 		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			return $this->schemas->schemaMapper->find($schemaRef, _multitenancy: false);
 		} catch (\Throwable $e) {
 			if ($logAs !== '') {
-				$this->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
+				$this->schemas->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));
 			}
 
 			return null;
