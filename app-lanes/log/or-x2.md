@@ -155,3 +155,8 @@
 - 2026-12-06T08:26:31Z MERGED openregister#13003 (4332f31d): autowire walk roots narrowed to real controllers/jobs/commands/listeners (no value-object false positives)
 - 2026-12-06T08:26:31Z MERGED openregister#13006 (54225243): FIX appinfo/info.xml listed SeedFlowTimerRegister + CheckFlowTimerInvariants twice in post-migration (copy-paste block; each upgrade ran both twice); InfoXmlDeclaredClassesTest guards every job/command/repair step/settings class (exists, buildable, right kind, once per list)
 - 2026-12-06T08:29:26Z MERGED openregister#13010 (c005832f): FIX GET /api/ready never reached its controller (route key AppHost\Controller\GenericReadinessController unbound; App::main() answers 'App controller is not enabled'); bound in ObservabilityWiring + route-table test (every route resolves the App::main() way to a public method; only this one failed on main)
+- 2026-12-06T09:46:24Z MERGED nextcloud-vue#3069 (coordinator); PR nextcloud-vue#3098 ARCHIVES board-look-sheet-on-demand + board-look-sheet-in-app-bundles (MERGE PLEASE queued)
+- 2026-12-06T09:46:41Z MERGED nextcloud-vue#3070 (coordinator): checklist-run-keeps-answers-offline live check + archive done
+- 2026-12-06T09:47:05Z MERGED nextcloud-vue#3082 (by coordinator): PtAccount halves; screens-detail-header-row-parity, screens-detail-labels-parity, screens-tab-counts-parity archived
+- 2026-12-06T09:47:21Z MERGED nextcloud-vue#3050 (coordinator); PR nextcloud-vue#3099 ARCHIVES its five ticked changes (MERGE PLEASE queued)
+- 2026-12-06T09:47:26Z MERGED nextcloud-vue#3086 (by coordinator): index-export-follows-the-page archived

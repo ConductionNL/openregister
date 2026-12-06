@@ -12,7 +12,7 @@ In COORDINATOR-QUEUE.md find `MERGE PLEASE <repo>#<n>` lines newer than 2026-12-
 - never openregister #9880 #10464 #10466 #10280 #10281 #11622; never zaakafhandelapp or Softwarecatalogus; never a PR into an app's beta or main (OpenRegister main IS allowed; design-system main allowed; nextcloud-vue only development); never a chore(release) PR;
 - if it conflicts: one comment asking the owning lane to merge the base in, line `coordinator dirty <repo>#<n>`;
 - else merge: `gh api -X PUT repos/ConductionNL/<repo>/pulls/<n>/merge -f merge_method=squash -f commit_title="<title> (#<n>) [skip ci]"`, line `coordinator merged <repo>#<n> <sha8>`.
-After merging, for every repo that moved (launchpad thematiq dossiq portaliq pipelinq on development, nextcloud-vue on development): `gh workflow run release.yml -R ConductionNL/<repo> --ref development`. If that is refused (permissions), write `RELEASE PLEASE <repo>` for the laptop coordinator.
+After merging, for every repo that moved (launchpad thematiq dossiq portaliq pipelinq decidiq on development, nextcloud-vue on development; plus any repo with an unanswered RELEASE PLEASE line): `gh workflow run release.yml -R ConductionNL/<repo> --ref development`. If that is refused (permissions), write `RELEASE PLEASE <repo>` for the laptop coordinator.
 
 ## 2. Hand-backs
 Every `HANDBACK <part> <repo>@<sha>` without a later `coordinator relayed HANDBACK <part> <repo>@<sha>`: movie parts (kvk-movie, ministry, frankendesk, zuiddrecht movie, baarn) are for the workspace-demo session, which only the laptop can message: write `RELAY PLEASE workspace-demo HANDBACK <part> <repo>@<sha>`; everything else: append `coordinator relayed HANDBACK <part> <repo>@<sha> to the setups session via this state branch`.
