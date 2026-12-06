@@ -43,6 +43,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IAppConfig;
+use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -156,8 +157,10 @@ class BackfillCalendarLinksJob extends QueuedJob {
 		$run = new CalendarLinkBackfillRun();
 
 		$this->userManager->callForSeenUsers(
-			function ($user) use ($run): void {
+			function (IUser $user) use ($run): bool {
 				$this->backfillUser(user: $user, run: $run);
+				// True keeps callForSeenUsers going; false would stop it.
+				return true;
 			}
 		);
 

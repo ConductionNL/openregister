@@ -26,8 +26,6 @@
  *
  * @spec openspec/specs/notificatie-engine/spec.md "Users MUST be able to manage their notification preferences"
  *
- * @template-extends QBMapper<NotificationSubscription>
- *
  * @deprecated Superseded by override-only user-config notification preferences
  *             (NotificationPreferenceService). Rows are migrated by the
  *             MigrateNotificationSubscriptionsToUserConfig repair step and the
@@ -48,6 +46,11 @@ use OCP\IDBConnection;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 
+/**
+ * Mapper for the deprecated notification subscription rows.
+ *
+ * @template-extends QBMapper<NotificationSubscription>
+ */
 class NotificationSubscriptionMapper extends QBMapper {
 	/**
 	 * Constructor.
