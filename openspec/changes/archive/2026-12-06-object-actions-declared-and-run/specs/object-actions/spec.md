@@ -21,7 +21,7 @@ once, under the declared action's key. The caller SHALL need `read` on the objec
 - **THEN** `claim` is listed with `available: false` and its reason
 - **AND** `publish` is listed with `available: false` and its reason
 - **AND** `finish` is listed with `kind: transition` and `available: true`
-- @e2e exclude {list composition, covered by ObjectActionsControllerTest; the host half is e2e-tested in nextcloud-vue}
+- @e2e tests/e2e/ci/object-actions.spec.ts
 
 #### Scenario: an action the user may not run is absent
 
@@ -61,7 +61,7 @@ The run SHALL execute as the caller. Nothing SHALL be written before step 5.
 - **GIVEN** action `publish` with input `from` (a date) and a step setting `publicatiedatum` to `{{inputs.from}}`
 - **WHEN** a permitted user runs it with `{"inputs": {"from": "2026-11-01"}}`
 - **THEN** the object's `publicatiedatum` reads `2026-11-01`
-- @e2e exclude {interpolation, covered by unit tests; the dialog round trip is e2e-tested in nextcloud-vue}
+- @e2e tests/e2e/ci/object-actions.spec.ts
 
 #### Scenario: invalid inputs write nothing
 
