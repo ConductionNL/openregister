@@ -31,26 +31,6 @@ parameters:
 			path: lib/Controller/UserController.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Mcp/Db/AgentMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Mcp/Db/AgentMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/ApplicationMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/ApplicationMapper.php
-
-		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 2
 			path: lib/Db/AuditTrailMapper.php
@@ -61,104 +41,14 @@ parameters:
 			path: lib/Db/AuditTrailMapper.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/ConfigurationMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/ConfigurationMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/EndpointMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/EndpointMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/FederatedShareMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/FederatedShareMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/MappingMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/MappingMapper.php
-
-		-
 			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: lib/Db/Register.php
 
 		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/RegisterMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/RegisterMapper.php
-
-		-
 			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
 			count: 1
 			path: lib/Db/Schema.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/SchemaMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/SourceMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/SourceMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Search/Db/ViewMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Search/Db/ViewMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:getOrganisation\\(\\)\\.$#"
-			count: 1
-			path: lib/Db/WebhookMapper.php
-
-		-
-			message: "#^Call to an undefined method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setOrganisation\\(\\)\\.$#"
-			count: 2
-			path: lib/Db/WebhookMapper.php
 
 		-
 			message: "#^Call to an undefined method OCP\\\\EventDispatcher\\\\Event\\:\\:getObject\\(\\)\\.$#"
