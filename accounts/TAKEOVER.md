@@ -7,3 +7,10 @@ Routines belong to the account that created them. After an account switch, Remot
 3. On the new account, list the routines and disable every older KvK routine that names `kvk-demo/state` and duplicates a lane that is still running. Two routines on one lane work the same queue twice.
 4. A lane whose log ends with DONE needs no routine.
 5. Write the new ids in the coordinator ledger, and in a line in `log/<LANE>.md`.
+
+## Switch of 6 Dec 15:30 UTC: Danny -> acct5 ("Claudia Code", account 33d674c5, environment env_019faZooBidcDpxZqvg8eYGn)
+- The Danny routines keep firing on Danny's budget, but the coordinator can no longer run, enable or disable them.
+- Standby copies on acct5, created DISABLED: KPB trig_01VFVBYjduMpUf8rfzj3Qxsi (:17) and KCO trig_01RkfFuqesZKrN4hAXCLecP4 (:27). Bodies are in accounts/KPB.json and accounts/KCO.json.
+- Takeover rule: when log/KPB.md has no line for 60+ minutes and no RUNNING in the last 60 minutes (Danny out of budget or stopped), enable the acct5 KPB and run it. Enable the acct5 KCO at the same time. Danny's copies cannot be disabled from acct5, so the Lease rule is the guard against a double run.
+- BHP: no copy. It is wrapping up (Zuiddrecht and Baarn have no known points left). RHP, FD and FD3 stay paused, with bodies in their own json files.
+- acct5 already runs 13 app-lane routines (minutes 03, 04, 19, 23, 24, 28, 29, 33, 39, 43, 45, 54 and 57), so "Too many tasks" is likely: retry once.

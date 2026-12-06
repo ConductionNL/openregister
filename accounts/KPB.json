@@ -1,0 +1,8 @@
+{
+ "lane": "KPB",
+ "old_id_on_danny": "trig_01GTvNSSAFKfujrWY9LVuNub",
+ "id_on_acct5": "trig_01VFVBYjduMpUf8rfzj3Qxsi",
+ "acct5_state": "created DISABLED 6 Dec 15:34 UTC; smoke run 15:34 (session cse_017QGSjJpm5eeip3BYahaJNp)",
+ "environment_id": "env_019faZooBidcDpxZqvg8eYGn",
+ "note": "same prompt and sources as the Danny routine; cron 17 * * * *"
+}

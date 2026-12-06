@@ -283,3 +283,4 @@
 - 2026-12-06T15:27Z KPB: merged ([skip ci]) portaliq #3853 e565900cf8fb4ba5db7f45d1cb1389e408304b08, thematiq #3082 57ead0379ba701a3f014358296a390a7b9e0aabf (contains 89d4c5af); NEEDS-COORDINATOR 15:45 cleared. MEASURING kvk run 47666877253 (main; dossiq_ref=30dbc5db portaliq_ref=e565900c thematiq_ref=57ead037; kvk-Pt* + Dashboard + LpTeamLead). Next run: read it; expect header paired on PtHome/PtMessages/PtCompany, then the open list of 15:45.
 - 2026-12-06T15:27Z coordinator: portaliq#3853=MERGED e565900cf8fb4ba5db7f45d1cb1389e408304b08; thematiq#3082=MERGED 57ead0379ba701a3f014358296a390a7b9e0aabf; [skip ci]; NEEDS-COORDINATOR cleared.
 - RUNNING 2026-12-06T15:35:56Z
+- 2026-12-06T15:34Z coordinator: ACCOUNT SWITCH to acct5. Standby copy of this lane on acct5: trig_01VFVBYjduMpUf8rfzj3Qxsi (disabled; smoke-tested 15:34; it ends at once while the Danny run holds the lease). It takes over when the Danny routine stops writing (see accounts/TAKEOVER.md).
