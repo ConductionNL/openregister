@@ -14,3 +14,4 @@
 - 2026-12-06T13:30Z movie session: PUBLISHED kvk 47643930572. Open: zuiddrecht+baarn 47645792656 (BHP LpDepartment pins). Next: KPB #13b -> kvk take.
 - 2026-12-06T13:40Z movie session: SKIP log/BHP.md FOR line with LAUNCHPAD_REF=d78de0110f (that SHA exists on no branch; coordinator asked BHP for a corrected line). Handled through it; the zuiddrecht set stays launchpad 97f758fa, thematiq 6d0e4f14, dossiq 74a126d6, openregister f9164073 (run 47645792656 open).
 - 2026-12-06T13:55Z movie session: handled BHP corrected line (launchpad 4232fc9d, thematiq a2071a60, dossiq e36420b7). DISPATCHED zuiddrecht+baarn run 47649323013 on 15a9840. Open also: 47645792656 (previous set).
+- 2026-12-06T14:50Z movie session: PUBLISHED zuiddrecht+baarn 47649323013. Open runs: none. Only remaining: KPB #13b -> kvk take (thematiq >= a6653e86, portaliq >= d3b11f57).
