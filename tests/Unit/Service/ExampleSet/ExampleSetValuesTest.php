@@ -190,4 +190,29 @@ class ExampleSetValuesTest extends TestCase {
 		$this->assertSame('example-set-stand-in:case-2.identifier', $this->values->fill(value: '{{object:case-2.identifier}}', scope: new ExampleSetFillScope(context: $context, gaps: $gaps)));
 		$this->assertSame([], $gaps);
 	}
+
+	/**
+	 * In a flow, `{{runtime:...}}` becomes the template the flow fills when it runs; anywhere else it is a gap.
+	 *
+	 * @return void
+	 */
+	public function testARuntimePlaceholderFillsOnlyInAFlow(): void {
+		$gaps    = [];
+		$context = ($this->context + [ExampleSetValues::RUNTIME => true]);
+		$filled  = $this->values->fill(
+			value: ['recipients' => ['{{runtime:assignee}}'], 'match' => ['uuid' => '{{runtime:id}}'], 'body' => 'Voor {{runtime:client.name}}'],
+			scope: new ExampleSetFillScope(context: $context, gaps: $gaps)
+		);
+
+		$this->assertSame(['recipients' => ['{{ assignee }}'], 'match' => ['uuid' => '{{ id }}'], 'body' => 'Voor {{ client.name }}'], $filled);
+		$this->assertSame([], $gaps);
+
+		$outside = [];
+		$this->values->fill(value: '{{runtime:assignee}}', scope: new ExampleSetFillScope(context: $this->context, gaps: $outside));
+		$this->assertSame(['{{runtime:assignee}}'], $outside);
+
+		$empty = [];
+		$this->values->fill(value: '{{runtime:}}', scope: new ExampleSetFillScope(context: $context, gaps: $empty));
+		$this->assertSame(['{{runtime:}}'], $empty);
+	}
 }
