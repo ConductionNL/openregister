@@ -1127,3 +1127,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: a unit test passes its assertions but exits 1 with 'foreach() argument must be of type array|object, null given' (or a TypeError on null) in lib code; phpunit.xml has failOnWarning=true so the PHP warning is red.
 - Cause: main's nextcloud/ocp lock leaves several OCP methods untyped (IConfig::getUserKeys, IUser::getUID, IDBConnection::getDatabasePlatform), so createMock() answers null instead of [] / ''.
 - Fix: stub the method in the test's shared helper (e.g. getUserKeys -> array_keys($stored)) rather than guarding production code; run with --no-coverage to read the real exit code (the 'No code coverage driver' PHPUnit warning also gives rc 1).
+
+## Main's new test misses the PR's new constructor argument (or-fix-8)
+- Symptom: after merging main, a test that exists only on main errors with ArgumentCountError 'Argument #N ($x) not passed' on a class the PR extended (e.g. ExportHandlerObjectSlugTest vs #5968's $flowTransfer).
+- Cause: the PR adds a required constructor parameter and updated every caller it knew of; main later added another caller (usually a named-argument test).
+- Fix: after every main merge, grep 'new <Class>(' across tests/ and lib/ and pass the new argument (a createMock of its interface) in each caller that lacks it. (#5968 9ee53b80)
