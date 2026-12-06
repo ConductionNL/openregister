@@ -276,32 +276,10 @@
                     "[UpdateFileHandler] updateFile: Found file in user folder at path: dir (ID: 3)",
                     []
                 ]
-            },
-            {
-                "method": "fileService.getFileTags",
-                "args": [
-                    "3"
-                ]
-            },
-            {
-                "method": "fileService.attachTagsToFile",
-                "args": [
-                    "3",
-                    [
-                        "t"
-                    ]
-                ]
-            },
-            {
-                "method": "logger.debug",
-                "args": [
-                    "[UpdateFileHandler] updateFile: Successfully updated file tags: dir",
-                    []
-                ]
             }
         ],
-        "threw": "TypeError",
-        "message": "OCA\\OpenRegister\\Service\\File\\UpdateFileHandler::updateFile(): Return value must be of type OCP\\Files\\File, MockObject returned"
+        "threw": "Exception",
+        "message": "Path dir is a folder, not a file"
     },
     "id not found": {
         "calls": [
