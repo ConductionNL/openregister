@@ -12,4 +12,5 @@
 
 ## 2. Verify
 
-- [ ] 2.1 Live on Nextcloud 34 + PostgreSQL 16: an object in the edges mode moves to a known state no edge reaches through the contract; an unknown state, the current state and an object without a lifecycle are refused; a plain save of the same move is still refused 422; the audit row names the app and the reason.
+- [x] 2.1 Live on Nextcloud 34 + PostgreSQL 16: an object in the edges mode moves to a known state no edge reaches through the contract; an unknown state, the current state and an object without a lifecycle are refused; a plain save of the same move is still refused 422; the audit row names the app and the reason.
+  - Done 6 Dec 2026 (dossiq-1), NC 34.0.6 + PostgreSQL 16, OR at this branch: an edges-mode object (definition a->b->c) in a moved to c through the contract (stored c); unknown state, current state, object without a lifecycle and empty reason refused `lifecycle-off-edge-refused`; a plain PUT of a->c 422 (No transition allows moving); the audit row carries `transitionAsSystem: {app: dossiq}` and `offEdge: {offEdge: true, app: dossiq, reason}`.
