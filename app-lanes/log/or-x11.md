@@ -35,3 +35,4 @@ PHASE 1 BUILD
 - 2026-12-06T18:59:06Z MERGED openregister#13422 (by coordinator): user-preferences-in-the-page archived. Still MERGE PLEASE: #13424, #13425.
 - 2026-12-06T19:25:00Z MERGED openregister#13425 (by coordinator): lib/Service direct tests (ScriptManifestLoader add*, EntryScripts::add, keepOnlyTakenExits, shapeVisibility).
 - 2026-12-06T19:25:32Z openregister#13424 conflicted after #13425 merged (movesOffTheEdges test also landed via #13387): merged main in, kept main's copy; head 6bd3e6f7, mergeable, MERGE PLEASE stands. Net diff: IntegrationDashboardWidget::load + PrivateViewCreatorDirectTest + tasks.md note.
+- 2026-12-06T19:30:26Z MERGED openregister#13424 (by coordinator). All or-x11 PRs of this run merged: #13422 #13424 #13425. No open PRs, no open START, leases released.
