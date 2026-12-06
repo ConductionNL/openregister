@@ -482,3 +482,4 @@
 2026-12-06T18:53:25Z GREEN prs=12261,12287,12302,12356 main=8f5c1382a7 integrator-cloud (tree 7f0e60c3ee front=skip, 1 inherited failure, floor PASS, checker 64->92; squashed by hand oldest first with sha pins and [skip ci]: 3f2a5bc7 7a1ea097 fc79e6ec 2c1d9157)
 2026-12-06T19:04:35Z GREEN prs=12444,12491,13302,13338 main=2ba5c6a35a integrator-cloud (tree 5bbbf7076e front=skip, 1 inherited failure, floor PASS, checker 64->92; squashed by hand oldest first with sha pins and [skip ci]: e64bfad9 f640befb 27b627b1 a93ae86f)
 2026-12-06T19:15:22Z GREEN prs=13382,13384,13387,13402 main=a93ae86fec integrator-cloud (tree 664312deee front=skip, inherited failures only, floor PASS, checker 64->92; squashed by hand oldest first with sha pins and [skip ci]: 1468c46f 7f98ba63 72c55d42 a0b456d3)
+2026-12-06T19:18:31Z LEASE-HELD prs=- main=a0b456d30d integrator-cloud (lease held by integrator-20261206T181910-4d184fd5 until 22:19:13Z, last tree 19:15Z; this run took nothing)
