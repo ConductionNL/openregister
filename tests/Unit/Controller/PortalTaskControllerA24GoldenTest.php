@@ -305,20 +305,30 @@ class PortalTaskControllerA24GoldenTest extends TestCase {
 	}//end testAllowedReads()
 
 	/**
+	 * Raw answers params and what the service receives from each.
+	 *
+	 * @return array<string, array{0: mixed, 1: array<string, mixed>}>
+	 */
+	public static function rawAnswers(): array {
+		return [
+			'a JSON object string' => ['{"a":1}', ['a' => 1]],
+			'an array'             => [['b' => 2], ['b' => 2]],
+			'invalid JSON'         => ['not json', []],
+			'a JSON scalar string' => ['7', []],
+			'an integer'           => [5, []],
+			'null'                 => [null, []],
+		];
+	}//end rawAnswers()
+
+	/**
 	 * Answers: JSON string, array, invalid JSON and other types; single-slot uploads.
 	 *
 	 * @param mixed                $raw      The raw answers param.
 	 * @param array<string, mixed> $expected The answers the service receives.
 	 *
-	 * @testWith ["{\"a\":1}", {"a": 1}]
-	 *           [{"b": 2}, {"b": 2}]
-	 *           ["not json", []]
-	 *           ["7", []]
-	 *           [5, []]
-	 *           [null, []]
-	 *
 	 * @return void
 	 */
+	#[DataProvider('rawAnswers')]
 	public function testCompleteNormalisesInput(mixed $raw, array $expected): void {
 		$subject = new PortalSubject(subjectRef: 'sub-1');
 		$this->assertion->method('resolve')->willReturn($subject);

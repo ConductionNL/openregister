@@ -286,16 +286,26 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	}//end testUnlink()
 
 	/**
+	 * Linked events none of which is the event being destroyed.
+	 *
+	 * @return array<string, array{0: array<int, array<string, mixed>>}>
+	 */
+	public static function foreignLinks(): array {
+		return [
+			'no linked events'              => [[]],
+			'another event'                 => [[['id' => 'other.ics', 'calendarId' => 1, 'uid' => 'u']]],
+			'same id, other or no calendar' => [[['id' => 'ev.ics', 'uid' => 'u'], ['id' => 'ev.ics', 'calendarId' => 2, 'uid' => 'u']]],
+		];
+	}//end foreignLinks()
+
+	/**
 	 * Destroy of an event not linked to this task is 404 and deletes nothing.
 	 *
 	 * @param array<int, array<string, mixed>> $linked The task's linked events.
 	 *
-	 * @testWith [[]]
-	 *           [[{"id": "other.ics", "calendarId": 1, "uid": "u"}]]
-	 *           [[{"id": "ev.ics", "uid": "u"}, {"id": "ev.ics", "calendarId": 2, "uid": "u"}]]
-	 *
 	 * @return void
 	 */
+	#[DataProvider('foreignLinks')]
 	public function testDestroyForeignEventIsRefused(array $linked): void {
 		$this->givenReadable();
 		$this->links->method('getLinkedEvents')->willReturn($linked);

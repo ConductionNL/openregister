@@ -96,7 +96,11 @@ class PackDefinitionValidatorTest extends TestCase {
 	}
 
 	public static function sourceFormatProvider(): array {
-		return [['csv'], ['json'], ['excel']];
+		return [
+			'csv'   => ['csv'],
+			'json'  => ['json'],
+			'excel' => ['excel'],
+		];
 	}
 
 	#[DataProvider('badVersionProvider')]

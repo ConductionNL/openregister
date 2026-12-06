@@ -72,7 +72,7 @@ class NullFilterInOrEmptyTest extends TestCase {
 			'true' => [true, true],
 			'"true"' => ['true', true],
 			'"1"' => ['1', true],
-			'1' => [1, true],
+			'integer 1' => [1, true],
 			'"yes"' => ['yes', true],
 			'"on"' => ['on', true],
 			'false' => [false, false],
