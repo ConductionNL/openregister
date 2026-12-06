@@ -138,3 +138,4 @@
 - 2026-12-06T10:01:02Z START OVERFLOW nextcloud-vue archive first-content-frame-after-attach + manifest-failure-verdict-remembered + task-inbox-counts-in-one-request (all tasks ticked on development) branch app-lane/pipelinq/ncvue-archive-ticked-trio
 - 2026-12-06T10:02:17Z PR OVERFLOW nextcloud-vue#3101 (0daaaa3c): archive-first, three fully ticked changes archived (first-content-frame-after-attach, manifest-failure-verdict-remembered, task-inbox-counts-in-one-request), specs synced. MERGE PLEASE queued.
 - 2026-12-06T10:04:28Z MERGE-UPDATE OVERFLOW nextcloud-vue#3048 (4650dfcb) and #3051 (3e038fac): development merged in, dashboard-page spec union, mergeable; MERGE PLEASE re-queued.
+- 2026-12-06T10:05:21Z START OVERFLOW buildiq/automation-notification-flow-step 2.1 (live on NC34+PG16: manual automation with a group recipient compiles, publishes, notifies) branch app-lane/pipelinq/automation-notification-live
