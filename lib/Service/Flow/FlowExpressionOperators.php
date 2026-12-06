@@ -58,7 +58,7 @@ final class FlowExpressionOperators {
 			'trim' => static fn ($a) => trim((string)$a),
 			'split' => static fn ($a, $sep = ',') => explode((string)$sep, (string)$a),
 			'join' => static fn ($a, $sep = ',') => implode((string)$sep, (array)$a),
-			'replace' => static fn ($a, $s, $r) => str_replace((string)$s, (string)$r, (string)$a),
+			'replace' => static fn ($subject, $search, $replace) => str_replace((string)$search, (string)$replace, (string)$subject),
 			'matches' => self::matches(...),
 		];
 	}//end strings()

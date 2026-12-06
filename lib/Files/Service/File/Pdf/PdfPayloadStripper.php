@@ -194,7 +194,7 @@ class PdfPayloadStripper {
 		}
 
 		if (isset($names['EmbeddedFiles']) === true) {
-			[$kept, $removed] = $this->partitionEmbeddedFiles(doc: $doc, node: $names['EmbeddedFiles'], isPdfA3: $isPdfA3, af: $attachedFiles);
+			[$kept, $removed] = $this->partitionEmbeddedFiles(doc: $doc, node: $names['EmbeddedFiles'], isPdfA3: $isPdfA3, assocFiles: $attachedFiles);
 			$counts['embeddedFilesRemoved'] += $removed;
 			if ($kept === []) {
 				unset($names['EmbeddedFiles']);
@@ -302,17 +302,17 @@ class PdfPayloadStripper {
 	/**
 	 * Split the embedded files into the archival ones kept and a count of the rest.
 	 *
-	 * @param PDFDoc $doc     The document.
-	 * @param mixed  $node    The /EmbeddedFiles name tree.
-	 * @param bool   $isPdfA3 Whether the document declares PDF/A-3.
-	 * @param mixed  $af      The catalog /AF value, or null.
+	 * @param PDFDoc $doc        The document.
+	 * @param mixed  $node       The /EmbeddedFiles name tree.
+	 * @param bool   $isPdfA3    Whether the document declares PDF/A-3.
+	 * @param mixed  $assocFiles The catalog /AF value, or null.
 	 *
 	 * @return array{0: list<array{name: string, key: string, reference: string, relationship: string}>, 1: int} Kept, and how many were removed.
 	 */
-	private function partitionEmbeddedFiles(PDFDoc $doc, mixed $node, bool $isPdfA3, mixed $af): array {
+	private function partitionEmbeddedFiles(PDFDoc $doc, mixed $node, bool $isPdfA3, mixed $assocFiles): array {
 		$associated = [];
-		if ($af !== null) {
-			$associated = $this->references(value: $af);
+		if ($assocFiles !== null) {
+			$associated = $this->references(value: $assocFiles);
 		}
 
 		$kept = [];
