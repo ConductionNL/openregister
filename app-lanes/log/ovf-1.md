@@ -52,3 +52,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T21:35:50Z DROPPED keepiq count-nouns pass 4 ('At least {length} characters required', 'Use at least {min} / at most {max} characters.', '{done} of {total} records re-encrypted'): the counts are password/field length limits and record totals that are never 1, so the singular never shows; the only gain is Slavic/Baltic paucal forms, not worth a 37-locale hand pass with its wrong-form risk.
 - 2026-12-06T21:35:50Z OVERFLOW run end (ovf-1): nothing startable, no new PR. Open from earlier: keepiq#2044 (MERGE PLEASE).
 - 2026-12-06T22:34:09Z OVERFLOW run start (ovf-1)
+- 2026-12-06T22:48:05Z START OVERFLOW openregister/main-red-mockedcallsurface (integrator MAIN RED 22:28Z b8b25b35: MockedCallSurfaceTest floor) branch app-lane/ovf-1/main-red-mockedcallsurface (lease overflow-openregister-main-red-mockedcallsurface)
