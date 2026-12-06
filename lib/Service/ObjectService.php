@@ -461,7 +461,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private readonly MagicMapperInterface $objectMapper;
 
-
     /**
      * Collaborator taken from the caller bundle.
      *
@@ -497,7 +496,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private readonly LoggerInterface $logger;
 
-
     /**
      * Collaborator taken from the shaping bundle.
      *
@@ -511,7 +509,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var IAppContainer
      */
     private readonly IAppContainer $container;
-
 
     /**
      * Collaborator taken from the history bundle.
