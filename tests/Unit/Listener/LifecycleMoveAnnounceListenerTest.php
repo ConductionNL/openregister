@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEventScope;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -130,9 +131,7 @@ class LifecycleMoveAnnounceListenerTest extends TestCase {
 				eventDispatcher: $dispatcher,
 				userSession: $session,
 				writeBoundary: new LifecycleWriteBoundary($this->context, $pass),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				schemaMapper: $schemas,
-				appConfig: $appConfig,
+				scope: new TransitionEventScope($this->createMock(RegisterMapperInterface::class), $schemas, $appConfig, $logger),
 				logger: $logger
 			)
 		);

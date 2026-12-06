@@ -31,7 +31,6 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\LifecycleProviderException;
@@ -81,12 +80,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	/**
 	 * App-config key opting an instance into the documented slug contract.
 	 *
-	 * Default 'no' — see {@see TransitionAnnouncer::scopeOf()} for why a contract fix
+	 * Default 'no' — see {@see TransitionEventScope::of()} for why a contract fix
 	 * ships disabled.
 	 *
 	 * @var string
 	 */
-	public const SLUG_CONTRACT_FLAG = 'transition_event_slug_contract';
+	public const SLUG_CONTRACT_FLAG = TransitionEventScope::SLUG_CONTRACT_FLAG;
 
 	/**
 	 * Reads and saves the object.
@@ -189,9 +188,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			eventDispatcher: $dispatch->eventDispatcher,
 			userSession: $platform->userSession,
 			writeBoundary: $dispatch->writeBoundary,
-			registerMapper: $subjects->catalog->registers(),
-			schemaMapper: $this->schemaMapper,
-			appConfig: $platform->appConfig,
+			scope: new TransitionEventScope(
+				registerMapper: $subjects->catalog->registers(),
+				schemaMapper: $this->schemaMapper,
+				appConfig: $platform->appConfig,
+				logger: $platform->logger
+			),
 			logger: $platform->logger
 		);
 	}//end __construct()

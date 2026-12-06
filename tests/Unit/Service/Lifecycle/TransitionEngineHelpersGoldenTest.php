@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
 use ReflectionProperty;
+use OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer;
 use RuntimeException;
 use Stringable;
 
@@ -160,7 +161,7 @@ final class TransitionEngineHelpersGoldenTest extends TestCase {
 		$object->setSchema('116');
 
 		$announcer = (new ReflectionProperty(TransitionEngine::class, 'announcer'))->getValue($this->engine());
-		$scope = $announcer->scopeOf($object);
+		$scope = (new ReflectionProperty(TransitionAnnouncer::class, 'scope'))->getValue($announcer)->of($object);
 
 		$this->assertSame(['register' => '17', 'schema' => '116'], ['register' => $scope->register, 'schema' => $scope->schema]);
 		$this->assertSame(
