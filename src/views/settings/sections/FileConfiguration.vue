@@ -1342,7 +1342,7 @@ const INITIAL_STATE = {
 		},
 		{
 			id: 'all',
-			label: 'All Files',
+			label: 'All files',
 			description: 'Extract text from all uploaded files in Nextcloud',
 		},
 		{

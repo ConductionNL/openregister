@@ -159,7 +159,7 @@ exports[`filter sidebars golden files: follows changed props 1`] = `
     <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>
@@ -226,7 +226,7 @@ exports[`filter sidebars golden files: renders with filters from the props 1`] =
     <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>
@@ -289,7 +289,7 @@ exports[`filter sidebars golden files: renders without filters 1`] = `
     <h4>t:Extraction status</h4>
     <div class="filter-options">
       <x-nccheckboxradioswitch modelvalue="true" type="radio" value="all">
-        <slot-default>t:All Files</slot-default>
+        <slot-default>t:All files</slot-default>
       </x-nccheckboxradioswitch>
       <x-nccheckboxradioswitch modelvalue="false" type="radio" value="pending">
         <slot-default>t:Pending</slot-default>

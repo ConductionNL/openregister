@@ -66,7 +66,7 @@ exports[`retention table shows every row 1`] = `
 <div class="retention-display">1.0 minute</div>
 </div>
 <div class="retention-row">
-<div class="retention-label"><label for="retention-webhook-log"><strong>Webhook Logs</strong></label>
+<div class="retention-label"><label for="retention-webhook-log"><strong>Webhook logs</strong></label>
 <p class="retention-description">Retention period for webhook delivery logs and retry attempts</p>
 </div>
 <div class="retention-input">

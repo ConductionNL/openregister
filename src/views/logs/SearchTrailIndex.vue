@@ -10,7 +10,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 			<!-- Header -->
 			<div class="viewHeader">
 				<h1 class="viewHeaderTitleIndented">
-					{{ t('openregister', 'Search Trails') }}
+					{{ t('openregister', 'Search trails') }}
 				</h1>
 				<p>
 					{{
@@ -401,7 +401,7 @@ export default {
 		searchTrailActions(searchTrail) {
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: Eye,
 					run: () => this.viewDetails(searchTrail),
 				},

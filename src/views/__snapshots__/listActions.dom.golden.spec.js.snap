@@ -131,7 +131,7 @@ exports[`list page action menus golden auditTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
@@ -160,7 +160,7 @@ exports[`list page action menus golden auditTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
@@ -190,7 +190,7 @@ exports[`list page action menus golden auditTrails 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "auditTrailStore.setAuditTrailItem",
       1,
@@ -215,7 +215,7 @@ exports[`list page action menus golden auditTrails 2`] = `
     "t:Copy data",
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "auditTrailStore.setAuditTrailItem",
       2,
@@ -505,7 +505,7 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Import Configuration</slot-default>
+<slot-default> Import configuration</slot-default>
 <slot-icon>
 <x-cloudupload size="20">
 </x-cloudupload>
@@ -711,7 +711,7 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Import Configuration",
+    "Import configuration",
     [
       "navigationStore.setModal",
       "importConfiguration",
@@ -902,7 +902,7 @@ exports[`list page action menus golden deleted 1`] = `
 </div>
 </td>
 <td>t:Unknown register</td>
-<td>t:Unknown Schema</td>
+<td>t:Unknown schema</td>
 <td>t:Unknown</td>
 <td>t:Unknown</td>
 <td>t:No purge date set</td>
@@ -1626,7 +1626,7 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-informationoutline size="20">
 </x-informationoutline>
@@ -1694,7 +1694,7 @@ exports[`list page action menus golden registers 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-informationoutline size="20">
 </x-informationoutline>
@@ -1797,7 +1797,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "registerStore.setRegisterItem",
       1,
@@ -1873,7 +1873,7 @@ exports[`list page action menus golden registers 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "registerStore.setRegisterItem",
       2,
@@ -1995,7 +1995,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <slot-default>
 <div class="viewContainer">
 <div class="viewHeader">
-<h1 class="viewHeaderTitleIndented">t:Search Trails</h1>
+<h1 class="viewHeaderTitleIndented">t:Search trails</h1>
 <p>View and analyze search trail logs with advanced filtering and analytics capabilities</p>
 </div>
 <div class="viewActionsBar">
@@ -2065,7 +2065,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
@@ -2112,7 +2112,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> View Details</slot-default>
+<slot-default> View details</slot-default>
 <slot-icon>
 <x-eye size="20">
 </x-eye>
@@ -2149,7 +2149,7 @@ exports[`list page action menus golden searchTrails 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "info",
       "t:Search trail details",
@@ -2181,7 +2181,7 @@ exports[`list page action menus golden searchTrails 2`] = `
     ],
   ],
   [
-    "t:View Details",
+    "t:View details",
     [
       "info",
       "t:Search trail details",

@@ -561,7 +561,7 @@ export default {
 		 * @return {string} The schema name
 		 */
 		getSchemaName(schemaId) {
-			if (!schemaId) return t('openregister', 'Unknown Schema')
+			if (!schemaId) return t('openregister', 'Unknown schema')
 
 			const schema = schemaStore.schemaList.find(
 				(s) => s.id === parseInt(schemaId),

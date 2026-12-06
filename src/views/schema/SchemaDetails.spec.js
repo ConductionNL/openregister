@@ -284,7 +284,7 @@ describe('SchemaDetails statistics table', () => {
 
 		expect(grid.props('chartData')).toBe(dashboardStore.chartData)
 		expect(grid.props('distributionKey')).toBe('objectsByRegister')
-		expect(grid.props('distributionTitle')).toBe('Objects by Register')
+		expect(grid.props('distributionTitle')).toBe('Objects by register')
 	})
 })
 

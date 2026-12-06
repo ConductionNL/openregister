@@ -293,7 +293,7 @@ describe('register card', () => {
 			'View API documentation',
 			'Download API specification',
 			'Delete',
-			'View Details',
+			'View details',
 		])
 	})
 

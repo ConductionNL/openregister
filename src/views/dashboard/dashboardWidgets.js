@@ -96,8 +96,8 @@ function kpiWidgets() {
 function panelWidgets() {
 	return [
 		flushWidget('popular-terms', t('openregister', 'Popular search terms')),
-		flushWidget('objects-by-register', t('openregister', 'Objects by Register')),
-		flushWidget('objects-by-schema', t('openregister', 'Objects by Schema')),
+		flushWidget('objects-by-register', t('openregister', 'Objects by register')),
+		flushWidget('objects-by-schema', t('openregister', 'Objects by schema')),
 		customWidget('objects-chart', t('openregister', 'Objects distribution')),
 	]
 }

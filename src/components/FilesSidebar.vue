@@ -77,7 +77,7 @@ function statusGroup() {
 		key: 'status',
 		heading: t('openregister', 'Extraction status'),
 		options: [
-			radioOption(null, t('openregister', 'All Files')),
+			radioOption(null, t('openregister', 'All files')),
 			radioOption('pending', t('openregister', 'Pending')),
 			radioOption('processing', t('openregister', 'Processing')),
 			radioOption('completed', t('openregister', 'Completed')),

@@ -159,7 +159,7 @@ export default {
 		templateActions(template) {
 			return [
 				{
-					label: t('openregister', 'View Details'),
+					label: t('openregister', 'View details'),
 					icon: EyeOutline,
 					run: () => this.viewTemplate(template),
 				},

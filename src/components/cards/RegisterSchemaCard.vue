@@ -114,7 +114,7 @@ import {
 						<template #icon>
 							<InformationOutline :size="20" />
 						</template>
-						{{ t('openregister', 'View Details') }}
+						{{ t('openregister', 'View details') }}
 					</NcActionButton>
 				</NcActions>
 			</div>

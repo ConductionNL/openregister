@@ -517,7 +517,7 @@ export default {
 		 */
 		detailsAction(register) {
 			return {
-				label: t('openregister', 'View Details'),
+				label: t('openregister', 'View details'),
 				icon: InformationOutline,
 				run: () => this.viewRegisterDetails(register),
 			}

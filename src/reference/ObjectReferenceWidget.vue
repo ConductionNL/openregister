@@ -133,7 +133,7 @@ export default {
 		 */
 		schemaTitle() {
 			return (
-				this.richObject.schema?.title || t('openregister', 'Unknown Schema')
+				this.richObject.schema?.title || t('openregister', 'Unknown schema')
 			)
 		},
 

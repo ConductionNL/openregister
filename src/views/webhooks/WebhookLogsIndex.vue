@@ -5,7 +5,7 @@
 			<div class="viewHeader">
 				<div class="viewHeaderTitle">
 					<h1 class="viewHeaderTitleIndented">
-						{{ t('openregister', 'Webhook Logs') }}
+						{{ t('openregister', 'Webhook logs') }}
 					</h1>
 					<NcButton variant="tertiary" @click="goBack">
 						<template #icon>
@@ -110,7 +110,7 @@
 								<template #icon>
 									<Eye :size="20" />
 								</template>
-								{{ t('openregister', 'View Details') }}
+								{{ t('openregister', 'View details') }}
 							</NcActionButton>
 						</NcActions>
 					</template>

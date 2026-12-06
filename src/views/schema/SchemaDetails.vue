@@ -284,7 +284,7 @@ import { dashboardStore, navigationStore, schemaStore } from '../../store/store.
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
 					distributionKey="objectsByRegister"
-					distributionTitle="Objects by Register"
+					distributionTitle="Objects by register"
 					:auditOptions="auditTrailChartOptions"
 					:distributionOptions="registerChartOptions"
 					:sizeOptions="sizeChartOptions" />

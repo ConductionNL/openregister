@@ -166,7 +166,7 @@ describe('searchTrailActions', () => {
 
 		const entries = methods.searchTrailActions.call(ctx, trail)
 		expect(entries.map((e) => [e.label, Boolean(e.hidden)])).toEqual([
-			['View Details', false],
+			['View details', false],
 			['View parameters', false],
 			['Rerun search', false],
 			['Delete', false],

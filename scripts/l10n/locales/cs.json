@@ -90,7 +90,7 @@
 		"Faceting configuration:": "TERM-CONFIG — its sibling `Property Configuration:` already said `Konfigurace vlastnosti:`",
 		"Failed to save configuration: {error}": "TERM-CONFIG, and this is the COLLISION: the value was byte-identical to `Failed to save settings: {error}`",
 		"Failed to update schema configuration for {schema}: {error}": "TERM-CONFIG",
-		"Import Configuration": "TERM-CONFIG",
+		"Import configuration": "TERM-CONFIG",
 		"Loading LLM configuration...": "TERM-CONFIG — disagreed with `Failed to load LLM configuration`, which already said `konfiguraci LLM`",
 		"Loading n8n configuration...": "TERM-CONFIG — disagreed with `n8n configuration saved successfully`, which already said `Konfigurace n8n`",
 		"New configuration": "TERM-CONFIG (feminine agreement: `Nová konfigurace`)",

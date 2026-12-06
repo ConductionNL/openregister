@@ -179,7 +179,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										<template #icon>
 											<Eye :size="16" />
 										</template>
-										{{ t('openregister', 'View Details') }}
+										{{ t('openregister', 'View details') }}
 									</NcButton>
 								</td>
 							</tr>

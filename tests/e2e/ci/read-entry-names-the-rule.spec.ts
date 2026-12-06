@@ -109,7 +109,7 @@ test.describe('a read entry names its rule', () => {
 		const row = page.locator('tr', { hasText: READER }).filter({ hasText: /read/i }).first()
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await row.getByRole('button').last().click()
-		await page.getByRole('menuitem', { name: 'View Details' }).click()
+		await page.getByRole('menuitem', { name: 'View details' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Audit trail details' })
 		await expect(dialog).toBeVisible()

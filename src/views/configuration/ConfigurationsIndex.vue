@@ -317,7 +317,7 @@ export default {
 					},
 				},
 				{
-					label: 'Import Configuration',
+					label: 'Import configuration',
 					icon: CloudUpload,
 					run: () => navigationStore.setModal('importConfiguration'),
 				},

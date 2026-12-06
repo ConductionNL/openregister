@@ -10,7 +10,7 @@
 		v-if="unknownSchema"
 		type="warning"
 		data-testid="mdm-unknown-schema"
-		:heading="t('openregister', 'Unknown Schema')">
+		:heading="t('openregister', 'Unknown schema')">
 		<code>{{ unknownSchema }}</code> — {{ t('openregister', 'Choose a schema') }}
 	</NcNoteCard>
 	<div class="qualitySelector">

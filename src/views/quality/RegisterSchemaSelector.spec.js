@@ -135,7 +135,7 @@ describe('RegisterSchemaSelector', () => {
 		expect(schemaSelect.props('modelValue')).toBeNull()
 		const notes = wrapper.findAll('.nc-note-card')
 		expect(notes).toHaveLength(1)
-		expect(notes[0].text()).toBe('Unknown Schema: nope — Choose a schema')
+		expect(notes[0].text()).toBe('Unknown schema: nope — Choose a schema')
 	})
 
 	it('drops the notice once the steward chooses', async () => {

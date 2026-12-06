@@ -104,7 +104,7 @@ import {
 				<DetailChartGrid
 					:chartData="dashboardStore.chartData"
 					distributionKey="objectsBySchema"
-					distributionTitle="Objects by Schema"
+					distributionTitle="Objects by schema"
 					:auditOptions="auditTrailChartOptions"
 					:distributionOptions="schemaChartOptions"
 					:sizeOptions="sizeChartOptions" />

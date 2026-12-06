@@ -78,7 +78,7 @@
 		"Audit trail of recent reversible merges. Reverse an operation while it is still within its reversal window.": "TERM-AUDITTRAIL",
 		"Audit trail statistics": "TERM-AUDITTRAIL",
 		"Audit trail successfully deleted": "TERM-AUDITTRAIL — also a gender change, záznam (m) → stopa (f), so the participle became bola úspešne odstránená",
-		"Audit Trails": "TERM-AUDITTRAIL",
+		"Audit trails": "TERM-AUDITTRAIL",
 		"AVG Art 30 §4: this report joins each processing activity with the lifetime audit-trail counts attributed to it. Auditors and the Autoriteit Persoonsgegevens use this for supervisory review.": "TERM-AUDITTRAIL — Audítori left untouched, it is the separate audítor lexeme and correctly carries the long í",
 		"Changes for audit trail #{id}": "TERM-AUDITTRAIL — accusative after pre",
 		"Clear filtered audit trails": "TERM-AUDITTRAIL",

@@ -133,7 +133,7 @@ describe('DeletedIndex labels', () => {
 		expect(state.getRegisterName(null)).toBe('t:Unknown register')
 		expect(state.getSchemaName(7)).toBe('Zaak')
 		expect(state.getSchemaName(8)).toBe('Schema 8')
-		expect(state.getSchemaName('')).toBe('t:Unknown Schema')
+		expect(state.getSchemaName('')).toBe('t:Unknown schema')
 	})
 
 	it.each([

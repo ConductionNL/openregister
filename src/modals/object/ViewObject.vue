@@ -985,7 +985,7 @@ import {
 					<template #icon>
 						<TextBoxOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Audit Trails') }}
+					{{ t('openregister', 'Audit trails') }}
 				</NcButton>
 				<NcButton variant="primary" :disabled="isSaving" @click="saveObject">
 					<template #icon>
@@ -2051,7 +2051,7 @@ export default {
 			const schemaName =
 				this.currentSchema?.title
 				|| this.currentSchema?.name
-				|| 'Unknown Schema'
+				|| 'Unknown schema'
 
 			return `${name} (${schemaName})`
 		},
