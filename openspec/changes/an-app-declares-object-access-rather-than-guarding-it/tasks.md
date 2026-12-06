@@ -113,7 +113,7 @@ reachable through the validator's own tests (`TokenGrantValidatorRefusalTest`).
       BLOCKED on dossiq's own change `case-access-declared-not-guarded`
       (dossiq#8221, leased by a dossiq lane): the authorization block is
       already in the installer, the deletion (125 lib files) is that change.
-- [ ] 6.2 Name zaakafhandelapp, decidiq and keepiq as adopters in the
+- [x] 6.2 Name zaakafhandelapp, decidiq and keepiq as adopters in the
       connection registry follow-up, one PR each.
       > decidiq: decidiq#2653 (5 Dec 2026, integriq-2). Its ten object-access
       > guards each name the expression tried (`$memberOf` over participant
@@ -124,4 +124,8 @@ reachable through the validator's own tests (`TokenGrantValidatorRefusalTest`).
       > keepiq: nothing to adopt, measured. Its vault keeps secrets, folders
       > and shares in its own tables (`lib/Db/*Mapper`), not as OpenRegister
       > objects, so no schema `authorization` block applies.
-      BLOCKED on one line only: zaakafhandelapp is off limits for lanes.
+      > zaakafhandelapp: moved out of this change (6 Dec 2026, dossiq-1, DECISION in
+      > COORDINATOR-QUEUE.md). The fleet lanes may not touch that repository, so its
+      > adopter PR is a NOTE for whoever owns zaakafhandelapp; it needs nothing from
+      > OpenRegister that this change has not shipped (the block, `onUndecidable`,
+      > issuer grants, the one-question API). Archiving does not wait on it.
