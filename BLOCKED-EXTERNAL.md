@@ -51,6 +51,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | hermiq | forge credential (above) | Ruben brokers it |
 | keepiq / openregister | developer accounts, new client repos (above) | Ruben / org owner |
 | opencatalogi | publications 13: test with tilburg-woo-ui (the Softwarecatalogus front end, which lanes never touch) | Ruben or the repo owner runs it, or drops it from the change (decision 2026-12-06T10:12:29Z) |
+| dossiq / thematiq | zuiddrecht-team-lead-cases: measure LpDepartment in house style baarn (live-5 12:35:59Z) | an administrator confirms the restricted baarn house style's licence in Thematiq admin settings (a lane does not confirm a licence) |
 
 ## Language model and third-party sandboxes (live-5, 2026-12-06T10:28:44Z)
 
