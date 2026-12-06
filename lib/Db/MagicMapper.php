@@ -6516,7 +6516,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function findDeletedAcross(ListQuery $page, bool $_rbac=true, bool $_multitenancy=true, ?DeletedFilter $filter=null): array {
 		$filter ??= new DeletedFilter();
@@ -6813,7 +6813,7 @@ class MagicMapper extends AbstractObjectMapper implements MagicMapperInterface {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-the-deleted-list-filters-by-register-schema-and-deletion-time-req-sync-002
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-1
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-scans-pass-by-tables-without-rows
 	 */
 	public function countDeletedAcrossAllMagicTables(bool $_rbac = true, bool $_multitenancy = true, ?DeletedFilter $filter = null): int {
 		$filter ??= new DeletedFilter();

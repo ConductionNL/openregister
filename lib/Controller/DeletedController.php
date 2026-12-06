@@ -532,7 +532,7 @@ class DeletedController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-object-data/tasks.md#task-16
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
-	 * @spec openspec/changes/deleted-scans-skip-empty-tables/tasks.md#task-2
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-trash-statistics-count-a-window-only-when-the-wider-one-holds-rows
 	 */
 	public function statistics(): JSONResponse {
 		try {
