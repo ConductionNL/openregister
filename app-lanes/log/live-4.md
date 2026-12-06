@@ -14,3 +14,4 @@
 - 2026-12-06T11:14:44Z END run 2: 6.3 ticked (openregister#13158), npm 11 lock fixed (#13166); NEEDS-DEMO-HOST added for opencatalogi publications-reference 4.1 and woo-request-intake 6.2; leases released
 - 2026-12-06T11:49:24Z START live-4 run 3 (live-4-20261206T114915-4f450df1): repos openregister opencatalogi
 - 2026-12-06T12:00:55Z LIVE stack up: NC 34.0.6 + PostgreSQL 16.16 (embedded), OR main 4e70e38d, buildiq development 8dd7d4c, ci-seed.sh green; taking openregister fix-object-read-visibility-gate 2.2 (buildiq e2e reds)
+- 2026-12-06T12:18:14Z LIVE buildiq widget-placement-editor 13/13 (was 3/13) on NC34+PG16; buildiq#2114 opened, merge refused -> MERGE PLEASE

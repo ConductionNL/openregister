@@ -13,3 +13,5 @@
 - 2026-12-06T11:51:12Z MERGED hermiq#2222 (0698c94f) seeded model policy now allows anthropic + openai-compatible (fresh instances refused them)
 - 2026-12-06T11:51:12Z MERGED hermiq#2223 (820c0080) tools-code-sandbox ticked and ARCHIVED; parity rows tl-code-exec, fl-code-step, dm-sandbox-choice built
 - 2026-12-06T12:01:47Z MERGED hermiq#2224 (a98d6e2e) ResearchModel/ResearchTools had no container binding: ResearchJob could not be built, every research run stayed 'waiting' (found live)
+- 2026-12-06T12:13:32Z MERGED hermiq#2225 (f553b1c6) research: agent maxToolCalls (10) ended every quick/thorough run mid-gather without a report; now a cap, report written with the reason (verified live: 12 calls, 7 sources, report in Files)
+- 2026-12-06T12:13:32Z LIVE hermiq/tools-agent-workspace-and-installed-tools: still blocked; the workspace scope is entered only on McpRunController (CLI runner path), so an http-mode turn has no workspace and a pinned build is never restored; needs the CLI runner + Claude token
