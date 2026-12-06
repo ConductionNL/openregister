@@ -160,3 +160,4 @@
 - 2026-12-06T15:20:09Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13339 (SourceMapperArrayWritesTest 3: uuid fill, patch-version bump; 4/4 mutations caught) [skip ci]
 - 2026-12-06T15:21:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13341 (9f747774; ApplicationMapperCountAllAndArrayWritesTest 4; 5/5 mutations caught) [skip ci]
 - 2026-12-06T15:22:16Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13342 (FlowRunMapperResumeAndCountTest 6; 7/7 mutations caught) [skip ci]
+- 2026-12-06T15:23:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13344 (EntityRelationMapperFileReadsTest 4; 5/5 mutations caught) [skip ci]
