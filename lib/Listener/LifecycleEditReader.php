@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeResolver;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateMove;
+use OCA\OpenRegister\Service\Lifecycle\TransitionMove;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 
 /**
@@ -157,6 +158,53 @@ class LifecycleEditReader {
 
 		return new LifecycleAttempt(edit: $edit, action: $matched[0], spec: $matched[1]);
 	}//end attemptOf()
+
+	/**
+	 * The declared transition a committed plain save moved the object along, or null.
+	 *
+	 * Null when the save did not change the lifecycle field to a text value,
+	 * when the engine named the move (it announces its own), when it was the
+	 * system writing declared state, or when no declared transition matches.
+	 * The match is the one the save path judged the move by.
+	 *
+	 * @param ObjectEntity      $saved  The object as stored now.
+	 * @param ObjectEntity|null $stored The object as it was before the save.
+	 *
+	 * @return TransitionMove|null
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function committedMoveOf(ObjectEntity $saved, ?ObjectEntity $stored): ?TransitionMove {
+		$declaration = null;
+		if ($stored !== null) {
+			$declaration = $this->declarationOf(object: $saved);
+		}
+
+		if ($declaration === null || $declaration->edgesRefusal !== null || $declaration->hasTransitions() === false) {
+			return null;
+		}
+
+		$field = $declaration->field();
+		$from = (($stored->getObject() ?? [])[$field] ?? null);
+		$target = (($saved->getObject() ?? [])[$field] ?? null);
+		$uuid = (string)$saved->getUuid();
+		if (is_string($from) === false || is_string($target) === false || $target === '' || $from === $target
+			|| $this->transitionResolver->namesTransition(uuid: $uuid) === true
+			|| $this->transitionResolver->writesDeclaredState(uuid: $uuid) === true
+		) {
+			return null;
+		}
+
+		$matched = $this->transitionResolver->resolve(
+			transitions: $declaration->transitions(),
+			move: new StateMove(uuid: $uuid, from: $from, to: $target)
+		);
+		if ($matched === null) {
+			return null;
+		}
+
+		return new TransitionMove(action: $matched[0], from: $from, to: $target);
+	}//end committedMoveOf()
 
 	/**
 	 * Whether this edit is the in-flight write of declared state (a seed or example-set refresh).
