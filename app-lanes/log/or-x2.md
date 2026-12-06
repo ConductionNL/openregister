@@ -121,3 +121,4 @@
 - 2026-12-06T05:41:42Z MERGED nextcloud-vue#3050 (by coordinator): DqTaak checklist gap + note row margin; five dossiq live-check changes ticked, archive pending (needs openspec CLI)
 - 2026-12-06T06:06:01Z run 16 start (overflow); nc-vue #3050 merged, #3069 #3070 #3081 #3082 #3086 #3088 still open (MERGE PLEASE queued)
 - 2026-12-06T06:06:01Z START OVERFLOW nextcloud-vue archive of the five #3050 dossiq live-check changes branch app-lane/or-x2/dossiq-live-archive
+- 2026-12-06T06:07:05Z PR nextcloud-vue#3091 (MERGE PLEASE queued): ARCHIVED board-checklist-rows, board-task-cards-rows, events-card-board-row, board-notice-slotted-icon, header-actions-read-page-context
