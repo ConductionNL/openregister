@@ -133,3 +133,4 @@
 - 2026-12-06T07:19:22Z MERGED openregister#12875 (dcac08f0): unit-test-coverage indirect-only 2: MappingTwigSandbox (real Twig, refusals), DeferredChunkPacking, SlideParagraphReader (16 tests)
 - 2026-12-06T07:20:45Z MERGED openregister#12879 (ffee64b7): unit-test-coverage indirect-only 3: RuleTraceValue, VtodoScope, DbalColumnCriterion (20 tests)
 - 2026-12-06T07:21:58Z MERGED openregister#12882 (21249845): unit-test-coverage indirect-only 4: RecipientEntry, ObjectChange, RegisterSchemaPair (9 tests)
+- 2026-12-06T07:23:18Z MERGED openregister#12884 (2867a4e5): unit-test-coverage indirect-only 5: ExpressionDefaultDeclarations direct (5 tests)
