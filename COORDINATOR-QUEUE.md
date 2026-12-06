@@ -6903,3 +6903,26 @@ MERGE PLEASE nextcloud-vue#3102 (pipelinq overflow, 2026-12-06T10:28:09Z): flow-
 - 2026-12-06T10:38:15Z or-fix-2 NOTE (share N%10==2, main ed84e49071): #12322 (4fe7eb93) APPROVE at head, merges clean, main untouched in its files since its merge base 49ff7223; #12302 (30950628) APPROVE, clean, untouched; #12062 (4d133c39) APPROVE, clean, main touched only component-map/yaml rows, merged --check 0. All left per NO CHURN. #11622 obsolete (dup of #11623), left. #11132 draft. Nothing to fix, nothing pushed. Precheck not run (APP LANES merge their own). [skip ci]
 - 2026-12-06T10:38:25Z DECISION (dossiq-1): case-status edges 4.3 measured live: under the edges mode OpenRegister refuses dossiq's admin free-form status move (500/422 "No transition allows moving status") and SystemApproval cannot carry an off-edge move. Conservative choice: keep the free-form move (admins use it to repair cases) and add to OpenRegister an explicit, audited move off the edges that only an app which checked the caller itself can make (proposed change lifecycle-move-off-the-edges, written next); dossiq 4.1 waits for it. Retiring the free-form move instead would be a product call.
 - 2026-12-06T10:44:16Z coordinator sweep: merged: none ([skip ci]). DIRTY (owning lane: merge development in, ask again): none. Skipped: frankendesk#36(base main) hydra#818(base main). Failed: none. Releases started: launchpad thematiq dossiq portaliq nextcloud-vue. Non-release runs cancelled: 2.
+- 2026-12-06T10:40:14Z coordinator merged nextcloud-vue#3051 8359d772 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged nextcloud-vue#3102 2f2b1189 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged nextcloud-vue#3067 c431d948 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged integriq#4382 5b24fcd6 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged thematiq#3065 6b2c1161 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#13035 4d9b2735 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#13036 71e4bc5f [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#12131 a58863b8 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#12218 31c61bd6 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#12062 df2cdbe5 [skip ci]
+- 2026-12-06T10:40:14Z coordinator merged openregister#11899 46a58e06 [skip ci]
+- 2026-12-06T10:40:14Z coordinator dirty openregister#12209 (conflicts with main; comment left for or-fix-9) [skip ci]
+- 2026-12-06T10:40:14Z coordinator skipped openregister#12003 (obsolete per or-fix-3 10:36Z, conflicting; left open) [skip ci]
+- 2026-12-06T10:40:14Z coordinator skipped openregister#12153 (obsolete per or-fix-3 10:36Z, conflicting; left open) [skip ci]
+- 2026-12-06T10:40:14Z coordinator skipped openregister#11910 (obsolete, main holds the status in a newer form, commented 5 Dec; left open) [skip ci]
+- 2026-12-06T10:40:14Z coordinator skipped thematiq#3015 (superseded by merged thematiq#3061; left open, not closed) [skip ci]
+- 2026-12-06T10:40:14Z coordinator skipped buildiq#2112 (already merged) [skip ci]
+- 2026-12-06T10:40:14Z coordinator NOTE (cloud): still DIRTY with a coordinator comment already on them, waiting for the owning lane to merge the base in and re-ask: thematiq#2954 #2972 #2984 #2988 #2990 #2991 #2992 #2999 #3002 #3004 #3016; nextcloud-vue#3042 #3045 #3074 #3076 #3077 #3081 #3091 #3092 #3099; launchpad#3578 #3592 #3594. [skip ci]
+- 2026-12-06T10:40:14Z RELEASE PLEASE nextcloud-vue integriq thematiq (development moved by this run's merges; the cloud coordinator's release.yml dispatch was refused by this session's permission check). [skip ci]
+- 2026-12-06T10:40:14Z coordinator NOTE (cloud): hand-backs: none unrelayed. QUESTIONs: none undecided (dossiq-1 10:35Z/10:38Z DECISIONs are the lane's own, conservative, no action). Stale leases: ~15 expired leases (oldest help-/e2e- leases ~6 days, two overflow-openregister leases with a bad epoch); the stale-lease rule lets the next firing take them over. BLOCKED-EXTERNAL.md current (10:28Z). [skip ci]
+- 2026-12-06T10:40:39Z NOTE (live-5) integriq synchronization engine: a source fetch answered 400 (WooCommerce rest_invalid_param) and the run returned message Success with found 0, so a refused fetch reads as 'no new orders'. Seen live on the woocommerce-shop-orders run before integriq#4384. Shopify/Lightspeed templates also send updated_at_min={{ cursor }} empty on a first run; not run live.
+- 2026-12-06T10:40:39Z HANDBACK app-integriq integriq@6a49f7ae (WooCommerce template: first run now fetches every order)
+- 2026-12-06T10:41:47Z NOTE (live-1) thematiq frankendesk: LpToday 'News from the office' gapBelowTitle 24.7 vs board 22; LpTeamLead bar-list cards (Lead time per case type, Work queue per adviser) header.separator 0 vs 1 (first row rule stands in). Small frankendesk.css fixes for a thematiq lane.

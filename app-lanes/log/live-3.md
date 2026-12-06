@@ -8,3 +8,4 @@
 - 2026-12-06T10:32:14Z NOTE previous line: portaliq#3836 merged as 61496d9c
 - 2026-12-06T10:37:17Z MERGED portaliq#3837 (f62c6a32): row-spacing tokens (defaults unchanged); thematiq#3065 MERGE PLEASE sets kvk 32/56/56; kvk-PtStart 3->1 flagged, all cards within 1px
 - 2026-12-06T10:37:24Z NOTE previous line: portaliq#3837 merged as 52625487
+- 2026-12-06T10:41:46Z SKIP firing session-20261206T104146-7d8f260b: app-live-3 lease held by live-3-20261206T093333-06f84f13 (active, last log 10:37Z, expires 11:52Z); no concurrent run on the same lane, ended
