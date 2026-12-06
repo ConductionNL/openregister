@@ -30,9 +30,9 @@ readable definition MUST refuse every move with `lifecycle-edges-no-definition`.
 
 An `edges` block MAY name `defaults`, values for `label`, `authorization`,
 `requires` and `actions`. Each edge that does not set one of those keys MUST get
-the default; an edge's own value MUST win. Schema validation MUST refuse
-`defaults` for any other key, and a `pin` that is not a non-empty string, with
-`lifecycle-edges-malformed`.
+the default; an edge's own value MUST win. Schema validation MUST report
+`defaults` for any other key, and a `pin` that is not a non-empty string, as
+`lifecycle-edges-malformed`, advisory like the other `lifecycle-edges-*` codes.
 
 #### Scenario: one guard on every edge
 
@@ -48,8 +48,9 @@ the default; an edge's own value MUST win. Schema validation MUST refuse
 - WHEN that edge is performed
 - THEN g2 is called and g1 is not
 
-#### Scenario: defaults for an unknown key are refused
+#### Scenario: defaults for an unknown key are reported
 
 - GIVEN a schema whose `edges.defaults` names `from`
 - WHEN the schema is saved
-- THEN the save is refused with `lifecycle-edges-malformed`
+- THEN the validator reports `lifecycle-edges-malformed` naming the key
+- AND the warning is logged with the schema's slug
