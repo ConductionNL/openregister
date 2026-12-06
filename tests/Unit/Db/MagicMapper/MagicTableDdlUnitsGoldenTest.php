@@ -227,8 +227,9 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 
 		$register = new Register();
 		$register->setConfiguration(['schemas' => ['7' => ['magicMapping' => true]]]);
-		$listed   = $this->schemaWith(null, id: 7, slug: 'cars');
-		$unlisted = $this->schemaWith(['magicMapping' => true], id: 8, slug: 'boats');
+		$listed   = $this->realSchema(id: 7, slug: 'cars');
+		$unlisted = $this->realSchema(id: 8, slug: 'boats');
+		$unlisted->setConfiguration(['magicMapping' => true]);
 
 		// The register's entry decides without reading the global flag.
 		$this->assertTrue($handler->isMagicMappingEnabled($register, $listed));
@@ -236,7 +237,7 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 		$this->assertFalse($handler->isMagicMappingEnabled($register, $unlisted));
 		$this->assertTrue($handler->isMagicMappingEnabled($register, $unlisted));
 		// An unsaved schema (no id) falls to the global flag.
-		$this->assertFalse($handler->isMagicMappingEnabled($register, $this->schemaWith(null)));
+		$this->assertFalse($handler->isMagicMappingEnabled($register, new Schema()));
 		// Without a register only the global flag answers.
 		$this->assertFalse($handler->isMagicMappingEnabledForSchema($this->schemaWith(['magicMapping' => true])));
 		$this->assertTrue($handler->isMagicMappingEnabledForSchema($this->schemaWith([])));
@@ -369,13 +370,26 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	 *
 	 * @return Schema&MockObject
 	 */
-	private function schemaWith(?array $configuration, ?int $id=null, ?string $slug=null): Schema&MockObject {
+	private function schemaWith(?array $configuration): Schema&MockObject {
 		$schema = $this->createMock(Schema::class);
 		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getSlug')->willReturn($slug);
 		return $schema;
 	}//end schemaWith()
+
+	/**
+	 * A real schema with an id and slug, as a register entry names it.
+	 *
+	 * @param int    $id   The schema id.
+	 * @param string $slug The schema slug.
+	 *
+	 * @return Schema
+	 */
+	private function realSchema(int $id, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setSlug($slug);
+		return $schema;
+	}//end realSchema()
 
 	/**
 	 * A MagicMapper mock whose cache key is "registerId_schemaId".
