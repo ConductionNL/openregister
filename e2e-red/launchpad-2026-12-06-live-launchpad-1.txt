@@ -5,3 +5,6 @@
 - lpvandaag-start-page.spec.ts:328 = SPEC RED, fixed in launchpad#3649: OpenRegister main serves objectReadBatch, nc-vue batches the feed's reads into POST objects/reads, which bypassed the spec's GET objects/dossiq/zaak route (real OR 404 'zaak'); spec now answers the batch 503 -> per-read GETs. 5/5 with dossiq off and on.
 - NOTE for other spec owners: any e2e that stages OpenRegister list reads with a GET route can be bypassed the same way on an OR-main stack (two or more reads in one tick). CI without OR is unaffected.
 - Newman on 4b58846a: 185 requests, 256/256 assertions green.
+# Second sweep: the e2e files that stage OpenRegister reads with routes (10 files, 51 tests) on the OR-main stack: 34 passed, 13 skipped (fixture hosts), 3 not run, 1 red.
+- admin-templates-ui.spec.ts:401 = SPEC RED (since #3551 the page carries sourceAnswers for an absent register, so the 500 route never applies), fixed in launchpad#3654 (11/11). (An earlier attempt run from tests/e2e as cwd gave 401/invalid-URL reds: that was a rig mistake, not counted.)
+- launchpad#3649 merged by the coordinator.
