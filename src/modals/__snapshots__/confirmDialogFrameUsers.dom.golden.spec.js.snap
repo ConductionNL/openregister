@@ -128,8 +128,20 @@ exports[`dialog application shows the busy state 1`] = `
 `;
 
 exports[`dialog clearCacheDialog asks 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-11" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -181,8 +193,20 @@ exports[`dialog clearCacheDialog cancels 1`] = `
 `;
 
 exports[`dialog clearCacheDialog confirms 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-14" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -246,8 +270,20 @@ exports[`dialog clearCacheDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="true">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-15" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -476,7 +512,7 @@ exports[`dialog clearTableDialog asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-16" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -524,7 +560,7 @@ exports[`dialog clearTableDialog confirms 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-19" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -584,7 +620,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-20" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -856,8 +892,20 @@ exports[`dialog endpoint shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseDialog asks 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-6" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -890,8 +938,20 @@ exports[`dialog rebaseDialog cancels 1`] = `
 `;
 
 exports[`dialog rebaseDialog confirms 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-9" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -936,8 +996,20 @@ exports[`dialog rebaseDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-10" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -959,8 +1031,20 @@ exports[`dialog rebaseDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseModal asks 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -993,8 +1077,20 @@ exports[`dialog rebaseModal cancels 1`] = `
 `;
 
 exports[`dialog rebaseModal confirms 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -1039,8 +1135,20 @@ exports[`dialog rebaseModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseModal shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
