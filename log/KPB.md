@@ -165,3 +165,4 @@
 - 2026-12-06T06:29Z coordinator: portaliq#3818 MERGED 451ad43ccaac0a05638ff7b00e5c0ead8ba1fd99 [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T06:30Z KPB: portaliq #3818 merged 451ad43ccaac0a05638ff7b00e5c0ead8ba1fd99; NEEDS-COORDINATOR cleared. Next Pt measure: portaliq_ref=451ad43 (after reading run 47617384011).
 - RUNNING 2026-12-06T06:52:43Z
+- 2026-12-06T06:53Z MEASURED kvk 20261206-0643 reports/kvk/20261206-0643 kvk-PtStart 9/2 kvk-PtSignIn 11/2 kvk-PtHome 15/5 kvk-PtMessages 12/5 kvk-PtCompany 11/2 kvk-Dashboard 0/0 kvk-LpTeamLead 0/0 (run 47617384011, workspace-demo cadc415, portaliq d3b11f5, thematiq 5a30f8a). Seed green: PtHome shows both dated task rows and HR-2026-0431. RUNNING 2026-12-06T06:53:06Z
