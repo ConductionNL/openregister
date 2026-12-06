@@ -191,3 +191,5 @@
 - 2026-12-06T07:41:59Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12904 (db2c71be): SchemaDeclarationValidators factories + SearchListenerRegistrar::declarationChecks direct tests (3 tests, 3/3 mutations).
 - 2026-12-06T07:44:45Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12906 (e348847d): SubjectDeclarationRefusals::checkConsent/checkRegistry, RecordAnnotationRefusals::checkExternalLinks, PropertyDeclarationRefusals::checkExtendingForm direct tests (9 tests, 9/9 mutations).
 - 2026-12-06T07:46:37Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12910 (81991255): TableStructureSync::columnSql, ObjectActionDeclarations::macroRefusals direct tests (5 tests, 4/4 mutations).
+- 2026-12-06T07:48:29Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12912 (380040b0): tasks.md progress line for run 10.
+- 2026-12-06T07:48:29Z CHECK or-x7 run 10: ~17500 tests over every directory this run touched green on main 81991255 (one pre-existing ExampleSet warning).
