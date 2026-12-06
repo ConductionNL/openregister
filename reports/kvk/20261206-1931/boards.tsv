@@ -1,0 +1,4 @@
+board	paired	flagged	missing	extra	worst
+kvk-PtHome	21	0	3	3	
+kvk-PtSignIn	11	0	1	0	
+kvk-PtStatus	12	9	12	3	card:Inschrijving Bakkerij De Gouden Korst ~ Bakkerij De Gouden Korst[content.firstRowInsetLeft 29>55; content.minInsetLeft 29>55; content.gapBelowTitle 12.4>69.8] || element row:row "Identiteit gecontroleerd en opgave beoordeeld 30 n" in "record card"[h 121.5>51; color rgb(52, 52, 52)>rgb(117, 117, 117); fontWeight 500>700; icon true>false] || element row:row "Opgave ontvangen 25 november, 14.02 uur Via Mijn K" in "record card"[h 100.5>69; fontSize 16>19; fontWeight 500>600]
