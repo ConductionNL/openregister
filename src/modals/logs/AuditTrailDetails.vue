@@ -6,13 +6,13 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.dialog === 'auditTrailDetails'"
-		:name="t('openregister', 'Audit Trail Details')"
+		:name="t('openregister', 'Audit trail details')"
 		size="large"
 		@close="closeDialog">
 		<div v-if="auditTrailStore.auditTrailItem" class="audit-trail-details">
 			<!-- Header Information -->
 			<div class="details-section">
-				<h3>{{ t('openregister', 'Basic Information') }}</h3>
+				<h3>{{ t('openregister', 'Basic information') }}</h3>
 				<div class="details-grid">
 					<div class="detail-item">
 						<label>{{ t('openregister', 'ID') }}</label>
@@ -76,7 +76,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 			<div
 				v-if="auditTrailStore.auditTrailItem.request"
 				class="details-section">
-				<h3>{{ t('openregister', 'Request Data') }}</h3>
+				<h3>{{ t('openregister', 'Request data') }}</h3>
 				<div class="request-container">
 					<pre>{{
 						formatJson(auditTrailStore.auditTrailItem.request)
@@ -86,7 +86,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 			<!-- Additional Fields -->
 			<div class="details-section">
-				<h3>{{ t('openregister', 'Additional Information') }}</h3>
+				<h3>{{ t('openregister', 'Additional information') }}</h3>
 				<div class="additional-fields">
 					<div
 						v-for="[key, value] in additionalFields"
@@ -104,13 +104,13 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<ContentCopy :size="20" />
 				</template>
-				{{ t('openregister', 'Copy Full Data') }}
+				{{ t('openregister', 'Copy full data') }}
 			</NcButton>
 			<NcButton v-if="hasChanges" @click="copyChanges">
 				<template #icon>
 					<CompareHorizontal :size="20" />
 				</template>
-				{{ t('openregister', 'Copy Changes') }}
+				{{ t('openregister', 'Copy changes') }}
 			</NcButton>
 			<NcButton @click="closeDialog">
 				<template #icon>

@@ -34,7 +34,7 @@ import {
 			:schema="registerSchema"
 			v-bind="builtinActionsOff"
 			showViewToggle
-			:addLabel="t('openregister', 'Add Register')"
+			:addLabel="t('openregister', 'Add register')"
 			rowKey="id"
 			:emptyText="emptyContentName"
 			:rowClass="getRowClass"
@@ -82,7 +82,7 @@ import {
 					<template #icon>
 						<CloudUploadOutline :size="20" />
 					</template>
-					{{ t('openregister', 'Warmup Names Cache') }}
+					{{ t('openregister', 'Warmup names cache') }}
 				</NcActionButton>
 			</template>
 
@@ -491,12 +491,12 @@ export default {
 		apiActions(register, selected) {
 			return [
 				{
-					label: t('openregister', 'View API Documentation'),
+					label: t('openregister', 'View API documentation'),
 					icon: ApiIcon,
 					run: selected(() => this.viewOasDoc(register)),
 				},
 				{
-					label: t('openregister', 'Download API Specification'),
+					label: t('openregister', 'Download API specification'),
 					icon: Download,
 					run: selected(() => this.downloadOas(register)),
 				},
@@ -517,7 +517,7 @@ export default {
 		 */
 		detailsAction(register) {
 			return {
-				label: t('openregister', 'View Details'),
+				label: t('openregister', 'View details'),
 				icon: InformationOutline,
 				run: () => this.viewRegisterDetails(register),
 			}

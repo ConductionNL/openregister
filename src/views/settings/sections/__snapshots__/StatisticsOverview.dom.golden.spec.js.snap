@@ -107,7 +107,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -120,7 +120,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -133,7 +133,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -312,7 +312,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -325,7 +325,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
@@ -338,7 +338,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -517,7 +517,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -530,7 +530,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -543,7 +543,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -730,7 +730,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -743,7 +743,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
@@ -756,7 +756,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">17</td>
 <td class="stats-table-value">-</td>
 </tr>
@@ -929,21 +929,21 @@ exports[`statistics overview renders without warnings or data 1`] = `
 <td class="stats-table-value">-</td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Audit Trails</td>
+<td class="stats-table-label">Audit trails</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">
 <span>-</span>
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Search Trails</td>
+<td class="stats-table-label">Search trails</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">
 <span>-</span>
 </td>
 </tr>
 <tr class="stats-table-row">
-<td class="stats-table-label">Webhook Logs</td>
+<td class="stats-table-label">Webhook logs</td>
 <td class="stats-table-value">0</td>
 <td class="stats-table-value">-</td>
 </tr>

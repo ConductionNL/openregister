@@ -12,7 +12,7 @@ import {
 	<CnDialog
 		v-if="navigationStore.modal === 'importConfiguration'"
 		name="importConfiguration"
-		:title="t('openregister', 'Import Configuration')"
+		:title="t('openregister', 'Import configuration')"
 		size="large"
 		:noClose="loading"
 		@update:open="closeModal">
@@ -321,7 +321,7 @@ import {
 
 		<!-- Synchronization Settings - Always Visible -->
 		<div v-if="!success" class="syncSettings">
-			<h4>{{ t('openregister', 'Synchronization Settings') }}</h4>
+			<h4>{{ t('openregister', 'Synchronization settings') }}</h4>
 			<NcCheckboxRadioSwitch
 				:modelValue="syncEnabled"
 				type="switch"

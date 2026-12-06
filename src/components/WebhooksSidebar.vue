@@ -1,7 +1,7 @@
 <template>
 	<RadioFilterSidebar
 		rootClass="webhooks-sidebar"
-		:title="t('openregister', 'Search Webhooks')"
+		:title="t('openregister', 'Search webhooks')"
 		:searchLabel="t('openregister', 'Search by name or URL')"
 		:search="search"
 		:groups="groups"
@@ -25,7 +25,7 @@ function enabledOptions() {
 		{
 			id: 'all',
 			value: null,
-			label: t('openregister', 'All Webhooks'),
+			label: t('openregister', 'All webhooks'),
 		},
 		{
 			id: 'enabled',

@@ -52,7 +52,23 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\AuditTrailMapper
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\ActionScope
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditedObject
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\HardeningChange
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\PartyQueryRefusal
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\PurposeRefusal
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\SlugBackfill
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailCollaborators
+ * @uses   \OCA\OpenRegister\Service\Audit\OrganisationContextAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\PurposeAttribution
+ * @uses   \OCA\OpenRegister\Service\Audit\TokenAttribution
+ * @uses   \OCA\OpenRegister\Service\OrganisationContext
  */
 final class AuditTrailMapperM03EntryGoldenTest extends TestCase {
 

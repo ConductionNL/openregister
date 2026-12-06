@@ -2,7 +2,7 @@
 	<NcAppContent>
 		<div class="viewContainer">
 			<QualityPageFrame
-				:title="t('openregister', 'Data Quality')"
+				:title="t('openregister', 'Data quality')"
 				:description="t('openregister', 'Review score distribution and the lowest-quality objects for a register and schema.')"
 				:selectDescription="t('openregister', 'Choose a register and schema above to see its quality statistics.')"
 				:empty="isEmpty"

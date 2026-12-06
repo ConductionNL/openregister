@@ -3,14 +3,14 @@
 		v-if="unknownRegister"
 		type="warning"
 		data-testid="mdm-unknown-register"
-		:heading="t('openregister', 'Unknown Register')">
+		:heading="t('openregister', 'Unknown register')">
 		<code>{{ unknownRegister }}</code> — {{ t('openregister', 'Choose a register') }}
 	</NcNoteCard>
 	<NcNoteCard
 		v-if="unknownSchema"
 		type="warning"
 		data-testid="mdm-unknown-schema"
-		:heading="t('openregister', 'Unknown Schema')">
+		:heading="t('openregister', 'Unknown schema')">
 		<code>{{ unknownSchema }}</code> — {{ t('openregister', 'Choose a schema') }}
 	</NcNoteCard>
 	<div class="qualitySelector">

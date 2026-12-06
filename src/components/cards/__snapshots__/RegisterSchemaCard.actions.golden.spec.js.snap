@@ -449,7 +449,7 @@ exports[`register card schema actions golden deleteSchemaObjects soft none activ
   "mockLog": [
     [
       "error",
-      "No active objects to soft-delete for schema {schema}. Use "Permanently Delete" to remove soft-deleted objects. {"schema":"Gone"}",
+      "No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects. {"schema":"Gone"}",
     ],
   ],
 }

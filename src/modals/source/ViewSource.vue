@@ -106,13 +106,13 @@ import {
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				{{ t('openregister', 'Edit Source') }}
+				{{ t('openregister', 'Edit source') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteSource">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				{{ t('openregister', 'Delete Source') }}
+				{{ t('openregister', 'Delete source') }}
 			</NcActionButton>
 			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>

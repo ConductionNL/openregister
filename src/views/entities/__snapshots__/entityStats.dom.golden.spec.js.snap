@@ -9,7 +9,7 @@ exports[`entity statistics tables draws a card table per entity on the index car
       <td><span class="badge badge-category">pii</span></td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Detected At</strong></th>
+      <th scope="row"><strong>t:Detected at</strong></th>
       <td>date:2026-01-02</td>
     </tr>
     <tr>
@@ -25,7 +25,7 @@ exports[`entity statistics tables draws a card table per entity on the index car
       <td><span class="badge badge-category">business</span></td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Detected At</strong></th>
+      <th scope="row"><strong>t:Detected at</strong></th>
       <td>date:null</td>
     </tr>
     <tr>
@@ -54,11 +54,11 @@ exports[`entity statistics tables draws the detail information table with a sour
       <td><span class="badge badge-category">pii</span></td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Detected At</strong></th>
+      <th scope="row"><strong>t:Detected at</strong></th>
       <td>date:2026-01-02</td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Confidence Score</strong></th>
+      <th scope="row"><strong>t:Confidence score</strong></th>
       <td>87.50%</td>
     </tr>
     <tr>
@@ -87,11 +87,11 @@ exports[`entity statistics tables draws the detail information table without a s
       <td><span class="badge badge-category">business</span></td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Detected At</strong></th>
+      <th scope="row"><strong>t:Detected at</strong></th>
       <td>date:null</td>
     </tr>
     <tr>
-      <th scope="row"><strong>t:Confidence Score</strong></th>
+      <th scope="row"><strong>t:Confidence score</strong></th>
       <td>-</td>
     </tr>
   </tbody>

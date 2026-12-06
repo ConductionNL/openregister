@@ -6,7 +6,7 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteSource'"
-		:name="t('openregister', 'Delete Source')"
+		:name="t('openregister', 'Delete source')"
 		:success="success"
 		:error="error"
 		:loading="loading"

@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Contract;
 /**
  * A request-scoped frame naming the agent that acts.
  *
- * @spec openspec/changes/tool-invocation-names-the-acting-agent/specs/ai-mcp/spec.md
+ * @spec openspec/specs/ai-mcp/spec.md
  */
 interface ActingAgentContextInterface {
 

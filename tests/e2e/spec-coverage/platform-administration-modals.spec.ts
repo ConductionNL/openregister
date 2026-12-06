@@ -125,7 +125,7 @@ test.describe('platform-administration-modals — LLM modal settings load', () =
 				.first(),
 		).toBeVisible({ timeout: 15_000 })
 
-		// The LLM configuration section title is 'LLM Configuration'
+		// The LLM configuration section title is 'LLM configuration'
 		// or similar text, rendered by LlmConfiguration.vue on the page
 		const llmSection = page
 			.locator(

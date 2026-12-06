@@ -8,8 +8,8 @@ import { navigationStore, sourceStore } from '../../store/store.js'
 		v-if="navigationStore.modal === 'editSource'"
 		:name="
 			sourceStore.sourceItem?.id
-				? t('openregister', 'Edit Source')
-				: t('openregister', 'Add Source')
+				? t('openregister', 'Edit source')
+				: t('openregister', 'Add source')
 		"
 		size="normal"
 		noClose>

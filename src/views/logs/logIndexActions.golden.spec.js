@@ -186,7 +186,7 @@ describe('SearchTrailIndex.viewDetails', () => {
 			parameters: { limit: 5 },
 		})
 		expect(shown[0][1].replace(when, '<when>')).toMatchSnapshot()
-		expect(shown[0].slice(2)).toEqual(['[Search Trail Details]', null, true])
+		expect(shown[0].slice(2)).toEqual(['[Search trail details]', null, true])
 	})
 
 	it('falls back field by field', () => {

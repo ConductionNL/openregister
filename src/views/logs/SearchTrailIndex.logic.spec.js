@@ -86,7 +86,7 @@ describe('headerActions', () => {
 		ctx.refreshSearchTrails = jest.fn()
 
 		const entries = computed.headerActions.call(ctx)
-		expect(entries.map((e) => e.label)).toEqual(['Delete (0)', 'Cleanup Old Trails', 'Refresh'])
+		expect(entries.map((e) => e.label)).toEqual(['Delete (0)', 'Cleanup old trails', 'Refresh'])
 		expect(entries[0].hidden).toBe(true)
 
 		entries.forEach((e) => e.run())
@@ -166,9 +166,9 @@ describe('searchTrailActions', () => {
 
 		const entries = methods.searchTrailActions.call(ctx, trail)
 		expect(entries.map((e) => [e.label, Boolean(e.hidden)])).toEqual([
-			['View Details', false],
-			['View Parameters', false],
-			['Rerun Search', false],
+			['View details', false],
+			['View parameters', false],
+			['Rerun search', false],
 			['Delete', false],
 		])
 		expect(entries[3].class).toBe('deleteAction')
@@ -261,7 +261,7 @@ describe('viewDetails', () => {
 				'Execution Time: 1.50s',
 				`Parameters: ${JSON.stringify({ page: 2 }, null, 2)}`,
 			].join('\n'),
-			'Search Trail Details',
+			'Search trail details',
 			null,
 			true,
 		)

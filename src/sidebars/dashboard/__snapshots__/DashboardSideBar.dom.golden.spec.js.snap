@@ -6,7 +6,7 @@ exports[`DashboardSideBar golden renders the totals tables 1`] = `
     <x-ncappsidebartab id="overview-tab" name="t:Overview" order="1">
       <slot-default>
         <div class="filterSection">
-          <h3>t:Filter Statistics</h3>
+          <h3>t:Filter statistics</h3>
           <div class="filterGroup"><label for="registerSelect">t:Register</label>
             <x-ncselect reduce="[function]" label="title" getoptionlabel="[function]" id="registerSelect" loading="false" disabled="false" inputlabel="t:Register" placeholder="t:Select a register"></x-ncselect>
           </div>
@@ -145,7 +145,7 @@ exports[`DashboardSideBar golden renders while loading 1`] = `
     <x-ncappsidebartab id="overview-tab" name="t:Overview" order="1">
       <slot-default>
         <div class="filterSection">
-          <h3>t:Filter Statistics</h3>
+          <h3>t:Filter statistics</h3>
           <div class="filterGroup"><label for="registerSelect">t:Register</label>
             <x-ncselect reduce="[function]" label="title" getoptionlabel="[function]" id="registerSelect" loading="false" disabled="false" inputlabel="t:Register" placeholder="t:Select a register"></x-ncselect>
           </div>
@@ -180,7 +180,7 @@ exports[`DashboardSideBar golden renders without statistics 1`] = `
     <x-ncappsidebartab id="overview-tab" name="t:Overview" order="1">
       <slot-default>
         <div class="filterSection">
-          <h3>t:Filter Statistics</h3>
+          <h3>t:Filter statistics</h3>
           <div class="filterGroup"><label for="registerSelect">t:Register</label>
             <x-ncselect reduce="[function]" label="title" getoptionlabel="[function]" id="registerSelect" loading="false" disabled="false" inputlabel="t:Register" placeholder="t:Select a register"></x-ncselect>
           </div>
@@ -209,7 +209,7 @@ exports[`DashboardSideBar golden renders zeros for empty totals 1`] = `
     <x-ncappsidebartab id="overview-tab" name="t:Overview" order="1">
       <slot-default>
         <div class="filterSection">
-          <h3>t:Filter Statistics</h3>
+          <h3>t:Filter statistics</h3>
           <div class="filterGroup"><label for="registerSelect">t:Register</label>
             <x-ncselect reduce="[function]" label="title" getoptionlabel="[function]" id="registerSelect" loading="false" disabled="false" inputlabel="t:Register" placeholder="t:Select a register"></x-ncselect>
           </div>

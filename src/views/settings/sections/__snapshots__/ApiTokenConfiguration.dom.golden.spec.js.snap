@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`api token configuration renders with edited tokens while saving and testing 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
 <p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
 <strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
@@ -53,7 +53,7 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -100,7 +100,7 @@ exports[`api token configuration renders with edited tokens while saving and tes
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -176,14 +176,14 @@ exports[`api token configuration renders with edited tokens while saving and tes
 `;
 
 exports[`api token configuration renders with saved tokens 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
 <p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
 <strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
@@ -228,7 +228,7 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -278,7 +278,7 @@ exports[`api token configuration renders with saved tokens 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -353,14 +353,14 @@ exports[`api token configuration renders with saved tokens 1`] = `
 `;
 
 exports[`api token configuration renders with test results 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
 <p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
 <strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
@@ -405,7 +405,7 @@ exports[`api token configuration renders with test results 1`] = `
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -455,7 +455,7 @@ exports[`api token configuration renders with test results 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -531,14 +531,14 @@ exports[`api token configuration renders with test results 1`] = `
 `;
 
 exports[`api token configuration renders with the opposite test results 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
 <p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
 <strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
@@ -583,7 +583,7 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -633,7 +633,7 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -708,14 +708,14 @@ exports[`api token configuration renders with the opposite test results 1`] = `
 `;
 
 exports[`api token configuration renders without tokens 1`] = `
-"<x-settingssection id="api-tokens" name="t:API Token Configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
+"<x-settingssection id="api-tokens" name="t:API token configuration" description="t:Configure API tokens for external service integrations" loading="false" loadingmessage="t:Loading API tokens...">
 <slot-default>
 <div class="section-description-full">
 <p class="main-description">t:API tokens let OpenRegister discover, import and publish configurations on GitHub and GitLab. With the right token scopes, it searches configurations the community published, imports them, and publishes configurations back to a repository for sharing and version control.</p>
 <p class="main-description info-note">
 <strong>🔐 t:Note:</strong>t:Tokens are optional for basic work: a configuration can also be imported from its direct URL. Discovery and search, and publishing to a repository, need a token with the right scopes.</p>
 </div>
-<x-settingscard title="t:Required Token Scopes" icon="📋" collapsible="true" defaultcollapsed="true">
+<x-settingscard title="t:Required token scopes" icon="📋" collapsible="true" defaultcollapsed="true">
 <slot-default>
 <div class="scopes-info">
 <div class="scope-item">
@@ -760,7 +760,7 @@ exports[`api token configuration renders without tokens 1`] = `
 </div>
 </slot-default>
 </x-settingscard>
-<x-settingscard title="t:GitHub Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitHub personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
@@ -807,7 +807,7 @@ exports[`api token configuration renders without tokens 1`] = `
 </x-github>
 </slot-icon>
 </x-settingscard>
-<x-settingscard title="t:GitLab Personal Access Token" icon="🔐" collapsible="false">
+<x-settingscard title="t:GitLab personal access token" icon="🔐" collapsible="false">
 <slot-default>
 <div class="token-config">
 <div class="token-field-group">
