@@ -6,7 +6,7 @@ declare(strict_types=1);
  * WordTextReader tests
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\TextExtraction
+ * @package  OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -15,7 +15,7 @@ declare(strict_types=1);
  * @link https://OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordTextReader;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +37,7 @@ class WordTextReaderTest extends TestCase {
 	 * @return string|null
 	 */
 	private static function read(string $name, string $format): ?string {
-		$bytes = (string) file_get_contents(dirname(__DIR__, 3) . '/Data/Word/' . $name);
+		$bytes = (string) file_get_contents(dirname(__DIR__, 4) . '/Data/Word/' . $name);
 
 		return (new WordTextReader())->read(bytes: $bytes, format: $format);
 	}//end read()

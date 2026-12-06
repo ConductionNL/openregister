@@ -6,13 +6,13 @@ declare(strict_types=1);
  * PdfExtractor Unit Tests
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\TextExtraction
+ * @package  OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  * @link     https://www.OpenRegister.nl
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use Exception;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
@@ -74,7 +74,7 @@ class PdfExtractorTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtractReturnsTextForRealPdf(): void {
-		$fixturePath = dirname(__DIR__, 3) . '/fixtures/pdf/testdoc.pdf';
+		$fixturePath = dirname(__DIR__, 4) . '/fixtures/pdf/testdoc.pdf';
 		$this->assertFileExists($fixturePath, 'Expected the committed PDF fixture to exist for this test');
 
 		$bytes = (string)file_get_contents($fixturePath);
@@ -120,7 +120,7 @@ class PdfExtractorTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtractTextReturnsTextLayerOfBytes(): void {
-		$bytes = (string)file_get_contents(dirname(__DIR__, 3) . '/fixtures/pdf/testdoc.pdf');
+		$bytes = (string)file_get_contents(dirname(__DIR__, 4) . '/fixtures/pdf/testdoc.pdf');
 
 		$text = $this->extractor->extractText(pdfBytes: $bytes);
 

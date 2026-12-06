@@ -6,13 +6,13 @@ declare(strict_types=1);
  * WordExtractor Unit Tests
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\TextExtraction
+ * @package  OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  * @link     https://www.OpenRegister.nl
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Service\TextExtraction;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\TextExtraction;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCP\Files\File;
@@ -210,7 +210,7 @@ class WordExtractorTest extends TestCase {
 		$converter = $this->docConverter(target: 'docx');
 		$converter->expects($this->once())->method('convertLegacyDoc')
 			->with('doc bytes', 'docx')
-			->willReturn((string)file_get_contents(dirname(__DIR__, 3) . '/Data/Word/word-structures.docx'));
+			->willReturn((string)file_get_contents(dirname(__DIR__, 4) . '/Data/Word/word-structures.docx'));
 
 		$text = (new WordExtractor(logger: $this->logger, officeConverter: $converter))->extract(
 			file: $this->mockFile(content: 'doc bytes', mime: 'application/msword', name: 'oud.doc')

@@ -9,7 +9,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Anonymisation
+ * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -22,7 +22,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
+
+use OCA\OpenRegister\Tests\Unit\Service\Anonymisation\InMemoryAppConfigTrait;
 
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendCollaborators;

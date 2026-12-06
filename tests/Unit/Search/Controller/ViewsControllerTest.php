@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\ViewsController;
 use OCA\OpenRegister\Search\Db\View;
@@ -1342,7 +1342,7 @@ class ViewsControllerTest extends TestCase {
 	}
 
 	public function testKanbanAndCalendarRoutesAreReadOnlyGet(): void {
-		$routesFile = dirname(__DIR__, 3) . '/appinfo/routes.php';
+		$routesFile = dirname(__DIR__, 4) . '/appinfo/routes.php';
 		$this->assertFileExists($routesFile);
 		$contents = file_get_contents($routesFile);
 
