@@ -156,6 +156,12 @@ class LifecycleValidationListener implements IEventListener {
 			return $this->invalidValue(edit: $edit);
 		}
 
+		// A move off the transitions an app asked for: the app checked its
+		// caller and LifecycleOffEdgeMove checked the target is a known state.
+		if ($this->access->edits->movesOffTheEdges(edit: $edit) === true) {
+			return null;
+		}
+
 		if ($edit->declaration->edgesRefusal !== null) {
 			return $this->edgesRefusal(edit: $edit, code: $edit->declaration->edgesRefusal);
 		}

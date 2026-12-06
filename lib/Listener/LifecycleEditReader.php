@@ -258,6 +258,19 @@ class LifecycleEditReader {
 	}//end namesTransition()
 
 	/**
+	 * Whether this edit is a move off the declared transitions an app asked for.
+	 *
+	 * @param LifecycleEdit $edit The edit.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function movesOffTheEdges(LifecycleEdit $edit): bool {
+		return $this->transitionResolver->movesOffTheEdges(uuid: $edit->uuid());
+	}//end movesOffTheEdges()
+
+	/**
 	 * Look up the schema an object references, or null on failure.
 	 *
 	 * @param ObjectEntity $object The object.
