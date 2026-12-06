@@ -115,3 +115,5 @@
 - 2026-12-06T10:45:39Z MERGED OVERFLOW openregister#13120 (018920f4): ChunkedUploadService::removeExpired direct (5 tests, 7/7) [skip ci]
 - 2026-12-06T10:47:24Z MERGED OVERFLOW openregister#13121 (4c7e3884): OriginalCustodyService::scheduleOnPublication direct (5 tests, 9/10, survivor equivalent) [skip ci]
 - 2026-12-06T10:48:36Z MERGED OVERFLOW openregister#13122 (4ebea940): SharerFolderAccess::endViewOf direct (3 tests, 7/7) [skip ci]
+- 2026-12-06T10:57:40Z MERGED OVERFLOW openregister#13135 (af9b0d87): pcov per module (AppHost, Mcp, Search, Notifications; every test naming the module): Mcp none unexecuted; FederatedStoreCatalog::typeNames, NotificationBroadcastService::listAll, ExampleSetTimelineEntries::revert, EntryClosure direct (8 tests, 10/10) [skip ci]
+- 2026-12-06T10:59:06Z MERGED OVERFLOW openregister#13137 (5c2acf28): ViewMapper insert/update/delete direct (6 tests, 11/11); lib/Search now has no public method no test executes [skip ci]
