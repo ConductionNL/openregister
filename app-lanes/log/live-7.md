@@ -15,3 +15,5 @@
 - 2026-12-06T17:20:43Z START live-7 run 2 (live-7-20261206T172030-a8628843): coordinator DECISION 16:54:33Z task: nextcloud-vue @nextcloud/dialogs peer ^8 + drop 3 style.css imports, branch app-lane/live-7/dialogs-8-nextcloud-vue
 - 2026-12-06T17:24:13Z MERGED buildiq#2120 (pinia 4, by the coordinator)
 - 2026-12-06T17:25:59Z PR nextcloud-vue#3123 dialogs 8 fleet move (build/css-entry/peers/sideeffects green, jest 322/322) -> MERGE PLEASE with humaniq#1439 decidiq#2745
+- 2026-12-06T17:47:20Z PR opencatalogi#3592 keepiq#2041 integriq#4399 (dialogs 8, live on NC34+PG16) -> MERGE PLEASE with nextcloud-vue#3123
+- 2026-12-06T17:47:20Z RUN END live-7 run 2: dialogs 8 fleet move prepared (nextcloud-vue#3123 + 3 app PRs, all MERGE PLEASE, held for one window). Own scope rescanned: no openspec change moved since run 1; all open live tasks still BLOCKED-EXTERNAL / NEEDS-DEMO-HOST / hydra / CI e2e. Leases released.
