@@ -187,3 +187,4 @@
 - 2026-12-06T07:29Z coordinator: portaliq#3824 MERGED 008d715749214a9703e4e9b0568bda0b8e804e10 [skip ci] (#3823 and thematiq#3047 already merged at 07:2x); NEEDS-COORDINATOR cleared.
 - 2026-12-06T07:30Z coordinator: portaliq#3825=MERGED f92b5a5cdf477714cca0b4ec570cdb4959602349; thematiq#3048=MERGED 10be1844114fadf6875d310f32dc7f04eef07498; [skip ci] (portaliq#3824 already merged 008d7157); NEEDS-COORDINATOR cleared.
 - 2026-12-06T07:30Z KPB: portaliq #3824 merged, #3825 merged f92b5a5cdf477714cca0b4ec570cdb4959602349; thematiq #3048 merged 10be1844114fadf6875d310f32dc7f04eef07498 (NEEDS-COORDINATOR cleared). MEASURING kvk run 47623203048 (portaliq_ref=f92b5a5 incl. #3823/#3824/#3825, thematiq_ref=10be184 incl. #3047/#3048; kvk-Pt* + Dashboard + LpTeamLead). Next run: read it (footer Contact flag gone on all Pt boards, footer CTA 48, organisation label #343434, desk boards 0/0), then PtStart hero band full-bleed.
+- RUNNING 2026-12-06T07:54:35Z
