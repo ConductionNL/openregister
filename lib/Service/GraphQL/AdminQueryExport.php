@@ -147,13 +147,7 @@ class AdminQueryExport {
 			}
 
 			if (array_key_exists('edges', $value) === true && is_array($value['edges']) === true) {
-				return array_values(array_map(static function (mixed $edge): mixed {
-					if (is_array($edge) === true) {
-						return ($edge['node'] ?? $edge);
-					}
-
-					return $edge;
-				}, $value['edges']));
+				return self::nodesOf(edges: $value['edges']);
 			}
 
 			if (array_is_list($value) === true) {
@@ -169,6 +163,23 @@ class AdminQueryExport {
 
 		return null;
 	}//end firstList()
+
+	/**
+	 * The nodes of a connection's edges; an edge without a node, or that is not an object, as given.
+	 *
+	 * @param array<mixed> $edges The edges.
+	 *
+	 * @return list<mixed>
+	 */
+	private static function nodesOf(array $edges): array {
+		return array_values(array_map(static function (mixed $edge): mixed {
+			if (is_array($edge) === true) {
+				return ($edge['node'] ?? $edge);
+			}
+
+			return $edge;
+		}, $edges));
+	}//end nodesOf()
 
 	/**
 	 * Flatten a record to `path => scalar`, an array value written as its JSON.
