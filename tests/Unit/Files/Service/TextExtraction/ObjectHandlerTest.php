@@ -116,50 +116,36 @@ class ObjectHandlerTest extends TestCase {
 	}//end buildObjectMock()
 
 	/**
-	 * Build a Schema mock with addMethods.
+	 * A real Schema with a title and description.
 	 *
-	 * @param string|null $title Schema title.
+	 * @param string|null $title       Schema title.
 	 * @param string|null $description Schema description.
 	 *
-	 * @return MockObject
+	 * @return \OCA\OpenRegister\Db\Schema
 	 */
-	private function buildSchemaMock(?string $title = 'MySchema', ?string $description = null): MockObject {
-		// getTitle and getDescription only. getName() used to be here too and
-		// Schema declares no `name` property, so the double invented an accessor
-		// the real entity answers with a BadFunctionCallException.
-		$schema = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->disableOriginalConstructor()
-			->addMethods(['getTitle', 'getDescription'])
-			->getMock();
-
-		$schema->method('getTitle')->willReturn($title);
-		$schema->method('getDescription')->willReturn($description);
+	private function buildSchema(?string $title = 'MySchema', ?string $description = null): \OCA\OpenRegister\Db\Schema {
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setTitle($title);
+		$schema->setDescription($description);
 
 		return $schema;
-	}//end buildSchemaMock()
+	}//end buildSchema()
 
 	/**
-	 * Build a Register mock with addMethods.
+	 * A real Register with a title and description.
 	 *
-	 * @param string|null $title Register title.
+	 * @param string|null $title       Register title.
 	 * @param string|null $description Register description.
 	 *
-	 * @return MockObject
+	 * @return \OCA\OpenRegister\Db\Register
 	 */
-	private function buildRegisterMock(?string $title = 'MyRegister', ?string $description = null): MockObject {
-		// getTitle and getDescription only. getName() used to be here too and
-		// Register declares no `name` property, so the double invented an accessor
-		// the real entity answers with a BadFunctionCallException.
-		$register = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->disableOriginalConstructor()
-			->addMethods(['getTitle', 'getDescription'])
-			->getMock();
-
-		$register->method('getTitle')->willReturn($title);
-		$register->method('getDescription')->willReturn($description);
+	private function buildRegister(?string $title = 'MyRegister', ?string $description = null): \OCA\OpenRegister\Db\Register {
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setTitle($title);
+		$register->setDescription($description);
 
 		return $register;
-	}//end buildRegisterMock()
+	}//end buildRegister()
 
 	// ── getSourceType ────────────────────────────────────────────────────
 
@@ -198,7 +184,7 @@ class ObjectHandlerTest extends TestCase {
 		$object = $this->buildObjectMock(['schema' => 5, 'object' => ['x' => 'y']]);
 		$this->objectMapper->method('find')->willReturn($object);
 
-		$schema = $this->buildSchemaMock('Person Schema');
+		$schema = $this->buildSchema('Person Schema');
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$result = $this->handler->extractText(1, []);
@@ -210,7 +196,7 @@ class ObjectHandlerTest extends TestCase {
 		$object = $this->buildObjectMock(['schema' => 5, 'object' => ['x' => 'y']]);
 		$this->objectMapper->method('find')->willReturn($object);
 
-		$schema = $this->buildSchemaMock('Title', 'A description of the schema');
+		$schema = $this->buildSchema('Title', 'A description of the schema');
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$result = $this->handler->extractText(1, []);
@@ -235,7 +221,7 @@ class ObjectHandlerTest extends TestCase {
 		$object = $this->buildObjectMock(['register' => 3, 'object' => ['x' => 'y']]);
 		$this->objectMapper->method('find')->willReturn($object);
 
-		$register = $this->buildRegisterMock('My Register');
+		$register = $this->buildRegister('My Register');
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->handler->extractText(1, []);
@@ -247,7 +233,7 @@ class ObjectHandlerTest extends TestCase {
 		$object = $this->buildObjectMock(['register' => 3, 'object' => ['x' => 'y']]);
 		$this->objectMapper->method('find')->willReturn($object);
 
-		$register = $this->buildRegisterMock('Reg', 'Register description text');
+		$register = $this->buildRegister('Reg', 'Register description text');
 		$this->registerMapper->method('find')->willReturn($register);
 
 		$result = $this->handler->extractText(1, []);
