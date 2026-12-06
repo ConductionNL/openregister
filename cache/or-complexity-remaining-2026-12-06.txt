@@ -15,3 +15,4 @@ lib/Service/File/TiffCodec.php:430 CyclomaticComplexity The method colourModel()
 lib/Service/File/TiffCodec.php:430 NPathComplexity The method colourModel() has an NPath complexity of 300. The configured NPath complexity threshold is 200.
 lib/Service/File/TiffCodec.php:466 CyclomaticComplexity The method normalise() has a Cyclomatic Complexity of 11. The configured cyclomatic complexity threshold is 10.
 # Update 2026-12-06T05:09:01Z (or-x3, main ab51c32a): PdfReachableSerialiser::serialise, ODataQueryTranslator::tokenize, PdfImageBurner::raster and TiffCodec::normalise are done (#12748). Left: TiffCodec::decodePage, TiffCodec::colourModel, PdfInfoText::unescape, PdfPayloadStripper::stripCatalog, MiddlewareWiring::register.
+# Update 2026-12-06T05:11:31Z (or-x3, main 39037f9f): PdfInfoText::unescape, TiffCodec::colourModel, PdfPayloadStripper::stripCatalog done (#12749). Left: TiffCodec::decodePage, MiddlewareWiring::register.
