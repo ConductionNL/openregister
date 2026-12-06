@@ -188,6 +188,19 @@ To move many objects through one action at once, start a bulk job with the
 call and reports its own outcome. See
 [Bulk Jobs](../api/bulk-operations.md#change-status-openregistertransition).
 
+### The transitioned event, whoever made the move
+
+Every committed move dispatches `ObjectTransitionedEvent` once, with the
+action, the from and to states and the acting user. That holds for a move made
+through `/transition` and for a plain save (`PUT` on the object, or
+`saveObject()`) that changes the lifecycle field along a declared transition:
+the save path judges such a move like any other, and after the save
+OpenRegister announces it with the transition the save matched. A save that
+does not change the state, a move no declared transition allows, and a
+lifecycle without `transitions` (provider mode, initial-only) dispatch
+nothing. A listener that throws is logged at ERROR and never undoes the
+committed move.
+
 ### Static mode (`transitions`)
 
 `transitions` is a fixed `action → { from: [states], to: state }` map compared
