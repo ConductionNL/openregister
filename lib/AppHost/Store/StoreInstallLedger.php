@@ -60,7 +60,7 @@ class StoreInstallLedger {
 	/**
 	 * What a slug or a target may look like: the same ids the store accepts.
 	 */
-	private const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/';
+	private const ID_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/D';
 
 	/**
 	 * Constructor.
