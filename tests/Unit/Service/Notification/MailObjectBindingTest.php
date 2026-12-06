@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -59,11 +60,11 @@ class MailObjectBindingTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unboundObjects
 	 *
 	 * @param array<string, mixed> $json     The object.
 	 * @param string               $linkedBy The acting user.
 	 */
+	#[DataProvider('unboundObjects')]
 	public function testAnObjectWithoutUuidRegisterOrActorBindsNothing(array $json, string $linkedBy): void {
 		$this->assertNull(MailObjectBinding::fromObjectJson(json: $json, linkedBy: $linkedBy));
 	}

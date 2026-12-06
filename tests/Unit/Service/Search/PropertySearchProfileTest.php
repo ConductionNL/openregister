@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -111,10 +112,10 @@ class PropertySearchProfileTest extends TestCase {
 	 *
 	 * @psalm-param array<string, mixed> $property
 	 *
-	 * @dataProvider undeclaredProperties
 	 *
 	 * @return void
 	 */
+	#[DataProvider('undeclaredProperties')]
 	public function testAnUndeclaredPropertyGetsTheAutoDetectedType(array $property, string $expected): void {
 		$this->assertFalse(PropertySearchProfile::declaresMatchType(property: $property));
 		$this->assertSame($expected, PropertySearchProfile::matchTypeFor(property: $property));

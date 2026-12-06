@@ -25,6 +25,7 @@ namespace Unit\Service\Schemas;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Schemas\RandomSequenceCode;
 use OverflowException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -138,8 +139,8 @@ final class RandomSequenceCodeTest extends TestCase {
 	 * @param string $key      The key.
 	 *
 	 * @return void
-	 * @dataProvider refusedShapes
 	 */
+	#[DataProvider('refusedShapes')]
 	public function testAnUnusableShapeIsRefused(string $alphabet, int $length, string $key): void {
 		$this->expectException(exception: InvalidArgumentException::class);
 		new RandomSequenceCode(alphabet: $alphabet, length: $length, key: $key);

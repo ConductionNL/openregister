@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -74,12 +75,12 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	/**
 	 * The entity's upsert keys are the evaluator's upsert keys.
 	 *
-	 * @dataProvider configurations
 	 *
 	 * @param array<string, mixed>|null $configuration The configuration.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('configurations')]
 	public function testUpsertKeysMatchTheEvaluator(?array $configuration): void {
 		$schema = $this->schema(configuration: $configuration);
 
@@ -92,12 +93,12 @@ final class SchemaDeprecatedHelperMethodsTest extends TestCase {
 	/**
 	 * The entity's vocabularies are the configured vocabularies.
 	 *
-	 * @dataProvider configurations
 	 *
 	 * @param array<string, mixed>|null $configuration The configuration.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('configurations')]
 	public function testVocabulariesMatchVocabularyEntries(?array $configuration): void {
 		$schema  = $this->schema(configuration: $configuration);
 		$entries = new VocabularyEntries();

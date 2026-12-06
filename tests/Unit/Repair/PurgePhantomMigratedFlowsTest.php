@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\MigratedFlowOrigins;
 use OCA\OpenRegister\Repair\PurgePhantomMigratedFlows;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -246,10 +247,10 @@ class PurgePhantomMigratedFlowsTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider sparingFieldProvider
 	 *
 	 * @param array<string, mixed> $overrides The one field that saves the row.
 	 */
+	#[DataProvider('sparingFieldProvider')]
 	public function testAnyOneOfTheseFieldsSparesTheRow(array $overrides): void {
 		$this->tableHolds([$this->phantom('brokered-1', $overrides)]);
 		$this->sourcesAre(['brokered-1' => 'brokeredcredential']);

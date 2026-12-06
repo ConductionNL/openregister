@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,9 +61,8 @@ final class UndecidablePostureTest extends TestCase {
 	 * @param string     $posture       The posture it declares.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider blocks
 	 */
+	#[DataProvider('blocks')]
 	public function testOnlyTheWordOpenOpens(?array $authorization, string $posture): void {
 		$this->assertSame($posture, (new UndecidablePosture())->of($authorization));
 		$this->assertSame($posture === 'open', (new UndecidablePosture())->admits($authorization));

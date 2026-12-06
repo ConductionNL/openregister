@@ -44,6 +44,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -208,9 +209,8 @@ class WorkingCalendarYearBoundaryTest extends TestCase {
 	 * @param string $expected The landing instant.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider feastProvider
 	 */
+	#[DataProvider('feastProvider')]
 	public function testATermStepsOverEach2027Feast(string $start, float $days, string $expected): void {
 		$landing = (new SlaCalculator())->add(new SlaAddition(start: DateTimeImmutable::createFromInterface(new DateTimeImmutable($start, new DateTimeZone('UTC'))), value: $days, unit: SlaCalculator::UNIT_BUSINESS_DAYS, calendar: self::calendar()));
 

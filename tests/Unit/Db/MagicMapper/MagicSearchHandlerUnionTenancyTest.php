@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -320,9 +321,8 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 	 * @param mixed $value A spelling of false that arrives over the wire.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider falseSpellings
 	 */
+	#[DataProvider('falseSpellings')]
 	public function testAnExplicitOptOutDropsTheBoundary(mixed $value): void {
 		$sql = $this->sqlFor(
 			$this->handler(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org-a']]),

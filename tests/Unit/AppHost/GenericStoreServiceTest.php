@@ -42,6 +42,7 @@ use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -987,9 +988,8 @@ class GenericStoreServiceTest extends TestCase {
 	 * @param string $expected The expected outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider publishStatusProvider
 	 */
+	#[DataProvider('publishStatusProvider')]
 	public function testPublishStatusMapsToTheRightOutcome(int $status, string $expected): void {
 		$this->configure(url: 'https://93.184.216.34/');
 		$this->stubPost(body: '{"message":"upstream detail"}', status: $status);

@@ -70,6 +70,7 @@ use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -575,9 +576,8 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $storage Expected storage strategy.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
+	#[DataProvider('greenfieldStubProvider')]
 	public function testGreenfieldProviderContract(
 		string $class,
 		string $id,
@@ -615,9 +615,8 @@ class LeafProvidersMetadataTest extends TestCase {
 	 * @param string $requiredApp Expected required app.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider greenfieldStubProvider
 	 */
+	#[DataProvider('greenfieldStubProvider')]
 	public function testGreenfieldProviderHidesWhenRequiredAppMissing(
 		string $class,
 		string $id,

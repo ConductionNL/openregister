@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 use OCA\OpenRegister\Db\CaseItem;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans
@@ -301,9 +302,8 @@ class ExampleSetCasePlansTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedPlans
 	 */
+	#[DataProvider('refusedPlans')]
 	public function testACheckRefusesAFaultyPlan(array $data, string $reason): void {
 		$this->caseWithPlans(rows: [['key' => 'bad', 'data' => $data]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];

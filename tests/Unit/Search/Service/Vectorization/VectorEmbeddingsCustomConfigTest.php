@@ -32,6 +32,7 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerI
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Service\SettingsServiceInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -144,10 +145,10 @@ class VectorEmbeddingsCustomConfigTest extends TestCase {
 	 * @param string               $message  The thrown message.
 	 * @param string               $provider The provider in the error log.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @return void
 	 */
+	#[DataProvider('refusals')]
 	public function testRefusal(array $config, string $message, string $provider): void {
 		$this->generator->expects($this->never())->method('getGenerator');
 		$this->logger->expects($this->once())->method('error')->with(

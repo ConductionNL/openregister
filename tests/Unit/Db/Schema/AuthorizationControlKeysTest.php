@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\Schema\AuthorizationControlKeys;
 use OCA\OpenRegister\Db\Schema\AuthorizationEntry;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,8 @@ class AuthorizationControlKeysTest extends TestCase {
 	 * @param mixed  $value The value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider validControls
 	 */
+	#[DataProvider('validControls')]
 	public function testValidControlKeysAreControlKeys(string $key, mixed $value): void {
 		$this->assertTrue(self::isControl($key, $value));
 	}//end testValidControlKeysAreControlKeys()
@@ -116,9 +116,8 @@ class AuthorizationControlKeysTest extends TestCase {
 	 * @param int|string $key The key.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider verbs
 	 */
+	#[DataProvider('verbs')]
 	public function testVerbsAreNotControlKeys(int|string $key): void {
 		$this->assertFalse(self::isControl($key, ['authenticated']));
 	}//end testVerbsAreNotControlKeys()
@@ -152,9 +151,8 @@ class AuthorizationControlKeysTest extends TestCase {
 	 * @param string $message A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidControls
 	 */
+	#[DataProvider('invalidControls')]
 	public function testMalformedControlValuesAreRefused(string $key, mixed $value, string $message): void {
 		$this->expectException(InvalidAuthorizationRuleException::class);
 		$this->expectExceptionMessage($message);

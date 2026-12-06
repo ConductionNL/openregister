@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -293,9 +294,8 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 	 * @param array<int, string>   $expected   The pairs counted, as "r_s".
 	 *
 	 * @return void
-	 *
-	 * @dataProvider filterCases
 	 */
+	#[DataProvider('filterCases')]
 	public function testStatisticsFiltersIncludeAndExcludePairs(mixed $registerId, mixed $schemaId, array $exclude, array $expected): void {
 		$stats = $this->handler()->getStatistics(new StatisticsScope(registerId: $registerId, schemaId: $schemaId, exclude: $exclude));
 		$this->assertSame($expected, $this->countedPairs());

@@ -40,6 +40,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -244,9 +245,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider notDueProvider
-	 */
+	#[DataProvider('notDueProvider')]
 	public function testDashboardsThatAreNotDueAreSkipped(array $object): void {
 		$this->withDashboards([$this->dashboard($object)]);
 		$this->renderService->expects($this->never())->method('render');
@@ -268,9 +267,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dueProvider
-	 */
+	#[DataProvider('dueProvider')]
 	public function testDueDashboardsAreRendered(array $extra): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'email', 'format' => 'pdf'], $extra))]);
 		$this->renderService->expects($this->once())->method('render')
@@ -319,9 +316,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		return ['null owner' => [null], 'empty owner' => ['']];
 	}
 
-	/**
-	 * @dataProvider missingOwnerProvider
-	 */
+	#[DataProvider('missingOwnerProvider')]
 	public function testFilesDeliveryWithoutOwnerIsRefused(?string $owner): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files']), $owner)]);
 		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'x']);
@@ -351,9 +346,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 		return ['traversal' => ['Reports/../../etc'], 'only slashes' => ['///']];
 	}
 
-	/**
-	 * @dataProvider rejectedFolderProvider
-	 */
+	#[DataProvider('rejectedFolderProvider')]
 	public function testUnsafeDeliveryFolderIsRejected(string $folder): void {
 		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files', 'filesFolder' => $folder]))]);
 		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'x']);

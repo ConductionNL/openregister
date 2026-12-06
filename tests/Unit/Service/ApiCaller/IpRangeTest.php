@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ApiCaller;
 
 use OCA\OpenRegister\Service\ApiCaller\IpRange;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,9 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 class IpRangeTest extends TestCase {
 
-	/**
-	 * @dataProvider provideMatches
-	 */
+	#[DataProvider('provideMatches')]
 	public function testMatching(string $address, string $range, bool $expected, string $why): void {
 		$this->assertSame($expected, IpRange::matches(address: $address, range: $range), $why);
 	}//end testMatching()

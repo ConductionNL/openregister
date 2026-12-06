@@ -131,8 +131,6 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 * @param class-string         $refusal    The refusal it gets.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider severalFaults
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('severalFaults')]
 	public function testTheFirstFaultInSlotOrderRefusesTheSave(array $properties, string $refusal): void {
@@ -185,8 +183,6 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 * @param string               $prefix        The start of the refusal's message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider severalExchangeFaults
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('severalExchangeFaults')]
 	public function testTheFirstExchangeFaultInSlotOrderRefusesTheSave(array $configuration, string $prefix): void {
@@ -332,8 +328,6 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 * @param string               $message       How the refusal's message starts.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider severalConfigurationFaults
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('severalConfigurationFaults')]
 	public function testTheFirstConfigurationFaultInSlotOrderRefusesTheSave(array $configuration, array $properties, string $refusal, string $message): void {

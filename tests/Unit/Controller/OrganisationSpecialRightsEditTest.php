@@ -40,6 +40,7 @@ use OCP\AppFramework\OCSController;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -148,11 +149,11 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	}//end changes()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The block a member sends.
 	 * @param string $right The right it changes.
 	 */
+	#[DataProvider('changes')]
 	public function testAMemberIsRefusedWith403(array $authorization, string $right): void {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);
@@ -166,10 +167,10 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	}//end testAMemberIsRefusedWith403()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The block the owner or an administrator sends.
 	 */
+	#[DataProvider('changes')]
 	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization): void {
 		$this->organisationService->method('isOrganisationAdmin')->with('org-1')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);

@@ -20,6 +20,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
@@ -226,10 +227,10 @@ class FileTextControllerTest extends TestCase {
 	 * which walked nothing and answered `processed 0, failed 0, total 0` — a
 	 * success an admin cannot tell apart from "the queue is empty".
 	 *
-	 * @dataProvider provideNonPositiveLimits
 	 *
 	 * @param string $requested The limit as it arrives on the request.
 	 */
+	#[DataProvider('provideNonPositiveLimits')]
 	public function testBulkExtractFloorsANonPositiveLimitAtOne(string $requested): void {
 		$this->request->method('getParam')
 			->willReturnMap(
@@ -465,9 +466,8 @@ class FileTextControllerTest extends TestCase {
 	 * @param array<int, mixed>    $expected The expected scope, fileKey and preserveStructure.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider anonymizeOptionsProvider
 	 */
+	#[DataProvider('anonymizeOptionsProvider')]
 	public function testAnonymizeFilePassesTheRequestedOptions(array $params, array $expected): void {
 		$fileNode = $this->createMock(\OCP\Files\File::class);
 		$fileNode->method('getName')->willReturn('contract.pdf');
@@ -746,11 +746,11 @@ class FileTextControllerTest extends TestCase {
 	 * is asserted to be exactly the reason plus the pipeline's diagnostic, so a
 	 * caller can route on it.
 	 *
-	 * @dataProvider providePdfAnonymisationReasons
 	 *
 	 * @param string $reason   The reason the pipeline reports.
 	 * @param int    $expected The status the caller should see.
 	 */
+	#[DataProvider('providePdfAnonymisationReasons')]
 	public function testAPdfAnonymisationReasonDecidesTheStatus(string $reason, int $expected): void {
 		$fileNode = $this->createMock(\OCP\Files\File::class);
 		$fileNode->method('getName')->willReturn('contract.pdf');

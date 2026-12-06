@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -175,9 +176,8 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 * @param array<string, mixed> $data The record's data.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forgedData
 	 */
+	#[DataProvider('forgedData')]
 	public function testTheRecordsDataDoesNotStandInForItsOrganisation(array $data): void {
 		$this->assertFalse(
 			condition: $this->handler->hasPermission(
@@ -297,9 +297,8 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 	 * @param array<string, mixed> $data  The record's data.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider forgedMetadata
 	 */
+	#[DataProvider('forgedMetadata')]
 	public function testTheRecordsDataDoesNotStandInForItsMetadata(string $field, mixed $value, array $data): void {
 		$schema = $this->schemaWith(authorization: ['read' => ['editors'], 'update' => [['group' => 'editors', 'match' => [$field => $value]]]]);
 		$record = $this->record(organisation: 'org-b', data: $data);

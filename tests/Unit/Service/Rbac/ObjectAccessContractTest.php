@@ -77,6 +77,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PDO;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -656,9 +657,8 @@ final class ObjectAccessContractTest extends TestCase {
 	 * @param array<int, string> $expected The cases they may read.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider callers
 	 */
+	#[DataProvider('callers')]
 	public function testTheFindPathAndTheListPathAnswerTheSameSet(string $uid, array $expected): void {
 		$schema = self::caseSchema();
 
@@ -676,9 +676,8 @@ final class ObjectAccessContractTest extends TestCase {
 	 * @param array<int, string> $expected The cases they may read.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider callers
 	 */
+	#[DataProvider('callers')]
 	public function testTheListPathRowVerdictAgreesWithTheFindPath(string $uid, array $expected): void {
 		$schema = self::caseSchema();
 		$rbac   = $this->listPath($uid);

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -176,10 +177,10 @@ $calls[] = [$provider->getOpenConnectorSource(), $method, $path, $options];
 	 * @param mixed                $answer   The router's answer.
 	 * @param array<string, mixed> $expected The pinned recording.
 	 *
-	 * @dataProvider scenarios
 	 *
 	 * @return void
 	 */
+	#[DataProvider('scenarios')]
 	public function testDispatchMatchesTheGoldenRecord(array $args, mixed $answer, array $expected): void {
 		$this->assertSame($expected, $this->record($args, $answer));
 	}//end testDispatchMatchesTheGoldenRecord()

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\MigrationPack;
 use InvalidArgumentException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PackDefinitionValidatorTest extends TestCase {
@@ -89,9 +90,7 @@ class PackDefinitionValidatorTest extends TestCase {
 		$this->assertStringContainsString('sourceFormat', $errors[0]);
 	}
 
-	/**
-	 * @dataProvider sourceFormatProvider
-	 */
+	#[DataProvider('sourceFormatProvider')]
 	public function testEachAllowedSourceFormatIsAccepted(string $format): void {
 		$this->assertSame([], $this->validator->validate($this->validPack(['sourceFormat' => $format])));
 	}
@@ -100,9 +99,7 @@ class PackDefinitionValidatorTest extends TestCase {
 		return [['csv'], ['json'], ['excel']];
 	}
 
-	/**
-	 * @dataProvider badVersionProvider
-	 */
+	#[DataProvider('badVersionProvider')]
 	public function testBadVersionIsRejected(mixed $version): void {
 		$errors = $this->validator->validate($this->validPack(['version' => $version]));
 		$this->assertNotEmpty($errors);
@@ -180,9 +177,7 @@ class PackDefinitionValidatorTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider validTransformProvider
-	 */
+	#[DataProvider('validTransformProvider')]
 	public function testEachAllowedTransformTypeWithRequiredFieldsIsAccepted(array $transform): void {
 		$errors = $this->validator->validate(
 			$this->validPack(['fieldMappings' => [['source' => 'Name', 'target' => 'title', 'transform' => $transform]]])

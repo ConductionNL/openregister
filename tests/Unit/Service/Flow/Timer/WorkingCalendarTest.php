@@ -27,6 +27,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Exception\FlowTimerValidationException;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -73,9 +74,7 @@ class WorkingCalendarTest extends TestCase {
 		];
 	}//end easterProvider()
 
-	/**
-	 * @dataProvider easterProvider
-	 */
+	#[DataProvider('easterProvider')]
 	public function testEasterIsComputedForFutureYears(int $year, string $expected): void {
 		self::assertSame($expected, WorkingCalendar::easterSunday(year: $year)->format('Y-m-d'));
 	}//end testEasterIsComputedForFutureYears()

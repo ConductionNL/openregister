@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -94,9 +95,8 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @param mixed $value A spelling of true that arrives over the wire.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider trueSpellings
 	 */
+	#[DataProvider('trueSpellings')]
 	public function testTrueMeansTheArchivedLensAlone(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_ONLY,
@@ -156,9 +156,8 @@ final class MagicSearchHandlerArchiveLensTest extends TestCase {
 	 * @param mixed $value The unrecognised value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unrecognisedValues
 	 */
+	#[DataProvider('unrecognisedValues')]
 	public function testAnUnrecognisedValueFallsBackToTheWorkingSet(mixed $value): void {
 		$this->assertSame(
 			MagicSearchHandler::ARCHIVED_EXCLUDE,

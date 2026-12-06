@@ -256,9 +256,8 @@ class UnknownMetadataConditionSaveRefusalTest extends TestCase {
 	 * @param string $rule          How the message names the rule.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedSchemas
 	 */
+	#[DataProvider('refusedSchemas')]
 	public function testASchemaRuleOnPublishedIsRefused(array $authorization, array $properties, string $rule): void {
 		try {
 			$this->validateAsTheSaveDoes(mapperClass: SchemaMapper::class, entity: $this->schemaWith($authorization, $properties));

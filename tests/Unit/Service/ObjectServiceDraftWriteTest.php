@@ -80,6 +80,7 @@ use OCP\IUserManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -381,12 +382,12 @@ class ObjectServiceDraftWriteTest extends TestCase {
 	/**
 	 * Somebody else's draft is not written, and nothing reaches the save handler.
 	 *
-	 * @dataProvider notTheOwner
 	 *
 	 * @param string|null $uid The caller.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notTheOwner')]
 	public function testSomebodyElsesDraftIsNotWritten(?string $uid): void {
 		$this->signedIn(uid: $uid);
 		$this->hiddenFromTheCaller(status: 'draft');

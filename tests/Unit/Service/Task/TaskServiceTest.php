@@ -53,6 +53,7 @@ use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Service\Task\TaskTables;
 use OCA\OpenRegister\Service\Task\TaskTrigger;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -911,9 +912,8 @@ class TaskServiceTest extends TestCase {
 	 * @param string $named The field the refusal names.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider sequenceFields
 	 */
+	#[DataProvider('sequenceFields')]
 	public function testCreateRefusesASequenceField(string $key, mixed $value, bool $admin, string $named): void {
 		$this->authorization->method('isAdministrator')->willReturn($admin);
 		$this->tasks->expects($this->never())->method('insert');

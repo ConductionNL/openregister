@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -66,9 +67,8 @@ class AddOnlyMigrationsAreIdempotentTest extends TestCase {
 	 * @param class-string $class The migration step.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider addOnlyProvider
 	 */
+	#[DataProvider('addOnlyProvider')]
 	public function testAFullyMigratedSchemaGetsNothingAdded(string $class): void {
 		$added = [];
 		$table = $this->createTableMock();

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -97,9 +98,7 @@ class PropertyRbacHandlerAccessGoldenTest extends TestCase {
 		return $out;
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testAccessGolden(string $userKey, string $status): void {
 		$log = [];
 		$session = $this->createMock(IUserSession::class);

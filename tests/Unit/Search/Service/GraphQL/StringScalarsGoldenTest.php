@@ -23,6 +23,7 @@ use GraphQL\Type\Definition\ScalarType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\EmailType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UriType;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\UuidType;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -82,9 +83,8 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @param string     $valid       A value it accepts.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scalars
 	 */
+	#[DataProvider('scalars')]
 	public function testAccepts(ScalarType $type, string $name, string $description, string $valid): void {
 		$this->assertSame($name, $type->name);
 		$this->assertSame($description, $type->description);
@@ -103,9 +103,8 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @param string     $invalid     A string it refuses on input.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scalars
 	 */
+	#[DataProvider('scalars')]
 	public function testSerializeDoesNotValidate(
 		ScalarType $type,
 		string $name,
@@ -128,9 +127,8 @@ final class StringScalarsGoldenTest extends TestCase {
 	 * @param string     $invalidMsg  The invalid-value message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scalars
 	 */
+	#[DataProvider('scalars')]
 	public function testRefusals(
 		ScalarType $type,
 		string $name,

@@ -43,6 +43,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -121,12 +122,12 @@ class OrganisationLifecycleAuditTest extends TestCase {
 	}//end lifecycle()
 
 	/**
-	 * @dataProvider transitions
 	 *
 	 * @param string $method The lifecycle method.
 	 * @param string $from   The status before.
 	 * @param string $to     The status after.
 	 */
+	#[DataProvider('transitions')]
 	public function testEachTransitionWritesOneEntry(string $method, string $from, string $to): void {
 		$this->lifecycle()->{$method}($this->organisation($from));
 

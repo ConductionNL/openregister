@@ -31,6 +31,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -164,9 +165,7 @@ class OptOutAuthorityTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider absentCases
-	 */
+	#[DataProvider('absentCases')]
 	public function testWithoutAnAnswerAServiceMailIsRefused(string $listener, bool $installed): void {
 		$this->listener = $listener;
 		$this->logger->expects($this->atLeastOnce())->method('warning');
@@ -176,9 +175,7 @@ class OptOutAuthorityTest extends TestCase {
 		$this->assertSame(['jan@example.nl' => ['send' => false, 'code' => 'authority-unavailable', 'unsubscribe' => null]], $decisions);
 	}
 
-	/**
-	 * @dataProvider absentCases
-	 */
+	#[DataProvider('absentCases')]
 	public function testWithoutAnAnswerABesluitIsSentWithoutALink(string $listener, bool $installed): void {
 		$this->listener = $listener;
 

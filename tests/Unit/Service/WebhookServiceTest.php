@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -2441,9 +2442,8 @@ class WebhookServiceTest extends TestCase {
 	 * The private SSRF guard must reject internal/private/loopback/metadata URLs.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedWebhookUrls
 	 */
+	#[DataProvider('blockedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksInternalRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2604,9 +2604,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject IPv6 literal addresses in all blocked ranges.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider blockedIpv6WebhookUrls
 	 */
+	#[DataProvider('blockedIpv6WebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksIpv6Literals(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod('assertSafeWebhookUri', ['uri' => $url]);
@@ -2644,9 +2643,8 @@ class WebhookServiceTest extends TestCase {
 	 * assertSafeWebhookUri must reject reserved ranges and embedded IPv4 forms.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider reservedWebhookUrls
 	 */
+	#[DataProvider('reservedWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksReservedRanges(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->expectExceptionMessage('blocked IP range');
@@ -2701,9 +2699,8 @@ class WebhookServiceTest extends TestCase {
 	 * With allowPrivate=true the guard permits private/loopback targets.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriAllowsPrivateWhenOptedIn(string $url): void {
 		// No exception expected when the per-hook flag is set.
 		$this->assertWebhookUriAccepted(
@@ -2715,9 +2712,8 @@ class WebhookServiceTest extends TestCase {
 	 * Regression: with allowPrivate=false (the default) private targets stay blocked.
 	 *
 	 * @param string $url URL to validate.
-	 *
-	 * @dataProvider privateWebhookUrls
 	 */
+	#[DataProvider('privateWebhookUrls')]
 	public function testAssertSafeWebhookUriBlocksPrivateWhenFlagFalse(string $url): void {
 		$this->expectException(\RuntimeException::class);
 		$this->invokePrivateMethod(

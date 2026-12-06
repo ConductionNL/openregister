@@ -55,6 +55,7 @@ use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Db\Webhook;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -217,10 +218,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 * @param bool $hasConcreteGetter Whether the getter is written out.
 	 *
-	 * @dataProvider accessorShapeProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('accessorShapeProvider')]
 	public function testOrganisationAccessorShapeIsWhatTheGuardAssumes(
 		string $entityClass,
 		bool $hasConcreteGetter,
@@ -248,10 +249,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testCrossOrganisationWriteIsRefused(string $entityClass): void {
 		$entity = new $entityClass();
 		$entity->setOrganisation('org-a');
@@ -277,10 +278,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testSameOrganisationWriteIsAllowed(string $entityClass): void {
 		$entity = new $entityClass();
 		$entity->setOrganisation('org-a');
@@ -302,10 +303,10 @@ class MultiTenancyTraitOrganisationAccessTest extends TestCase {
 	 *
 	 * @param class-string<Entity> $entityClass Entity under test.
 	 *
-	 * @dataProvider tenantEntityProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('tenantEntityProvider')]
 	public function testEntityWithoutAnOrganisationIsAllowed(string $entityClass): void {
 		$host = new TenancyGuardHost('org-b');
 		$host->verify(new $entityClass());

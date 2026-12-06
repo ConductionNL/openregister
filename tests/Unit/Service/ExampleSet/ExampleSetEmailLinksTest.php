@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A fragment links a mail to an organisation, once, and remove deletes the link.
@@ -186,9 +187,8 @@ class ExampleSetEmailLinksTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedLinks
 	 */
+	#[DataProvider('refusedLinks')]
 	public function testACheckRefusesAFaultyLink(array $data, string $reason): void {
 		$this->organisationWithLinks(rows: [['key' => 'bad', 'data' => $data]]);
 

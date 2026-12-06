@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace Unit\Settings;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -58,13 +59,13 @@ class MockRegisterLifecycleTest extends TestCase {
 	}//end lifecycleSchemaProvider()
 
 	/**
-	 * @dataProvider lifecycleSchemaProvider
 	 *
 	 * @param string $name The schema's name, for the failure message.
 	 * @param array<string, mixed> $schema The full schema definition.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('lifecycleSchemaProvider')]
 	public function testShippedLifecycleAnnotationValidates(string $name, array $schema): void {
 		$errors = (new LifecycleAnnotationValidator())->validate($schema);
 

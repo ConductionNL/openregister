@@ -10,6 +10,7 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,9 +79,8 @@ class CreateOrExtendMigrationsTest extends TestCase {
 	 * @param class-string $class The migration step.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createOrExtendProvider
 	 */
+	#[DataProvider('createOrExtendProvider')]
 	public function testOnAnEmptySchemaEveryCreatedTableIsWellFormed(string $class): void {
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(fn (string $name): bool => isset($this->created[$name]));
@@ -110,9 +110,8 @@ class CreateOrExtendMigrationsTest extends TestCase {
 	 * @param class-string $class The migration step.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider createOrExtendProvider
 	 */
+	#[DataProvider('createOrExtendProvider')]
 	public function testAFullyMigratedSchemaGetsNothing(string $class): void {
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturn(true);

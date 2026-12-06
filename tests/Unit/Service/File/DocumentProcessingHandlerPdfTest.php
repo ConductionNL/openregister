@@ -30,6 +30,7 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -233,10 +234,10 @@ class DocumentProcessingHandlerPdfTest extends TestCase {
 	 * @param string                             $placeholder The substitution.
 	 * @param array<int, array<string, string>> $expected    The expected residual records.
 	 *
-	 * @dataProvider residualProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('residualProvider')]
 	public function testLenientRunReportsResidualsAndReplacesOutput(string $placeholder, array $expected): void {
 		$existing = $this->createMock(originalClassName: File::class);
 		$existing->expects($this->once())->method('delete');
