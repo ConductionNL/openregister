@@ -1,7 +1,6 @@
 <template>
 	<!-- Placeholder div -->
 	<div>
-		<DeleteAuditTrail />
 		<AuditTrailDetails />
 		<AuditTrailChanges />
 		<ClearAuditTrails />
@@ -24,7 +23,6 @@ import DeleteApplication from '../modals/application/DeleteApplication.vue'
 import AuditTrailChanges from '../modals/logs/AuditTrailChanges.vue'
 import AuditTrailDetails from '../modals/logs/AuditTrailDetails.vue'
 import ClearAuditTrails from '../modals/logs/ClearAuditTrails.vue'
-import DeleteAuditTrail from '../modals/logs/DeleteAuditTrail.vue'
 import ConnectionReportDialog from './connections/ConnectionReportDialog.vue'
 import BulkTranslateDialog from './i18n/BulkTranslateDialog.vue'
 import { navigationStore } from '../store/store.js'
