@@ -130,3 +130,4 @@
 - 2026-12-06T07:13:16Z MERGED openregister#12862 (054794ac): unit-test-coverage never-named 2: DangerousFileExtensionsTest (60 tests); all 41 classes no test named are now covered
 - 2026-12-06T07:15:56Z START OVERFLOW openregister/unit-test-coverage slice indirect-only (classes tests only mock or reach through another class: AddressListSplitter, RecurrenceOccurrences, ...) branch app-lane/or-x2/unit-test-coverage-indirect-only
 - 2026-12-06T07:17:49Z MERGED openregister#12870 (89498cf0): unit-test-coverage indirect-only 1: AddressListSplitter, RecurrenceOccurrences, ViewPatch, DocxTextReplacer direct (29 tests). Inventory: 515 lib classes tests name but never construct/@covers; list regenerable with the python scan in this run
+- 2026-12-06T07:19:22Z MERGED openregister#12875 (dcac08f0): unit-test-coverage indirect-only 2: MappingTwigSandbox (real Twig, refusals), DeferredChunkPacking, SlideParagraphReader (16 tests)
