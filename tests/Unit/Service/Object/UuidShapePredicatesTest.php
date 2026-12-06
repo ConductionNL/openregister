@@ -47,7 +47,7 @@ class UuidShapePredicatesTest extends TestCase {
 			'upper prefix'       => ['ID-' . self::UUID, true, true, true, true],
 			'digit prefix'       => ['a1-' . self::UUID, false, false, false, false],
 			'two prefixes'       => ['a-b-' . self::UUID, false, false, false, false],
-			'uuid newline'       => [self::UUID . "\n", true, true, true, true],
+			'uuid newline'       => [self::UUID . "\n", false, false, false, false],
 			'uuid short'         => [substr(self::UUID, 1), false, false, false, false],
 			'hex31'              => [substr($hex, 1), false, false, false, false],
 			'hex33'              => [$hex . 'a', false, false, false, false],

@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     File processing requires comprehensive validation and parsing methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex file handling with multiple input formats
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Every file input format and the shared URL fetcher meet here
  */
 class FilePropertyHandler {
 
@@ -756,7 +757,7 @@ class FilePropertyHandler {
 	 * @throws Exception                If the URL cannot be fetched.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
-	 * @spec openspec/changes/files-create-from-url/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function fetchFileFromUrl(string $url): string {
 		if ($this->urlFetcher === null) {

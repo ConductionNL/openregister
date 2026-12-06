@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 
 /**
  * Options and run of the report-template kind.
@@ -44,7 +44,7 @@ class ScheduledTemplateReport {
 	/**
 	 * The kind this class runs.
 	 */
-	public const KIND = ScheduledReport::KIND_REPORT_TEMPLATE;
+	public const KIND = ScheduledReportInterface::KIND_REPORT_TEMPLATE;
 
 	/**
 	 * The periods a run may cover, each ending the day before the run.

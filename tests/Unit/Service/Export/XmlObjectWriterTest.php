@@ -59,6 +59,7 @@ class XmlObjectWriterTest extends TestCase {
 			'colon' => ['xsi:nil', false],
 			'empty' => ['', false],
 			'accented letter' => ['état', false],
+			'trailing newline' => ["title\n", false],
 		];
 	}//end elementNames()
 
@@ -120,6 +121,12 @@ class XmlObjectWriterTest extends TestCase {
 
 		$this->assertSame('Kerkstraat 1', $xpath->query("/objects/object/adres/property[@name='1e regel']")->item(0)->textContent);
 	}//end testAnInvalidNameInsideANestedObjectAlsoFallsBack()
+
+	public function testANameWithALineEndingFallsBackAndStaysWellFormed(): void {
+		$xpath = $this->xpath([["titel\n" => 'Besluit']]);
+
+		$this->assertSame('Besluit', $xpath->query('/objects/object/property')->item(0)->textContent);
+	}//end testANameWithALineEndingFallsBackAndStaysWellFormed()
 
 	public function testMarkupInValuesIsEscapedAndNoDoctypeIsWritten(): void {
 		$value = '<script>alert("x")</script> & <!ENTITY e "boom">';

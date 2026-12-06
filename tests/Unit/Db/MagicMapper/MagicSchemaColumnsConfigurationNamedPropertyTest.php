@@ -40,9 +40,8 @@ use Psr\Log\LoggerInterface;
  */
 class MagicSchemaColumnsConfigurationNamedPropertyTest extends TestCase {
 	private function plan(array $properties): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getLinkedTypes')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		return (new MagicSchemaColumns(logger: $this->createMock(LoggerInterface::class)))->forSchema(schema: $schema);
 	}//end plan()

@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'File Vectorization')"
 		size="large"
@@ -57,13 +57,13 @@
 				@cancel="$emit('closing')"
 				@save="saveConfiguration" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
-import { NcDialog } from '@nextcloud/vue'
 import InformationOutline from 'vue-material-design-icons/InformationOutline.vue'
 import SettingsSaveActions from './SettingsSaveActions.vue'
 import VectorizationBatchSection from './vectorization/VectorizationBatchSection.vue'
@@ -77,7 +77,7 @@ export default {
 	name: 'FileManagementModal',
 
 	components: {
-		NcDialog,
+		CnDialog,
 		InformationOutline,
 		VectorizationBatchSection,
 		SettingsSaveActions,

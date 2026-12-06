@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
+use OCA\OpenRegister\Tests\Support\RealObjectEntity;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -203,8 +204,7 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		$this->deepLinkRegistry->method('resolveIcon')->willReturn(null);
 		$this->deepLinkRegistry->method('resolveDisplayName')->willReturn(null);
 
-		$entity = $this->createMock(ObjectEntity::class);
-		$entity->method('jsonSerialize')->willReturn([
+		$entity = RealObjectEntity::fromSerialised([
 			'title' => 'Entity Object',
 			'@self' => ['id' => 'uuid-456', 'register' => 1, 'schema' => 2],
 		]);

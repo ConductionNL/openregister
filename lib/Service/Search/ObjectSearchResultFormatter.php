@@ -402,7 +402,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 * @return array<int, string> The owning app (or Open Register), then the register and schema names when known,
 	 *     then `archive › member` for a hit inside a zip attachment.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private function sublineParts(ObjectSearchHit $hit): array {
 		$parts = [self::ownerOf(appLabel: $hit->appLabel())];
@@ -432,7 +432,7 @@ final class ObjectSearchResultFormatter implements ObjectSearchResultFormatterIn
 	 *
 	 * @return string|null The archive and member, or null for any other hit.
 	 *
-	 * @spec openspec/changes/archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function matchedMemberOf(array $object): ?string {
 		$self = ($object['@self'] ?? []);

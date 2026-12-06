@@ -59,6 +59,13 @@ class ToolRegistryTest extends TestCase {
 		$this->registry->registerTool('invalid-format', $this->createToolMock(), $this->validMetadata());
 	}
 
+	public function testRegisterToolThrowsForAnIdWithALineEnding(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Invalid tool ID format');
+
+		$this->registry->registerTool("testapp.testtool\n", $this->createToolMock(), $this->validMetadata());
+	}
+
 	public function testRegisterToolThrowsForUppercaseId(): void {
 		$this->expectException(InvalidArgumentException::class);
 

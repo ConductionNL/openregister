@@ -58,6 +58,18 @@ class ExtendedFieldTypeValidatorTest extends TestCase {
 			'hex default 8-digit' => ['#a4b8ffcc', null, null, '8-digit hex (alpha) passes under default format'],
 			'hex default 3-digit' => ['#fff', null, null, '3-digit hex passes'],
 			'hex explicit' => ['#000000', 'hex', null, 'explicit hex format accepts hex'],
+			'hex with a line ending' => [
+				"#a4b8ff\n",
+				null,
+				"Property 'accent' declared format 'hex'; '#a4b8ff\n' does not match hex regex",
+				'a trailing newline is no hex colour',
+			],
+			'rgba with a line ending' => [
+				"rgba(164, 184, 255, 0.8)\n",
+				'rgba',
+				"Property 'accent' declared format 'rgba'; 'rgba(164, 184, 255, 0.8)\n' does not match rgba regex",
+				'a trailing newline is no rgba colour',
+			],
 			'hex rejects rgba' => [
 				'rgba(0,0,0,1)',
 				'hex',
@@ -78,6 +90,12 @@ class ExtendedFieldTypeValidatorTest extends TestCase {
 				'oklch',
 				"Property 'accent' declared format 'oklch'; '#fff' does not match oklch regex",
 				'declared oklch rejects hex',
+			],
+			'oklch with a line ending' => [
+				"oklch(0.7 0.15 250)\n",
+				'oklch',
+				"Property 'accent' declared format 'oklch'; 'oklch(0.7 0.15 250)\n' does not match oklch regex",
+				'a trailing newline is no oklch colour',
 			],
 		];
 	}//end colorProvider()

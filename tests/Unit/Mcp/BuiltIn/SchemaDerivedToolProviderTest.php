@@ -457,7 +457,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 				$capturedDigest = $invocation->paramsDigest;
 				$this->assertSame('pipelinq.lead.search', $invocation->toolId);
 				$this->assertFalse($invocation->resultSummary['isError']);
-				return $this->createMock(AuditTrail::class);
+				return new AuditTrail();
 			});
 
 		$provider->invokeTool('pipelinq.lead.search', ['filters' => ['status' => 'open']]);
@@ -566,7 +566,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, 1, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		$this->expectException(RuntimeException::class);
 		$provider->invokeTool('pipelinq.lead.delete', ['id' => 'uuid-3']);

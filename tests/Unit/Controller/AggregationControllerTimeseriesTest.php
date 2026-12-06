@@ -95,7 +95,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns400WhenValidatorRejectsInput(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willThrowException(
 			new InvalidArgumentException('`field` is required')
@@ -116,7 +116,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns403WhenRunnerDeniesAccess(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
@@ -138,7 +138,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testHappyPathReturnsGroups(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);
@@ -204,7 +204,7 @@ class AggregationControllerTimeseriesTest extends TestCase {
 	 * @return void
 	 */
 	public function testReturns404WhenRegisterCannotBeResolved(): void {
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$query = AggregationQuery::create(metric: 'count', layout: new AggregationLayout(groupBy: ['field' => 'status']));
 		$this->runner->method('findSchema')->willReturn($schema);
 		$this->validator->method('validate')->willReturn($query);

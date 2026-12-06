@@ -62,7 +62,7 @@ import { translate as t } from '@nextcloud/l10n'
 				<NcSelect
 					id="cal-dtstart"
 					v-model="localConfig.dtstart"
-					inputLabel="Local Config Dtstart"
+					:inputLabel="t('openregister', 'Start Date Field')"
 					:options="datePropertyOptions"
 					:placeholder="t('openregister', 'Select a date property')" />
 			</div>
@@ -75,7 +75,7 @@ import { translate as t } from '@nextcloud/l10n'
 				<NcSelect
 					id="cal-dtend"
 					v-model="localConfig.dtend"
-					inputLabel="Local Config Dtend"
+					:inputLabel="t('openregister', 'End Date Field')"
 					:options="datePropertyOptions"
 					:placeholder="t('openregister', 'Optional end date property')" />
 			</div>
@@ -123,7 +123,7 @@ import { translate as t } from '@nextcloud/l10n'
 				<NcSelect
 					id="cal-location"
 					v-model="localConfig.locationField"
-					inputLabel="Local Config Location Field"
+					:inputLabel="t('openregister', 'Location Field')"
 					:options="stringPropertyOptions"
 					:placeholder="t('openregister', 'Optional location property')" />
 			</div>

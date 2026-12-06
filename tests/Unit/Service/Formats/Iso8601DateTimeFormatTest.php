@@ -81,6 +81,7 @@ class Iso8601DateTimeFormatTest extends TestCase {
 			'2026-06-18 10:14',
 			'2026-06-18T24:00',
 			'2026-06-18T10:60',
+			"2026-06-18T10:14Z\n",
 		];
 
 		foreach ($invalidValues as $value) {

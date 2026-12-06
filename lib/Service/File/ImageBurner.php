@@ -174,6 +174,7 @@ class ImageBurner {
 	 * @return GdImage The image.
 	 *
 	 * @throws ImageRegionNotBurnableException When it does not decode.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decode(string $bytes, string $fileName): GdImage {
 		$image = false;
@@ -235,9 +236,13 @@ class ImageBurner {
 		if ($format === 'png') {
 			imagesavealpha($image, true);
 			imagepng($image);
-		} else if ($format === 'jpeg') {
+		}
+
+		if ($format === 'jpeg') {
 			imagejpeg($image, null, 92);
-		} else {
+		}
+
+		if ($format !== 'png' && $format !== 'jpeg') {
 			imagewebp($image, null, 90);
 		}
 

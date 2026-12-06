@@ -1862,9 +1862,9 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * Every single-row writer reaches the table through here, so the category
 	 * is set wherever the row was built (REQ-HSA-011).
 	 *
-	 * @param Entity $entity The row.
+	 * @param AuditTrail $entity The row.
 	 *
-	 * @return Entity The stored row.
+	 * @return AuditTrail The stored row.
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs during insert
 	 * @throws InvalidArgumentException When the entity is not an audit row.
@@ -2539,7 +2539,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Updates an entity in the database
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param AuditTrail $entity The entity to update
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the entity does not exist

@@ -102,8 +102,9 @@ class ManifestServiceAccessGoldenTest extends TestCase {
 					return [];
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($config);
+				$schema = new Schema();
+				$schema->setConfiguration($config);
+
 				return [$schema];
 			}
 		);

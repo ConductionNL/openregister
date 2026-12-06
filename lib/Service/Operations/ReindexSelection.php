@@ -115,6 +115,20 @@ final readonly class ReindexSelection {
 			);
 		}
 
+		return self::scopeFrom(params: $params, hasFilters: $hasFilters);
+	}//end fromRequest()
+
+	/**
+	 * The register selection, with or without filters.
+	 *
+	 * @param array<string, mixed> $params     The request parameters.
+	 * @param bool                 $hasFilters Whether the parameters carry filters.
+	 *
+	 * @return self The selection.
+	 *
+	 * @throws ReindexRefusedException When the register or schema is not a numeric id, or the filters are not an object.
+	 */
+	private static function scopeFrom(array $params, bool $hasFilters): self {
 		$registerId = self::positiveIntFrom(value: ($params['register'] ?? null));
 		$schemaId = self::positiveIntFrom(value: ($params['schema'] ?? null));
 		if ($registerId === null || $schemaId === null) {
@@ -130,8 +144,7 @@ final readonly class ReindexSelection {
 		}
 
 		return new self(kind: self::KIND_FILTER, registerId: $registerId, schemaId: $schemaId, filters: $params['filters']);
-
-	}//end fromRequest()
+	}//end scopeFrom()
 
 	/**
 	 * The selection as it is stored for the run.

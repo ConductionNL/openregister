@@ -120,7 +120,7 @@ class TimelineVisibilityServiceTest extends TestCase {
 	}
 
 	private function allowUpdate(bool $allowed): void {
-		$this->schemaMapper->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->permissionHandler->method('hasPermission')->willReturn($allowed);
 	}
 

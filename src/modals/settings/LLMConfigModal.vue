@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'LLM Configuration')"
 		size="large"
@@ -60,7 +60,7 @@
 					v-model="openaiConfig.model"
 					labelFor="openai-model"
 					:label="t('openregister', 'Embedding Model')"
-					inputLabel="Openai Config Model"
+					:inputLabel="t('openregister', 'Embedding Model')"
 					:options="openaiModelOptions"
 					:placeholder="t('openregister', 'Select model')">
 					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
@@ -99,7 +99,7 @@
 					id="ollama-model"
 					v-model="ollamaConfig.model"
 					:label="t('openregister', 'Model Name')"
-					inputLabel="Ollama Config Model"
+					:inputLabel="t('openregister', 'Model Name')"
 					:options="ollamaModelOptions" />
 			</div>
 
@@ -123,7 +123,7 @@
 					v-model="fireworksConfig.embeddingModel"
 					labelFor="fireworks-embedding-model"
 					:label="t('openregister', 'Embedding Model')"
-					inputLabel="Fireworks Config Embedding Model"
+					:inputLabel="t('openregister', 'Embedding Model')"
 					:options="fireworksEmbeddingModelOptions"
 					:placeholder="t('openregister', 'Select model')">
 					<template #detail="{ dimensions, cost }">{{ t('openregister', 'Dimensions: {count}', { count: dimensions }) }} • {{ cost }}</template>
@@ -167,7 +167,7 @@
 					v-model="openaiConfig.chatModel"
 					labelFor="openai-chat-model"
 					:label="t('openregister', 'Chat Model')"
-					inputLabel="Openai Config Chat Model"
+					:inputLabel="t('openregister', 'Chat Model')"
 					:options="openaiChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
 					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ t('openregister', '{cost} per million tokens', { cost }) }}</template>
@@ -192,7 +192,7 @@
 					v-model="fireworksConfig.chatModel"
 					labelFor="fireworks-chat-model"
 					:label="t('openregister', 'Chat Model')"
-					inputLabel="Fireworks Config Chat Model"
+					:inputLabel="t('openregister', 'Chat Model')"
 					:options="fireworksChatModelOptions"
 					:placeholder="t('openregister', 'Select chat model')">
 					<template #detail="{ contextWindow, cost }">{{ t('openregister', 'Tokens: {count}', { count: contextWindow }) }} • {{ cost }}</template>
@@ -214,7 +214,7 @@
 					id="ollama-chat-model"
 					v-model="ollamaConfig.chatModel"
 					:label="t('openregister', 'Chat Model')"
-					inputLabel="Ollama Config Chat Model"
+					:inputLabel="t('openregister', 'Chat Model')"
 					:options="ollamaModelOptions" />
 			</div>
 
@@ -236,7 +236,7 @@
 					}}</label>
 					<NcSelect
 						v-model="selectedVectorBackend"
-						inputLabel="Selected Vector Backend"
+						:inputLabel="t('openregister', 'Search Method')"
 						:options="vectorBackendOptions"
 						label="name"
 						:placeholder="t('openregister', 'Select backend')"
@@ -375,17 +375,17 @@
 					@save="saveConfiguration" />
 			</div>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcLoadingIcon,
 	NcSelect,
 } from '@nextcloud/vue'
@@ -479,7 +479,7 @@ export default {
 	name: 'LLMConfigModal',
 
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcSelect,

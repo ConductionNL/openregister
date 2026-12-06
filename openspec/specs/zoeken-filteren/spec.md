@@ -1782,6 +1782,55 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **WHEN** `_snippet=true` is passed
 - **THEN** no snippet quotes `bsn`
 
+### Requirement: Ordering on a string property ignores letter case on every supported database (REQ-CIO-001)
+
+When `_order` names a property whose schema type is `string` (or the metadata fields `@self.name`, `@self.summary`), the query SHALL order by the lower-cased value, then by the raw value in the same direction, then by `_id` ascending. This SHALL hold on PostgreSQL and on MySQL/MariaDB with the same result for the same data. Properties of other types SHALL keep native ordering. On PostgreSQL every string column that has an index SHALL also have a `lower()` expression index.
+
+#### Scenario: mixed case sorts as a reader expects
+- **GIVEN** publications titled "Zienswijze", "aanvraag" and "Besluit"
+- **WHEN** a reader lists them ordered by title ascending
+- **THEN** the order is "aanvraag", "Besluit", "Zienswijze"
+
+#### Scenario: the same order on MariaDB
+<!-- @e2e exclude The e2e instance runs PostgreSQL only; covered by PHPUnit CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnMySql and a MariaDB run recorded in the PR body. -->
+
+- **GIVEN** the same three records on MariaDB
+- **WHEN** they are ordered by title ascending
+- **THEN** the order is the same as on PostgreSQL
+
+#### Scenario: equal values page stably
+<!-- @e2e exclude Paging determinism; covered by PHPUnit CaseInsensitiveOrderingTest::testTiesAreBrokenByRawValueThenId. -->
+
+- **GIVEN** "besluit" and "Besluit" on two records
+- **WHEN** the list is paged one record at a time
+- **THEN** each record appears exactly once, in the same order on every request
+
+#### Scenario: a date still sorts as a date
+<!-- @e2e exclude Covered by PHPUnit CaseInsensitiveOrderingTest::testANonStringPropertyKeepsNativeOrdering. -->
+
+- **GIVEN** a date property in `_order`
+- **WHEN** the list is ordered
+- **THEN** no `LOWER()` is applied to it
+
+### Requirement: The Tables page searches inside attached files on request (ZKN-CONTENT-004)
+
+The Tables page's search SHALL offer a switch to also search inside attached files. When it is on, the list query SHALL carry `_content_search=true`, and a row that matched only through a file SHALL show the name of that file. The list response SHALL carry that name as `@self.matchedFile` and SHALL carry no text from the file.
+
+#### Scenario: a word that is only in the PDF
+
+- **GIVEN** a record whose attached PDF contains "funderingsherstel" and whose fields do not
+- **WHEN** the user searches the Tables page for "funderingsherstel" with the switch on
+- **THEN** the record is in the list with "found in" and the PDF's name
+- **AND** with the switch off the record is not in the list
+- @e2e exclude {specified only; task 2.4 adds tests/e2e/ci/tables-search-in-files.spec.ts}
+
+#### Scenario: no file text reaches the row
+
+- **GIVEN** the same record
+- **WHEN** it is listed through a content hit
+- **THEN** the row carries the file name in `@self.matchedFile` and no excerpt of the file
+- @e2e exclude {response shape; covered by a unit test next to ContentSearchHandlerTest}
+
 ## Current Implementation Status
 
 **Substantially implemented.** The search and filtering system is mature with comprehensive SQL-based and Solr-based backends.
@@ -1845,33 +1894,3 @@ With `_snippet=true`, each result row SHALL carry `@self.snippet` `{source: "pro
 - **Existing Implementation**: Full-text search via `MagicSearchHandler` (SQL ILIKE + pg_trgm fuzzy) and `SolrBackend` / `ElasticsearchBackend` (native search engines). `ObjectsProvider` implements NC unified search via `IFilteringProvider`. Multiple facet handlers (`MagicFacetHandler`, `SolrFacetProcessor`, `OptimizedFacetHandler`, `HyperFacetHandler`, `MariaDbFacetHandler`). `SearchTrail` entity for saved searches. `IndexService` orchestrates cross-backend search. Solr warmup jobs for performance. `DeepLinkRegistryService` for search result URLs.
 - **Nextcloud Core Integration**: Implements `IFilteringProvider` (NC unified search provider) via `ObjectsProvider`, enabling OpenRegister objects to appear in NC's global search bar. Uses `ISearchQuery` for pagination parameters. APCu caching for facet results via NC's `ICacheFactory` infrastructure. Background jobs (`SolrWarmupJob`, `SolrNightlyWarmupJob`) use NC's `TimedJob`. CLI commands extend NC's `Command` base class. Multi-tenancy integrates with NC's user/group management.
 - **Recommendation**: Mark as implemented. The `IFilteringProvider` integration is the key NC-native touchpoint. Priority improvements: (1) expose Solr highlighting in API responses, (2) re-enable search trail persistence, (3) add Dutch stemming fallback for SQL backend.
-
-### Requirement: Ordering on a string property ignores letter case on every supported database (REQ-CIO-001)
-
-When `_order` names a property whose schema type is `string` (or the metadata fields `@self.name`, `@self.summary`), the query SHALL order by the lower-cased value, then by the raw value in the same direction, then by `_id` ascending. This SHALL hold on PostgreSQL and on MySQL/MariaDB with the same result for the same data. Properties of other types SHALL keep native ordering. On PostgreSQL every string column that has an index SHALL also have a `lower()` expression index.
-
-#### Scenario: mixed case sorts as a reader expects
-- **GIVEN** publications titled "Zienswijze", "aanvraag" and "Besluit"
-- **WHEN** a reader lists them ordered by title ascending
-- **THEN** the order is "aanvraag", "Besluit", "Zienswijze"
-
-#### Scenario: the same order on MariaDB
-<!-- @e2e exclude The e2e instance runs PostgreSQL only; covered by PHPUnit CaseInsensitiveOrderingTest::testTheSqlIsLowerThenRawThenIdOnMySql and a MariaDB run recorded in the PR body. -->
-
-- **GIVEN** the same three records on MariaDB
-- **WHEN** they are ordered by title ascending
-- **THEN** the order is the same as on PostgreSQL
-
-#### Scenario: equal values page stably
-<!-- @e2e exclude Paging determinism; covered by PHPUnit CaseInsensitiveOrderingTest::testTiesAreBrokenByRawValueThenId. -->
-
-- **GIVEN** "besluit" and "Besluit" on two records
-- **WHEN** the list is paged one record at a time
-- **THEN** each record appears exactly once, in the same order on every request
-
-#### Scenario: a date still sorts as a date
-<!-- @e2e exclude Covered by PHPUnit CaseInsensitiveOrderingTest::testANonStringPropertyKeepsNativeOrdering. -->
-
-- **GIVEN** a date property in `_order`
-- **WHEN** the list is ordered
-- **THEN** no `LOWER()` is applied to it

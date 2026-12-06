@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper-Portnummer (optional, Standard ass 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F WARNUNG: ENDGÜLTEG LÄSCHUNG \\u26A0\\uFE0F\n\nDir sidd am Begrëff, ALL Objete fir d'Schema \"{schema}\" ENDGÜLTEG ze läschen:\n\n\\u2022 Aktiv Objete: {active}\n\\u2022 Mëll geläschte Objete: {deleted}\n\\u2022 Total: {total}\n\nDës Objete gi komplett aus der Datebank ewechgeholl a KËNNEN NET erëmgewonne ginn.\n\nSidd Dir Iech ganz sécher?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F WARNUNG: ENDGÜLTEG LÄSCHUNG \\u26A0\\uFE0F\n\nDir sidd am Begrëff, {count} mëll geläschte Objete fir d'Schema \"{schema}\" ENDGÜLTEG ze läschen.\n\nDës Objete gi komplett aus der Datebank ewechgeholl a KËNNEN NET erëmgewonne ginn.\n\nSidd Dir Iech ganz sécher?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n Antrag huet nach kee Hash",
-            "%n Anträg hunn nach kee Hash"
-        ],
         "across {count} registers": "iwwer {count} Registeren",
         "and accessible to all users in selected groups (or all users if no groups selected).": "an zougänglech fir all Benotzer an de gewielte Gruppen (oder all Benotzer, wa keng Gruppe gewielt sinn).",
         "and add the files there.": "en voeg de bestanden daar toe.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Flows am Menü opmaachen",
         "Copied": "Kopéiert",
         "Creating…": "Gëtt erstallt…",
-        "_object_::_objects_": [
-            "Objet",
-            "Objeten"
-        ],
-        "_log_::_logs_": [
-            "Protokoll",
-            "Protokoller"
-        ],
-        "_file_::_files_": [
-            "Datei",
-            "Dateien"
-        ],
-        "_register_::_registers_": [
-            "Register",
-            "Registeren"
-        ],
-        "_schema_::_schemas_": [
-            "Schema",
-            "Schemaen"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} Schema",
-            "{count} Schemaen"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n Register feelt",
-            "%n Registeren feelen"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n ass net méi aktuell",
-            "%n sinn net méi aktuell"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n am Ganzen deklaréiert",
-            "%n am Ganzen deklaréiert"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-mail",
-            "{count} e-mails"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Verwijder {count} object",
-            "Verwijder {count} objecten"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Object succesvol verwijderd",
-            "Objecten succesvol verwijderd"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Verwijder {count} object uit de database",
-            "Verwijder {count} objecten uit de database"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Herstel {count} object",
-            "Herstel {count} objecten"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} object succesvol hersteld",
-            "{count} objecten succesvol hersteld"
-        ],
         "A message identity the notification subsystem resolves.": "Eng Message-Identitéit, déi den Notifikatiounssystem opléist.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Berechent Reegele fir aarbechtsfräi Deeg. Zort fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Zort easter: {offset, name}, Ofstand an Deeg vum Ouschtersonndeg. Zort observedShift: e fixen Datum mat obligatorescher Verréckelung.",
         "Date": "Datum",
@@ -2904,10 +2840,6 @@
         "Open settings": "Astellungen opmaachen",
         "Add integration": "Integratioun derbäisetzen",
         "Last checked": "Fir d'lescht gepréift",
-        "_%n day left_::_%n days left_": [
-            "%n Dag iwwreg",
-            "%n Deeg iwwreg"
-        ],
         "A date every year": "En Datum all Joer",
         "Accept only the most specific value": "Nëmmen de spezifeschste Wäert akzeptéieren",
         "Add a calendar": "E Kalenner derbäisetzen",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Ob dës Ëmfro geschéckt gëtt.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Wien geäntwert huet. Bei enger anonymer Ëmfro feelt d'Feld ganz, et ass net eidel.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Firwat et ni geschéckt gouf, a Wierder. E Status blockéiert ouni Grond ass eng Lück, déi keen erklären kann.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n Hannergrondaufgab hält kee Resultat fest, dofir kann dës Lëscht net weisen, wéi et gaang ass.",
-            "%n Hannergrondaufgaben halen kee Resultat fest, dofir kann dës Lëscht net weisen, wéi et gaang ass."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n muss ugekuckt ginn.",
-            "%n mussen ugekuckt ginn."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n Plattformevenement huet keen Text. En gëtt ausgeléist, ouni eppes ze soen.",
-            "%n Plattformevenementer hu keen Text. Si ginn ausgeléist, ouni eppes ze soen."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Iwwer déi lescht Stonn gezielt.",
-            "Iwwer déi lescht %n Stonne gezielt."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "E Link gëtt engem ouni Kont Zougang zu dësem Objet. E leeft um gewielten Datum of an all Notzung gëtt opgezeechent.",
         "Access links": "Zougangslinken",
         "Comment": "Kommentar",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ären Export vum Audit-Protokoll mat %1$s Aträg gouf an %2$s%3$s gespäichert.",
         "Open Files": "Fichieren opmaachen",
         "Its ancestor %1$s has appraisal %2$s": "Säin iwwergeuerdent Objet %1$s huet d'Bewäertung %2$s",
-        "Its ancestor %s could not be read": "Säin iwwergeuerdent Objet %s konnt net gelies ginn"
+        "Its ancestor %s could not be read": "Säin iwwergeuerdent Objet %s konnt net gelies ginn",
+        "OpenRegister operations": "OpenRegister-Betrib",
+        "Only administrators see the OpenRegister operations figures.": "Nëmmen Administrateuren gesinn d'Betribszuele vun OpenRegister.",
+        "Server errors in the last %s minutes": "Serverfeeler an de leschten %s Minutten",
+        "no requests": "keng Ufroen",
+        "Average response time in the last %s minutes": "Duerchschnëttlech Äntwertzäit an de leschten %s Minutten",
+        "No OpenRegister figures are available yet.": "Et gëtt nach keng Zuele vun OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "D'Feelerquot vun OpenRegister läit iwwer dem Alarmschwellwäert",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% vun den Ufroen an de leschten %2$s Minutte si mat engem Serverfeeler gescheitert; de Schwellwäert läit bei %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "D'Äntwertzäit vun OpenRegister läit iwwer dem Alarmschwellwäert",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "D'Äntwertzäit am 95. Perzentil louch an de leschten %1$s Minutte bei %2$s ms; de Schwellwäert läit bei %3$s ms.",
+        "This file changed after it was published and is not served": "Dëse Fichier gouf no der Publikatioun geännert a gëtt net ausgeliwwert",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "De Schema \"%1$s\" gouf esou geännert, datt Är Notzung dovun net méi ka funktionéieren (Versioun %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Eng inkompatibel Ännerung um Schema \"%1$s\" gouf als Versioun %2$s iwwerholl. Kuckt de Changelog virun Ärem nächsten Opruff.",
+        "Note from the administrator: %s": "Notiz vum Administrateur: %s",
+        "Open changelog": "Changelog opmaachen",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Är gespäichert Usiichten an d'Objeten, deenen Dir follegt. D'Objete selwer bleiwen bei Ärer Organisatioun.",
+        "Scheduled report \"%s\"": "Geplangte Bericht \"%s\"",
+        "all schemas": "all Schemaen",
+        "Source: %1$s / %2$s.": "Quell: %1$s / %2$s.",
+        "Schedule: %s.": "Zäitplang: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Den Export (%1$s) iwwerschreit d'Limit vu %2$s MB fir E-Mail-Unhäng a gouf net ugehaang. En ass amplaz an Äre Nextcloud-Fichieren ënner %3$s%4$s gespäichert.",
+        "LICENSE_PLATE": "NUMMERSPLAK",
+        "New note on \"%1$s\"": "Nei Notiz zu \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nei Notiz zu \"%1$s\" am Register \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Äre geplangte Bericht \"%s\" ass gelaf an huet %n Zeil geliwwert.",
+            "Äre geplangte Bericht \"%s\" ass gelaf an huet %n Zeilen geliwwert."
+        ],
+        "_%n record_::_%n records_": [
+            "%n Datesaz",
+            "%n Datesätz"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n Kategorie",
+            "%n Kategorien"
+        ],
+        "Awaiting approval": "Waart op Genehmegung",
+        "Awaiting second approval": "Waart op zweet Genehmegung",
+        "Destroyed": "Vernicht",
+        "Transferring": "Gëtt iwwerdroen",
+        "Transferred": "Iwwerdroen",
+        "Partly failed": "Deelweis feelgeschloen",
+        "Stored": "Gespäichert",
+        "Destruction list": "Vernichtungslëscht",
+        "Destruction list of %s": "Vernichtungslëscht vum %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

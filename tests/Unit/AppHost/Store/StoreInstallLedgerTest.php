@@ -110,6 +110,8 @@ class StoreInstallLedgerTest extends TestCase {
 		$ledger = $this->ledger();
 		$ledger->record(appId: 'larpinq', slug: '../etc', target: 'world-1');
 		$ledger->record(appId: 'larpinq', slug: 'a-set', target: 'world 1; drop');
+		$ledger->record(appId: 'larpinq', slug: "a-set\n", target: 'world-1');
+		$ledger->record(appId: 'larpinq', slug: 'a-set', target: "world-1\n");
 
 		$this->assertSame(expected: [], actual: $ledger->installedIn(appId: 'larpinq'));
 	}//end testIdsThatAreNotIdsAreNotRecorded()

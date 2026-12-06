@@ -68,7 +68,7 @@ final class ConfigurationValueRules {
 	 * @return mixed
 	 */
 	private function wholeDaysFromText(mixed $value): mixed {
-		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/', $value) === 1) {
+		if (is_string($value) === true && preg_match('/^[1-9][0-9]*$/D', $value) === 1) {
 			return (int)$value;
 		}
 

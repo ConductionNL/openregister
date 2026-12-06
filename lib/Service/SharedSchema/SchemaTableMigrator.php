@@ -595,7 +595,7 @@ class SchemaTableMigrator {
 	 * @throws RuntimeException When the name is not a plain SQL identifier.
 	 */
 	private static function quoteIdentifier(string $name, string $quote): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1) {
 			throw new RuntimeException(sprintf('Refusing to quote unsafe identifier "%s".', $name));
 		}
 

@@ -9,11 +9,9 @@ import {
 </script>
 
 <template>
-	<NcModal labelId="View Object Audit Trail modal" @close="closeDialog">
+	<CnDialog :name="t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id })" size="normal" @closing="closeDialog">
 		<div class="modal__content">
 			<div class="audit-item">
-				<h3>{{ t('openregister', 'Audit trail ID: {id}', { id: auditTrail.id }) }}</h3>
-
 				<div class="audit-item-details">
 					<p>
 						<strong>{{ t('openregister', 'Action:') }}</strong>
@@ -114,23 +112,24 @@ import {
 				</div>
 			</div>
 
-			<CloseCancelButton label="Close" @click="closeDialog" />
+			<CloseCancelButton :label="t('openregister', 'Close')" @click="closeDialog" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
 /**
  * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-audit-trail-must-use-cryptographic-hash-chaining
  */
-import { NcButton, NcLoadingIcon, NcModal } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import OpenInApp from 'vue-material-design-icons/OpenInApp.vue'
 import CloseCancelButton from '../../components/shared/CloseCancelButton.vue'
 
 export default {
 	name: 'ViewObjectAuditTrail',
 	components: {
-		NcModal,
+		CnDialog,
 		NcButton,
 		CloseCancelButton,
 	},

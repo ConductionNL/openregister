@@ -75,7 +75,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testCheckVersionRemoteVersionNull(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 		$this->configurationService->method('checkRemoteVersion')->willReturn(null);
 
@@ -87,7 +87,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	}
 
 	public function testCheckVersionGenericException(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 		$this->configurationService->method('checkRemoteVersion')
 			->willThrowException(new \Exception('Unknown error'));
@@ -104,7 +104,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testPreviewReturnsJsonResponseDirectly(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 
 		$jsonResponse = new JSONResponse(['preview' => 'data'], 200);
@@ -118,7 +118,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	}
 
 	public function testPreviewReturnsArray(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 
 		$this->configurationService->method('previewConfigurationChanges')
@@ -136,7 +136,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testExportWithIncludeObjectsTrue(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 
 		$this->request->method('getParams')->willReturn(['includeObjects' => true]);
@@ -151,7 +151,7 @@ class ConfigurationControllerCoverageTest extends TestCase {
 	}
 
 	public function testExportWithIncludeObjectsFalse(): void {
-		$config = $this->createMock(Configuration::class);
+		$config = new Configuration();
 		$this->configurationMapper->method('find')->with(1)->willReturn($config);
 
 		$this->request->method('getParams')->willReturn(['includeObjects' => false]);

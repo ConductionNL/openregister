@@ -160,8 +160,8 @@ class MagicSearchHandlerIsNullOperatorTest extends TestCase {
 	 * @return string[] Captured WHERE fragments.
 	 */
 	private function invokeApplyObject(array $filters, array $properties): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
 		$method->setAccessible(true);
@@ -179,8 +179,8 @@ class MagicSearchHandlerIsNullOperatorTest extends TestCase {
 	 * @return string[] Generated SQL conditions.
 	 */
 	private function invokeUnionObject(array $query, array $properties): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'buildObjectFilterConditionsSql');
 		$method->setAccessible(true);

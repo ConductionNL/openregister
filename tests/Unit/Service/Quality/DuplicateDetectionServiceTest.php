@@ -139,8 +139,8 @@ class DuplicateDetectionServiceTest extends TestCase {
 
 		$this->objectService->method('findAll')->willReturn([$a, $b]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-dedup' => [
 				'matchRules' => [
 					['field' => 'email', 'method' => 'exact', 'weight' => 1],
@@ -164,8 +164,8 @@ class DuplicateDetectionServiceTest extends TestCase {
 
 		$this->objectService->method('findAll')->willReturn([$a, $b]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-dedup' => [
 				'blockingKeys' => ['postalCode'],
 				'matchRules' => [['field' => 'name', 'method' => 'exact', 'weight' => 1]],
@@ -178,8 +178,8 @@ class DuplicateDetectionServiceTest extends TestCase {
 	}
 
 	public function testNoRulesAnywhereReturnsEmpty(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
 		$this->stubScopedSchema($schema);
 
 		$this->assertSame([], $this->service->findDuplicates(request: new DedupRun(register: 1, schema: 1, matchRules: null)));
@@ -219,8 +219,8 @@ class DuplicateDetectionServiceTest extends TestCase {
 
 		$this->objectService->method('findAll')->willReturn([$a, $b]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-dedup' => [
 				'blockingKeys' => ['goldenRecord.postalCode'],
 				'matchRules' => [['field' => 'goldenRecord.name', 'method' => 'exact', 'weight' => 1]],
@@ -258,8 +258,8 @@ class DuplicateDetectionServiceTest extends TestCase {
 
 		$this->objectService->method('findAll')->willReturn([$a, $b]);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn([
+		$schema = new Schema();
+		$schema->setConfiguration([
 			'x-openregister-dedup' => [
 				'blockingKeys' => ['email'],
 				'matchRules' => [

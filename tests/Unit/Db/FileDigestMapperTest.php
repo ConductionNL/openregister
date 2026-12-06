@@ -48,7 +48,7 @@ class FileDigestMapperTest extends TestCase {
 	}//end mapper()
 
 	public function testPublishingAgainClosesEveryOpenRecordButTheNewOne(): void {
-		$closed = $this->mapper()->closeOpenForFile(fileId: 42, at: new DateTime('2026-11-13 10:00:00'), keepId: 9);
+		$closed = $this->mapper()->closeOpenForFile(fileId: 42, moment: new DateTime('2026-11-13 10:00:00'), keepId: 9);
 
 		$this->assertSame(1, $closed);
 		$this->assertSame(
@@ -71,7 +71,7 @@ class FileDigestMapperTest extends TestCase {
 	}//end testPublishingAgainClosesEveryOpenRecordButTheNewOne()
 
 	public function testUnpublishingClosesEveryOpenRecord(): void {
-		$this->mapper()->closeOpenForFile(fileId: 42, at: new DateTime());
+		$this->mapper()->closeOpenForFile(fileId: 42, moment: new DateTime());
 
 		$this->assertNotContains('#1 expr.neq(id, :p3, NULL)', $this->queryLog);
 		$this->assertSame('#1 andWhere(isNull(unpublished_at))', $this->queryLog[7]);
@@ -83,7 +83,7 @@ class FileDigestMapperTest extends TestCase {
 	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function testAMismatchIsMarkedOnTheRecordOnlyOnce(): void {
-		$marked = $this->mapper()->flagMismatch(id: 7, at: new DateTime('2026-11-26 03:00:00'), current: 'abc');
+		$marked = $this->mapper()->flagMismatch(id: 7, moment: new DateTime('2026-11-26 03:00:00'), current: 'abc');
 
 		$this->assertSame(1, $marked);
 		$this->assertSame(

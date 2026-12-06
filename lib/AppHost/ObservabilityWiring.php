@@ -116,6 +116,7 @@ final class ObservabilityWiring {
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) registerService() passes the container to the renderer factory, which needs nothing from it.
 	 */
 	private static function registerEngineServices(IRegistrationContext $context): void {
 		$context->registerService(ManifestLoader::class, self::manifestLoader(...));

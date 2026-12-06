@@ -157,8 +157,8 @@ class TimeCaptureEndpointTest extends TestCase {
 				return ['answer' => $create(), 'replayed' => false];
 			}
 		);
-		$link = $this->createMock(originalClassName: TimeTrackerLink::class);
-		$link->method('jsonSerialize')->willReturn(['id' => 9]);
+		$link = new TimeTrackerLink();
+		$link->setId(9);
 		$capture = $this->createMock(originalClassName: TimeEntryCaptureService::class);
 		$capture->expects($this->once())->method('capture')->with(
 			$this->isInstanceOf(className: LinkTarget::class),
@@ -170,7 +170,8 @@ class TimeCaptureEndpointTest extends TestCase {
 
 		$this->assertSame(expected: 'param-key', actual: $seen['key']);
 		$this->assertSame(expected: ['crm', ''], actual: [$seen['object']->register, $seen['object']->schema]);
-		$this->assertSame(expected: ['id' => 9], actual: $response->getData());
+		$this->assertSame(expected: $link->jsonSerialize(), actual: $response->getData());
+		$this->assertSame(expected: 9, actual: $response->getData()['id']);
 		$this->assertSame(expected: 'false', actual: $this->headerOf(response: $response, name: 'Idempotent-Replayed'));
 	}//end testTheParamKeyATableWithoutSlashAndTheUuidAsTaskName()
 

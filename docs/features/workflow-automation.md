@@ -243,6 +243,53 @@ allows; a non-candidate is rejected without mutating the object.
 and a `graph` block, the static `transitions` map is used and the `graph` block
 is ignored (no sibling fetch). Static-only schemas are unaffected.
 
+### Edges mode (`edges`)
+
+Use edges mode when the moves are authored as data: a definition object lists
+its edges, each from a state to a state, and every object finds its one
+definition. Dossiq's case types work this way: the published `workflowTemplate`
+of a case type lists `transitions[]` from status to status.
+
+```json
+"x-openregister-lifecycle": {
+  "field": "status",
+  "edges": {
+    "schema": "workflowTemplate",
+    "match": { "caseType": "caseType" },
+    "where": { "lifecycleStatus": "published" },
+    "list": "transitions",
+    "keys": { "from": "fromStatus", "to": "toStatus", "authorization": "allowedGroups" }
+  }
+}
+```
+
+| Key | Meaning |
+|-----|---------|
+| `schema` | The definition schema, read in the object's own register |
+| `match` | Definition property to object property; every pair must be equal. An empty object value matches an empty or absent definition property |
+| `where` | Optional definition property to a constant (for example only the published definition) |
+| `list` | The definition property holding the edges, an array or a JSON-encoded array |
+| `keys` | Optional names inside one edge for `id`, `from`, `to`, `label`, `authorization`, `requires` and `actions`; the defaults are those names |
+| `pin` | Optional object property holding a definition id. When the object carries a value there, that definition is read and `match` and `where` are not; a pin that names no readable definition refuses every move |
+| `defaults` | Optional values for `label`, `authorization`, `requires` and `actions`, used for every edge that does not set that key itself (for example one app guard on every edge) |
+
+Each edge becomes a transition keyed by its `id` (or `edge-<position>` when it
+has none), with the same shape as an entry of the static `transitions` map. So
+everything a static transition does, an edge does too, on both routes: the
+`authorization` gate, the `requires` guard and the `actions[]` on a named move
+through `POST /api/objects/{id}/transition` and on a plain save of the field.
+
+It fails closed. With no matching definition, every move is refused with
+`lifecycle-edges-no-definition`; with two, with
+`lifecycle-edges-ambiguous-definition` (OpenRegister never picks one). An edge
+without `from` or `to`, or with an id used before, is skipped and logged; a list
+with no usable edge counts as no definition. The definition is read as the
+system, so a caller who cannot read it still has its moves enforced.
+
+`edges` is a mode of its own: beside a non-empty `transitions`, `graph` or
+`provider` the schema save is refused with `lifecycle-edges-mode-conflict`.
+`initial` still seeds the field on create.
+
 ### Auto-seed on create (object-form `initial`)
 
 When `initial` is the object form `{ "from": "<property>", "field": "<property>" }`,

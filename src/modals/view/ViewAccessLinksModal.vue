@@ -1,18 +1,17 @@
 <template>
-	<NcModal :name="t('openregister', 'Access links')" size="normal" @close="$emit('close')">
+	<CnDialog :name="t('openregister', 'Access links')" size="normal" @closing="$emit('close')">
 		<div class="view-access-links-modal">
-			<h2>{{ t('openregister', 'Access links') }}</h2>
 			<p v-if="view.name" class="view-access-links-modal__name">
 				{{ view.name }}
 			</p>
 			<SubjectAccessLinks subjectType="view" :subjectId="viewId" />
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcModal } from '@nextcloud/vue'
 import SubjectAccessLinks from '../../components/access-links/SubjectAccessLinks.vue'
 
 /**
@@ -23,7 +22,7 @@ import SubjectAccessLinks from '../../components/access-links/SubjectAccessLinks
  */
 export default {
 	name: 'ViewAccessLinksModal',
-	components: { NcModal, SubjectAccessLinks },
+	components: { CnDialog, SubjectAccessLinks },
 
 	props: {
 		/** The saved view the links open. */

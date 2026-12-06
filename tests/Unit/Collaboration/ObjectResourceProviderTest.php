@@ -82,8 +82,8 @@ class ObjectResourceProviderTest extends TestCase {
 					throw new DoesNotExistException('no schema');
 				}
 
-				$schema = $this->createMock(Schema::class);
-				$schema->method('getConfiguration')->willReturn($this->configurations[(int)$id]);
+				$schema = new Schema();
+				$schema->setConfiguration($this->configurations[(int)$id]);
 				return $schema;
 			}
 		);
@@ -164,7 +164,7 @@ class ObjectResourceProviderTest extends TestCase {
 				true,
 				true
 			)
-			->willReturn($this->createMock(ObjectEntity::class));
+			->willReturn(new ObjectEntity());
 
 		$this->assertTrue($this->provider()->canAccessResource($this->resource('3/7/' . self::UUID), $this->user('anna')));
 	}//end testTheSignedInUserSeesWhatTheReadPathReturns()

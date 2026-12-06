@@ -100,4 +100,21 @@ class HardeningBarControllerTest extends TestCase {
 		$this->assertSame(expected: 400, actual: $this->controller(bars: $bars, reason: null)->bar(userId: 'piet')->getStatus());
 		$this->assertSame(expected: 404, actual: $this->controller(bars: $bars)->lift(userId: 'piet')->getStatus());
 	}//end testRefusals()
+
+	/**
+	 * The bars are listed keyed by account, and an empty list is still a JSON object.
+	 *
+	 * @return void
+	 */
+	public function testTheBarsAreListedAsAnObject(): void {
+		$bars = $this->createMock(originalClassName: PrincipalBars::class);
+		$bars->method('all')->willReturn(['piet' => ['reason' => 'Onredelijke verzoeken']]);
+		$response = $this->controller(bars: $bars)->index();
+		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(expected: '{"bars":{"piet":{"reason":"Onredelijke verzoeken"}}}', actual: $response->render());
+
+		$none = $this->createMock(originalClassName: PrincipalBars::class);
+		$none->method('all')->willReturn([]);
+		$this->assertSame(expected: '{"bars":{}}', actual: $this->controller(bars: $none)->index()->render());
+	}//end testTheBarsAreListedAsAnObject()
 }//end class

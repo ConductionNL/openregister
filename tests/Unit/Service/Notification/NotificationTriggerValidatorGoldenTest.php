@@ -70,6 +70,7 @@ class NotificationTriggerValidatorGoldenTest extends TestCase {
 			'event-upper-start'    => 'Booking.confirmed',
 			'event-trailing-dot'   => 'booking.',
 			'event-underscore'     => 'booking.con_firmed',
+			'event-trailing-newline' => "booking.confirmed\n",
 			'event-object-ok'      => ['event' => 'a.b'],
 			'event-object-empty'   => ['event' => ''],
 			'event-object-int'     => ['event' => 12],

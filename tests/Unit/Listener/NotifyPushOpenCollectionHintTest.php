@@ -140,10 +140,10 @@ class NotifyPushOpenCollectionHintTest extends TestCase {
 		$permissions->method('getReadableByUsers')->willReturn($readers);
 		$permissions->method('readsAreOpen')->willReturn($open);
 
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('zaken');
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('meldingen');
+		$register = new Register();
+		$register->setSlug('zaken');
+		$schema = new Schema();
+		$schema->setSlug('meldingen');
 		$registerMapper = $this->createMock(RegisterMapperInterface::class);
 		$registerMapper->method('find')->willReturn($register);
 		$schemaMapper = $this->createMock(SchemaMapperInterface::class);

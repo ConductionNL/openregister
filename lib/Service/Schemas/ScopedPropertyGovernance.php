@@ -106,7 +106,7 @@ class ScopedPropertyGovernance {
 	 * @return bool Whether the caller may add.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function mayAddAtScope(string $scope): bool {
 		$user = $this->userSession->getUser();

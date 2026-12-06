@@ -74,8 +74,8 @@ class MagicTableIndexerNonPropertyEntryTest extends TestCase {
 		);
 
 		$logger = $this->createMock(LoggerInterface::class);
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$indexer = new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger));
 		$indexer->create(new MagicTableIndexRun('t', 'oc_t'), $schema);

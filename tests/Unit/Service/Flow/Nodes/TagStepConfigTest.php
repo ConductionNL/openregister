@@ -95,7 +95,7 @@ class TagStepConfigTest extends TestCase {
 		$this->assertNull(actual: $config->colour(config: []));
 		$this->assertNull(actual: $config->colour(config: ['color' => '']));
 
-		foreach (['#abc', 'abcdefa', 'ggg000', 123456] as $colour) {
+		foreach (['#abc', 'abcdefa', 'ggg000', 123456, "d94c3d\n", '##d94c3d'] as $colour) {
 			try {
 				$config->colour(config: ['color' => $colour]);
 				$this->fail(message: 'Accepted colour ' . var_export($colour, true));

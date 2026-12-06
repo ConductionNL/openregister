@@ -2585,12 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Število Zookeeper priključka (neobvezno, privzeto 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORENJE O TRAJNOM BRISANJU \\u26A0\\uFE0F\n\nUpravo čete TRAJNO izbrisati VSE objekte za shemu \"{schema}\":\n\n\\u2022 Aktivni objekti: {active}\n\\u2022 Meko izbrisani objekti: {deleted}\n\\u2022 Skupaj: {total}\n\nTi če objekti biti potpuno odstranjeni iz baze podatkov in NE MOGU se obnoviti.\n\nJeste li potpuno sigurni?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F UPOZORENJE O TRAJNOM BRISANJU \\u26A0\\uFE0F\n\nUpravo čete TRAJNO izbrisati {count} meko izbrisanih objekata za shemu \"{schema}\".\n\nTi če objekti biti potpuno odstranjeni iz baze podatkov in NE MOGU se obnoviti.\n\nJeste li potpuno sigurni?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n vnos še nima zgoščene vrednosti",
-            "%n vnosa še nimata zgoščene vrednosti",
-            "%n vnosi še nimajo zgoščene vrednosti",
-            "%n vnosov še nima zgoščene vrednosti"
-        ],
         "across {count} registers": "prek {count} registrov",
         "and accessible to all users in selected groups (or all users if no groups selected).": "i na voljo vsim uporabnikima u izbranim skupinama (ili vsim uporabnikima ako ni izbrana nobena skupina).",
         "and add the files there.": "i ondje dodajte datoteke.",
@@ -2758,96 +2752,6 @@
         "Open Flows in the menu": "Odprite Tokove v meniju",
         "Copied": "Kopirano",
         "Creating…": "Ustvarjanje…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekta",
-            "objekti",
-            "objektov"
-        ],
-        "_log_::_logs_": [
-            "dnevnik",
-            "dnevnika",
-            "dnevniki",
-            "dnevnikov"
-        ],
-        "_file_::_files_": [
-            "datoteka",
-            "datoteki",
-            "datoteke",
-            "datotek"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registra",
-            "registri",
-            "registrov"
-        ],
-        "_schema_::_schemas_": [
-            "shema",
-            "shemi",
-            "sheme",
-            "shem"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} shema",
-            "{count} shemi",
-            "{count} sheme",
-            "{count} shem"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "manjka %n register",
-            "manjkata %n registra",
-            "manjkajo %n registri",
-            "manjka %n registrov"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n je zastarel",
-            "%n sta zastarela",
-            "%n so zastareli",
-            "%n je zastarelih"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n deklariran skupaj",
-            "%n deklarirana skupaj",
-            "%n deklarirani skupaj",
-            "%n deklariranih skupaj"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-pošta",
-            "{count} e-pošti",
-            "{count} e-pošte",
-            "{count} e-pošt"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Izbriši {count} objekt",
-            "Izbriši {count} objekta",
-            "Izbriši {count} objekte",
-            "Izbriši {count} objektov"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekt je uspešno izbrisan",
-            "Objekta sta uspešno izbrisana",
-            "Objekti so uspešno izbrisani",
-            "Objekti so uspešno izbrisani"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Trajno odstrani {count} objekt iz baze podatkov",
-            "Trajno odstrani {count} objekta iz baze podatkov",
-            "Trajno odstrani {count} objekte iz baze podatkov",
-            "Trajno odstrani {count} objektov iz baze podatkov"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Obnovi {count} objekt",
-            "Obnovi {count} objekta",
-            "Obnovi {count} objekte",
-            "Obnovi {count} objektov"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Uspešno obnovljen {count} objekt",
-            "Uspešno obnovljena {count} objekta",
-            "Uspešno obnovljeni {count} objekti",
-            "Uspešno obnovljenih {count} objektov"
-        ],
         "A message identity the notification subsystem resolves.": "Istovetnost sporočila, ki jo razreši sistem obvestil.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Izračunana pravila nedelovnih dni. Vrsta fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Vrsta easter: {offset, name}, odmik v dneh od velikonočne nedelje. Vrsta observedShift: nespremenljiv datum z obvezno prestavitvijo.",
         "Date": "Datum",
@@ -2936,12 +2840,6 @@
         "Open settings": "Odpri nastavitve",
         "Add integration": "Dodaj integracijo",
         "Last checked": "Nazadnje preverjeno",
-        "_%n day left_::_%n days left_": [
-            "Ostane %n dan",
-            "Ostaneta %n dneva",
-            "Ostanejo %n dnevi",
-            "Ostane %n dni"
-        ],
         "A date every year": "Datum vsako leto",
         "Accept only the most specific value": "Sprejmi samo najbolj specifično vrednost",
         "Add a calendar": "Dodaj koledar",
@@ -3294,30 +3192,6 @@
         "Whether this survey is being sent.": "Ali se ta anketa pošilja.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kdo je odgovoril. Pri anonimni anketi ga sploh ni, ni prazno.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Zakaj ni bilo nikoli poslano, z besedami. Stanje blokirano brez razloga je vrzel, ki je nihče ne zna pojasniti.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n opravilo v ozadju ne beleži izida, zato ta seznam ne more pokazati, kako se je izteklo.",
-            "%n opravili v ozadju ne beležita izida, zato ta seznam ne more pokazati, kako sta se iztekli.",
-            "%n opravila v ozadju ne beležijo izida, zato ta seznam ne more pokazati, kako so se iztekla.",
-            "%n opravil v ozadju ne beleži izida, zato ta seznam ne more pokazati, kako so se iztekla."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n zahteva pregled.",
-            "%n zahtevata pregled.",
-            "%n zahtevajo pregled.",
-            "%n zahteva pregled."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n dogodek platforme nima besedila. Sproži se, ne da bi imel kaj povedati.",
-            "%n dogodka platforme nimata besedila. Sprožita se, ne da bi imela kaj povedati.",
-            "%n dogodki platforme nimajo besedila. Sprožijo se, ne da bi imeli kaj povedati.",
-            "%n dogodkov platforme nima besedila. Sprožijo se, ne da bi imeli kaj povedati."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Šteto v zadnji uri.",
-            "Šteto v zadnjih %n urah.",
-            "Šteto v zadnjih %n urah.",
-            "Šteto v zadnjih %n urah."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Povezava omogoči dostop do tega predmeta nekomu brez računa. Poteče na izbrani datum in vsaka uporaba se zabeleži.",
         "Access links": "Povezave za dostop",
         "Comment": "Komentar",
@@ -3356,7 +3230,58 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Vaš izvoz revizijske sledi s %1$s vnosi je shranjen v %2$s%3$s.",
         "Open Files": "Odpri Datoteke",
         "Its ancestor %1$s has appraisal %2$s": "Njegov prednik %1$s ima oceno %2$s",
-        "Its ancestor %s could not be read": "Njegovega prednika %s ni bilo mogoče prebrati"
+        "Its ancestor %s could not be read": "Njegovega prednika %s ni bilo mogoče prebrati",
+        "OpenRegister operations": "Delovanje OpenRegistra",
+        "Only administrators see the OpenRegister operations figures.": "Kazalnike delovanja OpenRegistra vidijo samo skrbniki.",
+        "Server errors in the last %s minutes": "Napake strežnika v zadnjih %s minutah",
+        "no requests": "ni zahtev",
+        "Average response time in the last %s minutes": "Povprečni odzivni čas v zadnjih %s minutah",
+        "No OpenRegister figures are available yet.": "Kazalnikov OpenRegistra še ni.",
+        "OpenRegister error rate is over its alert threshold": "Delež napak OpenRegistra presega prag opozorila",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s %% zahtev v zadnjih %2$s minutah je spodletelo zaradi napake strežnika; prag je %3$s %%.",
+        "OpenRegister response time is over its alert threshold": "Odzivni čas OpenRegistra presega prag opozorila",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Odzivni čas pri 95. percentilu je bil v zadnjih %1$s minutah %2$s ms; prag je %3$s ms.",
+        "This file changed after it was published and is not served": "Ta datoteka je bila po objavi spremenjena in se ne streže",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Shema »%1$s« je bila spremenjena tako, da lahko poruši vašo uporabo (različica %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Nezdružljiva sprememba sheme »%1$s« je bila uveljavljena kot različica %2$s. Pred naslednjim klicem preverite dnevnik sprememb.",
+        "Note from the administrator: %s": "Opomba skrbnika: %s",
+        "Open changelog": "Odpri dnevnik sprememb",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Vaši shranjeni pogledi in predmeti, ki jih spremljate. Sami predmeti ostanejo v vaši organizaciji.",
+        "Scheduled report \"%s\"": "Načrtovano poročilo »%s«",
+        "all schemas": "vse sheme",
+        "Source: %1$s / %2$s.": "Vir: %1$s / %2$s.",
+        "Schedule: %s.": "Urnik: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Izvoz (%1$s) presega omejitev %2$s MB za e-poštne priloge in ni bil priložen. Namesto tega je shranjen med vašimi datotekami v Nextcloudu na %3$s%4$s.",
+        "LICENSE_PLATE": "REGISTRSKA TABLICA",
+        "New note on \"%1$s\"": "Nova opomba k »%1$s«",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nova opomba k »%1$s« v registru »%2$s«",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Vaše načrtovano poročilo »%s« se je izvedlo in vrnilo %n vrstico.",
+            "Vaše načrtovano poročilo »%s« se je izvedlo in vrnilo %n vrstici.",
+            "Vaše načrtovano poročilo »%s« se je izvedlo in vrnilo %n vrstice.",
+            "Vaše načrtovano poročilo »%s« se je izvedlo in vrnilo %n vrstic."
+        ],
+        "_%n record_::_%n records_": [
+            "%n zapis",
+            "%n zapisa",
+            "%n zapisi",
+            "%n zapisov"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategorija",
+            "%n kategoriji",
+            "%n kategorije",
+            "%n kategorij"
+        ],
+        "Awaiting approval": "Čaka na odobritev",
+        "Awaiting second approval": "Čaka na drugo odobritev",
+        "Destroyed": "Uničeno",
+        "Transferring": "Prenašanje",
+        "Transferred": "Preneseno",
+        "Partly failed": "Delno neuspešno",
+        "Stored": "Shranjeno",
+        "Destruction list": "Seznam za uničenje",
+        "Destruction list of %s": "Seznam za uničenje za %s"
     },
     "pluralForm": "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);",
     "plurals": {

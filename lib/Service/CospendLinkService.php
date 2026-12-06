@@ -786,9 +786,12 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return $link;
 		}
 
-		if ($link->getEntryType() === self::ENTRY_BILL && $link->getBillId() !== null) {
+		$isBill = ($link->getEntryType() === self::ENTRY_BILL && $link->getBillId() !== null);
+		if ($isBill === true) {
 			$this->refreshBillFields(link: $link, projectId: $projectId);
-		} else {
+		}
+
+		if ($isBill === false) {
 			$link->setName((string)($project['name'] ?? $link->getName()));
 		}
 

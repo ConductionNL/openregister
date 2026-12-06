@@ -107,8 +107,8 @@ class MagicFacetHandlerBucketLabelTest extends TestCase {
 			container: $container
 		);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		$method = new ReflectionMethod(MagicFacetHandler::class, 'getTermsFacet');
 		$method->setAccessible(true);
@@ -118,7 +118,7 @@ class MagicFacetHandlerBucketLabelTest extends TestCase {
 			(new TermsFacetTable(
 				'openregister_table_1_2',
 				[],
-				$this->createMock(Register::class),
+				new Register(),
 				$schema
 			))->forPropertyField($column)
 		);
@@ -249,8 +249,8 @@ class MagicFacetHandlerBucketLabelTest extends TestCase {
 
 		$tableConfigs = [];
 		foreach ($propertySets as $index => $properties) {
-			$schema = $this->createMock(Schema::class);
-			$schema->method('getProperties')->willReturn($properties);
+			$schema = new Schema();
+			$schema->setProperties($properties);
 			$tableConfigs[] = [
 				'tableName' => 'openregister_table_1_'.($index + 2),
 				'schema' => $schema,

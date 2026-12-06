@@ -164,6 +164,7 @@ final class DraftServiceTest extends TestCase {
 			'leading hyphen' => ['-update', $shape],
 			'empty' => ['', $shape],
 			'too long' => [str_repeat('a', 65), $shape],
+			'trailing newline' => ["update-1\n", $shape],
 		];
 	}
 

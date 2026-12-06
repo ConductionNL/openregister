@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode;
 /**
  * Reads, checks and renders a webhook trigger's declared response.
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+ * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
  */
 final class FlowWebhookResponse {
 
@@ -57,7 +57,7 @@ final class FlowWebhookResponse {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function declared(array $config): ?array {
 		$response = ($config[self::KEY] ?? null);
@@ -77,7 +77,7 @@ final class FlowWebhookResponse {
 	 *
 	 * @throws InvalidArgumentException When the status or headers are malformed.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function check(array $response): void {
 		$status = ($response['status'] ?? 200);
@@ -85,13 +85,25 @@ final class FlowWebhookResponse {
 			throw new InvalidArgumentException('A webhook response "status" must be a whole number from 200 to 599.');
 		}
 
-		$headers = ($response['headers'] ?? []);
+		self::checkHeaders(headers: ($response['headers'] ?? []));
+	}//end check()
+
+	/**
+	 * Refuse response headers that are not an object of header names to text values, or that set a reserved header.
+	 *
+	 * @param mixed $headers The declared headers.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the headers are malformed or reserved.
+	 */
+	private static function checkHeaders(mixed $headers): void {
 		if (is_array($headers) === false) {
 			throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
 		}
 
 		foreach ($headers as $name => $value) {
-			if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/', $name) !== 1 || is_scalar($value) === false) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/D', $name) !== 1 || is_scalar($value) === false) {
 				throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
 			}
 
@@ -99,7 +111,7 @@ final class FlowWebhookResponse {
 				throw new InvalidArgumentException(sprintf('A webhook response may not set the "%s" header.', $name));
 			}
 		}
-	}//end check()
+	}//end checkHeaders()
 
 	/**
 	 * Refuse a flow that declares a response but would be queued.
@@ -113,7 +125,7 @@ final class FlowWebhookResponse {
 	 *
 	 * @throws InvalidArgumentException Naming the trigger and the conflict.
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function refuseOnAsync(Flow $flow): void {
 		if (($flow->getExecutionMode() ?? Flow::MODE_ASYNC) === Flow::MODE_SYNC) {
@@ -145,7 +157,7 @@ final class FlowWebhookResponse {
 	 *
 	 * @return array{status: int, headers: array<string, string>, body: mixed}
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function render(array $response, FlowRun $run): array {
 		// `stopped` is how a run that reaches an end node finishes: deliberate, not an error.
@@ -180,7 +192,7 @@ final class FlowWebhookResponse {
 	 *
 	 * @return array{status: int, headers: array<string, string>, body: mixed}
 	 *
-	 * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
+	 * @spec openspec/specs/flow-webhook-delivery/spec.md#requirement-a-webhook-returns-a-result
 	 */
 	public static function failed(?FlowRun $run): array {
 		$body = ['error' => 'The flow did not finish.'];

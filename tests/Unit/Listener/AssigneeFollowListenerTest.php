@@ -96,8 +96,9 @@ class AssigneeFollowListenerTest extends TestCase {
 	 * @return AssigneeFollowListener
 	 */
 	private function makeListener(): AssigneeFollowListener {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn($this->properties);
+		$schema = new Schema();
+		$schema->setProperties($this->properties);
+
 
 		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);

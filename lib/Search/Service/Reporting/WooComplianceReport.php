@@ -579,7 +579,11 @@ class WooComplianceReport {
 		}
 
 		self::$tooi = [];
-		$document = json_decode((string)@file_get_contents(self::CATEGORY_VOCABULARY), true);
+		$document = [];
+		if (is_readable(self::CATEGORY_VOCABULARY) === true) {
+			$document = json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
+		}
+
 		foreach (($document['@graph'] ?? []) as $concept) {
 			$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
 			if (is_array($label) === true) {

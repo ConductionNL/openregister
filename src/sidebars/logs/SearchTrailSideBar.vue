@@ -216,7 +216,7 @@ import {
 					<NcSelect
 						id="activityPeriodSelect"
 						v-model="selectedActivityPeriod"
-						inputLabel="Selected Activity Period"
+						:inputLabel="t('openregister', 'Activity Period')"
 						:options="activityPeriodOptions"
 						:placeholder="t('openregister', 'Select period')"
 						@update:modelValue="loadActivityData">

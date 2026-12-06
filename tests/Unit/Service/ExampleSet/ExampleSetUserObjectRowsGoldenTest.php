@@ -185,7 +185,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 					$this->assertSame(['alice', 'o-1', 'r', 's', null], $args);
 					$this->assertInstanceOf(DateTime::class, $sighting->getLastSeenAt());
 					$this->assertSame('2025-03-04T05:06:07+00:00', $sighting->getLastSeenAt()->format('c'));
-					return $this->createMock(ObjectReadState::class);
+					return new ObjectReadState();
 				}
 
 				$this->assertSame(['bob', 'o-2', null, null, null], $args);
@@ -316,7 +316,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 		$entry  = ['user' => 'alice', 'objectUuid' => 'o-1'];
 		$states = $this->createMock(ObjectReadStateMapper::class);
 		$states->method('findOne')->willReturnOnConsecutiveCalls(
-			$this->createMock(ObjectReadState::class),
+			new ObjectReadState(),
 			null,
 			$this->throwException(new RuntimeException('x'))
 		);

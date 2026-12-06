@@ -9,7 +9,7 @@ import {
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="navigationStore.modal === 'importConfiguration'"
 		name="importConfiguration"
 		:title="t('openregister', 'Import Configuration')"
@@ -139,8 +139,8 @@ import {
 
 						<NcEmptyContent
 							v-else-if="hasSearched"
-							name="No configurations found"
-							description="Try adjusting your search terms or browse a different source.">
+							:name="t('openregister', 'No configurations found')"
+							:description="t('openregister', 'Try other search terms or another source.')">
 							<template #icon>
 								<Magnify :size="64" />
 							</template>
@@ -163,18 +163,18 @@ import {
 						<NcSelect
 							v-model="repoSource"
 							:options="['GitHub', 'GitLab']"
-							inputLabel="Source Platform" />
+							:inputLabel="t('openregister', 'Source platform')" />
 
 						<NcTextField
 							v-if="repoSource === 'GitHub'"
 							v-model="repoOwner"
-							label="Repository Owner"
+							:label="t('openregister', 'Repository owner')"
 							placeholder="e.g., ConductionNL" />
 
 						<NcTextField
 							v-if="repoSource === 'GitLab'"
 							v-model="repoNamespace"
-							label="Namespace"
+							:label="t('openregister', 'Namespace')"
 							placeholder="e.g., conduction" />
 
 						<NcTextField
@@ -199,7 +199,7 @@ import {
 							v-if="branches.length !== 0"
 							v-model="selectedBranch"
 							:options="branches"
-							inputLabel="Branch"
+							:inputLabel="t('openregister', 'Branch')"
 							@update:modelValue="fetchConfigurationFiles" />
 
 						<div v-if="configFiles.length > 0" class="filesGrid">
@@ -239,7 +239,7 @@ import {
 
 						<NcTextField
 							v-model="importUrl"
-							label="Configuration URL"
+							:label="t('openregister', 'Configuration URL')"
 							placeholder="https://example.com/config.json"
 							@update:modelValue="urlError = null" />
 
@@ -333,7 +333,7 @@ import {
 				v-if="syncEnabled"
 				v-model="syncInterval"
 				type="number"
-				label="Sync Interval (hours)"
+				:label="t('openregister', 'Sync interval (hours)')"
 				placeholder="24"
 				:min="1"
 				:max="168">
@@ -361,16 +361,16 @@ import {
 				{{ t('openregister', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -469,7 +469,7 @@ function branchOption(branch) {
 export default {
 	name: 'ImportConfiguration',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcLoadingIcon,
 		NcNoteCard,

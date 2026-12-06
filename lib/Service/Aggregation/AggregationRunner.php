@@ -544,6 +544,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveRunFilter(NamedAggregationRun $run): void {
 		$declared = $this->placeholders->resolveArray($run->getDeclaredFilter());
@@ -972,6 +974,9 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return AggregationQuery
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-boolean-filter-counts-what-the-list-endpoint-counts
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BooleanFilterValues is a stateless helper over its arguments; there is nothing to inject.
+	 * AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveAdhocQuery(AggregationQuery $query, Schema $schema): AggregationQuery {
 		return AggregationQuery::create(
@@ -2134,6 +2139,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param array<string, mixed> $entry The metric entry.
 	 *
 	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function metricEntryKey(array $entry): string {
 		$alias = ($entry['as'] ?? null);
@@ -2163,6 +2170,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return array<int, string> Ordered, de-duplicated group field names.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function resolveGroupFields(mixed $groupBy): array {
 		$fields = [];
@@ -2307,6 +2316,19 @@ class AggregationRunner implements AggregationRunnerInterface {
 			return self::reduceFromFirst(values: $numbers, reducer: fn (float $a, float $b) => min($a, $b));
 		}
 
+		return $this->dateExtremum(rows: $rows, field: $field, wantMax: $wantMax);
+	}//end extremum()
+
+	/**
+	 * The latest (max) or earliest (min) date in a column, as an ISO-8601 string when it is a DateTimeInterface.
+	 *
+	 * @param array<int, array<string, mixed>> $rows    Rows to read.
+	 * @param string                           $field   Column to read.
+	 * @param bool                             $wantMax True for the latest, false for the earliest.
+	 *
+	 * @return string|null The winning value as stored, or null when no value is a date.
+	 */
+	private function dateExtremum(array $rows, string $field, bool $wantMax): ?string {
 		$best      = null;
 		$bestStamp = null;
 		foreach ($rows as $row) {
@@ -2328,7 +2350,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		return $best;
-	}//end extremum()
+	}//end dateExtremum()
 
 	/**
 	 * A value's point in time in seconds (with fraction), when it is a date; null otherwise.
@@ -2350,7 +2372,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 		}
 
 		try {
-			$date = new \DateTimeImmutable(trim($value), new \DateTimeZone('UTC'));
+			$date = new DateTimeImmutable(trim($value), new DateTimeZone('UTC'));
 		} catch (\Exception $e) {
 			return null;
 		}
@@ -2460,6 +2482,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function criterionMatches(mixed $value, mixed $criterion): bool {
 		// `IS NULL` / `IS NOT NULL` / `{isnull: bool}`, the list endpoint's
@@ -2563,6 +2587,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * The implemented operators, each as a check of (row value, operand).
 	 *
 	 * @return array<string, \Closure(mixed, mixed): bool>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function operatorChecks(): array {
 		return $this->operatorChecks ??= [
@@ -2832,7 +2858,7 @@ class AggregationRunner implements AggregationRunnerInterface {
 	private function nativeQueryFor(NativeAggregationRequest $request, string $platform): ?NativeAggregationQuery {
 		$spec      = $request->spec;
 		$tableName = $this->magicMapper->getTableNameForRegisterSchema(register: $request->register, schema: $request->schema);
-		if ($tableName === null || $tableName === '') {
+		if ($tableName === '') {
 			return null;
 		}
 
@@ -3320,6 +3346,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function addNativeFilterPredicates(NativeAggregationQuery $query, array $filter): void {
 		foreach ($filter as $name => $value) {
@@ -3426,6 +3454,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param NativeOperatorTerm $term   The operator and its operand
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function addOperatorPredicate(NativeFilterColumn $target, NativeOperatorTerm $term): void {
 		if ($term->operator === 'in' || $term->operator === 'notIn') {
@@ -3840,6 +3870,8 @@ class AggregationRunner implements AggregationRunnerInterface {
 	 * @param NativeAggregationRequest $request The register, schema and aggregation asked.
 	 *
 	 * @return list<array{0: string, 1: array<string, mixed>}>|null Response key and native result per entry.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AggregationQuery is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function nativePerMetric(NativeAggregationRequest $request): ?array {
 		$spec = $request->spec;

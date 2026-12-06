@@ -26,7 +26,6 @@ use DateTime;
 use Exception;
 use OCP\App\IAppManager;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -49,13 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
  * @version  1.0.0
  */
 class FileVersioningHandler {
-	/**
-	 * Root folder for file access.
-	 *
-	 * @var IRootFolder
-	 */
-	private readonly IRootFolder $rootFolder;
-
 	/**
 	 * App manager to check if files_versions is enabled.
 	 *
@@ -98,7 +90,6 @@ class FileVersioningHandler {
 	) {
 		$this->userSession = $session->userSession;
 		$this->logger = $session->logger;
-		$this->rootFolder = $platform->rootFolder;
 		$this->appManager = $platform->appManager;
 		$this->container = $platform->container;
 	}//end __construct()

@@ -54,8 +54,8 @@ class TriggerCalendarNodeTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => ($uid === 'beheer' ? $this->createMock(IUser::class) : null));
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(
+		$schema = new Schema();
+		$schema->setProperties(
 			[
 				'einddatum' => ['type' => 'string', 'format' => 'date'],
 				'ondertekend' => ['type' => 'string', 'format' => 'date-time'],

@@ -10,7 +10,7 @@ import {
 
 <template>
 	<div>
-		<NcDialog
+		<CnDialog
 			v-if="navigationStore.modal === 'viewObject'"
 			:name="getModalTitle()"
 			size="large"
@@ -41,7 +41,7 @@ import {
 								<NcSelect
 									id="register-select"
 									v-model="selectedRegisterForNewObject"
-									inputLabel="Selected Register For New Object"
+									:inputLabel="t('openregister', 'Register')"
 									:options="availableRegisters"
 									label="title"
 									trackBy="id"
@@ -60,7 +60,7 @@ import {
 								<NcSelect
 									id="schema-select"
 									v-model="selectedSchemaForNewObject"
-									inputLabel="Selected Schema For New Object"
+									:inputLabel="t('openregister', 'Schema')"
 									:options="availableSchemas"
 									label="title"
 									trackBy="id"
@@ -922,7 +922,7 @@ import {
 								</div>
 								<NcEmptyContent
 									v-else
-									name="No files attached"
+									:name="t('openregister', 'No files attached')"
 									:description="
 										isNewObject
 											? 'Save the object first to attach files'
@@ -967,7 +967,7 @@ import {
 			</div>
 
 			<template #actions>
-				<CloseCancelButton label="Close" @click="closeModal" />
+				<CloseCancelButton :label="t('openregister', 'Close')" @click="closeModal" />
 				<NcButton
 					v-if="!isNewObject"
 					@click="
@@ -1003,12 +1003,13 @@ import {
 					}}
 				</NcButton>
 			</template>
-		</NcDialog>
+		</CnDialog>
 	</div>
 </template>
 
 <script>
 import { json, jsonParseLinter } from '@codemirror/lang-json'
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showWarning } from '@nextcloud/dialogs'
 import {
 	NcActionButton,
@@ -1017,7 +1018,6 @@ import {
 	NcCheckboxRadioSwitch,
 	NcCounterBubble,
 	NcDateTimePickerNative,
-	NcDialog,
 	NcEmptyContent,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1523,7 +1523,7 @@ export default {
 	name: 'ViewObject',
 	components: {
 		RecordTemplatePicker,
-		NcDialog,
+		CnDialog,
 		NcButton,
 		NcNoteCard,
 		NcCounterBubble,

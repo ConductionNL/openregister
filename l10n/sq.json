@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Numri i portit Zookeeper (opsional, parazgjedhur 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F PARALAJMËRIM FSHIRJEJE TË PËRHERSHME \\u26A0\\uFE0F\n\nJeni gati të FSHINI PËRGJITHMONË TË GJITHA objektet për skemën \"{schema}\":\n\n\\u2022 Objekte aktive: {active}\n\\u2022 Objekte të fshira butë: {deleted}\n\\u2022 Total: {total}\n\nKëto objekte do të hiqen plotësisht nga baza e të dhënave dhe NUK MUND TË RIKUPEROHEN.\n\nJeni absolutisht i sigurt?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F PARALAJMËRIM FSHIRJEJE TË PËRHERSHME \\u26A0\\uFE0F\n\nJeni gati të FSHINI PËRGJITHMONË {count} objekte të fshira butë për skemën \"{schema}\".\n\nKëto objekte do të hiqen plotësisht nga baza e të dhënave dhe NUK MUND TË RIKUPEROHEN.\n\nJeni absolutisht i sigurt?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n zë ende nuk ka hash",
-            "%n zëra ende nuk kanë hash"
-        ],
         "across {count} registers": "në {count} regjistra",
         "and accessible to all users in selected groups (or all users if no groups selected).": "dhe të arritshme për të gjithë përdoruesit në grupet e zgjedhura (ose të gjithë përdoruesit nëse nuk janë zgjedhur grupe).",
         "and add the files there.": "dhe shtoni skedarët atje.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Hapni Rrjedhat në meny",
         "Copied": "Kopjuar",
         "Creating…": "Duke krijuar…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekte"
-        ],
-        "_log_::_logs_": [
-            "regjistër aktiviteti",
-            "regjistra aktiviteti"
-        ],
-        "_file_::_files_": [
-            "skedar",
-            "skedarë"
-        ],
-        "_register_::_registers_": [
-            "regjistër",
-            "regjistra"
-        ],
-        "_schema_::_schemas_": [
-            "skemë",
-            "skema"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} skemë",
-            "{count} skema"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "mungon %n regjistër",
-            "mungojnë %n regjistra"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n është i vjetruar",
-            "%n janë të vjetruara"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n i deklaruar gjithsej",
-            "%n të deklaruara gjithsej"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} email",
-            "{count} email"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Fshi {count} objekt",
-            "Fshi {count} objekte"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekti u fshi me sukses",
-            "Objektet u fshinë me sukses"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Pastro {count} objekt nga baza e të dhënave",
-            "Pastro {count} objekte nga baza e të dhënave"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Ripristino {count} objekti",
-            "Ripristino {count} objekte"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "{count} objekt u ripristinua me sukses",
-            "{count} objekte u ripristinuan me sukses"
-        ],
         "A message identity the notification subsystem resolves.": "Një identitet mesazhi që e zgjidh sistemi i njoftimeve.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Rregulla të llogaritura të ditëve jo të punës. Lloji fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Lloji easter: {offset, name}, zhvendosje në ditë nga e diela e Pashkëve. Lloji observedShift: një datë fikse me shtyrje të detyrueshme.",
         "Date": "Data",
@@ -2904,10 +2840,6 @@
         "Open settings": "Hap cilësimet",
         "Add integration": "Shto integrim",
         "Last checked": "Kontrolluar së fundi",
-        "_%n day left_::_%n days left_": [
-            "Ka mbetur %n ditë",
-            "Kanë mbetur %n ditë"
-        ],
         "A date every year": "Një datë çdo vit",
         "Accept only the most specific value": "Prano vetëm vlerën më specifike",
         "Add a calendar": "Shto një kalendar",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Nëse kjo anketë po dërgohet.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Kush u përgjigj. Mungon krejtësisht në një anketë anonime, jo bosh.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Pse nuk u dërgua kurrë, me fjalë. Një gjendje e bllokuar pa arsye është një boshllëk që askush nuk mund ta shpjegojë.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n punë në sfond nuk regjistron asnjë rezultat, prandaj kjo listë nuk mund të tregojë si shkoi.",
-            "%n punë në sfond nuk regjistrojnë asnjë rezultat, prandaj kjo listë nuk mund të tregojë si shkuan."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n ka nevojë për një vështrim.",
-            "%n kanë nevojë për një vështrim."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n ngjarje platforme nuk ka tekst. Aktivizohet pa pasur çfarë të thotë.",
-            "%n ngjarje platforme nuk kanë tekst. Aktivizohen pa pasur çfarë të thonë."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Numëruar gjatë orës së fundit.",
-            "Numëruar gjatë %n orëve të fundit."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Një lidhje i jep dikujt pa llogari qasje në këtë objekt. Skadon në datën e zgjedhur dhe çdo përdorim regjistrohet.",
         "Access links": "Lidhje qasjeje",
         "Comment": "Koment",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Eksporti juaj i gjurmës së auditimit me %1$s regjistrime u ruajt në %2$s%3$s.",
         "Open Files": "Hap Skedarët",
         "Its ancestor %1$s has appraisal %2$s": "Paraardhësi i tij %1$s ka vlerësimin %2$s",
-        "Its ancestor %s could not be read": "Paraardhësi i tij %s nuk mund të lexohej"
+        "Its ancestor %s could not be read": "Paraardhësi i tij %s nuk mund të lexohej",
+        "OpenRegister operations": "Funksionimi i OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Vetëm administratorët shohin shifrat e funksionimit të OpenRegister.",
+        "Server errors in the last %s minutes": "Gabime serveri në %s minutat e fundit",
+        "no requests": "asnjë kërkesë",
+        "Average response time in the last %s minutes": "Koha mesatare e përgjigjes në %s minutat e fundit",
+        "No OpenRegister figures are available yet.": "Ende nuk ka shifra të OpenRegister.",
+        "OpenRegister error rate is over its alert threshold": "Shkalla e gabimeve të OpenRegister është mbi pragun e alarmit",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% e kërkesave në %2$s minutat e fundit dështuan me gabim serveri; pragu është %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Koha e përgjigjes së OpenRegister është mbi pragun e alarmit",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Koha e përgjigjes në përqindëshin e 95-të ishte %2$s ms në %1$s minutat e fundit; pragu është %3$s ms.",
+        "This file changed after it was published and is not served": "Ky skedar u ndryshua pas publikimit dhe nuk shërbehet",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skema \"%1$s\" u ndryshua në një mënyrë që mund të prishë përdorimin tuaj (versioni %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Një ndryshim i papajtueshëm në skemën \"%1$s\" u zbatua si versioni %2$s. Kontrolloni regjistrin e ndryshimeve para thirrjes suaj të ardhshme.",
+        "Note from the administrator: %s": "Shënim nga administratori: %s",
+        "Open changelog": "Hap regjistrin e ndryshimeve",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Pamjet tuaja të ruajtura dhe objektet që ndiqni. Vetë objektet mbeten te organizata juaj.",
+        "Scheduled report \"%s\"": "Raport i planifikuar \"%s\"",
+        "all schemas": "të gjitha skemat",
+        "Source: %1$s / %2$s.": "Burimi: %1$s / %2$s.",
+        "Schedule: %s.": "Planifikimi: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksporti (%1$s) e tejkalon kufirin prej %2$s MB për bashkëngjitjet e email-it dhe nuk u bashkëngjit. Në vend të kësaj u ruajt te Skedarët tuaj në Nextcloud në %3$s%4$s.",
+        "LICENSE_PLATE": "TARGA",
+        "New note on \"%1$s\"": "Shënim i ri te \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Shënim i ri te \"%1$s\" në regjistrin \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Raporti juaj i planifikuar \"%s\" u ekzekutua dhe dha %n rresht.",
+            "Raporti juaj i planifikuar \"%s\" u ekzekutua dhe dha %n rreshta."
+        ],
+        "_%n record_::_%n records_": [
+            "%n regjistrim",
+            "%n regjistrime"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategori"
+        ],
+        "Awaiting approval": "Në pritje të miratimit",
+        "Awaiting second approval": "Në pritje të miratimit të dytë",
+        "Destroyed": "Asgjësuar",
+        "Transferring": "Duke transferuar",
+        "Transferred": "Transferuar",
+        "Partly failed": "Dështoi pjesërisht",
+        "Stored": "Ruajtur",
+        "Destruction list": "Listë asgjësimi",
+        "Destruction list of %s": "Lista e asgjësimit e %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {

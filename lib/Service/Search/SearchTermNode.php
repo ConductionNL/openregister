@@ -137,11 +137,11 @@ final class SearchTermNode {
 	/**
 	 * Build a conjunction.
 	 *
-	 * @param SearchTermNode[] $children The operands.
+	 * @param SearchTermNode[] $children The operands, under any keys.
 	 *
-	 * @phpstan-param list<SearchTermNode> $children
+	 * @phpstan-param array<int, SearchTermNode> $children
 	 *
-	 * @psalm-param list<SearchTermNode> $children
+	 * @psalm-param array<int, SearchTermNode> $children
 	 *
 	 * @return self The `and` node, or the single child when there is only one.
 	 *
@@ -149,7 +149,7 @@ final class SearchTermNode {
 	 */
 	public static function all(array $children): self {
 		if (count($children) === 1) {
-			return $children[0];
+			return array_values($children)[0];
 		}
 
 		return new self(type: self::TYPE_AND, children: array_values($children), literal: new SearchTermLiteral());
@@ -158,11 +158,11 @@ final class SearchTermNode {
 	/**
 	 * Build a disjunction.
 	 *
-	 * @param SearchTermNode[] $children The operands.
+	 * @param SearchTermNode[] $children The operands, under any keys.
 	 *
-	 * @phpstan-param list<SearchTermNode> $children
+	 * @phpstan-param array<int, SearchTermNode> $children
 	 *
-	 * @psalm-param list<SearchTermNode> $children
+	 * @psalm-param array<int, SearchTermNode> $children
 	 *
 	 * @return self The `or` node, or the single child when there is only one.
 	 *
@@ -170,7 +170,7 @@ final class SearchTermNode {
 	 */
 	public static function any(array $children): self {
 		if (count($children) === 1) {
-			return $children[0];
+			return array_values($children)[0];
 		}
 
 		return new self(type: self::TYPE_OR, children: array_values($children), literal: new SearchTermLiteral());

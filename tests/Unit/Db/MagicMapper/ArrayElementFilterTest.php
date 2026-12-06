@@ -237,8 +237,9 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return string[]
 	 */
 	private function apply(array $query, bool $mayRead=true): array {
-		$schema = $this->createMock(originalClassName: Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
+
 		$this->captured = [];
 
 		$qb = $this->createMock(originalClassName: IQueryBuilder::class);

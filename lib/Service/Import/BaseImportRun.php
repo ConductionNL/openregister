@@ -101,6 +101,7 @@ class BaseImportRun {
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
 	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
 	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
+	 * @param BaseImportHistory|null          $history        Writes history tables onto the audit trail, or null where a test built the run without it.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -112,6 +113,7 @@ class BaseImportRun {
 		private readonly ImportPreviewRowMapperInterface $rows,
 		private readonly ?BaseImportViews $views=null,
 		private readonly ?BaseImportFiles $files=null,
+		private readonly ?BaseImportHistory $history=null,
 	) {
 	}//end __construct()
 
@@ -131,7 +133,8 @@ class BaseImportRun {
 	 * @throws InvalidArgumentException When the export cannot be read or staged.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
-	 * @spec openspec/changes/whole-base-import-matches-the-board/specs/data-import-export/spec.md#REQ-WBB-001
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) A failed copy is checked and answered; @ silences its warning.
 	 */
 	public function queue(
 		string $uid,
@@ -206,6 +209,7 @@ class BaseImportRun {
 	 * @return array<string, mixed> The completed or failed job.
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	public function run(array $job, ?IUser $user): array {
 		$path = (string) ($job['selection']['path'] ?? '');
@@ -238,10 +242,13 @@ class BaseImportRun {
 	 */
 	private function import(array $job, string $path, ?IUser $user): array {
 		$parameters = (array) ($job['parameters'] ?? []);
-		$set        = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
+		$read       = $this->planner->read(format: (string) $parameters['format'], filePath: $path);
 		if (($parameters['trial'] ?? false) === true) {
-			$set = $set->firstRows(limit: self::TRIAL_ROWS);
+			$read = $read->firstRows(limit: self::TRIAL_ROWS);
 		}
+
+		$history = BaseHistoryTables::detect(set: $read);
+		$set     = BaseHistoryTables::without(set: $read, history: $history);
 
 		$proposal   = self::withOverrides(
 			proposal: $this->planner->proposer()->propose(set: $set),
@@ -276,6 +283,10 @@ class BaseImportRun {
 			'tables'   => $tables,
 			'links'    => $proposal['outcomes'],
 		];
+		if ($history !== [] && $this->history !== null) {
+			$report['history'] = $this->writeHistory(read: $read, history: $history, pass: $pass, user: $user);
+		}
+
 		if (($parameters['views'] ?? false) === true && $this->views !== null) {
 			$report['views'] = $this->views->save(
 				set: $set,
@@ -287,6 +298,37 @@ class BaseImportRun {
 
 		return $report;
 	}//end import()
+
+	/**
+	 * Write each history table's rows onto the audit trail of the records they describe.
+	 *
+	 * @param BaseSet                                              $read    The base as read, history tables included.
+	 * @param array<string, array{parent: string, column: string}> $history The history tables found.
+	 * @param BaseImportPass                                       $pass    The pass that imported the parents.
+	 * @param IUser|null                                           $user    The importing user.
+	 *
+	 * @return list<array{table: string, parent: string, entries: int, skipped: int}>
+	 */
+	private function writeHistory(BaseSet $read, array $history, BaseImportPass $pass, ?IUser $user): array {
+		$outcomes = [];
+		foreach ($history as $name => $entry) {
+			$table = $read->table(name: (string) $name);
+			if ($table === null || $this->history === null) {
+				continue;
+			}
+
+			$outcomes[] = $this->history->write(
+				table: $table,
+				entry: $entry,
+				pass: $pass,
+				source: $read->source,
+				actorId: $user?->getUID(),
+				actorName: $user?->getDisplayName()
+			);
+		}
+
+		return $outcomes;
+	}//end writeHistory()
 
 	/**
 	 * The proposal with the administrator's changes to register and schema titles and slugs.
@@ -317,6 +359,18 @@ class BaseImportRun {
 		}
 
 		// A renamed schema keeps the references other schemas make to it.
+		return self::withRenamedReferences(proposal: $proposal, renamed: $renamed);
+	}//end withOverrides()
+
+	/**
+	 * The proposal with every `$ref` and `items.$ref` to a renamed schema pointing at its new slug.
+	 *
+	 * @param array<string, mixed>  $proposal The proposal.
+	 * @param array<string, string> $renamed  Old schema slug to new.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withRenamedReferences(array $proposal, array $renamed): array {
 		foreach ($proposal['schemas'] as $table => $schema) {
 			foreach ($schema['properties'] as $property => $definition) {
 				if (isset($definition['$ref']) === true) {
@@ -331,7 +385,7 @@ class BaseImportRun {
 		}
 
 		return $proposal;
-	}//end withOverrides()
+	}//end withRenamedReferences()
 
 	/**
 	 * Write the register and the schemas through the configuration import.
@@ -407,6 +461,7 @@ class BaseImportRun {
 	 * @param string         $path         The staged export, read for the attachments its archive holds.
 	 *
 	 * @return array<string, mixed> The table's outcome.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
 	 */
 	private function importTable(BaseImportPass $pass, string $table, bool $withDeferred, string $path=''): array {
 		$file = (string) tempnam(sys_get_temp_dir(), 'base-table');

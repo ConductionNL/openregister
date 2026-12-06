@@ -18,7 +18,6 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,7 +31,6 @@ class EmailsControllerTest extends TestCase {
 	private IRequest&MockObject $request;
 	private EmailService&MockObject $emailService;
 	private ObjectService&MockObject $objectService;
-	private IUserSession&MockObject $userSession;
 	private LoggerInterface&MockObject $logger;
 	private EmailsController $controller;
 	private EmailLinkService&MockObject $emailLinkService;
@@ -45,7 +43,6 @@ class EmailsControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->emailService = $this->createMock(EmailService::class);
 		$this->objectService = $this->createMock(ObjectService::class);
-		$this->userSession = $this->createMock(IUserSession::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->emailLinkService = $this->createMock(EmailLinkService::class);
 		$this->objectService->method('getCurrentSchemaEntity')->willReturn(new Schema());
@@ -62,7 +59,7 @@ class EmailsControllerTest extends TestCase {
 			new EmailsControllerServices(
 				new EmailsDomain($this->emailService, $this->emailLinkService),
 				new EmailsObjectAccess($this->objectService, $permissions),
-				new EmailsPlatform($this->userSession, $this->logger)
+				new EmailsPlatform($this->logger)
 			)
 		);
 	}
@@ -291,7 +288,7 @@ class EmailsControllerTest extends TestCase {
 			new EmailsControllerServices(
 				new EmailsDomain($this->emailService, $this->emailLinkService),
 				new EmailsObjectAccess($this->objectService, $this->createMock(PermissionHandler::class)),
-				new EmailsPlatform($this->userSession, $this->logger),
+				new EmailsPlatform($this->logger),
 				$threads
 			)
 		);

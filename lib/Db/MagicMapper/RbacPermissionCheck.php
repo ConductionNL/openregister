@@ -111,7 +111,7 @@ final class RbacPermissionCheck {
 	 * @return self This check.
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function forCaller(?string $userId, array $userGroups, ?bool $administrator=null): self {
 		$this->userId        = $userId;
@@ -156,7 +156,7 @@ final class RbacPermissionCheck {
 	 * @return bool Nextcloud's verdict when one was set, else whether the caller is in the `admin` group.
 	 *
 	 * @spec openspec/specs/rbac-zaaktype/spec.md
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function callerIsAdmin(): bool {
 		if ($this->administrator !== null) {

@@ -213,7 +213,7 @@ final class LifecycleStateValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private static function freezesObjectErrors(array $block, string $state): array {
 		if (array_key_exists('freezesObject', $block) === false || is_bool($block['freezesObject']) === true) {

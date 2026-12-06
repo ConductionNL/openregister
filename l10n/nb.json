@@ -2585,10 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Zookeeper-portnummer (valgfritt, standard er 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ADVARSEL OM PERMANENT SLETTING \\u26A0\\uFE0F\n\nDu er i ferd med å PERMANENT slette ALLE objekter for skjema \"{schema}\":\n\n\\u2022 Aktive objekter: {active}\n\\u2022 Myk-slettede objekter: {deleted}\n\\u2022 Total: {total}\n\nDisse objektene vil bli fullstendig fjernet fra databasen og KAN IKKE gjenopprettes.\n\nEr du helt sikker?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ADVARSEL OM PERMANENT SLETTING \\u26A0\\uFE0F\n\nDu er i ferd med å PERMANENT slette {count} myk-slettede objekter for skjema \"{schema}\".\n\nDisse objektene vil bli fullstendig fjernet fra databasen og KAN IKKE gjenopprettes.\n\nEr du helt sikker?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n oppføring har ennå ingen hash",
-            "%n oppføringer har ennå ingen hash"
-        ],
         "across {count} registers": "across {count} registers",
         "and accessible to all users in selected groups (or all users if no groups selected).": "og tilgjengelig for alle brukere i valgte grupper (eller alle brukere hvis ingen grupper er valgt).",
         "and add the files there.": "og legg til filene der.",
@@ -2756,66 +2752,6 @@
         "Open Flows in the menu": "Åpne Flyter i menyen",
         "Copied": "Kopiert",
         "Creating…": "Oppretter…",
-        "_object_::_objects_": [
-            "objekt",
-            "objekter"
-        ],
-        "_log_::_logs_": [
-            "logg",
-            "logger"
-        ],
-        "_file_::_files_": [
-            "fil",
-            "filer"
-        ],
-        "_register_::_registers_": [
-            "register",
-            "registre"
-        ],
-        "_schema_::_schemas_": [
-            "skjema",
-            "skjemaer"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} skjema",
-            "{count} skjemaer"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "%n register mangler",
-            "%n registre mangler"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n er utdatert",
-            "%n er utdaterte"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n erklært totalt",
-            "%n erklært totalt"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} e-post",
-            "{count} e-poster"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Slett {count} objekt",
-            "Slett {count} objekter"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Objekt vellykket slettet",
-            "Objekter vellykket slettet"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Tøm {count} objekt fra database",
-            "Tøm {count} objekter fra database"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Gjenopprett {count} objekt",
-            "Gjenopprett {count} objekter"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Vellykket gjenopprettet {count} objekt",
-            "Vellykket gjenopprettet {count} objekter"
-        ],
         "A message identity the notification subsystem resolves.": "A message identity the notification subsystem resolves.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.",
         "Date": "Date",
@@ -2904,10 +2840,6 @@
         "Open settings": "Åpne innstillinger",
         "Add integration": "Legg til integrasjon",
         "Last checked": "Sist kontrollert",
-        "_%n day left_::_%n days left_": [
-            "%n dag igjen",
-            "%n dager igjen"
-        ],
         "A date every year": "En dato hvert år",
         "Accept only the most specific value": "Godta bare den mest spesifikke verdien",
         "Add a calendar": "Legg til en kalender",
@@ -3260,22 +3192,6 @@
         "Whether this survey is being sent.": "Om denne spørreundersøkelsen sendes ut.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Hvem som svarte. Helt fraværende på en anonym spørreundersøkelse, ikke tom.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Hvorfor det aldri ble sendt, i ord. En tilstand blokkert uten årsak er et hull ingen kan forklare.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n bakgrunnsjobb registrerer ikke noe utfall, så denne listen kan ikke vise hvordan det gikk.",
-            "%n bakgrunnsjobber registrerer ikke noe utfall, så denne listen kan ikke vise hvordan de gikk."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n må ses på.",
-            "%n må ses på."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n plattformhendelse har ingen tekst. Den utløses uten noe å si.",
-            "%n plattformhendelser har ingen tekst. De utløses uten noe å si."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Talt over den siste timen.",
-            "Talt over de siste %n timene."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "En lenke gir noen uten konto tilgang til dette objektet. Den utløper på valgt dato, og hver bruk registreres.",
         "Access links": "Tilgangslenker",
         "Comment": "Kommentar",
@@ -3314,7 +3230,52 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Eksporten av revisjonssporet med %1$s oppføringer er lagret i %2$s%3$s.",
         "Open Files": "Åpne Filer",
         "Its ancestor %1$s has appraisal %2$s": "Den overordnede %1$s har vurderingen %2$s",
-        "Its ancestor %s could not be read": "Den overordnede %s kunne ikke leses"
+        "Its ancestor %s could not be read": "Den overordnede %s kunne ikke leses",
+        "OpenRegister operations": "OpenRegister-drift",
+        "Only administrators see the OpenRegister operations figures.": "Bare administratorer ser driftstallene for OpenRegister.",
+        "Server errors in the last %s minutes": "Serverfeil de siste %s minuttene",
+        "no requests": "ingen forespørsler",
+        "Average response time in the last %s minutes": "Gjennomsnittlig svartid de siste %s minuttene",
+        "No OpenRegister figures are available yet.": "Det finnes ingen tall fra OpenRegister ennå.",
+        "OpenRegister error rate is over its alert threshold": "Feilraten i OpenRegister er over varslingsgrensen",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% av forespørslene de siste %2$s minuttene feilet med en serverfeil; grensen er %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Svartiden i OpenRegister er over varslingsgrensen",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Svartiden ved 95. persentil var %2$s ms de siste %1$s minuttene; grensen er %3$s ms.",
+        "This file changed after it was published and is not served": "Denne filen er endret etter publisering og leveres ikke",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Skjemaet \"%1$s\" er endret på en måte som kan ødelegge bruken din av det (versjon %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "En bakoverinkompatibel endring av skjemaet \"%1$s\" er tatt i bruk som versjon %2$s. Sjekk endringsloggen før neste kall.",
+        "Note from the administrator: %s": "Merknad fra administratoren: %s",
+        "Open changelog": "Åpne endringslogg",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Dine lagrede visninger og objektene du følger. Selve objektene blir værende hos organisasjonen din.",
+        "Scheduled report \"%s\"": "Planlagt rapport \"%s\"",
+        "all schemas": "alle skjemaer",
+        "Source: %1$s / %2$s.": "Kilde: %1$s / %2$s.",
+        "Schedule: %s.": "Tidsplan: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Eksporten (%1$s) overskrider grensen på %2$s MB for e-postvedlegg og ble ikke lagt ved. Den er i stedet lagret i Nextcloud-filene dine under %3$s%4$s.",
+        "LICENSE_PLATE": "SKILTNUMMER",
+        "New note on \"%1$s\"": "Nytt notat om \"%1$s\"",
+        "New note on \"%1$s\" in register \"%2$s\"": "Nytt notat om \"%1$s\" i registeret \"%2$s\"",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Den planlagte rapporten din \"%s\" ble kjørt og leverte %n rad.",
+            "Den planlagte rapporten din \"%s\" ble kjørt og leverte %n rader."
+        ],
+        "_%n record_::_%n records_": [
+            "%n post",
+            "%n poster"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n kategori",
+            "%n kategorier"
+        ],
+        "Awaiting approval": "Venter på godkjenning",
+        "Awaiting second approval": "Venter på andre godkjenning",
+        "Destroyed": "Kassert",
+        "Transferring": "Overfører",
+        "Transferred": "Overført",
+        "Partly failed": "Delvis mislyktes",
+        "Stored": "Lagret",
+        "Destruction list": "Kassasjonsliste",
+        "Destruction list of %s": "Kassasjonsliste for %s"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
