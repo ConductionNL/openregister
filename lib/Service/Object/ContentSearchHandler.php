@@ -599,7 +599,7 @@ class ContentSearchHandler {
 		}
 
 		$chunkHits = $this->chunkMapper->searchByKeyword(
-			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, allowUnrankedFallback: true)
+			search: new KeywordChunkSearch(query: $term, limit: self::CHUNK_CANDIDATE_LIMIT, unrankedFallback: true)
 		);
 
 		$owners = [];

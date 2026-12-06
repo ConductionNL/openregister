@@ -122,7 +122,7 @@ class AnonymiseWithProfileTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $mapper,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logs,
+				anonymisationLogs: $logs,
 				fileSettings: new FileSettingsHandler($appConfig)
 			),
 			logger: $this->createMock(LoggerInterface::class)

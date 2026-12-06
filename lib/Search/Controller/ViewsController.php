@@ -99,7 +99,7 @@ class ViewsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
 		$this->viewService             = $services->viewService;
-		$this->viewPresentation = $services->viewPresentationService;
+		$this->viewPresentation = $services->viewPresentation;
 		$this->logger                  = $services->logger;
 		$this->viewers                 = $services->viewers;
 	}//end __construct()

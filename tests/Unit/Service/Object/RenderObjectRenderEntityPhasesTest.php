@@ -132,7 +132,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			enrichers: new \OCA\OpenRegister\Service\Object\RenderEnrichers(
 				translations: new \OCA\OpenRegister\Service\Object\RenderTranslations(
 					translationHandler: $this->translationHandler,
-					translationStatusService: ($completeness ?? $this->translationStatus),
+					translationStatus: ($completeness ?? $this->translationStatus),
 					translationMapper: $this->createMock(TranslationMapper::class),
 					languageService: $this->createMock(LanguageService::class)
 				),
@@ -145,7 +145,7 @@ class RenderObjectRenderEntityPhasesTest extends TestCase {
 			),
 			runtime: new \OCA\OpenRegister\Service\Object\RenderRuntime(
 				logger: $this->logger,
-				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryptionHandler: null, lensResolver: $lens, archivalReading: new \OCA\OpenRegister\Service\Archival\RecordArchivalReading(logger: $this->logger)),
+				extensions: new \OCA\OpenRegister\Service\Object\RenderReadExtensions(objectSourceRegistry: null, fieldEncryption: null, lensResolver: $lens, archivalReading: new \OCA\OpenRegister\Service\Archival\RecordArchivalReading(logger: $this->logger)),
 				request: $request,
 				container: $container
 			),

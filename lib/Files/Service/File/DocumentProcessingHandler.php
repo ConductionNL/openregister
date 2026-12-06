@@ -1166,7 +1166,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->anonymisationLogMapper === null) {
+		if ($this->redaction->anonymisationLogs === null) {
 			return;
 		}
 
@@ -1204,7 +1204,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		$entity->setCreated(new DateTime());
 
 		try {
-			$this->redaction->anonymisationLogMapper->insert(entity: $entity);
+			$this->redaction->anonymisationLogs->insert(entity: $entity);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'DocumentProcessingHandler: AnonymisationLog persistence failed',
