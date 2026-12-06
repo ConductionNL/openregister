@@ -118,8 +118,8 @@ class FileSidebarServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testGetObjectsForFileSkipsRegistersWithNoSchemas(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([]);
+		$register = new Register();
+		$register->setSchemas([]);
 
 		$this->registerMapper->method('findAll')->willReturn([$register]);
 

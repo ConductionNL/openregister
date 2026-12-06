@@ -146,8 +146,8 @@ final class ConnectionReportPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderReadsBoundedRows(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([4, 5]);
+		$register = new Register();
+		$register->setSchemas([4, 5]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->with('integriq', false, false)->willReturn($register);
 		$schema = $this->createMock(Schema::class);
