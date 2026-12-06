@@ -153,3 +153,4 @@
 - 2026-12-06T15:12:17Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13325 (ee3480b3; SyncRecordMapperTombstonesTest 6: markTombstones latest-record rule, revive, 500 chunks; 7/7 mutations caught) [skip ci]
 - 2026-12-06T15:13:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13326 (1643f258; FileDigestAndTimeTrackerLinkMappersTest 5; 5/5 mutations caught) [skip ci]
 - 2026-12-06T15:14:07Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13328 (92ae7505; StateHistoryAndImportPreviewRowReadsTest 3; 5/5 mutations caught) [skip ci]
+- 2026-12-06T15:15:23Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13331 (8fb61b05; WebhookMapperEnabledReadsTest 5; 5/5 mutations caught) [skip ci]
