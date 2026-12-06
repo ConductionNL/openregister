@@ -25,3 +25,4 @@
 - 2026-12-06T18:24:11Z START OVERFLOW pipelinq dependabot #3961 (dialogs 8, the last fleet app off the move; live-3 has not touched it) branch app-lane/live-7/dialogs-8-pipelinq
 - 2026-12-06T18:24:20Z SKIP pipelinq #3961: lease live-pipelinq-dialogs-8 held by b-pipelinq-20261206T182151 since 18:21Z (active); nothing touched
 - 2026-12-06T18:24:31Z RUN END live-7 run 3: nextcloud-vue#3126 (dialogs 8 toast squared, coordinator DECISION 17:53:43Z) -> MERGE PLEASE. Own scope (opencatalogi keepiq hermiq integriq): no openspec/changes commit since 17:40Z, nothing fully ticked, open live tasks still BLOCKED-EXTERNAL / NEEDS-DEMO-HOST / hydra / CI e2e. Overflow candidate pipelinq #3961 already leased by b-pipelinq. hermiq #1186 (external dompurify bump) is superseded by dompurify ^3.5.0 on development, left open (not ours to close). Leases released.
+- 2026-12-06T18:25:04Z MERGED nextcloud-vue#3126 (f509cedd by rubenvdlinde, coordinator queue): dialogs 8 toast squared
