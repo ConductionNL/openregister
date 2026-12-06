@@ -2578,3 +2578,21 @@ opencatalogi#3594
 shillinq#3644
 nextcloud-vue#3135 commented
 dossiq#8600 commented
+openregister#11900 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#11917 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13398 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13445 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13500 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13505 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13506 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13507 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13508 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13509 coordinator merged cloud 2026-12-06T20:56:16Z
+openregister#13510 coordinator merged cloud 2026-12-06T20:56:16Z
+decidiq#2749 coordinator merged cloud 2026-12-06T20:56:16Z
+stackiq#2446 coordinator merged cloud 2026-12-06T20:56:16Z
+dossiq#8605 coordinator merged cloud 2026-12-06T20:56:16Z
+versioniq#962 already merged cloud 2026-12-06T20:56:16Z
+openregister#13499 already merged cloud 2026-12-06T20:56:16Z
+openregister#13501 commented
+decidiq#2750 commented
