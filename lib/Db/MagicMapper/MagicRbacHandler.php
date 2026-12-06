@@ -371,7 +371,7 @@ class MagicRbacHandler implements RelatedRowRbacInterface {
 	 *
 	 * @return bool True only when the schema declares `onUndecidable: open`.
 	 *
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-schema-declares-what-an-undecidable-access-question-means
 	 */
 	private function undecidableAdmits(Schema $schema, string $action, ?string $userId, string $error): bool {
 		if ((new UndecidablePosture())->admits(authorization: $schema->getAuthorization()) === false) {
