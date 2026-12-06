@@ -257,4 +257,22 @@ class CalendarEventsControllerTest extends TestCase {
 		$response = $this->controller->destroy('r', 's', 'id', 'event.ics');
 		$this->assertSame(200, $response->getStatus());
 	}
+
+	public function testIndexListsTheLinkedEventsWithTheirCount(): void {
+		$this->calendarLinkService->expects($this->once())->method('getLinkedEvents')->with(self::OBJ_UUID)
+			->willReturn([['uid' => 'e-1'], ['uid' => 'e-2']]);
+
+		$response = $this->controller->index('1', '2', self::OBJ_UUID);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['results' => [['uid' => 'e-1'], ['uid' => 'e-2']], 'total' => 2], $response->getData());
+	}
+
+	public function testIndexOfAnObjectThatDoesNotExistIs404(): void {
+		$this->calendarLinkService->method('getLinkedEvents')
+			->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+
+		$response = $this->controller->index('1', '2', self::OBJ_UUID);
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'Object not found'], $response->getData());
+	}
 }
