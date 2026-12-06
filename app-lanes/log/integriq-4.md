@@ -77,3 +77,4 @@ DONE
 - 2026-12-06T20:23:40Z MERGED (coordinator 20:23Z) pipelinq#4694. Still open: dossiq#8575 #8560 (MERGE PLEASE).
 - 2026-12-06T20:24:07Z START OVERFLOW portaliq/count-nouns-word-forms pass 2 (heatmap '({samples} samples)') branch app-lane/integriq-4/count-nouns-word-forms-portaliq-2 (lease overflow-portaliq-count-nouns-word-forms-2)
 - 2026-12-06T20:24:07Z PR OVERFLOW portaliq#3890 (local green; MERGE PLEASE queued). portaliq src otherwise clean of '(s)' / '{n} <nouns>' t() strings.
+- 2026-12-06T20:25:05Z MERGED dossiq#8560. dossiq#8575 dirty again after it: development merged in (key-wise driver, no conflict), l10n gates + 42 vitest files green, pushed; MERGE PLEASE stands (last open PR of this lane).
