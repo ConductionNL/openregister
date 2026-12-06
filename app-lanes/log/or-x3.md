@@ -92,3 +92,4 @@
 - 2026-12-06T07:57:55Z MERGED OVERFLOW openregister#12935 (490915b6): LifecycleEdgesOptionsCheck direct (19 tests, 8/8 mutations). Never-named tail closed: what no test names now is interfaces, *FieldTypes maps, a marker interface and TrailRetentionTrait (covered by TrailRetentionWritesGoldenTest) [skip ci]
 - 2026-12-06T08:00:29Z MERGED OVERFLOW openregister#12940 (c6ff3a87): PerformerTyping (7 tests, 10/10) + FlowNodeTypeRewrite (4 tests, 6/7, survivor equivalent) direct; lib/Repair now has no public method no test calls [skip ci]
 - 2026-12-06T08:02:09Z migrations + never-named-tail sub-leases released (done). START OVERFLOW openregister/unit-test-coverage lib/Files: public methods no test calls (sub-lease overflow-openregister-unit-test-coverage-files-direct-or-x3) branch app-lane/or-x3/utc-files-direct-N [skip ci]
+- 2026-12-06T08:03:57Z MERGED OVERFLOW openregister#12945 (426a5d2f): OfficePartSurgery direct (8 tests on real XML, 11/11 mutations) [skip ci]
