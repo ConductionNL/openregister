@@ -307,7 +307,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->signIn('cora', ['coordinators']);
 		$this->rules(verbs: ['read' => true, 'assign' => true, 'update' => false], authorization: ['assign' => ['coordinators']]);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$this->ownerWriter->expects($this->once())->method('writeOwner')->with($this->anything(), new OwnerAssignment('uuid-1', 'carol'));
 
 		$outcome = $this->assignToCarol();
@@ -335,7 +335,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 			)
 			->willReturn(true);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 
 		$this->assertSame('alice', $this->assignToCarol()['previousOwner']);
 	}//end testTheRuleAskedIsAssignOnTheRecord()
@@ -460,7 +460,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->permissions->expects($this->never())->method('resolveAuthorization');
 		$this->permissions->expects($this->never())->method('hasPermission');
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 
 		$this->assertSame('carol', $this->assignToCarol()['newOwner']);
 	}//end testAnAdministratorStillAssignsWithoutTheVerbDeclared()
@@ -497,7 +497,7 @@ class ObjectOwnershipAssignVerbTest extends TestCase {
 		$this->rules(verbs: ['assign' => true, 'update' => false], authorization: ['assign' => ['coordinators']]);
 		$this->relatedFamily();
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$written = [];
 		$this->ownerWriter->method('writeOwner')->willReturnCallback(
 			static function ($table, OwnerAssignment $assignment) use (&$written): void {

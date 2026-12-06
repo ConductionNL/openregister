@@ -183,7 +183,7 @@ class EntryMentionServiceTest extends TestCase {
 	}
 
 	private function allowRead(bool $allowed): void {
-		$this->schemaMapper->method('find')->willReturn($this->createMock(Schema::class));
+		$this->schemaMapper->method('find')->willReturn(new Schema());
 		$this->permissions->method('hasPermission')->willReturn($allowed);
 	}
 

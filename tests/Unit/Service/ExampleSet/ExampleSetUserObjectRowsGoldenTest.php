@@ -316,7 +316,7 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 		$entry  = ['user' => 'alice', 'objectUuid' => 'o-1'];
 		$states = $this->createMock(ObjectReadStateMapper::class);
 		$states->method('findOne')->willReturnOnConsecutiveCalls(
-			$this->createMock(ObjectReadState::class),
+			new ObjectReadState(),
 			null,
 			$this->throwException(new RuntimeException('x'))
 		);

@@ -225,7 +225,7 @@ class ObjectServiceScopeContextGoldenTest extends TestCase
         $resolver = $this->createMock(RegisterScopedSchemaResolver::class);
         $resolver->expects($this->never())->method('resolveSchemaWithin');
         $handler = $this->createMock(GetObject::class);
-        $handler->method('findSilent')->willReturn($this->createMock(\OCA\OpenRegister\Db\ObjectEntity::class));
+        $handler->method('findSilent')->willReturn(new \OCA\OpenRegister\Db\ObjectEntity());
 
         $service = $this->serviceWith(
             [

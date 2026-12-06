@@ -1369,7 +1369,7 @@ class RegistersControllerTest extends TestCase {
 
 	public function testImportCsvWithSchemaSuccess(): void {
 		$register = $this->createRealRegister(1, 'Test');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->request->method('getUploadedFile')->willReturn([
 			'name' => 'data.csv',
@@ -2317,7 +2317,7 @@ class RegistersControllerTest extends TestCase {
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setSlug('zaak');
 
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->exportService->expects($this->once())
@@ -2364,7 +2364,7 @@ class RegistersControllerTest extends TestCase {
 	public function testRollbackImportSoftDeletesTheJobsObjectsForAnAdmin(): void {
 		$this->stubParams(['importJobId' => 'job-1']);
 
-		$auditRow = $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+		$auditRow = new \OCA\OpenRegister\Db\AuditTrail();
 		$this->auditTrailMapper->method('findByImportJobId')->willReturn([$auditRow]);
 
 		$this->importService->expects($this->once())

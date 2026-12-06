@@ -566,7 +566,7 @@ class SchemaDerivedToolProviderTest extends TestCase {
 						&& $invocation->about == new AuditedObject(null, 1, null, null);
 				})
 			)
-			->willReturn($this->createMock(AuditTrail::class));
+			->willReturn(new AuditTrail());
 
 		$this->expectException(RuntimeException::class);
 		$provider->invokeTool('pipelinq.lead.delete', ['id' => 'uuid-3']);

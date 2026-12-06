@@ -56,7 +56,7 @@ class ToolInvocationAuditCharacterisationTest extends TestCase
         $mapper = $this->createMock(AuditTrailMapperInterface::class);
         $mapper->expects($this->once())->method('recordToolInvocation')->with(
             new ToolInvocation('app.tool', hash('sha256', '{"a":1}'), ['isError' => false, 'n' => 1], new AuditedObject(4, 7, null, 'obj-1'))
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $runner = new ToolInvocationAudit($mapper, $this->createMock(LoggerInterface::class), 'Src');
         $result = $runner->run(
@@ -87,7 +87,7 @@ class ToolInvocationAuditCharacterisationTest extends TestCase
                 ['isError' => true, 'errorClass' => RuntimeException::class, 'message' => 'boom'],
                 new AuditedObject(null, null, null, null)
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $runner = new ToolInvocationAudit($mapper, $this->createMock(LoggerInterface::class), 'Src');
 
