@@ -21,3 +21,5 @@
 - 2026-12-06T12:23:59Z MERGED hermiq#2227 chat-translate-a-recording ticked and ARCHIVED, parity dm-speech-translate built
 - 2026-12-06T14:25:26Z TAKEOVER stale lease live-hermiq-live-2 from session-20261206T112532-488dba28 (silent since 12:23Z)
 - 2026-12-06T14:25:26Z START live-2 run (session-20261206T142517-4101c0f6): repos hermiq, keepiq; remaining live tasks
+- 2026-12-06T14:48:38Z LIVE hermiq/tools-browser-and-computer-use browser session: agent with the 4 browser tools over /api/mcp/run, code-sandbox browser (Chromium) behind egress proxy + PDP on NC34+PG16: httpbin.org/forms/post filled and submitted after per-action approvals, httpbin echoed every field; example.com refused not_allowlisted. Found: governed MCP transport built the invoker without the conversation, so every browser/research call there said no_conversation
+- 2026-12-06T14:48:38Z MERGED hermiq#2228 (d30a1b3b) fix + browser-session task ticked; Windows click stays open (BLOCKED-EXTERNAL row exists)
