@@ -254,9 +254,7 @@ class SaveObjectDeepTest extends TestCase {
 	 * Creates a mock Register using getMockBuilder for __call magic methods.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;

@@ -232,7 +232,7 @@ class SaveObjectRetentionResolutionTest extends TestCase {
 	 */
 	public function testCreationAppliesArchivalMetadataThroughInjectedContainer(): void {
 		$schema = $this->emptySchema();
-		$register = $this->getMockBuilder(Register::class)->onlyMethods([])->getMock();
+		$register = new Register();
 		$register->setId(1);
 		$register->setSlug('test');
 

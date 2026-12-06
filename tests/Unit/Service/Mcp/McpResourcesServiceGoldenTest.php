@@ -114,14 +114,10 @@ class McpResourcesServiceGoldenTest extends TestCase {
 	 * @return Register
 	 */
 	private function register(int $id, array $schemas): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getSchemas'])
-			->addMethods(['getId', 'getTitle'])
-			->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn('Register '.$id);
-		$register->method('getSchemas')->willReturn($schemas);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle('Register '.$id);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end register()
 
