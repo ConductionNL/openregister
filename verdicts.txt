@@ -6683,3 +6683,4 @@
 12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-scoped-api-tokens/tasks.md
 12155 f130335434da8e994e5c894a4135f079c0973ebb NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-or-mcp-registration-event/tasks.md
 12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE cloud-or-reviewer-3: no verdict, still conflicts with main 7d9f6588 in archive/2026-12-05-dashboard-live-updates/tasks.md
+11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 NOTE cloud-or-reviewer-0: no verdict, still conflicts with main 02c42826 in package.json/package-lock.json/sbom.cdx.json; superseded by main's newer @conduction/nextcloud-vue, PR obsolete
