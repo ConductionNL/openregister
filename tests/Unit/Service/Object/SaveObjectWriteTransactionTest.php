@@ -285,8 +285,8 @@ final class SaveObjectWriteTransactionTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $translations,
-						translationProjectionService: $this->createMock(TranslationProjectionService::class),
-						translationStatusService: $this->createMock(TranslationStatusService::class)
+						sourceLanguages: $this->createMock(TranslationProjectionService::class),
+						translationStatus: $this->createMock(TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

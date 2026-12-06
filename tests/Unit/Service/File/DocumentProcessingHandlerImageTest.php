@@ -130,7 +130,7 @@ final class DocumentProcessingHandlerImageTest extends TestCase {
 			redaction: new DocumentRedactionServices(
 				entityRelationMapper: $this->relations,
 				sanitizer: $sanitizer,
-				anonymisationLogMapper: $logMapper,
+				anonymisationLogs: $logMapper,
 				images: $images
 			),
 			logger: $this->createMock(LoggerInterface::class)

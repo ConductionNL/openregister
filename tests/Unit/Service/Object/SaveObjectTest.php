@@ -176,9 +176,9 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryptionHandler: null
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
+						fieldEncryption: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
@@ -1657,8 +1657,8 @@ class SaveObjectTest extends TestCase {
 		// member arm of the gate is closed and this test isolates the ADMIN arm.
 		//
 		// Named arguments: this lineage's SaveObject constructor grew several
-		// required dependencies (translationProjectionService,
-		// translationStatusService, folderManagementHandler) after wave-12 was
+		// required dependencies (sourceLanguages,
+		// translationStatus, folderManagementHandler) after wave-12 was
 		// branched, so the positional list wave-12 shipped would now bind
 		// arguments to the wrong parameters. Binding by name keeps this fixture
 		// correct regardless of constructor order.
@@ -1698,8 +1698,8 @@ class SaveObjectTest extends TestCase {
 					),
 					values: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers(
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
-						translationProjectionService: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
-						translationStatusService: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
+						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
+						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

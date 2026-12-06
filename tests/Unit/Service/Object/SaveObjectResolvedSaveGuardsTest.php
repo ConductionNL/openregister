@@ -97,8 +97,8 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 			$handler,
 			new SaveObjectValueHandlers(
 				translationHandler: $translations,
-				translationProjectionService: $this->createMock(originalClassName: SourceLanguagesInterface::class),
-				translationStatusService: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
+				sourceLanguages: $this->createMock(originalClassName: SourceLanguagesInterface::class),
+				translationStatus: $this->createMock(originalClassName: DerivedTranslationsInterface::class)
 			)
 		);
 		$mapper = $this->createMock(MagicMapperInterface::class);

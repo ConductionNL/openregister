@@ -163,6 +163,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       LongVariable baseline entry is gone (`BackendState::$recognitionEnabled`, JSON key unchanged): baseline 64 -> 63. The main
       leg is still red past the baseline (~1,700: StaticAccess ~930, CouplingBetweenObjects ~280, BooleanArgumentFlag 170,
       ExcessiveClassComplexity ~140, TooManyMethods ~110); a burn-down per rule of its own.
+      Progress (or-x14, 6 Dec run 3): LongVariable past the baseline 23 -> 13. The constructor-bundle fields renamed to the
+      name of what they hold (SaveObjectValueHandlers `sourceLanguages`/`translationStatus`/`fieldEncryption`, RenderTranslations
+      `translationStatus`, RenderReadExtensions `fieldEncryption`, DocumentRedactionServices `anonymisationLogs`,
+      EntityRecognitionBackends `anonymiser`, CompanyLookupControllerServices `openCorporates`, ViewsControllerServices
+      `viewPresentation`) and KeywordChunkSearch `unrankedFallback`. All are in-process DTOs autowired by type; no JSON or
+      route key changes. Left (13): the sanitization report value objects and PdfRedaction, whose property names are the report's JSON keys.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
