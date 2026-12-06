@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Sync;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 
 use OCA\OpenRegister\Db\MappingMapper;
 use OCA\OpenRegister\Db\Source;

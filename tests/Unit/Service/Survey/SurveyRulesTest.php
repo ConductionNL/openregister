@@ -20,7 +20,7 @@ declare(strict_types=1);
  * @spec openspec/specs/survey-object/spec.md
  */
 
-namespace Unit\Service\Survey;
+namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Survey\FatigueLimit;

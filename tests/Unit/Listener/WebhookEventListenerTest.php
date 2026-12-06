@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Db\Application;

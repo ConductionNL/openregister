@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File;
+namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCP\IGroupManager;
 use OCA\OpenRegister\Service\File\FileSession;

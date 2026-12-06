@@ -4,7 +4,7 @@
  * Unit tests for ManifestController.
  *
  * @category Test
- * @package  Unit\Controller
+ * @package  OCA\OpenRegister\Tests\Unit\Controller
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -13,7 +13,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ManifestController;
 use OCA\OpenRegister\Service\ManifestService;

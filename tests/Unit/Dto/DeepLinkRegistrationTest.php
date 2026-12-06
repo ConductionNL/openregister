@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Dto;
+namespace OCA\OpenRegister\Tests\Unit\Dto;
 
 use OCA\OpenRegister\Dto\DeepLinkRegistration;
 use PHPUnit\Framework\TestCase;

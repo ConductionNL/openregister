@@ -55,7 +55,7 @@ class MigratedSqliteDatabase {
 		'select', 'from', 'where', 'andWhere', 'orWhere', 'orderBy', 'addOrderBy',
 		'setMaxResults', 'setFirstResult', 'groupBy', 'createNamedParameter', 'createFunction',
 		'expr', 'func', 'executeQuery', 'getSQL', 'insert', 'setValue', 'executeStatement', 'getLastInsertId',
-		'update', 'set',
+		'update', 'set', 'selectAlias', 'innerJoin',
 	];
 
 	/**
@@ -66,7 +66,7 @@ class MigratedSqliteDatabase {
 	/**
 	 * Function-builder methods rendered as SQL. Everything else throws.
 	 */
-	private const BRIDGED_FUNC = ['lower'];
+	private const BRIDGED_FUNC = ['lower', 'min', 'count'];
 
 	private Connection $connection;
 
@@ -153,8 +153,10 @@ class MigratedSqliteDatabase {
 	 * @return IDBConnection
 	 */
 	public function idbConnection(): IDBConnection {
-		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform']);
+		$db = self::mock(test: $this->test, class: IDBConnection::class, bridged: ['getQueryBuilder', 'escapeLikeParameter', 'getDatabasePlatform', 'tableExists']);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
+		// Only the tables this database was created with exist.
+		$db->method('tableExists')->willReturnCallback(fn (string $table): bool => $this->connection->createSchemaManager()->tablesExist([self::unprefix($table)]));
 		// The SQLite platform, so platform-aware SQL (LikeOperator) is built as on a server.
 		$db->method('getDatabasePlatform')->willReturnCallback(fn (): object => $this->connection->getDatabasePlatform());
 		// As Nextcloud's Connection::escapeLikeParameter().
@@ -305,9 +307,25 @@ class MigratedSqliteDatabase {
 			);
 		}
 
+		$qb->method('selectAlias')->willReturnCallback(
+			function ($select, string $alias) use ($inner, $qb) {
+				$inner->addSelect(self::sql($select) . ' AS ' . $alias);
+				return $qb;
+			}
+		);
+		$qb->method('innerJoin')->willReturnCallback(
+			function (string $fromAlias, string $join, string $alias, $condition = null) use ($inner, $qb) {
+				$inner->innerJoin($fromAlias, self::unprefix($join), $alias, (string) self::sql($condition));
+				return $qb;
+			}
+		);
 		$qb->method('expr')->willReturn($expr);
 		$func = self::mock(test: $this->test, class: IFunctionBuilder::class, bridged: self::BRIDGED_FUNC);
 		$func->method('lower')->willReturnCallback(fn ($x) => self::func(call: 'LOWER(' . self::sql(value: $x) . ')'));
+		$func->method('min')->willReturnCallback(fn ($x) => self::func(call: 'MIN(' . self::sql(value: $x) . ')'));
+		$func->method('count')->willReturnCallback(
+			fn ($count = '', $alias = '') => self::func(call: 'COUNT(' . ((string) self::sql(value: $count) === '' ? '*' : self::sql(value: $count)) . ')' . ($alias === '' ? '' : ' AS ' . $alias))
+		);
 		$qb->method('func')->willReturn($func);
 		$qb->method('createNamedParameter')->willReturnCallback(
 			fn ($value, $type = IQueryBuilder::PARAM_STR) => self::parameter($inner->createNamedParameter($value, $type))

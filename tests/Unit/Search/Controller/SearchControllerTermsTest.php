@@ -6,7 +6,7 @@
  * Test class for the SearchController to verify search functionality.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Controller
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
@@ -17,7 +17,7 @@
  * @link https://OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Tests\Unit;
+namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\SearchController;
 use OCA\OpenRegister\Service\ObjectService;
@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit
  */
-class SearchControllerTest extends TestCase {
+class SearchControllerTermsTest extends TestCase {
 
 	/**
 	 * Test search with single search term

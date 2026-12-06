@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\TenantDirectory;
@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Unit tests for OrganisationController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
@@ -1261,7 +1261,7 @@ class OrganisationControllerTest extends TestCase {
 			->method('findListByName')
 			->with('Search', new ListQuery(50, 0))
 			->willReturn([$org]);
-		$this->organisationMapper->method('findAll')->willReturn([]);
+		$this->organisationMapper->expects($this->never())->method('findAll');
 
 		$this->request->method('getParam')
 			->willReturnMap([

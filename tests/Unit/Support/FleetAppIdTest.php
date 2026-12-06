@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Support;
+namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Support\FleetApp\FleetAppClass;
 use OCA\OpenRegister\Support\FleetApp\FleetAppPath;

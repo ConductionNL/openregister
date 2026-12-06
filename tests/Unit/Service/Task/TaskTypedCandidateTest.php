@@ -25,7 +25,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Task;
+namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\TaskAct;
 use OCA\OpenRegister\Db\Task;

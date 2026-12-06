@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Support\AdminFollowsGroups;
 use Exception;
@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * Tests cover the main CRUD methods and error handling.
  * ObjectsController is very large, so we focus on the key public methods.
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class ObjectsControllerTest extends TestCase {
 	use AdminFollowsGroups;

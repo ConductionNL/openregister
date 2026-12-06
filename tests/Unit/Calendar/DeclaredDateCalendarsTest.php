@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\Calendar\ObjectDateEventBuilder;
 use Psr\Container\ContainerInterface;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\NamedUserScope;
+use OCA\OpenRegister\Kernel\Contracts\NamedUserScopeInterface;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -502,6 +503,64 @@ class DeclaredDateCalendarsTest extends TestCase {
 		);
 
 		$this->assertSame([], $calendars->searchResults($scope, new CalendarSearchQuery('', [], null, null)));
+	}
+
+	/**
+	 * A blank or unreadable timerange bound limits nothing; a readable one still does.
+	 *
+	 * @return void
+	 */
+	public function testABlankOrUnreadableTimerangeBoundLimitsNothing(): void {
+		$this->termEngineMovesDeadlinesTwoDays();
+		$this->listable['alice'] = [
+			$this->object('z1', 'Bezwaar A', '2026-10-01'),
+			$this->object('z2', 'Bezwaar B', '2026-10-15'),
+		];
+		$calendar = $this->schemaCalendar('principals/users/alice');
+
+		$all = ['openregister-9-z1-beslistermijn@openregister.app', 'openregister-9-z2-beslistermijn@openregister.app'];
+		$this->assertSame($all, array_column($calendar->search('', [], ['timerange' => ['start' => '  ', 'end' => 'geen datum']]), 'id'));
+		$this->assertSame($all, array_column($calendar->search('', [], ['timerange' => ['start' => 20261010, 'end' => null]]), 'id'));
+		$this->assertSame(
+			['openregister-9-z2-beslistermijn@openregister.app'],
+			array_column($calendar->search('', [], ['timerange' => ['start' => '2026-10-10', 'end' => 'geen datum']]), 'id')
+		);
+		$this->assertSame(
+			['openregister-9-z1-beslistermijn@openregister.app'],
+			array_column($calendar->search('', [], ['timerange' => ['start' => 'geen datum', 'end' => '2026-10-10']]), 'id')
+		);
+	}
+
+	/**
+	 * A saved calendar view without a name is called OpenRegister.
+	 *
+	 * @return void
+	 */
+	public function testACalendarViewWithoutANameIsCalledOpenRegister(): void {
+		$view = new View();
+		$view->setId(8);
+		$view->setName('   ');
+		$view->setPresentation(['viewType' => 'calendar']);
+		$this->views->method('findAll')->willReturn([$view]);
+
+		$calendars = $this->calendars->viewCalendars('principals/users/alice');
+
+		$this->assertCount(1, $calendars);
+		$this->assertSame('OpenRegister', $calendars[0]->getDisplayName());
+	}
+
+	/**
+	 * A view listing that does not answer a list gives no view calendars.
+	 *
+	 * @return void
+	 */
+	public function testAViewListingThatIsNotAListGivesNoCalendars(): void {
+		$scope = $this->createMock(NamedUserScopeInterface::class);
+		$scope->method('run')->willReturn(null);
+		$calendars = new DeclaredDateCalendars($this->feed, $scope, $this->views, $this->userManager, new VeventSearchShape(), $this->logger);
+		$this->logger->expects($this->never())->method('warning');
+
+		$this->assertSame([], $calendars->viewCalendars('principals/users/alice'));
 	}
 
 	/**

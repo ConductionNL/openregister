@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Listener;
+namespace OCA\OpenRegister\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Listener\NativeFlowTriggerListener;
 use OCA\OpenRegister\Service\Flow\FlowTriggerService;

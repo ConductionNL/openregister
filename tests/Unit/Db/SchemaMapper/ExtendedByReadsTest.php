@@ -40,6 +40,8 @@ class ExtendedByReadsTest extends TestCase
             ['id' => 5, 'uuid' => 'u-plain', 'slug' => 'plain'],
             ['id' => 6, 'uuid' => 'u-odd', 'slug' => 'odd', 'any_of' => 'not json'],
             ['id' => 7, 'uuid' => 'u-twice', 'slug' => 'twice', 'all_of' => '["base"]', 'one_of' => '["1"]'],
+            ['id' => 8, 'uuid' => 'u-inline', 'slug' => 'inline', 'all_of' => '[{"properties": {"kind": {"default": "base"}}}]'],
+            ['id' => 9, 'uuid' => 'u-numbered', 'slug' => 'numbered', 'all_of' => '[2]'],
         ];
         foreach ($rows as $row) {
             $this->database->insert(self::TABLE, $row);
@@ -56,8 +58,15 @@ class ExtendedByReadsTest extends TestCase
         $found = $this->reads()->referencing(['base', 'u-base', '1']);
         sort($found);
 
-        // Schema u-staff names base only through a $ref path; the text match wants the quoted identifier itself.
-        $this->assertSame(['u-either', 'u-person', 'u-twice'], $found);
+        // Schema u-staff names base only through a $ref path; u-inline only carries "base" as a default value.
+        $this->assertSame(['u-either', 'u-person', 'u-staff', 'u-twice'], $found);
+    }
+
+    public function testReferencingReadsEntriesAsReverseMapDoes(): void
+    {
+        $this->assertSame(['u-staff', 'u-either', 'u-numbered'], $this->reads()->referencing(['person', 'u-person', '2']));
+        $this->assertSame([], $this->reads()->referencing(['kind']));
+        $this->assertSame([], $this->reads()->referencing(['schemas']), 'only the last $ref segment names a parent');
     }
 
     public function testReferencingMatchesWholeQuotedIdentifiersOnly(): void
@@ -80,7 +89,7 @@ class ExtendedByReadsTest extends TestCase
         $this->assertSame(
             [
                 1 => ['u-person', 'u-staff', 'u-either', 'u-twice'],
-                2 => ['u-staff', 'u-either'],
+                2 => ['u-staff', 'u-either', 'u-numbered'],
             ],
             $map
         );

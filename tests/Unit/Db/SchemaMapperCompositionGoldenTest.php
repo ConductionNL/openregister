@@ -268,7 +268,14 @@ class SchemaMapperCompositionGoldenTest extends TestCase {
 	}//end testPropertySourceMatchesGolden()
 
 	public function testExtendedByMatchesGolden(): void {
-		$found = [['uuid' => 'a'], ['uuid' => null], ['uuid' => 'b']];
+		$found = [
+			['id' => 1, 'uuid' => 'a', 'slug' => 'a', 'all_of' => '["s"]', 'one_of' => null, 'any_of' => null],
+			['id' => 2, 'uuid' => null, 'slug' => 'n', 'all_of' => '["u"]', 'one_of' => null, 'any_of' => null],
+			['id' => 3, 'uuid' => 'b', 'slug' => 'b', 'all_of' => null, 'one_of' => '[{"$ref":"#/components/schemas/u"}]', 'any_of' => null],
+			['id' => 4, 'uuid' => 'c', 'slug' => 'c', 'all_of' => '[5]', 'one_of' => null, 'any_of' => null],
+			['id' => 6, 'uuid' => 'd', 'slug' => 'd', 'all_of' => '[{"properties":{"x":{"default":"s"}}}]', 'one_of' => null, 'any_of' => null],
+			['id' => 8, 'uuid' => 'e', 'slug' => 'e', 'all_of' => null, 'one_of' => null, 'any_of' => '[{"$ref":"seven"}]'],
+		];
 		$cases = [
 			'known uuid and slug' => [[$found], [self::known(5, 'u', 's')]],
 			'known uuid' => [[$found], [self::known(5, 'u', null)]],

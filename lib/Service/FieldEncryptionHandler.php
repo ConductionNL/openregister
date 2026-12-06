@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\FieldDecryptionException;
+use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 
@@ -53,7 +54,7 @@ use Psr\Log\LoggerInterface;
  *
  * @psalm-suppress UnusedClass
  */
-class FieldEncryptionHandler implements FieldEncryptionHandlerInterface {
+class FieldEncryptionHandler implements FieldEncryptionHandlerInterface, FieldEnvelopeOpenerInterface {
 	/**
 	 * Prefix that marks a stored value as an OpenRegister encryption envelope.
 	 *

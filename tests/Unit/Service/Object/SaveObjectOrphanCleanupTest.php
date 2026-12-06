@@ -815,8 +815,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testAStaleOrphanOfARefusedSaveIsNotDeletedByTheNextSave(): void {
 		$handler = $this->handler();
 		$this->stored = ['notes' => [self::ROW]];
-		(new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans')->setValue(
-			$handler,
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler)->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
@@ -826,15 +825,14 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 	public function testASettledOrphanIsNotDeletedAgain(): void {
 		$handler = $this->handler();
 		$settle = (new ReflectionClass(SaveObject::class))->getMethod('settleOrphans');
-		$pending = (new ReflectionClass(SaveObject::class))->getProperty('pendingOrphans');
-		$pending->setValue(
-			$handler,
+		$cascade = (new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($handler);
+		$cascade->pendingOrphans = (
 			[self::PARENT => [[[self::ROW], ['register' => new Register(), 'schema' => new Schema(), 'inverse' => 'incident', 'parent' => self::PARENT]]]]
 		);
 
 		$settle->invoke($handler, self::PARENT);
 
-		$this->assertSame([], $pending->getValue($handler));
+		$this->assertSame([], $cascade->pendingOrphans);
 	}
 
 	public function testAConsumerOfASharedRegisterDeletesNothing(): void {

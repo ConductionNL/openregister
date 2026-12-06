@@ -56,6 +56,10 @@ use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\CascadingHandler;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
+use OCA\OpenRegister\Service\Object\MergeHandler;
+use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -181,7 +185,12 @@ class ObjectServiceBulkDeleteTest extends TestCase {
 		$this->inject('objectMapper', $objectMapper);
 		$this->inject('schemaMapper', $schemaMapper);
 		$this->inject('registerMapper', $registerMapper);
-		$this->inject('deleteHandler', $this->deleteHandler);
+		$this->inject('removal', new ObjectRemovalServices(
+			deleteHandler: $this->deleteHandler,
+			cascadingHandler: $this->createMock(originalClassName: CascadingHandler::class),
+			mergeHandler: $this->createMock(originalClassName: MergeHandler::class),
+			migrationHandler: $this->createMock(originalClassName: MigrationHandler::class)
+		));
 		$this->inject('cacheHandler', $this->createMock(CacheHandler::class));
 		$this->inject('logger', $this->createMock(LoggerInterface::class));
 	}//end buildService()

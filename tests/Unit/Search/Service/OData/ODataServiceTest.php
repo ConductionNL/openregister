@@ -118,9 +118,10 @@ final class ODataServiceTest extends TestCase {
 			registers: $this->registers,
 			schemas: $this->schemas,
 			objects: $this->objects,
-			permissions: $this->permissions,
-			propertyRbac: $this->propertyRbac,
-			purposeGuard: $guard
+			permissions: new \OCA\OpenRegister\Service\Rbac\SchemaPermissionCheck($this->permissions),
+			propertyRbac: new \OCA\OpenRegister\Service\Rbac\PropertyReadRules($this->propertyRbac),
+			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks(),
+			purposeGuard: $guard === null ? null : new \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck($guard)
 		);
 	}
 

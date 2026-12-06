@@ -17,7 +17,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Notification;
+namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTime;
 use OCA\OpenRegister\Notifications\Db\NotificationDispatchLog;

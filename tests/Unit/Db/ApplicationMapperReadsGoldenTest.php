@@ -167,4 +167,58 @@ final class ApplicationMapperReadsGoldenTest extends TestCase {
 
 		$this->assertSame([], $this->queries);
 	}//end testRefusedReadsSendNoQuery()
+
+	/**
+	 * findAllBy() pages newest first, applies the known-column filters, then the organisation filter.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByPagesFiltersAndScopesToTheOrganisation(): void {
+		$this->results[] = [['id' => 3], ['id' => 2]];
+		$mapper = $this->mapper();
+
+		$found = $mapper->findAllBy(new ListQuery(limit: 10, offset: 20, filters: ['name' => 'Zaken', 'no_such_column' => 'x']));
+
+		$this->assertSame([3, 2], array_map(static fn ($app): int => $app->getId(), $found));
+		$this->assertSame(
+			'select(*) from(openregister_applications) setMaxResults(10) setFirstResult(20) orderBy(created, DESC) andWhere(eq(name, :p0)) executeQuery()',
+			$this->sql(0)
+		);
+		$this->assertSame(
+			[
+				'rbac read application after 0 queries',
+				'organisation filter after: select(*) from(openregister_applications) setMaxResults(10) setFirstResult(20) orderBy(created, DESC) andWhere(eq(name, :p0))',
+			],
+			$this->steps
+		);
+	}//end testFindAllByPagesFiltersAndScopesToTheOrganisation()
+
+	/**
+	 * An unbounded listing sets no row limit and starts at 0; findAll() without a limit is the same read.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByUnboundedSetsNoLimit(): void {
+		$this->mapper()->findAllBy(new ListQuery(limit: ListQuery::UNBOUNDED, offset: null));
+		$this->mapper()->findAll();
+
+		$this->assertStringContainsString('setMaxResults() setFirstResult(0)', $this->sql(0));
+		$this->assertSame($this->sql(0), $this->sql(1));
+	}//end testFindAllByUnboundedSetsNoLimit()
+
+	/**
+	 * A refused RBAC check stops findAllBy() before its query.
+	 *
+	 * @return void
+	 */
+	public function testFindAllByRefusedSendsNoQuery(): void {
+		try {
+			$this->mapper(refuse: true)->findAllBy(new ListQuery(limit: 5, offset: 0));
+			$this->fail('The read was let through.');
+		} catch (RuntimeException $e) {
+			$this->assertSame('refused', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->queries);
+	}//end testFindAllByRefusedSendsNoQuery()
 }//end class

@@ -27,7 +27,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Command;
+namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\RechainAuditTrailCommand;
 use OCA\OpenRegister\Service\AuditHashService;

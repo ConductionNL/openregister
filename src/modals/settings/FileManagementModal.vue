@@ -104,18 +104,57 @@ export default {
 		chunkBatchSizeHint,
 	},
 
+	watch: {
+		show: {
+			immediate: true,
+			/**
+			 * Read the stored settings each time the dialog opens.
+			 *
+			 * @param {boolean} open Whether the dialog is open
+			 */
+			handler(open) {
+				if (open) {
+					this.loadConfiguration()
+				}
+			},
+		},
+	},
+
 	methods: {
 		/**
-		 * @spec exclude Modal save plumbing — posts file-vectorization config to the settings endpoint.
+		 * The stored file vectorization switch and batch size, from the file settings.
+		 *
+		 * @spec exclude Modal load plumbing — reads the file settings the save below writes.
+		 */
+		async loadConfiguration() {
+			try {
+				const { data } = await axios.get(
+					generateUrl('/apps/openregister/api/v1/settings/files'),
+				)
+				if (typeof data?.vectorizationEnabled === 'boolean') {
+					this.config = {
+						...this.config,
+						vectorizationEnabled: data.vectorizationEnabled,
+						batchSize: data.batchSize ?? this.config.batchSize,
+					}
+				}
+			} catch {
+				// Unreadable settings leave the dialog's defaults in place.
+			}
+		},
+
+		/**
+		 * @spec exclude Modal save plumbing — patches the two file settings this dialog edits.
 		 */
 		saveConfiguration() {
 			return saveSettings(this, {
 				send: () =>
-					axios.post(
-						generateUrl(
-							'/apps/openregister/api/v1/settings/file-vectorization',
-						),
-						this.config,
+					axios.patch(
+						generateUrl('/apps/openregister/api/v1/settings/files'),
+						{
+							vectorizationEnabled: this.config.vectorizationEnabled,
+							batchSize: this.config.batchSize,
+						},
 					),
 				done: this.t(
 					'openregister',

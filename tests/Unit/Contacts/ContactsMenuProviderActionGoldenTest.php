@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @license  EUPL-1.2
  */
 
-namespace Unit\Contacts;
+namespace OCA\OpenRegister\Tests\Unit\Contacts;
 
 use OCA\OpenRegister\Contacts\ContactsMenuProvider;
 use OCA\OpenRegister\Contacts\Support\ContactsMenuPlatform;

@@ -22,7 +22,7 @@
  * @spec openspec/specs/audit-hash-chain/spec.md
  */
 
-namespace Unit\Repair;
+namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
 use OCA\OpenRegister\Service\AuditHashService;

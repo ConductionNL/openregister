@@ -10,7 +10,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Kernel\Contracts
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File\Pdf;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for {@see StructurePreservation}.
  */
-class StructurePreservationTest extends TestCase {
+class StructurePreservationFieldsTest extends TestCase {
 
 	/**
 	 * `jsonSerialize()` emits exactly the five contracted keys, with the

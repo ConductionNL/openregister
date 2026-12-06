@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Settings;
+namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
 use PHPUnit\Framework\Attributes\DataProvider;

@@ -1357,6 +1357,7 @@ Kernel/Contracts/ObjectReadCheckInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/RequestMetricsInterface.php,9,Kernel,Kernel,Kernel/Contracts/RequestMetricsInterface.php,0,,Kernel
 Kernel/Contracts/RegisterInterface.php,25,Kernel,Kernel,Kernel/Contracts/RegisterInterface.php,1,,Kernel
 Kernel/Contracts/ScheduledReportInterface.php,10,Kernel,Kernel,Kernel/Contracts/ScheduledReportInterface.php,0,,Kernel
+Kernel/Contracts/ScheduledTemplateReportInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ScheduledReportsInterface.php,15,Kernel,Kernel,Kernel/Contracts/ScheduledReportsInterface.php,0,,Kernel
 Kernel/Contracts/SchemaExplorationInterface.php,7,Kernel,Kernel,Kernel/Contracts/SchemaExplorationInterface.php,0,,Kernel
 Kernel/Contracts/SchemaInterface.php,75,Kernel,Kernel,Kernel/Contracts/SchemaInterface.php,1,,Kernel
@@ -5478,3 +5479,6 @@ Service/Lifecycle/LifecycleOffEdgeMarks.php,93,Service,Flows,Flows/Service/Lifec
 Service/Lifecycle/LifecycleOffEdgeMove.php,190,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeMove.php,0,,Processes
 Service/Lifecycle/LifecycleOffEdgeSubject.php,175,Service,Flows,Flows/Service/Lifecycle/LifecycleOffEdgeSubject.php,0,,Processes
 Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core
+Service/Rbac/SchemaPermissionCheck.php,,Service,,,,,Core
+Service/Rbac/PropertyReadRules.php,,Service,,,,,Core
+Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core

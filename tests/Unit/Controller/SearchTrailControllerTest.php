@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\SearchTrailController;
@@ -22,7 +22,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Unit tests for SearchTrailController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 class SearchTrailControllerTest extends TestCase {
 	private SearchTrailController $controller;

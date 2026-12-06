@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Search\Service\Aggregation;
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;

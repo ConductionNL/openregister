@@ -731,14 +731,14 @@ class SaveObjectDeepTest extends TestCase {
 	// ── clearAllCaches / cache management tests ─────────────────────────
 
 	public function testClearAllCaches(): void {
-		$this->setPrivateProperty('createdSubObjects', ['uuid' => ['data']]);
+		(new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects = ['uuid' => ['data']];
 		$this->setPrivateProperty('schemaCache', ['1' => $this->createMockSchema()]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister()]);
 		$this->setPrivateProperty('schemaReferenceCache', ['ref' => '1']);
 
 		$this->handler->clearAllCaches();
 
-		$this->assertEmpty($this->getPrivateProperty('createdSubObjects'));
+		$this->assertEmpty((new ReflectionClass(SaveObject::class))->getMethod('cascade')->invoke($this->handler)->createdSubObjects);
 		$this->assertEmpty($this->getPrivateProperty('schemaCache'));
 		$this->assertEmpty($this->getPrivateProperty('registerCache'));
 		$this->assertEmpty($this->getPrivateProperty('schemaReferenceCache'));

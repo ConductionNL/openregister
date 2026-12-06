@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Files\Db;
+namespace OCA\OpenRegister\Tests\Unit\Files\Db;
 
 use DateTime;
 use OCA\OpenRegister\Files\Db\AnonymisationLog;

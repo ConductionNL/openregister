@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
+use OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskServiceInterface;
 use OCA\OpenRegister\Service\Task\TaskState;
@@ -473,10 +473,10 @@ class ExampleSetTasks extends ExampleSetEngineRows {
 	/**
 	 * The writer of a task's copy in its assignee's calendar.
 	 *
-	 * @return TaskCalendarProjector
+	 * @return TaskCalendarCopyRemoverInterface
 	 */
-	private function projector(): TaskCalendarProjector {
-		return $this->container->get(TaskCalendarProjector::class);
+	private function projector(): TaskCalendarCopyRemoverInterface {
+		return $this->container->get(TaskCalendarCopyRemoverInterface::class);
 	}//end projector()
 
 	/**

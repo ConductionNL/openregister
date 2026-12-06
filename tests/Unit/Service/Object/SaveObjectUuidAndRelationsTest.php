@@ -7,7 +7,7 @@
  * in the SaveObject service.
  *
  * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\ObjectHandlers
+ * @package  OCA\OpenRegister\Tests\Unit\Service\Object
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2024 Conduction B.V.
@@ -18,7 +18,7 @@
  * @link https://www.OpenRegister.app
  */
 
-namespace OCA\OpenRegister\Tests\Unit\Service\ObjectHandlers;
+namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -59,7 +59,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  * - Cascading without inversedBy (ID storage cascading)
  * - Error handling and edge cases
  */
-class SaveObjectTest extends TestCase {
+class SaveObjectUuidAndRelationsTest extends TestCase {
 	/** @var SaveObject */
 	private SaveObject $saveObject;
 

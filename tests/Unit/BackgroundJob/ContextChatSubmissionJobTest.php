@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\BackgroundJob;
+namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\ContextChatSubmissionJob;
 use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;

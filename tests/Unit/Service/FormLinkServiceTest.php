@@ -15,7 +15,7 @@
  * install.
  *
  * @category Tests
- * @package  Unit\Service
+ * @package  OCA\OpenRegister\Tests\Unit\Service
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -23,7 +23,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use Exception;
 use OCA\OpenRegister\Db\FormLink;

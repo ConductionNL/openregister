@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Files\Service\File\Pdf;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * Fixtures are synthesised in-test (per the `pdf-anonymisation` change
  * convention — no binary blobs checked into the repo), mirroring
- * {@see \Unit\Service\File\Pdf\PdfTextReplacerTest::buildFixture()}'s
+ * {@see \OCA\OpenRegister\Tests\Unit\Service\File\Pdf\PdfTextReplacerTest::buildFixture()}'s
  * hand-built classic-xref shape, extended with a `/StructTreeRoot`,
  * `/MarkInfo` and N `/StructElem` objects for the tagged case.
  */
