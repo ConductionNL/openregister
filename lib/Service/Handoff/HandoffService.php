@@ -254,6 +254,8 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function execute(
 		string $register,
