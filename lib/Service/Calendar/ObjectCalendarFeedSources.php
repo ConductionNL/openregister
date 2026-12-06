@@ -28,28 +28,57 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\Db\ViewMapperInterface;
 use OCP\IUserManager;
+use Psr\Container\ContainerInterface;
 
 /**
  * The stores the object calendar feed reads from.
  *
  * Groups collaborators of {@see ObjectCalendarFeedService} so its constructor stays small;
  * the container autowires it.
+ *
+ * @spec openspec/specs/calendar-provider/spec.md
  */
 final class ObjectCalendarFeedSources {
 
 	/**
+	 * The object search path, resolved on first use.
+	 *
+	 * @var ObjectOperationsInterface|null
+	 */
+	private ?ObjectOperationsInterface $objects = null;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objects     The object search path, RBAC included.
-	 * @param SchemaMapperInterface     $schemas     The schema store.
-	 * @param ViewMapperInterface       $views       The saved-view store.
-	 * @param IUserManager              $userManager Resolves the principal a token names.
+	 * The object service comes from the container on first use, not here:
+	 * the platform calendar provider holds the feed, and Nextcloud builds
+	 * every calendar provider on every calendar listing. Building the object
+	 * service is ~10 ms of construction; only rendering a feed or searching
+	 * a calendar's events needs it.
+	 *
+	 * @param ContainerInterface    $container   Resolves the object search path, RBAC included.
+	 * @param SchemaMapperInterface $schemas     The schema store.
+	 * @param ViewMapperInterface   $views       The saved-view store.
+	 * @param IUserManager          $userManager Resolves the principal a token names.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectOperationsInterface $objects,
+		private readonly ContainerInterface $container,
 		public readonly SchemaMapperInterface $schemas,
 		public readonly ViewMapperInterface $views,
 		public readonly IUserManager $userManager,
 	) {
 	}//end __construct()
+
+	/**
+	 * The object search path, RBAC included.
+	 *
+	 * @return ObjectOperationsInterface The object operations.
+	 *
+	 * @spec openspec/specs/calendar-provider/spec.md
+	 */
+	public function objects(): ObjectOperationsInterface {
+		return $this->objects ??= $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 }//end class
