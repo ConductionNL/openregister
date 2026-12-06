@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Observability;
 
+use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -39,7 +40,7 @@ use Throwable;
  *
  * @spec openspec/changes/production-observability/specs/production-observability/spec.md#requirement-database-connection-monitoring
  */
-class DatabaseQueryTimer {
+class DatabaseQueryTimer implements QueryTimerInterface {
 
 	/**
 	 * The app config key holding the slow-query threshold in milliseconds.

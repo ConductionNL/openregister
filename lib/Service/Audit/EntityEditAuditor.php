@@ -43,7 +43,7 @@ use Symfony\Component\Uid\Uuid;
  * because the trail is append-only. A failed write is logged at ERROR and
  * never fails the edit, which has already been stored.
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
  */
 final class EntityEditAuditor {
 
@@ -94,7 +94,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, or 0 when the write failed.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function recordCreated(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
@@ -110,7 +110,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, 0 for no change or a failed write.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function recordUpdated(Schema|Register|OrganisationInterface $old, Schema|Register|OrganisationInterface $new): int {
 		$fields = $this->diff(old: $old->jsonSerialize(), new: $new->jsonSerialize());
@@ -138,7 +138,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, or 0 when the write failed.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function recordDeleted(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->identity(entity: $entity) + [
@@ -159,7 +159,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
 	 */
 	public function diff(array $old, array $new): array {
 		$fields = [];

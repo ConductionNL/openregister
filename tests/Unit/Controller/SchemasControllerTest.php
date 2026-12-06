@@ -496,7 +496,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager who is not an administrator may not let a rule cross organisations.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerWhoIsNotAnAdminCannotAddACrossOrganisationMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -514,7 +514,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A schema manager may change the other rules and keep a marker an administrator set.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAManagerMayChangeOtherRulesAndKeepAMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -530,7 +530,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who holds read and update cannot give another group delete; nothing is stored.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -553,7 +553,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Adding a group to a role in the schema's role matrix grants the actions the register defines for that role.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testASchemaRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -577,7 +577,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager who is not an administrator cannot hand on manage.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAManagerCannotGrantManage(): void {
 		$this->currentUserIsAdmin = false;
@@ -595,7 +595,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A grant within the manager's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAGrantWithinTheEditorsRightsIsStored(): void {
 		$this->currentUserIsAdmin = false;
@@ -611,7 +611,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A manager may save a block that already names a right they lack, as long as the save adds nothing.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedGrantTheEditorLacksIsKept(): void {
 		$this->currentUserIsAdmin = false;
@@ -628,7 +628,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may grant an action they are not listed for.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRules(): void {
 		$this->heldActions = [];
@@ -643,7 +643,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An administrator may add the marker.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnAdministratorMayAddACrossOrganisationMarker(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -657,7 +657,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema is held to the same rule.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadByAManagerWhoIsNotAnAdminCannotAddTheMarker(): void {
 		$this->currentUserIsAdmin = false;
@@ -675,7 +675,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot give a right the uploader does not hold.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUploadBeyondTheUploadersRightsIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -697,7 +697,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A marker sent as JSON text is judged as the block the entity would store.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAMarkerSentAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -714,7 +714,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An external grant sent as JSON text meets the same refusal as the array form.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnExternalGrantSentAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -730,7 +730,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Publishing a draft that holds a marker as JSON text is refused, and the draft stays.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testPublishingADraftWithAMarkerAsJsonTextIsRefused(): void {
 		$this->currentUserIsAdmin = false;
@@ -746,7 +746,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Other spellings of a guarded key reach nothing through an upload.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotStoreAGuardedFieldUnderAnotherSpelling(): void {
 		$this->currentUserIsAdmin = false;
@@ -775,7 +775,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload over an existing schema cannot move it, whichever user sends it.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadCannotMoveASchemaToAnotherOrganisationOrOwner(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -798,7 +798,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A new schema uploaded by an administrator keeps the organisation the document names.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testANewUploadKeepsItsOrganisation(): void {
 		$this->request->method('getParams')->willReturn([]);
@@ -820,7 +820,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -837,7 +837,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * An upload meets the external-grant refusal in the JSON text form too.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function testAnUploadWithAnExternalGrantAsJsonTextIsRefused(): void {
 		$schema = $this->managedSchema(read: [self::PLAIN_RULE]);
@@ -879,7 +879,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: an owning app set to refuse blocks a schema change that breaks its published form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateIsRefusedWhenAnOwningAppRefusesTheBreak(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -904,7 +904,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * Decision 179: a save that breaks a published form goes ahead, and the response lists the unpublished form.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testUpdateListsTheFormsItUnpublished(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -927,7 +927,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A dependent-form check that cannot be built is logged, not read as "no forms affected".
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testAFailingDependentFormCheckIsLogged(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');

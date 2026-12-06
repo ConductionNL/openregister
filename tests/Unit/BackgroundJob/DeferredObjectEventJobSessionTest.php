@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -119,7 +120,8 @@ class DeferredObjectEventJobSessionTest extends TestCase {
 				)
 			),
 			new DeferredObjectEventActor($session, $users),
-			new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger())
+			new DeferredObjectEventPlatform($this->createMock(IEventDispatcher::class), new NullLogger()),
+			$this->createMock(DeferredEventSnapshots::class)
 		);
 
 		$method = new \ReflectionMethod(DeferredObjectEventJob::class, 'run');

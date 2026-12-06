@@ -190,7 +190,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @return ObjectDateEvents|null The events, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		try {

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use RuntimeException;
  * stretching one is the caller's work, and the parameters it used go in the
  * header it passes.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 class EncryptedSetWriter {
 
@@ -56,7 +56,7 @@ class EncryptedSetWriter {
 	 * @throws InvalidArgumentException When the key is not 32 bytes or is not the key the header names.
 	 * @throws RuntimeException When the output cannot be written.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's named constructor and key checks are pure functions of their arguments.
 	 */

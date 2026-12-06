@@ -51,6 +51,8 @@ use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\Files\File;
+use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IConfig;
@@ -421,7 +423,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws ConnectionReportForbiddenException When the caller is not an administrator.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function assertMayChangeKind(ScheduledReport $report, array $data, ReportCaller $caller): void {
 		if ($caller->isAdmin === true) {
@@ -616,7 +618,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function validateConnectionHealth(array $data): void {
 		if (empty($data['name']) === true) {
@@ -648,8 +650,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws InvalidArgumentException When it is not valid.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function validateTemplateReport(array $data): void {
 		if (empty($data['name']) === true) {
@@ -675,8 +678,9 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function applyKind(ScheduledReport $report, array $data): void {
 		$kind = (string)($data['kind'] ?? ConnectionReportKind::EXPORT);
@@ -1245,7 +1249,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @throws RuntimeException When the kind is not wired in, or integriq is not installed.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function runConnectionReport(ScheduledReport $report): array {
 		if ($this->connectionReports === null) {
@@ -1394,7 +1398,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @param ScheduledReport $report The report.
 	 *
 	 * @return string
-	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as ConnectionReportKind::options() is for its kind.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ScheduledTemplateReport::options() is the kind's pure option validator, as
+	 *                                                                          ConnectionReportKind::options() is for its kind.
 	 */
 	private function buildFilename(ScheduledReport $report): string {
 		if ($report->getKindOrDefault() === ConnectionReportKind::CONNECTION_HEALTH) {
@@ -1457,12 +1462,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @param ScheduledReportRun $run The run, with its export and filename.
 	 *
-	 * @return \OCP\Files\Node|null The file it wrote, so the export run can name it. Without a file id
-	 *                              the sweep has nothing to delete and the retention is a label on a row.
+	 * @return File The file it wrote, so the export run can name it. Without a file id
+	 *              the sweep has nothing to delete and the retention is a label on a row.
 	 *
 	 * @throws RuntimeException When the delivery folder is rejected or the user folder is unavailable.
 	 */
-	private function deliverToFiles(ScheduledReportRun $run): ?\OCP\Files\Node {
+	private function deliverToFiles(ScheduledReportRun $run): File {
 		$filename = $run->filename;
 		try {
 			$userFolder = $this->rootFolder->getUserFolder(userId: $run->owner->getUID());
@@ -1484,8 +1489,16 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
 			$existing->putContent(data: $run->bytes());
 
 			// The node is RETURNED rather than discarded so the run can name
@@ -1756,7 +1769,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return array<string,string> Email address => display name.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
 	 */
 	private function configuredRecipients(ScheduledReportRun $run, array $configured): array {
 		if ($this->adminRecipients !== null) {
@@ -1827,7 +1840,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return IL10N|null
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private function mailL10n(IUser $owner): ?IL10N {
 		if ($this->l10nFactory === null) {
@@ -1850,7 +1863,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function rendered(?IL10N $l10n, string $text, array $parameters): string {
 		if ($l10n !== null) {
@@ -1870,7 +1883,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/tasks.md#2.5
+	 * @spec openspec/changes/archive/2026-12-05-platform-provided-capabilities/tasks.md#2.5
 	 */
 	private static function renderedCount(?IL10N $l10n, array $forms, int $count, array $parameters): string {
 		if ($l10n !== null) {

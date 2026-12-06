@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\Object\VerbListing;
  * handler's verdict cache is cleared around each pass so neither answer is
  * served from the other.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
  */
 class TokenGrantPreview {
 
@@ -65,7 +65,7 @@ class TokenGrantPreview {
 	 *         Per verb the two answers; `expired` when the token would be refused at
 	 *         use whatever the verbs say; `empty` when the grant permits nothing.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 	 */
 	public function preview(TokenGrant $grant, Schema $schema, ObjectEntity $object, DateTimeInterface $now): array {
 		$listing = new VerbListing(schema: $schema, object: $object);

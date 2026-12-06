@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Source;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use stdClass;
 
 /**
  * REST/OpenRegister transport for the harvest pipeline.
@@ -109,7 +110,7 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
 	 */
 	public function getConfigSchema(): array {
-		return ['type' => 'object', 'properties' => new \stdClass()];
+		return ['type' => 'object', 'properties' => new stdClass()];
 	}//end getConfigSchema()
 
 	/**
@@ -346,7 +347,8 @@ class RestApiSourceFetcher implements SourceFetcherInterface {
 		try {
 			return $this->crypto->decrypt($value);
 		} catch (\Throwable $e) {
-			// Value was not encrypted (or key rotated): use as-is.
+			// Value was not encrypted (or key rotated): use as-is. The value itself is never logged.
+			$this->logger->debug('[RestApiSourceFetcher] An auth-config value did not decrypt; using it as stored', ['exception' => $e]);
 			return $value;
 		}
 	}//end decryptValue()

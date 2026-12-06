@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use InvalidArgumentException;
+
 /**
  * Immutable value object describing one contributed leaf.
  *
@@ -224,7 +226,7 @@ final class LeafDescriptor {
 	 *
 	 * @throws \InvalidArgumentException When neither an identity nor an id, label and icon are given.
 	 *
-	 * @spec openspec/changes/a-leaf-that-cannot-render-refuses-to-register/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-021
+	 * @spec openspec/specs/leaf-provider-registration/spec.md#requirement-a-leaf-descriptor-takes-the-flat-named-arguments-the-apps-are-written-against-req-lpr-022
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The flat form is the published call shape of the apps' leaf listeners.
 	 */
@@ -245,7 +247,7 @@ final class LeafDescriptor {
 		?string $loadStrategy = null,
 	) {
 		if ($identity === null && ($id === null || $label === null || $icon === null)) {
-			throw new \InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
+			throw new InvalidArgumentException('A leaf descriptor needs an identity, or an id, a label and an icon.');
 		}
 
 		$this->identity     = $identity ?? new LeafIdentity(id: (string)$id, label: (string)$label, icon: (string)$icon, group: $group);

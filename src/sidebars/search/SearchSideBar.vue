@@ -1904,7 +1904,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		onViewPresentationInput(presentation) {
 			this.viewPresentation = presentation
@@ -1915,7 +1915,7 @@ export default {
 		 * Put the save form's presentation back to a table, with no refusal.
 		 *
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+		 * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
 		 */
 		resetViewPresentation() {
 			this.viewPresentation = { viewType: 'table' }

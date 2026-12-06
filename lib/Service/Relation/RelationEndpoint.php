@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * One end of a relation row: the object's uuid and the ids of its register and schema.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationEndpoint {
 	/**
@@ -35,7 +35,7 @@ final class RelationEndpoint {
 	 * @param int|null $register The object's register id, when known.
 	 * @param int|null $schema   The object's schema id, when known.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly string $uuid,

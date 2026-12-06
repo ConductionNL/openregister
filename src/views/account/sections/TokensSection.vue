@@ -150,7 +150,7 @@ export default {
 		/**
 		 * Load the signed-in user's app passwords that carry a grant.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async loadGrantedTokens() {

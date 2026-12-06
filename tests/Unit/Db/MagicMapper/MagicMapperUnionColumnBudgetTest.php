@@ -15,7 +15,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/unified-search-magic-table-storage/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-unified-search-magic-table-storage/tasks.md
  */
 
 declare(strict_types=1);

@@ -95,6 +95,7 @@ class SourceService {
 			$data['deleteStrategy'] = HarvestTombstonePass::STRATEGY_FLAG;
 		}
 
+		$this->validateRequired(fields: $data, creating: true);
 		$this->validate(fields: $data);
 		unset($data['flowId']);
 
@@ -116,6 +117,7 @@ class SourceService {
 	 */
 	public function update(int $id, array $data): Source {
 		$current = $this->sources->find(id: $id);
+		$this->validateRequired(fields: $data, creating: false);
 		$this->validate(fields: array_replace(self::validatedFieldsOf(source: $current), $data));
 		unset($data['flowId']);
 
@@ -139,6 +141,30 @@ class SourceService {
 
 		return $this->sources->delete($source);
 	}//end delete()
+
+	/**
+	 * Refuse a source without a title or a type: the table stores neither as NULL.
+	 *
+	 * On create both must be given; on update only a field that is sent is checked.
+	 *
+	 * @param array<string, mixed> $fields   The fields as sent.
+	 * @param bool                 $creating Whether the source is new.
+	 *
+	 * @return void
+	 *
+	 * @throws SourceRefused When title or type is missing or empty.
+	 */
+	private function validateRequired(array $fields, bool $creating): void {
+		foreach (['title', 'type'] as $field) {
+			if ($creating === false && array_key_exists($field, $fields) === false) {
+				continue;
+			}
+
+			if (is_string($fields[$field] ?? null) === false || trim($fields[$field]) === '') {
+				throw new SourceRefused(field: $field, message: $field.' is required');
+			}
+		}
+	}//end validateRequired()
 
 	/**
 	 * Refuse a source whose fields break a rule, naming the first field that does.

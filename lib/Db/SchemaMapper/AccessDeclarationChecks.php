@@ -169,7 +169,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration cannot be honoured.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-schema-declares-its-own-ordered-classification-vocabulary
 	 */
 	public function checkClassification(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: ClassificationScale::ANNOTATION);
@@ -204,7 +204,7 @@ final class AccessDeclarationChecks {
 	 *
 	 * @throws Exception When the declaration names no usable property.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	public function checkOrganisation(Schema $schema): void {
 		$annotation = new SchemaAnnotation(schema: $schema, key: OrganisationAnnotation::ANNOTATION);

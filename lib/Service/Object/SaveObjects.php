@@ -1106,7 +1106,11 @@ class SaveObjects {
 			return $row;
 		}
 
-		return ExplicitReveal::restoreMasked(write: new MaskedWrite(schema: $run->rowSchema, incoming: $row, stored: ($run->rowExisting->getObject() ?? [])));
+		return ExplicitReveal::restoreMasked(write: new MaskedWrite(
+			schema: $run->rowSchema,
+			incoming: $row,
+			stored: ($run->rowExisting->getObject() ?? [])
+		));
 	}//end restoreRevealedValues()
 
 	/**

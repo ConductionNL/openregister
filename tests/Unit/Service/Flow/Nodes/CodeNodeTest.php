@@ -155,6 +155,8 @@ final class CodeNodeTest extends TestCase {
 			'egress localhost'   => [['egress' => ['localhost']], 'is not a public host name the code may call.'],
 			'egress local name'  => [['egress' => ['printer.local']], 'is not a public host name the code may call.'],
 			'egress with port'   => [['egress' => ['api.example.org:8080']], 'is not a public host name the code may call.'],
+			'egress local name with a trailing newline' => [['egress' => ["printer.local\n"]], 'is not a public host name the code may call.'],
+			'egress public name with a trailing newline' => [['egress' => ["api.example.org\n"]], 'is not a public host name the code may call.'],
 		];
 	}
 

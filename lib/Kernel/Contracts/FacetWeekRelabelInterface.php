@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Implemented by \OCA\OpenRegister\Service\Object\FacetWeekLabels (Processes),
  * so Core's facet calculation does not name the flow timer calendar.
  *
- * @spec openspec/changes/working-calendar-admin
+ * @spec openspec/changes/archive/2026-12-05-working-calendar-admin
  */
 interface FacetWeekRelabelInterface {
 

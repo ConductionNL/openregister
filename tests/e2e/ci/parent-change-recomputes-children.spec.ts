@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * A RENAMED CASE TYPE REACHES ITS CASES, and the run that did it shows on the
- * operations console (openspec/changes/recompute-and-reindex-on-demand 2.3,
+ * operations console (openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand 2.3,
  * REQ-RRD-002).
  *
  * A case schema materialises its case type's name through
@@ -13,6 +13,8 @@
  * the type, runs the queued job (through occ when OR_OCC or NC_CONTAINER names
  * it, else by driving `/cron.php` in ajax mode) until the run is recorded, and then reads the new name on the cases, finds them all with a
  * filter on it, and sees the run in the console's run history.
+ *
+ * @e2e computed-fields::renaming-a-case-type-updates-its-cases-derived-label
  *
  * Hermetic: it creates its own schemas, register and objects and removes them.
  */

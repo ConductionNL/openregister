@@ -33,6 +33,20 @@ use RuntimeException;
 final class DatabaseQueryTimerTest extends TestCase {
 
 	/**
+	 * The timer is what the object mapper asks for through the Kernel contract, and the wiring binds it.
+	 *
+	 * @return void
+	 */
+	public function testTheTimerAnswersTheKernelContract(): void {
+		$this->assertInstanceOf(\OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface::class, $this->timer(recorder: $this->createMock(RequestMetricsRecorder::class), logger: $this->createMock(LoggerInterface::class)));
+
+		$wiring = (string) file_get_contents(__DIR__ . '/../../../../lib/AppHost/ObservabilityWiring.php');
+		$this->assertStringContainsString('registerServiceAlias(QueryTimerInterface::class, DatabaseQueryTimer::class)', $wiring);
+		$mapper = (string) file_get_contents(__DIR__ . '/../../../../lib/Db/MagicMapper.php');
+		$this->assertStringContainsString('container->get(QueryTimerInterface::class)', $mapper);
+	}//end testTheTimerAnswersTheKernelContract()
+
+	/**
 	 * A fast query is counted, not slow, and nothing is logged; its result is passed through.
 	 *
 	 * @return void

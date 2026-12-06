@@ -171,6 +171,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Service\Object\VerbListing;
+use OCA\OpenRegister\Service\Object\CopyPayload;
+use RuntimeException;
 
 /**
  * Objects controller for OpenRegister
@@ -236,7 +238,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @var array<int, string>
 	 */
-	private array $listingWithheldParams = [];
+	private array $withheldListParams = [];
 
 	/**
 	 * Whether show() is already reading an object at the address it moved to.
@@ -423,7 +425,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @psalm-return   bool
 	 * @phpstan-return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isCurrentUserAdmin(): bool {
 		$user = $this->userSession->getUser();
@@ -445,7 +447,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return bool True when a scoped token or Consumer grant is bound to this request.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1b
 	 */
 	private function tokenGrantBound(): bool {
 		try {
@@ -907,7 +909,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return array<string, Schema> The schemas, by reference.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function crossTableSchemasOf(Register $register, array $schemaEntities): array {
 		$scoped = [];
@@ -1172,7 +1174,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse|null A 400 naming the fault, or null when the term reads.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function refuseMalformedSearchTerm(array $params): ?JSONResponse {
 		$term = $this->parsedSearchTerm(params: $params);
@@ -1326,7 +1328,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/objects-crud/spec.md#REQ-RAT-001
 	 * @spec openspec/specs/incremental-sync/spec.md#requirement-list-responses-carry-a-server-side-sync-watermark-req-sync-004
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -1354,7 +1356,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		$urlPath = ['register' => $register, 'schema' => $schema];
 		$targets = $this->crossTableTargets(params: $params, urlPath: $urlPath);
 		if ($targets !== null) {
-			return $watermark->stamp(response: $this->crossTableSearch(registers: $targets['registers'], schemas: $targets['schemas'], objectService: $objectService));
+			return $watermark->stamp(response: $this->crossTableSearch(
+				registers: $targets['registers'],
+				schemas: $targets['schemas'],
+				objectService: $objectService
+			));
 		}
 
 		try {
@@ -1379,11 +1385,20 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
 
-		if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
-			return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+		// A field term (`behandelaar:me`) is resolved against this schema's
+		// property names while the query is built; an ambiguous or misplaced
+		// one is refused the way a malformed term is.
+		try {
+			if (ListingSyncParams::wantsJsonLines(params: $params) === true) {
+				return $this->jsonLinesListing(listing: $listing, objectService: $objectService);
+			}
+
+			$page = $this->listingPage(listing: $listing, objectService: $objectService);
+		} catch (SearchTermSyntaxException $exception) {
+			return $this->searchSyntaxRefusal(exception: $exception);
 		}
 
-		$response = $watermark->stamp(response: $this->listingPage(listing: $listing, objectService: $objectService));
+		$response = $watermark->stamp(response: $page);
 		if (ListingSyncParams::pagesByCursor(params: $params) === true) {
 			$response = $this->withNextCursor(response: $response);
 		}
@@ -1471,7 +1486,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function listingPage(array $listing, ObjectOperationsInterface $objectService): JSONResponse {
 		if ($this->isServedFromMagicTable(resolved: $listing['resolved']) === true) {
@@ -1488,7 +1503,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function withNextCursor(JSONResponse $response): JSONResponse {
 		$data = $response->getData();
@@ -1517,7 +1532,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return StreamedTextResponse
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-api-access-for-external-bi-tools-beyond-odata
 	 */
 	private function jsonLinesListing(array $listing, ObjectOperationsInterface $objectService): StreamedTextResponse {
 		$cap = (int)($listing['params']['_limit'] ?? 0);
@@ -1725,7 +1740,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->listingWithheldParams)),
+			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2605,11 +2620,11 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// keys are not filters on the listing: a filter on a property the
 		// schema does not declare matches nothing, so `geometry` reaching the
 		// listing emptied every geo-search before the post-filter ran.
-		$this->listingWithheldParams = self::GEO_SEARCH_BODY_KEYS;
+		$this->withheldListParams = self::GEO_SEARCH_BODY_KEYS;
 		try {
 			$listing = $this->index(register: $register, schema: $schema, objectService: $objectService);
 		} finally {
-			$this->listingWithheldParams = [];
+			$this->withheldListParams = [];
 		}
 
 		return $this->geoFilteredListing(listing: $listing, filters: $filters);
@@ -5819,7 +5834,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 * The old annotation said `results: array<never, never>, total: 0` — read
 	 * off the stub this method used to be. Each row now carries a `relation`
 	 * block naming the referencing property and its inverse label
-	 * (openspec/changes/relation-types-with-inverses).
+	 * (openspec/changes/archive/2026-12-05-relation-types-with-inverses).
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
@@ -6196,7 +6211,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			$overrides = [];
 		}
 
-		$body = (new \OCA\OpenRegister\Service\Object\CopyPayload())->of(
+		$body = (new CopyPayload())->of(
 			source: $source->getObject(),
 			overrides: $overrides,
 			schema: $resolved['schemaEntity']
@@ -6255,7 +6270,10 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 		// Design D-2: files after the commit, each reported on its own; a
 		// failed file does not undo the committed copy.
 		if (in_array('files', $copy->include, true) === true) {
-			$links['files'] = $this->container->get(\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class)->copy(source: $copy->source, copy: $copied);
+			$links['files'] = $this->container->get(\OCA\OpenRegister\Kernel\Contracts\ObjectFileCopierInterface::class)->copy(
+				source: $copy->source,
+				copy: $copied
+			);
 		}
 
 		return $this->copyAnswer(created: $created, links: $links);
@@ -6286,7 +6304,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 			_multitenancy: false
 		);
 		if ($uuid === '' || $copy === null) {
-			throw new \RuntimeException('The copy could not be read back.');
+			throw new RuntimeException('The copy could not be read back.');
 		}
 
 		return $copy;
@@ -6432,7 +6450,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the schema does not exist.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(string|int $schemaRef, ?Register $register): Schema {
 		$schemas = $this->services->store->schemaMapper;
@@ -6453,7 +6471,7 @@ class ObjectsController extends Controller implements SchemaChangeReportingContr
 	 *
 	 * @return Register|null The register.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function registerOrNull(string|int $registerRef): ?Register {
 		try {

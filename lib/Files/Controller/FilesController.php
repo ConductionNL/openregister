@@ -703,7 +703,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The 409 response.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	private function stateRefused(ObjectStateWriteException $e): JSONResponse {
 		return new JSONResponse(data: $e->toResponseBody(), statusCode: ObjectStateWriteException::HTTP_STATUS);
@@ -809,7 +809,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws DocumentStoreMoving When the object's register is being moved.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function writableObject(string $id): ObjectEntity {
 		$object = $this->routedObject(id: $id);
@@ -824,7 +824,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws MalwareScanRefusal With 503 when no check is wired: an upload is never accepted unscanned.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function malwareCheck(): UploadMalwareCheck {
 		return ($this->malwareCheck ?? throw MalwareScanRefusal::unavailable());
@@ -839,7 +839,7 @@ class FilesController extends Controller {
 	 *
 	 * @return JSONResponse The file.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function scannedUpload(File $file, array $formatted, array $verdict): JSONResponse {
 		$check = $this->malwareCheck();
@@ -999,7 +999,7 @@ class FilesController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/object-files-follow-object-access/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-object-files-follow-object-access/tasks.md
 	 */
 	private function withOfficeUrls(FileObjectRoute $route, ?ObjectEntity $object, array $page): array {
 		if ($this->officeSessionService === null || is_array(($page['results'] ?? null)) === false) {
@@ -1356,7 +1356,7 @@ class FilesController extends Controller {
 	 * @throws FileActionRefusal With 400 when the name is missing, or not exactly one of content and source is sent.
 	 * @throws UrlFetchRefused   When the source URL produced no bytes; answered with 422.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addPostedFile(ObjectEntity $object): JSONResponse {
 		$data = $this->request->getParams();
@@ -1395,7 +1395,7 @@ class FilesController extends Controller {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-file-added-event/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-adding-a-file-to-an-object-dispatches-an-event-req-ofae-001
 	 */
 	private function dispatchFileAdded(ObjectEntity $object, File $file): void {
 		$event = new FileAddedEvent(
@@ -1430,7 +1430,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws UrlFetchRefused When the URL produced no bytes.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function addFetchedFile(ObjectEntity $object, string $fileName, string $url, bool $share, array $tags): JSONResponse {
 		if ($this->urlFileSource === null) {
@@ -1447,7 +1447,11 @@ class FilesController extends Controller {
 		$this->dispatchFileAdded(object: $object, file: $file);
 		$this->fileAuditHandler?->logFileAction(object: $object, fileId: (int)$file->getId(), action: 'file.fetched', data: $fetched->metadata());
 
-		return $this->scannedUpload(file: $file, formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched), verdict: $verdict);
+		return $this->scannedUpload(
+			file: $file,
+			formatted: $this->withProvenance(formatted: $this->fileService->formatFile($file), fetched: $fetched),
+			verdict: $verdict
+		);
 	}//end addFetchedFile()
 
 	/**
@@ -1500,7 +1504,7 @@ class FilesController extends Controller {
 	 *
 	 * @throws FileActionRefusal With 400 when the name is missing, or content and source are both or neither sent.
 	 *
-	 * @spec openspec/changes/files-create-from-url/specs
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function postedFileName(array $data): string {
 		// Support both 'name' and 'filename' for compatibility.

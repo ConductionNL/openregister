@@ -158,6 +158,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use LogicException;
 
 /**
  * Individual Object Save/Create/Update Handler
@@ -984,7 +985,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return OrganisationFromProperty The resolver.
 	 *
-	 * @spec openspec/changes/object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
@@ -1105,7 +1106,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return null|numeric-string The resolved schema ID or null if not found
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function resolveSchemaReference(string $reference, mixed $register = null): ?string {
 		return $this->lookups()->schemaId(reference: $reference, register: $register);
@@ -1238,7 +1239,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$defaults = $this->container->get(ExpressionDefaultsInterface::class);
 		if ($defaults instanceof ExpressionDefaultsInterface === false) {
-			throw new \LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
+			throw new LogicException('The expression defaults port is bound to ' . get_debug_type($defaults));
 		}
 
 		return $defaults->apply(schema: $schema, data: $data);
@@ -2715,7 +2716,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @throws ValidationException When the label ranks below the floor.
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-write-may-raise-a-classification-and-not-lower-it-below-its-floor
 	 */
 	private function guardClassificationFloor(ObjectSaveCall $call): void {
 		// The mapper is reached only when a floor sits behind a reference, so a
@@ -2742,7 +2743,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @throws PropertyWriteNotAuthorizedException When the incoming data touches a property the caller may not modify.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
-	 * @spec openspec/changes/modelling-field-access-editor/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
 		$isCreate = ($call->uuid === null);
@@ -2756,7 +2757,11 @@ class SaveObject implements SaveObjectInterface {
 		}
 
 		$unauthorizedProps = $this->propertyRbacHandler->getUnauthorizedProperties(
-			write: new PropertyWriteCheck(schema: $call->schema, request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate), incoming: $call->data)
+			write: new PropertyWriteCheck(
+				schema: $call->schema,
+				request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate),
+				incoming: $call->data
+			)
 		);
 
 		if (empty($unauthorizedProps) === false) {
@@ -4022,7 +4027,7 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	private function applyOwnerAttribution(ObjectEntity $objectEntity, ObjectSaveFlags $flags = new ObjectSaveFlags()): void {
 		$owner = ($this->attributedOwner(_unowned: $flags->unowned, _owner: $flags->owner) ?? $this->ownerWithoutSession(objectEntity: $objectEntity));
@@ -4145,7 +4150,11 @@ class SaveObject implements SaveObjectInterface {
 			array_unique(
 				array_merge(
 					$omittedWriteOnly,
-					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(schema: $schema, incoming: $data, stored: $storedRecord))
+					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(
+						schema: $schema,
+						incoming: $data,
+						stored: $storedRecord
+					))
 				)
 			)
 		);
@@ -5350,7 +5359,7 @@ class SaveObject implements SaveObjectInterface {
 
 		try {
 			return $retentionService->recalculateActionDate(
-				new RecordUpdate($preparedObject, $run->schema, $run->oldObject->getObject())
+				new RecordUpdate(object: $preparedObject, schema: $run->schema, previousData: $run->oldObject->getObject())
 			);
 		} catch (\Throwable $e) {
 			$this->logger->debug('[SaveObject] Skipping archive action date recalculation: ' . $e->getMessage());
@@ -5548,7 +5557,8 @@ class SaveObject implements SaveObjectInterface {
 			$this->auditTrailMapper->recordChange(change: new AuditedChange(old: $change->old, new: $change->new, action: $change->action));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
-				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid()) . ' could not be recorded: ' . $e->getMessage(),
+				'[SaveObject] audit trail for external ' . $change->action . ' on uuid ' . ((string)$change->new->getUuid())
+					.' could not be recorded: ' . $e->getMessage(),
 				['file' => __FILE__, 'line' => __LINE__]
 			);
 		}

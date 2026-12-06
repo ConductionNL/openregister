@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 /**
  * What a submit keeps beside the object: the per-property findings of a refusal, the idempotency keys and the upload tokens.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmitKeeping {
 

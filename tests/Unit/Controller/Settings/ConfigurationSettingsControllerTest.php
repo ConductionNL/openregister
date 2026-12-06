@@ -49,6 +49,10 @@ class ConfigurationSettingsControllerTest extends TestCase {
 	public function testGetSettingsException(string $method, string $serviceMethod): void {
 		$this->settingsService->method($serviceMethod)
 			->willThrowException(new \Exception('Error'));
+		$this->logger->expects($this->once())->method('error')
+			->with($this->anything(), $this->callback(
+				static fn (array $context): bool => $context['action'] === $method && $context['exception'] instanceof \Exception
+			));
 
 		$result = $this->controller->$method();
 
@@ -109,6 +113,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 	}
 
 	public function testGetObjectSettingsException(): void {
+		$this->logger->expects($this->once())->method('error');
 		$this->settingsService->method('getObjectSettingsOnly')
 			->willThrowException(new \Exception('Error'));
 

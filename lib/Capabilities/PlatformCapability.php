@@ -124,7 +124,7 @@ class PlatformCapability implements IPublicCapability {
 	 * A capability that throws takes the whole OCS capabilities answer down
 	 * with it, for every app, so a broken registry costs only the app blocks.
 	 *
-	 * @return array<string, DeepLinkRegistration>
+	 * @return array<int, DeepLinkRegistration>
 	 */
 	private function registrations(): array {
 		try {
@@ -140,7 +140,7 @@ class PlatformCapability implements IPublicCapability {
 	/**
 	 * One block per claiming app, keyed and ordered by app id.
 	 *
-	 * @param array<string, DeepLinkRegistration> $registrations The registrations.
+	 * @param array<int, DeepLinkRegistration> $registrations The registrations.
 	 *
 	 * @return array<string, array{id: string, displayName: string, deepLinks: list<string>, integrations: list<string>}>
 	 *

@@ -266,7 +266,7 @@ class NoteVersionService {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(

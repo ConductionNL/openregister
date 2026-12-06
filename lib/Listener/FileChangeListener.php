@@ -244,7 +244,7 @@ class FileChangeListener implements IEventListener {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function documentRoot(): string {
 		if ($this->documentStore === null) {

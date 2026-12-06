@@ -27,7 +27,7 @@ use RuntimeException;
  * `/api/objects/{register}/{schema}/{id}/entries-closure`: an object the caller may not read is a 404
  * before anything else, closing answers the closure, and the service's refusals keep their status.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 class TimelineClosureControllerTest extends TestCase {
 

@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  * Used for a Consumer's grant, which keeps its renewals next to the grant
  * in its authorization configuration under {@see self::KEY}.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 final class TokenGrantRenewals {
 
@@ -58,7 +58,7 @@ final class TokenGrantRenewals {
 	 *
 	 * @return array<int, array<string, mixed>> The renewals to store.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public static function after(mixed $previousGrant, array $grant, mixed $renewals, string $actor, string $at): array {
 		$kept = [];

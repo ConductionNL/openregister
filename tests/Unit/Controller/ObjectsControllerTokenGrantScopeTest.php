@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/tasks.md#2-1b
+ * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#2-1b
  */
 
 declare(strict_types=1);

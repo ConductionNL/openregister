@@ -621,7 +621,9 @@ class MagicMetadataColumnHealer {
 			}
 
 			unset(self::$healthyMap[$tableName]);
-		} else {
+		}
+
+		if ($expires !== null) {
 			self::$healthyMap[$tableName] = $expires;
 		}
 

@@ -107,7 +107,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * Inserts conversation entity into database with automatic UUID and timestamp
 	 * generation. Dispatches ConversationCreatedEvent after successful insertion.
 	 *
-	 * @param Entity $entity The conversation entity to insert
+	 * @param Conversation $entity The conversation entity to insert
 	 *
 	 * @return Conversation The inserted conversation entity with database-generated ID
 	 */
@@ -147,7 +147,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 * Updates conversation entity in database with automatic updated timestamp.
 	 * Dispatches ConversationUpdatedEvent with both old and new entity states.
 	 *
-	 * @param Entity $entity The conversation entity to update
+	 * @param Conversation $entity The conversation entity to update
 	 *
 	 * @return Conversation The updated conversation entity
 	 *
@@ -181,7 +181,7 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	/**
 	 * Delete a conversation entity
 	 *
-	 * @param Entity $entity The conversation entity to delete
+	 * @param Conversation $entity The conversation entity to delete
 	 *
 	 * @return Conversation The deleted conversation entity
 	 *
@@ -250,7 +250,10 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	public function findByUser(ConversationScope $scope, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->inOrganisation(qb: $this->owned(qb: $qb->select('*'), userId: $scope->userId), organisation: $scope->organisation);
-		$this->liveUnless(qb: $qb, includeDeleted: $scope->includeDeleted)->orderBy('updated', 'DESC')->setMaxResults($page->limitOrNull())->setFirstResult($page->offset ?? 0);
+		$this->liveUnless(
+			qb: $qb,
+			includeDeleted: $scope->includeDeleted
+		)->orderBy('updated', 'DESC')->setMaxResults($page->limitOrNull())->setFirstResult($page->offset ?? 0);
 		return $this->findEntities(query: $qb);
 	}//end findByUser()
 
@@ -267,7 +270,10 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	public function findDeletedByUser(ConversationScope $scope, ListQuery $page): array {
 		$qb = $this->db->getQueryBuilder();
 		$this->owned(qb: $qb->select('*'), userId: $scope->userId)->andWhere($qb->expr()->isNotNull('deleted_at'));
-		$this->inOrganisation(qb: $qb, organisation: $scope->organisation)->orderBy('deleted_at', 'DESC')->setMaxResults($page->limitOrNull())->setFirstResult($page->offset ?? 0);
+		$this->inOrganisation(
+			qb: $qb,
+			organisation: $scope->organisation
+		)->orderBy('deleted_at', 'DESC')->setMaxResults($page->limitOrNull())->setFirstResult($page->offset ?? 0);
 		return $this->findEntities(query: $qb);
 	}//end findDeletedByUser()
 
@@ -325,7 +331,10 @@ class ConversationMapper extends QBMapper implements ConversationMapperInterface
 	 */
 	public function countByUser(ConversationScope $scope): int {
 		$qb = $this->db->getQueryBuilder();
-		$this->inOrganisation(qb: $this->owned(qb: $qb->select($qb->func()->count('*', 'count')), userId: $scope->userId), organisation: $scope->organisation);
+		$this->inOrganisation(
+			qb: $this->owned(qb: $qb->select($qb->func()->count('*', 'count')), userId: $scope->userId),
+			organisation: $scope->organisation
+		);
 		return $this->countOf(qb: $this->liveUnless(qb: $qb, includeDeleted: $scope->includeDeleted));
 	}//end countByUser()
 

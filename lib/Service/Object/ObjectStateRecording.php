@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Where an archive or freeze transition is recorded: the audit trail and the log.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
  */
 final readonly class ObjectStateRecording {
 
@@ -40,7 +40,7 @@ final readonly class ObjectStateRecording {
 	 * @param AuditTrailMapperInterface $auditTrailMapper Audit entries for each transition.
 	 * @param LoggerInterface           $logger           PSR-3 logger.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public AuditTrailMapperInterface $auditTrailMapper,

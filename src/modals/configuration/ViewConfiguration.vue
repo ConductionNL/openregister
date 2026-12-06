@@ -86,21 +86,21 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 				<template #icon>
 					<Pencil :size="20" />
 				</template>
-				Edit Configuration
+				{{ t('openregister', 'Edit Configuration') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="exportConfiguration">
 				<template #icon>
 					<Download :size="20" />
 				</template>
-				Export Configuration
+				{{ t('openregister', 'Export Configuration') }}
 			</NcActionButton>
 			<NcActionButton closeAfterClick @click="deleteConfiguration">
 				<template #icon>
 					<TrashCanOutline :size="20" />
 				</template>
-				Delete Configuration
+				{{ t('openregister', 'Delete Configuration') }}
 			</NcActionButton>
-			<CloseCancelButton label="Close" variant="primary" @click="closeModal" />
+			<CloseCancelButton :label="t('openregister', 'Close')" variant="primary" @click="closeModal" />
 		</template>
 	</NcDialog>
 </template>

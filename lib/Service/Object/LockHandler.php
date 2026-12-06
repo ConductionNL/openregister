@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRunStep;
 use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
+use InvalidArgumentException;
 
 /**
  * LockHandler
@@ -131,7 +132,7 @@ class LockHandler {
 	 */
 	public function claim(LockRequest $request, string $ownerId): bool {
 		if (trim($ownerId) === '') {
-			throw new \InvalidArgumentException('A lock claim needs an owner id.');
+			throw new InvalidArgumentException('A lock claim needs an owner id.');
 		}
 
 		try {
@@ -226,7 +227,7 @@ class LockHandler {
 		// The run bookkeeping lets the terminal listener and the sweep find a run's
 		// lock without reading objects; the payload on the object stays the sole
 		// authority for the write guard.
-		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep($request->runUuid, $request->nodeId));
+		$this->stores->runLocks?->record(object: $objectAfter, step: new LockRunStep(runUuid: $request->runUuid, nodeId: $request->nodeId));
 		$this->stores->auditTrailMapper->recordChange(change: new AuditedChange(old: $context['object'], new: $objectAfter, action: 'lock'));
 		$this->logLocked(after: $objectAfter, request: $request);
 

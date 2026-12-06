@@ -89,24 +89,6 @@ class RetentionService implements RetentionServiceInterface {
 	public const REFUSAL_NOT_NOMINATED_FOR_ANONYMISING = 'not_nominated_for_anonymising';
 
 	/**
-	 * Valid archiefnominatie values.
-	 */
-	private const VALID_NOMINATIES = ['vernietigen', 'bewaren', 'nog_niet_bepaald'];
-
-	/**
-	 * Valid archiefstatus values.
-	 *
-	 * GAP A4. One vocabulary now, the Archiefwet lifecycle in English, shared
-	 * with TmloService and with the abstract `_retention` layer. The Dutch
-	 * spellings this service and TmloService each used are accepted on READ
-	 * through {@see RecordState}'s alias lists, because stored data carries
-	 * whatever was current when it was written and there is no migration.
-	 *
-	 * @var string[]
-	 */
-	private const VALID_STATUSES = RecordState::ALL_ALIASES;
-
-	/**
 	 * Immutable archival statuses (no further updates allowed).
 	 *
 	 * @var string[]
@@ -257,7 +239,8 @@ class RetentionService implements RetentionServiceInterface {
 	 * @param array       $archiveConfig  The schema's archive block
 	 * @param string|null $classification The record's effective category
 	 *
-	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>, classification: string|null}
+	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>,
+	 *                                 classification: string|null}
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */

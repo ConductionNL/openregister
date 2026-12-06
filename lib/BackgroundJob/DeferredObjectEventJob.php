@@ -42,6 +42,8 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -61,6 +63,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @param DeferredObjectEventLookup   $lookup   Object, register and schema mappers for the scoped re-read.
 	 * @param DeferredObjectEventActor    $actor    Session and user manager that restore the acting user.
 	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
+	 * @param DeferredEventSnapshots      $snapshots The state from before an update or delete.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
@@ -69,6 +72,7 @@ class DeferredObjectEventJob extends QueuedJob {
 		private readonly DeferredObjectEventLookup $lookup,
 		private readonly DeferredObjectEventActor $actor,
 		private readonly DeferredObjectEventPlatform $platform,
+		private readonly DeferredEventSnapshots $snapshots,
 	) {
 		parent::__construct(time: $time);
 	}//end __construct()
@@ -80,7 +84,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * reported as successful, so a failure here must not be able to fail
 	 * anything — it is logged and the job ends.
 	 *
-	 * @param mixed $argument `{uuid, registerId, schemaId, action}`.
+	 * @param mixed $argument `{uuid, registerId, schemaId, action, user}`, plus `snapshot` for 'updated' and 'deleted'.
 	 *
 	 * @return void
 	 *
@@ -94,7 +98,7 @@ class DeferredObjectEventJob extends QueuedJob {
 
 		$restored = $this->restoreActingUser(uid: (string)(((array)$argument)['user'] ?? ''), uuid: $uuid);
 		try {
-			$this->dispatchCreated(ref: self::refOf(argument: $argument, uuid: $uuid));
+			$this->dispatch(argument: (array)$argument, ref: self::refOf(argument: $argument, uuid: $uuid));
 		} catch (Throwable $e) {
 			$this->logUndispatched(uuid: $uuid, error: $e);
 		} finally {
@@ -146,6 +150,21 @@ class DeferredObjectEventJob extends QueuedJob {
 	}//end logUndispatched()
 
 	/**
+	 * Log a deferred update or delete whose kept state is missing; nothing is dispatched.
+	 *
+	 * @param string $uuid The object's UUID.
+	 * @param string $why  What is missing.
+	 *
+	 * @return void
+	 */
+	private function logUnkept(string $uuid, string $why): void {
+		$this->platform->logger->warning(
+			message: '[DeferredObjectEventJob] Could not dispatch deferred event for ' . $uuid . ': ' . $why,
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid]
+		);
+	}//end logUnkept()
+
+	/**
 	 * Restore the acting user for the dispatch.
 	 *
 	 * A background job has no session, and OpenRegister reads are
@@ -183,6 +202,79 @@ class DeferredObjectEventJob extends QueuedJob {
 	}//end restoreActingUser()
 
 	/**
+	 * Dispatch the event the job was queued for.
+	 *
+	 * A job without an action is a created event (jobs queued before updated
+	 * and deleted were deferred carry none).
+	 *
+	 * @param array<string, mixed> $argument The job arguments.
+	 * @param ObjectRef            $ref      The object's reference.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function dispatch(array $argument, ObjectRef $ref): void {
+		$action = (string)($argument['action'] ?? 'created');
+		if ($action === 'updated') {
+			$this->dispatchUpdated(ref: $ref, snapshotId: (int)($argument['snapshot'] ?? 0));
+			return;
+		}
+
+		if ($action === 'deleted') {
+			$this->dispatchDeleted(ref: $ref, snapshotId: (int)($argument['snapshot'] ?? 0));
+			return;
+		}
+
+		$this->dispatchCreated(ref: $ref);
+	}//end dispatch()
+
+	/**
+	 * Dispatch an updated event: the object as it is now, and as it was before the write.
+	 *
+	 * The snapshot is taken first, so it is removed even when the object is gone.
+	 * Without the old state the event is not dispatched: listeners compare old
+	 * and new, and a missing old object would read as a creation to some.
+	 *
+	 * @param ObjectRef $ref        The object's reference.
+	 * @param int       $snapshotId The kept state's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function dispatchUpdated(ObjectRef $ref, int $snapshotId): void {
+		$old = $this->snapshots->take(snapshotId: $snapshotId);
+		if ($old === null) {
+			$this->logUnkept(uuid: $ref->id, why: 'the state before the update is not kept (snapshot ' . $snapshotId . ')');
+			return;
+		}
+
+		// A soft delete is an update too; its new state is the deleted row.
+		(new ObjectEventGate(events: $this->platform->eventDispatcher))->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
+	}//end dispatchUpdated()
+
+	/**
+	 * Dispatch a deleted event with the object as it was when deleted.
+	 *
+	 * @param ObjectRef $ref        The object's reference.
+	 * @param int       $snapshotId The kept state's id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-an-update-or-delete-event-can-run-after-the-response-with-the-state-before-the-write
+	 */
+	private function dispatchDeleted(ObjectRef $ref, int $snapshotId): void {
+		$deleted = $this->snapshots->take(snapshotId: $snapshotId);
+		if ($deleted === null) {
+			$this->logUnkept(uuid: $ref->id, why: 'the deleted object is not kept (snapshot ' . $snapshotId . ')');
+			return;
+		}
+
+		(new ObjectEventGate(events: $this->platform->eventDispatcher))->deleted(object: $deleted);
+	}//end dispatchDeleted()
+
+	/**
 	 * Re-read the object, scoped to its register and schema, and dispatch its created event.
 	 *
 	 * @param ObjectRef $ref The object's register id and schema id (0 when unknown) and its uuid.
@@ -192,19 +284,29 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/changes/draft-creation-side-effects/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
+		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));
+	}//end dispatchCreated()
+
+	/**
+	 * The object as it is now, read scoped to its register and schema.
+	 *
+	 * @param ObjectRef $ref            The object's reference.
+	 * @param bool      $includeDeleted Whether a soft-deleted row is found too.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function reRead(ObjectRef $ref, bool $includeDeleted): ObjectEntity {
 		// Scoped read: the register and schema are known, so this never
 		// reaches the cross-table fan-out.
-		$object = $this->lookup->objectMapper->find(
+		return $this->lookup->objectMapper->find(
 			identifier: $ref->id,
 			register: $this->registerOf(ref: $ref),
 			schema: $this->schemaOf(ref: $ref),
-			includeDeleted: false,
+			includeDeleted: $includeDeleted,
 			_rbac: false,
 			_multitenancy: false
 		);
-
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $object);
-	}//end dispatchCreated()
+	}//end reRead()
 
 	/**
 	 * The register of a reference; null when it names none.

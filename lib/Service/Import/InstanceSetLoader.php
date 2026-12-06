@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Import;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCP\IAppConfig;
@@ -61,6 +62,7 @@ class InstanceSetLoader {
 	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
 	 * @param IAppConfig                     $appConfig      The app configuration.
 	 * @param ObjectOperationsInterface|null $objects        Saves the objects the import leaves alone (no slug).
+	 * @param RegisterMapperInterface|null   $registers      Finds a loaded register the import result does not list.
 	 */
 	public function __construct(
 		private readonly ConfigurationTransferInterface $transfer,
@@ -68,6 +70,7 @@ class InstanceSetLoader {
 		private readonly ObjectFileCarrierInterface $files,
 		private readonly IAppConfig $appConfig,
 		private readonly ?ObjectOperationsInterface $objects=null,
+		private readonly ?RegisterMapperInterface $registers=null,
 	) {
 	}//end __construct()
 
@@ -157,7 +160,7 @@ class InstanceSetLoader {
 
 		$rows = [['kind' => 'register', 'item' => $name, 'status' => 'loaded']];
 		$rows = array_merge($rows, self::schemaRows(result: $result));
-		$saved = $this->saveUnlistedObjects(export: $export, result: $result);
+		$saved = $this->saveUnlistedObjects(export: $export, result: $result, name: $name);
 		$rows  = array_merge($rows, self::objectRows(export: $export, result: $result, saved: $saved));
 
 		return array_merge($rows, $this->loadFiles(files: $files, registerId: self::firstRegisterId(result: $result)));
@@ -174,13 +177,14 @@ class InstanceSetLoader {
 	 *
 	 * @param array<string, mixed> $export The register export.
 	 * @param array<string, mixed> $result The configuration import's result.
+	 * @param string               $name   The register's slug in the set.
 	 *
 	 * @return array<string, true|string> Per uuid, true when saved or the error.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/tasks.md
 	 */
-	private function saveUnlistedObjects(array $export, array $result): array {
-		$registerId = self::firstRegisterId(result: $result);
+	private function saveUnlistedObjects(array $export, array $result, string $name): array {
+		$registerId = self::firstRegisterId(result: $result) ?? $this->registerIdOf(slug: $name);
 		if ($this->objects === null || $registerId === null) {
 			return [];
 		}
@@ -215,6 +219,27 @@ class InstanceSetLoader {
 
 		return $saved;
 	}//end saveUnlistedObjects()
+
+	/**
+	 * The id of a register by slug, read without RBAC or tenancy; null when there is none.
+	 *
+	 * An import that restores a register it already knew may not list it in its result.
+	 *
+	 * @param string $slug The register's slug.
+	 *
+	 * @return int|null The id.
+	 */
+	private function registerIdOf(string $slug): ?int {
+		if ($this->registers === null) {
+			return null;
+		}
+
+		try {
+			return (int)$this->registers->find(id: $slug, _rbac: false, _multitenancy: false)->getId();
+		} catch (Throwable $error) {
+			return null;
+		}
+	}//end registerIdOf()
 
 	/**
 	 * One row per schema the import wrote or refused.

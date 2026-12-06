@@ -13,7 +13,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		size="normal"
 		noClose>
 		<NcNoteCard v-if="success" type="success">
-			<p>Object successfully downloaded</p>
+			<p>{{ t('openregister', 'Object successfully downloaded') }}</p>
 		</NcNoteCard>
 		<NcNoteCard v-if="error" type="error">
 			<p>{{ error }}</p>
@@ -25,7 +25,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 
 		<div v-if="!success" class="formContainer">
 			<div class="json-editor">
-				<label>Object (JSON)</label>
+				<label>{{ t('openregister', 'Object (JSON)') }}</label>
 				<div :class="`codeMirrorContainer ${getTheme()}`">
 					<CodeMirror
 						v-model="objectItem.object"

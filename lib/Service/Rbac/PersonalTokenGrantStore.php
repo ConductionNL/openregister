@@ -30,7 +30,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCP\IConfig;
 /**
  * Reads and writes the grant of a user's personal API token.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 class PersonalTokenGrantStore {
 
@@ -95,7 +95,7 @@ class PersonalTokenGrantStore {
 	 * @return array<string, mixed>|null The record (`grant`, `issuedBy`, `issuedAt`, `renewals`),
 	 *                                   `['grant' => false]` when present but unreadable, or null when absent.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function read(string $uid, string $tokenId): ?array {
 		$raw = (string) $this->config->getUserValue($uid, AppIdentity::APP_ID, self::key(tokenId: $tokenId), '');
@@ -119,7 +119,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @return TokenGrant|null The grant, an empty grant when unreadable, or null when there is none.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function grantFor(string $uid, string $tokenId): ?TokenGrant {
 		$record = $this->read(uid: $uid, tokenId: $tokenId);
@@ -142,7 +142,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @return array<string, mixed> The stored record.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function write(string $uid, string $tokenId, array $grant, string $actor, DateTimeInterface $now, ?string $label = null): array {
 		$at       = $now->format(DateTimeInterface::ATOM);
@@ -184,7 +184,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function remove(string $uid, string $tokenId): void {
 		$this->config->deleteUserValue($uid, AppIdentity::APP_ID, self::key(tokenId: $tokenId));
@@ -196,7 +196,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @return array<int, array{uid: string, tokenId: string}> The tokens.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function all(): array {
 		$entries = json_decode((string) $this->config->getAppValue(AppIdentity::APP_ID, self::INDEX_KEY, '[]'), true);
@@ -244,7 +244,7 @@ class PersonalTokenGrantStore {
 	 *
 	 * @return string The prefixed id.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	public static function actorId(string $tokenId): string {
 		return self::ACTOR_PREFIX.$tokenId;

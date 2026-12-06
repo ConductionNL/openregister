@@ -276,7 +276,7 @@ class GenericActionAuthService {
 			return [];
 		}
 
-		$this->setMatrix(array_merge($existing, $missing));
+		$this->setMatrix(matrix: array_merge($existing, $missing));
 		return array_map('strval', array_keys($missing));
 	}//end addMissing()
 

@@ -120,7 +120,7 @@ class FileRestrictionGuardTest extends TestCase {
 	/**
 	 * An `admin` group member Nextcloud does not count as an administrator (outside allowed_admin_ranges) is refused.
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function testAnAdminGroupMemberOutsideTheAllowedRangeIsRefused(): void {
 		$this->assertFalse($this->guardFor('root', ['admin'], false)->mayRead(self::RESTRICTED));

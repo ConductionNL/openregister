@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use InvalidArgumentException;
  * It reads nothing itself: the caller passes the profiles it may see, so the
  * organisation boundary is the read's, not this class's.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
  */
 final class ProfileResolver {
 
@@ -80,7 +80,7 @@ final class ProfileResolver {
 	 *
 	 * @throws InvalidArgumentException When the named profile does not exist or two profiles bind the document type.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
 	 */
 	public function resolve(array $profiles, array $policyContext, ?string $fileDocumentType=null): array {
 		$applicable = self::applicable(profiles: $profiles);
@@ -115,7 +115,7 @@ final class ProfileResolver {
 	 *
 	 * @return array<string, string> Document type => slug (else uuid) of the profile that already binds it.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md
 	 */
 	public function bindingConflicts(array $profile, array $others): array {
 		if (($profile['active'] ?? true) === false) {

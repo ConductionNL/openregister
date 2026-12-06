@@ -67,7 +67,10 @@ final class GraphMoveCatalogue {
 			return null;
 		}
 
-		$properties = array_values(array_filter($form['properties'], static fn (mixed $property): bool => is_string($property) === true && $property !== ''));
+		$properties = array_values(array_filter(
+			$form['properties'],
+			static fn (mixed $property): bool => is_string($property) === true && $property !== ''
+		));
 		if ($properties === []) {
 			return null;
 		}

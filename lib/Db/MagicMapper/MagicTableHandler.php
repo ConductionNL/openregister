@@ -714,7 +714,7 @@ class MagicTableHandler implements MagicTableHandlerInterface {
 	 *
 	 * @return array The rows, each with a `tablename`.
 	 *
-	 * @spec openspec/changes/referenced-by-reads-every-database/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-incoming-references-are-found-on-every-supported-database
 	 */
 	private function fetchMagicTableRows(): array {
 		// NOTE: raw SQL, because the query builder would prefix the system catalogue.

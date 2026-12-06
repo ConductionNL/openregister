@@ -151,6 +151,7 @@ class ListenerRegistrarTest extends TestCase {
 			expected: [
 				\OCA\OpenRegister\Listener\WorkingCalendarDeleteGuardListener::class,
 				\OCA\OpenRegister\Listener\ConceptDeleteGuardListener::class,
+				\OCA\OpenRegister\Listener\StateDeleteGuardListener::class,
 			],
 			actual: $listeners
 		);

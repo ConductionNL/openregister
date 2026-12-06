@@ -7,7 +7,7 @@
  * email links, calendar event links, contact links, and deck card links.
  *
  * Post-event listener, so the work is DEFERRED by default (see
- * openspec/changes/object-event-sync-async-split): the cleanup spans a full
+ * openspec/changes/archive/2026-12-05-object-event-sync-async-split): the cleanup spans a full
  * CalDAV calendar walk and vCard/VEVENT rewrites, none of which the deleting
  * request needs to wait for. The listener itself now only buffers one entry
  * per deleted object onto ListenerDeferralService; the real work runs in
@@ -59,7 +59,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<ObjectDeletedEvent>
  *
- * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 class ObjectCleanupListener implements IEventListener {
 	/**
@@ -70,7 +70,7 @@ class ObjectCleanupListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		private readonly ListenerDeferralInterface $deferral,
@@ -89,7 +89,7 @@ class ObjectCleanupListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function handle(Event $event): void {
 		if (($event instanceof ObjectDeletedEvent) === false || (string)$event->getObject()->getUuid() === '') {
@@ -112,7 +112,7 @@ class ObjectCleanupListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	private function deferCleanup(ObjectEntity $object): void {
 		$objectUuid = (string)$object->getUuid();

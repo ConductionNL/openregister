@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use Psr\Log\LoggerInterface;
+use WeakMap;
 
 /**
  * Expands one block against a register's role definitions.
@@ -311,7 +312,7 @@ final class RoleBlockExpander {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function warn(string $message, array $context): void {
-		self::$warned ??= new \WeakMap();
+		self::$warned ??= new WeakMap();
 		$key = (string)$this->schemaId.'|'.$message.'|'.json_encode($context);
 		$seen = (self::$warned[$this->logger] ?? []);
 		if (isset($seen[$key]) === true) {

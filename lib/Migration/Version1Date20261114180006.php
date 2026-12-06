@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\Migration\IOutput;
  *
  * Idempotent: created only when absent.
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
  */
 class Version1Date20261114180006 extends TargetedMigrationStep {
 
@@ -50,7 +50,7 @@ class Version1Date20261114180006 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

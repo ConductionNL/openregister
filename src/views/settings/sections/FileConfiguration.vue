@@ -2,7 +2,7 @@
 	<SettingsSection
 		id="section-text-extraction"
 		:name="t('openregister', 'Text Extraction')"
-		description="Configure extraction pipelines for files, objects, and detected entities"
+		:description="t('openregister', 'Configure extraction pipelines for files, objects and detected entities')"
 		:loading="settingsStore.loadingFileSettings"
 		:loadingMessage="t('openregister', 'Loading text extraction settings…')">
 		<template #actions>
@@ -62,19 +62,13 @@
 		<!-- Section Description -->
 		<div class="section-description-full">
 			<p class="main-description">
-				Text extraction converts uploaded files, object attachments, and
-				captured communications into searchable and AI-processable content.
-				Choose from <strong>LLPhant</strong> (local PHP processing, best for
-				simple files) or <strong>Dolphin AI</strong> (ByteDance API, best for
-				complex documents, OCR, tables, and formulas). Extracted text is
-				split into chunks for embeddings and semantic search.
+				{{ t('openregister', 'Text extraction turns uploaded files, object attachments and captured communications into searchable text that AI features can process.') }}
+				{{ t('openregister', 'Choose LLPhant (local PHP processing, best for simple files) or Dolphin AI (ByteDance API, best for complex documents, OCR, tables and formulas).') }}
+				{{ t('openregister', 'Extracted text is split into chunks for embeddings and semantic search.') }}
 			</p>
 			<p class="main-description info-note">
-				<strong>📝 Note:</strong> Text extraction is
-				<strong>required</strong> before LLM vectorization. The process flow
-				is: File/Object Upload → Text Extraction → Chunking → Embedding
-				Creation. Without text extraction enabled, content cannot be
-				vectorized for semantic search.
+				<strong>📝 {{ t('openregister', 'Note:') }}</strong>
+				{{ t('openregister', 'Text extraction is required before LLM vectorization: upload, text extraction, chunking, then embedding. Without it, content cannot be vectorized for semantic search.') }}
 			</p>
 		</div>
 
@@ -86,7 +80,7 @@
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="extraction-scope">Extract Text From</label>
+					<label for="extraction-scope">{{ t('openregister', 'Extract text from') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionScope"
 						inputId="extraction-scope"
@@ -94,13 +88,12 @@
 						:options="extractionScopes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose which files should have text extracted for search and
-						AI features.
+						{{ t('openregister', 'Choose which files should have text extracted for search and AI features.') }}
 					</p>
 				</div>
 
 				<div class="setting-item">
-					<label for="text-extractor">Text Extractor</label>
+					<label for="text-extractor">{{ t('openregister', 'Text extractor') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.textExtractor"
 						inputId="text-extractor"
@@ -110,7 +103,7 @@
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose the text extraction engine for processing documents.
+						{{ t('openregister', 'Choose the text extraction engine for processing documents.') }}
 					</p>
 				</div>
 
@@ -122,8 +115,8 @@
 						<SettingsTextField
 							id="dolphin-endpoint"
 							v-model="fileSettings.dolphinApiEndpoint"
-							label="Dolphin API Endpoint"
-							hint="URL to your Dolphin API instance"
+							:label="t('openregister', 'Dolphin API endpoint')"
+							:hint="t('openregister', 'URL of your Dolphin API instance')"
 							placeholder="https://api.your-dolphin-instance.com"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -134,8 +127,8 @@
 						<SettingsTextField
 							id="dolphin-key"
 							v-model="fileSettings.dolphinApiKey"
-							label="Dolphin API Key"
-							hint="Your Dolphin API authentication key"
+							:label="t('openregister', 'Dolphin API key')"
+							:hint="t('openregister', 'Your Dolphin API authentication key')"
 							type="password"
 							:placeholder="t('openregister', 'Enter your API key')"
 							@update:modelValue="saveSettings">
@@ -148,13 +141,13 @@
 							<template #icon>
 								<ConnectionTestIcon :result="dolphinConnectionTested" />
 							</template>
-							Test Connection
+							{{ t('openregister', 'Test connection') }}
 						</NcButton>
 					</div>
 				</div>
 
 				<div class="setting-item">
-					<label for="extraction-mode">Extraction Mode</label>
+					<label for="extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.extractionMode"
 						inputId="extraction-mode"
@@ -163,19 +156,19 @@
 						:options="extractionModes"
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Control when extraction happens relative to file upload.
+						{{ t('openregister', 'Control when extraction happens relative to file upload.') }}
 					</p>
 				</div>
 			</div>
 
 			<!-- Processing Limits -->
 			<div class="processing-limits-section">
-				<h5>⚙️ Processing Limits</h5>
+				<h5>⚙️ {{ t('openregister', 'Processing Limits') }}</h5>
 
 				<!-- First row: File size, chunking strategy, batch size -->
 				<div class="settings-group">
 					<div class="setting-item">
-						<label for="max-file-size">Text Extraction Ceiling (MB)</label>
+						<label for="max-file-size">{{ t('openregister', 'Text extraction ceiling (MB)') }}</label>
 						<input
 							id="max-file-size"
 							v-model.number="fileSettings.maxFileSize"
@@ -184,30 +177,36 @@
 							max="500"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata
+							{{ t('openregister', 'Files larger than this are not opened for text extraction (1-500 MB); they stay findable by name and metadata') }}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunking-strategy">Chunking Strategy</label>
+						<label for="chunking-strategy">{{ t('openregister', 'Chunking strategy') }}</label>
 						<select
 							id="chunking-strategy"
 							v-model="fileSettings.chunkingStrategy"
 							@change="saveSettings">
 							<option value="RECURSIVE_CHARACTER">
-								Recursive Character Split
+								{{ t('openregister', 'Recursive character split') }}
 							</option>
-							<option value="CHARACTER">Character Split</option>
-							<option value="TOKEN">Token Split</option>
-							<option value="SENTENCE">Sentence Split</option>
+							<option value="CHARACTER">
+								{{ t('openregister', 'Character split') }}
+							</option>
+							<option value="TOKEN">
+								{{ t('openregister', 'Token split') }}
+							</option>
+							<option value="SENTENCE">
+								{{ t('openregister', 'Sentence split') }}
+							</option>
 						</select>
 						<p class="setting-description">
-							How to split text into chunks for processing
+							{{ t('openregister', 'How to split text into chunks for processing') }}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="batch-size">Batch Processing Size</label>
+						<label for="batch-size">{{ t('openregister', 'Batch processing size') }}</label>
 						<input
 							id="batch-size"
 							v-model.number="fileSettings.batchSize"
@@ -216,7 +215,7 @@
 							max="100"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Number of files to process in parallel background jobs
+							{{ t('openregister', 'Number of files to process in parallel background jobs') }}
 						</p>
 					</div>
 				</div>
@@ -224,7 +223,7 @@
 				<!-- Second row: Chunk size and overlap -->
 				<div class="settings-group" style="margin-top: 16px">
 					<div class="setting-item">
-						<label for="chunk-size">Chunk Size (characters)</label>
+						<label for="chunk-size">{{ t('openregister', 'Chunk size (characters)') }}</label>
 						<input
 							id="chunk-size"
 							v-model.number="fileSettings.chunkSize"
@@ -233,13 +232,12 @@
 							max="10000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Size of text chunks for processing and embeddings
-							(100-10000 characters)
+							{{ t('openregister', 'Size of text chunks for processing and embeddings (100-10000 characters)') }}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label for="chunk-overlap">Chunk Overlap (characters)</label>
+						<label for="chunk-overlap">{{ t('openregister', 'Chunk overlap (characters)') }}</label>
 						<input
 							id="chunk-overlap"
 							v-model.number="fileSettings.chunkOverlap"
@@ -248,21 +246,20 @@
 							max="1000"
 							@change="saveSettings" />
 						<p class="setting-description">
-							Overlap between consecutive chunks to maintain context
-							(0-1000 characters)
+							{{ t('openregister', 'Overlap between consecutive chunks to maintain context (0-1000 characters)') }}
 						</p>
 					</div>
 
 					<div class="setting-item">
-						<label>Search Integration</label>
+						<label>{{ t('openregister', 'Search integration') }}</label>
 						<NcCheckboxRadioSwitch
 							v-model="fileSettings.includeInSearch"
 							type="switch"
 							@update:modelValue="saveSettings">
-							Include in Search Results
+							{{ t('openregister', 'Include in search results') }}
 						</NcCheckboxRadioSwitch>
 						<p class="setting-description">
-							Files appear in Nextcloud's global search
+							{{ t('openregister', 'Files appear in Nextcloud\'s global search') }}
 						</p>
 					</div>
 				</div>
@@ -277,7 +274,7 @@
 			:defaultCollapsed="true">
 			<div class="settings-group compact">
 				<div class="setting-item">
-					<label for="object-extraction-mode">Extraction Mode</label>
+					<label for="object-extraction-mode">{{ t('openregister', 'Extraction Mode') }}</label>
 					<LabeledSelect
 						v-model="objectSettings.extractionMode"
 						inputId="object-extraction-mode"
@@ -285,9 +282,7 @@
 						:options="extractionModes"
 						@update:modelValue="saveObjectSettings" />
 					<p class="setting-description">
-						Control when text extraction happens for OpenRegister
-						objects. Objects contain structured data that is converted to
-						searchable text chunks.
+						{{ t('openregister', 'Control when text extraction happens for OpenRegister objects. Objects contain structured data that is converted to searchable text chunks.') }}
 					</p>
 				</div>
 			</div>
@@ -306,11 +301,10 @@
 						v-model="fileSettings.entityRecognitionEnabled"
 						type="switch"
 						@update:modelValue="saveSettings">
-						Enable Entity Recognition
+						{{ t('openregister', 'Enable entity recognition') }}
 					</NcCheckboxRadioSwitch>
 					<p class="setting-description">
-						Detect personal data (names, emails, phone numbers, IBAN,
-						BSN) in extracted text for GDPR compliance.
+						{{ t('openregister', 'Detect personal data (names, emails, phone numbers, IBAN, BSN) in extracted text for GDPR compliance.') }}
 					</p>
 				</div>
 
@@ -342,7 +336,7 @@
 				<div
 					v-if="fileSettings.entityRecognitionEnabled"
 					class="setting-item">
-					<label for="entity-recognition-method">Detection Method</label>
+					<label for="entity-recognition-method">{{ t('openregister', 'Detection method') }}</label>
 					<LabeledSelect
 						v-model="fileSettings.entityRecognitionMethod"
 						inputId="entity-recognition-method"
@@ -351,9 +345,7 @@
 						withIcon
 						@update:modelValue="saveSettings" />
 					<p class="setting-description">
-						Choose how entities are detected. Regex is fast and local;
-						external services provide better accuracy for names and
-						context.
+						{{ t('openregister', 'Choose how entities are detected. Regex is fast and local; external services provide better accuracy for names and context.') }}
 					</p>
 				</div>
 
@@ -432,6 +424,7 @@
 									backend.available && backend.latencyMs !== null
 								"
 								class="backend-latency">
+								<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the SI unit symbol, not prose -->
 								{{ backend.latencyMs }} ms
 							</span>
 							<span
@@ -573,8 +566,8 @@
 						<SettingsTextField
 							id="presidio-endpoint"
 							v-model="fileSettings.presidioApiEndpoint"
-							label="Presidio API Endpoint"
-							hint="URL to your Presidio Analyzer instance"
+							:label="t('openregister', 'Presidio API endpoint')"
+							:hint="t('openregister', 'URL of your Presidio Analyzer instance')"
 							placeholder="http://openregister-presidio-analyzer:3000"
 							@update:modelValue="saveSettings">
 							<template #icon>
@@ -590,7 +583,7 @@
 									:result="presidioConnectionTested"
 									:testing="testingPresidio" />
 							</template>
-							Test Connection
+							{{ t('openregister', 'Test connection') }}
 						</NcButton>
 					</div>
 				</div>
@@ -762,10 +755,9 @@
 				class="compatibility-note info-note">
 				<InformationIcon :size="20" />
 				<div>
-					<strong>LLPhant Extraction:</strong> Supports most document
-					formats including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML, and
-					CSV. <br /><strong>Note:</strong> Image files (JPG, PNG, GIF,
-					WebP) require Dolphin AI for OCR text extraction.
+					{{ t('openregister', 'LLPhant supports most document formats, including PDF, DOCX, XLSX, TXT, MD, HTML, JSON, XML and CSV.') }}
+					<br /><strong>{{ t('openregister', 'Note:') }}</strong>
+					{{ t('openregister', 'Image files (JPG, PNG, GIF, WebP) need Dolphin AI for OCR text extraction.') }}
 				</div>
 			</div>
 			<div
@@ -773,10 +765,8 @@
 				class="compatibility-note success-note">
 				<CheckIcon :size="20" />
 				<div>
-					<strong>Dolphin AI:</strong> Supports all file types with
-					advanced parsing for tables, formulas, and complex layouts.
-					<strong>Includes OCR for scanned documents and images</strong>
-					(JPG, PNG, GIF, WebP).
+					{{ t('openregister', 'Dolphin AI supports all file types, with advanced parsing for tables, formulas and complex layouts.') }}
+					<strong>{{ t('openregister', 'It includes OCR for scanned documents and images (JPG, PNG, GIF, WebP).') }}</strong>
 				</div>
 			</div>
 
@@ -811,7 +801,9 @@
 								"
 								class="support-indicator ocr"
 								:title="t('openregister', 'Dolphin OCR enabled')">
+								<!-- eslint-disable vue/no-bare-strings-in-template -- an acronym, the same in every language -->
 								📷 OCR
+								<!-- eslint-enable vue/no-bare-strings-in-template -->
 							</span>
 						</span>
 					</NcCheckboxRadioSwitch>
@@ -821,55 +813,55 @@
 
 		<!-- Extraction Statistics -->
 		<div class="stats-section">
-			<h3 class="stats-title">📊 Extraction Statistics</h3>
+			<h3 class="stats-title">📊 {{ t('openregister', 'Extraction statistics') }}</h3>
 			<div class="stats-grid stats-grid-8">
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.totalFiles || 0 }}
 					</div>
-					<div class="stat-label">Total Files</div>
+					<div class="stat-label">{{ t('openregister', 'Total files') }}</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.untrackedFiles || 0 }}
 					</div>
-					<div class="stat-label">Untracked</div>
+					<div class="stat-label">{{ t('openregister', 'Untracked') }}</div>
 				</div>
 				<div class="stat-card">
 					<div class="stat-value">
 						{{ extractionStats.pendingFiles || 0 }}
 					</div>
-					<div class="stat-label">Pending</div>
+					<div class="stat-label">{{ t('openregister', 'Pending') }}</div>
 				</div>
 				<div class="stat-card highlight success">
 					<div class="stat-value">
 						{{ extractionStats.processedFiles || 0 }}
 					</div>
-					<div class="stat-label">Processed</div>
+					<div class="stat-label">{{ t('openregister', 'Processed') }}</div>
 				</div>
 				<div class="stat-card highlight error">
 					<div class="stat-value">
 						{{ extractionStats.failedFiles || 0 }}
 					</div>
-					<div class="stat-label">Failed</div>
+					<div class="stat-label">{{ t('openregister', 'Failed') }}</div>
 				</div>
 				<div class="stat-card highlight">
 					<div class="stat-value">
 						{{ extractionStats.totalChunks || 0 }}
 					</div>
-					<div class="stat-label">Chunks</div>
+					<div class="stat-label">{{ t('openregister', 'Chunks') }}</div>
 				</div>
 				<div class="stat-card info">
 					<div class="stat-value">
 						{{ extractionStats.totalObjects || 0 }}
 					</div>
-					<div class="stat-label">Objects</div>
+					<div class="stat-label">{{ t('openregister', 'Objects') }}</div>
 				</div>
 				<div class="stat-card info">
 					<div class="stat-value">
 						{{ extractionStats.totalEntities || 0 }}
 					</div>
-					<div class="stat-label">Entities</div>
+					<div class="stat-label">{{ t('openregister', 'Entities') }}</div>
 				</div>
 			</div>
 		</div>
@@ -980,7 +972,7 @@ const MEBIBYTE = 1048576
  *
  * @param {object} settings The stored file settings.
  * @return {number} The ceiling in MB
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingMegabytes(settings) {
 	const maxBytes = Number(settings?.textExtraction?.maxBytes)
@@ -996,7 +988,7 @@ function ceilingMegabytes(settings) {
  *
  * @param {number} megabytes The ceiling the form holds, in MB; anything but a positive number saves 100.
  * @return {object} The `textExtraction` settings
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  */
 function ceilingField(megabytes) {
 	const value = Number(megabytes)

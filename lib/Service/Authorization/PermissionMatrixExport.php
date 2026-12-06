@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Generator;
  * JSON export of the same matrix carry the same hash, and so does the audit
  * row written when it was produced.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
  */
 final class PermissionMatrixExport {
 
@@ -50,7 +50,7 @@ final class PermissionMatrixExport {
 	 * @param array{rowCount: int, sha256: string, objectGrantsListed: bool} $seal       The count and hash of the rows.
 	 * @param Closure(): Generator<int, array<string, string>>               $rows       Generates the rows afresh.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function __construct(
 		public readonly PermissionMatrixProvenance $provenance,
@@ -64,7 +64,7 @@ final class PermissionMatrixExport {
 	 *
 	 * @return int The count.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function rowCount(): int {
 		return $this->seal['rowCount'];
@@ -75,7 +75,7 @@ final class PermissionMatrixExport {
 	 *
 	 * @return string The hex digest.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function sha256(): string {
 		return $this->seal['sha256'];
@@ -86,7 +86,7 @@ final class PermissionMatrixExport {
 	 *
 	 * @return array<string, string|int|bool> Field to value.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function header(): array {
 		return [
@@ -108,7 +108,7 @@ final class PermissionMatrixExport {
 	 *
 	 * @return Generator<int, string> The chunks.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	public function chunks(string $format): Generator {
 		if ($format === self::FORMAT_JSON) {

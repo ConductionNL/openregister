@@ -35,7 +35,7 @@ interface PersonalTokenGrantBinderInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\TokenRateLimitExceededException When the call is over the grant's limit.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function bind(int $now): ?object;
 }//end interface

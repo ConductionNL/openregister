@@ -63,7 +63,8 @@ final class ObjectTaskAssignment {
 
 		if ($this->organizer->mail !== '' && $this->assignee->mail !== '') {
 			$lines[] = 'ORGANIZER;CN=' . self::param(value: $this->organizer->name) . ':mailto:' . self::text(value: $this->organizer->mail);
-			$lines[] = 'ATTENDEE;CN=' . self::param(value: $this->assignee->name) . ';PARTSTAT=NEEDS-ACTION:mailto:' . self::text(value: $this->assignee->mail);
+			$lines[] = 'ATTENDEE;CN=' . self::param(value: $this->assignee->name)
+				. ';PARTSTAT=NEEDS-ACTION:mailto:' . self::text(value: $this->assignee->mail);
 		}
 
 		return $lines;

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Throwable;
+use DateInterval;
 
 /**
  * Follows a moved object from its old address, for one year.
@@ -139,7 +140,7 @@ final class MovedObjectLookup implements MovedObjectLookupInterface {
 	 * @return string|null The move's time (ATOM), or null when it did not move from here this year.
 	 */
 	private function movedAwayAt(string $uuid, string $register, string $schema): ?string {
-		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new \DateInterval(self::WINDOW));
+		$since = DateTimeImmutable::createFromInterface($this->time->now())->sub(new DateInterval(self::WINDOW));
 		$entries = $this->trail->findObjectActions(
 			objectUuid: $uuid,
 			options: new ActionLookupOptions(actions: [MoveObject::ACTION], limit: self::MOVES_READ)

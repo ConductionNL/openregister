@@ -149,8 +149,12 @@ class KvkMockRegister {
 			'kvkNummer' => (string)($company['kvkNummer'] ?? ''),
 			'naam' => (string)($company['naam'] ?? ''),
 			'type' => 'rechtspersoon',
-			'actief' => (($company['actief'] ?? true) === false) ? 'Nee' : 'Ja',
+			'actief' => 'Ja',
 		];
+		if (($company['actief'] ?? true) === false) {
+			$row['actief'] = 'Nee';
+		}
+
 		foreach (['rechtsvorm', 'handelsnamen', 'totaalWerkzamePersonen', 'sbiActiviteiten', 'formeleRegistratiedatum'] as $field) {
 			if (array_key_exists($field, $company) === true) {
 				$row[$field] = $company[$field];
@@ -215,7 +219,11 @@ class KvkMockRegister {
 
 		$objects = [];
 		foreach (($found['results'] ?? $found) as $entity) {
-			$data = ($entity instanceof ObjectEntity === true) ? $entity->getObject() : $entity;
+			$data = $entity;
+			if ($entity instanceof ObjectEntity === true) {
+				$data = $entity->getObject();
+			}
+
 			if (is_array($data) === true) {
 				$objects[] = $data;
 			}

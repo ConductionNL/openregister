@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-004-an-invitation-is-fired-by-a-rule-with-a-delay-and-a-fatigue-limit
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
@@ -124,6 +124,27 @@ class SurveyInviteNodeTest extends TestCase {
 			$this->assertStringContainsString(date('Y-m-d', strtotime('+3 days')), $suspended->getMessage());
 		}
 	}//end testADelaySuspendsTheRunBeforeAnyInvitation()
+
+	/**
+	 * A delay read from the record (a case type's declared wait) suspends the run just as a written one does.
+	 *
+	 * @return void
+	 */
+	public function testATemplatedDelayIsReadFromTheRecord(): void {
+		$this->invitations->expects($this->never())->method('invite');
+
+		try {
+			$this->node->execute(
+				call: new FlowNodeCall(
+					items: [[FlowItems::JSON => ['email' => 'jan@example.org', 'closureSurvey' => ['delay' => '5 days']]]],
+					config: $this->config + ['delay' => '{{closureSurvey.delay}}']
+				)
+			);
+			$this->fail('The run was not suspended.');
+		} catch (FlowSuspension $suspended) {
+			$this->assertStringContainsString(date('Y-m-d', strtotime('+5 days')), $suspended->getMessage());
+		}
+	}//end testATemplatedDelayIsReadFromTheRecord()
 
 	/**
 	 * On the resume each item is invited, as the run's owner, about its own object, and carries the answering url.

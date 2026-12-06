@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/tables-bulk-jobs-and-file-search/design.md
+ * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/design.md
  */
 
 declare(strict_types=1);

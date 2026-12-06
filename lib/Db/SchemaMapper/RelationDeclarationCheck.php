@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators;
 /**
  * Refuses relation declarations that cannot be honoured, and exposures of properties the far schema lacks.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationDeclarationCheck {
 
@@ -67,7 +67,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function check(Schema $schema): void {
 		$errors = SchemaDeclarationValidators::relation()->validate($this->shape(schema: $schema));
@@ -100,7 +100,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function exposureRefusals(Schema $schema): array {
 		$exposure = SchemaDeclarationValidators::linkExposure();
@@ -159,7 +159,7 @@ final class RelationDeclarationCheck {
 	 *
 	 * @return Schema|null
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	private function exposedSchema(array $descriptor, mixed $property): ?Schema {
 		if (SchemaDeclarationValidators::linkExposure()->declaresExposure(relationType: $descriptor) === false) {

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\WriteCause;
 use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use DateTimeImmutable;
 
 /**
  * Validates and reads a credential with `custody: "outside"`.
@@ -49,7 +50,7 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The object store's value types, the reader and the two exceptions are the whole path.
  * @SuppressWarnings(PHPMD.StaticAccess) VaultReference::fromArray() is a pure constructor; WriteCause::asLookup() marks a read as such.
  *
- * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 final class OutsideCustody {
 
@@ -104,7 +105,7 @@ final class OutsideCustody {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public static function isOutside(array $data): bool {
 		return ($data['custody'] ?? null) === self::OUTSIDE;
@@ -120,7 +121,7 @@ final class OutsideCustody {
 	 *
 	 * @throws InvalidArgumentException When a secret is given, or the reference or its connection is not usable.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	public function assertMintable(array $data, #[\SensitiveParameter] ?string $secret): void {
 		if ($secret !== null && $secret !== '') {
@@ -144,8 +145,8 @@ final class OutsideCustody {
 	 * @throws CredentialAccessDeniedException When the reference or its connection is not usable.
 	 * @throws CredentialUpstreamException When the vault cannot give the secret.
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	public function secretFor(array $data, string $credentialId): string {
 		try {
@@ -304,7 +305,7 @@ final class OutsideCustody {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	private function recordRead(string $credentialId): void {
 		try {
@@ -351,7 +352,7 @@ final class OutsideCustody {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/credential-outside-vault-reference/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-credential-can-reference-a-secret-held-in-an-outside-vault
 	 */
 	private function stampIsFresh(mixed $stamp, \DateTimeImmutable $now): bool {
 		if (is_string($stamp) === false || trim($stamp) === '') {
@@ -359,7 +360,7 @@ final class OutsideCustody {
 		}
 
 		try {
-			$age = $now->getTimestamp() - (new \DateTimeImmutable($stamp))->getTimestamp();
+			$age = $now->getTimestamp() - (new DateTimeImmutable($stamp))->getTimestamp();
 		} catch (Throwable $e) {
 			return false;
 		}

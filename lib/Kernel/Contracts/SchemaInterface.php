@@ -703,7 +703,7 @@ interface SchemaInterface extends JsonSerializable {
 	 * @return bool True when the schema declares `x-openregister-archive` with
 	 *              `enabled: true`.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	public function isArchivingEnabled(): bool;
 

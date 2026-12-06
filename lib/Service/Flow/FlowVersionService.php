@@ -533,6 +533,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		$flowId = (string)$flow->getUuid();
 		$this->guard->refusePublishUnlessDraft(flowId: $flowId, state: $flow->getLifecycleStatus());
 		$this->guard->refusePublishOnDeadEnd(flowId: $flowId, graph: $graph);
+		$this->guard->refusePublishOnBlockingFindings(flowId: $flowId, graph: $graph);
 		$this->fields?->refuseUnknownChangedFields(flowId: $flowId, graph: $graph);
 
 		$hash = $this->pin->pin(flow: $graph, flowId: $flowId);
@@ -620,7 +621,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *     current: string|null
 	 * } What the publish would be called, and what it takes away.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
 	public function previewPublish(Flow $flow): array {
 		$previous = $this->versions->findPublished(flowUuid: (string)$flow->getUuid());
@@ -652,7 +653,7 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The graph, or null.
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-a-semantic-version-is-derived-at-publish-from-the-graph
 	 */
 	private function publishedGraphOf(?FlowVersion $version): ?array {
 		if ($version === null) {

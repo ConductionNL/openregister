@@ -153,6 +153,6 @@ describe('SchemaRelationFields', () => {
 		expect(byLabel(wrapper, 't:Register').props()).toMatchObject({ modelValue: 1, options: [{ id: 1, label: 'People' }] })
 		expect(byLabel(wrapper, 't:Schema reference ($ref)').props()).toMatchObject({ modelValue: 2, options: [{ id: 2, label: 'Person' }] })
 		expect(byLabel(wrapper, 't:Property name of inversed relation').props('modelValue')).toBe('owner')
-		expect(byLabel(wrapper, 'Properties Object Configuration Handling').props('modelValue')).toBe('related-object')
+		expect(byLabel(wrapper, 't:Object handling').props('modelValue')).toBe('related-object')
 	})
 })

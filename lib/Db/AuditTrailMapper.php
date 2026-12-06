@@ -298,7 +298,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function applyAttributions(AuditTrail $auditTrail): void {
 		$this->processContext()?->stampFlowFrame(auditTrail: $auditTrail);
@@ -1862,14 +1862,14 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * Every single-row writer reaches the table through here, so the category
 	 * is set wherever the row was built (REQ-HSA-011).
 	 *
-	 * @param Entity $entity The row.
+	 * @param AuditTrail $entity The row.
 	 *
-	 * @return Entity The stored row.
+	 * @return AuditTrail The stored row.
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs during insert
 	 * @throws InvalidArgumentException When the entity is not an audit row.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function insert(Entity $entity): Entity {
 		if ($entity instanceof AuditTrail === false) {
@@ -1890,7 +1890,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 *
 	 * @return AuditTrail The same row.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
 	 */
 	public function stampCategory(AuditTrail $auditTrail): AuditTrail {
 		if (AuditCategory::isCategory(value: $auditTrail->getCategory()) === false) {
@@ -2539,7 +2539,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	/**
 	 * Updates an entity in the database
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param AuditTrail $entity The entity to update
 	 *
 	 * @throws \OCP\DB\Exception If a database error occurs
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException If the entity does not exist

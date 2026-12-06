@@ -322,7 +322,7 @@ class PortalTaskService implements PortalTaskServiceInterface {
 	 *
 	 * @return array{app: string, action: string}|null The app and its action.
 	 *
-	 * @spec openspec/changes/a-portal-task-names-the-app-that-completes-it/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-task-may-name-the-app-action-that-completes-it
 	 */
 	public function completeVia(Task $task): ?array {
 		// A scalar casts to a list without `app` or `action`, so it reads as none.
@@ -495,7 +495,11 @@ class PortalTaskService implements PortalTaskServiceInterface {
 		$scanned = [];
 		foreach ($files as $file) {
 			$content = $this->contentOf(file: $file);
-			$scanned[] = ['name' => (string)$file['name'], 'content' => $content, 'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)];
+			$scanned[] = [
+				'name' => (string)$file['name'],
+				'content' => $content,
+				'verdict' => $check->scanPosted(fileName: (string)$file['name'], content: $content)
+			];
 		}
 
 		$references = [];

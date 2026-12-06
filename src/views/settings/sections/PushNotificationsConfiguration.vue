@@ -110,9 +110,11 @@
 						}}
 					</p>
 					<p class="push-status__hint">
+						<!-- eslint-disable vue/no-bare-strings-in-template -- a shell command, not prose -->
 						<code class="push-vapid-section__command"
 							>occ openregister:web-push:generate-vapid</code
 						>
+						<!-- eslint-enable vue/no-bare-strings-in-template -->
 					</p>
 				</PushStatus>
 

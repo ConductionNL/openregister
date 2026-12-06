@@ -628,7 +628,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	/**
 	 * @var string A PCRE matching the part after the colon.
 	 */
-	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/';
+	public const LANGUAGE_TAG_PATTERN = '/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/D';
 
 	/**
 	 * Keys that are stored and handed on, but not enforced here.
@@ -1366,7 +1366,7 @@ class PropertyValidatorHandler implements PropertyValidatorHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function validateSearchProfile(array $property, string $path): void {
 		foreach (self::CLOSED_MODIFIER_VALUES as $key => $allowed) {

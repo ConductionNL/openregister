@@ -12,7 +12,7 @@ import { mount } from '@vue/test-utils'
 import ExportConfiguration from './ExportConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: jest.fn() }))
-jest.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+jest.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) }))
 jest.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 // The compiled component binds `@nextcloud/vue` and `vue` to one variable, so
 // the library stand-ins have to be reachable through `vue` as well.

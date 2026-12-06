@@ -3831,6 +3831,372 @@ call a single move uses, as the job's actor, and its outcome SHALL be
 - **THEN** each record is listed as available or not for `start`, and nothing changes
 - @e2e exclude {specified only; covered by TransitionActionTest in task 1.2}
 
+### Requirement: A transition guard can judge the stored object
+
+The system SHALL call a transition guard that implements
+`LifecycleTransitionGuardInterface` with a `LifecycleGuardContext` holding the
+incoming data, the entity being saved as it is stored, the transition action
+and the caller's uid. The context's `uuid()` SHALL come from the stored
+entity, never from the incoming data, so a guard never resolves the object
+it judges from client data. A guard that implements only
+`LifecycleGuardInterface` SHALL be called with `check()` and the incoming
+data, as before.
+
+#### Scenario: a guard reads the applicant from the stored object
+
+- **GIVEN** a stored request filed by `alice`, and a guard that refuses when the stored applicant is the caller
+- **WHEN** `alice` moves it to the next state with a payload that names `bob` as the applicant
+- **THEN** the guard sees `alice` as the stored applicant and the transition is refused
+- @e2e exclude {needs an app guard; covered by `LifecycleValidationListenerTest::testAStoredObjectGuardCannotBeFooledByThePayload`}
+
+#### Scenario: a payload id that names another object does not move the guard
+
+- **GIVEN** a stored request `real-request` filed by `alice`
+- **WHEN** a write to it sends `id: someone-elses-request` in its payload
+- **THEN** the guard's context names `real-request` and its stored data says `alice` filed it
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadIdNamingAnotherObjectDoesNotMoveTheGuard`}
+
+#### Scenario: a payload guard is unchanged
+
+- **GIVEN** a guard that implements only `check()`
+- **WHEN** the transition runs
+- **THEN** `check()` receives the incoming data, the action and the caller
+- @e2e exclude {covered by `LifecycleValidationListenerTest::testAPayloadGuardStillReceivesThePayload`}
+
+### Requirement: A create starts in the declared initial state
+
+When a schema declares `x-openregister-lifecycle.initial` and a create sets
+the lifecycle field, the system SHALL refuse the create with
+`lifecycle-invalid-initial` unless the value equals the resolved initial
+state or is one of the states listed in `x-openregister-lifecycle.createStates`.
+The comparison SHALL be strict. When a dynamic initial cannot be resolved,
+only a `createStates` value SHALL be accepted. A `createStates` that is not a
+list of strings SHALL allow nothing extra, and the annotation validator SHALL
+report it, as it SHALL report a listed state outside the field's enum. A
+create that leaves the field empty SHALL get the initial state. A write
+inside `SystemOperationContext` SHALL NOT be refused by this check.
+`createStates` SHALL survive a schema save, export and update.
+
+#### Scenario: a client creates an object in a later state
+
+- **GIVEN** a lifecycle with `initial: open`
+- **WHEN** a client creates an object with `status: closed`
+- **THEN** the create is refused with `lifecycle-invalid-initial` and nothing is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testACreateInAnotherStateIsRefused`}
+
+#### Scenario: a seed creates an object in a later state
+
+- **WHEN** the same create runs inside `SystemOperationContext`
+- **THEN** it is stored with `status: closed`
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testTheSystemMayCreateInAnyState`}
+
+#### Scenario: a dynamic initial is compared
+
+- **GIVEN** a lifecycle whose initial comes from the case type, which says `intake`
+- **WHEN** a client creates a case with `status: closed`, and another with `status: intake`
+- **THEN** the first is refused and the second is stored
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADynamicInitialIsComparedWithTheCallersValue`}
+
+#### Scenario: a schema lets a create start in a later state
+
+- **GIVEN** a lifecycle with `initial: draft` and `createStates: [published]`
+- **WHEN** an app creates a version with `status: published`, and another with `status: archived`
+- **THEN** the first is stored and the second is refused, naming the allowed states
+- @e2e exclude {covered by `LifecycleInitialStateListenerTest::testADeclaredCreateStateMayBeChosen` and `SchemaLifecycleCreateStatesRoundTripTest`}
+
+### Requirement: An administrator can import historic data in its own states
+
+The system SHALL accept a `historic` flag on the register import
+(`POST /api/registers/{id}/import`). When it is set and the caller is an
+administrator, each row SHALL keep its own lifecycle state: the import runs
+inside `KeepLifecycleStatesScope`, which lifts only the initial-state check on
+creates. The import SHALL NOT be elevated: it runs as the administrator, and
+permissions, guards and validation still apply (ADR-099). When it is set and the caller is not an
+administrator, the import SHALL be refused with 403 before any row is read.
+Without the flag, every row SHALL be checked as an ordinary create.
+
+#### Scenario: an administrator imports closed cases
+
+- **GIVEN** an administrator and a CSV whose rows are in later states
+- **WHEN** the administrator imports it with `historic=true`
+- **THEN** the rows keep their states, and the import does not run inside `SystemOperationContext`
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAnAdminsHistoricImportKeepsTheRowsStates` and `LifecycleInitialStateListenerTest::testAHistoricImportKeepsTheState`}
+
+#### Scenario: a register manager asks for a historic import
+
+- **GIVEN** a user who may manage the register but is not an administrator
+- **WHEN** the user imports with `historic=true`
+- **THEN** the answer is 403 and nothing is imported
+- @e2e exclude {covered by `RegistersControllerImportGoldenTest::testAHistoricImportIsRefusedForSomebodyWhoIsNotAnAdmin`}
+
+### Requirement: A consuming app asks which moves an object may make
+
+OpenRegister SHALL publish `LifecycleActionsInterface::availableActions(objectId)` as a kernel contract, answered by the engine behind the transitions endpoint, so an app can refuse a move by the schema's declared lifecycle before a side effect it cannot take back, without a copy of the transition table.
+
+#### Scenario: An app reads the moves of a declared lifecycle
+
+- **GIVEN** a schema whose `x-openregister-lifecycle` lets `signed` move only to `sent`
+- **WHEN** an app resolves `LifecycleActionsInterface` and asks for a signed object's actions
+- **THEN** the answer SHALL hold one action whose `to` is `sent`
+- @e2e exclude {asserted in tests/Unit/Kernel/LifecycleActionsBindingTest.php; the answer is TransitionEngine::availableActions, covered with the transitions endpoint}
+
+### Requirement: A refused write rule names its property and rule
+
+An update refused because it changes a `readOnly` or an `immutable` property SHALL be raised as a `WriteRuleRefusedException`, a `ValidationException` that carries, per offending property, the property name, the rule it broke (`readOnly` or `immutable`) and the message, so an app can answer the refusal without parsing text. The object API's answer SHALL be unchanged.
+
+#### Scenario: An app reads which property broke which rule
+
+- **GIVEN** a schema whose `caseNumber` is `immutable` and holds a value
+- **WHEN** an update changes `caseNumber`
+- **THEN** the refusal SHALL be a `WriteRuleRefusedException` whose violations hold `{property: caseNumber, rule: immutable}`
+- @e2e exclude {asserted in tests/Unit/Service/ObjectServiceReadOnlySystemOperationTest.php::testTheRefusalNamesEachPropertyAndItsRule}
+
+### Requirement: A lifecycle state may refuse delete
+
+`x-openregister-lifecycle.states.<state>` MAY declare `refusesDelete: true` and an optional `refusesDeleteMessage`. Deleting an object whose lifecycle field holds that state SHALL be refused with 409 and code `state-refuses-delete`, for every caller including a system operation, whether the delete is permanent or soft, and a move of the object out of its schema SHALL be refused the same way. Only the retention machinery's destruction at the end of the record's term SHALL go through. A block with `enabled: false` SHALL declare nothing. Schema validation SHALL refuse a `refusesDelete` that is not a boolean and a `refusesDeleteMessage` that is not text.
+
+#### Scenario: A signed decision cannot be deleted
+
+- **GIVEN** a schema whose state `signed` declares `refusesDelete: true` with a message
+- **WHEN** an administrator deletes an object in state `signed`, soft or permanently
+- **THEN** the delete SHALL be refused with 409 and the declared message, and the object SHALL remain
+
+#### Scenario: Another state deletes as before
+
+- **GIVEN** the same schema
+- **WHEN** an object in state `draft` is deleted
+- **THEN** the delete SHALL succeed
+- @e2e exclude {asserted in tests/Unit/Listener/StateDeleteGuardListenerTest.php; live in the change's tasks.md}
+
+### Requirement: An object can be archived and restored (REQ-OAS-001)
+
+A caller with `update` on an object whose schema declares
+`x-openregister-archive` SHALL be able to archive it and to restore it.
+Archiving SHALL write `@self.archived` with the archiving user, the time
+and an optional reason, SHALL NOT change the object's own data, and SHALL
+write one audit entry. Restoring SHALL clear the marker and write a second
+audit entry. A schema that does not declare the annotation SHALL refuse
+both with HTTP 422.
+
+#### Scenario: archiving leaves the data alone
+
+- **GIVEN** an object with four audit entries and two versions
+- **WHEN** a user with `update` archives it with the reason "afgehandeld"
+- **THEN** `@self.archived` names that user, the time and the reason
+- **AND** the object's data and its two versions are unchanged
+- **AND** it has five audit entries
+- @e2e exclude {audit and version assertions, covered by unit tests}
+
+#### Scenario: restoring brings it back into the working set
+
+- **GIVEN** an archived object
+- **WHEN** a user with `update` restores it
+- **THEN** `@self.archived` is absent and the object appears in the default list again
+- **AND** the audit trail holds both the archive and the restore entry
+
+#### Scenario: a schema that does not offer archiving refuses
+
+- **GIVEN** a schema without `x-openregister-archive`
+- **WHEN** the archive endpoint is called on one of its objects
+- **THEN** the response is HTTP 422 and nothing is written
+- @e2e exclude {annotation validator, covered by unit tests}
+
+#### Scenario: a caller with read only cannot archive
+
+- **GIVEN** a user who may read but not update the object
+- **WHEN** they call the archive endpoint
+- **THEN** the response is a refusal and `@self.archived` is absent
+- @e2e exclude {RBAC guard, covered by unit tests}
+
+### Requirement: An archived object refuses writes to its data (REQ-OAS-002)
+
+A write to the data of an archived object SHALL be refused with a message
+naming the archive, the archiving user and the time. A delete of an archived
+object SHALL be refused the same way, on the single and the bulk path and for
+a cascade that reaches it. Restoring SHALL be accepted. The retention machinery SHALL keep working on an archived
+object: setting a destruction date, placing a legal hold and destroying on
+the date SHALL behave exactly as on an open object.
+
+#### Scenario: an edit is refused and says why
+
+- **GIVEN** an object archived by Anna on 12 September
+- **WHEN** a user saves a change to one of its fields
+- **THEN** the write is refused and the message names the archive, Anna and that date
+- **AND** the object is unchanged
+
+#### Scenario: an archived object is not deleted
+
+- **GIVEN** an object archived by Anna on 12 September
+- **WHEN** a user deletes it, alone, in a bulk delete, or through a cascade from its parent
+- **THEN** the delete is refused and the message names the archive, Anna and that date
+- @e2e exclude {guard-internal, covered by ObjectStateDeleteGuardListenerTest}
+
+#### Scenario: a flow writing to an object archived under it is refused the same way
+
+- **GIVEN** a running flow that writes to an object archived after the run started
+- **WHEN** the write step executes
+- **THEN** it is refused with the same message and the run records it
+- @e2e exclude {flow interaction, covered by unit tests}
+
+#### Scenario: retention still reaches an archived object
+
+- **GIVEN** an archived object with an `archiefactiedatum` in the past
+- **WHEN** the destruction job runs
+- **THEN** the object is placed on the destruction list exactly as an open object would be
+- @e2e exclude {retention job, covered by PHPUnit}
+
+### Requirement: Archived objects leave the working views and search (REQ-OAS-003)
+
+The object list, the object query, the aggregation endpoint and every
+search provider SHALL exclude archived objects unless the caller asks for
+them. `_archived=true` SHALL return only archived objects and
+`_archived=any` SHALL return both. Reads by id, relation resolution and
+`$ref` expansion SHALL be unaffected, so an archived object still answers
+when another object points at it.
+
+#### Scenario: the default list hides them
+
+- **GIVEN** ten objects of which three are archived
+- **WHEN** the object list is read without an `_archived` parameter
+- **THEN** seven objects are returned
+
+#### Scenario: the archived lens shows them
+
+- **GIVEN** the same ten objects
+- **WHEN** the list is read with `_archived=true`
+- **THEN** the three archived objects are returned and the other seven are not
+
+#### Scenario: a tile and its list agree
+
+- **GIVEN** the same ten objects
+- **WHEN** the aggregation endpoint counts them without an `_archived` parameter
+- **THEN** the count is seven
+- @e2e exclude {aggregation default, covered by unit tests}
+
+#### Scenario: search does not find an archived object
+
+- **GIVEN** an archived object whose title contains "Bouwvergunning"
+- **WHEN** a user searches for that word
+- **THEN** the archived object is not in the results
+- @e2e exclude {search provider default, covered by unit tests}
+
+#### Scenario: a reference into an archived object still resolves
+
+- **GIVEN** an open object whose `contact` property points at an archived contact
+- **WHEN** the open object is read with its references expanded
+- **THEN** the archived contact's name is returned
+
+### Requirement: An object can be frozen while staying visible and searchable (REQ-OAS-004)
+
+An object MAY be frozen. A frozen object SHALL stay in working views and
+in search results, SHALL refuse every write to its data, and SHALL be
+unfrozen by an authorised principal. Freezing and unfreezing SHALL be
+audit facts. A lifecycle state MAY declare that entering it freezes the
+object.
+
+#### Scenario: a zaak in bezwaar is findable and unchangeable
+
+- **GIVEN** an object that is frozen
+- **WHEN** a user lists and searches the register
+- **THEN** the object appears, and a write to it is refused naming the frozen state
+
+#### Scenario: closing a phase freezes its registration data
+
+- **GIVEN** a lifecycle state declaring that entering it freezes the object
+- **WHEN** the object enters that state
+- **THEN** the object is frozen, with an audit entry naming the state
+
+#### Scenario: frozen is not archived
+
+- **GIVEN** one frozen object and one archived object
+- **WHEN** the working list is read
+- **THEN** the frozen one is present and the archived one is not
+
+### Requirement: A property may be immutable once set (REQ-OAS-005)
+
+A property MAY be declared immutable once set. An update that changes such
+a property SHALL be refused, naming the property, whatever the object's
+state and whoever the actor is. A property that has no value yet SHALL
+still be settable.
+
+#### Scenario: a vastgesteld besluit keeps its date
+
+- **GIVEN** an immutable date property carrying a value
+- **WHEN** an update sends a different value
+- **THEN** the write is refused, naming the property
+
+#### Scenario: an unset immutable property can still be set once
+
+- **GIVEN** the same property with no value
+- **WHEN** a value is written
+- **THEN** it is accepted, and a later change is refused
+
+### Requirement: A record closes to new entries, and an entry can be withdrawn or locked (REQ-OAS-006)
+
+An object MAY be closed to new timeline entries and comments while staying
+readable, with existing entries unchanged. An individual entry MAY be
+withdrawn: it leaves the working timeline, stays in the record, and is
+readable with its withdrawal, actor and reason by an authorised principal.
+A note MAY be locked, after which edits to it are refused. Closing,
+withdrawing and locking SHALL be audit facts.
+
+#### Scenario: a dossier under beroep stops accepting correspondence
+
+- **GIVEN** an object closed to new entries
+- **WHEN** a new entry is written
+- **THEN** it is refused, and the existing entries are unchanged
+
+#### Scenario: a wrongly filed stuk goes without its arrival going
+
+- **GIVEN** an entry that is withdrawn
+- **WHEN** the working timeline is read
+- **THEN** it is absent, and an authorised reader still sees it with the withdrawal and its actor
+
+#### Scenario: a locked note is evidence
+
+- **GIVEN** a locked note
+- **WHEN** an edit is attempted
+- **THEN** it is refused, naming the lock
+
+### Requirement: File writes honour the frozen and archived marker (REQ-OAS-007)
+
+Every write to a file attached to a frozen or archived object SHALL be refused: creating, replacing, updating, renaming, moving out or in, deleting, locking and unlocking, through the OpenRegister file API, through the object-folder endpoints (`POST/PUT/DELETE .../folder`, `POST .../folder/upload`) and through Nextcloud Files or WebDAV in the object's folder. The refusal SHALL use `ObjectStateWriteException` and SHALL name the state, the actor, the moment and the reason from the marker; the API SHALL answer 409 (`423` is not used, so clients keep one code for a state refusal). Reading, downloading and previewing SHALL stay allowed. When the owning object of a node inside the register folder tree cannot be resolved, the write SHALL be refused.
+
+#### Scenario: a withdrawn publication's attachment cannot be replaced
+- **GIVEN** a publication frozen on withdrawal by `functioneel-beheer` with reason "ingetrokken, besluit 2026-114"
+- **WHEN** an officer tries to upload a new version of its attachment in the publication's files tab
+- **THEN** the upload is refused with a message naming the freeze, who froze it, when and the reason
+- **AND** the attachment can still be downloaded
+
+#### Scenario: the object-folder endpoints refuse a frozen object
+<!-- @e2e exclude Covered by PHPUnit ObjectFolderControllerTest::testEveryChangeOnAFrozenOrArchivedObjectIs409. -->
+
+- **GIVEN** a frozen or archived object and a person who may update it
+- **WHEN** they create a folder, upload, rename or delete in its object folder through the folder endpoints
+- **THEN** the answer is 409 with `state`, `by`, `at` and `reason`, and nothing in the folder is touched
+- **AND** a person who may not update it still gets 403, and listing the folder still works
+
+#### Scenario: a WebDAV write into the frozen folder is aborted
+<!-- @e2e exclude WebDAV door; covered by PHPUnit FrozenNodeWriteListenerTest::testAWriteIntoAFrozenObjectFolderIsAborted with the real BeforeNodeWrittenEvent, and by a Newman PUT to remote.php/dav. -->
+
+- **GIVEN** a frozen delivered set whose folder holds `levering-manifest.pdf`
+- **WHEN** a user overwrites that file through WebDAV
+- **THEN** the request fails and the file's bytes are unchanged
+
+#### Scenario: unfreezing lifts the refusal
+<!-- @e2e exclude Covered by PHPUnit FileWriteGuardTest::testAnUnfrozenObjectAcceptsFileWritesAgain. -->
+
+- **GIVEN** a frozen object that is then unfrozen
+- **WHEN** a file is uploaded to it
+- **THEN** the upload succeeds
+
+#### Scenario: an unresolvable owner fails closed
+<!-- @e2e exclude Covered by PHPUnit FrozenNodeWriteListenerTest::testAnUnresolvableOwnerInTheRegisterTreeIsRefused. -->
+
+- **GIVEN** a node inside the register folder tree whose owning object cannot be resolved
+- **WHEN** a write to it is attempted
+- **THEN** the write is refused and the refusal is logged with the node id
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

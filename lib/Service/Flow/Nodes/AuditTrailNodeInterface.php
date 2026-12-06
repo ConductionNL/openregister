@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-parity-mapping-and-webhooks/specs/flow-rule-parity/spec.md
+ * @spec openspec/specs/flow-rule-parity/spec.md
  */
 
 declare(strict_types=1);

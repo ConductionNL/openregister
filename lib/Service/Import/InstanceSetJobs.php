@@ -26,9 +26,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
 use OCA\OpenRegister\Kernel\Contracts\RunRecordsInterface;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
-use OCA\OpenRegister\Service\Exchange\EncryptedSetHeader;
-use OCA\OpenRegister\Service\Exchange\EncryptedSetReader;
-use OCA\OpenRegister\Service\Exchange\EncryptedSetWriter;
 use OCA\OpenRegister\Service\Exchange\InstanceSetEncryption;
 use OCP\BackgroundJob\IJobList;
 use Throwable;
@@ -141,15 +138,15 @@ class InstanceSetJobs {
 		}
 
 		$selection = ['path' => $staged];
-		if (InstanceSetEncryption::isEncrypted(path: $staged) === true) {
+		if ($this->encryption !== null && $this->encryption->isEncrypted(path: $staged) === true) {
 			try {
-				$entry = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: InstanceSetEncryption::headerOf(path: $staged));
+				$entry = $this->encryptionFor(block: $encryption, jobName: 'instance-'.$token, uid: $uid, header: $this->encryption->headerOf(path: $staged));
 			} catch (EncryptedSetException $error) {
 				$entry = null;
 			}
 
 			if ($entry === null) {
-				@unlink($staged);
+				unlink($staged);
 				throw new InvalidArgumentException('This instance set is encrypted: give its passphrase or export key.');
 			}
 
@@ -277,16 +274,12 @@ class InstanceSetJobs {
 	 */
 	private function runSerialise(array $job): array {
 		$entry = ($job['selection']['encryption'] ?? null);
-		$set   = $this->serialiser->serialise(encrypted: is_array($entry) === true);
-		$json  = json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+		$set   = $this->serialiser->serialise();
 		if (is_array($entry) === true) {
-			$path = $this->writeEncrypted(json: $json, entry: $entry, token: (string)$job['uuid']);
-		} else {
-			$path = self::fileFor(token: (string)$job['uuid']);
-			if (file_put_contents($path, $json) === false) {
-				throw new InvalidArgumentException('The instance set could not be written.');
-			}
+			$set = $this->serialiser->serialiseEncrypted();
 		}
+		$json  = json_encode($set, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+		$path = $this->writtenSet(json: $json, entry: $entry, token: (string)$job['uuid']);
 
 		$rows = array_merge($set['outcome'], $set['fileOutcome']);
 
@@ -338,11 +331,11 @@ class InstanceSetJobs {
 	 * @param mixed                   $block   The request's block.
 	 * @param string                  $jobName A name for a one-use key.
 	 * @param string                  $uid     The administrator asking.
-	 * @param EncryptedSetHeader|null $header  A load's file header.
+	 * @param mixed                   $header  A load's file header (EncryptedSetHeader), or null.
 	 *
 	 * @return array<string, string>|null The entry.
 	 */
-	private function encryptionFor(mixed $block, string $jobName, string $uid, ?EncryptedSetHeader $header): ?array {
+	private function encryptionFor(mixed $block, string $jobName, string $uid, mixed $header): ?array {
 		if ($block === null || $block === '' || $block === []) {
 			return null;
 		}
@@ -355,6 +348,30 @@ class InstanceSetJobs {
 	}//end encryptionFor()
 
 	/**
+	 * Write the set, encrypted when the job carries an encryption entry.
+	 *
+	 * @param string $json  The set as JSON.
+	 * @param mixed  $entry The job's encryption entry, or null.
+	 * @param string $token What makes the file name unique.
+	 *
+	 * @return string The written file.
+	 *
+	 * @throws InvalidArgumentException When the set cannot be written.
+	 */
+	private function writtenSet(string $json, mixed $entry, string $token): string {
+		if (is_array($entry) === true) {
+			return $this->writeEncrypted(json: $json, entry: $entry, token: $token);
+		}
+
+		$path = self::fileFor(token: $token);
+		if (file_put_contents($path, $json) === false) {
+			throw new InvalidArgumentException('The instance set could not be written.');
+		}
+
+		return $path;
+	}//end writtenSet()
+
+	/**
 	 * Write the set encrypted, the key read through the broker and dropped afterwards.
 	 *
 	 * @param string                $json  The set as JSON.
@@ -363,31 +380,11 @@ class InstanceSetJobs {
 	 *
 	 * @return string The written file.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	private function writeEncrypted(string $json, array $entry, string $token): string {
-		$path  = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
-		$plain = fopen('php://temp', 'w+b');
-		fwrite($plain, $json);
-		rewind($plain);
-		$file = fopen($path, 'wb');
-		try {
-			$this->encryptionService()->withKey(
-				entry: $entry,
-				fileHeader: null,
-				work: static function (string $key, EncryptedSetHeader $header) use ($plain, $file): void {
-					(new EncryptedSetWriter())->write(plain: $plain, encrypted: $file, key: $key, header: $header);
-				}
-			);
-		} catch (\Throwable $error) {
-			fclose($file);
-			@unlink($path);
-			throw $error;
-		} finally {
-			fclose($plain);
-		}
-
-		fclose($file);
+		$path = self::fileFor(token: $token, extension: self::ENCRYPTED_EXTENSION);
+		$this->encryptionService()->writeSet(json: $json, entry: $entry, path: $path);
 
 		return $path;
 	}//end writeEncrypted()
@@ -402,38 +399,14 @@ class InstanceSetJobs {
 	 *
 	 * @throws EncryptedSetException When the file was changed or the key is wrong; nothing is written then.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/design.md
+	 * @spec openspec/changes/archive/2026-12-05-exchange-encrypted-instance-export/design.md
 	 */
 	private function plainText(string $path, mixed $entry): string {
 		if (is_array($entry) === false) {
 			return (string)file_get_contents($path);
 		}
 
-		return $this->encryptionService()->withKey(
-			entry: $entry,
-			fileHeader: InstanceSetEncryption::headerOf(path: $path),
-			work: static function (string $key, EncryptedSetHeader $header) use ($path): string {
-				$reader = new EncryptedSetReader();
-				$file   = fopen($path, 'rb');
-				try {
-					$reader->verify(encrypted: $file, key: $key, header: $reader->header(encrypted: $file));
-				} finally {
-					fclose($file);
-				}
-
-				$file  = fopen($path, 'rb');
-				$plain = fopen('php://temp', 'w+b');
-				try {
-					$reader->decrypt(encrypted: $file, plain: $plain, key: $key, header: $reader->header(encrypted: $file));
-					rewind($plain);
-
-					return (string)stream_get_contents($plain);
-				} finally {
-					fclose($file);
-					fclose($plain);
-				}
-			}
-		);
+		return $this->encryptionService()->readSet(path: $path, entry: $entry);
 	}//end plainText()
 
 	/**

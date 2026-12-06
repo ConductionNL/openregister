@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ContactService;
 use Throwable;
 
@@ -52,7 +52,7 @@ class ContactCasesReader {
 	 * @param ContactService             $contacts The contact's links, scoped to the caller's address books.
 	 * @param ContactCasesResolver       $resolver Groups, counts and bounds the rows.
 	 * @param MagicObjectFinderInterface $objects  Reads a linked object with the caller's rights.
-	 * @param SchemaMapper               $schemas  Names a group by its schema's title.
+	 * @param SchemaMapperInterface      $schemas  Names a group by its schema's title.
 	 *
 	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
@@ -60,7 +60,7 @@ class ContactCasesReader {
 		private readonly ContactService $contacts,
 		private readonly ContactCasesResolver $resolver,
 		private readonly MagicObjectFinderInterface $objects,
-		private readonly SchemaMapper $schemas,
+		private readonly SchemaMapperInterface $schemas,
 	) {
 	}//end __construct()
 

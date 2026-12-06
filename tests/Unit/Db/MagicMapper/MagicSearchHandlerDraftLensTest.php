@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Db\MagicMapper
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
  */
 
 declare(strict_types=1);

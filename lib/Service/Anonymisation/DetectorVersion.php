@@ -142,7 +142,8 @@ final class DetectorVersion implements JsonSerializable {
 	/**
 	 * The record with every key present.
 	 *
-	 * @return array{engine: string, engineVersion: string, model: string, modelVersion: string, patternSetVersion: string, datasets: array<int, array{name: string, version: string}>, changedAt: string}
+	 * @return array{engine: string, engineVersion: string, model: string, modelVersion: string, patternSetVersion: string, datasets: array<int,
+	 *                       array{name: string, version: string}>, changedAt: string}
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
 	 */

@@ -600,7 +600,8 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$sharer = $uid;
 		if ($admittedAs === GrantManageGuard::AS_HOLDER) {
-			$ceiling = ($this->shares->holderCeiling ?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
+			$ceiling = ($this->shares->holderCeiling
+				?? throw new NotAuthorizedException(message: 'A share cannot carry more than you may do with this object'));
 			$sharer  = $ceiling->sharerFor(object: $object, folder: $folder, uid: $uid, permissions: $permissions);
 		}
 

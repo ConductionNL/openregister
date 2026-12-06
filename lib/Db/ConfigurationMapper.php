@@ -118,13 +118,6 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 	}//end __construct()
 
 	/**
-	 * Session key prefix for storing configurations
-	 *
-	 * @var string
-	 */
-	private const SESSION_KEY_PREFIX = 'openregister_configurations_';
-
-	/**
 	 * Find a configuration by its ID
 	 *
 	 * @param int $id Configuration ID
@@ -553,7 +546,10 @@ class ConfigurationMapper extends QBMapper implements ConfigurationMapperInterfa
 		?array $searchParams = [],
 		bool $_multitenancy = true,
 	): array {
-		$qb = $this->listingQuery(query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []), _multitenancy: $_multitenancy);
+		$qb = $this->listingQuery(
+			query: new ListQuery(limit: $limit ?? ListQuery::UNBOUNDED, offset: $offset, filters: $filters ?? []),
+			_multitenancy: $_multitenancy
+		);
 		if (empty($searchConditions) === false) {
 			$qb->andWhere('(' . implode(' OR ', $searchConditions) . ')');
 			foreach ($searchParams ?? [] as $param => $value) {

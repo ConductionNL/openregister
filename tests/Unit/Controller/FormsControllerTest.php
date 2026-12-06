@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 
 declare(strict_types=1);
@@ -404,7 +404,7 @@ class FormsControllerTest extends TestCase {
 	 * `_owner`, `owner` and `@self.owner` in a request never become the owner
 	 * assertion that authorises a draft without the public create rule.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testARequestCannotNameADraftsOwner(): void {
 		$user = $this->createMock(IUser::class);
@@ -456,7 +456,7 @@ class FormsControllerTest extends TestCase {
 	 * that knows its subject in process asserts the owner. A controller that
 	 * did would let a request authorise its own draft.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testNoControllerAssertsADraftOwner(): void {
 		$read = 0;

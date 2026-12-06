@@ -130,7 +130,7 @@ class TokenAttribution implements TokenAttributionInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-effective-grant-is-visible-and-writes-name-the-token
 	 */
 	private function applyActorVia(AuditTrail $auditTrail): void {
 		$rows   = new AuditRowAttribution();

@@ -193,13 +193,13 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 */
 	private function findRegister(ConfigLookup $lookup, string $slugOrUuid): Register {
 		try {
-			if ($lookup->organisationUuid !== null) {
-				$register = $this->mappers->registerMapper->find(id: $slugOrUuid, _multitenancy: false);
-				if ($this->ownedElsewhere(owner: $register->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
-					throw new RegisterNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
-				}
-			} else {
-				$register = $this->mappers->registerMapper->find(id: $slugOrUuid);
+			if ($lookup->organisationUuid === null) {
+				return $this->mappers->registerMapper->find(id: $slugOrUuid);
+			}
+
+			$register = $this->mappers->registerMapper->find(id: $slugOrUuid, _multitenancy: false);
+			if ($this->ownedElsewhere(owner: $register->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
+				throw new RegisterNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
 			}
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
 			throw new RegisterNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid, previous: $e);
@@ -266,13 +266,13 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 */
 	private function findSchema(ConfigLookup $lookup, string $slugOrUuid): Schema {
 		try {
-			if ($lookup->organisationUuid !== null) {
-				$schema = $this->mappers->schemaMapper->find(id: $slugOrUuid, _multitenancy: false);
-				if ($this->ownedElsewhere(owner: $schema->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
-					throw new SchemaNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
-				}
-			} else {
-				$schema = $this->mappers->schemaMapper->find(id: $slugOrUuid);
+			if ($lookup->organisationUuid === null) {
+				return $this->mappers->schemaMapper->find(id: $slugOrUuid);
+			}
+
+			$schema = $this->mappers->schemaMapper->find(id: $slugOrUuid, _multitenancy: false);
+			if ($this->ownedElsewhere(owner: $schema->getOrganisation(), organisationUuid: $lookup->organisationUuid) === true) {
+				throw new SchemaNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid);
 			}
 		} catch (DoesNotExistException|MultipleObjectsReturnedException $e) {
 			throw new SchemaNotFoundException(appId: $lookup->appId, configKey: $lookup->configKey, resolvedValue: $slugOrUuid, previous: $e);
@@ -440,7 +440,7 @@ final class RegisterResolverService implements RegisterResolverServiceInterface 
 	 * @throws MissingConfigException If config is unset and no default.
 	 * @throws SchemaNotFoundException If the value does not resolve in the caller tenant.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function lookupSchemaInRegister(ConfigLookup $lookup, Register $register): Schema {
 		$this->maybeFlushOnTenantSwitch();

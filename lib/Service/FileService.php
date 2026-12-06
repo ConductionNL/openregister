@@ -126,7 +126,7 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyFields)            File service orchestrates many handler classes
  * @SuppressWarnings(PHPMD.LongVariable)             Handler properties use descriptive names for clarity
  * @SuppressWarnings(PHPMD.ExcessiveMethodLength)
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-006
  */
 class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 
@@ -315,33 +315,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @var array<string, true>
 	 */
 	private array $folderAccessRevalidationCache = [];
-
-	/**
-	 * Application group name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_GROUP = 'openregister';
-
-	/**
-	 * Application user name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_USER = 'OpenRegister';
-
-	/**
-	 * File tag type identifier.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const FILE_TAG_TYPE = 'files';
 
 	/**
 	 * The handlers, by property name, that get this service through setFileService() as
@@ -1819,7 +1792,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 *
 	 * @return Node The anonymized file node.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function anonymizeDocument(
 		Node $node,
@@ -1846,15 +1819,35 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 		// the endpoint, another app or a batch path (REQ-RRS-002).
 		$this->reviewGate?->assertMayAnonymise(fileId: $node->getId(), fourEyes: $anonymization->fourEyes);
 
+		$profile = $anonymization->profile;
 		$options = new DocumentAnonymisationOptions(
 			scope: $anonymization->scope,
 			fileKey: $anonymization->fileKey,
-			preserveStructure: $anonymization->preserveStructure
+			preserveStructure: $anonymization->preserveStructure,
+			profile: $profile,
+			maskForms: self::profileMaskForms(profile: $profile)
 		);
 		return $this->documentProcessingHandler->anonymize(
 			request: new DocumentAnonymisationRequest(node: $node, entities: $anonymization->entities, options: $options)
 		);
 	}//end anonymizeDocument()
+
+	/**
+	 * The mask forms a `mask` profile sets (`IBAN: last4`); null leaves the instance's own.
+	 *
+	 * @param array<string, mixed>|null $profile The redaction profile the run is under.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	private static function profileMaskForms(?array $profile): ?array {
+		if ($profile === null || ($profile['method'] ?? '') !== 'mask' || is_array($profile['maskForms'] ?? null) === false) {
+			return null;
+		}
+
+		return $profile['maskForms'];
+	}//end profileMaskForms()
 
 	/**
 	 * Residual entities from the most recent anonymizeDocument() call.
@@ -1892,7 +1885,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	 * @return array<string, mixed>|null Verdict, mayBePublished, outputMode, routesChecked and
 	 *                                   findings (route and count), or null when no copy was verified.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
 	 */
 	public function getLastVerification(): ?array {
 		return $this->documentProcessingHandler->getLastVerification();

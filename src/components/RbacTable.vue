@@ -3,7 +3,7 @@
 		<table class="rbac-table">
 			<thead>
 				<tr>
-					<th scope="col">Group</th>
+					<th scope="col">{{ t('openregister', 'Group') }}</th>
 					<th :id="`${uid}-col-create`" scope="col">
 						{{ t('openregister', 'Create') }}
 					</th>
@@ -22,8 +22,9 @@
 				<!-- Public group at top -->
 				<tr class="public-row">
 					<td :id="`${uid}-row-public`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the rule's group keyword, not prose -->
 						<span class="group-badge public">public</span>
-						<small>Unauthenticated users</small>
+						<small>{{ t('openregister', 'Unauthenticated users') }}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -62,8 +63,9 @@
 				<!-- Authenticated users group -->
 				<tr class="user-row">
 					<td :id="`${uid}-row-authenticated`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the rule's group keyword, not prose -->
 						<span class="group-badge user">authenticated</span>
-						<small>Authenticated users</small>
+						<small>{{ t('openregister', 'Authenticated users') }}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -141,8 +143,9 @@
 				<!-- Admin group at bottom (disabled) -->
 				<tr class="admin-row">
 					<td :id="`${uid}-row-admin`" class="group-name">
+						<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- the Nextcloud group id, not prose -->
 						<span class="group-badge admin">admin</span>
-						<small>Always has full access</small>
+						<small>{{ t('openregister', 'Always has full access') }}</small>
 					</td>
 					<td>
 						<NcCheckboxRadioSwitch
@@ -175,14 +178,12 @@
 		<div class="rbac-summary">
 			<NcNoteCard v-if="!hasAnyPermissions" type="success">
 				<p>
-					<strong>Open Access:</strong> No specific permissions set - all
-					organisation members can perform all operations.
+					{{ t('openregister', 'Open access: no specific permissions are set, so every organisation member can perform every operation.') }}
 				</p>
 			</NcNoteCard>
 			<NcNoteCard v-else-if="isRestrictive" type="warning">
 				<p>
-					<strong>Restrictive Access:</strong> Only specified groups can
-					perform these operations.
+					{{ t('openregister', 'Restrictive access: only the groups chosen here can perform these operations.') }}
 				</p>
 			</NcNoteCard>
 		</div>

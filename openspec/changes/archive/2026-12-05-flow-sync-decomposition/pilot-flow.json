@@ -1,0 +1,207 @@
+{
+ "name": "TenderNed to Spectr Tender (generated from synchronization)",
+ "description": "Generated from synchronization \"TenderNed to Spectr Tender\" (tenderned-to-spectr-tender) by the flow-native-synchronization migration. It is disabled until a human has reviewed it. The written properties are the mapping's output keys AS THEY WERE at generation time — a property added to the mapping later is not written until this flow is regenerated. Contracts are untouched: the first run upserts exactly as the synchronization's next run would have.",
+ "enabled": false,
+ "trigger": "manual",
+ "nodes": [
+  {
+   "id": "trigger",
+   "type": "openregister.trigger-manual",
+   "config": []
+  },
+  {
+   "id": "fetch",
+   "type": "openconnector.source-paginate",
+   "config": {
+    "synchronization": "tenderned-to-spectr-tender",
+    "output": "page"
+   }
+  },
+  {
+   "id": "explode",
+   "type": "openregister.explode",
+   "config": {
+    "path": "page.results",
+    "as": "source",
+    "keepRecord": true
+   }
+  },
+  {
+   "id": "map",
+   "type": "openconnector.apply-mapping",
+   "config": {
+    "mapping": "tenderned-to-tender",
+    "input": "source",
+    "output": "target"
+   }
+  },
+  {
+   "id": "contract",
+   "type": "openconnector.contract",
+   "config": {
+    "synchronization": "tenderned-to-spectr-tender",
+    "idPosition": "source.publicatieId",
+    "hashPosition": "source",
+    "output": "contract",
+    "hashMapping": "tenderned-hash",
+    "mapping": "tenderned-to-tender"
+   }
+  },
+  {
+   "id": "target-uuid",
+   "type": "openregister.set-fields",
+   "config": {
+    "compute": {
+     "targetUuid": {
+      "var": [
+       "json.contract.targetId",
+       ""
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "write",
+   "type": "openregister.object-write",
+   "config": {
+    "register": "spectr",
+    "schema": "tender",
+    "operation": "upsert",
+    "replace": true,
+    "match": [
+     {
+      "property": "@self.uuid",
+      "value": "{{targetUuid}}"
+     }
+    ],
+    "fields": {
+     "sourceRef": "{{target.sourceRef}}",
+     "publicatieId": "{{target.publicatieId}}",
+     "source": "{{target.source}}",
+     "title": "{{target.title}}",
+     "displayName": "{{target.displayName}}",
+     "organisation": "{{target.organisation}}",
+     "country": "{{target.country}}",
+     "description": "{{target.description}}",
+     "publicationDate": "{{target.publicationDate}}",
+     "closingDate": "{{target.closingDate}}",
+     "status": "{{target.status}}",
+     "procedure": "{{target.procedure}}",
+     "typeOpdracht": "{{target.typeOpdracht}}",
+     "isEuropean": "{{target.isEuropean}}",
+     "tenderUrl": "{{target.tenderUrl}}",
+     "cpvCodes": "{{target.cpvCodes}}"
+    },
+    "output": "written",
+    "skipWhen": "contract.outcome"
+   }
+  },
+  {
+   "id": "synced-id",
+   "type": "openregister.set-fields",
+   "config": {
+    "compute": {
+     "syncedId": {
+      "if": [
+       {
+        "var": [
+         "json.written.uuid",
+         ""
+        ]
+       },
+       {
+        "var": [
+         "json.written.uuid",
+         ""
+        ]
+       },
+       {
+        "var": [
+         "json.targetUuid",
+         ""
+        ]
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "commit",
+   "type": "openconnector.contract-commit",
+   "config": {
+    "synchronization": "tenderned-to-spectr-tender",
+    "contractPosition": "contract",
+    "targetIdPosition": "written.uuid",
+    "targetHashPosition": "target"
+   }
+  },
+  {
+   "id": "sweep",
+   "type": "openconnector.contract-sweep",
+   "config": {
+    "synchronization": "tenderned-to-spectr-tender",
+    "targetIdsPosition": "syncedId",
+    "fetchComplete": "page.fetchInfo.complete"
+   }
+  },
+  {
+   "id": "end",
+   "type": "openregister.end",
+   "config": []
+  }
+ ],
+ "edges": [
+  {
+   "id": "trigger-fetch",
+   "from": "trigger",
+   "to": "fetch"
+  },
+  {
+   "id": "fetch-explode",
+   "from": "fetch",
+   "to": "explode"
+  },
+  {
+   "id": "explode-map",
+   "from": "explode",
+   "to": "map"
+  },
+  {
+   "id": "map-contract",
+   "from": "map",
+   "to": "contract"
+  },
+  {
+   "id": "contract-target-uuid",
+   "from": "contract",
+   "to": "target-uuid"
+  },
+  {
+   "id": "target-uuid-write",
+   "from": "target-uuid",
+   "to": "write"
+  },
+  {
+   "id": "write-synced-id",
+   "from": "write",
+   "to": "synced-id"
+  },
+  {
+   "id": "synced-id-commit",
+   "from": "synced-id",
+   "to": "commit"
+  },
+  {
+   "id": "commit-sweep",
+   "from": "commit",
+   "to": "sweep"
+  },
+  {
+   "id": "sweep-end",
+   "from": "sweep",
+   "to": "end"
+  }
+ ]
+}

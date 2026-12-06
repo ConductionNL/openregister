@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
  */
 
 declare(strict_types=1);
@@ -74,7 +74,7 @@ class WorkingPatternProviders {
 	 *
 	 * @throws UnexpectedValueException When the provider names no app, or its app already registered one.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function register(WorkingPatternProviderInterface $provider): void {
 		$appId = trim($provider->appId());
@@ -96,7 +96,7 @@ class WorkingPatternProviders {
 	 *
 	 * @return array<string, mixed>|null `{source, workingWeekdays: int[]|null, hoursPerWorkingDay: float|null, absences: {date, name}[]}`, or null.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function patternFor(string $userId): ?array {
 		$userId = trim($userId);
@@ -234,7 +234,7 @@ class WorkingPatternProviders {
 				$name = trim((string)($entry['name'] ?? 'absence'));
 			}
 
-			if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) !== 1) {
+			if (is_string($date) === false || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) !== 1) {
 				throw new UnexpectedValueException(sprintf('absences holds %s, which is not a Y-m-d date.', var_export($date, true)));
 			}
 

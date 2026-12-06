@@ -49,7 +49,7 @@ final class LanguageKeyedMap {
 		}
 
 		foreach (array_keys($this->value) as $key) {
-			if (is_string($key) === false || preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/', $key) !== 1) {
+			if (is_string($key) === false || preg_match('/^[a-z]{2,3}(-[a-zA-Z0-9]{2,8})*$/D', $key) !== 1) {
 				return false;
 			}
 		}

@@ -125,4 +125,27 @@ class ConfigSetShareableConfigTypeTest extends TestCase {
 
 		$this->assertSame([], $this->type->deserialise([]));
 	}
+
+	public function testInstallingTheSameSetAgainReusesItsConfiguration(): void {
+		$bundle = [
+			'info' => ['title' => 'Decidiq example set: Municipality', 'version' => '1.1.0'],
+			'x-openregister' => ['app' => 'decidiq'],
+		];
+		$other = new Configuration();
+		$other->setTitle('Decidiq Register');
+		$other->setSourceType('manual');
+		$earlier = new Configuration();
+		$earlier->setId(15);
+		$earlier->setTitle('Decidiq example set: Municipality');
+		$earlier->setSourceType('store');
+		$updated = new Configuration();
+		$this->mapper->method('findByAppInOrganisation')->willReturn([$other, $earlier]);
+		$this->mapper->expects($this->never())->method('createFromArray');
+		$this->mapper->expects($this->once())->method('updateFromArray')->with(15, ['version' => '1.1.0'])->willReturn($updated);
+		$this->configService->expects($this->once())->method('importFromJson')
+			->with($bundle, $updated, null, null, '1.1.0', false)
+			->willReturn(['objects' => 305]);
+
+		$this->assertSame(305, $this->type->deserialise($bundle)['objects']);
+	}
 }

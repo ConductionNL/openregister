@@ -48,6 +48,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 /**
  * Re-evaluate every materialised calculation declared on a (register, schema).
  *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A console command wiring the storage, evaluation and
+ *   type collaborators the rematerialiser shares with the endpoint; it had this suppression before the extraction.
  *
  * @spec openspec/specs/computed-fields/spec.md
  */
@@ -90,6 +92,7 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function configure(): void {
 		$this->setName(name: 'openregister:rematerialise-calculations')
 			->setDescription(
@@ -108,8 +111,12 @@ class RematerialiseCalculationsCommand extends Command {
 	 *
 	 * @return int Symfony command exit code.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RecomputeSelection and RecomputeResult are immutable values; their named constructors hold no state
+	 *                                                          to inject.
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
 			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);

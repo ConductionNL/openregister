@@ -2585,12 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Номер порта Zookeeper (необязательно, по умолчанию 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ О БЕЗВОЗВРАТНОМ УДАЛЕНИИ \\u26A0\\uFE0F\n\nВы собираетесь БЕЗВОЗВРАТНО удалить ВСЕ объекты схемы \"{schema}\":\n\n\\u2022 Активных объектов: {active}\n\\u2022 Программно удалённых объектов: {deleted}\n\\u2022 Итого: {total}\n\nЭти объекты будут полностью удалены из базы данных и НЕ МОГУТ быть восстановлены.\n\nВы абсолютно уверены?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ О БЕЗВОЗВРАТНОМ УДАЛЕНИИ \\u26A0\\uFE0F\n\nВы собираетесь БЕЗВОЗВРАТНО удалить {count} программно удалённых объектов схемы \"{schema}\".\n\nЭти объекты будут полностью удалены из базы данных и НЕ МОГУТ быть восстановлены.\n\nВы абсолютно уверены?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n запись ещё не имеет хеша",
-            "%n записи ещё не имеют хеша",
-            "%n записей ещё не имеют хеша",
-            "%n записи ещё не имеют хеша"
-        ],
         "across {count} registers": "across {count} registers",
         "and accessible to all users in selected groups (or all users if no groups selected).": "и доступно всем пользователям в выбранных группах (или всем пользователям, если группы не выбраны).",
         "and add the files there.": "и добавьте файлы туда.",
@@ -2758,96 +2752,6 @@
         "Open Flows in the menu": "Откройте Потоки в меню",
         "Copied": "Скопировано",
         "Creating…": "Создание…",
-        "_object_::_objects_": [
-            "объект",
-            "объекта",
-            "объектов",
-            "объекта"
-        ],
-        "_log_::_logs_": [
-            "журнал",
-            "журнала",
-            "журналов",
-            "журнала"
-        ],
-        "_file_::_files_": [
-            "файл",
-            "файла",
-            "файлов",
-            "файла"
-        ],
-        "_register_::_registers_": [
-            "реестр",
-            "реестра",
-            "реестров",
-            "реестра"
-        ],
-        "_schema_::_schemas_": [
-            "схема",
-            "схемы",
-            "схем",
-            "схемы"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} схема",
-            "{count} схемы",
-            "{count} схем",
-            "{count} схемы"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "отсутствует %n реестр",
-            "отсутствуют %n реестра",
-            "отсутствует %n реестров",
-            "отсутствует %n реестра"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n устарел",
-            "%n устарели",
-            "%n устарели",
-            "%n устарел"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n объявлен всего",
-            "%n объявлено всего",
-            "%n объявлено всего",
-            "%n объявлено всего"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} письмо",
-            "{count} письма",
-            "{count} писем",
-            "{count} письма"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Удалить {count} объект",
-            "Удалить {count} объекта",
-            "Удалить {count} объектов",
-            "Удалить {count} объекта"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Объект успешно удалён",
-            "Объекты успешно удалены",
-            "Объекты успешно удалены",
-            "Объекты успешно удалены"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Очистить {count} объект из базы данных",
-            "Очистить {count} объекта из базы данных",
-            "Очистить {count} объектов из базы данных",
-            "Очистить {count} объекта из базы данных"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Восстановить {count} объект",
-            "Восстановить {count} объекта",
-            "Восстановить {count} объектов",
-            "Восстановить {count} объекта"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Успешно восстановлен {count} объект",
-            "Успешно восстановлено {count} объекта",
-            "Успешно восстановлено {count} объектов",
-            "Успешно восстановлено {count} объекта"
-        ],
         "A message identity the notification subsystem resolves.": "A message identity the notification subsystem resolves.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.",
         "Date": "Date",
@@ -2936,12 +2840,6 @@
         "Open settings": "Открыть настройки",
         "Add integration": "Добавить интеграцию",
         "Last checked": "Последняя проверка",
-        "_%n day left_::_%n days left_": [
-            "Остался %n день",
-            "Осталось %n дня",
-            "Осталось %n дней",
-            "Осталось %n дня"
-        ],
         "A date every year": "Дата каждый год",
         "Accept only the most specific value": "Принимать только наиболее конкретное значение",
         "Add a calendar": "Добавить календарь",
@@ -3294,30 +3192,6 @@
         "Whether this survey is being sent.": "Рассылается ли этот опрос.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Кто ответил. В анонимном опросе отсутствует полностью, а не пустое.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Почему оно так и не было отправлено, словами. Состояние blocked без причины оставляет пробел, который никто не может объяснить.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n фоновая задача не записывает исход, поэтому этот список не может показать, как она прошла.",
-            "%n фоновые задачи не записывают исход, поэтому этот список не может показать, как они прошли.",
-            "%n фоновых задач не записывают исход, поэтому этот список не может показать, как они прошли.",
-            "%n фоновой задачи не записывает исход, поэтому этот список не может показать, как она прошла."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n требует внимания.",
-            "%n требуют внимания.",
-            "%n требуют внимания.",
-            "%n требует внимания."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n событие платформы не имеет текста. Оно срабатывает, и сказать ему нечего.",
-            "%n события платформы не имеют текста. Они срабатывают, и сказать им нечего.",
-            "%n событий платформы не имеют текста. Они срабатывают, и сказать им нечего.",
-            "%n события платформы не имеет текста. Оно срабатывает, и сказать ему нечего."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Подсчитано за последний %n час.",
-            "Подсчитано за последние %n часа.",
-            "Подсчитано за последние %n часов.",
-            "Подсчитано за последние %n часа."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Ссылка даёт человеку без учётной записи доступ к этому объекту. Она истекает в выбранную дату, и каждое использование записывается.",
         "Access links": "Ссылки доступа",
         "Comment": "Комментарий",
@@ -3356,7 +3230,58 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ваш экспорт журнала аудита (%1$s записей) сохранён в %2$s%3$s.",
         "Open Files": "Открыть Файлы",
         "Its ancestor %1$s has appraisal %2$s": "Его предок %1$s имеет оценку %2$s",
-        "Its ancestor %s could not be read": "Не удалось прочитать его предка %s"
+        "Its ancestor %s could not be read": "Не удалось прочитать его предка %s",
+        "OpenRegister operations": "Работа OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Показатели работы OpenRegister видят только администраторы.",
+        "Server errors in the last %s minutes": "Ошибки сервера за последние %s мин.",
+        "no requests": "нет запросов",
+        "Average response time in the last %s minutes": "Среднее время ответа за последние %s мин.",
+        "No OpenRegister figures are available yet.": "Показателей OpenRegister пока нет.",
+        "OpenRegister error rate is over its alert threshold": "Доля ошибок OpenRegister превышает порог оповещения",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% запросов за последние %2$s мин. завершились ошибкой сервера; порог — %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Время ответа OpenRegister превышает порог оповещения",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Время ответа по 95-му процентилю за последние %1$s мин. составило %2$s мс; порог — %3$s мс.",
+        "This file changed after it was published and is not served": "Этот файл изменён после публикации и не выдаётся",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Схема «%1$s» изменилась так, что это может нарушить её использование вами (версия %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Несовместимое изменение схемы «%1$s» применено как версия %2$s. Проверьте журнал изменений перед следующим вызовом.",
+        "Note from the administrator: %s": "Примечание администратора: %s",
+        "Open changelog": "Открыть журнал изменений",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Ваши сохранённые представления и объекты, за которыми вы следите. Сами объекты остаются в вашей организации.",
+        "Scheduled report \"%s\"": "Отчёт по расписанию «%s»",
+        "all schemas": "все схемы",
+        "Source: %1$s / %2$s.": "Источник: %1$s / %2$s.",
+        "Schedule: %s.": "Расписание: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Экспорт (%1$s) превышает лимит вложений электронной почты в %2$s МБ и не был вложен. Вместо этого он сохранён в ваших файлах Nextcloud: %3$s%4$s.",
+        "LICENSE_PLATE": "НОМЕРНОЙ ЗНАК",
+        "New note on \"%1$s\"": "Новая заметка к «%1$s»",
+        "New note on \"%1$s\" in register \"%2$s\"": "Новая заметка к «%1$s» в реестре «%2$s»",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Ваш отчёт по расписанию «%s» выполнен и вернул %n строку.",
+            "Ваш отчёт по расписанию «%s» выполнен и вернул %n строки.",
+            "Ваш отчёт по расписанию «%s» выполнен и вернул %n строк.",
+            "Ваш отчёт по расписанию «%s» выполнен и вернул %n строки."
+        ],
+        "_%n record_::_%n records_": [
+            "%n запись",
+            "%n записи",
+            "%n записей",
+            "%n записи"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n категория",
+            "%n категории",
+            "%n категорий",
+            "%n категории"
+        ],
+        "Awaiting approval": "Ожидает одобрения",
+        "Awaiting second approval": "Ожидает второго одобрения",
+        "Destroyed": "Уничтожено",
+        "Transferring": "Передаётся",
+        "Transferred": "Передано",
+        "Partly failed": "Частично не удалось",
+        "Stored": "Сохранённое",
+        "Destruction list": "Список на уничтожение",
+        "Destruction list of %s": "Список на уничтожение от %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

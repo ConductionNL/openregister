@@ -160,7 +160,7 @@ interface FlowTimerMapperInterface {
 	 *
 	 * @return array<int, FlowTimer> The open timers naming that calendar.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
 	public function findOpenByCalendarSlug(string $calendarSlug, int $limit): array;
 
@@ -176,7 +176,7 @@ interface FlowTimerMapperInterface {
 	 *
 	 * @return integer The number of armed or suspended timers.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-only-an-administrator-writes-a-calendar-and-a-referenced-one-cannot-be-deleted
 	 */
 	public function countOpenByCalendarSlug(string $calendarSlug): int;
 }//end interface

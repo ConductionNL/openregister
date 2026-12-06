@@ -2,7 +2,7 @@
  * The file configuration page states the text extraction ceiling: the stored
  * `textExtraction.maxBytes` is shown in MB and saved back in bytes.
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-1-5
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-5
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -90,7 +90,7 @@ describe('FileConfiguration extraction ceiling', () => {
 		const wrapper = await mounted(storeWith({ textExtraction: { maxBytes: 52428800 } }))
 
 		expect(wrapper.find('#max-file-size').element.value).toBe('50')
-		expect(wrapper.find('label[for="max-file-size"]').text()).toBe('Text Extraction Ceiling (MB)')
+		expect(wrapper.find('label[for="max-file-size"]').text()).toBe('Text extraction ceiling (MB)')
 	})
 
 	it.each([

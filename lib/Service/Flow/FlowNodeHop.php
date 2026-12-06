@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Flow;
 /**
  * The node, its step type and when it was called; builds the hop's log entry.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 final class FlowNodeHop {
 
@@ -51,7 +51,7 @@ final class FlowNodeHop {
 	 *
 	 * @return array<string, mixed> The log entry.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function logEntry(string $status, array $detail): array {
 		return array_merge(

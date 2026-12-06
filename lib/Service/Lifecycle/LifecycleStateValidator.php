@@ -196,6 +196,7 @@ final class LifecycleStateValidator {
 
 		return array_merge(
 			self::freezesObjectErrors(block: $block, state: $site->state),
+			self::refusesDeleteErrors(block: $block, state: $site->state),
 			$this->validateStateFields(block: $block, site: $site),
 			$this->conditions->validateBlock(block: $block, site: $site)
 		);
@@ -212,7 +213,7 @@ final class LifecycleStateValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
 	 */
 	private static function freezesObjectErrors(array $block, string $state): array {
 		if (array_key_exists('freezesObject', $block) === false || is_bool($block['freezesObject']) === true) {
@@ -222,6 +223,34 @@ final class LifecycleStateValidator {
 		$message = sprintf('x-openregister-lifecycle.states."%s".freezesObject must be true or false.', $state);
 		return [self::error(code: 'lifecycle-state-freezes-object-malformed', message: $message)];
 	}//end freezesObjectErrors()
+
+	/**
+	 * The refusals for a `refusesDelete` that is not a boolean, or a message that is not text.
+	 *
+	 * A string `"true"` would read as a refusal to a person and as nothing to
+	 * the delete guard, so it is refused instead of silently ignored.
+	 *
+	 * @param array<string, mixed> $block The state block.
+	 * @param string               $state The state name.
+	 *
+	 * @return array<int, array{code: string, message: string}> List of errors (empty = valid).
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-lifecycle-state-may-refuse-delete
+	 */
+	private static function refusesDeleteErrors(array $block, string $state): array {
+		$errors = [];
+		if (array_key_exists('refusesDelete', $block) === true && is_bool($block['refusesDelete']) === false) {
+			$message  = sprintf('x-openregister-lifecycle.states."%s".refusesDelete must be true or false.', $state);
+			$errors[] = self::error(code: 'lifecycle-state-refuses-delete-malformed', message: $message);
+		}
+
+		if (array_key_exists('refusesDeleteMessage', $block) === true && is_string($block['refusesDeleteMessage']) === false) {
+			$message  = sprintf('x-openregister-lifecycle.states."%s".refusesDeleteMessage must be text.', $state);
+			$errors[] = self::error(code: 'lifecycle-state-refuses-delete-malformed', message: $message);
+		}
+
+		return $errors;
+	}//end refusesDeleteErrors()
 
 	/**
 	 * Validate one state's `fields` block.

@@ -124,7 +124,7 @@ class TimelineEntryMapper extends QBMapper {
 	 * @return array<int, TimelineEntry> The rows.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The working timeline is the default; the record read is opt-in.
 	 */
@@ -253,7 +253,7 @@ class TimelineEntryMapper extends QBMapper {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	private function whereNotWithdrawn(IQueryBuilder $qb): void {
 		$qb->andWhere($qb->expr()->isNull('withdrawn_at'));

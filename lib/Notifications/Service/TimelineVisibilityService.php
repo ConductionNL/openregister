@@ -352,7 +352,7 @@ class TimelineVisibilityService implements TimelineVisibilityServiceInterface {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function auditTimelineEvent(ObjectEntity $object, string $action, array $context): bool {
 		try {

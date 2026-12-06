@@ -161,10 +161,28 @@ export default {
 		hasHiddenParents() {
 			return this.nodes.some((node) => node.parentHidden)
 		},
+
+		/**
+		 * Whether the tree can load: a hierarchy and a register.
+		 *
+		 * @return {boolean}
+		 */
+		ready() {
+			return Boolean(this.parentField) && this.register !== '' && this.register !== null
+		},
 	},
 
-	mounted() {
-		this.start()
+	watch: {
+		/**
+		 * Start once the schema and the register are known; the page loads
+		 * the schema after this component mounts.
+		 */
+		ready: {
+			immediate: true,
+			handler(ready, wasReady) {
+				return ready && !wasReady ? this.start() : undefined
+			},
+		},
 	},
 
 	methods: {

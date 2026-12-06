@@ -141,7 +141,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn($fileExists);
 		if ($fileExists === false) {
-			$folder->expects(self::once())->method('newFile');
+			$folder->expects(self::once())->method('newFile')->willReturn($this->createMock(\OCP\Files\File::class));
 		} else {
 			$existingFile = $this->createMock(\OCP\Files\File::class);
 			$existingFile->expects(self::once())->method('putContent');

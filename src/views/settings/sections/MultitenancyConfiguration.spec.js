@@ -89,7 +89,7 @@ describe('MultitenancyConfiguration', () => {
 		store.multitenancyOptions = { enabled: false }
 		const wrapper = mountIt()
 		expect(wrapper.find('.toggle-status span').classes()).toContain('status-disabled')
-		expect(wrapper.find('.impact-description').text()).toContain('Enabling Multitenancy will:')
+		expect(wrapper.find('.impact-description').text()).toContain('Enabling multitenancy will:')
 		expect(wrapper.find('.impact-description').text()).toContain('Provide complete data isolation')
 		expect(wrapper.find('.groups-table').exists()).toBe(false)
 		expect(wrapper.findAll('.stub-NcCheckboxRadioSwitch')).toHaveLength(1)
@@ -100,7 +100,7 @@ describe('MultitenancyConfiguration', () => {
 		store.tenantOptions = ['a', 'b']
 		const wrapper = mountIt()
 		expect(wrapper.find('.toggle-status span').classes()).toContain('status-enabled')
-		expect(wrapper.find('.impact-description').text()).toContain('Disabling Multitenancy will:')
+		expect(wrapper.find('.impact-description').text()).toContain('Disabling multitenancy will:')
 		expect(wrapper.text()).toContain('Admin override enabled')
 		const selects = wrapper.findAll('.stub-NcSelect')
 		expect(selects).toHaveLength(2)

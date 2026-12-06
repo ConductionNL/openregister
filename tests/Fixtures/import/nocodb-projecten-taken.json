@@ -20,6 +20,7 @@
     {
       "id": "mTaken",
       "title": "Taken",
+      "views": [{"id": "vwA", "title": "Alle taken", "type": 3}, {"id": "vwB", "title": "Per status", "type": 4}, {"id": "vwC", "title": "Nieuwe taak", "type": 1}],
       "columns": [
         {"id": "cT0", "title": "Id", "uidt": "ID", "pk": true},
         {"id": "cT1", "title": "Titel", "uidt": "SingleLineText", "pv": true},

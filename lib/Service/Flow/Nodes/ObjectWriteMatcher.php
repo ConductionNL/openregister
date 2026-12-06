@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -84,7 +84,7 @@ final class ObjectWriteMatcher {
 	 *
 	 * @throws RuntimeException When a match value cannot be templated, or the match is ambiguous.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function find(ObjectWritePlan $plan, array $json): ?ObjectEntity {
 		$config = ['filters' => $this->filters(plan: $plan, json: $json), 'limit' => self::MATCH_SCAN_LIMIT];

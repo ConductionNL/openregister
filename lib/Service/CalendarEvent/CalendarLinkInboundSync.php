@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) Sabre\VObject\Reader::read() is a static factory.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 class CalendarLinkInboundSync {
 
@@ -71,7 +71,7 @@ class CalendarLinkInboundSync {
 	 *
 	 * @return int The number of rows refreshed.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function refresh(InboundCalendarObject $object, InboundCalendarObject $source): int {
 		$rows = $this->rowsFor(object: $source);
@@ -100,7 +100,7 @@ class CalendarLinkInboundSync {
 	 *
 	 * @return bool Whether a row was inserted.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function ensureLinked(InboundCalendarObject $object): bool {
 		if ($object->isTagged() === false) {
@@ -155,7 +155,7 @@ class CalendarLinkInboundSync {
 	 *
 	 * @return int The number of rows deleted.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function remove(InboundCalendarObject $object): int {
 		$removed = 0;
@@ -181,7 +181,7 @@ class CalendarLinkInboundSync {
 	 *
 	 * @return array<int, CalendarLink>
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
 	 */
 	private function rowsFor(InboundCalendarObject $object): array {
 		$uid = $object->uid();

@@ -2585,12 +2585,6 @@
         "Zookeeper port number (optional, defaults to 2181)": "Номер порта Zookeeper (необязательно, по умолчанию 2181)",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete ALL objects for schema \"{schema}\":\n\n\\u2022 Active objects: {active}\n\\u2022 Soft-deleted objects: {deleted}\n\\u2022 Total: {total}\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ О БЕЗВОЗВРАТНОМ УДАЛЕНИИ \\u26A0\\uFE0F\n\nВы собираетесь БЕЗВОЗВРАТНО выдаліць ВСЕ аб'екты схемы \"{schema}\":\n\n\\u2022 Активных аб'ектаў: {active}\n\\u2022 Программно удалённых аб'ектаў: {deleted}\n\\u2022 Итого: {total}\n\nЭти аб'екты будут полностью удалены из базы данных и НЕ МОГУТ быть восстановлены.\n\nВы абсолютно уверены?",
         "\\u26A0\\uFE0F PERMANENT DELETION WARNING \\u26A0\\uFE0F\n\nYou are about to PERMANENTLY delete {count} soft-deleted objects for schema \"{schema}\".\n\nThese objects will be completely removed from the database and CANNOT be recovered.\n\nAre you absolutely sure?": "\\u26A0\\uFE0F ПРЕДУПРЕЖДЕНИЕ О БЕЗВОЗВРАТНОМ УДАЛЕНИИ \\u26A0\\uFE0F\n\nВы собираетесь БЕЗВОЗВРАТНО выдаліць {count} программно удалённых аб'ектаў схемы \"{schema}\".\n\nЭти аб'екты будут полностью удалены из базы данных и НЕ МОГУТ быть восстановлены.\n\nВы абсолютно уверены?",
-        "_%n entry has no hash yet_::_%n entries have no hash yet_": [
-            "%n запіс яшчэ не мае хэша",
-            "%n запісы яшчэ не маюць хэша",
-            "%n запісаў яшчэ не маюць хэша",
-            "%n запіса яшчэ не мае хэша"
-        ],
         "across {count} registers": "у {count} рэестрах",
         "and accessible to all users in selected groups (or all users if no groups selected).": "и доступно всем пользователям в выбранных группах (или всем пользователям, если группы не выбраны).",
         "and add the files there.": "и добавьте файлы туда.",
@@ -2758,96 +2752,6 @@
         "Open Flows in the menu": "Адкрыйце Патокі ў меню",
         "Copied": "Скапіявана",
         "Creating…": "Стварэнне…",
-        "_object_::_objects_": [
-            "аб'ект",
-            "аб'екты",
-            "аб'ектаў",
-            "аб'екта"
-        ],
-        "_log_::_logs_": [
-            "журнал",
-            "журналы",
-            "журналаў",
-            "журнала"
-        ],
-        "_file_::_files_": [
-            "файл",
-            "файлы",
-            "файлаў",
-            "файла"
-        ],
-        "_register_::_registers_": [
-            "рэестр",
-            "рэестры",
-            "рэестраў",
-            "рэестра"
-        ],
-        "_schema_::_schemas_": [
-            "схема",
-            "схемы",
-            "схем",
-            "схемы"
-        ],
-        "_{count} schema_::_{count} schemas_": [
-            "{count} схема",
-            "{count} схемы",
-            "{count} схем",
-            "{count} схемы"
-        ],
-        "_%n register is missing_::_%n registers are missing_": [
-            "адсутнічае %n рэестр",
-            "адсутнічаюць %n рэестры",
-            "адсутнічае %n рэестраў",
-            "адсутнічае %n рэестра"
-        ],
-        "_%n is out of date_::_%n are out of date_": [
-            "%n састарэў",
-            "%n састарэлі",
-            "%n састарэлі",
-            "%n састарэла"
-        ],
-        "_%n declared in total_::_%n declared in total_": [
-            "%n аб’яўлена ўсяго",
-            "%n аб’яўлена ўсяго",
-            "%n аб’яўлена ўсяго",
-            "%n аб’яўлена ўсяго"
-        ],
-        "_{count} email_::_{count} emails_": [
-            "{count} ліст",
-            "{count} лісты",
-            "{count} лістоў",
-            "{count} ліста"
-        ],
-        "_Delete {count} object_::_Delete {count} objects_": [
-            "Выдаліць {count} аб'ект",
-            "Выдаліць {count} аб'екты",
-            "Выдаліць {count} аб'ектаў",
-            "Выдаліць {count} аб'екта"
-        ],
-        "_Object successfully deleted_::_Objects successfully deleted_": [
-            "Аб'ект паспяхова выдалены",
-            "Аб'екты паспяхова выдаленыя",
-            "Аб'екты паспяхова выдаленыя",
-            "Аб'екты паспяхова выдаленыя"
-        ],
-        "_Purge {count} object from database_::_Purge {count} objects from database_": [
-            "Ачысціць {count} аб'ект з базы даных",
-            "Ачысціць {count} аб'екты з базы даных",
-            "Ачысціць {count} аб'ектаў з базы даных",
-            "Ачысціць {count} аб'екта з базы даных"
-        ],
-        "_Restore {count} object_::_Restore {count} objects_": [
-            "Аднавіць {count} аб'ект",
-            "Аднавіць {count} аб'екты",
-            "Аднавіць {count} аб'ектаў",
-            "Аднавіць {count} аб'екта"
-        ],
-        "_Successfully restored {count} object_::_Successfully restored {count} objects_": [
-            "Паспяхова адноўлены {count} аб'ект",
-            "Паспяхова адноўленыя {count} аб'екты",
-            "Паспяхова адноўлена {count} аб'ектаў",
-            "Паспяхова адноўлена {count} аб'екта"
-        ],
         "A message identity the notification subsystem resolves.": "Ідэнтычнасць паведамлення, якую вырашае сістэма апавяшчэнняў.",
         "Computed non-working-date rules. kind fixed: {month, day, name, observedShift?: {whenWeekday, days}}. kind easter: {offset, name}, offset in days from Easter Sunday. kind observedShift: a fixed date with a required shift.": "Вылічаныя правілы непрацоўных дзён. Від fixed: {month, day, name, observedShift?: {whenWeekday, days}}. Від easter: {offset, name}, зрух у днях ад Вялікоднай нядзелі. Від observedShift: нязменная дата з абавязковым пераносам.",
         "Date": "Дата",
@@ -2936,12 +2840,6 @@
         "Open settings": "Адкрыць налады",
         "Add integration": "Дадаць інтэграцыю",
         "Last checked": "Апошняя праверка",
-        "_%n day left_::_%n days left_": [
-            "Застаўся %n дзень",
-            "Засталося %n дні",
-            "Засталося %n дзён",
-            "Засталося %n дня"
-        ],
         "A date every year": "Дата кожны год",
         "Accept only the most specific value": "Прымаць толькі найбольш канкрэтнае значэнне",
         "Add a calendar": "Дадаць каляндар",
@@ -3294,30 +3192,6 @@
         "Whether this survey is being sent.": "Ці рассылаецца гэтае апытанне.",
         "Who answered. Absent entirely on an anonymous survey, not empty.": "Хто адказаў. У ананімным апытанні адсутнічае цалкам, а не пустое.",
         "Why it was never sent, in words. A state of blocked with no reason is a gap nobody can explain.": "Чаму яно так і не было адпраўлена, словамі. Стан blocked без прычыны пакідае прабел, які ніхто не можа растлумачыць.",
-        "_%n background job records no outcome, so this list cannot show how it went._::_%n background jobs record no outcome, so this list cannot show how they went._": [
-            "%n фонавая задача не запісвае вынік, таму гэты спіс не можа паказаць, як яна прайшла.",
-            "%n фонавыя задачы не запісваюць вынік, таму гэты спіс не можа паказаць, як яны прайшлі.",
-            "%n фонавых задач не запісваюць вынік, таму гэты спіс не можа паказаць, як яны прайшлі.",
-            "%n фонавай задачы не запісвае вынік, таму гэты спіс не можа паказаць, як яна прайшла."
-        ],
-        "_%n needs a look._::_%n need a look._": [
-            "%n патрабуе ўвагі.",
-            "%n патрабуюць увагі.",
-            "%n патрабуюць увагі.",
-            "%n патрабуе ўвагі."
-        ],
-        "_%n platform event has no text. It fires with nothing to say._::_%n platform events have no text. They fire with nothing to say._": [
-            "%n падзея платформы не мае тэксту. Яна спрацоўвае, і сказаць ёй няма чаго.",
-            "%n падзеі платформы не маюць тэксту. Яны спрацоўваюць, і сказаць ім няма чаго.",
-            "%n падзей платформы не маюць тэксту. Яны спрацоўваюць, і сказаць ім няма чаго.",
-            "%n падзеі платформы не мае тэксту. Яна спрацоўвае, і сказаць ёй няма чаго."
-        ],
-        "_Counted over the last hour._::_Counted over the last %n hours._": [
-            "Падлічана за апошнюю %n гадзіну.",
-            "Падлічана за апошнія %n гадзіны.",
-            "Падлічана за апошнія %n гадзін.",
-            "Падлічана за апошнія %n гадзіны."
-        ],
         "A link gives someone without an account access to this object. It expires on the chosen date and every use is recorded.": "Спасылка дае чалавеку без уліковага запісу доступ да гэтага аб'екта. Яна сканчаецца ў абраную дату, і кожнае выкарыстанне запісваецца.",
         "Access links": "Спасылкі доступу",
         "Comment": "Каментарый",
@@ -3356,7 +3230,58 @@
         "Your audit trail export of %1$s entries was saved to %2$s%3$s.": "Ваш экспарт журнала аўдыту (%1$s запісаў) захаваны ў %2$s%3$s.",
         "Open Files": "Адкрыць Файлы",
         "Its ancestor %1$s has appraisal %2$s": "Яго продак %1$s мае ацэнку %2$s",
-        "Its ancestor %s could not be read": "Не ўдалося прачытаць яго продка %s"
+        "Its ancestor %s could not be read": "Не ўдалося прачытаць яго продка %s",
+        "OpenRegister operations": "Праца OpenRegister",
+        "Only administrators see the OpenRegister operations figures.": "Паказчыкі працы OpenRegister бачаць толькі адміністратары.",
+        "Server errors in the last %s minutes": "Памылкі сервера за апошнія %s хв",
+        "no requests": "няма запытаў",
+        "Average response time in the last %s minutes": "Сярэдні час адказу за апошнія %s хв",
+        "No OpenRegister figures are available yet.": "Паказчыкаў OpenRegister пакуль няма.",
+        "OpenRegister error rate is over its alert threshold": "Доля памылак OpenRegister перавышае парог абвесткі",
+        "%1$s%% of the requests in the last %2$s minutes failed with a server error; the threshold is %3$s%%.": "%1$s%% запытаў за апошнія %2$s хв скончыліся памылкай сервера; парог — %3$s%%.",
+        "OpenRegister response time is over its alert threshold": "Час адказу OpenRegister перавышае парог абвесткі",
+        "The 95th percentile response time in the last %1$s minutes was %2$s ms; the threshold is %3$s ms.": "Час адказу па 95-м працэнтылі за апошнія %1$s хв склаў %2$s мс; парог — %3$s мс.",
+        "This file changed after it was published and is not served": "Гэты файл зменены пасля публікацыі і не выдаецца",
+        "Schema \"%1$s\" changed in a way that can break your use of it (version %2$s)": "Схема «%1$s» змянілася так, што гэта можа парушыць яе выкарыстанне вамі (версія %2$s)",
+        "A breaking change to schema \"%1$s\" was applied as version %2$s. Check the changelog before your next call.": "Несумяшчальная змена схемы «%1$s» ужыта як версія %2$s. Праверце журнал змен перад наступным выклікам.",
+        "Note from the administrator: %s": "Заўвага адміністратара: %s",
+        "Open changelog": "Адкрыць журнал змен",
+        "Your saved views and the objects you watch. The objects themselves stay with your organisation.": "Вашы захаваныя прадстаўленні і аб'екты, за якімі вы сочыце. Самі аб'екты застаюцца ў вашай арганізацыі.",
+        "Scheduled report \"%s\"": "Справаздача па раскладзе «%s»",
+        "all schemas": "усе схемы",
+        "Source: %1$s / %2$s.": "Крыніца: %1$s / %2$s.",
+        "Schedule: %s.": "Расклад: %s.",
+        "The export (%1$s) exceeds the %2$sMB email attachment limit and was not attached. It has been saved to your Nextcloud Files at %3$s%4$s instead.": "Экспарт (%1$s) перавышае ліміт укладанняў электроннай пошты ў %2$s МБ і не быў укладзены. Замест гэтага ён захаваны ў вашых файлах Nextcloud: %3$s%4$s.",
+        "LICENSE_PLATE": "НУМАРНЫ ЗНАК",
+        "New note on \"%1$s\"": "Новая нататка да «%1$s»",
+        "New note on \"%1$s\" in register \"%2$s\"": "Новая нататка да «%1$s» у рэестры «%2$s»",
+        "_Your scheduled report \"%s\" ran and delivered %n row._::_Your scheduled report \"%s\" ran and delivered %n rows._": [
+            "Ваша справаздача па раскладзе «%s» выканана і вярнула %n радок.",
+            "Ваша справаздача па раскладзе «%s» выканана і вярнула %n радкі.",
+            "Ваша справаздача па раскладзе «%s» выканана і вярнула %n радкоў.",
+            "Ваша справаздача па раскладзе «%s» выканана і вярнула %n радка."
+        ],
+        "_%n record_::_%n records_": [
+            "%n запіс",
+            "%n запісы",
+            "%n запісаў",
+            "%n запісу"
+        ],
+        "_%n category_::_%n categories_": [
+            "%n катэгорыя",
+            "%n катэгорыі",
+            "%n катэгорый",
+            "%n катэгорыі"
+        ],
+        "Awaiting approval": "Чакае зацвярджэння",
+        "Awaiting second approval": "Чакае другога зацвярджэння",
+        "Destroyed": "Знішчана",
+        "Transferring": "Перадаецца",
+        "Transferred": "Перададзена",
+        "Partly failed": "Часткова не ўдалося",
+        "Stored": "Захаванае",
+        "Destruction list": "Спіс на знішчэнне",
+        "Destruction list of %s": "Спіс на знішчэнне ад %s"
     },
     "pluralForm": "nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);",
     "plurals": {

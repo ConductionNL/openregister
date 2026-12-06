@@ -96,7 +96,8 @@ class ReferenceRelinker {
 	 * @param ReferenceRelinkPlan $plan  The plan.
 	 * @param string              $actor The merging user.
 	 *
-	 * @return array{applied: array<int, array{object: string, path: string, before: mixed, after: mixed}>, skipped: array<int, array{object: string, path: string}>}
+	 * @return array{applied: array<int, array{object: string, path: string, before: mixed, after: mixed}>, skipped: array<int,
+	 *                        array{object: string, path: string}>}
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
 	 */
@@ -109,7 +110,10 @@ class ReferenceRelinker {
 				continue;
 			}
 
-			$this->logger->info('[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path . '" pointing at the losing record');
+			$this->logger->info(
+				'[ReferenceRelinker] "' . $actor . '" may not update "' . $move->objectUuid . '"; left "' . $move->path
+				.'" pointing at the losing record'
+			);
 			$skipped[] = ['object' => $move->objectUuid, 'path' => $move->path];
 		}
 

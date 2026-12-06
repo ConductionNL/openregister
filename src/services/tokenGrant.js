@@ -27,7 +27,7 @@ function slugs(text) {
 /**
  * The editor form for a stored grant, or an empty form when there is none.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
  * @param {object|null} grant - the stored grant
  * @return {{verbs: string[], registers: string, schemas: string, match: string, expiresAt: string, rateLimit: string}} the form
  */
@@ -77,7 +77,7 @@ function rateLimitOf(text) {
  * The end date is required (REQ-SAT-003) and is taken as the end of that day
  * in UTC. The server validates again; these checks only spare a round trip.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  * @param {object} form - the editor form
  * @return {{grant: object|null, errors: string[]}} the grant, or null with error codes (`verbs`, `expiresAt`, `match`, `rateLimit`)
  */

@@ -196,7 +196,7 @@ final class OfficePartSurgery {
 	 *
 	 * @return int The number of fields changed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function maskElements(DOMDocument $dom, array $fields, MetadataMask $mask): int {
 		if ($mask->isActive() === false) {
@@ -220,7 +220,7 @@ final class OfficePartSurgery {
 	 *
 	 * @return int The number of nodes changed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function maskNodes(iterable $nodes, MetadataMask $mask): int {
 		if ($mask->isActive() === false) {
@@ -252,7 +252,7 @@ final class OfficePartSurgery {
 	 *
 	 * @return int The number of properties changed or removed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function maskOoxmlCustomProperties(DOMDocument $dom, MetadataMask $mask): int {
 		$properties = iterator_to_array($dom->getElementsByTagNameNS(self::NS_CUSTOM, 'property'));

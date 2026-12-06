@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
  * `xl/sharedStrings.xml`. So every shared string no remaining cell points to
  * is emptied at the end, in place, so the indexes of the others stay valid.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
  */
 final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 
@@ -80,7 +80,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @param string $sentinel The sentinel applied to scrubbed metadata.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function __construct(
 		private readonly string $sentinel = 'DocuDesk Anonymisation',
@@ -95,7 +95,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return bool True for the XLSX MIME type.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function supports(string $mimeType): bool {
 		return $mimeType === self::MIME;
@@ -109,7 +109,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function sanitize(string $sourcePath, string $destPath): SanitizationReport {
 		return $this->sanitizeMasked(sourcePath: $sourcePath, destPath: $destPath, mask: MetadataMask::none());
@@ -124,7 +124,7 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 	 *
 	 * @return SanitizationReport Per-category counts.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function sanitizeMasked(string $sourcePath, string $destPath, MetadataMask $mask): SanitizationReport {
 		$package = OoxmlPackage::read(path: $sourcePath);

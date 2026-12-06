@@ -1,7 +1,7 @@
 {
  "info": {
   "name": "OpenRegister recompute on demand",
-  "description": "openspec/changes/recompute-and-reindex-on-demand task 1.4: POST /api/objects/{register}/{schema}/recompute with the ids of three objects whose materialised value went stale (the schema's expression changed after they were saved) touches all three and stores the new value; a dry run counts without writing; a second run finds nothing stale (REQ-RRD-001). Seeds its own schema, register and objects and removes them. Run: newman run tests/newman/openregister-recompute-on-demand.postman_collection.json --env-var base_url=<instance>",
+  "description": "openspec/changes/archive/2026-12-05-recompute-and-reindex-on-demand task 1.4: POST /api/objects/{register}/{schema}/recompute with the ids of three objects whose materialised value went stale (the schema's expression changed after they were saved) touches all three and stores the new value; a dry run counts without writing; a second run finds nothing stale (REQ-RRD-001). Seeds its own schema, register and objects and removes them. Run: newman run tests/newman/openregister-recompute-on-demand.postman_collection.json --env-var base_url=<instance>",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "auth": {

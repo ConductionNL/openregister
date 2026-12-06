@@ -66,6 +66,7 @@ class CalculationRecomputeJob extends RecordedQueuedJob {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
+	#[\Override]
 	protected function runRecorded(mixed $argument): void {
 		if (is_array($argument) === false || isset($argument['register'], $argument['schema']) === false) {
 			throw new InvalidArgumentException('A recompute run names its register and schema.');

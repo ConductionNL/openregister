@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
  */
 
 declare(strict_types=1);
@@ -32,19 +32,19 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Notifications\Db\ScheduledReport;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 
 /**
  * Options and run of the report-template kind.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
  */
 class ScheduledTemplateReport {
 
 	/**
 	 * The kind this class runs.
 	 */
-	public const KIND = ScheduledReport::KIND_REPORT_TEMPLATE;
+	public const KIND = ScheduledReportInterface::KIND_REPORT_TEMPLATE;
 
 	/**
 	 * The periods a run may cover, each ending the day before the run.
@@ -69,7 +69,7 @@ class ScheduledTemplateReport {
 	 * @param ReportTemplateGenerator    $generator    Renders a template over a period.
 	 * @param MagicObjectFinderInterface $objectMapper Loads the template with the caller's rights.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public function __construct(
 		private readonly ReportTemplateGenerator $generator,
@@ -86,7 +86,7 @@ class ScheduledTemplateReport {
 	 *
 	 * @throws InvalidArgumentException When they are not valid.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public static function options(mixed $options): array {
 		if (is_array($options) === false) {
@@ -121,7 +121,7 @@ class ScheduledTemplateReport {
 	 *
 	 * @throws InvalidArgumentException When the period is unknown.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public static function periodFor(string $period, DateTimeImmutable $now): ReportPeriod {
 		$today = $now->setTime(0, 0);
@@ -163,7 +163,7 @@ class ScheduledTemplateReport {
 	 * @throws InvalidArgumentException When the options or the template are not valid.
 	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the owner may not read a section.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	public function run(array $options, DateTimeImmutable $now): array {
 		$options = self::options(options: $options);

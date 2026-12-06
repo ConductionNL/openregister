@@ -1,0 +1,144 @@
+##
+# object-write-budget.yml: object create p95 under 500 ms on a seeded instance.
+#
+# openspec/changes/object-write-sub-500ms task 10. The write path once grew
+# from well under a second to 13.7 s without anyone noticing, because nothing
+# measured it. This job installs Nextcloud on PostgreSQL, seeds one register
+# and schema (tests/perf/seed-budget.sh), and runs tests/perf/object-create.sh
+# with an app token. It fails when the p95 wall time of a create exceeds
+# 500 ms.
+#
+# Two bounds are gated: the absolute p95 (500 ms) and the p95 minus the
+# instance floor measured in the same run (50 ms, object-write-at-instance-floor
+# task 14), so a write that only looks fast because the runner is fast still
+# fails when it costs more than the request around it. The other bounds (schema
+# sequential scans, commits per write) are printed but not gated: the commit
+# counter reads the whole database, and Nextcloud's own per-request writes
+# (session, token activity) land in it too.
+#
+# NOT YET BLOCKING: like dark-suites.yml, the job is red on a breach but the
+# workflow is not required by the ruleset until it has run green on main.
+##
+
+name: Object write budget
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: object-write-budget-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  budget:
+    name: "Object create p95 under 500 ms (live NC, not yet blocking)"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nextcloud
+          POSTGRES_PASSWORD: nextcloud
+          POSTGRES_DB: nextcloud
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U nextcloud"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Nextcloud server
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          repository: nextcloud/server
+          ref: stable34
+          path: server
+
+      - name: Checkout server submodules
+        run: git -C server submodule update --init 3rdparty
+
+      - name: Checkout app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: server/apps/openregister
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pgsql, pdo_pgsql, zip, gd, curl, xml, json
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache composer downloads
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-budget-${{ hashFiles('server/apps/openregister/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-budget-
+
+      - name: Install Nextcloud
+        working-directory: server
+        run: |
+          php occ maintenance:install \
+            --database pgsql \
+            --database-host 127.0.0.1 \
+            --database-port 5432 \
+            --database-name nextcloud \
+            --database-user nextcloud \
+            --database-pass nextcloud \
+            --admin-user admin \
+            --admin-pass admin
+          php occ config:system:set appstoreenabled --value=false --type=boolean
+
+      - name: Install app dependencies and enable app
+        run: |
+          cd server/apps/openregister
+          composer install --no-dev --no-progress --prefer-dist --optimize-autoloader
+          cd ../..
+          php occ app:enable openregister
+
+      - name: Serve Nextcloud
+        working-directory: server
+        run: |
+          PHP_CLI_SERVER_WORKERS=4 nohup php -d opcache.enable_cli=1 -S localhost:8080 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            [ "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/status.php)" = 200 ] && exit 0
+            sleep 1
+          done
+          echo "Nextcloud did not answer on :8080"; cat "$RUNNER_TEMP/serve.log"; exit 1
+
+      - name: Seed the measured register
+        working-directory: server/apps/openregister
+        run: NC_AUTH=admin:admin tests/perf/seed-budget.sh
+
+      - name: Measure object create
+        working-directory: server/apps/openregister
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          PG_USER: nextcloud
+          PG_DB: nextcloud
+          BUDGET_MS: '500'
+          # p95 wall minus the same-run instance floor (see the header).
+          FLOOR_BUDGET_MS: '50'
+          # Reported, not gated (see the header).
+          MAX_SCHEMA_SCANS: '1000000'
+          MAX_COMMITS: '1000000'
+        run: |
+          # An app token, never the account password: Basic auth with the
+          # password bcrypt-verifies on every request (~600 ms, see the harness).
+          token=$(OC_PASS=admin php ../../occ user:add-app-password admin --password-from-env | grep -oE '[A-Za-z0-9]{29,}' | tail -1)
+          NC_AUTH="admin:$token" tests/perf/object-create.sh -n 30 -r perf-budget -s perf-budget-plain

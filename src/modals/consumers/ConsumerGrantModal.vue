@@ -49,16 +49,31 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The Consumer's authorization configuration, or an empty object.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		configuration() {
 			const configuration = this.consumer.authorizationConfiguration
 			return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration : {}
 		},
 
+		/**
+		 * The grant stored on the Consumer, or null.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		grant() {
 			const grant = this.configuration.grant
 			return grant && typeof grant === 'object' ? grant : null
 		},
 
+		/**
+		 * The recorded end-date renewals of the grant.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 */
 		renewals() {
 			const renewals = this.configuration.grantRenewals
 			return Array.isArray(renewals) ? [...renewals].reverse() : []
@@ -71,7 +86,7 @@ export default {
 		 * Store the grant in the consumer's authorization configuration, keeping
 		 * the rest of it; the server records a changed end date as a renewal.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 		 * @param {object} grant - the grant from the editor
 		 * @return {Promise<void>}
 		 */
@@ -82,7 +97,7 @@ export default {
 		/**
 		 * Take the grant off the consumer, keeping the rest of its configuration.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async remove() {

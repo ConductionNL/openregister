@@ -27,10 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use Doctrine\DBAL\Schema\AbstractSchemaManager;
-use Doctrine\DBAL\Schema\Column;
-use Doctrine\DBAL\Types\Type;
-use Doctrine\DBAL\Types\Types;
 use Exception;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntityMapper;
@@ -175,7 +171,11 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 			[
 				'find 10',
 				'exists openregister_table_2_10',
-				'columns openregister_table_2_10',
+				'select *',
+				'from openregister_table_2_10',
+				'limit 1',
+				'execute',
+				'close',
 				'select *',
 				'from openregister_table_2_10',
 				'eq bijlage :p77',
@@ -187,7 +187,11 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				'find 11',
 				'find 12',
 				'exists openregister_table_2_12',
-				'columns openregister_table_2_12',
+				'select *',
+				'from openregister_table_2_12',
+				'limit 1',
+				'execute',
+				'close',
 				'select *',
 				'from openregister_table_2_12',
 				'eq bijlage :p77',
@@ -198,10 +202,17 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 				'close',
 				'find 13',
 				'exists openregister_table_2_13',
-				'columns openregister_table_2_13',
+				'select *',
+				'from openregister_table_2_13',
+				'limit 1',
+				'execute',
+				'close',
 				'find 14',
 				'exists openregister_table_2_14',
-				'columns openregister_table_2_14',
+				'select *',
+				'from openregister_table_2_14',
+				'limit 1',
+				'execute',
 			],
 			$this->calls
 		);
@@ -210,53 +221,18 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 
 	/**
 	 * A database fake: tables 2_10, 2_12, 2_13 and 2_14 exist; 2_13 holds only
-	 * system columns; listing 2_14's columns fails.
+	 * system columns; reading 2_14 fails.
 	 *
 	 * @return IDBConnection
 	 */
 	private function database(): IDBConnection {
-		$db = $this->getMockBuilder(IDBConnection::class)->addMethods(['getInner'])->getMockForAbstractClass();
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('tableExists')->willReturnCallback(
 			function (string $table): bool {
 				$this->calls[] = 'exists ' . $table;
 				return in_array($table, ['openregister_table_2_10', 'openregister_table_2_12', 'openregister_table_2_13', 'openregister_table_2_14'], true);
 			}
 		);
-		$schemaManager = $this->createMock(AbstractSchemaManager::class);
-		$schemaManager->method('listTableColumns')->willReturnCallback(
-			function (string $table): array {
-				$this->calls[] = 'columns ' . $table;
-				if ($table === 'openregister_table_2_14') {
-					throw new Exception('no such table');
-				}
-
-				$names = ['id', 'uuid', 'register', 'schema', 'object', 'created', 'updated', 'owner', 'organisation', 'authorization', 'version', 'status', 'folder', 'textContent'];
-				if ($table !== 'openregister_table_2_13') {
-					$names = array_merge(['bijlage'], $names, ['extra']);
-				}
-
-				return array_map(static fn (string $name): Column => new Column($name, Type::getType(Types::STRING)), $names);
-			}
-		);
-		$inner = new class($schemaManager) {
-			/**
-			 * Constructor.
-			 *
-			 * @param AbstractSchemaManager $manager The schema manager.
-			 */
-			public function __construct(private readonly AbstractSchemaManager $manager) {
-			}
-
-			/**
-			 * The schema manager.
-			 *
-			 * @return AbstractSchemaManager
-			 */
-			public function createSchemaManager(): AbstractSchemaManager {
-				return $this->manager;
-			}
-		};
-		$db->method('getInner')->willReturn($inner);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->queryBuilder());
 		return $db;
 	}//end database()
@@ -268,7 +244,15 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 */
 	private function queryBuilder(): IQueryBuilder {
 		$table = '';
+		$probe = false;
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('setMaxResults')->willReturnCallback(
+			function (?int $limit) use ($qb, &$probe): IQueryBuilder {
+				$this->calls[] = 'limit ' . $limit;
+				$probe = true;
+				return $qb;
+			}
+		);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturnCallback(
 			function (string $column, string $param): string {
@@ -304,8 +288,12 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 			}
 		);
 		$qb->method('executeQuery')->willReturnCallback(
-			function () use (&$table): IResult {
+			function () use (&$table, &$probe): IResult {
 				$this->calls[] = 'execute';
+				if ($probe === true) {
+					return $this->columnProbe(table: $table);
+				}
+
 				$rows = [['id' => 9]];
 				if ($table === 'openregister_table_2_10') {
 					$rows = [['uuid' => 'u-1', 'title' => '', 'name' => 'Brief'], ['id' => 5, 'title' => 7]];
@@ -324,6 +312,34 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 		);
 		return $qb;
 	}//end queryBuilder()
+
+	/**
+	 * The one-row read the service takes the column names from.
+	 *
+	 * @param string $table The table read.
+	 *
+	 * @return IResult
+	 */
+	private function columnProbe(string $table): IResult {
+		if ($table === 'openregister_table_2_14') {
+			throw new Exception('no such table');
+		}
+
+		$names = ['id', 'uuid', 'register', 'schema', 'object', 'created', 'updated', 'owner', 'organisation', 'authorization', 'version', 'status', 'folder', 'textContent'];
+		if ($table !== 'openregister_table_2_13') {
+			$names = array_merge(['bijlage'], $names, ['extra']);
+		}
+
+		$result = $this->createMock(IResult::class);
+		$result->method('fetch')->willReturn(array_fill_keys($names, 'x'));
+		$result->method('closeCursor')->willReturnCallback(
+			function (): bool {
+				$this->calls[] = 'close';
+				return true;
+			}
+		);
+		return $result;
+	}//end columnProbe()
 
 	/**
 	 * A register fake.

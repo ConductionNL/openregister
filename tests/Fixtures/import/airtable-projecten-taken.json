@@ -19,6 +19,7 @@
     {
       "id": "tblTaken",
       "name": "Taken",
+      "views": [{"id": "viwA", "name": "Alle taken", "type": "grid"}, {"id": "viwB", "name": "Per status", "type": "kanban"}, {"id": "viwC", "name": "Nieuwe taak", "type": "form"}],
       "primaryFieldId": "fldTitel",
       "fields": [
         {"id": "fldTitel", "name": "Titel", "type": "singleLineText"},

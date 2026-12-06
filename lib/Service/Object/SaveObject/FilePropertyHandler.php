@@ -55,6 +55,7 @@ use Psr\Log\LoggerInterface;
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     File processing requires comprehensive validation and parsing methods
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Complex file handling with multiple input formats
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Every file input format and the shared URL fetcher meet here
  */
 class FilePropertyHandler {
 
@@ -182,9 +183,6 @@ class FilePropertyHandler {
 	 * @param ObjectFilesInterface        $fileService File service for file operations
 	 * @param DocumentStoreMoveGuard|null $moveGuard   Holds file writes off a register being moved
 	 * @param UrlFileFetchInterface|null  $urlFetcher  The shared URL fetch (Files' UrlFileFetcher); null uses the guarded fallback.
-	 * @param LoggerInterface $logger Logger for logging operations
-	 * @param ObjectFilesInterface $fileService File service for file operations
-	 * @param DocumentStoreMoveGuard|null $moveGuard Holds file writes off a register being moved
 	 * @param UploadMalwareCheckInterface|null $malwareCheck Scans each file before it is written; without it a file is refused
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
@@ -673,7 +671,7 @@ class FilePropertyHandler {
 	 * @throws Exception          If the file cannot be stored, or the register is being moved.
 	 * @throws UploadRefusalInterface When the file is infected or could not be scanned; nothing is written.
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function addFile(FileStoreRequest $request, array $fileData): int {
 		// REQ-RDS-004: nothing is written into a register whose documents are moving.
@@ -759,7 +757,7 @@ class FilePropertyHandler {
 	 * @throws Exception                If the URL cannot be fetched.
 	 *
 	 * @spec openspec/specs/content-versioning/spec.md
-	 * @spec openspec/changes/files-create-from-url/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	private function fetchFileFromUrl(string $url): string {
 		if ($this->urlFetcher === null) {

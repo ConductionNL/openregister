@@ -179,7 +179,7 @@ final class RematerialiseRun {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/recompute-and-reindex-on-demand/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function fail(string $id, string $reason, ?string $message=null): void {
 		$this->failed++;

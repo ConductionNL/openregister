@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Psr\Log\LoggerInterface;
  * Positions of an added detection are byte offsets into the text, as the
  * regex detector reports them.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class DetectionPolicy implements DetectionPolicyInterface {
 
@@ -111,7 +111,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The detections, the added ones last, a match under `policyMatch`.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function apply(array $detected, string $text, ?string $requestRef=null): array {
 		$index    = $this->cache->index();
@@ -148,7 +148,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>> Detections in the method's shape, with `detectionMethod` and `bases`.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
 	 */
 	private function patternDetections(string $text, array $detected): array {
 		if ($this->runner === null) {
@@ -200,7 +200,7 @@ class DetectionPolicy implements DetectionPolicyInterface {
 	 *
 	 * @return array<int, array<string, mixed>>
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	private function missedAlwaysTerms(PolicyIndex $index, string $text, array $detected, ?string $requestRef): array {
 		$added = [];

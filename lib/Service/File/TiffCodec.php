@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service\File;
  * (grey, 0 = black), 2 (grey + alpha), 3 (RGB) or 4 (RGB + alpha), and
  * `pixels` holds 8-bit samples, interleaved, row by row.
  *
- * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+ * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 class TiffCodec {
 
@@ -116,7 +116,7 @@ class TiffCodec {
 	 *
 	 * @return bool True for a little- or big-endian TIFF header.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public static function looksLikeTiff(string $bytes): bool {
 		$head = substr($bytes, 0, 4);
@@ -133,7 +133,7 @@ class TiffCodec {
 	 *
 	 * @throws ImageRegionNotBurnableException When the file is corrupt or outside the baseline subset.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function decode(string $bytes, string $fileName): array {
 		if (self::looksLikeTiff(bytes: $bytes) === false) {
@@ -177,7 +177,7 @@ class TiffCodec {
 	 *
 	 * @return string The TIFF.
 	 *
-	 * @spec openspec/changes/anonymisation-image-seam/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	public function encode(array $pages): string {
 		$out = "II*\x00" . pack('V', 0);
@@ -240,13 +240,11 @@ class TiffCodec {
 		foreach ($entries as $tag => [$type, $values]) {
 			$data = '';
 			foreach ($values as $value) {
-				if ($type === 3) {
-					$data .= pack('v', (int)$value);
-				} else if ($type === 4) {
-					$data .= pack('V', (int)$value);
-				} else {
-					$data .= pack('VV', $value[0], $value[1]);
-				}
+				$data .= match ($type) {
+					3 => pack('v', (int)$value),
+					4 => pack('V', (int)$value),
+					default => pack('VV', $value[0], $value[1]),
+				};
 			}
 
 			$head .= pack('vvV', $tag, $type, count($values));
@@ -641,11 +639,12 @@ class TiffCodec {
 					continue;
 				}
 
-				if (isset($table[$code]) === true) {
-					$entry = $table[$code];
-				} else if ($previous !== null && $code === count($table)) {
-					$entry = $previous . $previous[0];
-				} else {
+				$entry = match (true) {
+					isset($table[$code]) === true => $table[$code],
+					$previous !== null && $code === count($table) => $previous . $previous[0],
+					default => null,
+				};
+				if ($entry === null) {
 					return null;
 				}
 

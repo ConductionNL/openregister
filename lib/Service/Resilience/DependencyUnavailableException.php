@@ -48,7 +48,11 @@ class DependencyUnavailableException extends RuntimeException implements Depende
 		public readonly string $key,
 		private readonly int $retryAfter,
 	) {
-		parent::__construct(message: sprintf('The %s dependency is not answering. Try again in %d seconds.', self::classOf(key: $key), $this->retryAfter()));
+		parent::__construct(message: sprintf(
+			'The %s dependency is not answering. Try again in %d seconds.',
+			self::classOf(key: $key),
+			$this->retryAfter()
+		));
 	}//end __construct()
 
 	/**

@@ -149,7 +149,10 @@ class ExplicitRevealMasker {
 			return false;
 		}
 
-		return $this->properties->canReadProperty(property: new SchemaProperty(schema: $run->schema, name: $property), request: new PropertyAccessRequest(object: $run->object));
+		return $this->properties->canReadProperty(
+			property: new SchemaProperty(schema: $run->schema, name: $property),
+			request: new PropertyAccessRequest(object: $run->object)
+		);
 	}//end mayReveal()
 
 	/**

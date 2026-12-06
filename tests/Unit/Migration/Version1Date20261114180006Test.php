@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
  */
 
 declare(strict_types=1);

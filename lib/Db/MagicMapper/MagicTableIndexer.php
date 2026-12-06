@@ -343,7 +343,7 @@ final class MagicTableIndexer {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchConfiguration::metadataIndexSql() is a pure SQL builder.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function createStemmedMetadataIndex(MagicTableIndexRun $run): void {
 		if ($this->textSearchConfig === null) {
@@ -552,7 +552,7 @@ final class MagicTableIndexer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function createLowerOrderingIndex(MagicTableIndexRun $run, array $propertyConfig): void {
 		if ($this->wantsLowerIndex(run: $run, propertyConfig: $propertyConfig) === false) {

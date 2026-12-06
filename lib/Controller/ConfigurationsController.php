@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationsControllerServices;
 use OCA\OpenRegister\Db\Configuration;
@@ -47,6 +48,8 @@ use Symfony\Component\Uid\Uuid;
  * @psalm-suppress UnusedClass
  */
 class ConfigurationsController extends Controller {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Source types whose configurations are local (isLocal = true).
@@ -187,7 +190,11 @@ class ConfigurationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'Admin privileges required'], statusCode: 403);
 		}
 
-		$data = self::newConfigurationData(params: $this->request->getParams());
+		$data    = self::newConfigurationData(params: $this->request->getParams());
+		$missing = $this->missingField(data: $data, fields: ['title']);
+		if ($missing !== null) {
+			return $missing;
+		}
 
 		try {
 			return new JSONResponse(
@@ -195,7 +202,7 @@ class ConfigurationsController extends Controller {
 				statusCode: 201
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to create configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'create');
 		}
 	}//end create()
 
@@ -234,7 +241,7 @@ class ConfigurationsController extends Controller {
 	 * @return bool True when sourceType is missing, null or empty.
 	 */
 	private static function hasNoSourceType(array $data): bool {
-		return isset($data['sourceType']) === false || $data['sourceType'] === null || $data['sourceType'] === '';
+		return isset($data['sourceType']) === false || $data['sourceType'] === '';
 	}//end hasNoSourceType()
 
 	/**
@@ -322,7 +329,7 @@ class ConfigurationsController extends Controller {
 				data: $this->configurationMapper->updateFromArray(id: $id, data: $data)
 			);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to update configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'update');
 		}
 	}//end update()
 
@@ -400,7 +407,7 @@ class ConfigurationsController extends Controller {
 			$this->configurationMapper->delete($configuration);
 			return new JSONResponse(data: null, statusCode: 204);
 		} catch (Exception $e) {
-			return new JSONResponse(data: ['error' => 'Failed to delete configuration: ' . $e->getMessage()], statusCode: 400);
+			return $this->writeFailed(error: $e, noun: 'Configuration', verb: 'delete');
 		}
 	}//end destroy()
 

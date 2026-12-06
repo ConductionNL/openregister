@@ -186,7 +186,7 @@ class GraphQLController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-ctrl-graphql-rt-dash/tasks.md#task-2
 	 *
-	 * @spec openspec/changes/api-explorer-in-the-app/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md#task-1.2
 	 */
 	public function explorer(): TemplateResponse {
 		$response = new TemplateResponse(appName: AppIdentity::APP_ID, templateName: 'graphqlExplorer', params: []);
@@ -200,7 +200,7 @@ class GraphQLController extends Controller {
 	 *
 	 * @return ContentSecurityPolicy
 	 *
-	 * @spec openspec/changes/api-explorer-in-the-app/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md#task-1.2
 	 */
 	private function explorerPolicy(): ContentSecurityPolicy {
 		$csp = new ContentSecurityPolicy();

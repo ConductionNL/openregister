@@ -421,6 +421,9 @@ class EntityRelation extends Entity implements JsonSerializable, EntityRelationI
  *     decidedBy: null|string, decidedAt: null|string}
 	 */
 	public function jsonSerialize(): array {
-		return (new TypedFieldsJson())->renamed(json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)), names: ['decisionUuid' => 'decision']);
+		return (new TypedFieldsJson())->renamed(
+			json: (new TypedFieldsJson())->serialise(fieldTypes: $this->getFieldTypes(), values: get_object_vars($this)),
+			names: ['decisionUuid' => 'decision']
+		);
 	}//end jsonSerialize()
 }//end class

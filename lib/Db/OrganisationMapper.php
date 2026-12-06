@@ -139,7 +139,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Insert a new organisation
 	 *
-	 * @param Entity $entity Organisation entity to insert
+	 * @param Organisation $entity Organisation entity to insert
 	 *
 	 * @return Organisation The inserted organisation with updated ID
 	 */
@@ -167,7 +167,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Update an existing organisation
 	 *
-	 * @param Entity $entity Organisation entity to update
+	 * @param Organisation $entity Organisation entity to update
 	 *
 	 * @return Organisation The updated organisation
 	 */
@@ -208,7 +208,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	/**
 	 * Delete an organisation
 	 *
-	 * @param Entity $entity Organisation entity to delete
+	 * @param Organisation $entity Organisation entity to delete
 	 *
 	 * @return Organisation The deleted organisation
 	 */

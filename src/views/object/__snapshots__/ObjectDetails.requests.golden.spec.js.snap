@@ -68,6 +68,11 @@ exports[`ObjectDetails requests golden starts from the store pages, or the first
     "id": null,
     "notifies": null,
   },
+  "handoffBusy": false,
+  "handoffs": {
+    "items": [],
+    "key": "",
+  },
   "liveEpoch": 0,
   "liveHandle": null,
   "liveKey": "",
