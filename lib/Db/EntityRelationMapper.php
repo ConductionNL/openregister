@@ -1127,27 +1127,7 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
 	 */
 	private static function applyDecisionChanges(EntityRelation $relation, array $fields): array {
-		$changedFields = [];
-
-		// Compare as multiset — same UUIDs in different order is a
-		// semantic no-op for redaction policy. Storage preserves
-		// operator-supplied order; only the diff check normalises.
-		if (array_key_exists('bases', $fields) === true
-			&& self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === false
-		) {
-			$changedFields['bases'] = ['previous' => $relation->getBases(), 'new' => $fields['bases']];
-			$relation->setBases($fields['bases']);
-		}
-
-		if (array_key_exists('skipAnonymization', $fields) === true
-			&& $relation->getSkipAnonymization() !== $fields['skipAnonymization']
-		) {
-			$changedFields['skipAnonymization'] = [
-				'previous' => $relation->getSkipAnonymization(),
-				'new' => $fields['skipAnonymization'],
-			];
-			$relation->setSkipAnonymization($fields['skipAnonymization']);
-		}
+		$changedFields = self::applyBasesAndSkipChanges(relation: $relation, fields: $fields);
 
 		// The decision and the skip flag say the same thing. A flipped flag is a
 		// decision, recorded on the row; the change it announces stays the flag.
@@ -1172,6 +1152,40 @@ class EntityRelationMapper extends QBMapper implements EntityRelationMapperInter
 
 		return $changedFields;
 	}//end applyDecisionChanges()
+
+	/**
+	 * Apply the supplied `bases` and `skipAnonymization` to the relation and list what changed.
+	 *
+	 * @param EntityRelation $relation The relation row, updated in place.
+	 * @param array          $fields   Validated decision-metadata fields.
+	 *
+	 * @return array<string, array{previous: mixed, new: mixed}> The changed fields.
+	 */
+	private static function applyBasesAndSkipChanges(EntityRelation $relation, array $fields): array {
+		$changedFields = [];
+
+		// Compare as multiset — same UUIDs in different order is a
+		// semantic no-op for redaction policy. Storage preserves
+		// operator-supplied order; only the diff check normalises.
+		if (array_key_exists('bases', $fields) === true
+			&& self::basesAreEqual(a: $relation->getBases(), b: $fields['bases']) === false
+		) {
+			$changedFields['bases'] = ['previous' => $relation->getBases(), 'new' => $fields['bases']];
+			$relation->setBases($fields['bases']);
+		}
+
+		if (array_key_exists('skipAnonymization', $fields) === true
+			&& $relation->getSkipAnonymization() !== $fields['skipAnonymization']
+		) {
+			$changedFields['skipAnonymization'] = [
+				'previous' => $relation->getSkipAnonymization(),
+				'new' => $fields['skipAnonymization'],
+			];
+			$relation->setSkipAnonymization($fields['skipAnonymization']);
+		}
+
+		return $changedFields;
+	}//end applyBasesAndSkipChanges()
 
 	/**
 	 * Multiset-equality on two `bases` values.
