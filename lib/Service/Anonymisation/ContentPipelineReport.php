@@ -87,7 +87,7 @@ class ContentPipelineReport {
 			return self::STATE_ALWAYS_ON;
 		}
 
-		if ($this->backend->getState()->entityRecognitionEnabled === true) {
+		if ($this->backend->getState()->recognitionEnabled === true) {
 			return self::STATE_ON;
 		}
 

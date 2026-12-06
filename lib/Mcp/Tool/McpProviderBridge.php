@@ -309,6 +309,9 @@ class McpProviderBridge implements ToolInterface {
 	 * @return array<string,mixed> MCP-shaped response or error envelope.
 	 *
 	 * @spec openspec/specs/ai-mcp/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) ToolInterface::executeFunction() passes the user
+	 *     id; this tool runs as the request user.
 	 */
 	public function executeFunction(string $functionName, array $parameters, ?string $userId = null): array {
 		// Resolve the safe function name back to the original MCP id.

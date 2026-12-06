@@ -173,14 +173,7 @@ class CompanyLookupControllerTest extends TestCase {
 		$this->assertSame('upstream-service-down', $response->getData()['details']['cause']);
 	}//end testOpenCorporatesSearchRelaysADegradedProviderAs503WithCause()
 
-	/**
-	 * A blank or missing KvK number is a 400 and the KvK source is never asked.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
-	 */
-	public function testKvkCompanyWithoutANumberIs400(): void {
+	public function testKvkCompanyWithoutANumberIsRefusedBeforeTheProviderIsAsked(): void {
 		$this->withParams(['kvkNumber' => '   ']);
 		$this->kvk->expects($this->never())->method('lookupByKvkNumber');
 
@@ -188,23 +181,27 @@ class CompanyLookupControllerTest extends TestCase {
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => 'kvkNumber is required'], $response->getData());
-	}//end testKvkCompanyWithoutANumberIs400()
+	}//end testKvkCompanyWithoutANumberIsRefusedBeforeTheProviderIsAsked()
 
-	/**
-	 * A KvK number is looked up trimmed and the provider's answer relayed as is.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
-	 */
-	public function testKvkCompanyLooksUpTheTrimmedNumber(): void {
+	public function testKvkCompanyLooksUpTheTrimmedNumberAndRelaysTheEnvelope(): void {
 		$this->withParams(['kvkNumber' => ' 12345678 ']);
-		$this->kvk->expects($this->once())->method('lookupByKvkNumber')->with('12345678')
-			->willReturn(['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.']);
+		$envelope = ['results' => [['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.']], 'total' => 1];
+		$this->kvk->expects($this->once())->method('lookupByKvkNumber')->with('12345678')->willReturn($envelope);
 
 		$response = $this->controller->kvkCompany();
 
 		$this->assertSame(200, $response->getStatus());
-		$this->assertSame(['kvkNummer' => '12345678', 'naam' => 'Conduction B.V.'], $response->getData());
-	}//end testKvkCompanyLooksUpTheTrimmedNumber()
+		$this->assertSame($envelope, $response->getData());
+	}//end testKvkCompanyLooksUpTheTrimmedNumberAndRelaysTheEnvelope()
+
+	public function testKvkCompanyRelaysADegradedProviderAs503WithCause(): void {
+		$this->withParams(['kvkNumber' => '12345678']);
+		$this->kvk->method('lookupByKvkNumber')->willReturn(['unavailable' => true, 'cause' => 'upstream-service-down']);
+
+		$response = $this->controller->kvkCompany();
+
+		$this->assertSame(503, $response->getStatus());
+		$this->assertSame('kvk source is not available', $response->getData()['error']);
+		$this->assertSame('upstream-service-down', $response->getData()['details']['cause']);
+	}//end testKvkCompanyRelaysADegradedProviderAs503WithCause()
 }//end class
