@@ -208,8 +208,8 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       `$includeLegacy`, `FileFolderService::getFilesForEntity($sharedFilesOnly)`, `TranslationMapper::search($isOutOfDate)`, BRP
       `lookupFamily($sameAddressOnly)` (2), `ExampleSetInstance::ensure($active)`.
       Then 25 -> 24: `FileService`/`FileFolderServiceInterface::getFilesForEntity($sharedFilesOnly)` is required (FilesProvider now
-      says `false`). Tried and left for its own PR: splitting `OasService::createOas($strict)` into a lenient and a strict entry
-      point moves the OasController golden and strict-rejection mocks with it.
+      says `false`). Then 24 -> 23: `OasService::createOas($strict)` split into `createOas()` (lenient) and `createStrictOas()`
+      (refuses validation errors); `OasController` picks one from `?strict=`, the strict-rejection mocks moved with it.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

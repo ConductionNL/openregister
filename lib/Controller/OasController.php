@@ -235,7 +235,10 @@ class OasController extends Controller {
 		$emitSummary = $this->boolQueryParam(name: 'validate');
 
 		try {
-			$oasData = $this->oasService->createOas($registerId, $strict);
+			$oasData = match ($strict) {
+				true => $this->oasService->createStrictOas($registerId),
+				false => $this->oasService->createOas($registerId),
+			};
 		} catch (OasValidationException $e) {
 			return $this->strictRejection(e: $e);
 		} catch (DoesNotExistException $e) {
