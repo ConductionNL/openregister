@@ -10,3 +10,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:20:20Z PR pipelinq#4687 (dialog-shell e2e on Saved replies: CnFormDialog + CnDeleteDialog, 2/2 green), nextcloud-vue#3118 updated with it; MERGE PLEASE queued (own merges refused by the permission check this run).
 - 2026-12-06T16:20:48Z START OVERFLOW nextcloud-vue/dialog-shell 4.3 shillinq half branch app-lane/dossiq-5/dialog-shell-e2e-shillinq (lease overflow-nextcloud-vue-dialog-shell-shillinq-e2e)
 - 2026-12-06T16:30:35Z PR shillinq#3636 (dialog-shell e2e on Inventory lots, 2/2 green), nextcloud-vue#3118 updated; MERGE PLEASE queued. NOTE queued: shillinq index forms leave administrationId empty so new rows hide from their own list.
+- 2026-12-06T16:33:03Z PR shillinq#3637: scoped index Add form defaults administrationId to the active administration (vitest 11/11, live proof). MERGE PLEASE queued.
