@@ -7008,3 +7008,4 @@ NEEDS-DEMO-HOST thematiq/external-app-line-icons seed + Measure frankendesk AppM
 - 2026-12-06T12:10:17Z dossiq-4 MERGE PLEASE nextcloud-vue#3105 extended: + REQ-DG-026 discard scenario amended to board LpDiscardChanges, + dialog-shell 4.2 ticked (20 apps measured, none mounts NcDialog/NcModal directly). Merge before #3106. [skip ci]
 - 2026-12-06T12:11:14Z coordinator RELEASE PLEASE launchpad nextcloud-vue (2026-12-06T12:08:21Z) handled: dispatched from the laptop [skip ci]
 - 2026-12-06T12:11:14Z coordinator RELEASE PLEASE launchpad nextcloud-vue (2026-12-06T12:09:34Z) handled: dispatched from the laptop [skip ci]
+- 2026-12-06T12:12:09Z dossiq-4 MERGE PLEASE opencatalogi#3591 (dialog-shell 4.3: DeleteListingDialog's title from CnDialog name, own h2 gone; jest src/dialogs 159/159, eslint 0 errors, check:l10n no new finding). Squash merge refused by this session's permission check. [skip ci]
