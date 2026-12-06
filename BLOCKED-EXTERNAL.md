@@ -18,7 +18,7 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | hermiq | models-provider-connections | live OpenAI check; Claude sign-in walk-through | an OpenAI API account; a test Claude subscription |
 | hermiq | llm-cli-runner-exapp, cli-runner-text-turn-dispatch, persistent-llm-process | live CLI-mode turn, canary, MCP-gap measurement | a Claude Max token (repo owner) |
 | hermiq | tools-browser-and-computer-use | approved click on a test Windows machine | a test Windows machine behind an integriq source |
-| hermiq | tools-code-sandbox, tools-deep-research-report, tools-agent-workspace-and-installed-tools, chat-translate-a-recording | live chat turn / research run / successful publish / translated clip | a model provider account (every one needs a real agent turn) |
+| hermiq | tools-agent-workspace-and-installed-tools (code-sandbox, deep-research, chat-translate done live 6 Dec with a local model; the workspace runs only on the CLI runner path, so it needs the Claude CLI token) | live chat turn / research run / successful publish / translated clip | a model provider account (every one needs a real agent turn) |
 | keepiq | clients-mobile-apps, extension-passkey-enrolment | manual phone, store and browser-listing checks | real iPhone/Android devices, signed builds, published store listings |
 | stackiq | sharing-itsm-exchange | live run | Ruben's ServiceNow developer instance |
 | openregister | api-client-libraries | 2.1 / 3.1 new repos openregister-client-ts / -python | repository creation in ConductionNL (Ruben / org owner) |
