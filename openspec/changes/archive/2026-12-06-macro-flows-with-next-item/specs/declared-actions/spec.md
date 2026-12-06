@@ -23,7 +23,7 @@ The action's own authorisation SHALL govern; the flow SHALL NOT widen it.
 - **GIVEN** an action `close-and-notify` bound to a manual flow that sets `status` and sends a notification
 - **WHEN** a handler with the action's right invokes it on a case
 - **THEN** the response carries the run outcome, the case reads `closed` and the audit trail names the action and the run
-- @e2e exclude {proposal only; task 4.1 adds tests/e2e/ci/macro-action.spec.ts when the host honours next}
+- @e2e tests/e2e/ci/macro-action.spec.ts
 
 #### Scenario: a user without the action's right cannot run the flow through it
 
