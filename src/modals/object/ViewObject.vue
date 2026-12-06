@@ -636,7 +636,7 @@ import {
 														:aria-label="
 															t(
 																'openregister',
-																'Select All',
+																'Select all',
 															)
 														"
 														@update:modelValue="

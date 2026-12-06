@@ -349,7 +349,7 @@ exports[`vectorization modals DOM golden object: failing 1`] = `
       <div class="prediction-box">
         <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
           <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
@@ -422,7 +422,7 @@ exports[`vectorization modals DOM golden object: narrowed 1`] = `
       <div class="prediction-box">
         <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Estimated batches:</span><span class="value">2</span></div>
           <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
@@ -489,7 +489,7 @@ exports[`vectorization modals DOM golden object: nothing to process 1`] = `
       <div class="prediction-box">
         <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">0</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">0</span></div>
           <div class="stat"><span class="label">Objects to process:</span><span class="value">0</span></div>
           <div class="stat"><span class="label">Estimated batches:</span><span class="value">0</span></div>
           <div class="stat"><span class="label">Estimated duration:</span><span class="value">~0 seconds</span></div>
@@ -546,7 +546,7 @@ exports[`vectorization modals DOM golden object: open 1`] = `
       <div class="prediction-box">
         <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
           <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>
@@ -613,7 +613,7 @@ exports[`vectorization modals DOM golden object: processing 1`] = `
       <div class="prediction-box">
         <h4>📊 Object count prediction</h4>
         <div class="prediction-stats">
-          <div class="stat"><span class="label">Total Objects in Database:</span><span class="value">4,321</span></div>
+          <div class="stat"><span class="label">Total objects in database:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Objects to process:</span><span class="value">4,321</span></div>
           <div class="stat"><span class="label">Estimated batches:</span><span class="value">87</span></div>
           <div class="stat"><span class="label">Estimated duration:</span><span class="value">~3 hours</span></div>

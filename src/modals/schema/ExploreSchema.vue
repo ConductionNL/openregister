@@ -691,7 +691,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 							{{ t('openregister', 'Clear selection') }}
 						</NcButton>
 						<NcButton variant="secondary" @click="selectAll">
-							{{ t('openregister', 'Select All') }}
+							{{ t('openregister', 'Select all') }}
 						</NcButton>
 						<NcButton
 							variant="primary"

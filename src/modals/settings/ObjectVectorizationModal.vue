@@ -33,7 +33,7 @@
 				:cost="estimatedCost">
 				<div class="stat">
 					<span class="label">{{
-						t('openregister', 'Total Objects in Database:')
+						t('openregister', 'Total objects in database:')
 					}}</span>
 					<span class="value">{{
 						stats.totalObjects.toLocaleString()

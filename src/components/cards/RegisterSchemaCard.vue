@@ -377,7 +377,7 @@ import {
 										{{
 											t(
 												'openregister',
-												'Permanently Delete ({count})',
+												'Permanently delete ({count})',
 												{ count: deletedCount(schema) },
 											)
 										}}
@@ -943,7 +943,7 @@ function softDeletionPrompt(counts) {
 		showError(
 			t(
 				'openregister',
-				'No active objects to soft-delete for schema {schema}. Use "Permanently Delete" to remove soft-deleted objects.',
+				'No active objects to soft-delete for schema {schema}. Use "Permanently delete" to remove soft-deleted objects.',
 				{ schema: counts.schema },
 			),
 		)

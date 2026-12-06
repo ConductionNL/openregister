@@ -313,7 +313,7 @@ describe('ExploreSchema selection footer', () => {
 		await flushPromises()
 		const titleConfig = wrapper.vm.selectedPropertiesConfig.title
 		delete wrapper.vm.selectedPropertiesConfig.name
-		button(wrapper, 'Select All').vm.$attrs.onClick()
+		button(wrapper, 'Select all').vm.$attrs.onClick()
 		await flushPromises()
 		expect(wrapper.vm.selectedProperties).toEqual(['title', 'name'])
 		expect(wrapper.vm.selectedPropertiesConfig.title).toBe(titleConfig)

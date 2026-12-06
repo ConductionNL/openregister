@@ -71,7 +71,7 @@ import { navigationStore, searchTrailStore } from '../../store/store.js'
 								<NcCheckboxRadioSwitch
 									:modelValue="allSelected"
 									:indeterminate="someSelected"
-									:aria-label="t('openregister', 'Select All')"
+									:aria-label="t('openregister', 'Select all')"
 									@update:modelValue="toggleSelectAll" />
 							</th>
 							<th scope="col" class="searchTermColumn">

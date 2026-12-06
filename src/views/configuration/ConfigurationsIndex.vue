@@ -95,7 +95,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 						selectable
 						rowClickToView
 						:selectedIds="selectedConfigurations"
-						:selectAllLabel="t('openregister', 'Select All')"
+						:selectAllLabel="t('openregister', 'Select all')"
 						@select="selectedConfigurations = $event"
 						@selectAll="toggleSelectAll">
 						<template #column-title="{ row: configuration }">

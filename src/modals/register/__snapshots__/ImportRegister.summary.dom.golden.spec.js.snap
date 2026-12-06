@@ -67,7 +67,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -113,7 +113,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -161,7 +161,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>
@@ -227,7 +227,7 @@ exports[`ImportRegister import summary renders the summary rows and every expand
                   <tr>
                     <th scope="col">t:Row</th>
                     <th scope="col">t:Error type</th>
-                    <th scope="col">t:Error Message</th>
+                    <th scope="col">t:Error message</th>
                     <th scope="col">t:Data</th>
                   </tr>
                 </thead>

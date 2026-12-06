@@ -88,7 +88,7 @@ import {
 				:rows="paginatedItems"
 				selectable
 				:selectedIds="selectedItems"
-				:selectAllLabel="t('openregister', 'Select All')"
+				:selectAllLabel="t('openregister', 'Select all')"
 				@select="selectedItems = $event">
 				<template #column-title="{ row: item }">
 					<div class="titleContent">
@@ -397,7 +397,7 @@ export default {
 					run: () => this.restoreItem(item),
 				},
 				{
-					label: t('openregister', 'Permanently Delete'),
+					label: t('openregister', 'Permanently delete'),
 					icon: Delete,
 					run: () => this.permanentlyDelete(item),
 				},

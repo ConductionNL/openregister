@@ -168,7 +168,7 @@ describe('DeletedIndex dialogs', () => {
 		const state = page()
 		const item = { id: 'a' }
 		const [restore, remove] = state.itemActions(item)
-		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently Delete'])
+		expect([restore.label, remove.label]).toEqual(['t:Restore', 't:Permanently delete'])
 		expect([restore.icon, remove.icon]).toEqual([{ name: 'Restore' }, { name: 'Delete' }])
 		restore.run()
 		expect(deletedStore.setSelectedForBulkAction).toHaveBeenLastCalledWith([item])

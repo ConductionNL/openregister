@@ -204,7 +204,7 @@ import {
 														{{
 															t(
 																'openregister',
-																'Error Message',
+																'Error message',
 															)
 														}}
 													</th>

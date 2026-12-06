@@ -304,7 +304,7 @@
 									<span class="stat-label">{{
 										t(
 											'openregister',
-											'Total Objects in Database:',
+											'Total objects in database:',
 										)
 									}}</span>
 									<span class="stat-value">{{

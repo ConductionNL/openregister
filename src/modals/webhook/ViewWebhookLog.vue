@@ -79,7 +79,7 @@
 			<div v-if="!logItem.success && logItem.errorMessage" class="logSection">
 				<h3>{{ t('openregister', 'Error information') }}</h3>
 				<div class="errorMessage">
-					<strong>{{ t('openregister', 'Error Message') }}:</strong>
+					<strong>{{ t('openregister', 'Error message') }}:</strong>
 					<p>{{ logItem.errorMessage }}</p>
 				</div>
 			</div>

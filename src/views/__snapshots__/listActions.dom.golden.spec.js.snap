@@ -547,7 +547,7 @@ exports[`list page action menus golden configurations 1`] = `
 </x-ncbutton>
 </div>
 <div>
-<div data-stub="CnDataTable" data-loading="false" rowclicktoview="" selectalllabel="t:Select All">
+<div data-stub="CnDataTable" data-loading="false" rowclicktoview="" selectalllabel="t:Select all">
 <table>
 <thead>
 <tr>
@@ -876,7 +876,7 @@ exports[`list page action menus golden deleted 1`] = `
 </x-ncactions>
 </div>
 </div>
-<div data-stub="CnDataTable" data-loading="false" class="itemsTable" selectalllabel="t:Select All">
+<div data-stub="CnDataTable" data-loading="false" class="itemsTable" selectalllabel="t:Select all">
 <table>
 <thead>
 <tr>
@@ -918,7 +918,7 @@ exports[`list page action menus golden deleted 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> t:Permanently Delete</slot-default>
+<slot-default> t:Permanently delete</slot-default>
 <slot-icon>
 <x-delete size="20">
 </x-delete>
@@ -988,7 +988,7 @@ exports[`list page action menus golden deleted 2`] = `
     ],
   ],
   [
-    "t:Permanently Delete",
+    "t:Permanently delete",
     [
       "deletedStore.setSelectedForBulkAction",
       [
@@ -2028,7 +2028,7 @@ exports[`list page action menus golden searchTrails 1`] = `
 <thead>
 <tr>
 <th class="tableColumnCheckbox">
-<x-nccheckboxradioswitch modelvalue="false" indeterminate="false" aria-label="t:Select All">
+<x-nccheckboxradioswitch modelvalue="false" indeterminate="false" aria-label="t:Select all">
 </x-nccheckboxradioswitch>
 </th>
 <th scope="col" class="searchTermColumn">t:Search term</th>
