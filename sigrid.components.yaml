@@ -1641,6 +1641,7 @@ components:
       - ".*/lib/Controller/Support/FlowRunRuns[.]php"
       - ".*/lib/Controller/Support/FlowTestRunControllerServices[.]php"
       - ".*/lib/Controller/Support/FlowTimerDiagnosticControllerServices[.]php"
+      - ".*/lib/Controller/Support/FlowWebhookCallReaders[.]php"
       - ".*/lib/Controller/Support/FormsControllerServices[.]php"
       - ".*/lib/Controller/Support/FormsDomain[.]php"
       - ".*/lib/Controller/Support/FormsPlatform[.]php"
