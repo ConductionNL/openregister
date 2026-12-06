@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Listener\PlatformShareRoutingListener;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCP\Constants;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +56,7 @@ class PlatformShareRefusalTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			objects: $this->createMock(MagicMapperInterface::class),
 			schemas: $schemas,
-			gate: new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class)),
+			container: new OneServiceContainer(PlatformShareGate::class, new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class))),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
