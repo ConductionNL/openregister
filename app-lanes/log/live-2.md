@@ -19,3 +19,5 @@
 - 2026-12-06T12:20:57Z MERGED hermiq#2226 (342b8806) citation prompt shows a numbered example (the literal [n: ...] made the model write n); tools-deep-research-report ticked and ARCHIVED, parity dm-deep-research built
 - 2026-12-06T12:23:59Z LIVE hermiq/chat-translate-a-recording: pinned speaches sidecar (whisper base + Kokoro, offline) + local Qwen: English clip -> French text + French WAV in Files (Hermiq/Translations), played back: whisper detects fr
 - 2026-12-06T12:23:59Z MERGED hermiq#2227 chat-translate-a-recording ticked and ARCHIVED, parity dm-speech-translate built
+- 2026-12-06T14:25:26Z TAKEOVER stale lease live-hermiq-live-2 from session-20261206T112532-488dba28 (silent since 12:23Z)
+- 2026-12-06T14:25:26Z START live-2 run (session-20261206T142517-4101c0f6): repos hermiq, keepiq; remaining live tasks
