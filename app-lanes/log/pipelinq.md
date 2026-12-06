@@ -147,3 +147,6 @@
 - 2026-12-06T10:28:51Z MERGED OVERFLOW nextcloud-vue#3101 (by the coordinator, 10:10Z): three fully ticked changes archived on development. MERGED OVERFLOW buildiq#2112 (by the coordinator, 10:25Z): automation-notification-flow-step 2.1 ticked; change keeps 3.1 (decision). #3102 open, MERGE PLEASE queued.
 - 2026-12-06T10:38:52Z MERGED (by the coordinator) nextcloud-vue #3048 #3051 #3052: seven nc-vue changes archived on development (condition-reads-shared-with-endpoint-sources, object-types-register-in-place, workspace-defaults-before-widgets, visible-when-reads-shared-in-flight, detail-page-record-read-once, ref-labels-batched-per-tick, remote-conditions-read-once-per-record).
 - 2026-12-06T10:38:48Z MERGED OVERFLOW nextcloud-vue#3102 (by the coordinator): flow-canvas-run-animation archived on development.
+- 2026-12-06T10:59:35Z OVERFLOW run start
+- 2026-12-06T11:02:21Z START OVERFLOW nextcloud-vue/display-names-remembered-per-tab archive (all tasks ticked; #3051 merged) branch app-lane/pipelinq/ncvue-archive-display-names
+- 2026-12-06T11:03:06Z PR OVERFLOW nextcloud-vue#3103: display-names-remembered-per-tab archived (specs data-display + detail-page-record-read synced). MERGE PLEASE queued. Lease released.
