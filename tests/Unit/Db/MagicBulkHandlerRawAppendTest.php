@@ -36,7 +36,6 @@ use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -63,7 +62,6 @@ class MagicBulkHandlerRawAppendTest extends TestCase {
 		// A REAL normaliser: the point of the expiry test is the stored format.
 		$this->handler = new MagicBulkHandler(
 			new MagicTableSql($this->db, $this->createMock(IConfig::class), $logger),
-			$this->createMock(IEventDispatcher::class),
 			new DateTimeNormalizer($logger)
 		);
 
