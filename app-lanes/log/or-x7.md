@@ -116,3 +116,4 @@
 - 2026-12-06T03:19:48Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12684 (12e9de62): AudienceReadResultAndStreamEntriesTest TimelineAudience/ObjectReadResult/FlowStreamEntries (8 tests, 32/32 mutations).
 - 2026-12-06T03:21:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12685 (80eeb2b9): BulkGuardsRunStartAndWindowedTotalTest BulkJobGuards/FlowRunStart/NativeAggregationStatement (7 tests, 18/18 mutations).
 - 2026-12-06T03:23:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12688 (3d312970): OoxmlTaskConfigAndDedupRunTest OoxmlElements/TaskConfigCommon/DedupRun (7 tests, 23/23 mutations).
+- 2026-12-06T03:24:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12691 (89e433c1): SlugLogTemporalAndSeriesDraftTest ObjectSlugLog/TemporalCalculations/AnalyticsSeriesDraft (6 tests, 15/16 mutations, 1 equivalent).
