@@ -677,7 +677,7 @@ class PermissionHandler implements PermissionHandlerInterface {
 	 *
 	 * @return bool The verdict after elevation; without an elevation port the person's own verdict stands.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/declared-actions/spec.md#requirement-elevation-is-declared-scoped-and-attributed
 	 */
 	private function elevated(bool $verdict, PermissionAsk $ask): bool {
 		if ($verdict === true || $ask->register === null || $ask->register === '') {

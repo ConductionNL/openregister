@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);

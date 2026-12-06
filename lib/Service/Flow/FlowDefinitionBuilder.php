@@ -125,7 +125,7 @@ class FlowDefinitionBuilder {
 	 *
 	 * @return array{nodes: list<array<string, mixed>>, edges: list<array<string, string>>} The flow document.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-inline-steps-are-a-straight-line-lowered-to-the-one-flow-engine
 	 */
 	public function lowerSteps(array $steps, ?string $next = null): array {
 		$nodes = [

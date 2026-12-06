@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * The manifest endpoint (Configuration) hands the map to the client; the
  * settings plane (AppHost) owns the toggles and binds its service here (ADR-013).
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 interface FeatureTogglesInterface {
 
@@ -40,7 +40,7 @@ interface FeatureTogglesInterface {
 	 *
 	 * @return array<string, bool> The toggles by key.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function merged(string $app, array $declarations): array;
 }//end interface
