@@ -57,12 +57,12 @@ final class SchemaOrgSnapshotTest extends TestCase {
 			[
 				'@id' => 'schema:legalName',
 				'@type' => 'rdf:Property',
-				'schema:domainIncludes' => [['@id' => 'schema:Organization'], 'junk', ['@id' => 'schema:Person']],
+				'schema:domainIncludes' => [['@id' => 'schema:Organization'], 'junk', ['label' => 'no id'], ['@id' => 'schema:Person']],
 			],
 			['@id' => 'schema:priceRange', '@type' => 'rdf:Property', 'schema:domainIncludes' => ['@id' => 'schema:LocalBusiness']],
 			['@id' => 'schema:alias', '@type' => 'rdf:Property', 'rdfs:label' => 'nearest', 'schema:domainIncludes' => ['@id' => 'schema:Organization']],
 			['@id' => 'schema:alias2', '@type' => 'rdf:Property'],
-			['@id' => 'schema:Ignored', '@type' => 'schema:DataType'],
+			['@id' => 'schema:Ignored', '@type' => 'schema:DataType', 'schema:domainIncludes' => ['@id' => 'schema:Organization']],
 			['@type' => 'rdfs:Class'],
 			'not a node',
 		]]));
