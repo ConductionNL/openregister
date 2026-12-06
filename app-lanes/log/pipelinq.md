@@ -74,3 +74,4 @@
 - 2026-12-05T21:04:26Z START OVERFLOW nextcloud-vue/screens-stat-tile-parity + screens-dashboard-greeting-header (DqDashboard, DqMijnWerk browser tasks on the same stack) branch app-lane/pipelinq/screens-dq-dashboard-checks
 - 2026-12-05T21:07:36Z ARCHIVED OVERFLOW nextcloud-vue/screens-stat-tile-parity + screens-dashboard-greeting-header: nextcloud-vue#3040 (0000d555) DqDashboard tiles and DqMijnWerk header verified live, requirements synced into specs/dashboard-page. Leases released.
 - 2026-12-05T23:59:51Z OVERFLOW run start
+- 2026-12-06T00:02:44Z START OVERFLOW nextcloud-vue/condition-reads-shared-with-endpoint-sources + object-types-register-in-place + workspace-defaults-before-widgets (live before/after on pipelinq My work) branch app-lane/pipelinq/my-work-before-after
