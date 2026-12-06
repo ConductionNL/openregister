@@ -304,6 +304,28 @@ system, so a caller who cannot read it still has its moves enforced.
 `provider` the schema save is refused with `lifecycle-edges-mode-conflict`.
 `initial` still seeds the field on create.
 
+### Moving an object off its transitions (apps only)
+
+Sometimes an object has to reach a state that no transition from its current
+state reaches, for example when an administrator corrects a stuck case. An
+ordinary save of that state is refused with `lifecycle-invalid-transition`.
+An app that checked its caller itself can make the move through the PHP
+contract `LifecycleOffEdgeMoveInterface::moveOffTheEdges($objectId, $toState,
+$app, $reason)`. There is no HTTP route for it.
+
+- It writes only the lifecycle field, as the system for `$app` (OpenRegister's
+  own read and update checks are skipped, as for `transitionAsSystem()`).
+- The state must be one the lifecycle knows: a constant `initial`, a key of
+  `states`, or a `from` or `to` of a transition (in edges mode, of the
+  object's resolved edges).
+- It is refused with `lifecycle-off-edge-refused` and a reason when the schema
+  has no lifecycle, the state is empty, current or unknown, or the app or the
+  reason is empty.
+- No guard, no action and no `ObjectTransitionedEvent` run. The caller records
+  what it needs itself.
+- The audit row carries `offEdge` with the app and the reason, beside
+  `transitionAsSystem`.
+
 ### Auto-seed on create (object-form `initial`)
 
 When `initial` is the object form `{ "from": "<property>", "field": "<property>" }`,

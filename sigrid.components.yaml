@@ -1988,6 +1988,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleMessageValidator[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleOffEdgeMarks[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleOffEdgeMove[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleOffEdgeSubject[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCaller[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCheck[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleStateValidator[.]php"

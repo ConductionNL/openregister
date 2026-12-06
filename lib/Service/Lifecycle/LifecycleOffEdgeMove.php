@@ -21,17 +21,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\LifecycleOffEdgeRefusedException;
-use OCA\OpenRegister\Exception\LifecycleSubjectNotFoundException;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\LifecycleOffEdgeMoveInterface;
 use OCA\OpenRegister\Kernel\Contracts\StringTypedValuesRestorerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
-use OCA\OpenRegister\Service\WriteCause;
-use OCP\AppFramework\Db\DoesNotExistException;
-use Throwable;
 
 /**
  * Moves an object to a state its lifecycle knows, off the declared transitions, as the system for an app.
@@ -51,6 +46,13 @@ use Throwable;
 final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 
 	/**
+	 * Reads the object, its lifecycle and the states it knows.
+	 *
+	 * @var LifecycleOffEdgeSubject
+	 */
+	private readonly LifecycleOffEdgeSubject $subject;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TransitionSubjects                      $subjects    The object service and the schema catalog.
@@ -66,10 +68,20 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 		private readonly LifecycleOffEdgeMarks $marks,
 		private readonly ?StringTypedValuesRestorerInterface $stringTypes=null,
 	) {
+		$this->subject = new LifecycleOffEdgeSubject(subjects: $subjects, edgeResolver: $dispatch->edgeResolver);
 	}//end __construct()
 
 	/**
-	 * {@inheritDoc}
+	 * Move an object to a known state without judging the move against its transitions.
+	 *
+	 * @param string $objectId Object id, uuid or slug.
+	 * @param string $toState  The state to move to.
+	 * @param string $app      The id of the app that checked the caller.
+	 * @param string $reason   Why the object is moved, for the audit row.
+	 *
+	 * @return ObjectEntity The saved object.
+	 *
+	 * @throws LifecycleOffEdgeRefusedException When the move is refused (D-2).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
@@ -81,17 +93,17 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 			throw new LifecycleOffEdgeRefusedException(reason: 'a move off the transitions must name the app and the reason.');
 		}
 
-		$object     = $this->findObject(objectId: $objectId);
-		$schema     = $this->schemaOf(object: $object);
-		$annotation = $this->annotationOf(schema: $schema);
+		$subject    = $this->subject->read(objectId: $objectId);
+		$object     = $subject['object'];
+		$annotation = $subject['annotation'];
 		$field      = (string)($annotation['field'] ?? 'status');
 		$data       = ($object->getObject() ?? []);
 		$current    = (string)($data[$field] ?? '');
 
-		$this->checkTarget(toState: $toState, current: $current, known: $this->knownStates(annotation: $annotation, object: $object));
+		$this->checkTarget(toState: $toState, current: $current, known: $this->subject->knownStates(annotation: $annotation, object: $object));
 
 		$data[$field] = $toState;
-		$data         = $this->withStringTypesRestored(schema: $schema, data: $data, field: $field);
+		$data         = $this->withStringTypesRestored(properties: $subject['properties'], data: $data, field: $field);
 		$uuid         = (string)$object->getUuid();
 
 		$this->platform->logger->info(
@@ -136,141 +148,22 @@ final class LifecycleOffEdgeMove implements LifecycleOffEdgeMoveInterface {
 	}//end checkTarget()
 
 	/**
-	 * The states a lifecycle knows, for this object.
-	 *
-	 * @param array<string, mixed> $annotation The `x-openregister-lifecycle` block.
-	 * @param ObjectEntity         $object     The object (edges resolve per object).
-	 *
-	 * @return array<string, int> State to 1.
-	 */
-	private function knownStates(array $annotation, ObjectEntity $object): array {
-		$known   = [];
-		$initial = ($annotation['initial'] ?? null);
-		if (is_string($initial) === true && $initial !== '') {
-			$known[$initial] = 1;
-		}
-
-		$states = ($annotation['states'] ?? null);
-		if (is_array($states) === true) {
-			foreach (array_keys($states) as $state) {
-				$known[(string)$state] = 1;
-			}
-		}
-
-		foreach ($this->transitionsOf(annotation: $annotation, object: $object) as $spec) {
-			if (is_array($spec) === false) {
-				continue;
-			}
-
-			foreach (array_merge((array)($spec['from'] ?? []), [($spec['to'] ?? '')]) as $state) {
-				if (is_string($state) === true && $state !== '') {
-					$known[$state] = 1;
-				}
-			}
-		}
-
-		return $known;
-	}//end knownStates()
-
-	/**
-	 * The declared transitions, or in edges mode the object's resolved edges.
-	 *
-	 * @param array<string, mixed> $annotation The `x-openregister-lifecycle` block.
-	 * @param ObjectEntity         $object     The object.
-	 *
-	 * @return array<string, mixed> Transition name to its spec.
-	 */
-	private function transitionsOf(array $annotation, ObjectEntity $object): array {
-		$transitions = (array)($annotation['transitions'] ?? []);
-		$edges       = ($annotation['edges'] ?? null);
-		if (is_array($edges) === false || $edges === [] || $this->dispatch->edgeResolver === null) {
-			return $transitions;
-		}
-
-		return array_merge(
-			$transitions,
-			$this->dispatch->edgeResolver->transitionsFor(object: $object, edges: $edges)['transitions']
-		);
-	}//end transitionsOf()
-
-	/**
-	 * Load the object as the system: the calling app checked the caller.
-	 *
-	 * @param string $objectId Object id, uuid or slug.
-	 *
-	 * @return ObjectEntity The object.
-	 *
-	 * @throws LifecycleSubjectNotFoundException When it does not exist.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
-	 */
-	private function findObject(string $objectId): ObjectEntity {
-		$notFound = sprintf('Object "%s" not found.', $objectId);
-		try {
-			$object = WriteCause::asLookup(fn () => $this->subjects->objectService->find(id: $objectId, _rbac: false, _multitenancy: false));
-		} catch (DoesNotExistException $e) {
-			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
-		}
-
-		if ($object instanceof ObjectEntity === false) {
-			throw new LifecycleSubjectNotFoundException(message: $notFound);
-		}
-
-		return $object;
-	}//end findObject()
-
-	/**
-	 * The object's schema.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return Schema The schema.
-	 *
-	 * @throws LifecycleOffEdgeRefusedException When it cannot be resolved.
-	 */
-	private function schemaOf(ObjectEntity $object): Schema {
-		try {
-			return $this->subjects->catalog->schemas()->find((string)$object->getSchema(), _multitenancy: false);
-		} catch (Throwable) {
-			throw new LifecycleOffEdgeRefusedException(reason: 'the object\'s schema could not be resolved.');
-		}
-	}//end schemaOf()
-
-	/**
-	 * The schema's lifecycle block.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return array<string, mixed> The block.
-	 *
-	 * @throws LifecycleOffEdgeRefusedException When the schema declares none.
-	 */
-	private function annotationOf(Schema $schema): array {
-		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
-		if (is_array($annotation) === false) {
-			throw new LifecycleOffEdgeRefusedException(reason: 'the object\'s schema declares no lifecycle.');
-		}
-
-		return $annotation;
-	}//end annotationOf()
-
-	/**
 	 * String-typed values the read decoded, put back as text; the lifecycle field is left as set.
 	 *
-	 * @param Schema               $schema The schema.
-	 * @param array<string, mixed> $data   The data about to be saved.
-	 * @param string               $field  The lifecycle field.
+	 * @param array<string, mixed> $properties The schema's properties.
+	 * @param array<string, mixed> $data       The data about to be saved.
+	 * @param string               $field      The lifecycle field.
 	 *
 	 * @return array<string, mixed> The data to save.
 	 */
-	private function withStringTypesRestored(Schema $schema, array $data, string $field): array {
+	private function withStringTypesRestored(array $properties, array $data, string $field): array {
 		if ($this->stringTypes === null) {
 			return $data;
 		}
 
 		return $this->stringTypes->restoreStringTypedValues(
 			data: $data,
-			properties: array_diff_key(($schema->getProperties() ?? []), [$field => true])
+			properties: array_diff_key($properties, [$field => true])
 		);
 	}//end withStringTypesRestored()
 
