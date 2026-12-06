@@ -382,11 +382,6 @@ parameters:
 			path: lib/Service/File/FileVersioningHandler.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\FolderManagementHandler\\:\\:createObjectFolderInRegister\\(\\) should return OCP\\\\Files\\\\Folder but returns OCP\\\\Files\\\\Node\\.$#"
-			count: 1
-			path: lib/Service/File/FolderManagementHandler.php
-
-		-
 			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\File\\\\FolderManagementHandler\\:\\:getRegisterFolderById\\(\\) should return OCP\\\\Files\\\\Folder\\|null but returns OCP\\\\Files\\\\Node\\.$#"
 			count: 2
 			path: lib/Service/File/FolderManagementHandler.php
