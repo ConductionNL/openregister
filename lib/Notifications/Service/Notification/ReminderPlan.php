@@ -170,7 +170,12 @@ final class ReminderPlan {
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
-	public function decide(mixed $anchorValue, ?ReminderProgress $stored, DateTimeImmutable $now, ?BusinessCalendarInterface $calendar): ReminderDecision {
+	public function decide(
+		mixed $anchorValue,
+		?ReminderProgress $stored,
+		DateTimeImmutable $now,
+		?BusinessCalendarInterface $calendar
+	): ReminderDecision {
 		$anchor = self::date(value: $anchorValue, calendar: $calendar);
 		if ($anchor === null) {
 			return new ReminderDecision(kind: ReminderDecision::NO_ANCHOR, progress: $stored);

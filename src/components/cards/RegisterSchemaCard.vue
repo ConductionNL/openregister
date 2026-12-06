@@ -56,21 +56,14 @@ import {
 						<DotsHorizontal :size="20" />
 					</template>
 					<NcActionButton
-						:title="
-							isManagedByExternalConfig
-								? 'Cannot edit: This '
-									+ type
-									+ ' is managed by external configuration '
-									+ (managingConfiguration?.title || '')
-								: ''
-						"
+						:title="editDisabledTooltip"
 						closeAfterClick
 						:disabled="isManagedByExternalConfig"
 						@click="openEdit">
 						<template #icon>
 							<Pencil :size="20" />
 						</template>
-						Edit
+						{{ t('openregister', 'Edit') }}
 					</NcActionButton>
 					<!-- Register-only actions -->
 					<template v-if="type === 'register'">
@@ -80,7 +73,7 @@ import {
 							<template #icon>
 								<CloudUploadOutline :size="20" />
 							</template>
-							Publish OAS
+							{{ t('openregister', 'Publish OAS') }}
 						</NcActionButton>
 						<NcActionButton
 							closeAfterClick
@@ -88,19 +81,19 @@ import {
 							<template #icon>
 								<Upload :size="20" />
 							</template>
-							Import
+							{{ t('openregister', 'Import') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="viewOasDoc">
 							<template #icon>
 								<ApiIcon :size="20" />
 							</template>
-							View API Documentation
+							{{ t('openregister', 'View API Documentation') }}
 						</NcActionButton>
 						<NcActionButton closeAfterClick @click="downloadOas">
 							<template #icon>
 								<Download :size="20" />
 							</template>
-							Download API Specification
+							{{ t('openregister', 'Download API Specification') }}
 						</NcActionButton>
 					</template>
 					<NcActionButton
@@ -111,7 +104,7 @@ import {
 						<template #icon>
 							<TrashCanOutline :size="20" />
 						</template>
-						Delete
+						{{ t('openregister', 'Delete') }}
 					</NcActionButton>
 					<!-- Register-only: View Details -->
 					<NcActionButton
@@ -121,7 +114,7 @@ import {
 						<template #icon>
 							<InformationOutline :size="20" />
 						</template>
-						View Details
+						{{ t('openregister', 'View Details') }}
 					</NcActionButton>
 				</NcActions>
 			</div>
@@ -206,12 +199,12 @@ import {
 							<td class="schemaNameCell">
 								<Table
 									v-if="hasMagicMapping(schema)"
-									title="Magic Table"
+									:title="t('openregister', 'Magic table')"
 									:size="18"
 									class="schemaIcon schemaIcon--magic" />
 								<DatabaseOutline
 									v-else
-									title="Blob Storage"
+									:title="t('openregister', 'Blob storage')"
 									:size="18"
 									class="schemaIcon schemaIcon--blob" />
 								{{ schema.title }}
@@ -236,12 +229,11 @@ import {
 										schema.stats.objects.total
 											- schema.stats.objects.deleted || 0
 									}}
-									<span class="deletedCount"
-										>({{
-											schema.stats?.objects?.deleted || 0
-										}}
-										deleted)</span
-									>
+									<span class="deletedCount">({{
+										t('openregister', 'Deleted: {count}', {
+											count: schema.stats?.objects?.deleted || 0,
+										})
+									}})</span>
 								</span>
 								<span v-else>
 									{{ schema.stats?.objects?.total || 0 }}
@@ -277,7 +269,7 @@ import {
 											hasMagicMapping(schema)
 												? '&#10003; '
 												: ''
-										}}Use Magic Table
+										}}{{ t('openregister', 'Use magic table') }}
 									</NcActionButton>
 									<NcActionButton
 										closeAfterClick
@@ -291,7 +283,7 @@ import {
 											!hasMagicMapping(schema)
 												? '&#10003; '
 												: ''
-										}}Use Blob Storage
+										}}{{ t('openregister', 'Use blob storage') }}
 									</NcActionButton>
 									<NcActionButton
 										:title="
@@ -1146,11 +1138,24 @@ export default {
 		},
 
 		/**
+		 * @spec exclude computed edit-disabled tooltip for externally managed items, UI plumbing
+		 */
+		editDisabledTooltip() {
+			if (!this.isManagedByExternalConfig) {
+				return ''
+			}
+			const title = this.managingConfiguration?.title || ''
+			return this.type === 'register'
+				? t('openregister', 'Cannot edit: This register is managed by external configuration {title}', { title })
+				: t('openregister', 'Cannot edit: This schema is managed by external configuration {title}', { title })
+		},
+
+		/**
 		 * @spec exclude computed delete-disabled tooltip display helper, UI plumbing
 		 */
 		deleteDisabledTooltip() {
 			if (this.deleteDisabled) {
-				return 'Cannot delete: objects are still attached'
+				return t('openregister', 'Cannot delete: objects are still attached')
 			}
 			return ''
 		},

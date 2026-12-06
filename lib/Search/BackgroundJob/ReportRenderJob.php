@@ -46,9 +46,10 @@ use OCA\OpenRegister\Search\BackgroundJob\Support\ScheduledRenderPassRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
+use OCP\Files\File;
 use OCP\Files\Folder;
-use OCP\Files\Node;
 use OCP\Files\NotFoundException;
+use RuntimeException;
 
 /**
  * Daily scheduled-report renderer.
@@ -513,28 +514,41 @@ class ReportRenderJob extends TimedJob {
 	 * @param Folder $userFolder The owner's home folder.
 	 * @param string $folderPath The delivery folder, relative to the home.
 	 *
-	 * @return Node
+	 * @return Folder
+	 *
+	 * @throws RuntimeException When the path is taken by a file.
 	 */
-	private static function deliveryFolder(Folder $userFolder, string $folderPath): Node {
+	private static function deliveryFolder(Folder $userFolder, string $folderPath): Folder {
 		if ($userFolder->nodeExists(path: $folderPath) === false) {
 			$userFolder->newFolder(path: $folderPath);
 		}
 
-		return $userFolder->get(path: $folderPath);
+		$folder = $userFolder->get(path: $folderPath);
+		if ($folder instanceof Folder === false) {
+			throw new RuntimeException('Delivery folder ' . $folderPath . ' is a file, not a folder.');
+		}
+
+		return $folder;
 	}//end deliveryFolder()
 
 	/**
 	 * Write the rendered bytes into the delivery folder, overwriting an existing file.
 	 *
-	 * @param Node                 $folder   The delivery folder.
+	 * @param Folder               $folder   The delivery folder.
 	 * @param array<string, mixed> $rendered ReportRenderService::render output.
 	 *
 	 * @return void
+	 *
+	 * @throws RuntimeException When the file name is taken by a folder.
 	 */
-	private function writeRendered(Node $folder, array $rendered): void {
+	private function writeRendered(Folder $folder, array $rendered): void {
 		$filename = (string)$rendered['filename'];
 		if ($folder->nodeExists(path: $filename) === true) {
 			$existing = $folder->get(path: $filename);
+			if ($existing instanceof File === false) {
+				throw new RuntimeException('Report file ' . $filename . ' is a folder, not a file.');
+			}
+
 			$existing->putContent(data: (string)$rendered['bytes']);
 			return;
 		}

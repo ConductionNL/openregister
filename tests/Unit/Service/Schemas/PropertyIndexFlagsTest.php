@@ -40,10 +40,10 @@ final class PropertyIndexFlagsTest extends TestCase {
 	 */
 	public function testBothIndexSwitchesAreAcceptedOnAProperty(): void {
 		self::assertTrue(
-			condition: (new PropertyValidatorHandler())->validateProperty(property: ['type' => 'string', 'indexed' => true, 'searchable' => true])
+			(new PropertyValidatorHandler())->validateProperty(property: ['type' => 'string', 'indexed' => true, 'searchable' => true])
 		);
 		self::assertTrue(
-			condition: (new PropertyValidatorHandler())->validateProperty(property: ['type' => 'string', 'indexed' => false, 'searchable' => false])
+			(new PropertyValidatorHandler())->validateProperty(property: ['type' => 'string', 'indexed' => false, 'searchable' => false])
 		);
 	}//end testBothIndexSwitchesAreAcceptedOnAProperty()
 
@@ -53,8 +53,8 @@ final class PropertyIndexFlagsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownKeyBesideThemIsStillRefused(): void {
-		$this->expectException(exception: PropertyVocabularyException::class);
-		$this->expectExceptionMessage(message: "'textIndexed'");
+		$this->expectException(PropertyVocabularyException::class);
+		$this->expectExceptionMessage("'textIndexed'");
 
 		(new PropertyValidatorHandler())->validateProperty(property: ['type' => 'string', 'searchable' => true, 'textIndexed' => true]);
 	}//end testAnUnknownKeyBesideThemIsStillRefused()

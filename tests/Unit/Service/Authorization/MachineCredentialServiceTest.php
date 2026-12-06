@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
  */
 
 declare(strict_types=1);
@@ -152,7 +152,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testProvisioningRequiresOwnerContactAndPurpose(): void {
 		$this->users->expects(self::never())->method('createUser');
@@ -182,7 +182,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testProvisioningCreatesAMarkedUserOwnedByTheTeam(): void {
 		$this->users->expects(self::once())->method('createUser')
@@ -217,7 +217,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testDisablingTheCreatorKeepsTheServiceAccountWorking(): void {
 		$this->usersCanBeCreated();
@@ -238,7 +238,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testATakenUserIdIsRefused(): void {
 		$this->existing['svc-supplier-sync'] = $this->user('svc-supplier-sync');
@@ -253,7 +253,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testAnOrdinaryUserIsNotAServiceAccount(): void {
 		self::assertFalse($this->service->isServiceAccount(uid: 'jan'));
@@ -265,7 +265,7 @@ class MachineCredentialServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-service-account-is-a-principal-owned-by-a-team-req-sat-004
 	 */
 	public function testTheUserIdIsPrefixedAndSafe(): void {
 		self::assertSame('svc-supplier-sync-v2', MachineCredentialService::uidFor(name: '  Supplier Sync (v2) '));

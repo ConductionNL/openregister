@@ -151,7 +151,7 @@ final class WorkingCalendarDefinition {
 	 *
 	 * @throws FlowTimerValidationException When the replaced weekdays or hours are refused.
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
 	 */
 	public function withPersonalDays(?array $weekdays, ?float $hours, array $absences): self {
 		$raw = $this->raw;
@@ -261,7 +261,7 @@ final class WorkingCalendarDefinition {
 	 *
 	 * @return CalendarBlackouts
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function getBlackouts(): CalendarBlackouts {
 		return ($this->blackouts ?? new CalendarBlackouts(slug: $this->slug, value: null));
@@ -272,7 +272,7 @@ final class WorkingCalendarDefinition {
 	 *
 	 * @return CalendarWeekNumbering
 	 *
-	 * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-calendar-declares-blackout-periods-and-its-first-week-of-the-year-req-wca-007
 	 */
 	public function getWeekNumbering(): CalendarWeekNumbering {
 		return ($this->weekNumbering ?? new CalendarWeekNumbering(slug: $this->slug, value: null));

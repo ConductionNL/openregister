@@ -61,7 +61,7 @@ final class MagicUnionOrder {
 	 * @param array<string> $textColumns The property columns that hold text in every schema of the search.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-multi-schema-search-orders-the-same-on-every-path
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	public function __construct(
 		private readonly bool $isPostgres,
@@ -217,7 +217,7 @@ final class MagicUnionOrder {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function isText(string $column): bool {
 		return in_array($column, self::TEXT_METADATA_COLUMNS, true) === true
@@ -231,7 +231,7 @@ final class MagicUnionOrder {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/case-insensitive-ordering/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-ordering-on-a-string-property-ignores-letter-case-on-every-supported-database-req-cio-001
 	 */
 	private function lowerSql(string $expression): string {
 		if ($this->isPostgres === true) {

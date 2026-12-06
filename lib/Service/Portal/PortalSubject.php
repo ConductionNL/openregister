@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\Task;
 /**
  * One resolved portal subject.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 final class PortalSubject {
 
@@ -86,7 +86,7 @@ final class PortalSubject {
 	 *
 	 * @return string `party:<subjectRef>`.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function partyReference(): string {
 		return Task::EXTERNAL_PARTY_PREFIX . $this->subjectRef;
@@ -97,7 +97,7 @@ final class PortalSubject {
 	 *
 	 * @return string The party reference; the audit's `performer_type` says `external`.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-external-performer-type-is-portal-scoped-and-never-pooled
 	 */
 	public function actor(): string {
 		return $this->partyReference();
@@ -111,7 +111,7 @@ final class PortalSubject {
 	 *
 	 * @return string `party:<reference>`.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public static function partyReferenceFor(string $reference): string {
 		return Task::EXTERNAL_PARTY_PREFIX . trim($reference);

@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
+ * @spec openspec/specs/form-destination/spec.md#requirement-openregister-must-judge-a-forms-mapping-against-its-destination-schema
  */
 
 declare(strict_types=1);
@@ -137,7 +137,7 @@ class FormDestinationValidatorTest extends TestCase {
 	/**
 	 * A required generated identifier (`x-openregister-generated`) is filled by the server, so it is not reported either.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function testAGeneratedIdentifierIsNotReported(): void {
 		$schema = $this->caseSchema(

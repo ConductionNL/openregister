@@ -792,7 +792,7 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testTablesRequiresAdmin(): void {
 		$controller = $this->buildController(isAdmin: false);
@@ -801,7 +801,7 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testTablesRejectsNonDatabaseSource(): void {
 		$source = new Source();
@@ -812,7 +812,7 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testTablesAnswersTheNamesOnly(): void {
 		$source = $this->sqliteDatabaseSource();
@@ -830,7 +830,7 @@ class SourcesControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function testTablesUnreachableSourceReturns503(): void {
 		$this->sourceMapper->method('find')->willReturn($this->sqliteDatabaseSource());

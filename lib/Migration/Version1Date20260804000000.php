@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 
 declare(strict_types=1);
@@ -93,7 +93,7 @@ class Version1Date20260804000000 extends SimpleMigrationStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$schema = $schemaClosure();

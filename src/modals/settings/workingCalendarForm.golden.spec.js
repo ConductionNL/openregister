@@ -7,7 +7,7 @@ import EditWorkingCalendarModal from './EditWorkingCalendarModal.vue'
  * the form, how the form becomes the definition the API takes (rules,
  * shifts, exceptions, optional fields), and the calendar list read.
  *
- * @spec openspec/changes/working-calendar-admin/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
+ * @spec openspec/specs/flow-business-timers/spec.md#requirement-every-write-of-a-working-calendar-is-validated-the-same-way
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), post: jest.fn(), put: jest.fn() } }))

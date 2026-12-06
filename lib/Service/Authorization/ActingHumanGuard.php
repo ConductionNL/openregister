@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use OCP\IUserSession;
  * header and writes under its own audit cause, so it is not a call this guard
  * judges.
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 class ActingHumanGuard implements ActingHumanGuardInterface {
 
@@ -89,7 +89,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 * @param ActingHumanContext       $context   Receives the verified pair for the audit row.
 	 * @param ITimeFactory             $time      The moment the delegation is judged at.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -112,7 +112,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 *
 	 * @throws ActingHumanRefusedException When the write must name a human and does not, or may not act for them.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function assertMayWrite(?Schema $schema): void {
 		if ($this->isRequired(schema: $schema) === false) {
@@ -151,7 +151,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 *
 	 * @return bool True when the setting is on or the schema declares it required.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function isRequired(?Schema $schema): bool {
 		$setting = strtolower(trim($this->appConfig->getValueString('openregister', self::SETTING, 'off')));
@@ -176,7 +176,7 @@ class ActingHumanGuard implements ActingHumanGuardInterface {
 	 *
 	 * @return array{principal: string, via: string}|null The caller, or null when a person or a system operation writes.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	private function machineCaller(): ?array {
 		if (SystemOperationContext::isActive() === true) {

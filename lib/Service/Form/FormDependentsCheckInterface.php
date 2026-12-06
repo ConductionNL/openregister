@@ -36,7 +36,7 @@ interface FormDependentsCheckInterface extends SchemaFormDependentsInterface {
 	 *
 	 * @return bool True when it was claimed in this request.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function isClaimed(int $schemaId): bool;
 }//end interface

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob;
+use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -32,6 +33,8 @@ use OCA\OpenRegister\Db\SchemaCatalogInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\DraftCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
+use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -82,6 +85,13 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 	 * @var ObjectEntity|null
 	 */
 	private ?ObjectEntity $object = null;
+
+	/**
+	 * Kept states by snapshot id.
+	 *
+	 * @var array<int, ObjectEntity>
+	 */
+	private array $kept = [];
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -143,7 +153,12 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 		$events = $this->createMock(IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
-				$this->calls[] = ['dispatch', $event::class, $event->getObject() === $this->object];
+				if ($event instanceof ObjectUpdatedEvent) {
+					$this->calls[] = ['dispatch', $event::class, $event->getNewObject() === $this->object, $event->getOldObject()?->getUuid()];
+					return;
+				}
+
+				$this->calls[] = ['dispatch', $event::class, method_exists($event, 'getObject') === true && $event->getObject() === $this->object];
 			}
 		);
 
@@ -155,7 +170,18 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 			}
 		);
 
+		$snapshots = $this->createMock(DeferredEventSnapshots::class);
+		$snapshots->method('take')->willReturnCallback(
+			function (int $snapshotId): ?ObjectEntity {
+				$this->calls[] = ['take', $snapshotId];
+				$kept = ($this->kept[$snapshotId] ?? null);
+				unset($this->kept[$snapshotId]);
+				return $kept;
+			}
+		);
+
 		$this->deps = [
+			DeferredEventSnapshots::class  => $snapshots,
 			ITimeFactory::class            => $this->createMock(ITimeFactory::class),
 			MagicMapperInterface::class    => $objects,
 			RegisterMapperInterface::class => $registers,
@@ -272,4 +298,65 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 			$this->calls
 		);
 	}//end testAVanishedObjectWarnsAndRestoresTheSession()
+	public function testUpdatedEventCarriesTheKeptOldObject(): void {
+		$old = new ObjectEntity();
+		$old->setUuid('u-1-old');
+		$this->kept[12] = $old;
+
+		$this->runJob(['uuid' => 'u-1', 'registerId' => 4, 'schemaId' => 7, 'action' => 'updated', 'snapshot' => 12, 'user' => 'alice']);
+
+		$this->assertSame(
+			[
+				['getUser', 'alice'],
+				['setUser', 'alice'],
+				['take', 12],
+				['findRegister', 4, [true, true]],
+				['findSchema', 7, [[], true, true]],
+				['findObject', 'u-1', 4, 7, true, false, false],
+				['dispatch', ObjectUpdatedEvent::class, true, 'u-1-old'],
+				['setUser', null],
+			],
+			$this->calls
+		);
+	}//end testUpdatedEventCarriesTheKeptOldObject()
+
+	public function testAnUpdateWithoutItsKeptStateDispatchesNothing(): void {
+		$this->runJob(['uuid' => 'u-1', 'action' => 'updated', 'snapshot' => 99, 'user' => 'alice']);
+
+		$this->assertSame(
+			[
+				['getUser', 'alice'],
+				['setUser', 'alice'],
+				['take', 99],
+				[
+					'warning',
+					'[DeferredObjectEventJob] Could not dispatch deferred event for u-1: the state before the update is not kept (snapshot 99)',
+					['uuid' => 'u-1'],
+				],
+				['setUser', null],
+			],
+			$this->calls
+		);
+	}//end testAnUpdateWithoutItsKeptStateDispatchesNothing()
+
+	public function testDeletedEventCarriesTheKeptObjectWithoutAReRead(): void {
+		$this->object = null;
+		$gone = new ObjectEntity();
+		$gone->setUuid('u-2');
+		$this->kept[5] = $gone;
+		$this->object = $gone;
+
+		$this->runJob(['uuid' => 'u-2', 'registerId' => 4, 'schemaId' => 7, 'action' => 'deleted', 'snapshot' => 5, 'user' => 'alice']);
+
+		$this->assertSame(
+			[
+				['getUser', 'alice'],
+				['setUser', 'alice'],
+				['take', 5],
+				['dispatch', ObjectDeletedEvent::class, true],
+				['setUser', null],
+			],
+			$this->calls
+		);
+	}//end testDeletedEventCarriesTheKeptObjectWithoutAReRead()
 }//end class

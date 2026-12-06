@@ -157,7 +157,7 @@ class PayloadComparator {
 	 * }
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-candidate-can-be-checked-against-the-stored-objects-before-it-is-saved
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-schema-can-declare-text-similarity-as-a-match-rule-req-ndt-003
 	 */
 	public function score(array $payloads, array $rules, array $prescored=[]): array {
 		$weightedSum = 0.0;

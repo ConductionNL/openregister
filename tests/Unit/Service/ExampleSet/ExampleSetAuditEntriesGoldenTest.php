@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetAuditEntries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -61,9 +62,8 @@ class ExampleSetAuditEntriesGoldenTest extends TestCase {
 	 * @param string               $expected The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testRefusal(string $kind, array $data, array $users, string $expected): void {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');

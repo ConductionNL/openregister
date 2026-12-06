@@ -380,7 +380,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
 	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
 		if (trim($author->type) === '' || trim($author->id) === '') {
@@ -485,23 +485,9 @@ class NoteService implements NoteServiceInterface {
 			throw new Exception('Note not found', 404);
 		}
 
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($audience !== [] && $edit->visibility !== null
-			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
+		$this->assertMayEdit(comment: $comment, audience: $audience, edit: $edit, userId: $user->getUID(), noteId: $noteId);
 
 		if ($edit->message !== null) {
-			if ($comment->getActorId() !== $user->getUID() && $edit->mayManage === false) {
-				throw new NoteEditForbiddenException();
-			}
-
 			$this->versions->record(previous: $comment, editedBy: $user->getUID());
 
 			$comment->setMessage($edit->message);
@@ -519,6 +505,39 @@ class NoteService implements NoteServiceInterface {
 	}//end editNote()
 
 	/**
+	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
+	 * someone who neither wrote the note nor manages the object.
+	 *
+	 * @param IComment      $comment  The note.
+	 * @param array<string> $audience The note's audience groups.
+	 * @param NoteEdit      $edit     The edit.
+	 * @param string        $userId   The editor.
+	 * @param int           $noteId   The note id.
+	 *
+	 * @return void
+	 *
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
+	 */
+	private function assertMayEdit(IComment $comment, array $audience, NoteEdit $edit, string $userId, int $noteId): void {
+		if ($this->lockService->isLocked(comment: $comment) === true) {
+			throw new NoteLockedException(noteId: $noteId);
+		}
+
+		// A note for named groups stays internal: making it public would hand
+		// it to every reader the groups were named to keep out.
+		if ($audience !== [] && $edit->visibility !== null
+			&& $this->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
+		) {
+			throw new NoteEditForbiddenException();
+		}
+
+		if ($edit->message !== null && $comment->getActorId() !== $userId && $edit->mayManage === false) {
+			throw new NoteEditForbiddenException();
+		}
+	}//end assertMayEdit()
+
+	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.
 	 *
 	 * Only the note's author, or someone who manages the object, may lock it.
@@ -534,7 +553,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function lockNote(int $noteId, bool $mayManage): array {
 		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
@@ -550,7 +569,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return bool True when an audit entry was written
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
 		return $this->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
@@ -696,7 +715,7 @@ class NoteService implements NoteServiceInterface {
 	 * @throws NoteLockedException If the note is locked.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function deleteNote(int $noteId): void {
 		// A locked note is the record of what was said; it is not removed.
@@ -861,7 +880,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	private function displayNameOf(?string $userId): ?string {
 		if ($userId === null || $userId === '') {

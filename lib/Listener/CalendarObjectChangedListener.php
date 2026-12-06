@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 class CalendarObjectChangedListener implements IEventListener {
 
@@ -65,7 +65,7 @@ class CalendarObjectChangedListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function handle(Event $event): void {
 		try {
@@ -84,6 +84,8 @@ class CalendarObjectChangedListener implements IEventListener {
 	 * @param Event $event The event.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `InboundCalendarObject` is built through its named constructors.
 	 */
 	private function dispatch(Event $event): void {
 		if ($event instanceof CalendarObjectMovedEvent) {

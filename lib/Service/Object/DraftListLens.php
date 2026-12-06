@@ -30,7 +30,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Which drafts a list shows, and the SQL clause that says so.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
  */
 class DraftListLens {
 
@@ -98,7 +98,7 @@ class DraftListLens {
 	 *
 	 * @return string One of EXCLUDE, ONLY, ANY and NONE.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	public function modeFor(array $query, ?Schema $schema = null): string {
 		$workList = $this->workListMode(schema: $schema);
@@ -124,7 +124,7 @@ class DraftListLens {
 	 *
 	 * @return string The mode
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function workListMode(?Schema $schema): string {
 		if ($schema !== null && (new DraftStatusPolicy())->ownDraftsListed(schema: $schema) === false) {
@@ -161,7 +161,7 @@ class DraftListLens {
 	 *
 	 * @return string|null The word
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private static function wordOf(mixed $raw): ?string {
 		if (is_string($raw) === true) {
@@ -197,7 +197,7 @@ class DraftListLens {
 	 *
 	 * @return string|null The predicate, without a leading AND.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	public function clauseFor(DraftListing $listing, string $columnPrefix): ?string {
 		return match ($listing->mode) {
@@ -216,7 +216,7 @@ class DraftListLens {
 	 *
 	 * @return string The SQL condition
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
 	 */
 	private function notADraftOrOwnSql(string $columnPrefix, ?string $owner): string {
 		$notADraft = (new DraftStatusPolicy())->notADraftSql(columnPrefix: $columnPrefix);

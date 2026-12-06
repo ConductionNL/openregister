@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * the days left rather than stacking a warning per day. A grant without an end
  * date is not warned about here; it is refused at use.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
  */
 class TokenGrantLapseJob extends TimedJob {
 
@@ -105,7 +105,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The TimedJob contract; the sweep takes no argument.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	protected function run($argument): void {
 		try {
@@ -133,7 +133,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 *
 	 * @return int 1 when the holder was warned, else 0.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnFor(array $consumer, DateTimeInterface $now): int {
 		$grant = TokenGrant::fromStored(stored: $consumer['stored'], tokenId: $consumer['tokenId']);
@@ -155,7 +155,7 @@ class TokenGrantLapseJob extends TimedJob {
 	 *
 	 * @return int 1 when the owner was warned, else 0.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function warnForPersonal(string $uid, string $tokenId, DateTimeInterface $now): int {
 		$grant = $this->personalGrants?->grantFor(uid: $uid, tokenId: $tokenId);

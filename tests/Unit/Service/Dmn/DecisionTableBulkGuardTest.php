@@ -46,7 +46,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Dmn\DecisionTableBulkGuard
  * @covers \OCA\OpenRegister\Listener\DecisionTableValidationListener
  *
- * @spec openspec/changes/stored-decision-tables/specs/flow-decision-tables/spec.md
+ * @spec openspec/specs/flow-decision-tables/spec.md
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema

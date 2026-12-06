@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * whether the work succeeded or threw. {@see sweep()} deletes any job key
  * older than 24 hours, for a job that died before it ran.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+ * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
  */
 class OneUseJobKey {
 
@@ -73,7 +73,7 @@ class OneUseJobKey {
 	 *
 	 * @return string The credential UUID; the only thing the job argument may hold.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function store(string $jobName, #[\SensitiveParameter] string $key, string $organisation, string $owner): string {
 		return $this->keys->put(
@@ -100,7 +100,7 @@ class OneUseJobKey {
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker refuses the job's organisation; nothing is deleted.
 	 * @throws Throwable Whatever the work throws, after the key was deleted.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function withKey(string $credentialId, string $organisation, callable $work): mixed {
 		// The provider and the broker guard are checked before the `finally` is armed: a job
@@ -121,7 +121,7 @@ class OneUseJobKey {
 	 *
 	 * @return int How many job keys were deleted.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-instance-set-can-be-encrypted-with-a-passphrase-or-an-export-key
 	 */
 	public function sweep(DateTimeInterface $now): int {
 		$cutoff = DateTimeImmutable::createFromInterface($now)->sub(new DateInterval(self::MAX_AGE));

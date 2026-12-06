@@ -171,7 +171,7 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot(): void {
 		$pets = '/apps/leafapp/#/pets/{uuid}';
@@ -183,7 +183,7 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 			],
 		]));
 
-		$registry = $this->createMock(originalClassName: DeepLinkRegistryServiceInterface::class);
+		$registry = $this->createMock(DeepLinkRegistryServiceInterface::class);
 		$files = [];
 		$registry->method('add')
 			->willReturnCallback(function (DeepLinkRegistration $link) use (&$files): void {
@@ -192,6 +192,6 @@ class GenericDeepLinkRegistrationListenerBehaviourTest extends TestCase {
 
 		$this->listener()->handle(event: new DeepLinkRegistrationEvent(registry: $registry));
 
-		$this->assertSame(expected: ['pet' => '/apps/leafapp/files?file={fileId}', 'owner' => null, 'toy' => null], actual: $files);
+		$this->assertSame(['pet' => '/apps/leafapp/files?file={fileId}', 'owner' => null, 'toy' => null], $files);
 	}//end testAManifestFileRouteReachesTheRegistryAndABlankOneDoesNot()
 }

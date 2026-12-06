@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface;
  * Reads the active organisation through {@see OrganisationServiceInterface},
  * with its own fallback rules, and reduces it to the UUID.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 class ActiveOrganisationReader implements ActiveOrganisationReaderInterface {
 
@@ -47,7 +47,7 @@ class ActiveOrganisationReader implements ActiveOrganisationReaderInterface {
 	 *
 	 * @return string|null The UUID, or null when there is none.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function activeOrganisationUuid(): ?string {
 		$uuid = $this->organisationService->getActiveOrganisation()?->getUuid();

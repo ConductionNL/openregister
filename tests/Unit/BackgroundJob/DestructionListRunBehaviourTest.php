@@ -640,7 +640,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With `required` and no usable export key nothing is destroyed, and the
 	 * list's report names the organisation whose key is missing (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testRequiredEncryptionWithoutAKeyDestroysNothingAndTheReportNamesTheKey(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));
@@ -670,7 +670,7 @@ class DestructionListRunBehaviourTest extends TestCase {
 	 * With a usable export key the copy is encrypted and the recorded
 	 * destruction names the copy and the key's fingerprint (D-6).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testAnEncryptedCopyIsNamedWithItsKeyFingerprint(): void {
 		$location = sys_get_temp_dir() . '/or-destruction-copy-' . bin2hex(random_bytes(4));

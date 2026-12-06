@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-an-officers-own-pattern-runs-beside-the-model-req-rpd-004
  */
 
 declare(strict_types=1);
@@ -31,6 +31,8 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\DetectionPatternValidationListener;
 use OCA\OpenRegister\Service\RedactionPolicy\DetectionPatternValidator;
+use OCA\OpenRegister\Service\RedactionPolicy\ProfileResolver;
+use OCA\OpenRegister\Service\RedactionPolicy\RedactionProfileSourceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -40,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(DetectionPatternValidationListener::class)]
 #[CoversClass(DetectionPatternValidator::class)]
+#[CoversClass(ProfileResolver::class)]
 class DetectionPatternValidationListenerTest extends TestCase {
 
 	/**
@@ -117,15 +120,74 @@ class DetectionPatternValidationListenerTest extends TestCase {
 	}//end testAnUnreadableRegisterRefusesThePattern()
 
 	/**
+	 * A profile bound to a document type another active profile binds is refused, naming both.
+	 *
+	 * @return void
+	 */
+	public function testAProfileBindingATakenDocumentTypeIsRefused(): void {
+		$event = new ObjectCreatingEvent($this->object(data: ['name' => 'Nieuw', 'documentTypes' => ['besluit', 'brief']], uuid: 'u-new'));
+
+		$this->listener(schemaSlug: 'redactionProfile', profiles: [self::besluiten()])->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame('redaction-profile-binding-taken', $event->getErrors()['code']);
+		self::assertStringContainsString('"besluit" (bound by u-besluiten)', $event->getErrors()['message']);
+	}//end testAProfileBindingATakenDocumentTypeIsRefused()
+
+	/**
+	 * Updating the profile that holds the binding, or binding a free type, is saved.
+	 *
+	 * @return void
+	 */
+	public function testTheSameProfileOrAFreeTypeIsSaved(): void {
+		$same = new ObjectUpdatingEvent($this->object(data: ['name' => 'Besluiten', 'documentTypes' => ['besluit']], uuid: 'u-besluiten'), $this->object(data: []));
+		$this->listener(schemaSlug: 'redactionProfile', profiles: [self::besluiten()])->handle($same);
+
+		$free = new ObjectCreatingEvent($this->object(data: ['name' => 'Brieven', 'documentTypes' => ['brief']], uuid: 'u-brief'));
+		$this->listener(schemaSlug: 'redactionProfile', profiles: [self::besluiten()])->handle($free);
+
+		self::assertFalse($same->isPropagationStopped());
+		self::assertFalse($free->isPropagationStopped());
+	}//end testTheSameProfileOrAFreeTypeIsSaved()
+
+	/**
+	 * Another app's redactionProfile schema is not judged.
+	 *
+	 * @return void
+	 */
+	public function testAProfileInAnotherRegisterIsNotJudged(): void {
+		$event = new ObjectCreatingEvent($this->object(data: ['documentTypes' => ['besluit']], uuid: 'u-x'));
+
+		$this->listener(schemaSlug: 'redactionProfile', registerSlug: 'other-app', profiles: [self::besluiten()])->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAProfileInAnotherRegisterIsNotJudged()
+
+	/**
+	 * The profile already bound to `besluit`.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function besluiten(): array {
+		return ['@self' => ['uuid' => 'u-besluiten', 'slug' => 'besluiten'], 'name' => 'Besluiten', 'documentTypes' => ['besluit'], 'active' => true];
+	}//end besluiten()
+
+	/**
 	 * The listener over mappers that answer these slugs.
 	 *
 	 * @param string $schemaSlug    The schema slug.
 	 * @param string $registerSlug  The register slug.
 	 * @param bool   $registerFails Whether the register lookup throws.
+	 * @param array<int, array<string, mixed>>|null $profiles The profiles the source answers; no source when null.
 	 *
 	 * @return DetectionPatternValidationListener The listener.
 	 */
-	private function listener(string $schemaSlug = 'detectionPattern', string $registerSlug = 'redaction-policy', bool $registerFails = false): DetectionPatternValidationListener {
+	private function listener(
+		string $schemaSlug = 'detectionPattern',
+		string $registerSlug = 'redaction-policy',
+		bool $registerFails = false,
+		?array $profiles = null,
+	): DetectionPatternValidationListener {
 		$schema = new Schema();
 		$schema->setSlug($schemaSlug);
 		$schemas = $this->createMock(SchemaMapperInterface::class);
@@ -140,18 +202,26 @@ class DetectionPatternValidationListenerTest extends TestCase {
 			$registers->method('find')->willReturn($register);
 		}
 
-		return new DetectionPatternValidationListener(schemas: $schemas, registers: $registers);
+		$source = null;
+		if ($profiles !== null) {
+			$source = $this->createMock(RedactionProfileSourceInterface::class);
+			$source->method('redactionProfileObjects')->willReturn($profiles);
+		}
+
+		return new DetectionPatternValidationListener(schemas: $schemas, registers: $registers, profiles: $source);
 	}//end listener()
 
 	/**
 	 * An object in register 3, schema 7 with this data.
 	 *
 	 * @param array<string, mixed> $data The data.
+	 * @param string               $uuid The object's uuid.
 	 *
 	 * @return ObjectEntity The object.
 	 */
-	private function object(array $data): ObjectEntity {
+	private function object(array $data, string $uuid = ''): ObjectEntity {
 		$object = new ObjectEntity();
+		$object->setUuid($uuid);
 		$object->setRegister('3');
 		$object->setSchema('7');
 		$object->setObject($data);

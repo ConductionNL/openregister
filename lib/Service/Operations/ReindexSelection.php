@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Operations;
  * whether the ids narrow the schema or add to it is a guess either way, and a
  * reindex of the wrong set is only noticed when a search keeps missing.
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
  */
 final readonly class ReindexSelection {
 
@@ -92,7 +92,7 @@ final readonly class ReindexSelection {
 	 *
 	 * @throws ReindexRefusedException When the parameters hold no selection or more than one.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	public static function fromRequest(array $params): self {
 		$hasIds = (($params['ids'] ?? null) !== null);
@@ -100,7 +100,9 @@ final readonly class ReindexSelection {
 		$hasFilters = (($params['filters'] ?? null) !== null && $params['filters'] !== []);
 
 		if ($hasIds === true && ($hasScope === true || $hasFilters === true)) {
-			throw new ReindexRefusedException(message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.');
+			throw new ReindexRefusedException(
+				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids, not both.'
+			);
 		}
 
 		if ($hasIds === true) {
@@ -108,9 +110,25 @@ final readonly class ReindexSelection {
 		}
 
 		if ($hasScope === false) {
-			throw new ReindexRefusedException(message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.');
+			throw new ReindexRefusedException(
+				message: 'Send exactly one selection: a register and schema (with or without filters), or a list of object ids.'
+			);
 		}
 
+		return self::scopeFrom(params: $params, hasFilters: $hasFilters);
+	}//end fromRequest()
+
+	/**
+	 * The register selection, with or without filters.
+	 *
+	 * @param array<string, mixed> $params     The request parameters.
+	 * @param bool                 $hasFilters Whether the parameters carry filters.
+	 *
+	 * @return self The selection.
+	 *
+	 * @throws ReindexRefusedException When the register or schema is not a numeric id, or the filters are not an object.
+	 */
+	private static function scopeFrom(array $params, bool $hasFilters): self {
 		$registerId = self::positiveIntFrom(value: ($params['register'] ?? null));
 		$schemaId = self::positiveIntFrom(value: ($params['schema'] ?? null));
 		if ($registerId === null || $schemaId === null) {
@@ -126,8 +144,7 @@ final readonly class ReindexSelection {
 		}
 
 		return new self(kind: self::KIND_FILTER, registerId: $registerId, schemaId: $schemaId, filters: $params['filters']);
-
-	}//end fromRequest()
+	}//end scopeFrom()
 
 	/**
 	 * The selection as it is stored for the run.
@@ -161,14 +178,21 @@ final readonly class ReindexSelection {
 		}
 
 		$filters = ($stored['filters'] ?? []);
+		if (is_array($filters) === false) {
+			$filters = [];
+		}
+
 		$ids = ($stored['ids'] ?? []);
+		if (is_array($ids) === false) {
+			$ids = [];
+		}
 
 		return new self(
 			kind: $kind,
 			registerId: self::positiveIntFrom(value: ($stored['register'] ?? null)),
 			schemaId: self::positiveIntFrom(value: ($stored['schema'] ?? null)),
-			filters: is_array($filters) === true ? $filters : [],
-			ids: is_array($ids) === true ? array_values(array_map(static fn ($id): string => (string)$id, $ids)) : []
+			filters: $filters,
+			ids: array_values(array_map(static fn ($id): string => (string)$id, $ids))
 		);
 
 	}//end fromArray()

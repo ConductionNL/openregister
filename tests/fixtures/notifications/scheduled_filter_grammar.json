@@ -1,0 +1,12 @@
+{
+	"_comment": "Generated from OpenRegister's OCA\\OpenRegister\\Notifications\\Service\\Notification\\ScheduledFilterGrammar (openregister main, 2026-12-05). check_notification_dialect.py check (c) reads its operator list from here, and openregister's tests/Unit/Service/Notification/ScheduledFilterGrammarFixtureTest.php fails when the class and its copy of this file differ. Change both together.",
+	"operators": ["equals", "notEquals", "withinNext", "olderThan", "in", "notIn", "before", "after"],
+	"membershipOperators": ["in", "notIn"],
+	"durationOperators": ["withinNext", "olderThan"],
+	"instantOperators": ["before", "after"],
+	"scalarOperators": ["equals", "notEquals"],
+	"combinators": ["all", "any"],
+	"maxDepth": 5,
+	"instantNow": "now",
+	"createdOperators": ["equals", "in", "notIn"]
+}

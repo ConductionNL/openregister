@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ class Version1Date20261114100200 extends TargetedMigrationStep {
 	 *
 	 * @return ISchemaWrapper|null The changed schema.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/*

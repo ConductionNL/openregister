@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -60,17 +60,18 @@ final class ObjectWritePayload {
 	 *
 	 * @throws RuntimeException When a value is unresolvable and `onMissing` is `fail`.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 * @spec openspec/changes/object-write-templates-nested-fields/specs/flow-object-write-node/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectWriteTypes::cast() is the stateless scalar caster of the node.
 	 */
 	public function build(ObjectWritePlan $plan, array $json): array {
+		$properties = $plan->schema->getProperties();
 		if (trim($plan->payloadFrom) !== '') {
-			$payload = $this->wholePayload(path: trim($plan->payloadFrom), json: $json);
-		} else {
-			$payload = $this->buildMap(plan: $plan, fields: $plan->fields, json: $json, prefix: '');
+			return ObjectWriteTypes::cast(payload: $this->wholePayload(path: trim($plan->payloadFrom), json: $json), properties: $properties);
 		}
 
-		return ObjectWriteTypes::cast(payload: $payload, properties: $plan->schema->getProperties());
+		return ObjectWriteTypes::cast(payload: $this->buildMap(plan: $plan, fields: $plan->fields, json: $json, prefix: ''), properties: $properties);
 	}//end build()
 
 	/**

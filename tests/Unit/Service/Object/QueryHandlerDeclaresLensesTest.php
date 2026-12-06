@@ -45,14 +45,14 @@ class QueryHandlerDeclaresLensesTest extends TestCase {
 		$plain = new Schema();
 		$plain->setConfiguration([]);
 
-		$this->assertTrue(condition: (new SearchRenderNeed())->declaredBy(schemas: [$plain, $lensed]));
-		$this->assertFalse(condition: (new SearchRenderNeed())->declaredBy(schemas: [$plain]));
+		$this->assertTrue((new SearchRenderNeed())->declaredBy(schemas: [$plain, $lensed]));
+		$this->assertFalse((new SearchRenderNeed())->declaredBy(schemas: [$plain]));
 		$this->assertTrue(
-			condition: (new SearchRenderNeed())->declaredBy(
+			(new SearchRenderNeed())->declaredBy(
 				schemas: [['configuration' => ['x-openregister-lenses' => ['objectTitle' => ['through' => 'objectUrl', 'property' => 'name']]]]]
 			)
 		);
-		$this->assertFalse(condition: (new SearchRenderNeed())->declaredBy(schemas: [['configuration' => []], ['properties' => []]]));
+		$this->assertFalse((new SearchRenderNeed())->declaredBy(schemas: [['configuration' => []], ['properties' => []]]));
 	}//end testASchemaWithALensIsFound()
 
 	/**

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessagePolicy;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\Notification\ClaimAttempt;
 
@@ -82,9 +83,8 @@ final class ScheduledMessagePolicyGoldenTest extends TestCase {
 	 * @param bool                 $due       Recorded dueness.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider rows
 	 */
+	#[DataProvider('rows')]
 	public function testClaimableAndDue(array $message, bool $claimable, bool $due): void {
 		$policy = new ScheduledMessagePolicy();
 		$this->assertSame($claimable, $policy->isClaimable($message, self::now()));

@@ -722,6 +722,23 @@
 				"roles": ["Woo-coördinator"]
 			},
 			{
+				"key": "mariekejansen",
+				"uid": "marieke",
+				"displayName": "Marieke Jansen",
+				"givenName": "Marieke",
+				"prefix": "",
+				"familyName": "Jansen",
+				"email": "marieke@zuiddrecht.example",
+				"role": "employee",
+				"department": "Vergunningen",
+				"groups": [
+					"medewerkers",
+					"vergunningen"
+				],
+				"function": "Teamleider Vergunningen",
+				"$comment": "The team lead of Vergunningen, the account launchpad's zuiddrecht boards log in with (uid marieke): the department page's My cases card lists her own open cases. Not Marieke Visser (key marieke), the application manager."
+			},
+			{
 				"key": "hannabos",
 				"uid": "hanna.bos",
 				"displayName": "Hanna Bos",
@@ -1427,7 +1444,8 @@
 					"noor",
 					"lars",
 					"marieke",
-					"karinverbeek"
+					"karinverbeek",
+					"mariekejansen"
 				]
 			},
 			{

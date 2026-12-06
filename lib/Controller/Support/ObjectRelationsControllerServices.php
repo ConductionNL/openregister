@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the object relations API.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectRelationsControllerServices {
 	/**
@@ -35,7 +35,7 @@ final class ObjectRelationsControllerServices {
 	 * @param ObjectRelationsGraph   $graph   The graph bundle.
 	 * @param ObjectRelationsGuards  $guards  The guards bundle.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectRelationsMappers $mappers,

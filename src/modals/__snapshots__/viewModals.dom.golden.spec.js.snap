@@ -7,25 +7,25 @@ exports[`view modals DOM golden configuration, filled, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -68,25 +68,25 @@ exports[`view modals DOM golden configuration, filled, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -129,25 +129,25 @@ exports[`view modals DOM golden configuration, sparse, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -186,25 +186,25 @@ exports[`view modals DOM golden configuration, sparse, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Configuration </slot-default>
+      <slot-default> t:Edit Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-download size="20"></x-download>
       </slot-icon>
-      <slot-default> Export Configuration </slot-default>
+      <slot-default> t:Export Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Configuration </slot-default>
+      <slot-default> t:Delete Configuration</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -243,19 +243,19 @@ exports[`view modals DOM golden source, filled, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Source </slot-default>
+      <slot-default> t:Edit Source</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Source </slot-default>
+      <slot-default> t:Delete Source</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -286,13 +286,13 @@ exports[`view modals DOM golden source, filled, tab 0 1`] = `
                         <slot-icon>
                           <x-eye size="20"></x-eye>
                         </slot-icon>
-                        <slot-default> View </slot-default>
+                        <slot-default> t:View</slot-default>
                       </x-ncactionbutton>
                       <x-ncactionbutton closeafterclick="">
                         <slot-icon>
                           <x-pencil size="20"></x-pencil>
                         </slot-icon>
-                        <slot-default> Edit </slot-default>
+                        <slot-default> t:Edit</slot-default>
                       </x-ncactionbutton>
                     </slot-default>
                   </x-ncactions>
@@ -315,19 +315,19 @@ exports[`view modals DOM golden source, filled, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Source </slot-default>
+      <slot-default> t:Edit Source</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Source </slot-default>
+      <slot-default> t:Delete Source</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -370,19 +370,19 @@ exports[`view modals DOM golden source, sparse, tab 0 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Source </slot-default>
+      <slot-default> t:Edit Source</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Source </slot-default>
+      <slot-default> t:Delete Source</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
@@ -421,19 +421,19 @@ exports[`view modals DOM golden source, sparse, tab 1 1`] = `
       <slot-icon>
         <x-pencil size="20"></x-pencil>
       </slot-icon>
-      <slot-default> Edit Source </slot-default>
+      <slot-default> t:Edit Source</slot-default>
     </x-ncactionbutton>
     <x-ncactionbutton closeafterclick="">
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
-      <slot-default> Delete Source </slot-default>
+      <slot-default> t:Delete Source</slot-default>
     </x-ncactionbutton>
     <x-ncbutton variant="primary">
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
-      <slot-default> Close</slot-default>
+      <slot-default> t:Close</slot-default>
     </x-ncbutton>
   </slot-actions>
   <slot-default>

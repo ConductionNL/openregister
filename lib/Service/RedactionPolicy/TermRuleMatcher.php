@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * lowest uuid is the recorded match; every matching rule of both lists is
  * returned for the audit row. There is no way to make `never` win.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 class TermRuleMatcher {
 
@@ -42,7 +42,7 @@ class TermRuleMatcher {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(
 		private readonly TextFolder $folder,
@@ -60,7 +60,7 @@ class TermRuleMatcher {
 	 *
 	 * @return PolicyMatch|null The decision, or null when no rule matches.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function match(PolicyIndex $index, string $text, string $entityType, array $identifiers=[], ?string $requestRef=null): ?PolicyMatch {
 		$folded = $this->folder->fold(value: $text);
@@ -94,7 +94,7 @@ class TermRuleMatcher {
 	 *
 	 * @return array<int, array{start: int, length: int, text: string, entityType: string|null, rule: TermRule}> Character offsets.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function findAlwaysTerms(PolicyIndex $index, string $text, ?string $requestRef=null): array {
 		$found = [];

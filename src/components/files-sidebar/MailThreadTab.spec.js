@@ -4,7 +4,7 @@
  *
  * The Files sidebar conversation tab: the thread a collected mail belongs to.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
+ * @spec openspec/specs/integration-email/spec.md#requirement-a-message-is-read-with-the-messages-around-it-req-rth-011
  */
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'

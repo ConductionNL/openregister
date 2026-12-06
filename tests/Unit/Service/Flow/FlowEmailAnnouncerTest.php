@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunContext;
 use OCA\OpenRegister\Service\Flow\FlowSend;
 use OCA\OpenRegister\Service\Flow\FlowSendItem;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -88,9 +89,8 @@ class FlowEmailAnnouncerTest extends TestCase {
 	 * @param array            $expected The expected event fields.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheEventCarriesEveryField(array $json, array $context, array|null|false $frame, array $expected): void {
 		$captured = null;
 		$dispatcher = $this->createMock(IEventDispatcher::class);

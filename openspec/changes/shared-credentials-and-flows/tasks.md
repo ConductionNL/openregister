@@ -114,8 +114,9 @@
 - [ ] 9.1 `composer check:strict` clean (run in the container — host PHP is too old)
 
       > 5 Dec 2026 (or-03, TESTING): blocked, `composer check:strict` is red on main for reasons outside this change (NC 34 + PG 16 sandbox: modularity baseline stale, phpcs errors in ~35 files, ~2000 phpmd findings past the baseline, psalm out of memory at 2G, a phpstan internal error on ScheduledReport, test:all fatal in tests/Unit/Db/ArrayCacheDouble against NC 34's ICache). None of them is in this change's files.
-- [ ] 9.2 The full parity matrix green, and re-checked after the last change to either path
+- [x] 9.2 The full parity matrix green, and re-checked after the last change to either path
       > 5 Dec 2026 (or-03): the credential parity matrix was not re-run this pass; the flow side no longer goes through RBAC (native table, one FlowViewer rule with a find and a list form, both covered by FlowServiceSharingTest and the live check in 9.3).
+      > 5 Dec 2026 (dossiq-2, overflow): re-run after the last change to either path, on a live Nextcloud 34 + PostgreSQL 16.15 (OpenRegister main 04caf769, `dbtype` pgsql): `tests/Db/ContainsOperatorParityIntegrationTest` 2 tests OK, neither skipped: all 10 fixtures agree between the single-object verdict and the RBAC-filtered list query and match the expected verdict, and the list query is shown to filter (granted in, denied out). Beside it: `RbacDynamicTokenParityTest` + `MagicRbacHandlerTest` 23 OK, the credential share / `SharePrincipalDeriver` / `CredentialBrokerActingUser` tests 43 OK. The flow side has no second path to compare: one `FlowViewer` rule serves find and list (`FlowServiceSharingTest`, green on the same main).
 - [x] 9.3 Live-verify a share end to end: grant, recipient uses it, owner revokes, recipient is denied — through the UI, not only the API
       > Through the API on NC 34 + PG 16 (5 Dec, or-03): grant, recipient sees and runs, owner revokes, recipient gets 404. The UI half needs a share control, which is hermiq's (10.2); OpenRegister ships no flow share UI.
 - [x] 9.4 Live-verify a lent-credential flow run and confirm the run records both identities
@@ -127,4 +128,6 @@
 
 - [ ] 10.1 doriath — credential share UI and "shared with me"
 - [ ] 10.2 hermiq — flow share UI plus the owner-only `credentialIdentity` control
-- [ ] 10.3 hermiq — add shared credentials as a candidate in `CredentialScopeResolver`, which stays a selector re-validated by the broker's guards and so cannot widen access on its own
+  > Blocked 5 Dec 2026 (or-11): hermiq's flow page is the shared nextcloud-vue `flow` page type (CnFlowEditorPage + CnFlowSidebar), so the control belongs in nextcloud-vue for every app, and no design-system board draws a flow share panel or the credential-identity choice (screens-src/zuiddrecht HmFlow, OrFlowHeader). Needs a board first. The API is there: `GET|PUT /api/flows/{id}/shares`, `credentialIdentity` on the flow.
+- [x] 10.3 hermiq — add shared credentials as a candidate in `CredentialScopeResolver`, which stays a selector re-validated by the broker's guards and so cannot widen access on its own
+  > 5 Dec 2026 (or-11, overflow): hermiq#2214 (d2fccd7f). After the user's own key and the organisation's key, `CredentialScopeResolver` selects a credential whose `sharedWith` names the user or one of their groups with `use` (or no permission), inside its organisation, read the way Guard 1c reads it (`CredentialShareMatch`). A pinned shared key is admitted. The broker still re-runs every guard. `CredentialScopeResolverSharedTest` 6 OK (6 errors on hermiq development); hermiq credential and provider suites 283 OK.

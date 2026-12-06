@@ -46,7 +46,7 @@ final class F08ContractBindingsEntryTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ContractBindingsRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
-		$this->assertSame(expected: ContractBindings::BINDINGS, actual: $aliases);
+		$this->assertSame(ContractBindings::BINDINGS, $aliases);
 	}//end testTheRegistrarRegistersEveryBinding()
 
 	/**
@@ -61,7 +61,7 @@ final class F08ContractBindingsEntryTest extends TestCase {
 				&& $this->names(code: $code, class: ContractBindings::class) === true,
 			ARRAY_FILTER_USE_BOTH
 		);
-		$this->assertSame(expected: [], actual: array_keys($named), message: 'ContractBindings is named outside Service');
+		$this->assertSame([], array_keys($named), 'ContractBindings is named outside Service');
 	}//end testNoFileOutsideServiceNamesContractBindings()
 
 	/**

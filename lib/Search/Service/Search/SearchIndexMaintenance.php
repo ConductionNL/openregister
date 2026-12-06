@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -108,7 +108,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return bool True on PostgreSQL.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function supportsConcurrentRebuild(): bool {
 		return stripos($this->stores->db->getDatabasePlatform()::class, 'PostgreSQL') !== false;
@@ -121,7 +121,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<int, string> The bare table names.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function tablesInScope(?int $registerId = null): array {
 		return array_keys($this->schemaSlugsByTable(registerId: $registerId));
@@ -313,7 +313,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<string, string> Index name to its CREATE statement.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function indexesFor(string $tableName): array {
 		if ($this->supportsConcurrentRebuild() === false) {
@@ -397,7 +397,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<string, mixed> The report: counts, failures and the platform verdict.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function rebuild(?int $registerId = null, ?SearchIndexPass $pass = null): array {
 		$pass ??= new SearchIndexPass(apply: false, progress: null);
@@ -498,7 +498,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<string, mixed> The report: the path, and what it holds.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function snapshot(string $path, ?int $registerId = null): array {
 		$tables = [];
@@ -528,7 +528,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<string, mixed> The report: what was missing, created and refused.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same dry-run switch as rebuild(), for the
 	 *                                             same reason.
@@ -545,7 +545,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 *
 	 * @return array<string, mixed> The stored report, or an empty array before the first run.
 	 *
-	 * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function lastRun(): array {
 		$stored = $this->appConfig->getValueString('openregister', self::LAST_RUN_KEY, '');
@@ -629,7 +629,7 @@ class SearchIndexMaintenance implements SearchIndexMaintenanceInterface {
 	 * @return string The quoted identifier.
 	 */
 	private function quoteIdentifier(string $name): string {
-		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $name) !== 1) {
+		if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/D', $name) !== 1) {
 			throw new InvalidArgumentException("Refusing to act on the index name '{$name}'.");
 		}
 

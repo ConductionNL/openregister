@@ -230,7 +230,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringCandidateGroupExpandsToNobody(): void {
-		$mapper = $this->createMock(originalClassName: TaskMapper::class);
+		$mapper = $this->createMock(TaskMapper::class);
 		$resolver = new TaskPerformerResolver(
 			tasks: $mapper,
 			groupManager: $this->backendWithGroup(groupId: 'Array', memberUids: ['mallory'])
@@ -240,7 +240,7 @@ class TaskPerformerResolverTest extends TestCase {
 		$task->setCandidateUsers(['anna']);
 		$task->setCandidateGroups([['type' => 'group', 'id' => 'reviewers']]);
 
-		$this->assertSame(expected: ['anna'], actual: $resolver->expandPool(task: $task));
+		$this->assertSame(['anna'], $resolver->expandPool(task: $task));
 	}//end testANonStringCandidateGroupExpandsToNobody()
 
 	/**
@@ -262,7 +262,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function testAbsentMembersAreSkippedWhileSomebodyIsPresent(): void {
 		$mapper = $this->createMock(TaskMapper::class);
@@ -287,7 +287,7 @@ class TaskPerformerResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
+	 * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-a-task-goes-to-the-stand-in-of-an-absent-assignee
 	 */
 	public function testAPoolOfAbsentMembersStands(): void {
 		$mapper = $this->createMock(TaskMapper::class);

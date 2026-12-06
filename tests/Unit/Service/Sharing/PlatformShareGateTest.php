@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/platform-share-provider/specs/platform-share-provider/spec.md
+ * @spec openspec/specs/platform-share-provider/spec.md
  */
 
 declare(strict_types=1);
@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -76,9 +77,7 @@ final class PlatformShareGateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider declarations
-	 */
+	#[DataProvider('declarations')]
 	public function testOnlyASchemaDeclaringItOffersPlatformSharing(array $configuration, bool $offered): void {
 		$gate = new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class));
 
@@ -86,8 +85,8 @@ final class PlatformShareGateTest extends TestCase {
 	}
 
 	public function testANonBooleanDeclarationDoesNotOptIn(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['platformSharing' => 'yes']);
+		$schema = new Schema();
+		$schema->setConfiguration(['platformSharing' => 'yes']);
 
 		$this->assertFalse((new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class)))->isOffered(schema: $schema));
 	}

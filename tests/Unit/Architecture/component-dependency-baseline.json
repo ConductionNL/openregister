@@ -1308,7 +1308,6 @@
   "lib/Listener/ReadStatePruneListener.php -> lib/Listener/Support/HandlesObjectDeletion.php",
   "lib/Listener/ReadStatePruneListener.php -> lib/Notifications/Service/Notification/NotificationClearingServiceInterface.php",
   "lib/Listener/ReadStatePruneListener.php -> lib/Service/Interaction/ReadStateServiceInterface.php",
-  "lib/Listener/RecordTypeAuditListener.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Listener/RedactionPolicyCacheListener.php -> lib/Kernel/Contracts/Processes/ObjectWriteCacheFollowerInterface.php",
   "lib/Listener/RedactionPolicyCacheListener.php -> lib/Listener/WrittenObjectOfEvent.php",
   "lib/Listener/ReferenceCardDeclarationCheckListener.php -> lib/Db/SchemaMapper/PositionedDeclarationCheck.php",

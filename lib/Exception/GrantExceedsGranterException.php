@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use Exception;
  * HTTP 403 with code `grant-exceeds-granter` and every excess right, so the
  * person granting sees all of what they may not give at once.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
  */
 class GrantExceedsGranterException extends Exception {
 
@@ -42,9 +42,10 @@ class GrantExceedsGranterException extends Exception {
 	public const CODE = 'grant-exceeds-granter';
 
 	/**
-	 * Build the refusal.
+	 * Build the refusal. In $excess, a null schema is a register-wide grant with no
+	 * schema to judge it on.
 	 *
-	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own; a null schema is a register-wide grant with no schema to judge it on.
+	 * @param array<int, array{register: string|null, schema: string|null, action: string}> $excess The rights given beyond the granter's own.
 	 */
 	public function __construct(private readonly array $excess) {
 		parent::__construct(message: 'The grant gives rights the granter does not hold.');
@@ -55,7 +56,7 @@ class GrantExceedsGranterException extends Exception {
 	 *
 	 * @return array<int, array{register: string|null, schema: string|null, action: string}> The excess.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function getExcess(): array {
 		return $this->excess;
@@ -66,7 +67,7 @@ class GrantExceedsGranterException extends Exception {
 	 *
 	 * @return array{error: string, excess: array<int, array{register: string|null, schema: string|null, action: string}>} The body.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function body(): array {
 		return ['error' => self::CODE, 'excess' => $this->excess];

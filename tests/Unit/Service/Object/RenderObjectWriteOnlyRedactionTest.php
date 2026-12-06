@@ -692,7 +692,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 * @return \OCA\OpenRegister\Service\Object\RenderReadExtensions
 	 */
 	private function decryptingExtensions(): \OCA\OpenRegister\Service\Object\RenderReadExtensions {
-		$handler = $this->createMock(originalClassName: \OCA\OpenRegister\Service\FieldEncryptionHandler::class);
+		$handler = $this->createMock(\OCA\OpenRegister\Service\FieldEncryptionHandler::class);
 		$handler->method('decryptInScope')->willReturnCallback(
 			static function (array $data, \OCA\OpenRegister\Service\FieldDecryptionScope $scope): array {
 				foreach ($scope->schema->getEncryptedProperties() as $property) {
@@ -736,7 +736,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, true);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 
 	/**
@@ -755,8 +755,8 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 
 		$this->renderer(schema: $this->schemaWithAnEncryptedProperty(), extensions: $this->decryptingExtensions())->redactWriteOnlyFromRows($rows, false);
 
-		$this->assertSame(expected: 'hazelnuts', actual: $rows[0]->getObject()['allergies']);
-		$this->assertSame(expected: 'gluten', actual: $rows[1]['allergies']);
+		$this->assertSame('hazelnuts', $rows[0]->getObject()['allergies']);
+		$this->assertSame('gluten', $rows[1]['allergies']);
 	}
 
 	/**
@@ -775,6 +775,6 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(expected: 'enc:hazelnuts', actual: $rows[0]->getObject()['allergies']);
+		$this->assertSame('enc:hazelnuts', $rows[0]->getObject()['allergies']);
 	}
 }

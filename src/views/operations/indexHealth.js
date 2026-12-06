@@ -14,7 +14,7 @@ export const REINDEX_JOB = 'OCA\\OpenRegister\\BackgroundJob\\ReindexSelectionJo
  *
  * @param {object} answer The `GET /api/operations/consistency` answer
  * @return {Array<object>}
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function indexFindings(answer) {
 	return (answer?.findings || []).filter((finding) => String(finding.slug || '').startsWith('index-'))
@@ -29,7 +29,7 @@ export function indexFindings(answer) {
  * @param {string} form.schema The schema id
  * @param {string} form.ids Object ids, separated by commas, spaces or lines
  * @return {object}
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function reindexBody({ register, schema, ids }) {
 	const list = String(ids || '').split(/[\s,]+/).map((id) => id.trim()).filter((id) => id !== '')
@@ -47,7 +47,7 @@ export function reindexBody({ register, schema, ids }) {
  * @param {object|null} details The run row's details
  * @param {object|null} started The start answer (`run`, `kind`, `total`)
  * @return {{processed: number, total: number, failed: number}}
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function runProgress(details, started) {
 	return {
@@ -62,7 +62,7 @@ export function runProgress(details, started) {
  *
  * @param {object|null} plan The `GET /api/operations/repair-plan` answer
  * @return {string}
- * @spec openspec/changes/search-quality-operators-and-facets/tasks.md#8.4
+ * @spec openspec/changes/archive/2026-12-05-search-quality-operators-and-facets/tasks.md#8.4
  */
 export function planLine(plan) {
 	if (!plan) {

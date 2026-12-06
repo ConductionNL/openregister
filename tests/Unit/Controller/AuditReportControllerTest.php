@@ -36,7 +36,7 @@ use RuntimeException;
  * GET /api/reports/audit: administrators only, a register by slug or id, the format checked before
  * anything is read, and a bad period answered as 400.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 class AuditReportControllerTest extends TestCase {
 

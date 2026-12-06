@@ -115,6 +115,41 @@ final class MaskForm {
 	}//end normalise()
 
 	/**
+	 * A redaction profile's mask forms (`IBAN: last4`, `EMAIL: email-local`)
+	 * in the setting's shape. An entry the forms do not know is left out, so
+	 * that type keeps its placeholder.
+	 *
+	 * @param array<mixed, mixed> $maskForms Entity type to form, as the profile writes it.
+	 *
+	 * @return array<string, array{form: string, n?: int}> Entity type to form.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 */
+	public static function fromProfile(array $maskForms): array {
+		$forms = [];
+		foreach ($maskForms as $entityType => $entry) {
+			$entityType = strtoupper(trim((string) $entityType));
+			if ($entityType === '') {
+				continue;
+			}
+
+			if (is_string($entry) === true && preg_match('/^(first|last)\s*(\d+)$/', trim($entry), $match) === 1) {
+				$entry = ['form' => $match[1], 'n' => (int) $match[2]];
+			} else if (is_string($entry) === true) {
+				$entry = ['form' => trim($entry)];
+			}
+
+			try {
+				$forms[$entityType] = self::normaliseEntry(entityType: $entityType, entry: $entry);
+			} catch (UnknownMaskFormException) {
+				continue;
+			}
+		}
+
+		return $forms;
+	}//end fromProfile()
+
+	/**
 	 * One entry of the setting, checked.
 	 *
 	 * @param string $entityType The entity type the entry is for.
@@ -138,17 +173,32 @@ final class MaskForm {
 			return ['form' => $form];
 		}
 
-		$keep = ($entry['n'] ?? null);
-		if (is_string($keep) === true && ctype_digit($keep) === true) {
-			$keep = (int) $keep;
-		}
-
-		if (is_int($keep) === false || $keep < 1) {
+		$keep = self::wholeNumber(value: ($entry['n'] ?? null));
+		if ($keep === null || $keep < 1) {
 			throw new UnknownMaskFormException(message: 'anonymisation.maskForms.'.$entityType.' needs a whole number n of at least 1.');
 		}
 
 		return ['form' => $form, 'n' => $keep];
 	}//end normaliseEntry()
+
+	/**
+	 * An integer, or a string of digits as an integer; null for anything else.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return int|null
+	 */
+	private static function wholeNumber(mixed $value): ?int {
+		if (is_string($value) === true && ctype_digit($value) === true) {
+			return (int) $value;
+		}
+
+		if (is_int($value) === true) {
+			return $value;
+		}
+
+		return null;
+	}//end wholeNumber()
 
 	/**
 	 * The masked value, or null when the placeholder must be emitted instead.

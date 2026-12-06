@@ -96,7 +96,7 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 		$this->restrictions = $this->createMock(FileRestrictionStore::class);
 
 		$schemas = $this->createMock(SchemaMapper::class);
-		$schemas->method('find')->willReturn($this->createMock(Schema::class));
+		$schemas->method('find')->willReturn(new Schema());
 		$properties = $this->createMock(PropertyRbacHandler::class);
 		$properties->method('filterReadableProperties')->willReturnArgument(1);
 		$timeline = $this->createMock(PublicTimeline::class);

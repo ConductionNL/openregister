@@ -40,6 +40,7 @@
         "OCA\\OpenRegister\\Service\\Rbac\\ExplicitRevealInterface",
         "OCA\\OpenRegister\\Kernel\\Contracts\\PropertySearchProfileInterface",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
+        "OCA\\OpenRegister\\Db\\ObjectIndexMapper",
         "OCA\\OpenRegister\\Service\\DateTimeNormalizerInterface",
         "OCA\\OpenRegister\\Service\\Object\\SchemaTypeConverterInterface"
     ]

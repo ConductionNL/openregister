@@ -49,7 +49,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 	 * @var array<string, array<int, string>>
 	 */
 	private const OPENED = [
-		'lib/Controller/ObjectsController.php' => ['foundForShow'],
+		// grantedOnThisRecord is foundForShow's grant fallback: the same person opening the record.
+		'lib/Controller/ObjectsController.php' => ['foundForShow', 'grantedOnThisRecord'],
 		'lib/Controller/TmloController.php' => ['exportSingle'],
 		'lib/Controller/ObjectShareLinkController.php' => ['show'],
 		'lib/Controller/RecordPdfController.php' => ['show'],
@@ -72,6 +73,8 @@ class RecentLensLookupCallSitesTest extends TestCase {
 		'lib/Service/Edepot/MdtoContainment.php' => ['nameOf'],
 		'lib/Service/Object/SaveObject/InverseWriteBack.php' => ['writeToTarget'],
 		'lib/Service/Object/ObjectActivityAudit.php' => ['record'],
+		'lib/Service/Object/ClassificationFloorCheck.php' => ['check'],
+		'lib/Service/Integration/ContactCasesReader.php' => ['read'],
 	];
 
 	/**

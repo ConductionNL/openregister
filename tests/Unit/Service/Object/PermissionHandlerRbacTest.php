@@ -1102,7 +1102,7 @@ class PermissionHandlerRbacTest extends TestCase {
 	 * granting it to another group only does not. A test of the refusal alone
 	 * passes just as well when everything is refused.
 	 *
-	 * @spec openspec/changes/consolidate-permission-handling/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#requirement-one-evaluator-decides-anonymous-access-on-both-planes
 	 */
 	public function testAnonymousAccessFollowsThePublicGrantForEveryVerb(): void {
 		$this->userSession->method('getUser')->willReturn(null);

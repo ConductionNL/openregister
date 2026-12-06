@@ -21,6 +21,7 @@ use OCA\OpenRegister\AppHost\Observability\HealthCheckDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityManifest;
 use OCA\OpenRegister\AppHost\Observability\ObservabilityValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,9 +95,7 @@ class DescriptorValidationTest extends TestCase {
 		$this->assertSame('launchpad_widget_placements', $d->source['table']);
 	}
 
-	/**
-	 * @dataProvider unsafeTableNames
-	 */
+	#[DataProvider('unsafeTableNames')]
 	public function testTableCountAllowlistRejectsUnsafeName(string $table): void {
 		$this->expectException(ObservabilityValidationException::class);
 		MetricDescriptor::fromArray(['name' => 'w', 'source' => ['kind' => 'tableCount', 'table' => $table]]);

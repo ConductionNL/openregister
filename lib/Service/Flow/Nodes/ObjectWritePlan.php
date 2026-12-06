@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCP\IUser;
  * fields and policies an object-write step resolved once before its first
  * write, and the counts of what it wrote.
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 final class ObjectWritePlan
 {
@@ -142,7 +142,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function readPolicies(): void {
 		$this->fields = (array)($this->config['fields'] ?? []);
@@ -177,7 +177,7 @@ final class ObjectWritePlan
 	 *
 	 * @return array The outgoing json.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function shaped(array $incoming, array $written): array {
 		$key = trim((string)($this->config['output'] ?? ''));
@@ -195,7 +195,7 @@ final class ObjectWritePlan
 	 *
 	 * @return string The slug, or the id when it has none.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function registerLabel(): string {
 		$slug = (string)($this->register->getSlug() ?? '');
@@ -211,7 +211,7 @@ final class ObjectWritePlan
 	 *
 	 * @return string The slug, or the id when it has none.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function schemaLabel(): string {
 		$slug = (string)($this->schema->getSlug() ?? '');
@@ -230,7 +230,7 @@ final class ObjectWritePlan
 	 *
 	 * @return array{uuid: string, register: string, schema: string, deleted: bool} The record.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function deleteRecord(string $uuid, bool $deleted): array {
 		return ['uuid' => $uuid, 'register' => $this->registerLabel(), 'schema' => $this->schemaLabel(), 'deleted' => $deleted];
@@ -243,7 +243,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function countSave(bool $matched): void {
 		$this->writes++;
@@ -259,7 +259,7 @@ final class ObjectWritePlan
 	 *
 	 * @return array<string, array{count: int}> The report.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function itemCounts(): array {
 		return [
@@ -288,7 +288,7 @@ final class ObjectWritePlan
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function report(array $report): void {
 		$handle = ($this->context[FlowStepReport::CONTEXT_KEY] ?? null);

@@ -45,6 +45,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
+use OCP\AppFramework\Db\DoesNotExistException;
 
 /**
  * RegisterMapper handles database operations for Register entities
@@ -385,7 +386,7 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md#requirement-schema-and-register-resolution-is-read-once-per-request
 	 */
 	private function reportMiss(RegisterLookup $lookup, array $arms, ?\OCP\AppFramework\Db\DoesNotExistException $e): never {
-		$e ??= new \OCP\AppFramework\Db\DoesNotExistException('Register not found: ' . $lookup->id);
+		$e ??= new DoesNotExistException('Register not found: ' . $lookup->id);
 		$existsBeforeFilter = $this->probeRegisterBeforeFilters(id: $lookup->id, arms: $arms);
 
 		// `existsBeforeFilter` separates "no such row" from "the row matched
@@ -734,9 +735,9 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 *
 	 * Includes RBAC permission check and auto-sets organisation from active session.
 	 *
-	 * @param Entity $entity The entity to insert
+	 * @param Register $entity The register to insert
 	 *
-	 * @return Entity The inserted entity
+	 * @return Register The inserted register
 	 *
 	 * @throws \Exception If RBAC permission check fails
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
@@ -933,9 +934,9 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	/**
 	 * Update an entity
 	 *
-	 * @param Entity $entity The entity to update
+	 * @param Register $entity The register to update
 	 *
-	 * @return Entity The updated entity
+	 * @return Register The updated register
 	 *
 	 * @psalm-suppress LessSpecificImplementedReturnType - Register is more specific than Entity
 	 *

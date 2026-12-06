@@ -32,7 +32,7 @@ class ServiceRegistrarTest extends TestCase {
 		ServiceRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				'OCA\OpenRegister\Service\LanguageService',
 				'OCA\OpenRegister\Service\RegisterSlugResolver',
 				'OCA\OpenRegister\Contract\RegisterSlugResolverInterface',
@@ -43,7 +43,7 @@ class ServiceRegistrarTest extends TestCase {
 				'OCA\OpenRegister\Service\Object\CacheHandler',
 				'OCA\OpenRegister\Service\File\FolderManagementHandler',
 			],
-			actual: $context->services
+			$context->services
 		);
 	}//end testRegistersTheServicesInOrder()
 
@@ -60,16 +60,16 @@ class ServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ServiceRegistrar::register(context: $context);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: IMemcache::class));
+		$cacheFactory = $this->createMock(ICacheFactory::class);
+		$cacheFactory->method('createDistributed')->willReturn($this->createMock(IMemcache::class));
 
 		$doubles = ['OCP\ICacheFactory' => $cacheFactory];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(IAppContainer::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use (&$doubles) {
 				if (isset($doubles[$id]) === false) {
 					$class = new ReflectionClass(objectOrClass: $id);
-					$doubles[$id] = $class->isFinal() === true ? $class->newInstanceWithoutConstructor() : $this->createMock(originalClassName: $id);
+					$doubles[$id] = $class->isFinal() === true ? $class->newInstanceWithoutConstructor() : $this->createMock($id);
 				}
 
 				return $doubles[$id];
@@ -77,7 +77,7 @@ class ServiceRegistrarTest extends TestCase {
 		);
 
 		foreach ($context->factories as $name => $factory) {
-			$this->assertInstanceOf(expected: $name, actual: $factory($container), message: $name);
+			$this->assertInstanceOf($name, $factory($container), $name);
 		}
 	}//end testEveryFactoryBuildsItsService()
 
@@ -91,11 +91,11 @@ class ServiceRegistrarTest extends TestCase {
 		\OCA\OpenRegister\Files\FilesRegistrar::register(context: $context);
 
 		$this->assertContains(
-			needle: [
+			[
 				'alias'  => 'OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface',
 				'target' => 'OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter',
 			],
-			haystack: $context->aliases
+			$context->aliases
 		);
 	}//end testTheOfficeConverterIsTheConversionManagerConverter()
 }//end class

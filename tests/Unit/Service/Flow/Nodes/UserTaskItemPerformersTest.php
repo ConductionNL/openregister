@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Flow\FlowItemShape;
 use OCA\OpenRegister\Service\Flow\FlowValueRenderer;
 use OCA\OpenRegister\Service\Flow\FlowValueTemplate;
 use OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers;
+use OCA\OpenRegister\Service\Flow\Principal\PrincipalReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(FlowItemShape::class)]
 #[UsesClass(FlowValueTemplate::class)]
 #[UsesClass(FlowValueRenderer::class)]
+#[UsesClass(PrincipalReference::class)]
 class UserTaskItemPerformersTest extends TestCase {
 
 	/**
@@ -93,13 +95,50 @@ class UserTaskItemPerformersTest extends TestCase {
 	 */
 	public function testAMissingFieldLeavesTheSourceEmpty(): void {
 		$config = UserTaskItemPerformers::resolve(
-			config: ['assignee' => '{{ employee.0.nobody }}', 'routingFallback' => 'group:hr'],
+			config: ['assignee' => '{{ employee.0.nobody }}', 'candidateRole' => 'hr', 'routingFallback' => 'group:hr'],
 			items: self::items()
 		);
 
-		$this->assertSame('', $config['assignee']);
+		$this->assertSame('', $config['assignee'], 'with a candidate pool the pool decides');
 		$this->assertSame('group:hr', $config['routingFallback']);
 	}//end testAMissingFieldLeavesTheSourceEmpty()
+
+	/**
+	 * An assignee read from the item that names nobody becomes the declared fallback.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyItemAssigneeFallsBackToTheDeclaredFallback(): void {
+		$group  = ['type' => 'group', 'id' => 'behandelaars'];
+		$config = UserTaskItemPerformers::resolve(
+			config: ['assignee' => ['type' => 'user', 'id' => '{{ assignee }}'], 'routingFallback' => $group],
+			items: [FlowItems::item(json: ['id' => 'case-1'])]
+		);
+		$this->assertSame($group, $config['assignee']);
+
+		$bare = UserTaskItemPerformers::resolve(
+			config: ['assignee' => '{{ assignee }}', 'routingFallback' => $group],
+			items: [FlowItems::item(json: ['id' => 'case-1', 'assignee' => ''])]
+		);
+		$this->assertSame($group, $bare['assignee']);
+	}//end testAnEmptyItemAssigneeFallsBackToTheDeclaredFallback()
+
+	/**
+	 * The fallback stays a fallback: an item that names somebody, or an assignee typed in literally, keeps it.
+	 *
+	 * @return void
+	 */
+	public function testTheFallbackIsOnlyForAnEmptyItemAssignee(): void {
+		$group  = ['type' => 'group', 'id' => 'behandelaars'];
+		$filled = UserTaskItemPerformers::resolve(
+			config: ['assignee' => '{{ assignee }}', 'routingFallback' => $group],
+			items: [FlowItems::item(json: ['id' => 'case-1', 'assignee' => 'sanne'])]
+		);
+		$this->assertSame('sanne', $filled['assignee']);
+
+		$literal = ['assignee' => '', 'routingFallback' => $group];
+		$this->assertSame($literal, UserTaskItemPerformers::resolve(config: $literal, items: self::items()));
+	}//end testTheFallbackIsOnlyForAnEmptyItemAssignee()
 
 	/**
 	 * A configuration without placeholders, or without items, is returned unchanged.

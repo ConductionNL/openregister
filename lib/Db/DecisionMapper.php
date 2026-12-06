@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-extends QBMapper<Decision>
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+ * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
  */
 class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 
@@ -58,7 +58,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @param IDBConnection $db Database connection.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function __construct(IDBConnection $db) {
 		parent::__construct(db: $db, tableName: self::TABLE, entityClass: Decision::class);
@@ -73,7 +73,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @throws DoesNotExistException When no decision has that uuid.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function findByUuid(string $uuid): Decision {
 		$qb = $this->db->getQueryBuilder();
@@ -92,7 +92,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @return Decision[] The decisions.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function findForSubject(string $subjectType, string $subjectId): array {
 		$qb = $this->db->getQueryBuilder();
@@ -115,7 +115,7 @@ class DecisionMapper extends QBMapper implements DecisionMapperInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4 is the standard Symfony UID pattern.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 */
 	public function insert(Entity $entity): Decision {
 		if ($entity instanceof Decision === false) {

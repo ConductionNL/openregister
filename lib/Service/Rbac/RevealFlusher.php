@@ -263,6 +263,14 @@ class RevealFlusher implements RevealFlusherInterface {
 			unset($changed['property']);
 		}
 
+		// An identifier match carries who asked through which app and whether
+		// it matched, never the number that was matched.
+		if (is_array($entry['match'] ?? null) === true) {
+			$changed['identifierMatch'] = (string)($entry['match']['identifier'] ?? '');
+			$changed['callingApp']      = (string)($entry['match']['callingApp'] ?? '');
+			$changed['matched']         = (int)($entry['match']['matched'] ?? 0);
+		}
+
 		return $changed;
 	}//end changedFor()
 }//end class

@@ -453,6 +453,9 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return array<string, mixed>|null Decoded JSON response, or null on failure.
 	 *
 	 * @throws AnalyzeRequestRejectedException When the ExApp answers 4xx: it was reached and refused the request.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppAPI's PublicFunctions is an optional app's class, resolved at call time
+	 * only after class_exists(); constructor injection would fail on every instance without AppAPI.
 	 */
 	private function sendToExApp(AnonymiserCall $call): ?array {
 		$appId = $this->resolveActiveExAppId();
@@ -538,6 +541,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * Probe the configured Presidio endpoint over HTTP.
 	 *
 	 * @return ProbeResult Reachable with latency on success, else a mapped error code.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ProbeResult::errorFromHttpMessage is a stateless mapper over its argument.
 	 */
 	private function probePresidio(): ProbeResult {
 		$settings = $this->fileSettingsHandler->getFileSettingsOnly();
@@ -697,6 +702,8 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @return BackendStatement
 	 *
 	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BackendStatement is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function statementFor(string $backend): BackendStatement {
 		$settings = $this->fileSettingsHandler->getFileSettingsOnly();

@@ -13,7 +13,7 @@
  * the names the installed library's ESM entry exports (its own, plus the
  * `export * from '@nextcloud/vue'` it re-exports).
  *
- * @spec openspec/changes/record-tasks-tab/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-05-record-tasks-tab/tasks.md#task-2.2
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

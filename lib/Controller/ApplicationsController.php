@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ApplicationsControllerServices;
 use OCA\OpenRegister\Db\Application;
@@ -57,6 +58,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/openapi-generation/spec.md
  */
 class ApplicationsController extends Controller {
+	use AnswersResourceWrites;
+
 
 	/**
 	 * Application service for business logic
@@ -233,6 +236,10 @@ class ApplicationsController extends Controller {
 		try {
 			$data = $this->request->getParams();
 			unset($data['_route']);
+			$missing = $this->missingField(data: $data, fields: ['name']);
+			if ($missing !== null) {
+				return $missing;
+			}
 
 			return new JSONResponse(data: $this->applicationService->create($data), statusCode: Http::STATUS_CREATED);
 		} catch (Exception $e) {
@@ -241,7 +248,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
 			);
 
-			return new JSONResponse(data: ['error' => 'Failed to create application: ' . $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailed(error: $e, noun: 'Application', verb: 'create');
 		}
 	}//end create()
 
@@ -276,7 +283,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return new JSONResponse(data: ['error' => 'Failed to update application: ' . $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailed(error: $e, noun: 'Application', verb: 'update');
 		}
 	}//end update()
 
@@ -339,7 +346,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return new JSONResponse(data: ['error' => 'Failed to delete application'], statusCode: Http::STATUS_BAD_REQUEST);
+			return $this->writeFailedWithoutDetail(error: $e, noun: 'Application', verb: 'delete');
 		}
 	}//end destroy()
 

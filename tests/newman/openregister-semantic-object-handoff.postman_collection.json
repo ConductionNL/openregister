@@ -1,0 +1,1048 @@
+{
+	"info": {
+		"name": "OpenRegister semantic object handoff",
+		"description": "openspec/changes/archive/2026-12-05-semantic-object-handoff-engine task 6.2: GET /api/objects/{register}/{schema}/{id}/handoffs and POST .../handoffs/{handoffId}: available (provider named), executed (target created through the handoffContract binding, provenance relations on both sides, onSuccess status), unavailable (hide: 409 handoff-provider-unavailable), queued (queue: 202 parked, availability reads queued), not declared (404), forbidden (403 for a reader). Creates and removes its own schemas, registers, objects and account; the two kinds without a provider are run-unique URIs, so no installed schema can implement them.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"protocolProfileBehavior": {
+		"disableCookies": true
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "username",
+			"value": "admin"
+		},
+		{
+			"key": "password",
+			"value": "admin"
+		},
+		{
+			"key": "user_password",
+			"value": "Handoff-Pass-123-x"
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "provider_schema",
+			"value": ""
+		},
+		{
+			"key": "provider_register",
+			"value": ""
+		},
+		{
+			"key": "source_schema",
+			"value": ""
+		},
+		{
+			"key": "source_register",
+			"value": ""
+		},
+		{
+			"key": "source_id",
+			"value": ""
+		},
+		{
+			"key": "target_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Setup: a reader account",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Date.now().toString(36)); }"
+						]
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is created', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users?format=json",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"userid\":\"handoff-reader-{{run}}\",\"password\":\"{{user_password}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: a provider schema implementing ns#Case with a complete binding",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('provider_schema', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Handoff case {{run}}\",\"slug\":\"handoff-case-{{run}}\",\"properties\":{\"onderwerp\":{\"type\":\"string\"},\"omschrijving\":{\"type\":\"string\"},\"kanaal\":{\"type\":\"string\"},\"herkomst\":{\"type\":\"object\"}},\"configuration\":{\"implements\":[\"https://openregister.app/ns#Case\"],\"handoffContract\":{\"https://openregister.app/ns#Case\":{\"title\":\"onderwerp\",\"summary\":\"omschrijving\",\"channel\":\"kanaal\",\"source\":\"herkomst\"}}}}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: the provider's register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('provider_register', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Handoff cases {{run}}\",\"slug\":\"handoff-cases-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: the provider register lists the provider schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{provider_register}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemas\":[{{provider_schema}}]}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: a source schema declaring three handoffs",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"const s = pm.response.json();",
+							"pm.collectionVariables.set('source_schema', s.id);",
+							"pm.test('the declarations are kept', () => pm.expect(s.configuration['x-openregister-handoff'].map(h => h.id)).to.eql(['request-to-case', 'to-missing', 'to-later']));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Handoff request {{run}}\",\"slug\":\"handoff-request-{{run}}\",\"properties\":{\"subject\":{\"type\":\"string\"},\"details\":{\"type\":\"string\"},\"channel\":{\"type\":\"string\"},\"status\":{\"type\":\"string\"}},\"authorization\":{\"read\":[\"user:handoff-reader-{{run}}\"]},\"configuration\":{\"x-openregister-handoff\":[{\"id\":\"request-to-case\",\"targetSemanticType\":\"https://openregister.app/ns#Case\",\"trigger\":\"manual\",\"whenUnavailable\":\"hide\",\"mapping\":{\"title\":{\"from\":\"subject\"},\"summary\":{\"template\":\"{{subject}}: {{details}}\"},\"channel\":{\"from\":\"channel\"},\"source\":{\"provenance\":true}},\"onSuccess\":{\"set\":{\"status\":\"handed-off\"}}},{\"id\":\"to-missing\",\"targetSemanticType\":\"https://example.org/ns/handoff-{{run}}#Missing\",\"trigger\":\"manual\",\"whenUnavailable\":\"hide\",\"mapping\":{\"title\":{\"from\":\"subject\"}}},{\"id\":\"to-later\",\"targetSemanticType\":\"https://example.org/ns/handoff-{{run}}#Later\",\"trigger\":\"manual\",\"whenUnavailable\":\"queue\",\"mapping\":{\"title\":{\"from\":\"subject\"}}}]}}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: the source register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('source_register', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"title\":\"Handoff requests {{run}}\",\"slug\":\"handoff-requests-{{run}}\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: the source register lists the source schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "PATCH",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{source_register}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"schemas\":[{{source_schema}}]}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Setup: a source object",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 201]', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+							"pm.collectionVariables.set('source_id', pm.response.json().id);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}",
+				"body": {
+					"mode": "raw",
+					"raw": "{\"subject\":\"Losse stoeptegel {{run}}\",\"details\":\"Voor de bakker\",\"channel\":\"web\",\"status\":\"new\"}"
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Availability: available, unavailable and not yet queued",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const byId = Object.fromEntries(pm.response.json().handoffs.map(h => [h.id, h]));",
+							"pm.test('request-to-case is available and names the provider', () => { pm.expect(byId['request-to-case'].state).to.equal('available'); pm.expect(byId['request-to-case'].provider.schema).to.equal('handoff-case-' + pm.collectionVariables.get('run')); });",
+							"pm.test('to-missing is unavailable with the machine-readable reason', () => { pm.expect(byId['to-missing'].state).to.equal('unavailable'); pm.expect(byId['to-missing'].reason).to.equal('handoff-provider-unavailable'); });",
+							"pm.test('to-later has no provider either', () => pm.expect(byId['to-later'].state).to.equal('unavailable'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Execute: request-to-case creates the case",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const r = pm.response.json();",
+							"pm.test('executed, with a correlation id', () => { pm.expect(r.status).to.equal('executed'); pm.expect(r.correlationId).to.match(/^[0-9a-f-]{36}$/); });",
+							"pm.test('the target is in the provider register and schema', () => { pm.expect(String(r.target.register)).to.equal(String(pm.collectionVariables.get('provider_register'))); pm.expect(String(r.target.schema)).to.equal(String(pm.collectionVariables.get('provider_schema'))); });",
+							"pm.collectionVariables.set('target_id', r.target.uuid);"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs/request-to-case"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Provenance on the source: handed off to the case, status updated",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const o = pm.response.json();",
+							"pm.test('onSuccess set the status', () => pm.expect(o.status).to.equal('handed-off'));",
+							"pm.test('the source points at the case', () => pm.expect(o['@self'].relations['handoff:request-to-case:handed-off-to']).to.equal(pm.collectionVariables.get('target_id')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Provenance on the target: mapped through the binding, originated from the source",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const c = pm.response.json();",
+							"const run = pm.collectionVariables.get('run');",
+							"pm.test('contract fields land on the bound properties', () => { pm.expect(c.onderwerp).to.equal('Losse stoeptegel ' + run); pm.expect(c.omschrijving).to.equal('Losse stoeptegel ' + run + ': Voor de bakker'); pm.expect(c.kanaal).to.equal('web'); });",
+							"pm.test('the engine filled the source pointer', () => pm.expect(c.herkomst.uuid).to.equal(pm.collectionVariables.get('source_id')));",
+							"pm.test('the case points back at the source', () => pm.expect(c['@self'].relations['handoff:request-to-case:originated-from']).to.equal(pm.collectionVariables.get('source_id')));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{provider_register}}/{{provider_schema}}/{{target_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Execute: no provider in hide mode is a 409, never a 5xx",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('409', () => pm.expect(pm.response.code).to.equal(409));",
+							"pm.test('handoff-provider-unavailable', () => pm.expect(pm.response.json().error).to.equal('handoff-provider-unavailable'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs/to-missing"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Execute: no provider in queue mode parks the request",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('202', () => pm.expect(pm.response.code).to.equal(202));",
+							"const r = pm.response.json();",
+							"pm.test('parked with a queue entry for this source and handoff', () => { pm.expect(r.status).to.equal('parked'); pm.expect(r.queueEntry.status).to.equal('parked'); pm.expect(r.queueEntry.handoffId).to.equal('to-later'); pm.expect(r.queueEntry.sourceObjectUuid).to.equal(pm.collectionVariables.get('source_id')); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs/to-later"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Availability: the parked handoff reads queued",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+							"const later = pm.response.json().handoffs.find(h => h.id === 'to-later');",
+							"pm.test('queued, with its queue entry', () => { pm.expect(later.state).to.equal('queued'); pm.expect(later.queueEntry.status).to.equal('parked'); });"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Execute: a handoff the schema does not declare is a 404",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('404', () => pm.expect(pm.response.code).to.equal(404));",
+							"pm.test('handoff-not-declared', () => pm.expect(pm.response.json().error).to.equal('handoff-not-declared'));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs/not-declared"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Availability: a reader may see the handoffs",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200]', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "handoff-reader-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Execute: a reader who may not change the source is refused with 403",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('403', () => pm.expect(pm.response.code).to.equal(403));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}/handoffs/request-to-case",
+				"auth": {
+					"type": "basic",
+					"basic": [
+						{
+							"key": "username",
+							"value": "handoff-reader-{{run}}",
+							"type": "string"
+						},
+						{
+							"key": "password",
+							"value": "{{user_password}}",
+							"type": "string"
+						}
+					]
+				}
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the case",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{provider_register}}/{{provider_schema}}/{{target_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the source object",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/objects/{{source_register}}/{{source_schema}}/{{source_id}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the source register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{source_register}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the provider register",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/registers/{{provider_register}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the source schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{source_schema}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the provider schema",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('status [200, 204]', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{provider_schema}}"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		},
+		{
+			"name": "Teardown: the reader account",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"pm.test('the account is removed', () => pm.expect(pm.response.json().ocs.meta.statuscode).to.equal(100));"
+						]
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json"
+					},
+					{
+						"key": "OCS-APIRequest",
+						"value": "true"
+					},
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"url": "{{base_url}}/ocs/v1.php/cloud/users/handoff-reader-{{run}}?format=json"
+			},
+			"protocolProfileBehavior": {
+				"disableCookies": true
+			}
+		}
+	]
+}

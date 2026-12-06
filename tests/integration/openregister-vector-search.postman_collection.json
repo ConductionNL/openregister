@@ -1,0 +1,800 @@
+{
+	"info": {
+		"_postman_id": "or-vector-search-2026-12-05",
+		"name": "OpenRegister vector search",
+		"description": "Embeddings and vector search: the embedding test, vector statistics, the model-mismatch check, and semantic and hybrid search over two uploaded text files. Needs an Ollama-compatible embedding endpoint at {{ollamaUrl}} (tests/integration/stubs/ollama-embed-stub.py is a deterministic stand-in) and, because every upload is scanned, files_antivirus with a working scanner (tests/integration/ci/files-antivirus.sh). It switches embeddings on for the run and writes the LLM settings back as they were. Object vectorisation is left out: /api/objects/vectorize/* is disabled in ObjectService until its circular dependency is refactored. Not in the default order of tests/newman/run-all.sh; run it with COLLECTIONS=vector-search. Part of api-test-coverage: Search and advanced filtering tests.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{username}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{password}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost",
+			"type": "string"
+		},
+		{
+			"key": "username",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "fixturePrefix",
+			"value": "or-vector-search",
+			"type": "string"
+		},
+		{
+			"key": "ollamaUrl",
+			"value": "http://localhost:11434",
+			"type": "string"
+		},
+		{
+			"key": "embeddingModel",
+			"value": "stub-embed",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "00 - setUp",
+			"item": [
+				{
+					"name": "setUp: remember the LLM settings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set('llmBefore', pm.response.text());"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/llm"
+					}
+				},
+				{
+					"name": "setUp: embeddings through the configured provider",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('enabled', () => pm.expect(pm.response.json().data.enabled).to.be.true);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/llm",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"enabled\": true, \"embeddingProvider\": \"ollama\", \"ollamaConfig\": {\"url\": \"{{ollamaUrl}}\", \"model\": \"{{embeddingModel}}\"}}"
+						}
+					}
+				},
+				{
+					"name": "setUp: a register",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('runId', String(Date.now()));",
+									"pm.collectionVariables.set('token', 'zwaluw' + String(Date.now()).slice(-6));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('register created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('registerId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"{{fixturePrefix}} {{runId}} register\", \"description\": \"collection fixture\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: a schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('schema created', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('schemaId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"title\": \"{{fixturePrefix}} {{runId}} vector note\", \"description\": \"collection fixture\", \"properties\": {\"name\": {\"type\": \"string\"}, \"body\": {\"type\": \"string\"}, \"colour\": {\"type\": \"string\"}}}"
+						}
+					}
+				},
+				{
+					"name": "setUp: link the schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"schemas\": [\"{{schemaId}}\"]}"
+						}
+					}
+				},
+				{
+					"name": "setUp: an object to hold the files",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('201', () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set('holderId', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"file holder\", \"body\": \"holds two files\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: upload bikes.txt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('uploaded', () => pm.expect([200, 201]).to.include(pm.response.code));",
+									"pm.collectionVariables.set('file0', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{holderId}}/files",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"bikes.txt\", \"content\": \"The bicycle shed at the station is full. Extra bicycle racks at the station.\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: extract bikes.txt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/files/{{file0}}/extract",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					}
+				},
+				{
+					"name": "setUp: upload permit.txt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('uploaded', () => pm.expect([200, 201]).to.include(pm.response.code));",
+									"pm.collectionVariables.set('file1', pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{holderId}}/files",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"permit.txt\", \"content\": \"A building permit to rebuild a house on the dike.\"}"
+						}
+					}
+				},
+				{
+					"name": "setUp: extract permit.txt",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/files/{{file1}}/extract",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					}
+				},
+				{
+					"name": "setUp: vectorise the files",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('no failures', () => pm.expect(pm.response.json().data.failed).to.eql(0));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/files/vectorize/batch",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"mode\": \"serial\", \"max_files\": 500, \"batch_size\": 50}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "01 - vectors and search",
+			"item": [
+				{
+					"name": "test embedding answers a vector",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const d = pm.response.json().data;",
+									"pm.test('a vector of the model length', () => { pm.expect(d.vectorLength).to.be.above(0); pm.expect(d.sampleValues).to.be.an('array').that.is.not.empty; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/vectors/test-embedding",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"provider\": \"ollama\", \"config\": {\"url\": \"{{ollamaUrl}}\", \"model\": \"{{embeddingModel}}\"}, \"testText\": \"a bicycle at the station\"}"
+						}
+					}
+				},
+				{
+					"name": "vector statistics count the file vectors",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('file vectors exist', () => pm.expect(b.file_vectors).to.be.above(0));",
+									"pm.test('total is files plus objects', () => pm.expect(b.total_vectors).to.eql(b.file_vectors + b.object_vectors));",
+									"pm.test('counted under the model', () => pm.expect(b.by_model).to.have.property(pm.variables.get('embeddingModel')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/vectors/stats"
+					}
+				},
+				{
+					"name": "no model mismatch",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"pm.test('vectors made with the current model', () => { pm.expect(pm.response.json().has_vectors).to.be.true; pm.expect(pm.response.json().mismatch).to.be.false; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/vectors/check-model-mismatch"
+					}
+				},
+				{
+					"name": "semantic search over files",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('semantic results', () => { pm.expect(b.search_type).to.eql('semantic'); pm.expect(b.results).to.be.an('array').that.is.not.empty; });",
+									"const s = b.results.map(r => r.similarity);",
+									"pm.test('ranked by similarity', () => pm.expect(s).to.eql([...s].sort((x, y) => y - x)));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/search/files/semantic",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"query\": \"bicycle racks at the station\", \"limit\": 5}"
+						}
+					}
+				},
+				{
+					"name": "hybrid search over files",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));",
+									"const b = pm.response.json();",
+									"pm.test('hybrid results with both weights', () => { pm.expect(b.search_type).to.eql('hybrid'); pm.expect(b.weights).to.eql({keyword: 0.5, vector: 0.5}); pm.expect(b.results).to.be.an('array').that.is.not.empty; });",
+									"pm.test('each result carries a combined score', () => pm.expect(b.results.every(r => typeof r.combined_score === 'number')).to.be.true);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/search/files/hybrid",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"query\": \"building permit dike\", \"limit\": 5}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "99 - tearDown",
+			"item": [
+				{
+					"name": "tearDown: the object and its files",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/objects/{{registerId}}/{{schemaId}}/{{holderId}}"
+					}
+				},
+				{
+					"name": "tearDown: the schema",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/schemas/{{schemaId}}"
+					}
+				},
+				{
+					"name": "tearDown: the register",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('deleted', () => pm.expect([200, 204]).to.include(pm.response.code));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/registers/{{registerId}}"
+					}
+				},
+				{
+					"name": "tearDown: the LLM settings as they were",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200', () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/openregister/api/settings/llm",
+						"body": {
+							"mode": "raw",
+							"raw": "{{llmBefore}}"
+						}
+					}
+				}
+			]
+		}
+	]
+}

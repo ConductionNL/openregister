@@ -134,15 +134,15 @@ class TaskInboxFormsTest extends TestCase {
 
 		$page = $this->inbox->inboxWithForms(criteria: $this->criteria(), page: new TaskInboxPage(limit: 25, offset: 0), forms: $forms);
 
-		self::assertSame(expected: 2, actual: $page['total']);
-		self::assertSame(expected: 't-form', actual: $page['results'][0]['uuid']);
-		self::assertSame(expected: $declared, actual: $page['results'][0]['form']);
-		self::assertTrue(condition: $page['results'][0]['requireChecklist']);
-		self::assertSame(expected: 't-plain', actual: $page['results'][1]['uuid']);
-		self::assertNull(actual: $page['results'][1]['form']);
-		self::assertFalse(condition: $page['results'][1]['requireChecklist']);
+		self::assertSame(2, $page['total']);
+		self::assertSame('t-form', $page['results'][0]['uuid']);
+		self::assertSame($declared, $page['results'][0]['form']);
+		self::assertTrue($page['results'][0]['requireChecklist']);
+		self::assertSame('t-plain', $page['results'][1]['uuid']);
+		self::assertNull($page['results'][1]['form']);
+		self::assertFalse($page['results'][1]['requireChecklist']);
 		// The row's own fields stay beside the surface.
-		self::assertSame(expected: 'Task t-form', actual: $page['results'][0]['displayTitle']);
+		self::assertSame('Task t-form', $page['results'][0]['displayTitle']);
 	}//end testEachRowCarriesTheFormItsOwnTaskPresents()
 
 	/**
@@ -154,9 +154,9 @@ class TaskInboxFormsTest extends TestCase {
 	public function testThePlainInboxCarriesNoForm(): void {
 		$page = $this->inbox->inbox(criteria: $this->criteria(), page: new TaskInboxPage(limit: 25, offset: 0));
 
-		self::assertCount(expectedCount: 2, haystack: $page['results']);
-		self::assertArrayNotHasKey(key: 'form', array: $page['results'][0]);
-		self::assertArrayNotHasKey(key: 'requireChecklist', array: $page['results'][1]);
+		self::assertCount(2, $page['results']);
+		self::assertArrayNotHasKey('form', $page['results'][0]);
+		self::assertArrayNotHasKey('requireChecklist', $page['results'][1]);
 	}//end testThePlainInboxCarriesNoForm()
 
 	/**
@@ -179,9 +179,9 @@ class TaskInboxFormsTest extends TestCase {
 
 		$page = $this->inbox->inboxWithForms(criteria: $this->criteria(), page: null, forms: $forms);
 
-		self::assertCount(expectedCount: 2, haystack: $page['results']);
-		self::assertArrayNotHasKey(key: 'form', array: $page['results'][0]);
-		self::assertSame(expected: 'Task t-form', actual: $page['results'][0]['displayTitle']);
-		self::assertArrayHasKey(key: 'form', array: $page['results'][1]);
+		self::assertCount(2, $page['results']);
+		self::assertArrayNotHasKey('form', $page['results'][0]);
+		self::assertSame('Task t-form', $page['results'][0]['displayTitle']);
+		self::assertArrayHasKey('form', $page['results'][1]);
 	}//end testAFailingDescriptionKeepsTheRowWithoutAForm()
 }//end class

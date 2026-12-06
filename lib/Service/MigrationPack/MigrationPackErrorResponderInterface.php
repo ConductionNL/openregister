@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+ * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ interface MigrationPackErrorResponderInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function notAuthenticated(): JSONResponse;
 
@@ -47,7 +47,7 @@ interface MigrationPackErrorResponderInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function adminRequired(): JSONResponse;
 
@@ -68,7 +68,7 @@ interface MigrationPackErrorResponderInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function refused(MigrationPackRefusedException $exception): JSONResponse;
 
@@ -81,7 +81,7 @@ interface MigrationPackErrorResponderInterface {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
+	 * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
 	 */
 	public function unexpected(string $action, Throwable $exception, array $context = []): JSONResponse;
 }//end interface

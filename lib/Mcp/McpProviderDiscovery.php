@@ -85,12 +85,6 @@ class McpProviderDiscovery {
 		// core's workflow engine collects operations.
 		$this->collectAnnouncedMcpProviders(run: $run);
 
-		// Legacy path, kept for one release so the fleet is never
-		// broken mid-migration. Five apps outside OpenRegister still
-		// register by container alias; each is skipped here once it
-		// announces itself, so a migrated app is never collected twice.
-		(new PerAppMcpProviderProbe())->collectPerAppMcpProviders(run: $run);
-
 		// Schema-derived providers (ADR-063 chain 2/3) MUST be
 		// appended LAST — McpToolsService is first-wins on tool
 		// name, so ordering after every hand-written per-app
@@ -148,7 +142,7 @@ class McpProviderDiscovery {
 	 * Derive one SchemaDerivedToolProvider per owning app that has at least
 	 * one schema with a validated `x-openregister-mcp.enabled:true` block,
 	 * and append it to $providers AFTER every hand-written provider already
-	 * collected (built-ins + collectPerAppMcpProviders()).
+	 * collected (built-ins and announced providers).
 	 *
 	 * Fail-soft: enumeration or resolution failures are logged and leave
 	 * $providers untouched — a broken derivation must never break MCP tool
@@ -261,7 +255,7 @@ class McpProviderDiscovery {
 	 * `#[McpTool]`-attributed method on its own scannable service classes
 	 * (ADR-063 chain 3/3), and append it to $providers.
 	 *
-	 * MUST run LAST (after collectPerAppMcpProviders() and
+	 * MUST run LAST (after collectAnnouncedMcpProviders() and
 	 * collectSchemaDerivedMcpProviders()) so its collision check sees every
 	 * hand-written AND derived id already claimed for that app:
 	 * - An attributed id colliding with a hand-written id is self-suppressed
@@ -274,9 +268,8 @@ class McpProviderDiscovery {
 	 * Discovery scope (which classes get reflected) is the provisional
 	 * resolution of design.md's DEFERRED_QUESTION: an app opts in by
 	 * registering an {@see IMcpScannableServices} implementation under the
-	 * alias key `OCA\OpenRegister\Mcp\IMcpScannableServices::<appId>` —
-	 * mirrors the existing per-app `IMcpToolProvider::<appId>` convention
-	 * used by collectPerAppMcpProviders(). Apps that register nothing under
+	 * alias key `OCA\OpenRegister\Mcp\IMcpScannableServices::<appId>`.
+	 * Apps that register nothing under
 	 * that key are simply not scanned (opt-in, not enumerate-everything).
 	 *
 	 * Fail-soft: enumeration, reflection, or resolution failures are logged
@@ -526,15 +519,14 @@ class McpProviderDiscovery {
 	 * probing and nothing to cache — the whole apparatus the alias scan needed
 	 * exists because it looked for something apps never declared.
 	 *
-	 * A provider whose appId is already present is skipped, which is what makes
-	 * running both paths during the migration safe: an app that has added its
-	 * listener is not also collected by the alias scan.
+	 * A provider whose appId is already present is skipped, so an app that
+	 * announces itself twice is collected once.
 	 *
 	 * @param McpDiscoveryRun $run The discovery: container, logger and the providers collected so far.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/or-mcp-registration-event/specs/mcp-discovery/spec.md
+	 * @spec openspec/specs/mcp-discovery/spec.md
 	 */
 	private function collectAnnouncedMcpProviders(McpDiscoveryRun $run): void {
 		try {

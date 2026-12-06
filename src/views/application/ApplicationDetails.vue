@@ -51,7 +51,7 @@ import { applicationStore, navigationStore } from '../../store/store.js'
 					<span
 						v-if="applicationStore.applicationItem.version"
 						class="versionBadge">
-						v{{ applicationStore.applicationItem.version }}
+						{{ 'v' + applicationStore.applicationItem.version }}
 					</span>
 					<span
 						v-if="applicationStore.applicationItem.active"

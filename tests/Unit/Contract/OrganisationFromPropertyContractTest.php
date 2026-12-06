@@ -54,11 +54,11 @@ class OrganisationFromPropertyContractTest extends TestCase {
 		$schema->setProperties(['organization' => ['type' => 'string']]);
 		$schema->setConfiguration($declaration);
 
-		$this->assertSame(expected: 'x-openregister-organisation', actual: OrganisationAnnotation::ANNOTATION);
-		$this->assertSame(expected: 'fromProperty', actual: OrganisationAnnotation::FROM_PROPERTY);
-		$this->assertSame(expected: $declaration, actual: $schema->getConfiguration());
-		$this->assertSame(expected: 'organization', actual: OrganisationAnnotation::propertyOf(schema: $schema));
-		$this->assertSame(expected: [], actual: OrganisationAnnotation::refusals(
+		$this->assertSame('x-openregister-organisation', OrganisationAnnotation::ANNOTATION);
+		$this->assertSame('fromProperty', OrganisationAnnotation::FROM_PROPERTY);
+		$this->assertSame($declaration, $schema->getConfiguration());
+		$this->assertSame('organization', OrganisationAnnotation::propertyOf(schema: $schema));
+		$this->assertSame([], OrganisationAnnotation::refusals(
 			declaration: $declaration['x-openregister-organisation'],
 			properties: ['organization' => ['type' => 'string']]
 		));
@@ -73,10 +73,10 @@ class OrganisationFromPropertyContractTest extends TestCase {
 		$refusal = OrganisationFromPropertyException::notAMember(property: 'organization', organisation: 'org-a');
 		$body = $refusal->getBody();
 
-		$this->assertSame(expected: 403, actual: $refusal->getStatusCode());
-		$this->assertSame(expected: 'organisation-not-a-member', actual: $body['error']);
-		$this->assertSame(expected: 'organization', actual: $body['property']);
-		$this->assertSame(expected: 'org-a', actual: $body['organisation']);
+		$this->assertSame(403, $refusal->getStatusCode());
+		$this->assertSame('organisation-not-a-member', $body['error']);
+		$this->assertSame('organization', $body['property']);
+		$this->assertSame('org-a', $body['organisation']);
 	}//end testTheForbiddenBodyNamesThePropertyAndTheOrganisation()
 
 	/**
@@ -92,15 +92,15 @@ class OrganisationFromPropertyContractTest extends TestCase {
 			selfSubmission: 'org-b'
 		);
 
-		$this->assertSame(expected: 422, actual: $unknown->getStatusCode());
-		$this->assertSame(expected: 'organisation-unknown', actual: $unknown->getBody()['error']);
-		$this->assertSame(expected: 'org-ghost', actual: $unknown->getBody()['organisation']);
+		$this->assertSame(422, $unknown->getStatusCode());
+		$this->assertSame('organisation-unknown', $unknown->getBody()['error']);
+		$this->assertSame('org-ghost', $unknown->getBody()['organisation']);
 
-		$this->assertSame(expected: 422, actual: $contradiction->getStatusCode());
-		$this->assertSame(expected: 'organisation-contradicts-property', actual: $contradiction->getBody()['error']);
-		$this->assertSame(expected: 'organization', actual: $contradiction->getBody()['property']);
-		$this->assertSame(expected: 'org-a', actual: $contradiction->getBody()['organisation']);
-		$this->assertSame(expected: 'org-b', actual: $contradiction->getBody()['selfOrganisation']);
+		$this->assertSame(422, $contradiction->getStatusCode());
+		$this->assertSame('organisation-contradicts-property', $contradiction->getBody()['error']);
+		$this->assertSame('organization', $contradiction->getBody()['property']);
+		$this->assertSame('org-a', $contradiction->getBody()['organisation']);
+		$this->assertSame('org-b', $contradiction->getBody()['selfOrganisation']);
 	}//end testTheUnprocessableBodiesNameBothValues()
 
 	/**
@@ -117,8 +117,8 @@ class OrganisationFromPropertyContractTest extends TestCase {
 
 		foreach ($refusals as $refusal) {
 			$body = $refusal->getBody();
-			$this->assertSame(expected: ['error', 'property', 'organisation', 'message'], actual: array_slice(array_keys($body), 0, 4));
-			$this->assertNotSame(expected: '', actual: $body['message']);
+			$this->assertSame(['error', 'property', 'organisation', 'message'], array_slice(array_keys($body), 0, 4));
+			$this->assertNotSame('', $body['message']);
 		}
 	}//end testEveryRefusalCarriesTheSameKeys()
 }//end class

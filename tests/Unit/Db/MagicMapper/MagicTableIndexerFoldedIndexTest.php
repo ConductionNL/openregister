@@ -93,8 +93,8 @@ class MagicTableIndexerFoldedIndexTest extends TestCase {
 		$unaccent = new MagicUnaccentProbe($db, $logger);
 		(new ReflectionProperty($unaccent, 'reason'))->setValue($unaccent, $fold === true ? '' : MagicUnaccentProbe::REASON_NO_EXTENSION);
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 
 		(new MagicTableIndexer($db, $logger, $trgmProbe, $unaccent))->create(new MagicTableIndexRun('t', 'oc_t'), $schema);
 

@@ -37,7 +37,7 @@ interface ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return array<int, mixed> The entries.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function mask(array $entries): array;
 }//end interface

@@ -42,7 +42,7 @@ final class MailContent {
 	 * @param array<string, mixed>|null $unsubscribe Unsubscribe material for the List-Unsubscribe headers; null for none.
 	 * @param MailObjectBinding|null    $object      The object the mail is sent from; the sent mail is linked to it. Null for none.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function __construct(
 		public readonly string $subject,

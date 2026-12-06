@@ -54,9 +54,11 @@ class ImportEdepotTransferRegister extends AbstractRegisterImportStep {
 	/**
 	 * Descriptor version passed to the importer's version_compare gate.
 	 *
+	 * 1.0.1: the proof schema is append-only, so an existing install re-imports it.
+	 *
 	 * @var string
 	 */
-	protected const REGISTER_VERSION = '1.0.0';
+	protected const REGISTER_VERSION = '1.0.1';
 
 	/**
 	 * Name of the register in the step's output lines.

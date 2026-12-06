@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Files\Service\File\Sanitizer;
  * descriptive fields are replaced by the sentinel and nothing is named.
  * A field name is recorded, never its value.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
  */
 final class MetadataMask {
 
@@ -50,7 +50,7 @@ final class MetadataMask {
 	 * @param array<string, string> $substitutions Needle to placeholder, as the body is replaced.
 	 * @param bool                  $active        False for the plain sanitiser run (sentinel, nothing named).
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function __construct(
 		private readonly array $substitutions = [],
@@ -63,7 +63,7 @@ final class MetadataMask {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public static function none(): self {
 		return new self(substitutions: [], active: false);
@@ -74,7 +74,7 @@ final class MetadataMask {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function isActive(): bool {
 		return $this->active;
@@ -88,7 +88,7 @@ final class MetadataMask {
 	 *
 	 * @return string The masked text.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function apply(string $text): string {
 		$pairs = [];
@@ -113,7 +113,7 @@ final class MetadataMask {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function noteUnmaskable(string $field, string $reason): void {
 		$this->unmaskable[] = ['field' => $field, 'reason' => $reason];
@@ -124,7 +124,7 @@ final class MetadataMask {
 	 *
 	 * @return list<array{field: string, reason: string}>
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function unmaskable(): array {
 		return $this->unmaskable;
@@ -136,7 +136,7 @@ final class MetadataMask {
 	 *
 	 * @return list<array{field: string, reason: string}>|null
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function reported(): ?array {
 		if ($this->active === false) {

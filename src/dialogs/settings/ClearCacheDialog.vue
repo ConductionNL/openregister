@@ -1,60 +1,59 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
-		name="Clear Cache"
+		:name="t('openregister', 'Clear cache')"
 		:noClose="clearing"
 		@closing="$emit('closing')">
 		<div class="clear-cache-dialog">
 			<div class="clear-cache-options">
-				<h3>🗑️ Clear Cache</h3>
+				<h3>🗑️ {{ t('openregister', 'Clear cache') }}</h3>
 				<p class="warning-text">
-					Select the type of cache to clear. This action cannot be undone
-					and may temporarily impact performance.
+					{{ t('openregister', 'Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.') }}
 				</p>
 
 				<div class="cache-type-selection">
-					<h4>Cache Type:</h4>
+					<h4>{{ t('openregister', 'Cache type:') }}</h4>
 					<NcCheckboxRadioSwitch
 						v-model="selectedCacheType"
 						name="cache_type"
 						value="all"
 						type="radio">
-						Clear All Cache (Recommended)
+						{{ t('openregister', 'Clear all cache (recommended)') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="selectedCacheType"
 						name="cache_type"
 						value="object"
 						type="radio">
-						Object Cache Only
+						{{ t('openregister', 'Object cache only') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="selectedCacheType"
 						name="cache_type"
 						value="schema"
 						type="radio">
-						Schema Cache Only
+						{{ t('openregister', 'Schema cache only') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="selectedCacheType"
 						name="cache_type"
 						value="facet"
 						type="radio">
-						Facet Cache Only
+						{{ t('openregister', 'Facet cache only') }}
 					</NcCheckboxRadioSwitch>
 					<NcCheckboxRadioSwitch
 						v-model="selectedCacheType"
 						name="cache_type"
 						value="distributed"
 						type="radio">
-						Distributed Cache Only
+						{{ t('openregister', 'Distributed cache only') }}
 					</NcCheckboxRadioSwitch>
 				</div>
 			</div>
 			<SettingsDialogActions
 				:busy="clearing"
 				:cancelDisabled="clearing"
-				:label="clearing ? 'Clearing...' : 'Clear Cache'"
+				:label="clearing ? t('openregister', 'Clearing…') : t('openregister', 'Clear cache')"
 				@cancel="$emit('closing')"
 				@confirm="$emit('confirm')">
 				<template #icon>
@@ -62,17 +61,19 @@
 				</template>
 			</SettingsDialogActions>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcCheckboxRadioSwitch, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
+import { NcCheckboxRadioSwitch } from '@nextcloud/vue'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
 
 export default {
 	name: 'ClearCacheDialog',
-	components: { NcCheckboxRadioSwitch, NcDialog, Delete, SettingsDialogActions },
+	components: { NcCheckboxRadioSwitch, CnDialog, Delete, SettingsDialogActions },
 	props: {
 		open: { type: Boolean, required: true },
 		clearing: { type: Boolean, default: false },
@@ -108,6 +109,10 @@ export default {
 				this.$emit('update:cacheType', value)
 			},
 		},
+	},
+
+	methods: {
+		t,
 	},
 }
 </script>

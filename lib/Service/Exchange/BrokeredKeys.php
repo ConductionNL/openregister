@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * provider is checked first, so another inject-only secret of the same
  * organisation is never taken for a key. No key ever reaches a log line.
  *
- * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+ * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
  *
  * @SuppressWarnings(PHPMD.StaticAccess) EncryptedSetHeader's key check is a pure function of its argument.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It is the one adapter between the key formats and the credential broker's value objects.
@@ -103,7 +103,7 @@ class BrokeredKeys {
 	 *
 	 * @throws InvalidArgumentException When the key is not 32 bytes or the organisation is empty.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function put(BrokeredKeyRecord $record, #[\SensitiveParameter] string $key): string {
 		EncryptedSetHeader::assertKey(key: $key);
@@ -133,7 +133,7 @@ class BrokeredKeys {
 	 * @throws ExportKeyException When the credential is missing, of another provider, or holds no key.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When the broker guard refuses the caller.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function get(string $keyId, string $provider, string $organisation): string {
 		$this->assertProvider(keyId: $keyId, provider: $provider);
@@ -157,7 +157,7 @@ class BrokeredKeys {
 	 *
 	 * @throws ExportKeyException When the credential is missing or of another provider.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function assertProvider(string $keyId, string $provider): void {
 		try {
@@ -178,7 +178,7 @@ class BrokeredKeys {
 	 *
 	 * @return bool True when both are gone, false when either could not be removed (logged by id).
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public function remove(string $keyId): bool {
 		$removed = true;
@@ -206,7 +206,7 @@ class BrokeredKeys {
 	 *
 	 * @return string The recovery string.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public static function encode(#[\SensitiveParameter] string $key): string {
 		return sodium_bin2base64($key, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
@@ -221,7 +221,7 @@ class BrokeredKeys {
 	 *
 	 * @throws ExportKeyException When the secret is absent or not a 32-byte key.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-export-keys-are-kept-in-the-credential-broker
 	 */
 	public static function decode(#[\SensitiveParameter] ?string $secret): string {
 		if ($secret === null || $secret === '') {

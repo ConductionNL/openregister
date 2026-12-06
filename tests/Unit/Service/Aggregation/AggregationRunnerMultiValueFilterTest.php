@@ -580,8 +580,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 		// and needs real rows to filter, not an empty/null default.
 		$entities = [];
 		foreach ($dataset as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 
@@ -606,8 +606,8 @@ class AggregationRunnerMultiValueFilterTest extends TestCase {
 
 		$entities = [];
 		foreach ($dataset as $row) {
-			$entity = $this->createMock(ObjectEntity::class);
-			$entity->method('getObject')->willReturn($row);
+			$entity = new ObjectEntity();
+			$entity->setObject($row);
 			$entities[] = $entity;
 		}
 

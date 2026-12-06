@@ -61,6 +61,6 @@ class StandardProtocolPathsTest extends TestCase {
 	 */
 	#[DataProvider('paths')]
 	public function testClassifiesThePath(string $path, bool $expected): void {
-		$this->assertSame(expected: $expected, actual: StandardProtocolPaths::matches(path: $path));
+		$this->assertSame($expected, StandardProtocolPaths::matches(path: $path));
 	}//end testClassifiesThePath()
 }//end class

@@ -396,7 +396,7 @@ class LogService {
 	 *
 	 * @return array<int, mixed> The entries; a masked one as an array.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public function maskExplicitReveal(array $entries): array {
 		return $this->revealMasker->mask(entries: $entries);
@@ -452,7 +452,7 @@ class LogService {
 	 *
 	 * @throws InvalidArgumentException When the format is not supported.
 	 *
-	 * @spec openspec/changes/audit-log-page/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-filtered-audit-list-exports-with-its-hash-chain
 	 */
 	public function exportRows(string $format, array $logs, array $config = []): array {
 		$rows = $this->exportFormatter->rows(entries: $this->maskExplicitReveal(entries: $logs), config: $config);

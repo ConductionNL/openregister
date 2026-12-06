@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Copies filinq's prohibitions and standing consents into the redaction-policy register's term rules.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 class ImportFilinqPolicyCommand extends Command {
 
@@ -58,7 +58,7 @@ class ImportFilinqPolicyCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	protected function configure(): void {
 		$this->setName(name: self::NAME)
@@ -76,7 +76,8 @@ class ImportFilinqPolicyCommand extends Command {
 	 *
 	 * @return int 0 on success, also without a filinq register; 1 when the import failed.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by Symfony Command::execute().
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {

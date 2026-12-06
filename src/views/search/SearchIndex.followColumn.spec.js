@@ -1,12 +1,10 @@
 /**
- * The tables page shows its personal lenses and unread rows
- * (record-star-follow-and-unread-on-screen task 3.1). The follow column stays
- * off until nextcloud-vue keeps the schema's columns beside it: today a page
- * that declares no columns of its own loses all of them once the follow
- * column is the only declared one. Each row's follow call needs the page's
- * register id, which the page passes.
+ * The tables page shows its personal lenses, unread rows and a follow column
+ * (record-star-follow-and-unread-on-screen task 3.1). nextcloud-vue keeps the
+ * schema's columns beside the follow column (nextcloud-vue#2847). Each row's
+ * follow call needs the page's register id, which the page passes.
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md#task-3.1
  */
 import fs from 'fs'
 import path from 'path'
@@ -20,8 +18,8 @@ describe('SearchIndex follow column', () => {
 		expect(indexPage).toContain('showUnreadRows')
 	})
 
-	it('keeps the follow column off for now', () => {
-		expect(indexPage).not.toContain('showFollowColumn')
+	it('turns on the follow column', () => {
+		expect(indexPage).toContain('showFollowColumn')
 	})
 
 	it('passes the register as its id string, which the follow call needs', () => {

@@ -518,6 +518,26 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 	}//end testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone()
 
 	/**
+	 * Only a schema that resolves and names no reader groups reads as open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/realtime-updates/spec.md
+	 */
+	public function testReadsAreOpenOnlyForAnUnrestrictedSchema(): void {
+		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);
+
+		$this->assertTrue($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($object), 'no read rule');
+		$this->assertTrue($this->newHandler(['block' => ['read' => ['authenticated']]])->readsAreOpen($object), 'every signed-in user');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['editors']]])->readsAreOpen($object), 'a named group');
+		$this->assertFalse($this->newHandler(['block' => ['read' => ['@creator']]])->readsAreOpen($object), 'owner only');
+		$this->assertFalse($this->newHandler(['broken registers' => true])->readsAreOpen($object), 'unresolvable stays closed');
+
+		$noSchema = $this->bulkObject('r', ['owner' => 'carol', 'schema' => null]);
+		$this->assertFalse($this->newHandler(['block' => ['update' => ['editors']]])->readsAreOpen($noSchema), 'no schema');
+	}//end testReadsAreOpenOnlyForAnUnrestrictedSchema()
+
+	/**
 	 * Every case.
 	 *
 	 * @return array<string, mixed>

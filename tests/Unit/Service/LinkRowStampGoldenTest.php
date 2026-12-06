@@ -45,6 +45,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -126,9 +127,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkCardGolden(int $schemaId): void {
 		$mapper = $this->mapper(DeckLinkMapper::class, 'findByObjectAndCard');
 		$card = new class {
@@ -169,9 +169,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkPoiGolden(int $schemaId): void {
 		$favorites = new class {
 			public function getFavoriteFromDB(int $id, string $uid): array {
@@ -198,9 +197,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkPollGolden(int $schemaId): void {
 		$row = ['id' => 5, 'title' => 'When?', 'type' => 'datePoll', 'expire' => 1767225600, 'owner' => 'bob', 'deleted' => 0];
 		$service = new PollLinkService(
@@ -222,9 +220,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testLinkBookmarkGolden(int $schemaId): void {
 		$bookmark = new class {
 			public function getUserId(): string {
@@ -250,9 +247,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testCreateAndLinkBookmarkGolden(int $schemaId): void {
 		$service = $this->bookmarkService(null);
 
@@ -282,9 +278,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int    $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cospendScenarios
 	 */
+	#[DataProvider('cospendScenarios')]
 	public function testCospendLinkGolden(string $flow, int $schemaId): void {
 		$projects = new class {
 			public function createProject(...$args): string {
@@ -316,9 +311,8 @@ class LinkRowStampGoldenTest extends TestCase {
 	 * @param int $schemaId Schema id.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider schemas
 	 */
+	#[DataProvider('schemas')]
 	public function testPhotoLinkGolden(int $schemaId): void {
 		$album = new class {
 			public function getId(): int {

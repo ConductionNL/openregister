@@ -96,24 +96,24 @@ class FileTextControllerManualEntityTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->manualEntityService = $this->createMock(originalClassName: ManualEntityService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->manualEntityService = $this->createMock(ManualEntityService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
-		$rootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$userFolder = $this->createMock(originalClassName: Folder::class);
-		$userFolder->method('getById')->willReturn([$this->createMock(originalClassName: Node::class)]);
+		$rootFolder = $this->createMock(IRootFolder::class);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$userFolder = $this->createMock(Folder::class);
+		$userFolder->method('getById')->willReturn([$this->createMock(Node::class)]);
 		$rootFolder->method('getUserFolder')->willReturn($userFolder);
 		$groupManager->method('isAdmin')->willReturn(true);
 
 		$this->controller = FileTextControllerFactory::create(
 			'openregister',
 			$this->request,
-			$this->createMock(originalClassName: TextExtractionService::class),
-			$this->createMock(originalClassName: FileService::class),
-			$this->createMock(originalClassName: EntityRelationMapper::class),
+			$this->createMock(TextExtractionService::class),
+			$this->createMock(FileService::class),
+			$this->createMock(EntityRelationMapper::class),
 			$this->logger,
 			$this->manualEntityService,
 			$this->userSession,
@@ -135,9 +135,9 @@ class FileTextControllerManualEntityTest extends TestCase {
 	private function setupRequest(array $body, string $contentType = 'application/json'): void {
 		$this->request->method('getHeader')
 			->with('Content-Type')
-			->willReturn(value: $contentType);
+			->willReturn($contentType);
 
-		$this->request->method('getParams')->willReturn(value: $body);
+		$this->request->method('getParams')->willReturn($body);
 
 	}//end setupRequest()
 
@@ -147,9 +147,9 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 * @return IUser&MockObject
 	 */
 	private function setupAuthenticatedUser(): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$user->method('getUID')->willReturn(value: 'op1');
-		$this->userSession->method('getUser')->willReturn(value: $user);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('op1');
+		$this->userSession->method('getUser')->willReturn($user);
 
 		return $user;
 	}//end setupAuthenticatedUser()
@@ -160,14 +160,14 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 * @return void
 	 */
 	public function testWrongContentTypeReturns415(): void {
-		$this->request->method('getHeader')->willReturn(value: 'text/plain');
+		$this->request->method('getHeader')->willReturn('text/plain');
 
 		$this->manualEntityService->expects($this->never())->method('addManualEntity');
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_UNSUPPORTED_MEDIA_TYPE, actual: $response->getStatus());
-		$this->assertSame(expected: 'unsupported_media_type', actual: $response->getData()['error']);
+		$this->assertSame(Http::STATUS_UNSUPPORTED_MEDIA_TYPE, $response->getStatus());
+		$this->assertSame('unsupported_media_type', $response->getData()['error']);
 
 	}//end testWrongContentTypeReturns415()
 
@@ -198,13 +198,13 @@ class FileTextControllerManualEntityTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnauthenticatedReturns401(): void {
-		$this->request->method('getHeader')->willReturn(value: 'application/json');
-		$this->userSession->method('getUser')->willReturn(value: null);
+		$this->request->method('getHeader')->willReturn('application/json');
+		$this->userSession->method('getUser')->willReturn(null);
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_UNAUTHORIZED, actual: $response->getStatus());
-		$this->assertSame(expected: 'unauthenticated', actual: $response->getData()['error']);
+		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->assertSame('unauthenticated', $response->getData()['error']);
 
 	}//end testUnauthenticatedReturns401()
 
@@ -219,9 +219,9 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
-		$this->assertSame(expected: 'invalid_request', actual: $response->getData()['error']);
-		$this->assertSame(expected: 'value', actual: $response->getData()['field']);
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('invalid_request', $response->getData()['error']);
+		$this->assertSame('value', $response->getData()['field']);
 
 	}//end testMissingValueReturns400()
 
@@ -236,8 +236,8 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
-		$this->assertSame(expected: 'type', actual: $response->getData()['field']);
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame('type', $response->getData()['field']);
 
 	}//end testMissingTypeReturns400()
 
@@ -256,13 +256,13 @@ class FileTextControllerManualEntityTest extends TestCase {
 			->willReturnCallback(
 				callback: function (string $message, array $context): void {
 					// The `value` itself must not appear in the message or context.
-					$this->assertStringNotContainsString(needle: 'SECRETIDENTITY', haystack: $message);
+					$this->assertStringNotContainsString('SECRETIDENTITY', $message);
 					foreach ($context as $v) {
-						$this->assertNotSame(expected: 'SECRETIDENTITY', actual: $v);
+						$this->assertNotSame('SECRETIDENTITY', $v);
 					}
 
 					if (array_key_exists(key: 'valueLength', array: $context) === true) {
-						$this->assertSame(expected: 14, actual: $context['valueLength']);
+						$this->assertSame(14, $context['valueLength']);
 					}
 				}
 			);
@@ -298,8 +298,8 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
-		$this->assertSame(expected: 'forbidden', actual: $response->getData()['error']);
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame('forbidden', $response->getData()['error']);
 
 	}//end testForbiddenMapsTo403()
 
@@ -321,7 +321,7 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $response->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 
 	}//end testFileNotExtractedMapsTo422()
 
@@ -344,7 +344,7 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
 	}//end testRegexCompileFailureMapsTo400()
 
@@ -364,11 +364,11 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $response->getStatus());
-		$this->assertSame(expected: 'internal_error', actual: $response->getData()['error']);
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame('internal_error', $response->getData()['error']);
 		// The raw exception message MUST NOT leak in the response.
 		$body = json_encode($response->getData());
-		$this->assertStringNotContainsString(needle: 'unexpected database explosion', haystack: (string)$body);
+		$this->assertStringNotContainsString('unexpected database explosion', (string)$body);
 
 	}//end testUnexpectedThrowableMapsTo500()
 
@@ -406,17 +406,17 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame(expected: 7, actual: $data['entity']['id']);
-		$this->assertSame(expected: 'uuid-7', actual: $data['entity']['uuid']);
-		$this->assertFalse(condition: $data['entity']['reused']);
-		$this->assertCount(expectedCount: 1, haystack: $data['relations']);
-		$this->assertSame(expected: 200, actual: $data['relations'][0]['id']);
-		$this->assertSame(expected: 1, actual: $data['matchCount']);
-		$this->assertSame(expected: 0, actual: $data['matchesSkipped']);
+		$this->assertSame(7, $data['entity']['id']);
+		$this->assertSame('uuid-7', $data['entity']['uuid']);
+		$this->assertFalse($data['entity']['reused']);
+		$this->assertCount(1, $data['relations']);
+		$this->assertSame(200, $data['relations'][0]['id']);
+		$this->assertSame(1, $data['matchCount']);
+		$this->assertSame(0, $data['matchesSkipped']);
 		// No `uuid` on relation rows (table has no uuid column).
-		$this->assertArrayNotHasKey(key: 'uuid', array: $data['relations'][0]);
+		$this->assertArrayNotHasKey('uuid', $data['relations'][0]);
 
 	}//end testSuccessReturns201WithBody()
 
@@ -447,12 +447,12 @@ class FileTextControllerManualEntityTest extends TestCase {
 
 		$response = $this->controller->addManualEntity(fileId: 42);
 
-		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$data = $response->getData();
-		$this->assertSame(expected: 0, actual: $data['matchCount']);
-		$this->assertTrue(condition: $data['entity']['reused']);
-		$this->assertArrayHasKey(key: 'message', array: $data);
-		$this->assertStringContainsString(needle: 'not found', haystack: $data['message']);
+		$this->assertSame(0, $data['matchCount']);
+		$this->assertTrue($data['entity']['reused']);
+		$this->assertArrayHasKey('message', $data);
+		$this->assertStringContainsString('not found', $data['message']);
 
 	}//end testZeroMatchReturns200WithMessage()
 }//end class

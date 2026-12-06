@@ -241,7 +241,7 @@ class SaveObjectSystemOwnerTest extends TestCase {
 	/**
 	 * An explicit owner from the service caller wins over the session and the system identity (decision 195).
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-able-to-be-owned-by-a-scope-value
 	 */
 	public function testAnExplicitOwnerWinsOverTheSession(): void {
 		$user = $this->createMock(IUser::class);

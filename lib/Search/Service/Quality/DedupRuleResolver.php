@@ -129,6 +129,8 @@ class DedupRuleResolver {
 	 * @param mixed $rule Candidate rule.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectTextSimilarity::isTextRule is a pure declaration reader.
 	 */
 	private function isWellFormed(mixed $rule): bool {
 		if (is_array($rule) === false) {

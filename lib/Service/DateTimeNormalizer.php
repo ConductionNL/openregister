@@ -150,7 +150,11 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 	}//end parseString()
 
 	/**
-	 * Log a datetime string that does not parse.
+	 * Log a datetime string that does not parse, by its length only.
+	 *
+	 * The string is a property value and may carry personal data, and the
+	 * parser's message quotes it, so neither is logged (production-observability,
+	 * sensitive data exclusion from logs).
 	 *
 	 * @param string    $value The string.
 	 * @param Throwable $error Why it does not parse.
@@ -163,8 +167,8 @@ class DateTimeNormalizer implements DateTimeNormalizerInterface {
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
-				'value' => $value,
-				'error' => $error->getMessage(),
+				'valueLength' => strlen($value),
+				'errorType' => $error::class,
 			]
 		);
 	}//end logUnparseable()

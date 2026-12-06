@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('openregister', 'Edit View')"
 		size="large"
 		@closing="handleClose">
@@ -107,7 +107,7 @@
 								}}</label>
 								<NcSelect
 									v-model="selectedUsers"
-									inputLabel="Selected Users"
+									:inputLabel="t('openregister', 'Share with Users')"
 									:disabled="loading || loadingUsers"
 									:options="availableUsers"
 									label="name"
@@ -174,16 +174,15 @@
 				</NcButton>
 			</div>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnViewPresentationPicker } from '@conduction/nextcloud-vue'
+import { CnDialog, CnViewPresentationPicker } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcNoteCard,
 	NcSelect,
 	NcTextField,
@@ -222,7 +221,7 @@ export default {
 	components: {
 		CnViewPresentationPicker,
 		GroupSelect,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcButton,
 		NcCheckboxRadioSwitch,
@@ -268,7 +267,7 @@ export default {
 		 * only.
 		 *
 		 * @return {object|null} The schema with its `properties`.
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		viewSchema() {
 			return objectStore.searchSchema || null
@@ -311,7 +310,7 @@ export default {
 		 *
 		 * @param {object} presentation The presentation the picker emits.
 		 * @return {void}
-		 * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+		 * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
 		 */
 		onPresentationInput(presentation) {
 			this.viewData.presentation = presentation

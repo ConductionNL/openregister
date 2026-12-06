@@ -28,7 +28,7 @@ use OCP\IL10N;
 /**
  * Draft activation checks: the validator, the findings it is reported in, and the words of a refusal.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class DraftActivationChecks {
 	/**
@@ -38,7 +38,7 @@ final class DraftActivationChecks {
 	 * @param FormPayloadFindings      $findings  Turns a refusal into per-property findings.
 	 * @param IL10N                    $l10n      Translations.
 	 *
-	 * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
 	 */
 	public function __construct(
 		public readonly ObjectValidatorInterface $validator,

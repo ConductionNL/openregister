@@ -238,7 +238,11 @@ class GraphQLResolver {
 
 		$input = $args['input'];
 		$this->refuseForbiddenFields(
-			fields: $this->rights->propertyRbac->getUnauthorizedProperties(new PropertyWriteCheck($schema, new PropertyAccessRequest([], true), $input))
+			fields: $this->rights->propertyRbac->getUnauthorizedProperties(new PropertyWriteCheck(
+				schema: $schema,
+				request: new PropertyAccessRequest(object: [], isCreate: true),
+				incoming: $input
+			))
 		);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
@@ -281,7 +285,11 @@ class GraphQLResolver {
 			);
 			$this->refuseForbiddenFields(
 				fields: $this->rights->propertyRbac->getUnauthorizedProperties(
-					new PropertyWriteCheck($schema, new PropertyAccessRequest($stored->getMatchEnvelope(), false), $input)
+					new PropertyWriteCheck(
+						schema: $schema,
+						request: new PropertyAccessRequest(object: $stored->getMatchEnvelope(), isCreate: false),
+						incoming: $input
+					)
 				)
 			);
 

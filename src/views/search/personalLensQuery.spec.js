@@ -2,7 +2,7 @@
  * The Tables page's personal lenses as list query params
  * (record-star-follow-and-unread-on-screen, task 3.1).
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

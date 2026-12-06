@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\Relation;
  * The provenance of a split or derived object: the entry of the source it came
  * out of, and the vocabulary key naming the link.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ProvenanceLink {
 	/**
@@ -35,7 +35,7 @@ final class ProvenanceLink {
 	 * @param string|null $entry        The entry of the source it came out of.
 	 * @param string|null $relationType The vocabulary key naming the link.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ?string $entry = null,

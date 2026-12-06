@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @author   Conduction Development Team <dev@conduction.nl>
  * @license  EUPL-1.2
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Survey;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Survey\SurveyRecords;
 use OCA\OpenRegister\Service\Survey\SurveyRules;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -271,9 +272,8 @@ class SurveyAnsweringTest extends TestCase {
 	 * @param string               $reason A fragment of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unanswerable
 	 */
+	#[DataProvider('unanswerable')]
 	public function testAnUnanswerableInvitationIsRefusedWithItsReason(array $data, string $reason): void {
 		foreach (['form', 'answer'] as $door) {
 			try {

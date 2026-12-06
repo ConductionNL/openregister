@@ -67,7 +67,7 @@ final class ObjectOwnershipReleaseToSystemTest extends TestCase {
 	private function service(string $configured = ''): ObjectOwnershipService {
 		$this->ownerWriter = $this->createMock(ObjectOwnerWriter::class);
 		$this->auditTrailMapper = $this->createMock(AuditTrailMapper::class);
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn(new AuditTrail());
 		$this->notificationManager = $this->createMock(INotificationManager::class);
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn($configured);

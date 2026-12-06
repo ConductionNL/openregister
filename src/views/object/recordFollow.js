@@ -5,7 +5,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 
 /**
@@ -13,7 +13,7 @@
  *
  * @param {object|null} item The record as the store holds it
  * @return {{register: string, schema: string, id: string}|null} The address
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function recordAddress(item) {
 	if (!item) {
@@ -46,7 +46,7 @@ export function recordAddress(item) {
  * @param {object|null} item The record as the store holds it
  * @param {{notifies?: boolean|null, can?: object|null}} context What the page learned beside the record
  * @return {object|null} The props
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function followProps(item, context = {}) {
 	const address = recordAddress(item)
@@ -75,7 +75,7 @@ export function followProps(item, context = {}) {
  *
  * @param {object|null} schema The schema as the API returns it
  * @return {boolean|null} Whether following notifies
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function schemaNotifiesWatchers(schema) {
 	if (!schema || typeof schema !== 'object') {
@@ -97,7 +97,7 @@ export function schemaNotifiesWatchers(schema) {
  * @param {object|null} schema The schema
  * @param {string} reference The record's schema reference
  * @return {boolean} Whether they match
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function schemaMatches(schema, reference) {
 	if (!schema || reference === undefined || reference === null) {
@@ -117,7 +117,7 @@ export function schemaMatches(schema, reference) {
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @param {Function} fetchFn The fetch to read it with
  * @return {Promise<object|null>} The `can` object
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
@@ -145,7 +145,7 @@ export async function fetchRecordCan(address, fetchFn = globalThis.fetch) {
  *
  * @param {{register: string, schema: string, id: string}} address The record's address
  * @return {string} The URL
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export function readStateUrl(address) {
 	const parts = [address.register, address.schema, address.id].map(encodeURIComponent)
@@ -162,7 +162,7 @@ export function readStateUrl(address) {
  * @param {'PUT'|'DELETE'} method PUT marks it read, DELETE unread
  * @param {Function} fetchFn The fetch to send it with
  * @return {Promise<boolean>} Whether the server accepted it
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 export async function sendReadState(address, method, fetchFn = globalThis.fetch) {
 	try {
@@ -204,7 +204,7 @@ const TAB_UNREAD_KEYS = {
  *
  * @param {object|null} item The record as the store holds it
  * @return {{[key: string]: number}} Tab key to unread count
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-read-state/spec.md#requirement-opening-a-records-page-marks-it-read-and-badges-its-tabs-req-ors-005
  */
 export function unreadBadges(item) {
 	const counts = item?.['@self']?.unreadCounts

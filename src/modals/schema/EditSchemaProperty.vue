@@ -4,7 +4,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 </script>
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="
 			schemaStore.schemaPropertyKey
 				? t('openregister', 'Edit Property \'{key}\' of \'{title}\'', {
@@ -133,12 +133,12 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="typeOptions"
 					v-model="properties.type"
-					inputLabel="Properties Type" />
+					:inputLabel="t('openregister', 'Type')" />
 
 				<NcSelect
 					v-bind="propertyFormatOptions"
 					v-model="properties.format"
-					inputLabel="Properties Format"
+					:inputLabel="t('openregister', 'Format')"
 					:disabled="formatDisabled" />
 			</div>
 			<!-- TYPE : OBJECT -->
@@ -161,7 +161,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				<NcSelect
 					v-bind="fileConfiguration.handling"
 					v-model="properties.fileConfiguration.handling"
-					inputLabel="Properties File Configuration Handling"
+					:inputLabel="t('openregister', 'File Handling')"
 					:label="t('openregister', 'File Handling')" />
 				<NcSelect
 					v-model="properties.fileConfiguration.allowedMimeTypes"
@@ -824,6 +824,7 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 			<!-- type integer and number only -->
 			<div
 				v-if="properties.type === 'integer' || properties.type === 'number'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: number</h5>
 
 				<NcInputField
@@ -859,13 +860,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type array only -->
 			<div v-if="properties.type === 'array'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: array</h5>
 
 				<div class="ASP-selectContainer">
 					<NcSelect
 						v-bind="itemsTypeOptions"
 						v-model="properties.items.type"
-						inputLabel="Properties Items Type" />
+						:inputLabel="t('openregister', 'Item type')" />
 				</div>
 
 				<!-- type array and sub type object only -->
@@ -901,13 +903,14 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 
 			<!-- type oneOf only -->
 			<div v-if="properties.type === 'oneOf'">
+				<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- a JSON Schema keyword, not prose -->
 				<h5 class="weightNormal">type: oneOf</h5>
 
 				<div
 					v-for="(oneOfItem, index) in properties.oneOf"
 					:key="index"
 					class="ASP-oneOfItem">
-					<h6>oneOf entry {{ index + 1 }}</h6>
+					<h6>{{ t('openregister', 'oneOf entry {number}', { number: index + 1 }) }}</h6>
 
 					<div class="ASP-selectContainer">
 						<NcSelect
@@ -962,18 +965,17 @@ import { navigationStore, registerStore, schemaStore } from '../../store/store.j
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
+import { CnDialog, CnPropertyAccessEditor } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
 	NcDateTimePicker,
-	NcDialog,
 	NcInputField,
 	NcLoadingIcon,
 	NcNoteCard,
@@ -1165,7 +1167,7 @@ function requestState() {
 export default {
 	name: 'EditSchemaProperty',
 	components: {
-		NcDialog,
+		CnDialog,
 		NcTextField,
 		NcSelect,
 		NcCheckboxRadioSwitch,
@@ -1601,7 +1603,7 @@ export default {
 		 * Load the Nextcloud groups the field access editor offers. Without
 		 * them the editor still shows Everyone and Signed-in users.
 		 *
-		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
 		 * @return {Promise<void>}
 		 */
 		async loadAccessGroups() {
@@ -1617,7 +1619,7 @@ export default {
 		 * Keep the editor's authorization block on the property, or drop the
 		 * key when the editor names nothing.
 		 *
-		 * @spec openspec/changes/modelling-field-access-editor/tasks.md#task-2.1
+		 * @spec openspec/changes/archive/2026-12-05-modelling-field-access-editor/tasks.md#task-2.1
 		 * @param {object|null} block The property's new authorization block
 		 * @return {void}
 		 */

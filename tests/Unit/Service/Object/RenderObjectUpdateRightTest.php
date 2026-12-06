@@ -264,7 +264,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * An administrator may manage an object somebody else owns.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -277,7 +277,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * A member of the object's owning group may manage it like its named owner.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -292,7 +292,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	 * watchers endpoint refuses the same caller: the marker never offers what
 	 * the endpoint will refuse.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */
@@ -325,7 +325,7 @@ class RenderObjectUpdateRightTest extends TestCase {
 	/**
 	 * When the manage decision cannot be taken it reads false, and `update` still stands.
 	 *
-	 * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
 	 *
 	 * @return void
 	 */

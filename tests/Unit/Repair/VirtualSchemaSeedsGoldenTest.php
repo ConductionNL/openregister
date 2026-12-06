@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Repair\SeedAppVirtualSchemas;
 use OCA\OpenRegister\Repair\SeedDirectoryVirtualSchemas;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -180,10 +181,10 @@ class VirtualSchemaSeedsGoldenTest extends TestCase {
 	 * @param string $step     `app` or `directory`.
 	 * @param string $scenario `fresh`, `seeded` or `failing`.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testTheSeedMakesTheGoldenCalls(string $step, string $scenario): void {
 		$golden = json_decode(
 			(string)file_get_contents(__DIR__ . '/fixtures/virtual-schema-seeds-golden.json'),

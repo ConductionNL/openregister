@@ -29,6 +29,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -238,9 +239,7 @@ class AppHostSettingsSecretAuditTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unreadableDocuments
-	 */
+	#[DataProvider('unreadableDocuments')]
 	public function testAnUnreadableConfigurationRecordsTheChangeWithoutTheValue(?string $document, ?string $fragment): void {
 		$changed = $this->saveUnderDocument($document, [], $fragment);
 

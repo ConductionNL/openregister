@@ -82,7 +82,6 @@ interface MagicObjectSearchInterface {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md
 	 */
 	public function searchObjectsPaginated(

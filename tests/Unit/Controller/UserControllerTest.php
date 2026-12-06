@@ -948,7 +948,7 @@ class UserControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-004
 	 */
 	public function testAPasswordAloneDoesNotPassASecondFactor(): void {
 		$this->validPassword();
@@ -968,7 +968,7 @@ class UserControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-002
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-002
 	 */
 	public function testWithoutAnEnabledFactorThePasswordSignsIn(): void {
 		$user = $this->validPassword();

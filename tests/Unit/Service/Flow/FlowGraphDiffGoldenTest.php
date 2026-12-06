@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
+ * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-taking-something-away-is-major-everything-else-is-minor
  */
 
 declare(strict_types=1);

@@ -233,8 +233,7 @@ class RecordImportControllerTest extends TestCase {
 		$controller = new RecordImportController(
 			'openregister',
 			$this->request(file: $this->upload(self::CSV, 'people.csv')),
-			$registers,
-			$this->createMock(SchemaMapperInterface::class),
+			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $this->createMock(SchemaMapperInterface::class)),
 			new RecordFileReader(),
 			new ColumnMapper(),
 			$this->importer,
@@ -326,8 +325,7 @@ class RecordImportControllerTest extends TestCase {
 		return new RecordImportController(
 			'openregister',
 			$request,
-			$registers,
-			$schemas,
+			new \OCA\OpenRegister\Controller\Support\RecordImportTargets(registers: $registers, schemas: $schemas),
 			new RecordFileReader(),
 			new ColumnMapper(),
 			$this->importer,

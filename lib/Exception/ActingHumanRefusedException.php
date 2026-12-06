@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\AppFramework\Http;
 /**
  * A 403 with a machine-readable error: `acting-human-required` or `acting-human-not-delegated`.
  *
- * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
  */
 class ActingHumanRefusedException extends Exception {
 
@@ -54,7 +54,7 @@ class ActingHumanRefusedException extends Exception {
 	 * @param string      $error      One of the constants above.
 	 * @param string|null $actingUser The user the write named, when it named one.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function __construct(
 		private readonly string $error,
@@ -68,7 +68,7 @@ class ActingHumanRefusedException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public static function required(): self {
 		return new self(error: self::REQUIRED);
@@ -81,7 +81,7 @@ class ActingHumanRefusedException extends Exception {
 	 *
 	 * @return self The refusal.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public static function notDelegated(string $actingUser): self {
 		return new self(error: self::NOT_DELEGATED, actingUser: $actingUser);
@@ -92,7 +92,7 @@ class ActingHumanRefusedException extends Exception {
 	 *
 	 * @return string One of the constants above.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function getError(): string {
 		return $this->error;
@@ -103,7 +103,7 @@ class ActingHumanRefusedException extends Exception {
 	 *
 	 * @return string|null The user id.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function getActingUser(): ?string {
 		return $this->actingUser;
@@ -114,7 +114,7 @@ class ActingHumanRefusedException extends Exception {
 	 *
 	 * @return array<string, string> The error, plus the named user when there is one.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens-machine-callers/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-machine-write-names-its-acting-human-when-the-instance-or-schema-requires-it-req-sat-006
 	 */
 	public function toResponseBody(): array {
 		$body = ['error' => $this->error];

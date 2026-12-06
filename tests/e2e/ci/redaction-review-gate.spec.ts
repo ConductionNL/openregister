@@ -6,7 +6,7 @@
  *
  * @e2e redaction-output-guarantee::the-screen-path-is-gated
  *
- * openspec/changes/redaction-release-safeguards task 2.4. An administrator
+ * openspec/changes/archive/2026-12-05-redaction-release-safeguards task 2.4. An administrator
  * turns "Require a review before anonymised output is written" on, on the
  * file configuration page. From then on an anonymised copy of a document is
  * only written once every detection has a decision and a person has marked

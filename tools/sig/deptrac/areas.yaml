@@ -2268,6 +2268,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Schemas/UniqueConstraintEvaluatorInterface[.]php$'
         - type: directory
+          value: 'lib/Service/Search/ContentSnippetFinder[.]php$'
+        - type: directory
           value: 'lib/Service/Search/ContentSnippetSource[.]php$'
         - type: directory
           value: 'lib/Service/Search/DictionaryExpansion[.]php$'
@@ -2651,6 +2653,8 @@ deptrac:
           value: 'lib/Listener/Support/NodeWriteTarget[.]php$'
         - type: directory
           value: 'lib/Listener/Support/NotifyPushPlatform[.]php$'
+        - type: directory
+          value: 'lib/Listener/Support/OwnerFolderWalk[.]php$'
         - type: directory
           value: 'lib/Listener/Support/PartyCarryOver[.]php$'
         - type: directory
@@ -4024,7 +4028,7 @@ deptrac:
         - type: directory
           value: 'lib/Files/Db/TextDisclosureMapper[.]php$'
         - type: directory
-          value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|QualityScoreOnSaveListener|RecordTypeAuditListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
+          value: 'lib/Listener/(ArchivalDeclarationChecksListener|ArchivalNominationListener|ContentReportRemovalListener|EntityEditAuditListener|QualityScoreOnSaveListener|RelatedRetentionRecalculationListener|SchemaAuthorizationAuditListener)[.]php$'
         - type: directory
           value: 'lib/Listener/Registrar/ComplianceListenerRegistrar[.]php$'
         - type: directory

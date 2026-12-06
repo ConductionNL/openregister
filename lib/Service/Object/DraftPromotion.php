@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Object;
 /**
  * One request to make an owner's draft definitive: which draft, who asks, and the last changes laid over it.
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 final class DraftPromotion {
 	/**

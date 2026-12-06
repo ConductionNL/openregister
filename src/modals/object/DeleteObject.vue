@@ -30,12 +30,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 		@cancel="closeDialog"
 		@confirm="deleteObject()">
 		<p v-if="success === null">
-			Do you want to permanently delete
-			<span v-if="objectStore.objectItem?.['@self']?.schema?.title"
-				>{{ objectStore.objectItem['@self'].schema.title.toLowerCase() }}
-			</span>
-			<b>{{ objectName(objectStore.objectItem) }}</b
-			>? This action cannot be undone.
+			{{ t('openregister', 'Do you want to permanently delete {name}? This action cannot be undone.', { name: objectName(objectStore.objectItem) }) }}
 		</p>
 	</ConfirmDialogFrame>
 </template>

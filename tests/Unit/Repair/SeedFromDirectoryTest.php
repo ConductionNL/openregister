@@ -10,7 +10,7 @@
  * @package  OCA\OpenRegister\Tests\Unit\Repair
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @spec openspec/changes/seed-from-a-mounted-directory/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);

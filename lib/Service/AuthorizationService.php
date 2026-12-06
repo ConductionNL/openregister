@@ -188,7 +188,7 @@ class AuthorizationService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	private function bindConsumerGrant(ResolvedConsumer $consumer, string $fallbackId): void {
 		$grant = $this->tokenGrantSource?->bindFromConsumer(

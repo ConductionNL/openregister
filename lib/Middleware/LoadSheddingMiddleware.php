@@ -116,6 +116,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @return Response The response, unchanged.
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterController().
 	 */
 	public function afterController(Controller $controller, string $methodName, Response $response): Response {
 		$this->recordRequest(error: null);
@@ -152,6 +153,7 @@ class LoadSheddingMiddleware extends Middleware {
 	 * @throws Exception Rethrows every exception that is not a DependencyUnavailableException.
 	 *
 	 * @spec openspec/specs/load-shedding/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP Middleware::afterException().
 	 */
 	public function afterException(Controller $controller, string $methodName, Exception $exception): Response {
 		$this->recordRequest(error: $exception);

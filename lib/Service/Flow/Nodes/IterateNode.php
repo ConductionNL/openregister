@@ -33,7 +33,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+ * @spec openspec/specs/flow-iteration/spec.md
  */
 
 declare(strict_types=1);
@@ -100,7 +100,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function getId(): string {
 		return 'openregister.iterate';
@@ -111,7 +111,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function getDisplayName(): string {
 		return $this->l10n->t('Repeat until done');
@@ -122,7 +122,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function getDescription(): string {
 		return $this->l10n->t('Run a chain of steps once per batch, until the source runs out.');
@@ -133,7 +133,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function getIcon(): string {
 		return $this->urls->imagePath('core', 'actions/history.svg');
@@ -144,7 +144,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return array<int, string> The accepted config keys.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function configKeys(): array {
 		return ['source', 'body', 'maxIterations', 'onLimit'];
@@ -194,7 +194,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws UnexpectedValueException When the loop is unusable.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function validateConfig(array $config): void {
 		$this->assertSource(source: ($config['source'] ?? null));
@@ -235,7 +235,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 * give the engine two ways to build an item and no way to tell which one a
 	 * node used.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function seedFor(array $upstream, array $iteration): array {
 		if ($iteration['index'] > 0 || $upstream === []) {
@@ -264,7 +264,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws UnexpectedValueException When the source is missing or typeless.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function assertSource($source): void {
 		if (is_array($source) === false || trim((string)($source['type'] ?? '')) === '') {
@@ -284,7 +284,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws UnexpectedValueException When the body is empty or malformed.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function assertBody($body): void {
 		if (is_array($body) === false || $body === []) {
@@ -312,7 +312,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws UnexpectedValueException When the bound is unusable.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function assertBounds(array $config): void {
 		$max = ($config['maxIterations'] ?? self::DEFAULT_MAX_ITERATIONS);
@@ -345,7 +345,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws RuntimeException When the loop overruns its declared limit.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
 		$items = $call->items;
@@ -363,7 +363,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @throws RuntimeException When the loop overruns its declared limit.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function repeat(NodeInvocation $step): array {
 		$run = new IterationRun(step: $step, dispatcher: $this->container->get(FlowStepDispatcher::class));
@@ -394,7 +394,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return array|null The batch the body produced, or null when the source ran dry.
 	 *
-	 * @spec openspec/changes/flow-sync-decomposition/specs/flow-iteration/spec.md
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function pass(IterationRun $run, int $index): ?array {
 		$scoped = $run->step->context;
@@ -442,7 +442,7 @@ class IterateNode extends LogicNodeBase implements IFlowNode, IterateNodeInterfa
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;

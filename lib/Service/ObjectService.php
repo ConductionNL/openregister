@@ -70,7 +70,9 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
+use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\DraftCaller;
@@ -78,7 +80,6 @@ use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
-use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
@@ -119,7 +120,6 @@ use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
-use OCA\OpenRegister\Service\Object\AuditHandler;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
 use OCA\OpenRegister\Service\Object\MergeHandler;
@@ -127,15 +127,12 @@ use OCA\OpenRegister\Service\Object\CrudHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourcePageReader;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
 use OCA\OpenRegister\Service\Object\FacetHandler;
-use OCA\OpenRegister\Service\Object\MetadataHandler;
-use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
-use OCA\OpenRegister\Service\Object\RevertHandler;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\Object\CascadingHandler;
@@ -149,6 +146,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
+use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Service\Object\AccessFlags;
@@ -357,13 +355,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private ?NotSuppliedHandler $notSuppliedHandler = null;
 
     /**
-     * Collaborator taken from the shaping bundle.
-     *
-     * @var DataManipulationHandler
-     */
-    private readonly DataManipulationHandler $dataManipHandler;
-
-    /**
      * Collaborator taken from the removal bundle.
      *
      * @var DeleteObject
@@ -427,13 +418,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly LockHandler $lockHandler;
 
     /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var AuditHandler
-     */
-    private readonly AuditHandler $auditHandler;
-
-    /**
      * Collaborator taken from the read bundle.
      *
      * @var RelationHandler
@@ -455,32 +439,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly FacetHandler $facetHandler;
 
     /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var MetadataHandler
-     */
-    private readonly MetadataHandler $metadataHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var PerformanceOptimizationHandler
-     */
-    private readonly PerformanceOptimizationHandler $perfOptHandler;
-
-    /**
      * Collaborator taken from the search bundle.
      *
      * @var QueryHandler
      */
     private readonly QueryHandler $queryHandler;
-
-    /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var RevertHandler
-     */
-    private readonly RevertHandler $revertHandler;
 
     /**
      * Collaborator taken from the shaping bundle.
@@ -581,13 +544,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly CacheHandlerInterface $cacheHandler;
 
     /**
-     * Collaborator taken from the runtime bundle.
-     *
-     * @var SettingsServiceInterface
-     */
-    private readonly SettingsServiceInterface $settingsService;
-
-    /**
      * Collaborator taken from the shaping bundle.
      *
      * @var DateTimeNormalizer
@@ -639,7 +595,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->dataManipHandler = $query->shaping->dataManipHandler;
         $this->deleteHandler = $write->removal->deleteHandler;
         $this->getHandler = $query->read->getHandler;
         $this->permissionHandler = $access->authorisation->permissionHandler;
@@ -649,14 +604,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->searchQueryHandler = $query->search->searchQueryHandler;
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
-        $this->auditHandler = $write->history->auditHandler;
         $this->relationHandler = $query->read->relationHandler;
         $this->mergeHandler = $write->removal->mergeHandler;
         $this->facetHandler = $query->search->facetHandler;
-        $this->metadataHandler = $query->read->metadataHandler;
-        $this->perfOptHandler = $query->search->perfOptHandler;
         $this->queryHandler = $query->search->queryHandler;
-        $this->revertHandler = $write->history->revertHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
         $this->cascadingHandler = $write->removal->cascadingHandler;
@@ -671,7 +622,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
         $this->cacheHandler = $platform->storage->cacheHandler;
-        $this->settingsService = $platform->runtime->settingsService;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
         $this->objectSourceRegistry = $platform->storage->objectSourceRegistry;
@@ -829,7 +779,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
     }//end runAs()
 
-
     /**
      * Run a callable AS AN ANONYMOUS CALLER, whatever the session holds.
      *
@@ -872,6 +821,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return mixed Whatever the callable returns.
      *
      * @spec openspec/specs/rbac-scopes/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AnonymousEvaluationContext is a request-wide nesting depth, shared by design. Nextcloud offers
+     * incognito mode only through OC_User; there is no public API for it.
      */
     public function runAsAnonymous(callable $operation)
     {
@@ -960,7 +912,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws InvalidArgumentException When the organisation does not exist or is not active.
      *
-     * @spec openspec/changes/act-for-an-organisation/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     public function runForOrganisation(string $organisationUuid, callable $operation)
     {
@@ -1151,7 +1105,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ]
         );
     }//end logDiscardedSchemaRef()
-
 
     /**
      * Set the current schema context.
@@ -1582,6 +1535,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param ObjectEntity|null $existing The stored object on an update.
      *
      * @return ObjectValidationVerdict
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SampleValidationErrors is a stateless helper over its arguments; there is nothing to inject.
      */
     private function sampleVerdict(array $object, ?ObjectEntity $existing): ObjectValidationVerdict
     {
@@ -1645,6 +1600,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade coordinating GetObject + permission check + RenderObject handlers;
      *   read/RBAC/render behavior owned by object-interactions / rbac-scopes / files-render-extension.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ObjectFindTarget is a stateless helper over its arguments; there is nothing to inject.
      */
     public function find(
         int | string $id,
@@ -2122,6 +2079,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      *
      * @spec exclude Facade variant of find() that skips audit logging; read behavior owned by object-interactions / audit-trail-immutable.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ObjectFindTarget is a stateless helper over its arguments; there is nothing to inject.
      */
     public function findSilent(
         string $id,
@@ -2677,6 +2636,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return ObjectSaveRun The save, with its normalised object and identifier.
      *
      * @spec exclude Private step of saveObject(); write behaviour owned by the save handler.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function openSaveRun(array | ObjectEntity $object, array $options): ObjectSaveRun
     {
@@ -2705,6 +2666,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return void
      *
      * @spec exclude Private step of saveObject(); the rules live in checkSavePermissions() and guardWriteTarget().
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function authoriseSaveTarget(ObjectSaveRun $run): void
     {
@@ -2780,6 +2743,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return void
      *
      * @spec exclude Private step of saveObject(); the folder rule lives in ensureObjectFolder().
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function settleSaveFolder(ObjectSaveRun $run): void
     {
@@ -2831,6 +2796,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return ObjectEntity The saved object.
      *
      * @spec exclude Private step of saveObject(); write behaviour owned by the save handler.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function persistSave(ObjectSaveRun $run): ObjectEntity
     {
@@ -2857,6 +2824,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return ObjectEntity The rendered object.
      *
      * @spec exclude Private step of saveObject(); render behaviour owned by RenderObject.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function renderSave(ObjectSaveRun $run, ObjectEntity $saved): ObjectEntity
     {
@@ -2942,6 +2911,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws ValidationException When the schema is not resolved or a check fails.
      *
      * @spec openspec/specs/object-lifecycle/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function prepareObjectForSave(array $object, array $write): array
     {
@@ -3009,6 +2980,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return void
      *
      * @spec exclude Private step of saveObject(); the rules live in the enforce and validate units it calls.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function assertSaveIsValid(array $object, array $write): void
     {
@@ -3424,7 +3397,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When no marked update rule reaches the row.
      *
-     * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+     * @spec openspec/specs/rbac-scopes/spec.md
      */
     private function refuseACrossingUpdate(ObjectEntity $stored, SaveAccessRequest $request): void
     {
@@ -3547,7 +3520,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return ObjectEntity|null The stored row the caller cannot read, null when there is none or RBAC is off.
      *
-     * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+     * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
      */
     private function hiddenStoredRow(string $uuid, bool $_rbac): ?ObjectEntity
     {
@@ -3579,8 +3552,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the row is a draft kept from the caller.
      *
-     * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-     * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+     * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+     * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
      */
     private function refuseSomebodyElsesDraft(ObjectEntity $stored): void
     {
@@ -3686,7 +3661,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws ValidationException If validation fails
      *
-     * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
+     * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
      */
     private function validateObjectIfRequired(array $object, ?string $uuid=null): void
     {
@@ -3766,7 +3741,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array The payload.
      *
-     * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+     * @spec openspec/specs/row-field-level-security/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal is a stateless helper over its arguments; there is nothing to inject.
      */
     private function restoreMaskedReveals(array $object, ?string $uuid): array
     {
@@ -3924,7 +3901,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return void
      *
-     * @throws ValidationException When one or more readOnly properties were mutated.
+     * @throws WriteRuleRefusedException When one or more readOnly or immutable properties were changed; it names each property and its rule.
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-operation-may-stamp-a-readonly-property
      */
@@ -3948,9 +3925,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->logWriteRuleRefusal(uuid: $uuid, violations: array_merge($readOnly, $immutable));
 
         // ValidationException's `$errors` argument is typed `?ValidationError`
-        // (Opis), not an arbitrary array — pass null and let the message +
-        // log entry carry the violation detail.
-        throw new ValidationException(message: $this->describeWriteRuleRefusal(readOnly: $readOnly, immutable: $immutable));
+        // (Opis), not an arbitrary array; the violations ride on the subclass,
+        // so an app reads which property broke which rule without the text.
+        throw new WriteRuleRefusedException(
+            message: $this->describeWriteRuleRefusal(readOnly: $readOnly, immutable: $immutable),
+            violations: array_merge(
+                self::ruleViolations(violations: $readOnly, rule: WriteRuleRefusedException::RULE_READ_ONLY),
+                self::ruleViolations(violations: $immutable, rule: WriteRuleRefusedException::RULE_IMMUTABLE)
+            )
+        );
     }//end enforceReadOnlyOnUpdate()
 
     /**
@@ -3986,6 +3969,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-engine-may-stamp-the-readonly-fields-it-owns
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) ReadOnlyStamp is a request-wide frame stack of stamped fields, shared by design.
+     * SystemOperationContext is a request-wide elevation depth, enterable only from code, shared by design.
      */
     private function readOnlyViolations(array $candidate, array $existingData, ?string $uuid=null): array
     {
@@ -4057,6 +4043,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end logWriteRuleRefusal()
 
     /**
+     * The violations of one rule, as WriteRuleRefusedException carries them.
+     *
+     * @param array<int, array{property: string, message: string}> $violations The violations.
+     * @param string                                               $rule       The rule they broke.
+     *
+     * @return list<array{property: string, rule: string, message: string}>
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-refused-write-rule-names-its-property-and-rule
+     */
+    private static function ruleViolations(array $violations, string $rule): array
+    {
+        return array_values(
+            array_map(
+                static fn (array $violation): array => [
+                    'property' => (string) $violation['property'],
+                    'rule'     => $rule,
+                    'message'  => (string) $violation['message'],
+                ],
+                $violations
+            )
+        );
+    }//end ruleViolations()
+
+    /**
      * The message of an update refused by readOnly or immutable rules.
      *
      * @param array $readOnly  The readOnly violations.
@@ -4099,7 +4109,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
-     * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
      */
     private function storedDataForWriteRules(array $object, string $uuid): ?array
     {
@@ -4139,7 +4149,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string The sentence.
      *
-     * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
      */
     private function describeViolations(array $violations, string $verb): string
     {
@@ -4169,6 +4179,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws ValidationException When the payload names one or more lens properties.
      *
      * @spec openspec/specs/linked-entity-types/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) LensResolver is a stateless helper over its arguments; there is nothing to inject.
      */
     private function enforceLensesAreReadOnly(array $object): void
     {
@@ -4410,7 +4422,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.UnusedFormalParameter)
      *
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-     * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+     * @spec openspec/specs/flow-object-write-node/spec.md
      */
     public function deleteObject(
         PublishedObjectDeletion $deletion,
@@ -4543,6 +4555,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return void
      *
      * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function applyDeleteScope(
         Register | string | int | null $register,
@@ -4599,6 +4613,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the object is transferred.
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag says where the rows live.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function rejectDeleteOfLeftObject(ObjectDeleteRequest $request, bool $sourced): void
     {
@@ -4660,6 +4676,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param Schema $schema The append-only schema.
      *
      * @return AppendOnlyException
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) DeleteRowRules is a stateless helper over its arguments; there is nothing to inject.
      */
     private function appendOnlyDeleteRefusal(Schema $schema): AppendOnlyException
     {
@@ -4675,6 +4693,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param bool $multitenancy The caller's multitenancy flag.
      *
      * @return bool
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function deleteAnswersToOrganisation(bool $rbac, bool $multitenancy): bool
     {
@@ -4811,6 +4831,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return void
      *
      * @throws \Exception When the acting user may not delete.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
+     * WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function assertMayDeleteRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
@@ -4868,6 +4891,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param ObjectEntity        $row     The row.
      *
      * @return void
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) WritePhaseProbe is a process-wide diagnostics probe, a no-op unless armed.
      */
     private function adoptDeleteRowScope(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
@@ -5040,7 +5065,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors deleteObject()'s own flags.
      *
-     * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-be-deletable-on-every-schema-and-its-delete-must-be-permanent
+     * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-be-deletable-on-every-schema-and-its-delete-must-be-permanent
      */
     private function isDeletableDraft(string $uuid, bool $retentionSweep, bool $_rbac, bool $_multitenancy): bool
     {
@@ -5075,8 +5100,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return DraftCaller Their user id, and whether they are an administrator.
      *
-     * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-     * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+     * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
+     * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
      */
     private function draftCaller(?IUser $user): DraftCaller
     {
@@ -5215,6 +5242,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param ObjectEntity $object The object.
      *
      * @return bool
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) DeleteRowRules is a stateless helper over its arguments; there is nothing to inject.
      */
     private function isTransferred(ObjectEntity $object): bool
     {
@@ -5765,6 +5794,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade routing the unified paginated/faceted search to the query + facet handlers;
      *   behavior owned by zoeken-filteren / faceting-configuration.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SearchSnippetAttacher is a stateless helper over its arguments; there is nothing to inject.
      */
     public function searchObjectsPaginated(
         array $query=[],
@@ -5803,7 +5834,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // `_snippet=true` adds `@self.snippet` to each row (search-dutch-language-quality
         // REQ-SDL-002); without it the result is returned untouched.
         if (SearchSnippetAttacher::asked(query: $query) === true) {
-            $result = (new SearchSnippetAttacher(schemas: $this->schemaMapper))->attach(result: $result, query: $query);
+            $result = (new SearchSnippetAttacher(
+                schemas: $this->schemaMapper,
+                snippets: $this->snippetBuilder(),
+                content: $this->contentSnippetFinder()
+            ))->attach(result: $result, query: $query);
         }
 
         (new SearchTrailRecorder(
@@ -5815,6 +5850,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * The finder that quotes a content hit from a clean, published anonymised copy; null when it cannot be built.
+     *
+     * Null means content hits get no snippet (fail closed), property hits are unaffected.
+     *
+     * @return ContentSnippetFinder|null The finder, or null.
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     */
+    private function contentSnippetFinder(): ?ContentSnippetFinder
+    {
+        try {
+            $finder = $this->container->get(ContentSnippetFinder::class);
+        } catch (\Throwable $e) {
+            $this->logger->debug(
+                message: '[ObjectService] Content snippets unavailable',
+                context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
+            );
+            return null;
+        }
+
+        if ($finder instanceof ContentSnippetFinder) {
+            return $finder;
+        }
+
+        return null;
+    }//end contentSnippetFinder()
+
+    /**
+     * The passage builder, with PostgreSQL's stemmed marking when the container provides it.
+     *
+     * @return SnippetBuilder The builder; a substring-only one when the container has none.
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+     */
+    private function snippetBuilder(): SnippetBuilder
+    {
+        try {
+            $builder = $this->container->get(SnippetBuilder::class);
+        } catch (\Throwable $e) {
+            $builder = null;
+        }
+
+        if ($builder instanceof SnippetBuilder) {
+            return $builder;
+        }
+
+        return new SnippetBuilder();
+    }//end snippetBuilder()
 
     /**
      * Scope a paginated search query to the service context, apply views and drop `_source`.
@@ -6205,6 +6290,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec exclude Facade delegating object rendering to the render handler;
      *   render contract owned by files-render-extension / schema-driven-read-coercion.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
     public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
     {
@@ -6668,7 +6755,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         );
     }//end streamIntoContext()
 
-
     /**
      * Append rows to a register+schema table with every safeguard switched OFF.
      *
@@ -6758,7 +6844,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return count($written);
     }//end appendRawRows()
 
-
     /**
      * Hard-delete the rows of a register+schema table whose expiry has passed.
      *
@@ -6795,7 +6880,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return $this->objectMapper->purgeExpired(register: $registerEntity, schema: $schemaEntity);
     }//end purgeExpiredObjectsRaw()
 
-
     /**
      * Resolve a register and a schema for a raw operation without touching the service context.
      *
@@ -6827,7 +6911,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return [$register, $schema];
     }//end resolveRawTarget()
-
 
     /**
      * Shape one caller-supplied row for the bulk handler.
@@ -6880,7 +6963,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @psalm-return   array<int, array<string, mixed>>
      * @phpstan-return array<int, array<string, mixed>>
      */
-
 
     /**
      * Migrate objects between registers and/or schemas.
@@ -7121,6 +7203,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @return array The uuids that stay in the delete.
      *
      * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) OrganisationContext is a request-wide stack of organisation scopes, shared by design.
      */
     private function uuidsPermittedForDelete(array $uuids, AccessFlags $flags): array
     {
@@ -7766,7 +7850,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
     }//end loadRowSchema()
 
-
     /**
      * Delete all objects of one register and schema.
      *
@@ -8077,7 +8160,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws \Exception If patch fails
      *
-     * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+     * @spec openspec/specs/flow-object-write-node/spec.md
      */
     public function patchObject(PublishedObjectPatch $patch, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
     {
@@ -8295,7 +8378,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->validationHandler->validateObjectsBySchema(schemaId: $schemaId, saveCallback: [$this, 'saveObject']);
     }//end validateObjectsBySchema()
-
 
     /**
      * Validate and save one page of a register and schema's objects; an unbounded query processes them all.

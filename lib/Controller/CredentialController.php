@@ -278,7 +278,7 @@ class CredentialController extends Controller {
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
 	 */
 	#[NoAdminRequired]
 	public function providers(): JSONResponse {
@@ -309,7 +309,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return array<int, array<string, mixed>> The listings, empty without the declaration layer.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
 	 */
 	private function declaredProviderListings(): array {
 		$declared = $this->services->vault->declared;
@@ -341,7 +341,7 @@ class CredentialController extends Controller {
 	 * @return array<string, mixed>|null `{identifier, title, kind, requiresInstanceBaseUrl, preview, origin, status}`, or null.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-the-provider-listing-exposes-origin-and-status-but-never-allow-rules
 	 */
 	private function providerListing(mixed $entry): ?array {
 		if (is_array($entry) === false) {
@@ -422,7 +422,7 @@ class CredentialController extends Controller {
 	 * @return JSONResponse The created credential metadata, or a static error.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
@@ -475,7 +475,7 @@ class CredentialController extends Controller {
 	 * @return array<int, string>|null The allowedApps to mint with, or null to refuse.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function usableAllowedApps(string $provider, array $allowed): ?array {
 		if ($this->services->vault->catalogue->get($provider) !== null) {
@@ -506,7 +506,7 @@ class CredentialController extends Controller {
 	 *
 	 * @return bool True when the update is refused.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private function widensDeclaredProvider(array $before, array $after): bool {
 		$declared = $this->services->vault->declared;
@@ -612,7 +612,9 @@ class CredentialController extends Controller {
 	 * @return JSONResponse The updated credential metadata, or a static error.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CredentialUpdateRequests is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[NoAdminRequired]
 	public function update(string $id): JSONResponse {
@@ -998,7 +1000,7 @@ class CredentialController extends Controller {
 
 		// At most 32 characters: the key is `openregister/credential-app-key/` (32) plus
 		// the id, and Nextcloud's credential vault keeps it in a 64-character column.
-		if (preg_match('/^[a-z0-9_-]{1,32}$/', $appId) !== 1) {
+		if (preg_match('/^[a-z0-9_-]{1,32}$/D', $appId) !== 1) {
 			return new JSONResponse(['message' => 'Invalid app id'], Http::STATUS_BAD_REQUEST);
 		}
 

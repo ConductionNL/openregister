@@ -40,6 +40,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\LinkTarget;
@@ -145,10 +146,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testAbsentTaskIsRefused(callable $verb): void {
 		$this->tasks->method('get')->willThrowException(new DoesNotExistException('gone'));
 		$this->authorization->expects($this->never())->method('mayRead');
@@ -165,10 +166,10 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	 *
 	 * @param callable $verb The verb.
 	 *
-	 * @dataProvider verbs
 	 *
 	 * @return void
 	 */
+	#[DataProvider('verbs')]
 	public function testInvisibleTaskIsRefused(callable $verb): void {
 		$task = $this->task();
 		$this->tasks->method('get')->with('t-1')->willReturn($task);
@@ -285,16 +286,26 @@ class TaskEventsControllerA24GoldenTest extends TestCase {
 	}//end testUnlink()
 
 	/**
+	 * Linked events none of which is the event being destroyed.
+	 *
+	 * @return array<string, array{0: array<int, array<string, mixed>>}>
+	 */
+	public static function foreignLinks(): array {
+		return [
+			'no linked events'              => [[]],
+			'another event'                 => [[['id' => 'other.ics', 'calendarId' => 1, 'uid' => 'u']]],
+			'same id, other or no calendar' => [[['id' => 'ev.ics', 'uid' => 'u'], ['id' => 'ev.ics', 'calendarId' => 2, 'uid' => 'u']]],
+		];
+	}//end foreignLinks()
+
+	/**
 	 * Destroy of an event not linked to this task is 404 and deletes nothing.
 	 *
 	 * @param array<int, array<string, mixed>> $linked The task's linked events.
 	 *
-	 * @testWith [[]]
-	 *           [[{"id": "other.ics", "calendarId": 1, "uid": "u"}]]
-	 *           [[{"id": "ev.ics", "uid": "u"}, {"id": "ev.ics", "calendarId": 2, "uid": "u"}]]
-	 *
 	 * @return void
 	 */
+	#[DataProvider('foreignLinks')]
 	public function testDestroyForeignEventIsRefused(array $linked): void {
 		$this->givenReadable();
 		$this->links->method('getLinkedEvents')->willReturn($linked);

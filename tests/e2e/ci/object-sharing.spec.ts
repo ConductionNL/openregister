@@ -199,6 +199,15 @@ test.describe('object sharing over HTTP', () => {
 			'an invited user must reach the object',
 		).toBeLessThan(300)
 
+		// The shared-with-me list (task 6.3) names the grant, with its register and schema.
+		const listed = await other.get('/index.php/apps/openregister/api/shared-with-me/objects')
+		expect(listed.ok(), `shared-with-me failed: ${await listed.text()}`).toBeTruthy()
+		const row = (await listed.json()).results.find((r: { id: string }) => r.id === objectUuid)
+		expect(row, 'the granted object must be listed as shared with the invitee').toBeTruthy()
+		expect(String(row.register.id)).toBe(registerId)
+		expect(String(row.schema.id)).toBe(schemaId)
+		expect(row.permissions).toBe(1)
+
 		const revoke = await owner.delete(
 			`/index.php/apps/openregister/api/objects/${registerId}/${schemaId}/${objectUuid}`
 				+ `/shares/${encodeURIComponent(shareId)}`,
@@ -212,6 +221,10 @@ test.describe('object sharing over HTTP', () => {
 			revoked.status(),
 			'a revoked grant must deny on the next request',
 		).toBeGreaterThanOrEqual(400)
+
+		const afterRevoke = await other.get('/index.php/apps/openregister/api/shared-with-me/objects')
+		const ids = (await afterRevoke.json()).results.map((r: { id: string }) => r.id)
+		expect(ids, 'a revoked grant must leave the shared-with-me list').not.toContain(objectUuid)
 	})
 
 	test('a share link resolves anonymously, and stops when revoked', async () => {

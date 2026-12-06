@@ -28,7 +28,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCP\IL10N;
 /**
  * Turn connection and run rows into the report's three parts and its CSV.
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
  */
 class ConnectionHealthReportBuilder {
 
@@ -100,7 +100,7 @@ class ConnectionHealthReportBuilder {
 	 * @param ConnectionRegistryReader $reader The bounded reads.
 	 * @param IL10N                    $l10n   The fixed sentences.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
 	 */
 	public function __construct(
 		private readonly ConnectionRegistryReader $reader,
@@ -118,7 +118,7 @@ class ConnectionHealthReportBuilder {
 	 *
 	 * @throws ConnectionRegistryMissingException When register `integriq` does not exist.
 	 *
-	 * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
 	 */
 	public function build(int $lookbackHours, DateTimeImmutable $now): ConnectionHealthReport {
 		$connections = $this->reader->rows(schemaSlug: 'app_connection', limit: self::CONNECTION_CAP);
@@ -277,8 +277,8 @@ class ConnectionHealthReportBuilder {
 		$out = [];
 		foreach ($connections as $connection) {
 			$status = (string)($connection['status'] ?? '');
-			$simulatedWhereRealExpected = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
-			if (in_array($status, self::ATTENTION_STATUSES, true) === false && $simulatedWhereRealExpected === false) {
+			$simulatedNotReal = ($status === 'simulated' && ($connection['reportedOnly'] ?? false) !== true);
+			if (in_array($status, self::ATTENTION_STATUSES, true) === false && $simulatedNotReal === false) {
 				continue;
 			}
 
@@ -562,7 +562,7 @@ class ConnectionHealthReportBuilder {
 	 * @return string The safe cell.
 	 */
 	private function formulaSafe(string $value): string {
-		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+		if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 			return "'" . $value;
 		}
 

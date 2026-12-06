@@ -13,7 +13,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-chart-data-api-endpoints-for-frontend-visualization
  */
 
 declare(strict_types=1);
@@ -124,7 +124,7 @@ class AggregationControllerChartTest extends TestCase {
 				'to' => '2026-04-01T00:00:00Z',
 			]
 		);
-		$this->runner->method('findSchema')->willReturn($this->createMock(Schema::class));
+		$this->runner->method('findSchema')->willReturn(new Schema());
 		$this->validator->method('validate')->willReturn(AggregationQuery::create(metric: 'count'));
 		$this->runner->method('runAdhocByRef')->willReturn(
 			['groups' => [['key' => '2026-01-01T00:00:00Z', 'value' => 3], ['key' => '2026-03-01T00:00:00Z', 'value' => 1]]]

@@ -108,7 +108,7 @@ class TransferListServicePersistenceTest extends TestCase {
 
 		$this->assertSame('bagit', $list['packageFormat']);
 		$this->assertTrue($list['saved']);
-		$this->assertSame([['uuid' => 'o-1', 'schema' => '5', 'register' => '3']], $list['objectReferences']);
+		$this->assertSame([['uuid' => 'o-1', 'schema' => 5, 'register' => 3]], $list['objectReferences']);
 	}//end testAKnownFormatIsUsed()
 
 	/**

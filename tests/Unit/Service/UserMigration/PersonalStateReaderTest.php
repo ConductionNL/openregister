@@ -9,7 +9,7 @@
  * @category Test
  * @package  OCA\OpenRegister\Tests\Unit\Service\UserMigration
  *
- * @spec openspec/changes/platform-user-migrator/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
+ * @spec openspec/specs/platform-user-migration/spec.md#requirement-a-users-personal-state-is-exported-and-imported-req-pum-001
  */
 
 declare(strict_types=1);

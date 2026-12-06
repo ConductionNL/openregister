@@ -153,6 +153,7 @@ class DashboardService {
 	 * @return array{total: int, size: int}
 	 *
 	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The keep-everything filter takes the register and schema sumAuditPairs() passes to every filter.
 	 */
 	private function auditTotals(AuditStatisticsScope $scope): array {
 		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true && $scope->registerId === null && $scope->schemaId === null) {

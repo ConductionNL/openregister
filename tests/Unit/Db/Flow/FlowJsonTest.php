@@ -54,6 +54,8 @@ class FlowJsonTest extends TestCase {
 				'edges' => [],
 				'annotations' => [],
 				'limits' => [],
+				'sharedWith' => [],
+				'credentialIdentity' => 'runner',
 			],
 			$json
 		);

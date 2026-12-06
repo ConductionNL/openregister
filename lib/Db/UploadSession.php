@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use OCP\AppFramework\Db\Entity;
  * @method void setSha256(string $sha256)
  * @method int getPartSize()
  * @method void setPartSize(int $partSize)
- * @method string getReceived()
+ * @method string|null getReceived()
  * @method void setReceived(string $received)
  * @method DateTime|null getExpiresAt()
  * @method void setExpiresAt(?DateTime $expiresAt)
@@ -56,7 +56,7 @@ use OCP\AppFramework\Db\Entity;
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 class UploadSession extends Entity {
 
@@ -110,11 +110,14 @@ class UploadSession extends Entity {
 	protected int $partSize = 0;
 
 	/**
-	 * The received part numbers, as a JSON list.
+	 * The received part numbers, as a JSON list; null until set.
 	 *
-	 * @var string
+	 * Null, not '[]': Entity's setter ignores a value equal to the current one, so a '[]' default
+	 * kept setReceived('[]') out of the insert and the row came back NULL.
+	 *
+	 * @var string|null
 	 */
-	protected string $received = '[]';
+	protected ?string $received = null;
 
 	/**
 	 * When the session expires unless a part arrives first.
@@ -151,7 +154,7 @@ class UploadSession extends Entity {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function partCount(): int {
 		if ($this->partSize <= 0) {
@@ -168,7 +171,7 @@ class UploadSession extends Entity {
 	 *
 	 * @return array{n: int, start: int, end: int}
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function partRange(int $n): array {
 		$start = ($n - 1) * $this->partSize;
@@ -184,7 +187,7 @@ class UploadSession extends Entity {
 	 *
 	 * @return int
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function partLength(int $n): int {
 		$range = $this->partRange(n: $n);
@@ -197,10 +200,10 @@ class UploadSession extends Entity {
 	 *
 	 * @return list<int>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function receivedParts(): array {
-		$decoded = json_decode($this->received, true);
+		$decoded = json_decode(($this->received ?? '[]'), true);
 		if (is_array($decoded) === false) {
 			return [];
 		}
@@ -218,7 +221,7 @@ class UploadSession extends Entity {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function markReceived(int $n): void {
 		$parts   = $this->receivedParts();
@@ -233,7 +236,7 @@ class UploadSession extends Entity {
 	 *
 	 * @return list<int>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function missingParts(): array {
 		return array_values(array_diff(range(1, $this->partCount()), $this->receivedParts()));

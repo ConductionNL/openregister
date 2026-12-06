@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\CalendarEvent;
  * text. Built from the event payload defensively: every key may be absent, and
  * the text may arrive as a stream.
  *
- * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+ * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
  */
 final class InboundCalendarObject {
 
@@ -63,7 +63,7 @@ final class InboundCalendarObject {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public static function fromEventPayload(int $calendarId, array $calendarData, array $objectData): self {
 		$text = ($objectData['calendardata'] ?? '');
@@ -88,7 +88,7 @@ final class InboundCalendarObject {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-inbound-calendar-changes-refresh-the-link-table-req-cal-inb-001
 	 */
 	public function isTagged(): bool {
 		return stripos($this->calendarText, self::OBJECT_TAG) !== false;
@@ -99,7 +99,7 @@ final class InboundCalendarObject {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
 	 */
 	public function uid(): ?string {
 		if (preg_match('/^UID(?:;[^:\r\n]*)?:([^\r\n]*)/mi', $this->calendarText, $match) !== 1) {

@@ -312,7 +312,7 @@ export default {
 		 * hides that decision from the reader (the server sends `decision: "hidden"`
 		 * and no ground).
 		 *
-		 * @spec openspec/changes/reviewer-owns-their-decisions/tasks.md#task-2.2
+		 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
 		 * @param {object} relation The relation as the server presented it
 		 * @return {boolean} True when the decision is someone else's and hidden
 		 */
@@ -326,7 +326,7 @@ export default {
 		 *
 		 * @param {object} relation The relation
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-2.3
+		 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
 		 */
 		async confirmRelationCapacity(relation) {
 			this.confirmingCapacity = relation.id

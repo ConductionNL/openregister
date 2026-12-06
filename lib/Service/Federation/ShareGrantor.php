@@ -149,7 +149,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	public function federationRefusal(FederatedShareInterface $share): ?string {
 		if ($share->getScope() === 'register') {
@@ -171,7 +171,7 @@ class ShareGrantor implements ShareGrantorInterface {
 	 *
 	 * @return string|null The refusal.
 	 *
-	 * @spec openspec/changes/platform-cloud-federation-provider/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
+	 * @spec openspec/specs/federation/spec.md#requirement-a-federated-share-declares-what-crosses-req-pcf-002
 	 */
 	private function registerFederationRefusal(FederatedShareInterface $share): ?string {
 		$schemas = $this->targets->registerSchemas(share: $share);

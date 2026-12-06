@@ -10,7 +10,7 @@
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  */
 
 /** The lenses the Tables page offers, in tab order after "All". */
@@ -28,7 +28,7 @@ const LENS_KEYS = { watching: '_watching', recent: '_recent', unread: '_unread' 
  * @param {number|null} index The tab CnIndexPage reports
  * @param {Array<string>} lenses The lenses the page passes, in order
  * @return {object} The params to merge into the search
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/specs/object-interactions/spec.md
  */
 export function lensSearchParams(index, lenses = TABLE_LENSES) {
 	const params = { _page: 1 }

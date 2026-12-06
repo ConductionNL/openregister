@@ -41,6 +41,6 @@ class McpRegistrarTest extends TestCase
         }
 
         $this->assertCount(7, $expected);
-        $this->assertSame(expected: $expected, actual: $context->aliases);
+        $this->assertSame($expected, $context->aliases);
     }//end testEveryInterfaceIsBoundToItsImplementation()
 }//end class

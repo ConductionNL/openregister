@@ -2,10 +2,10 @@
 
 exports[`statistics overview renders while clearing each kind 1`] = `
 "<div>
-<x-settingssection name="System Statistics" description="Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
+<x-settingssection name="t:System statistics" description="t:Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -88,7 +88,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-ncloadingicon size="16">
 </x-ncloadingicon>
@@ -111,7 +111,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -124,7 +124,7 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-ncloadingicon size="16">
 </x-ncloadingicon>
@@ -169,11 +169,11 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </div>
 <div class="rebase-section">
 <div class="rebase-warning">
-<h4>🔧 Data Maintenance Required</h4>
-<p class="rebase-description">Your system has objects or logs that require attention. You can fix these issues by running a rebase operation which will recalculate deletion times and assign default owners/organizations to unassigned objects.</p>
+<h4>🔧 t:Data maintenance required</h4>
+<p class="rebase-description">t:Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.</p>
 <div class="rebase-actions">
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Rebase All Objects and Logs</slot-default>
+<slot-default>t:Rebase all objects and logs</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -184,11 +184,11 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 </div>
 <div class="mass-validate-section">
 <div class="mass-validate-info">
-<h4>🔄 Mass Validate Objects</h4>
-<p class="mass-validate-description">Re-save all objects in the system to trigger business logic validation and processing. This ensures all objects are properly processed according to current rules and schemas.</p>
+<h4>🔄 t:Mass validate objects</h4>
+<p class="mass-validate-description">t:Save every object again to rerun validation and processing, so every object follows the current rules and schemas.</p>
 <div class="mass-validate-actions">
 <x-ncbutton variant="primary" disabled="false">
-<slot-default>Mass Validate Objects</slot-default>
+<slot-default>t:Mass validate objects</slot-default>
 <slot-icon>
 <x-checkcircle size="20">
 </x-checkcircle>
@@ -207,10 +207,10 @@ exports[`statistics overview renders while clearing each kind 1`] = `
 
 exports[`statistics overview renders while loading and busy 1`] = `
 "<div>
-<x-settingssection name="System Statistics" description="Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
+<x-settingssection name="t:System statistics" description="t:Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="true">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -293,7 +293,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -316,7 +316,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-ncloadingicon size="16">
 </x-ncloadingicon>
@@ -329,7 +329,7 @@ exports[`statistics overview renders while loading and busy 1`] = `
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="true">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -374,11 +374,11 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </div>
 <div class="rebase-section">
 <div class="rebase-warning">
-<h4>🔧 Data Maintenance Required</h4>
-<p class="rebase-description">Your system has objects or logs that require attention. You can fix these issues by running a rebase operation which will recalculate deletion times and assign default owners/organizations to unassigned objects.</p>
+<h4>🔧 t:Data maintenance required</h4>
+<p class="rebase-description">t:Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.</p>
 <div class="rebase-actions">
 <x-ncbutton variant="error" disabled="true">
-<slot-default>Rebasing...</slot-default>
+<slot-default>t:Rebasing…</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
@@ -389,11 +389,11 @@ exports[`statistics overview renders while loading and busy 1`] = `
 </div>
 <div class="mass-validate-section">
 <div class="mass-validate-info">
-<h4>🔄 Mass Validate Objects</h4>
-<p class="mass-validate-description">Re-save all objects in the system to trigger business logic validation and processing. This ensures all objects are properly processed according to current rules and schemas.</p>
+<h4>🔄 t:Mass validate objects</h4>
+<p class="mass-validate-description">t:Save every object again to rerun validation and processing, so every object follows the current rules and schemas.</p>
 <div class="mass-validate-actions">
 <x-ncbutton variant="primary" disabled="true">
-<slot-default>Validating...</slot-default>
+<slot-default>t:Validating…</slot-default>
 <slot-icon>
 <x-ncloadingicon size="20">
 </x-ncloadingicon>
@@ -412,10 +412,10 @@ exports[`statistics overview renders while loading and busy 1`] = `
 
 exports[`statistics overview renders with every dialog open 1`] = `
 "<div>
-<x-settingssection name="System Statistics" description="Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
+<x-settingssection name="t:System statistics" description="t:Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -498,7 +498,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -521,7 +521,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -534,7 +534,7 @@ exports[`statistics overview renders with every dialog open 1`] = `
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -579,11 +579,11 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </div>
 <div class="rebase-section">
 <div class="rebase-warning">
-<h4>🔧 Data Maintenance Required</h4>
-<p class="rebase-description">Your system has objects or logs that require attention. You can fix these issues by running a rebase operation which will recalculate deletion times and assign default owners/organizations to unassigned objects.</p>
+<h4>🔧 t:Data maintenance required</h4>
+<p class="rebase-description">t:Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.</p>
 <div class="rebase-actions">
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Rebase All Objects and Logs</slot-default>
+<slot-default>t:Rebase all objects and logs</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -594,11 +594,11 @@ exports[`statistics overview renders with every dialog open 1`] = `
 </div>
 <div class="mass-validate-section">
 <div class="mass-validate-info">
-<h4>🔄 Mass Validate Objects</h4>
-<p class="mass-validate-description">Re-save all objects in the system to trigger business logic validation and processing. This ensures all objects are properly processed according to current rules and schemas.</p>
+<h4>🔄 t:Mass validate objects</h4>
+<p class="mass-validate-description">t:Save every object again to rerun validation and processing, so every object follows the current rules and schemas.</p>
 <div class="mass-validate-actions">
 <x-ncbutton variant="primary" disabled="false">
-<slot-default>Mass Validate Objects</slot-default>
+<slot-default>t:Mass validate objects</slot-default>
 <slot-icon>
 <x-checkcircle size="20">
 </x-checkcircle>
@@ -625,10 +625,10 @@ exports[`statistics overview renders with every dialog open 1`] = `
 
 exports[`statistics overview renders with warnings and data 1`] = `
 "<div>
-<x-settingssection name="System Statistics" description="Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
+<x-settingssection name="t:System statistics" description="t:Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -711,7 +711,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">12</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -734,7 +734,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">15</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -747,7 +747,7 @@ exports[`statistics overview renders with warnings and data 1`] = `
 <td class="stats-table-value">16</td>
 <td class="stats-table-value">
 <x-ncbutton variant="error" size="small" disabled="false">
-<slot-default>Clear All</slot-default>
+<slot-default>t:Clear all</slot-default>
 <slot-icon>
 <x-delete size="16">
 </x-delete>
@@ -792,11 +792,11 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </div>
 <div class="rebase-section">
 <div class="rebase-warning">
-<h4>🔧 Data Maintenance Required</h4>
-<p class="rebase-description">Your system has objects or logs that require attention. You can fix these issues by running a rebase operation which will recalculate deletion times and assign default owners/organizations to unassigned objects.</p>
+<h4>🔧 t:Data maintenance required</h4>
+<p class="rebase-description">t:Your system has objects or logs that need attention. A rebase recalculates deletion times and gives objects without an owner or organisation the default one.</p>
 <div class="rebase-actions">
 <x-ncbutton variant="error" disabled="false">
-<slot-default>Rebase All Objects and Logs</slot-default>
+<slot-default>t:Rebase all objects and logs</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -807,11 +807,11 @@ exports[`statistics overview renders with warnings and data 1`] = `
 </div>
 <div class="mass-validate-section">
 <div class="mass-validate-info">
-<h4>🔄 Mass Validate Objects</h4>
-<p class="mass-validate-description">Re-save all objects in the system to trigger business logic validation and processing. This ensures all objects are properly processed according to current rules and schemas.</p>
+<h4>🔄 t:Mass validate objects</h4>
+<p class="mass-validate-description">t:Save every object again to rerun validation and processing, so every object follows the current rules and schemas.</p>
 <div class="mass-validate-actions">
 <x-ncbutton variant="primary" disabled="false">
-<slot-default>Mass Validate Objects</slot-default>
+<slot-default>t:Mass validate objects</slot-default>
 <slot-icon>
 <x-checkcircle size="20">
 </x-checkcircle>
@@ -830,10 +830,10 @@ exports[`statistics overview renders with warnings and data 1`] = `
 
 exports[`statistics overview renders without warnings or data 1`] = `
 "<div>
-<x-settingssection name="System Statistics" description="Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
+<x-settingssection name="t:System statistics" description="t:Overview of your Open Register data and potential issues" loading="false" loadingmessage="t:Loading statistics...">
 <slot-actions>
 <x-ncbutton variant="secondary" disabled="false">
-<slot-default>Refresh</slot-default>
+<slot-default>t:Refresh</slot-default>
 <slot-icon>
 <x-refresh size="20">
 </x-refresh>
@@ -979,11 +979,11 @@ exports[`statistics overview renders without warnings or data 1`] = `
 </div>
 <div class="mass-validate-section">
 <div class="mass-validate-info">
-<h4>🔄 Mass Validate Objects</h4>
-<p class="mass-validate-description">Re-save all objects in the system to trigger business logic validation and processing. This ensures all objects are properly processed according to current rules and schemas.</p>
+<h4>🔄 t:Mass validate objects</h4>
+<p class="mass-validate-description">t:Save every object again to rerun validation and processing, so every object follows the current rules and schemas.</p>
 <div class="mass-validate-actions">
 <x-ncbutton variant="primary" disabled="false">
-<slot-default>Mass Validate Objects</slot-default>
+<slot-default>t:Mass validate objects</slot-default>
 <slot-icon>
 <x-checkcircle size="20">
 </x-checkcircle>

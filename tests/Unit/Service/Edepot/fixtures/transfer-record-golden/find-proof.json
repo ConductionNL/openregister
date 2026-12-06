@@ -18,8 +18,8 @@
                     "transferUuid": "t"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [
@@ -37,8 +37,8 @@
                     "transferUuid": "t"
                 }
             },
-            true,
-            true
+            false,
+            false
         ]
     ],
     [

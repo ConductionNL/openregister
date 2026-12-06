@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Rbac\HierarchyGrantExpander;
 /**
  * The child reader, the hierarchy and party declaration readers and the instance's node cap.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectTreeSources {
 	/**
@@ -40,7 +40,7 @@ final class ObjectTreeSources {
 	 * @param RelationGraphService   $graphs      Holds the instance's node cap.
 	 * @param PartyParentInterface   $parties     Reads the parent chain a schema's party annotation declares.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly HierarchyDescender $descender,

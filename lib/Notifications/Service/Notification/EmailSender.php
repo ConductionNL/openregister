@@ -40,7 +40,7 @@ use Throwable;
 
 /**
  * Composes and hands off a transactional email to a Nextcloud user.
- * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-009
+ * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-009
  */
 class EmailSender implements EmailSenderInterface {
 
@@ -239,7 +239,7 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function linkSent(MailContent $content, ?string $messageId, string $recipient): void {
 		if ($content->object === null || $messageId === null || $this->outboundLinks === null) {
@@ -266,7 +266,7 @@ class EmailSender implements EmailSenderInterface {
 	 *
 	 * @return string|null The id with its angle brackets, or null when none was set.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	private function mintMessageId(IMessage $message, MailContent $content): ?string {
 		if ($content->object === null || $this->outboundLinks === null || method_exists($message, 'getSymfonyEmail') === false) {

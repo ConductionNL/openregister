@@ -1,7 +1,7 @@
 <template>
 	<ConfirmDialogFrame
 		v-if="navigationStore.dialog === 'deleteConfiguration'"
-		name="Delete Configuration"
+		:name="t('openregister', 'Delete Configuration')"
 		size="small"
 		:error="error"
 		:loading="loading"
@@ -12,9 +12,7 @@
 		@confirm="deleteConfiguration">
 		<div class="formContainer">
 			<p>
-				Are you sure you want to delete the configuration "{{
-					configurationStore.configurationItem?.title
-				}}"?
+				{{ t('openregister', 'Are you sure you want to delete the configuration "{title}"?', { title: configurationStore.configurationItem?.title }) }}
 			</p>
 			<p>{{ t('openregister', 'This action cannot be undone.') }}</p>
 		</div>
@@ -25,6 +23,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import Delete from 'vue-material-design-icons/Delete.vue'
 import ConfirmDialogFrame from '../shared/ConfirmDialogFrame.vue'
 import { configurationStore, navigationStore } from '../../store/store.js'
@@ -48,6 +47,7 @@ export default {
 	},
 
 	methods: {
+		t,
 		/**
 		 * @spec openspec/specs/entity-management-modals/spec.md
 		 */

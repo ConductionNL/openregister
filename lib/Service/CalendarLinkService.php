@@ -49,6 +49,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   CalDAV link service must compose CalDavBackend,
  *   CalendarEventService, CalendarLinkMapper, UserSession, and Logger — each serves a distinct
  *   concern and cannot be merged.
+ * @SuppressWarnings(PHPMD.TooManyMethods)           The service is the leaf's one public surface over links,
+ *   events and the inbound sync; splitting it would change the interface consumer apps call.
  * @SuppressWarnings(PHPMD.StaticAccess)             Sabre\VObject\Reader::read() is a static factory with
  *   no injectable alternative in the Sabre VObject library.
  */
@@ -87,7 +89,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 * @throws Exception When no user, or the event is not on that calendar.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
 	public function linkLocatedEvent(LinkTarget $target, CalendarEventKey $key): CalendarLink {
 		$user = $this->requireUser();
@@ -180,7 +182,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 * @throws Exception When no user, or the event could not be created.
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-linking-is-idempotent-req-cal-inb-003
 	 */
 	public function createLinkedEvent(LinkTarget $target, array $eventData): CalendarLink {
 		$user = $this->requireUser();
@@ -234,7 +236,7 @@ class CalendarLinkService implements CalendarLinkServiceInterface {
 	 *
 	 * @return CalendarLink[] The link rows, oldest first; empty for a blank UID.
 	 *
-	 * @spec openspec/changes/calendar-leaf-inbound/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
+	 * @spec openspec/specs/integration-calendar/spec.md#requirement-reverse-event-to-objects-lookup-req-cal-inb-002
 	 */
 	public function getObjectsForEvent(string $eventUid, ?string $calendarUri=null): array {
 		if (trim($eventUid) === '') {

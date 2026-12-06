@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Rbac;
  *
  * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal::mask() is a pure function.
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 final class ExplicitRevealChangeMask {
 
@@ -39,7 +39,7 @@ final class ExplicitRevealChangeMask {
 	 *
 	 * @return mixed The change, masked.
 	 *
-	 * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	public static function maskChange(mixed $change): mixed {
 		if (self::isDiff(change: $change) === false) {

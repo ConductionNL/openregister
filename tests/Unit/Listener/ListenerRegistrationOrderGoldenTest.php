@@ -62,8 +62,13 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * Then EntityEditAuditListener also took the three organisation events
 	 * (history-schema-and-settings-edits-audited), after the register events (count 284 -> 287).
 	 * Then TalkAppScriptListener in FlowsListenerRegistrar (files-leaf-save-to-object, 287 -> 288).
+	 * Then SearchIndexListener on ObjectCreated/Updated/DeletedEvent (unified-search-index-table, 282 -> 285 counted here).
+	 * Then StateDeleteGuardListener on ObjectDeletingEvent, after ObjectStateDeleteGuardListener, and on
+	 * ObjectLeavingEvent after the concept leaving guard (lifecycle-state-refuses-delete, 285 -> 287).
+ * Then LifecycleMoveAnnounceListener on ObjectUpdatedEvent, after LifecycleActionRecordListener
+ * (a-plain-lifecycle-move-fires-the-transitioned-event, 287 -> 288).
 	 */
-	private const SEQUENCE_SHA256 = '780881a193ff664033a9311356f6d78ba758a5653bf6a19650e3a8086ca713f8';
+	private const SEQUENCE_SHA256 = 'f2a13a4953a74fbbb1d029d99f853e3842d826f603945d8375c803c2cee4c7ab';
 
 	/**
 	 * The registration calls, in call order, with every argument.

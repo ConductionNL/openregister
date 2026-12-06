@@ -38,14 +38,18 @@ final class PermissionVerb {
 	 * @param string             $app         The app id that owns it.
 	 * @param string             $description One sentence a person can read.
 	 * @param array<int, string> $levels      The scope levels it may be granted at.
+	 * @param bool               $rulesDecide True when the schema's authorization rules answer the verb, as they
+	 *                                        answer `update`; false (the default) when the declaring app votes
+	 *                                        on it through CustomScopeEvaluatingEvent.
 	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-additional-object-access-control-is-declared-on-the-schema-not-guarded-in-an-app
 	 */
 	public function __construct(
 		public readonly string $verb,
 		public readonly string $app,
 		public readonly string $description,
 		public readonly array $levels = PermissionsDeclaringEvent::DEFAULT_LEVELS,
+		public readonly bool $rulesDecide = false,
 	) {
 	}//end __construct()
 }//end class

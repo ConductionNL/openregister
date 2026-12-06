@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\Credential;
 /**
  * Validates app-declared provider entries and computes their digest.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
  */
 class DeclarationValidator {
 
@@ -81,7 +81,29 @@ class DeclarationValidator {
 	 *
 	 * @var string
 	 */
-	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/';
+	private const LOCAL_ID_PATTERN = '/^[a-z0-9][a-z0-9._-]{0,62}$/D';
+
+	/**
+	 * The narrowing test an `extends` declaration must pass.
+	 *
+	 * @var DeclarationNarrowing
+	 */
+	private readonly DeclarationNarrowing $narrowing;
+
+	/**
+	 * The per-entry digest an approval is pinned to.
+	 *
+	 * @var DeclarationDigest
+	 */
+	private readonly DeclarationDigest $digests;
+
+	/**
+	 * Constructor.
+	 */
+	public function __construct() {
+		$this->narrowing = new DeclarationNarrowing();
+		$this->digests = new DeclarationDigest();
+	}//end __construct()
 
 	/**
 	 * Validate one declared entry of an app.
@@ -93,7 +115,7 @@ class DeclarationValidator {
 	 *
 	 * @return array{valid: bool, reason: string, lane: string} The outcome; `reason` is secret-free.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-must-be-a-host-locked-proxy-entry
 	 */
 	public function validate(string $appId, string $key, mixed $entry, array $catalogue): array {
 		if (is_array($entry) === false) {
@@ -109,7 +131,7 @@ class DeclarationValidator {
 			return ['valid' => true, 'reason' => '', 'lane' => self::LANE_APPROVAL];
 		}
 
-		$narrowingError = $this->narrowingError(entry: $entry, catalogue: $catalogue);
+		$narrowingError = $this->narrowing->narrowingError(entry: $entry, catalogue: $catalogue);
 		if ($narrowingError !== null) {
 			return $this->invalid(reason: $narrowingError);
 		}
@@ -127,15 +149,10 @@ class DeclarationValidator {
 	 *
 	 * @return string `sha256:` followed by the hex digest.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-is-pinned-to-a-digest-of-the-approved-declaration
 	 */
 	public function digest(array $entry): string {
-		$canonical = json_encode(
-			$this->canonical(value: $entry),
-			(JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)
-		);
-
-		return 'sha256:' . hash('sha256', (string)$canonical);
+		return $this->digests->digest(entry: $entry);
 	}//end digest()
 
 	/**
@@ -151,80 +168,11 @@ class DeclarationValidator {
 	 *
 	 * @return bool True only when the inclusion is shown.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declaration-that-widens-beyond-its-base-is-rejected-never-escalated
 	 */
 	public function covers(string $basePattern, string $declaredPattern): bool {
-		if ($this->isProvablePattern(pattern: $declaredPattern) === false || $basePattern === '') {
-			return false;
-		}
-
-		if ($basePattern === $declaredPattern) {
-			return true;
-		}
-
-		if (strpbrk($basePattern, '?[\\') !== false) {
-			return false;
-		}
-
-		return $this->absorbs(base: $basePattern, declared: $declaredPattern);
+		return $this->narrowing->covers(basePattern: $basePattern, declaredPattern: $declaredPattern);
 	}//end covers()
-
-	/**
-	 * Whether the base pattern's `*`s can absorb the declared pattern, literal for literal.
-	 *
-	 * @param string $base     The base pattern (literals and `*` only).
-	 * @param string $declared The declared pattern (literals and `*` only).
-	 *
-	 * @return bool True when every declared token is consumed.
-	 */
-	private function absorbs(string $base, string $declared): bool {
-		$baseLength = strlen($base);
-		$declaredLength = strlen($declared);
-
-		// $reach[$j] — the base prefix of length $i can consume the declared prefix of length $j.
-		$reach = array_fill(0, ($declaredLength + 1), false);
-		$reach[0] = true;
-		for ($i = 1; $i <= $baseLength; $i++) {
-			$next = array_fill(0, ($declaredLength + 1), false);
-			$baseChar = $base[($i - 1)];
-			for ($j = 0; $j <= $declaredLength; $j++) {
-				if ($baseChar === '*') {
-					// A base `*` consumes nothing, or extends over the next declared token.
-					$next[$j] = ($reach[$j] === true || ($j > 0 && $next[($j - 1)] === true));
-					continue;
-				}
-
-				// A base literal only matches the same declared literal, never a declared `*`.
-				$next[$j] = ($j > 0 && $reach[($j - 1)] === true && $declared[($j - 1)] === $baseChar);
-			}
-
-			$reach = $next;
-		}
-
-		return $reach[$declaredLength];
-	}//end absorbs()
-
-	/**
-	 * Whether a declared pattern is simple enough to reason about.
-	 *
-	 * @param string $pattern The declared pattern.
-	 *
-	 * @return bool True for a `/`-rooted pattern of literals and `*` with no traversal.
-	 */
-	private function isProvablePattern(string $pattern): bool {
-		if ($pattern === '' || $pattern[0] !== '/' || strpbrk($pattern, '?[\\') !== false) {
-			return false;
-		}
-
-		$segments = explode('/', substr($pattern, 1));
-		foreach ($segments as $index => $segment) {
-			if ($segment === '..' || $segment === '.' || ($segment === '' && $index < (count($segments) - 1))) {
-				return false;
-			}
-		}
-
-		return str_contains($pattern, '..') === false;
-	}//end isProvablePattern()
 
 	/**
 	 * The first shape problem of an entry, or null when the shape is sound.
@@ -327,7 +275,7 @@ class DeclarationValidator {
 
 		$header = ($scheme['header'] ?? null);
 		$template = ($scheme['template'] ?? null);
-		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/', $header) !== 1
+		if (is_string($header) === false || preg_match('/^[A-Za-z0-9-]+$/D', $header) !== 1
 			|| is_string($template) === false || str_contains($template, '{secret}') === false
 		) {
 			return 'the authScheme must name a header and a template carrying {secret}';
@@ -349,18 +297,9 @@ class DeclarationValidator {
 		}
 
 		foreach ($rules as $rule) {
-			if (is_array($rule) === false || array_diff(array_keys($rule), self::RULE_FIELDS) !== []) {
-				return 'an allow-rule may carry only a method and a pathPattern';
-			}
-
-			$method = ($rule['method'] ?? null);
-			$pattern = ($rule['pathPattern'] ?? null);
-			if (is_string($method) === false || preg_match('/^[A-Z]+$/', $method) !== 1) {
-				return 'an allow-rule must name an upper-case method';
-			}
-
-			if (is_string($pattern) === false || $pattern === '' || $pattern[0] !== '/') {
-				return 'an allow-rule must carry a /-rooted pathPattern';
+			$ruleError = $this->ruleError(rule: $rule);
+			if ($ruleError !== null) {
+				return $ruleError;
 			}
 		}
 
@@ -368,91 +307,29 @@ class DeclarationValidator {
 	}//end rulesError()
 
 	/**
-	 * The problem with an `extends` declaration, or null when it is provably narrower.
+	 * The problem with one allow-rule, or null when it is sound.
 	 *
-	 * @param array<string, mixed> $entry     The entry.
-	 * @param array<string, mixed> $catalogue The reviewed catalogue.
+	 * @param mixed $rule The allow-rule.
 	 *
 	 * @return string|null The problem.
 	 */
-	private function narrowingError(array $entry, array $catalogue): ?string {
-		$baseId = ($entry['extends'] ?? null);
-		$base = null;
-		if (is_string($baseId) === true) {
-			$base = ($catalogue[$baseId] ?? null);
+	private function ruleError(mixed $rule): ?string {
+		if (is_array($rule) === false || array_diff(array_keys($rule), self::RULE_FIELDS) !== []) {
+			return 'an allow-rule may carry only a method and a pathPattern';
 		}
 
-		if (is_array($base) === false) {
-			return 'extends names no reviewed provider';
+		$method = ($rule['method'] ?? null);
+		if (is_string($method) === false || preg_match('/^[A-Z]+$/D', $method) !== 1) {
+			return 'an allow-rule must name an upper-case method';
 		}
 
-		if (($base['inject_only'] ?? false) === true || isset($base['kind']) === true) {
-			return 'extends names a provider that cannot be narrowed';
-		}
-
-		if (($entry['baseUrl'] ?? null) !== ($base['baseUrl'] ?? null)
-			|| ($entry['authScheme'] ?? null) !== ($base['authScheme'] ?? null)
-		) {
-			return 'extends must keep the base baseUrl and authScheme';
-		}
-
-		foreach ($entry['allowRules'] as $rule) {
-			if ($this->ruleIsCovered(rule: $rule, baseRules: ($base['allowRules'] ?? [])) === false) {
-				return 'the rule ' . $rule['method'] . ' ' . $rule['pathPattern'] . ' is not narrower than the base';
-			}
+		$pattern = ($rule['pathPattern'] ?? null);
+		if (is_string($pattern) === false || $pattern === '' || $pattern[0] !== '/') {
+			return 'an allow-rule must carry a /-rooted pathPattern';
 		}
 
 		return null;
-	}//end narrowingError()
-
-	/**
-	 * Whether one declared rule is covered by a base rule with the same method.
-	 *
-	 * @param array<string, mixed> $rule      The declared rule.
-	 * @param mixed                $baseRules The base entry's allow-rules.
-	 *
-	 * @return bool True when a base rule covers it.
-	 */
-	private function ruleIsCovered(array $rule, mixed $baseRules): bool {
-		if (is_array($baseRules) === false) {
-			return false;
-		}
-
-		foreach ($baseRules as $baseRule) {
-			if (is_array($baseRule) === true
-				&& strtoupper((string)($baseRule['method'] ?? '')) === $rule['method']
-				&& $this->covers(basePattern: (string)($baseRule['pathPattern'] ?? ''), declaredPattern: $rule['pathPattern']) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end ruleIsCovered()
-
-	/**
-	 * A value with every map's keys sorted, recursively; lists keep their order.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return mixed The canonical value.
-	 */
-	private function canonical(mixed $value): mixed {
-		if (is_array($value) === false) {
-			return $value;
-		}
-
-		$out = [];
-		foreach ($value as $key => $item) {
-			$out[$key] = $this->canonical(value: $item);
-		}
-
-		if (array_is_list($out) === false) {
-			ksort($out, SORT_STRING);
-		}
-
-		return $out;
-	}//end canonical()
+	}//end ruleError()
 
 	/**
 	 * An invalid outcome.

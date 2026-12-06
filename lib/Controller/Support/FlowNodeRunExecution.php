@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 /**
  * The domain services of the flow node run API.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 final class FlowNodeRunExecution {
 	/**
@@ -39,7 +39,7 @@ final class FlowNodeRunExecution {
 	 * @param ObjectOperationsInterface     $objects     Loads the subject, scoped to the CALLER's
 	 * @param PermissionHandlerInterface $permissions The SAME object-RBAC evaluator the
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function __construct(
 		public readonly FlowRunServiceInterface $runner,

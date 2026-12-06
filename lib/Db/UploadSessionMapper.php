@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\IDBConnection;
  *
  * @extends QBMapper<UploadSession>
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
  */
 class UploadSessionMapper extends QBMapper {
 
@@ -61,7 +61,7 @@ class UploadSessionMapper extends QBMapper {
 	 *
 	 * @return UploadSession|null
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function findByUploadId(string $uploadId): ?UploadSession {
 		$qb = $this->db->getQueryBuilder();
@@ -84,7 +84,7 @@ class UploadSessionMapper extends QBMapper {
 	 *
 	 * @return list<UploadSession>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
 	 */
 	public function findExpired(DateTime $now, int $limit = 500): array {
 		$qb = $this->db->getQueryBuilder();

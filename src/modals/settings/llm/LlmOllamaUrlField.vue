@@ -8,12 +8,14 @@
 <template>
 	<div class="form-group">
 		<label :for="id">{{ t('openregister', 'Ollama URL') }}</label>
+		<!-- eslint-disable vue/no-bare-strings-in-template -- an example address, not prose -->
 		<input
 			:id="id"
 			v-model="model"
 			type="text"
 			placeholder="http://localhost:11434"
 			class="input-field" />
+		<!-- eslint-enable vue/no-bare-strings-in-template -->
 		<small>{{ t('openregister', 'URL where Ollama is running') }}</small>
 	</div>
 </template>

@@ -96,9 +96,11 @@ final class FileHitSearch {
 	 * @param list<int> $schemaIds The searchable schemas, already narrowed by the scopes.
 	 * @param int       $limit     The page size; the chunk query reads at most this many chunks.
 	 *
-	 * @return list<array{fileId: int, fileName: string, excerpt: string, object: ObjectEntity}> The hits.
+	 * @return list<array{fileId: int, fileName: string, member: string|null, excerpt: string, object: ObjectEntity}> The hits;
+	 *     `member` is the path inside a zip when the text was found in one of its members.
 	 *
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-the-provider-searches-file-content-beside-object-data
+	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function search(string $term, array $schemaIds, int $limit): array {
 		$term = trim($term);
@@ -113,8 +115,8 @@ final class FileHitSearch {
 		$allowed = array_flip(array_map('intval', $schemaIds));
 		$hits    = [];
 		foreach ($chunkHits as $chunk) {
-			$fileId = (int) ($chunk['entity_id'] ?? 0);
-			if (($chunk['entity_type'] ?? 'file') !== 'file' || $fileId <= 0 || isset($hits[$fileId]) === true) {
+			$fileId = self::fileIdOf(chunk: $chunk);
+			if ($fileId <= 0 || isset($hits[$fileId]) === true) {
 				continue;
 			}
 
@@ -126,6 +128,7 @@ final class FileHitSearch {
 			$hits[$fileId] = [
 				'fileId'   => $fileId,
 				'fileName' => $this->fileName(fileId: $fileId),
+				'member'   => self::memberOf(chunk: $chunk),
 				'excerpt'  => self::excerpt(text: (string) ($chunk['chunk_text'] ?? ''), term: $term),
 				'object'   => $object,
 			];
@@ -133,6 +136,37 @@ final class FileHitSearch {
 
 		return array_values($hits);
 	}//end search()
+
+	/**
+	 * The path inside a zip a chunk was found in, or null when it is not a member's text.
+	 *
+	 * @param array<string, mixed> $chunk The chunk hit.
+	 *
+	 * @return string|null
+	 */
+	private static function memberOf(array $chunk): ?string {
+		$member = ($chunk['metadata']['member'] ?? null);
+		if (is_string($member) === false || $member === '') {
+			return null;
+		}
+
+		return $member;
+	}//end memberOf()
+
+	/**
+	 * The file a chunk belongs to, or 0 when it is not a file's chunk.
+	 *
+	 * @param array<string, mixed> $chunk The chunk hit.
+	 *
+	 * @return int
+	 */
+	private static function fileIdOf(array $chunk): int {
+		if (($chunk['entity_type'] ?? 'file') !== 'file') {
+			return 0;
+		}
+
+		return (int) ($chunk['entity_id'] ?? 0);
+	}//end fileIdOf()
 
 	/**
 	 * The object a file is attached to, when the caller may read it.

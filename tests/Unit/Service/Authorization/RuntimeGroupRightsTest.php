@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
  */
 
 declare(strict_types=1);
@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Authorization\DeclaredGroupRights;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -127,9 +128,8 @@ class RuntimeGroupRightsTest extends TestCase {
 	 * @param string $slug  The slug.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableOwners
 	 */
+	#[DataProvider('unusableOwners')]
 	public function testAnUnusableOwnerIsRefused(string $appId, string $kind, string $slug): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -143,6 +143,7 @@ class RuntimeGroupRightsTest extends TestCase {
 		return [
 			'no app'       => ['', 'schema', 'case'],
 			'odd app id'   => ['dossiq/../x', 'schema', 'case'],
+			'app id with a line ending' => ["dossiq\n", 'schema', 'case'],
 			'unknown kind' => ['dossiq', 'object', 'case'],
 			'no slug'      => ['dossiq', 'schema', '  '],
 		];

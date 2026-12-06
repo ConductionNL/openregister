@@ -50,6 +50,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -311,9 +312,8 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 	 * @param array<string, mixed> $match The condition.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider conditionsANullSatisfies
 	 */
+	#[DataProvider('conditionsANullSatisfies')]
 	public function testAnUnknownMetadataConditionIsNeverMet(array $match): void {
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: $this->record()->getMatchEnvelope(), match: $match));
 		$this->assertFalse($this->matcher->objectMatchesConditions(object: ['title' => 'x'], match: $match));

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface;
  * authorization block of a register or schema is read; the `roles` map and
  * flags such as `public: true` are not rights and are left out.
  *
- * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
  */
 final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 
@@ -65,7 +65,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @return array{schemas: array<string, array<string, list<mixed>>>, registers: array<string, array<string, list<mixed>>>}
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function fromDocument(array $document): array {
 		return [
@@ -81,7 +81,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @return array<string, list<mixed>> Action => rules; an action without such rules is left out.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function fromBlock(mixed $authorization): array {
 		if (is_array($authorization) === false) {
@@ -110,7 +110,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @return string|null The group id.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function groupOf(mixed $rule): ?string {
 		$group = $this->collector->groupFromRule(rule: $rule);
@@ -157,7 +157,7 @@ final class DeclaredGroupRights implements DeclaredGroupRightsInterface {
 	 *
 	 * @return string The key.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-product-owned-groups-rights-are-restored-to-what-the-product-declares-req-rah-003
 	 */
 	public function ruleKey(mixed $rule): string {
 		return (string)json_encode(self::sorted(value: $rule), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);

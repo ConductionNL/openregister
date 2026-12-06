@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use ZipArchive;
  * deletions, ODF annotations and tracked changes, form field data). Text
  * under the mark searches every part, with its markup also read as text.
  *
- * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 final class RedactionPackageRouteReader {
 
@@ -99,7 +99,7 @@ final class RedactionPackageRouteReader {
 	 *
 	 * @return array<string, string>|null The region of each route.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
 	 */
 	public function regions(string $bytes): ?array {
 		$parts = $this->parts(bytes: $bytes);

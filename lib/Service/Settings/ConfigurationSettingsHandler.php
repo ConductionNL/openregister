@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Audit\ReadEventVisibility;
 use OCA\OpenRegister\Service\Party\PartySearchService;
 use OCP\IAppConfig;
 use RuntimeException;
+use InvalidArgumentException;
 
 /**
  * Handler for configuration settings operations.
@@ -205,6 +206,8 @@ class ConfigurationSettingsHandler {
 	 * before it is refused: a refusal, never a truncation.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReadEventVisibility is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function operationalSettings(): array {
 		return [
@@ -516,7 +519,9 @@ class ConfigurationSettingsHandler {
 	 *
 	 * @throws \InvalidArgumentException When the period is not text or not an ISO 8601 duration.
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/specs/history-schema-and-settings-edits-audited/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministrativeRetentionPeriod is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function submittedAdministrativeRetention($audit): ?string {
 		if (is_array($audit) === false || array_key_exists('administrativeRetention', $audit) === false || $audit['administrativeRetention'] === null) {
@@ -524,7 +529,7 @@ class ConfigurationSettingsHandler {
 		}
 
 		if (is_string($audit['administrativeRetention']) === false) {
-			throw new \InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
+			throw new InvalidArgumentException('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
 		}
 
 		$period = trim($audit['administrativeRetention']);

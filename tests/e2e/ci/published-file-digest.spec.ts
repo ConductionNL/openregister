@@ -1,3 +1,4 @@
+import { expect, test } from '@playwright/test'
 /*
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
@@ -14,10 +15,10 @@
  * that is attached but not published has no digest (CONTROL). Finally the
  * object's Files tab shows the start of the digest beside the file.
  *
- * @e2e openspec/changes/published-file-digest/specs
+ * @e2e openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+ * @e2e openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 import { createHash } from 'crypto'
-import { expect, test } from '@playwright/test'
 import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '..', '.auth', 'admin.json')

@@ -724,7 +724,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * An author whose form a schema change broke is told which form, which schema, and what to do.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	public function testPrepareFormUnpublished(): void {
 		$parsed = $this->renderSubject('form_unpublished', ['formTitle' => 'Melding openbare ruimte', 'schema' => 'ticket', 'count' => 2]);
@@ -754,7 +754,7 @@ class NotifierTest extends TestCase {
 	/**
 	 * The holder of a lapsing token is told which token and when it stops.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+	 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 	 */
 	public function testPrepareTokenGrantLapsing(): void {
 		$parsed = $this->renderSubject(

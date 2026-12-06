@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
  */
 
 declare(strict_types=1);
@@ -47,7 +47,7 @@ use Throwable;
  * stateless helper over a value; a factory to call it would add a dependency
  * to say the same thing.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
  */
 class PortalPartyResolver {
 
@@ -112,7 +112,7 @@ class PortalPartyResolver {
 	 *
 	 * @throws PortalPartyNotFoundException When the case cannot be read or names nobody.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolveFromObject(string $objectUuid, string $role): string {
 		if ($this->objects === null) {
@@ -144,7 +144,7 @@ class PortalPartyResolver {
 	 *
 	 * @throws PortalPartyNotFoundException When the case names nobody for the role.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolve(PortalCase $case, string $role): string {
 		$role = trim($role);

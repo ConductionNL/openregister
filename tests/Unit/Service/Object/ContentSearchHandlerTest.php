@@ -489,13 +489,13 @@ class ContentSearchHandlerTest extends TestCase {
 		);
 
 		$uuids = array_map(static fn (ObjectEntity $o): string => $o->getUuid(), $result['results']);
-		$this->assertSame(expected: ['obj-uuid-7'], actual: $uuids);
-		$this->assertSame(expected: 1, actual: $result['total']);
+		$this->assertSame(['obj-uuid-7'], $uuids);
+		$this->assertSame(1, $result['total']);
 		$filterProbe = $probes[0];
-		$this->assertArrayNotHasKey(key: '_search', array: $filterProbe);
-		$this->assertSame(expected: 'a', actual: $filterProbe['portal']);
-		$this->assertSame(expected: 'published', actual: $filterProbe['status']);
-		$this->assertSame(expected: ['obj-uuid-7', 'obj-uuid-8'], actual: $filterProbe['_ids']);
+		$this->assertArrayNotHasKey('_search', $filterProbe);
+		$this->assertSame('a', $filterProbe['portal']);
+		$this->assertSame('published', $filterProbe['status']);
+		$this->assertSame(['obj-uuid-7', 'obj-uuid-8'], $filterProbe['_ids']);
 	}//end testAChunkOwnerOutsideThePropertyFiltersIsNotAppendedOrCounted()
 
 
@@ -513,7 +513,7 @@ class ContentSearchHandlerTest extends TestCase {
 		);
 		$this->objectMapper->method('find')->willReturn($this->makeObject(id: 7));
 		$this->objectMapper->expects($this->once())->method('searchObjectsPaginated')
-			->with($this->callback(callback: static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
+			->with($this->callback(static fn (array $probe): bool => ($probe['_search'] ?? null) === 'q'))
 			->willReturn(['results' => [], 'total' => 0]);
 
 		$query  = ['_search' => 'q', '@self' => ['schema' => 1]];
@@ -521,7 +521,7 @@ class ContentSearchHandlerTest extends TestCase {
 			widening: new ContentSearchWidening(query: $query, page: new MetadataArmPage(results: [], total: 0, limit: 20))
 		);
 
-		$this->assertSame(expected: 1, actual: $result['total']);
+		$this->assertSame(1, $result['total']);
 	}//end testAQueryWithoutPropertyFiltersAsksNoFilterProbe()
 
 

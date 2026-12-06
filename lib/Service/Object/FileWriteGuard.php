@@ -16,7 +16,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Exception\ObjectStateWriteException;
  * Archived is asked before frozen, the same order `SaveObject` uses, so an
  * object that is both refuses in the same words through every door.
  *
- * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+ * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */
 class FileWriteGuard implements FileWriteGuardInterface {
 
@@ -53,7 +53,7 @@ class FileWriteGuard implements FileWriteGuardInterface {
 	 *
 	 * @throws ObjectStateWriteException When the object is archived or frozen.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function assertWritable(ObjectEntity $object): void {
 		$refusal = $this->refusalFor(object: $object);
@@ -71,7 +71,7 @@ class FileWriteGuard implements FileWriteGuardInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) archived() and frozen() are the exception's named constructors, as in SaveObject.
 	 *
-	 * @spec openspec/changes/object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
+	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
 	 */
 	public function refusalFor(ObjectEntity $object): ?ObjectStateWriteException {
 		if ($object->isArchived() === true) {

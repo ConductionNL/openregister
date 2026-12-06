@@ -3,7 +3,7 @@ import { showError } from '@nextcloud/dialogs'
  * The record page's Follow toggle, read state and "Mark as unread"
  * (record-star-follow-and-unread-on-screen, tasks 2.1 and 2.2).
  *
- * @spec openspec/changes/record-star-follow-and-unread-on-screen/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
@@ -258,7 +258,7 @@ describe('ObjectDetails follow and read state', () => {
 		const files = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Files')
 		const syncs = wrapper.findAll('x-AppTab').find((tab) => tab.attributes('title') === 't:Syncs')
 
-		expect(files.find('slot-title x-NcCounterBubble').text()).toBe('2')
+		expect(files.find('slot-title x-NcCounterBubble').attributes('count')).toBe('2')
 		expect(files.find('slot-title').text()).toContain('t:Files')
 		expect(syncs.find('slot-title x-NcCounterBubble').exists()).toBe(false)
 	})

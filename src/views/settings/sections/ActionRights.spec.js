@@ -244,7 +244,7 @@ describe('ActionRights helpers', () => {
 		expect(chosenOptions(undefined, options)).toEqual([])
 	})
 
-	// @spec openspec/changes/admin-settings-tabs/tasks.md#1-build (1.5)
+	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
 	it('is a settings section card titled Action rights, like every other section of its tab', async () => {
 		const wrapper = await mountIt()
 		const card = wrapper.findComponent(SettingsSection)

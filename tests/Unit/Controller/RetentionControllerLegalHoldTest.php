@@ -42,6 +42,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -155,9 +156,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param array<string, mixed> $params The request parameters.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompletePlacements
 	 */
+	#[DataProvider('incompletePlacements')]
 	public function testPlacingWithoutObjectOrReasonIs400(array $params): void {
 		$controller = $this->controller($params);
 		$this->objectMapper->expects($this->never())->method('find');
@@ -209,9 +209,8 @@ class RetentionControllerLegalHoldTest extends TestCase {
 	 * @param mixed $ownerKey The owner key sent.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider manualOwnerKeys
 	 */
+	#[DataProvider('manualOwnerKeys')]
 	public function testABlankOwnerKeyPlacesAManualHold(mixed $ownerKey): void {
 		$controller = $this->controller(['objectId' => 'obj-1', 'reason' => 'Audit', 'ownerKey' => $ownerKey]);
 		$this->objectMapper->method('find')->willReturn($this->object);

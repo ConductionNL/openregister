@@ -154,7 +154,7 @@ class FilePublishingHandler {
 	 * @psalm-return   File
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function publishFile(ObjectEntity|string $object, string|int $file): File {
 		$object = $this->objectOf(object: $object);
@@ -208,7 +208,7 @@ class FilePublishingHandler {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
 	 */
 	private function scheduleOriginalCustody(File $fileNode, ObjectEntity $object): void {
 		if (OriginalCustodyService::isCopy(name: (string)$fileNode->getName()) === false) {
@@ -259,7 +259,7 @@ class FilePublishingHandler {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\RedactionNotPublishableException When the copy is leaking or unverifiable.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
 	 */
 	private function assertRedactionVerdictPermits(File $fileNode): void {
 		if (str_contains((string)$fileNode->getName(), '_anonymized') === false) {
@@ -357,7 +357,7 @@ class FilePublishingHandler {
 	 * @psalm-return   File
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
-	 * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
 	public function unpublishFile(ObjectEntity|string $object, string|int $filePath): File {
 		$object = $this->objectOf(object: $object);

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -42,9 +43,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * String
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider stringCoercionProvider
-	 */
+	#[DataProvider('stringCoercionProvider')]
 	public function testStringCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'string'), $message);
 	}//end testStringCoercion()
@@ -70,9 +69,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Boolean
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider booleanCoercionProvider
-	 */
+	#[DataProvider('booleanCoercionProvider')]
 	public function testBooleanCoercion(mixed $input, bool $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'boolean'), $message);
 	}//end testBooleanCoercion()
@@ -102,9 +99,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Integer
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider integerCoercionProvider
-	 */
+	#[DataProvider('integerCoercionProvider')]
 	public function testIntegerCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'integer'), $message);
 	}//end testIntegerCoercion()
@@ -123,9 +118,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Number
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider numberCoercionProvider
-	 */
+	#[DataProvider('numberCoercionProvider')]
 	public function testNumberCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'number'), $message);
 	}//end testNumberCoercion()
@@ -144,16 +137,12 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Array / Object
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider arrayCoercionProvider
-	 */
+	#[DataProvider('arrayCoercionProvider')]
 	public function testArrayCoercion(mixed $input, mixed $expected, string $message): void {
 		$this->assertSame($expected, $this->converter->convertValue($input, 'array'), $message);
 	}//end testArrayCoercion()
 
-	/**
-	 * @dataProvider arrayCoercionProvider
-	 */
+	#[DataProvider('arrayCoercionProvider')]
 	public function testObjectCoercion(mixed $input, mixed $expected, string $message): void {
 		// Object schema type behaves identically to array per design and existing helper.
 		$this->assertSame($expected, $this->converter->convertValue($input, 'object'), $message);
@@ -174,9 +163,7 @@ class SchemaTypeConverterTest extends TestCase {
 	 * Null
 	 * ==================================================================== */
 
-	/**
-	 * @dataProvider nullPreservationProvider
-	 */
+	#[DataProvider('nullPreservationProvider')]
 	public function testNullPreserved(string $schemaType): void {
 		$this->assertNull(
 			$this->converter->convertValue(null, $schemaType),

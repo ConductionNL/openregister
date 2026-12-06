@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+ * @spec openspec/specs/flow-object-write-node/spec.md
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ final class ObjectWriteTemplate {
 	 *
 	 * @return array{resolved: bool, value: mixed} The verdict and the value.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function resolve(mixed $value, array $json): array {
 		if (is_string($value) === false) {
@@ -93,7 +93,7 @@ final class ObjectWriteTemplate {
 	 *
 	 * @return array{found: bool, value: mixed} The verdict and the value.
 	 *
-	 * @spec openspec/changes/or-flow-object-write-node/specs/flow-object-write-node/spec.md
+	 * @spec openspec/specs/flow-object-write-node/spec.md
 	 */
 	public function lookup(string $path, array $json): array {
 		$path = trim($path);

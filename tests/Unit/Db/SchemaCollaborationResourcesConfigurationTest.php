@@ -42,7 +42,7 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 		$schema = new Schema();
 		$schema->setConfiguration([ObjectResourceProvider::CONFIGURATION_KEY => true]);
 
-		$this->assertSame(expected: ['collaborationResources' => true], actual: $schema->getConfiguration());
+		$this->assertSame(['collaborationResources' => true], $schema->getConfiguration());
 	}//end testTheOptInIsKept()
 
 	/**
@@ -54,7 +54,7 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 		$schema = new Schema();
 		$schema->setConfiguration(['collaborationResources' => false, 'allowFiles' => true]);
 
-		$this->assertSame(expected: ['collaborationResources' => false, 'allowFiles' => true], actual: $schema->getConfiguration());
+		$this->assertSame(['collaborationResources' => false, 'allowFiles' => true], $schema->getConfiguration());
 	}//end testAnExplicitOptOutIsKept()
 
 	/**
@@ -66,6 +66,6 @@ class SchemaCollaborationResourcesConfigurationTest extends TestCase {
 		$schema = new Schema();
 		$schema->setConfiguration(['collaborationResources' => 'yes', 'allowFiles' => true]);
 
-		$this->assertSame(expected: ['allowFiles' => true], actual: $schema->getConfiguration());
+		$this->assertSame(['allowFiles' => true], $schema->getConfiguration());
 	}//end testANonBooleanOptInIsDropped()
 }//end class

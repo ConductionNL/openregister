@@ -173,13 +173,22 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 	 * @spec openspec/changes/configset-install-tracks-a-configuration/specs/federated-config-sharing/spec.md
 	 */
 	private function installedConfiguration(array $bundle, string $version): Configuration {
+		$title = (string)($bundle['info']['title'] ?? 'Installed configuration set');
+		$app   = (string)($bundle['x-openregister']['app'] ?? 'openregister');
+
+		// Installing the same set again tracks it on the Configuration it already has.
+		$existing = $this->installedBefore(app: $app, title: $title);
+		if ($existing !== null) {
+			return $this->configurationMapper->updateFromArray(id: (int)$existing->getId(), data: ['version' => $version]);
+		}
+
 		return $this->configurationMapper->createFromArray(
 			[
-				'title' => (string)($bundle['info']['title'] ?? 'Installed configuration set'),
+				'title' => $title,
 				'description' => (string)($bundle['info']['description'] ?? ''),
 				'version' => $version,
 				'sourceType' => 'store',
-				'app' => (string)($bundle['x-openregister']['app'] ?? 'openregister'),
+				'app' => $app,
 				'registers' => [],
 				'schemas' => [],
 				'objects' => [],
@@ -187,6 +196,28 @@ class ConfigSetShareableConfigType implements IShareableConfigType, ConfigSetSha
 		);
 
 	}//end installedConfiguration()
+
+	/**
+	 * Find the Configuration an earlier store install of the same set created.
+	 *
+	 * @param string $app   The app the set belongs to.
+	 * @param string $title The set's title.
+	 *
+	 * @return Configuration|null The earlier install's configuration, or null.
+	 *
+	 * @spec openspec/changes/store-over-federated-config/specs/store-over-federated-config/spec.md
+	 */
+	private function installedBefore(string $app, string $title): ?Configuration {
+		$candidates = $this->configurationMapper->findByAppInOrganisation(app: $app, query: new ListQuery(limit: 200, offset: 0));
+		foreach ($candidates as $candidate) {
+			if ($candidate->getSourceType() === 'store' && $candidate->getTitle() === $title) {
+				return $candidate;
+			}
+		}
+
+		return null;
+
+	}//end installedBefore()
 
 	/**
 	 * Resolve the Configuration a selection points at.

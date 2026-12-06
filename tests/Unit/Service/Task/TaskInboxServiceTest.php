@@ -243,7 +243,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectContextCarriesTheSubjectsIdentifier(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('findMultiple')->willReturnCallback(
 			function (array $ids): array {
 				$case = new ObjectEntity();
@@ -273,9 +273,9 @@ class TaskInboxServiceTest extends TestCase {
 
 		$result = $inbox->inbox(criteria: new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'alice')));
 
-		$this->assertSame(expected: '2026-0074', actual: $result['results'][0]['subject']['identifier']);
-		$this->assertSame(expected: 'Bezwaar parkeerboete Havenstraat', actual: $result['results'][0]['subject']['title']);
-		$this->assertNull(actual: $result['results'][1]['subject']['identifier']);
+		$this->assertSame('2026-0074', $result['results'][0]['subject']['identifier']);
+		$this->assertSame('Bezwaar parkeerboete Havenstraat', $result['results'][0]['subject']['title']);
+		$this->assertNull($result['results'][1]['subject']['identifier']);
 	}//end testSubjectContextCarriesTheSubjectsIdentifier()
 
 	/**
@@ -285,7 +285,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testSubjectContextIsBatchedForThePage(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->expects($this->once())->method('findMultiple')->willReturnCallback(
 			function (array $ids): array {
 				$this->assertEqualsCanonicalizing(['obj-1', 'obj-2'], $ids);
@@ -347,9 +347,9 @@ class TaskInboxServiceTest extends TestCase {
 	public function testALocatedSubjectIsReadFromItsOwnTable(): void {
 		$register = new \OCA\OpenRegister\Db\Register();
 		$schema = new \OCA\OpenRegister\Db\Schema();
-		$registers = $this->createMock(originalClassName: \OCA\OpenRegister\Db\RegisterMapper::class);
+		$registers = $this->createMock(\OCA\OpenRegister\Db\RegisterMapper::class);
 		$registers->expects($this->once())->method('find')->with(7)->willReturn($register);
-		$schemas = $this->createMock(originalClassName: \OCA\OpenRegister\Db\SchemaMapper::class);
+		$schemas = $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class);
 		$schemas->expects($this->once())->method('find')->with(42)->willReturn($schema);
 
 		$located = new ObjectEntity();
@@ -363,7 +363,7 @@ class TaskInboxServiceTest extends TestCase {
 		$unlocated->setRegister('7');
 		$unlocated->setSchema('42');
 
-		$objects = $this->createMock(originalClassName: \OCA\OpenRegister\Db\MagicMapper::class);
+		$objects = $this->createMock(\OCA\OpenRegister\Db\MagicMapper::class);
 		$objects->expects($this->once())->method('findObjectsByUuidsInRegisterSchema')->willReturnCallback(
 			function ($reg, $sch, array $uuids) use ($register, $schema, $located): array {
 				$this->assertSame($register, $reg);
@@ -413,7 +413,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFlatSerialisingStoreStillResolvesThroughTheFallbacks(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('findMultiple')->willReturn(
 			[
 				new class () implements \JsonSerializable {
@@ -443,7 +443,7 @@ class TaskInboxServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingObjectStoreLeavesContextNull(): void {
-		$objects = $this->createMock(originalClassName: MagicMapperInterface::class);
+		$objects = $this->createMock(MagicMapperInterface::class);
 		$objects->method('findMultiple')->willThrowException(new \RuntimeException('store down'));
 		$inbox = new TaskInboxService(tasks: $this->tasks, logger: new NullLogger(), objects: $objects);
 

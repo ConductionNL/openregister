@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 
 declare(strict_types=1);
@@ -65,7 +65,7 @@ final class NearDuplicateScope {
 	 *
 	 * @throws InvalidArgumentException When not exactly one scope is given, or it holds more than MAX_FILES files.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function readableFileIds(array $objectIds, ?int $folderId, array $fileIds): array {
 		$given = (int) ($objectIds !== []) + (int) ($folderId !== null) + (int) ($fileIds !== []);

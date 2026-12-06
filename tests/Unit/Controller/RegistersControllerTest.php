@@ -173,8 +173,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testIndexReturnsRegisters(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->registerService->method('findAll')->willReturn([$register]);
@@ -198,8 +197,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsRegister(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$register = new Register();
 
 		// Authenticated caller (setUp default) — the read-visibility guard does not apply.
 		$this->request->method('getParam')->willReturn([]);
@@ -458,8 +456,7 @@ class RegistersControllerTest extends TestCase {
 		$register = $this->createRealRegister(1, 'Test');
 		$this->registerService->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Schema']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->registerMapper->method('getSchemasByRegisterId')->willReturn([$schema]);
 
@@ -1051,8 +1048,7 @@ class RegistersControllerTest extends TestCase {
 		]);
 		$this->registerService->method('findAll')->willReturn([$register]);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 10, 'title' => 'Schema A']);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->schemaMapper->method('find')->willReturn($schema);
 		// Return empty counts — schema 10 is not in the map
@@ -1369,7 +1365,7 @@ class RegistersControllerTest extends TestCase {
 
 	public function testImportCsvWithSchemaSuccess(): void {
 		$register = $this->createRealRegister(1, 'Test');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 
 		$this->request->method('getUploadedFile')->willReturn([
 			'name' => 'data.csv',
@@ -2317,7 +2313,7 @@ class RegistersControllerTest extends TestCase {
 		$schema = new \OCA\OpenRegister\Db\Schema();
 		$schema->setSlug('zaak');
 
-		$this->registerMapper->method('find')->willReturn($this->createMock(Register::class));
+		$this->registerMapper->method('find')->willReturn(new Register());
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$this->exportService->expects($this->once())
@@ -2364,7 +2360,7 @@ class RegistersControllerTest extends TestCase {
 	public function testRollbackImportSoftDeletesTheJobsObjectsForAnAdmin(): void {
 		$this->stubParams(['importJobId' => 'job-1']);
 
-		$auditRow = $this->createMock(\OCA\OpenRegister\Db\AuditTrail::class);
+		$auditRow = new \OCA\OpenRegister\Db\AuditTrail();
 		$this->auditTrailMapper->method('findByImportJobId')->willReturn([$auditRow]);
 
 		$this->importService->expects($this->once())
@@ -2509,7 +2505,7 @@ class RegistersControllerTest extends TestCase {
 	 * the register's block decides, is refused naming it; a schema with its own
 	 * block is not judged, because the register's block does not reach it.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterBlockBeyondTheEditorsRightsIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2530,7 +2526,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A register edit within the editor's rights is stored as before.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterGrantWithinTheEditorsRightsIsStored(): void {
 		$this->editorHolds(actions: ['read', 'update']);
@@ -2546,7 +2542,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * A manager cannot hand on manage through the register block either.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterManagerCannotGrantManage(): void {
 		$this->editorHolds(actions: ['read', 'update', 'manage']);
@@ -2564,7 +2560,7 @@ class RegistersControllerTest extends TestCase {
 	 * With no schema the register decides, a new grant cannot be shown to be
 	 * within the editor's rights and is refused, naming the register.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testARegisterGrantWithNoSchemaToJudgeIsRefused(): void {
 		$this->editorHolds(actions: ['read', 'update', 'delete']);
@@ -2581,7 +2577,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An unchanged block, and an administrator's edit, are not judged.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnUnchangedBlockAndAnAdministratorsEditAreNotJudged(): void {
 		$this->editorHolds(actions: []);
@@ -2596,7 +2592,7 @@ class RegistersControllerTest extends TestCase {
 	/**
 	 * An administrator may add any right through the register block.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	public function testAnAdministratorMayGrantBeyondTheRulesOnARegister(): void {
 		$this->editorHolds(actions: []);
@@ -2608,6 +2604,64 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller->update(1)->getStatus());
 		$this->assertSame([], $this->askedAbout);
 	}//end testAnAdministratorMayGrantBeyondTheRulesOnARegister()
+
+	/**
+	 * Adding a group to a role in the register's role matrix grants the role's actions, judged like a plain rule.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARegisterRoleAssignmentBeyondTheEditorsRightsIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 5, slug: 'publicatie')]);
+		$this->request->method('getParams')->willReturn(
+			[
+				'authorization' => ['manage' => ['admin'], 'read' => ['redactie'], 'roles' => ['editor' => ['stagiairs']]],
+				'configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]],
+			]
+		);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'publicatie', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARegisterRoleAssignmentBeyondTheEditorsRightsIsRefused()
+
+	/**
+	 * An action added to a role definition reaches every group the role is assigned to, here through a schema's own block.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleDefinitionThatGainsAnActionBeyondTheEditorsRightsIsRefused(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 6, slug: 'eigen', authorization: ['roles' => ['editor' => ['redactie']]])]);
+		$this->request->method('getParams')->willReturn(['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'delete']]]]]);
+		$this->registerService->expects($this->never())->method('updateFromArray');
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(403, $result->getStatus());
+		$this->assertSame([['register' => null, 'schema' => 'eigen', 'action' => 'delete']], $result->getData()['excess']);
+	}//end testARoleDefinitionThatGainsAnActionBeyondTheEditorsRightsIsRefused()
+
+	/**
+	 * A role definition that gains an action within the editor's rights, or a role assigned nowhere, is stored.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	public function testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored(): void {
+		$this->editorHolds(actions: ['read', 'update']);
+		$this->managedRegister(schemas: [$this->schemaFor(id: 6, slug: 'eigen', authorization: ['roles' => ['editor' => ['redactie']]])]);
+		$this->request->method('getParams')->willReturn(
+			['configuration' => ['roles' => [['name' => 'editor', 'actions' => ['read', 'update']], ['name' => 'nobody', 'actions' => ['delete']]]]]
+		);
+		$this->registerService->expects($this->once())->method('updateFromArray')->willReturn($this->createRealRegister(1, 'Woo'));
+
+		$result = $this->controller->update(1);
+
+		$this->assertSame(200, $result->getStatus());
+		$this->assertSame(['eigen:read', 'eigen:update'], $this->askedAbout);
+	}//end testARoleDefinitionWithinTheEditorsRightsOrAssignedNowhereIsStored()
 
 	/**
 	 * A signed-in non-administrator who holds these actions, through a real GrantCeiling.

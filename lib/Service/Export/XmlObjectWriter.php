@@ -101,7 +101,7 @@ final class XmlObjectWriter {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-system-must-support-structured-export-to-csv-excel-xlsx-json-xml-and-ods-formats
 	 */
 	public static function isElementName(string $name): bool {
-		return preg_match('/^[A-Za-z_][A-Za-z0-9._-]*$/', $name) === 1;
+		return preg_match('/^[A-Za-z_][A-Za-z0-9._-]*$/D', $name) === 1;
 	}//end isElementName()
 
 	/**

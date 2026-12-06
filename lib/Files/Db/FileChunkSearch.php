@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+ * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Searches the chunks of the given files only.
  *
- * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+ * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
  */
 class FileChunkSearch {
 
@@ -66,7 +66,7 @@ class FileChunkSearch {
 	 *
 	 * @return list<array{fileId: int, rank: float, text: string}> The matching chunks, best first.
 	 *
-	 * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public function searchFileChunks(string $words, array $fileIds, int $limit): array {
 		$ids   = self::fileIdList(fileIds: $fileIds);
@@ -105,7 +105,7 @@ class FileChunkSearch {
 	 *
 	 * @return list<int> The ids that have chunks.
 	 *
-	 * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public function fileIdsWithChunks(array $fileIds): array {
 		$ids = self::fileIdList(fileIds: $fileIds);
@@ -133,7 +133,7 @@ class FileChunkSearch {
 	 *
 	 * @return list<int> The ids.
 	 *
-	 * @spec openspec/changes/scoped-file-content-search/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
+	 * @spec openspec/specs/scoped-file-content-search/spec.md#requirement-an-app-can-search-the-content-of-the-files-one-user-may-read-req-sfcs-001
 	 */
 	public static function fileIdList(array $fileIds): array {
 		$ids = [];

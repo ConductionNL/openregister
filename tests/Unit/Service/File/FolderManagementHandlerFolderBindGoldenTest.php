@@ -39,6 +39,7 @@ use OCP\Files\NotFoundException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -307,9 +308,7 @@ class FolderManagementHandlerFolderBindGoldenTest extends TestCase {
 		];
 	}//end readValues()
 
-	/**
-	 * @dataProvider readValues
-	 */
+	#[DataProvider('readValues')]
 	public function testAutoCreateRecordsTheFolderAgainstTheValueRead(?string $read): void {
 		$register = new Register();
 		$register->setFolder('7');

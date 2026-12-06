@@ -62,6 +62,13 @@ final class MagicCrossTableScan {
 	public string $predicate = '';
 
 	/**
+	 * The uuids when the predicate is exactly `_uuid IN (uuids)`, so the object index may answer the locate.
+	 *
+	 * @var list<string>|null
+	 */
+	public ?array $uuids = null;
+
+	/**
 	 * The values one arm binds to the predicate's placeholders.
 	 *
 	 * @var array<int, mixed>

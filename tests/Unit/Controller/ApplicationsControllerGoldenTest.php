@@ -163,7 +163,7 @@ class ApplicationsControllerGoldenTest extends TestCase {
 	}
 
 	public function testCreateFailure(): void {
-		$this->request->method('getParams')->willReturn([]);
+		$this->request->method('getParams')->willReturn(['name' => 'App']);
 		$this->service->method('create')->willThrowException(new Exception('bad'));
 
 		$response = $this->controller->create();

@@ -42,7 +42,7 @@ final class GetObjectSources {
 	 *                                                            null leaves the read check to the caller.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
 	 */
 	public function __construct(
 		public readonly ObjectSourceRegistry $objectSourceRegistry,
@@ -63,7 +63,7 @@ final class GetObjectSources {
 	 *
 	 * @return bool True when the caller may not read the object.
 	 *
-	 * @spec openspec/changes/dbal-virtual-registers/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#requirement-read-access-parity-and-no-enumeration-oracle
 	 */
 	public function refusesRead(Schema $schema, ObjectEntity $object): bool {
 		if ($this->permissions === null) {

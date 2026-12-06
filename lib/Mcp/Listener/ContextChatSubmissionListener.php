@@ -67,6 +67,7 @@ use OCP\ContextChat\ContentItem;
 use OCP\ContextChat\IContentManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
+use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -252,7 +253,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
+	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-post-event-object-listeners-must-defer-heavy-work-through-the-existing-deferral-contract
 	 */
 	private function deferEvent(Event $event): void {
 		$object = null;
@@ -425,8 +426,10 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 		$userIds = [];
 		try {
 			$this->userManager->callForSeenUsers(
-				function ($user) use (&$userIds): void {
+				function (IUser $user) use (&$userIds): bool {
 					$userIds[] = $user->getUID();
+					// True keeps callForSeenUsers going; false would stop it.
+					return true;
 				}
 			);
 		} catch (Throwable $e) {
@@ -564,7 +567,7 @@ class ContextChatSubmissionListener implements IEventListener, ContextChatSubmis
 				continue;
 			}
 
-			$lines[] = $key . ': ' . $value;
+			$lines[] = $key . ': ' . (string) $value;
 		}
 
 		return implode(PHP_EOL, $lines);

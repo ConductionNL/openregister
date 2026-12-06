@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Controller;
 
 use DateTime;
 use DateTimeZone;
+use OCA\OpenRegister\Controller\Support\FlowLifecycleRefusalTrait;
 use OCA\OpenRegister\Controller\Support\FlowRunControllerServices;
 use OCA\OpenRegister\Db\AuditFlowAttributionInterface;
 use OCA\OpenRegister\Db\AuditTrail;
@@ -43,11 +44,14 @@ use OCA\OpenRegister\Db\FlowRunViewer;
 use OCA\OpenRegister\Exception\FlowSignalRefused;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Flow\FlowCaller;
+use OCA\OpenRegister\Service\Flow\FlowDeadEndInterface;
+use OCA\OpenRegister\Service\Flow\FlowLifecycleRefusedInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunnableGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignalInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSignals;
+use OCA\OpenRegister\Service\Flow\FlowUnattributedInterface;
 use OCA\OpenRegister\Service\Flow\RunSignal;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCP\AppFramework\Controller;
@@ -94,6 +98,8 @@ use Throwable;
  * several controllers would move the shared run guard into a second place.
  */
 class FlowRunController extends Controller {
+	use FlowLifecycleRefusalTrait;
+
 	/**
 	 * Reads runs.
 	 *
@@ -932,7 +938,18 @@ class FlowRunController extends Controller {
 			return $run;
 		}
 
-		$new = $this->runner->retry($run);
+		try {
+			// Acts as the caller: a run-share recipient retrying the owner's run
+			// must not get a run with the owner's rights.
+			$new = $this->runner->retry(run: $run, retriedBy: $this->callerUid());
+		} catch (FlowLifecycleRefusedInterface $refused) {
+			// A retry queues a real (non-test) run, so a flow with no published
+			// version refuses it. Uncaught, that was an HTML 500 hiding the reason.
+			return $this->lifecycleRefusal(refusal: $refused);
+		} catch (FlowDeadEndInterface | FlowUnattributedInterface $refused) {
+			return new JSONResponse(['error' => $refused->getMessage()], Http::STATUS_CONFLICT);
+		}
+
 		if ($new === null) {
 			// The source is not terminal — queued, running, or suspended. Retry
 			// is for finished runs; the others are already progressing.

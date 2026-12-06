@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
 /**
  * Read-only discovery of the provider declarations installed apps ship.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
  */
 class DeclaredProviderLoader {
 
@@ -85,7 +85,7 @@ class DeclaredProviderLoader {
 	 *
 	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declarations-are-discovered-from-shipped-app-config-only
 	 */
 	public function all(): array {
 		if ($this->cache !== null) {
@@ -113,7 +113,7 @@ class DeclaredProviderLoader {
 	 *
 	 * @return array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}|null
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-declared-providers-fail-closed-on-disable-uninstall-and-revocation
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-declared-providers-fail-closed-on-disable-uninstall-and-revocation
 	 */
 	public function get(string $identifier): ?array {
 		return ($this->all()[$identifier] ?? null);
@@ -155,6 +155,17 @@ class DeclaredProviderLoader {
 		}
 
 		$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" admits nothing: ' . $fileError);
+		return $this->poisoned(declarations: $declarations);
+	}//end loadApp()
+
+	/**
+	 * The declarations of a file with an invalid entry: none of them admits.
+	 *
+	 * @param array<string, array<string, mixed>> $declarations The file's declarations.
+	 *
+	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
+	 */
+	private function poisoned(array $declarations): array {
 		foreach (array_keys($declarations) as $identifier) {
 			$declarations[$identifier]['valid'] = false;
 			$declarations[$identifier]['lane'] = '';
@@ -164,7 +175,7 @@ class DeclaredProviderLoader {
 		}
 
 		return $declarations;
-	}//end loadApp()
+	}//end poisoned()
 
 	/**
 	 * The `providers` map an app declares, or null when it declares nothing readable.

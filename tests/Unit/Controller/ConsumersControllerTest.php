@@ -196,7 +196,7 @@ class ConsumersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/object-access-contract/spec.md#requirement-a-grant-is-validated-before-it-is-issued
+	 * @spec openspec/specs/object-access-contract/spec.md#requirement-a-grant-is-validated-before-it-is-issued
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusalReasons')]
 	public function testTheValidatorsReasonReachesTheCallerOnCreateAndUpdate(array $grant, string $reason): void {

@@ -30,7 +30,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 /**
  * Writes an audit report as a spreadsheet (entries and summary sheets) or as CSV (entries only).
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 final class AuditReportFile {
 	/**
@@ -54,7 +54,7 @@ final class AuditReportFile {
 	 *
 	 * @throws InvalidArgumentException When the format is not one of FORMATS.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
 	 */
 	public function write(array $report, string $format): array {
 		if (isset(self::FORMATS[$format]) === false) {
@@ -141,7 +141,7 @@ final class AuditReportFile {
 		$cells = [];
 		foreach (AuditReport::COLUMNS as $column) {
 			$value = (string)($entry[$column] ?? '');
-			if ($value !== '' && in_array($value[0], ['=', '+', '-', '@'], true) === true) {
+			if ($value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) === true) {
 				$value = "'".$value;
 			}
 

@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  * administrators to the group mappings. The default is the
  * minimally cleared corner: an unmapped principal is never widened by accident.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
  */
 final class ClearanceResolver {
 
@@ -54,7 +54,7 @@ final class ClearanceResolver {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 */
 	public function resolve(ClassificationScale $scale, ?string $principal, array $groups): string {
 		$best = null;
@@ -95,7 +95,7 @@ final class ClearanceResolver {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-principals-clearance-comes-from-declared-group-mappings
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-a-scale-may-bind-administrators-to-their-group-clearance
 	 */
 	public function forAdministrator(ClassificationScale $scale, array $groups=[], ?string $principal=null): string {

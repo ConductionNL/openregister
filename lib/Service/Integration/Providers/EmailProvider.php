@@ -37,7 +37,6 @@ use OCA\OpenRegister\Service\EmailLinkService;
 use OCA\OpenRegister\Notifications\Service\EmailServiceInterface;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCA\OpenRegister\Service\LinkTarget;
-use OCP\App\IAppManager;
 use OCP\IL10N;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -67,7 +66,6 @@ class EmailProvider extends AbstractIntegrationProvider {
 	 *
 	 * @param EmailServiceInterface $emailService Legacy service (list + search).
 	 * @param EmailLinkService $emailLinkService Tier-2 link-table service.
-	 * @param IAppManager $appManager NC app manager.
 	 * @param IL10N $l10n Localisation.
 	 *
 	 * @return void
@@ -75,7 +73,6 @@ class EmailProvider extends AbstractIntegrationProvider {
 	public function __construct(
 		private EmailServiceInterface $emailService,
 		private EmailLinkService $emailLinkService,
-		private IAppManager $appManager,
 		private IL10N $l10n,
 	) {
 	}//end __construct()

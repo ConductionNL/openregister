@@ -13,7 +13,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-drafts-owner-must-be-able-to-make-it-definitive-through-the-object-api
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -361,10 +362,10 @@ class ObjectDraftControllerTest extends TestCase {
 	/**
 	 * Spec scenario: every refusal keeps its error status and its body.
 	 *
-	 * @dataProvider refusals
 	 *
 	 * @param array<int, array<string, string>> $findings The findings.
 	 */
+	#[DataProvider('refusals')]
 	public function testARefusalKeepsItsStatus(string $reason, int $status, array $findings): void {
 		$this->signIn(uid: 'colleague');
 		$this->readableDraft();

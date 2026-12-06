@@ -196,8 +196,8 @@ class TransitionEngineGraphMovesTest extends TestCase {
 				$extras
 			),
 		];
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn(['x-openregister-lifecycle' => $annotation]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
 
 		$this->objectService->method('find')->willReturn($case);
 		$this->schemaMapper->method('find')->willReturn($schema);

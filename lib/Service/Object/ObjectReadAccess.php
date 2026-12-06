@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IUserSession;
  * across calls in one process, so the order is load-bearing rather than
  * stylistic.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInterface {
 
@@ -75,7 +75,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @return ObjectEntity|null The object, or null when it is not readable.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause::asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -188,7 +188,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @return Schema|null The schema.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function schemaById(string|int|null $schemaId): ?Schema {
 		if ($schemaId === null || $schemaId === '') {
@@ -229,7 +229,7 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 *
 	 * @return JSONResponse The refusal.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function notReadable(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'Object not found'], statusCode: 404);

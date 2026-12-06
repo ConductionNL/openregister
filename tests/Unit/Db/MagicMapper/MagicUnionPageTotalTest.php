@@ -66,6 +66,6 @@ class MagicUnionPageTotalTest extends TestCase {
 	 */
 	#[DataProvider('pages')]
 	public function testOnlyAShortFirstPageTellsTheTotal(array $query, int $rowCount, ?int $expected): void {
-		$this->assertSame(expected: $expected, actual: (new MagicUnionPage(query: $query, maxSize: 100))->totalOfShortFirstPage(rowCount: $rowCount));
+		$this->assertSame($expected, (new MagicUnionPage(query: $query, maxSize: 100))->totalOfShortFirstPage(rowCount: $rowCount));
 	}//end testOnlyAShortFirstPageTellsTheTotal()
 }//end class

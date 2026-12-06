@@ -1,5 +1,5 @@
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="show"
 		:name="t('openregister', 'Vectorize All Files')"
 		size="large"
@@ -135,7 +135,7 @@
 				@cancel="$emit('closing')"
 				@start="startVectorization" />
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>

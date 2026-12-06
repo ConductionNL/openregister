@@ -138,7 +138,7 @@ class DestructionCopyWriterTest extends TestCase {
 	/**
 	 * A sealed copy holds only what the sealer returned, under the sealed suffix.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testASealedCopyHoldsOnlyTheSealedBytes(): void {
 		$sealer = $this->createMock(CopySealerInterface::class);
@@ -159,7 +159,7 @@ class DestructionCopyWriterTest extends TestCase {
 	/**
 	 * A sealer that fails leaves no file, and the failure names the location.
 	 *
-	 * @spec openspec/changes/exchange-encrypted-instance-export/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-copy-before-a-destruction-can-be-required-to-be-encrypted
 	 */
 	public function testAFailedSealWritesNothingAndNamesTheLocation(): void {
 		$sealer = $this->createMock(CopySealerInterface::class);

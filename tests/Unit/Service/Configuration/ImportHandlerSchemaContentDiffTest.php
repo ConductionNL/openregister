@@ -337,7 +337,7 @@ class ImportHandlerSchemaContentDiffTest extends TestCase {
 			],
 		];
 
-		$this->assertTrue(condition: $this->differs(data: $data, existing: $existing));
+		$this->assertTrue($this->differs(data: $data, existing: $existing));
 
 	}//end testAddedPartyKindDiffers()
 
@@ -356,7 +356,7 @@ class ImportHandlerSchemaContentDiffTest extends TestCase {
 
 		$data = ['properties' => ['naam' => ['type' => 'string']], 'configuration' => $configuration];
 
-		$this->assertFalse(condition: $this->differs(data: $data, existing: $existing));
+		$this->assertFalse($this->differs(data: $data, existing: $existing));
 
 	}//end testSamePartyVocabularyDoesNotDiffer()
 }//end class

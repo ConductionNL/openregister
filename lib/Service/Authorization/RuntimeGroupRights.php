@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IAppConfig;
  * under `runtime_group_rights_<app>`, the same shape the import stores its
  * declared rights in, so the reconciler can read both alike.
  *
- * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
  */
 final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 
@@ -68,11 +68,11 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 *
 	 * @throws InvalidArgumentException When the app id, kind or slug is unusable.
 	 *
-	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
 	public function declare(string $appId, string $kind, string $slug, array $authorization): void {
 		$slug = strtolower(trim($slug));
-		if (preg_match('/^[a-z0-9_.-]+$/', $appId) !== 1 || isset(self::KINDS[$kind]) === false || $slug === '') {
+		if (preg_match('/^[a-z0-9_.-]+$/D', $appId) !== 1 || isset(self::KINDS[$kind]) === false || $slug === '') {
 			throw new InvalidArgumentException('A runtime group-rights declaration needs an app id, a kind (schema or register) and a slug');
 		}
 
@@ -102,7 +102,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 *
 	 * @return array{schemas: array<string, array<string, list<mixed>>>, registers: array<string, array<string, list<mixed>>>}
 	 *
-	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
 	public function forApp(string $appId): array {
 		$decoded = json_decode($this->appConfig->getValueString('openregister', self::PREFIX . $appId, ''), true);
@@ -140,7 +140,7 @@ final class RuntimeGroupRights implements RuntimeGroupRightsInterface {
 	 *
 	 * @return array<string, array<string, array<string, list<mixed>>>> The rights to reconcile against.
 	 *
-	 * @spec openspec/changes/runtime-projected-group-rights/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-rules-an-app-projects-at-runtime-are-declared-rights-req-rpg-001
 	 */
 	public function addTo(string $appId, array $rights, array $managed): array {
 		$runtime = $this->forApp(appId: $appId);

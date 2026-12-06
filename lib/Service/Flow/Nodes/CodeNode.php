@@ -52,7 +52,14 @@ use UnexpectedValueException;
  *
  * @spec openspec/changes/flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-a-code-step-runs-authored-javascript-outside-nextcloud
  */
-class CodeNode extends LogicNodeBase implements IFlowNode, CodeNodeInterface, IFlowNodeConfigKeys, IFlowNodeTaxonomy, IFlowNodeRequiresRight, IFlowNodeRuntime {
+class CodeNode extends LogicNodeBase implements
+	IFlowNode,
+	CodeNodeInterface,
+	IFlowNodeConfigKeys,
+	IFlowNodeTaxonomy,
+	IFlowNodeRequiresRight,
+	IFlowNodeRuntime
+{
 
 	/**
 	 * The only language so far.
@@ -369,7 +376,7 @@ class CodeNode extends LogicNodeBase implements IFlowNode, CodeNodeInterface, IF
 	 *
 	 * @return string The BPMN kind.
 	 *
-	 * @spec openspec/changes/flow-node-taxonomy/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#requirement-a-node-declares-a-semantic-kind-drawn-from-bpmn
 	 */
 	public function getKind(): string {
 		return IFlowNodeTaxonomy::KIND_SCRIPT_TASK;
@@ -435,7 +442,7 @@ class CodeNode extends LogicNodeBase implements IFlowNode, CodeNodeInterface, IF
 	 */
 	private static function isPublicHostName(string $host): bool {
 		$host = strtolower($host);
-		if (preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $host) !== 1) {
+		if (preg_match('/^(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/D', $host) !== 1) {
 			return false;
 		}
 

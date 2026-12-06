@@ -49,7 +49,7 @@ class CommentNoteRowTest extends TestCase {
 		);
 
 		$this->assertSame(
-			expected: [
+			[
 				'id' => '7',
 				'message' => 'Bellen met Esther',
 				'objectId' => 'case-1',
@@ -58,7 +58,7 @@ class CommentNoteRowTest extends TestCase {
 				'schemaId' => 50,
 				'created' => '2026-12-04T09:30:00+00:00',
 			],
-			actual: $row
+			$row
 		);
 	}//end testANoteOnAFoundObject()
 
@@ -70,10 +70,10 @@ class CommentNoteRowTest extends TestCase {
 	public function testANoteOnAMissingObject(): void {
 		$row = (new CommentNoteRow())->project(comment: ['id' => 8, 'object_id' => 'gone', 'creation_timestamp' => 'not a date'], object: null);
 
-		$this->assertSame(expected: '', actual: $row['objectTitle']);
-		$this->assertSame(expected: '', actual: $row['message']);
-		$this->assertNull(actual: $row['registerId']);
-		$this->assertNull(actual: $row['schemaId']);
-		$this->assertNull(actual: $row['created']);
+		$this->assertSame('', $row['objectTitle']);
+		$this->assertSame('', $row['message']);
+		$this->assertNull($row['registerId']);
+		$this->assertNull($row['schemaId']);
+		$this->assertNull($row['created']);
 	}//end testANoteOnAMissingObject()
 }//end class

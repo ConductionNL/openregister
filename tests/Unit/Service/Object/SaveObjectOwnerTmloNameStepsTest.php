@@ -32,8 +32,12 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
+use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\TmloService;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -120,7 +124,15 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 			$hydration->method('hydrateObjectMetadata')->willThrowException(new Exception('no name field'));
 		}
 
-		$reflection->getProperty('metaHydrationHandler')->setValue($handler, $hydration);
+		$reflection->getProperty('properties')->setValue(
+			$handler,
+			new SaveObjectPropertyHandlers(
+				metaHydrationHandler: $hydration,
+				filePropertyHandler: $this->createMock(originalClassName: FilePropertyHandler::class),
+				linkedEntityHandler: $this->createMock(originalClassName: LinkedEntityPropertyHandler::class),
+				computedFieldHandler: $this->createMock(originalClassName: ComputedFieldHandler::class)
+			)
+		);
 		$cache = $this->createMock(CacheHandler::class);
 		$cache->method('setObjectName')->willReturnCallback(
 			function ($identifier, string $name, ?string $organisation = null): void {

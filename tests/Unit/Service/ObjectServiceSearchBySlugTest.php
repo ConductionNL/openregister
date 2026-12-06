@@ -243,7 +243,7 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 		$this->queryHandler
 			->expects($this->once())
 			->method('searchObjects')
-			->with($this->anything(), $this->equalTo(value: true), $this->equalTo(value: true))
+			->with($this->anything(), $this->equalTo(true), $this->equalTo(true))
 			->willReturn([]);
 
 		$this->service->searchObjectsBySlug(
@@ -251,7 +251,7 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 			[]
 		);
 
-		$this->assertSame(expected: [['filinq', true, true], ['filinq', true, false]], actual: $lookups);
+		$this->assertSame([['filinq', true, true], ['filinq', true, false]], $lookups);
 
 	}//end testTheRegisterIsFoundAcrossOrganisationsAndTheObjectsStayScoped()
 
@@ -275,7 +275,7 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 		$this->registerMapper
 			->expects($this->once())
 			->method('find')
-			->with($this->equalTo(value: 'filinq'), $this->equalTo(value: true), $this->equalTo(value: true))
+			->with($this->equalTo('filinq'), $this->equalTo(true), $this->equalTo(true))
 			->willReturn($own);
 		$this->schemaMapper->method('findBySlugInIds')->willReturn($schema);
 
@@ -284,8 +284,8 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 			->method('searchObjects')
 			->with(
 				$this->callback(static fn (array $query): bool => ($query['@self']['register'] ?? null) === 31),
-				$this->equalTo(value: true),
-				$this->equalTo(value: true)
+				$this->equalTo(true),
+				$this->equalTo(true)
 			)
 			->willReturn([]);
 
@@ -306,7 +306,7 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 		$this->registerMapper
 			->expects($this->once())
 			->method('find')
-			->with($this->equalTo(value: 'ghost-register'), $this->equalTo(value: true), $this->equalTo(value: false))
+			->with($this->equalTo('ghost-register'), $this->equalTo(true), $this->equalTo(false))
 			->willThrowException(new DoesNotExistException('not found'));
 		$this->queryHandler->expects($this->never())->method('searchObjects');
 
@@ -475,13 +475,13 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 		$this->registerMapper
 			->expects($this->once())
 			->method('find')
-			->with($this->equalTo(value: 'document'))
+			->with($this->equalTo('document'))
 			->willReturn($register);
 
 		$this->schemaMapper
 			->expects($this->once())
 			->method('findBySlugInIds')
-			->with($this->equalTo(value: 'anonymizationLink'), $this->equalTo(value: [9173, 9174, 9177]))
+			->with($this->equalTo('anonymizationLink'), $this->equalTo([9173, 9174, 9177]))
 			->willReturn($own);
 
 		// The global resolver would answer 5084; it must not be asked.
@@ -502,8 +502,8 @@ class ObjectServiceSearchBySlugTest extends TestCase {
 		$this->service->searchObjectsBySlug(target: new RegisterSchemaSlugs(register: 'document', schema: 'anonymizationLink'), filters: []);
 
 		$this->assertSame(
-			expected: ['register' => 6, 'schema' => 9177],
-			actual: array_intersect_key(($searched ?? []), ['register' => true, 'schema' => true])
+			['register' => 6, 'schema' => 9177],
+			array_intersect_key(($searched ?? []), ['register' => true, 'schema' => true])
 		);
 
 	}//end testDocumentRegisterResolvesItsOwnAnonymizationLinkSchema()

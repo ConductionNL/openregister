@@ -49,15 +49,25 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 class LifecycleTransitionResolver implements LifecycleTransitionResolverInterface {
 
 	/**
+	 * Which objects are being moved off their transitions, and for which app.
+	 *
+	 * @var LifecycleOffEdgeMarks
+	 */
+	private readonly LifecycleOffEdgeMarks $offEdge;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LifecycleActionContext $context The named action being performed, if any.
+	 * @param LifecycleActionContext     $context The named action being performed, if any.
+	 * @param LifecycleOffEdgeMarks|null $offEdge The moves off the transitions in flight; the container shares one.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly LifecycleActionContext $context,
+		?LifecycleOffEdgeMarks $offEdge=null,
 	) {
+		$this->offEdge = ($offEdge ?? new LifecycleOffEdgeMarks());
 	}//end __construct()
 
 	/**
@@ -162,4 +172,17 @@ class LifecycleTransitionResolver implements LifecycleTransitionResolverInterfac
 	public function namesTransition(string $uuid): bool {
 		return $this->context->declaredFor(uuid: $uuid) !== null;
 	}//end namesTransition()
+
+	/**
+	 * Whether the write of this object in flight is a move off the declared transitions an app asked for.
+	 *
+	 * @param string $uuid The object's uuid.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function movesOffTheEdges(string $uuid): bool {
+		return $this->offEdge->appFor(uuid: $uuid) !== null;
+	}//end movesOffTheEdges()
 }//end class

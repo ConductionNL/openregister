@@ -1,0 +1,384 @@
+{
+  "info": {
+    "name": "OpenRegister e-Depot transfers",
+    "description": "openspec/changes/archival-transfer-hardening task 5.2: transfer#index, transfer#show and transfer#create over real persisted lists. Run tests/e2e/workflows/archival-transfer-hardening.seed.py first (with edepot-stand-in.py listening) and pass its OR_EDEPOT_ZIP_FIXTURE as completed_list and OR_EDEPOT_REVIEW_FIXTURE as review_list.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "transfer#index lists the persisted lists",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "const ids = body.results.map((l) => l.uuid);",
+              "pm.test('the total counts the results', () => pm.expect(body.total).to.equal(body.results.length));",
+              "pm.test('the completed list is listed', () => pm.expect(ids).to.include(pm.variables.get('completed_list')));",
+              "pm.test('the list in review is listed', () => pm.expect(ids).to.include(pm.variables.get('review_list')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transfer#show returns the completed list with its attempt",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('it is the requested list', () => pm.expect(body.uuid).to.equal(pm.variables.get('completed_list')));",
+              "pm.test('it completed', () => pm.expect(body.status).to.equal('completed'));",
+              "pm.test('one attempt, completed, with no error', () => { pm.expect(body.attempts.length).to.equal(1); pm.expect(body.attempts[0].outcome).to.equal('completed'); pm.expect(body.attempts[0]).to.not.have.property('error'); });",
+              "pm.test('the references carry integer ids', () => body.objectReferences.forEach((r) => { pm.expect(r.register).to.be.a('number'); pm.expect(r.schema).to.be.a('number'); }));",
+              "pm.test('every object was accepted with an ingest reference', () => Object.values(body.transferResult.objectResults).filter((r) => r.accepted).forEach((r) => pm.expect(r.reference).to.match(/^EDEPOT-/)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers/{{completed_list}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers",
+            "{{completed_list}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transfer#show of an unknown list is 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers/00000000-0000-4000-8000-000000000000",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers",
+            "00000000-0000-4000-8000-000000000000"
+          ]
+        }
+      }
+    },
+    {
+      "name": "transfer#create without a list is 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create of an unknown list is 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\": \"00000000-0000-4000-8000-000000000000\"}"
+        }
+      }
+    },
+    {
+      "name": "transfer#create of a list in review is refused",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409', () => pm.response.to.have.status(409));",
+              "pm.test('it says the list must be approved', () => pm.expect(pm.response.json().status).to.equal('in_review'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"transferListUuid\": \"{{review_list}}\"}"
+        }
+      }
+    },
+    {
+      "name": "the refused list stays in review with no attempt",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('still in review', () => pm.expect(body.status).to.equal('in_review'));",
+              "pm.test('nothing was attempted', () => pm.expect(body.attempts).to.eql([]));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/index.php/apps/openregister/api/transfers/{{review_list}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "index.php",
+            "apps",
+            "openregister",
+            "api",
+            "transfers",
+            "{{review_list}}"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin"
+    },
+    {
+      "key": "completed_list",
+      "value": ""
+    },
+    {
+      "key": "review_list",
+      "value": ""
+    }
+  ]
+}

@@ -110,10 +110,8 @@ class NotifyPushEndToEndTest extends TestCase {
 		 */
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		// Register::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$register = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$register->method('getSlug')->willReturn('e2e-register');
+		$register = new \OCA\OpenRegister\Db\Register();
+		$register->setSlug('e2e-register');
 		$registerMapper->method('find')->willReturn($register);
 
 		/*
@@ -121,10 +119,8 @@ class NotifyPushEndToEndTest extends TestCase {
 		 */
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		// Schema::getSlug() is a magic @method — use getMockBuilder with addMethods().
-		$schema = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schema->method('getSlug')->willReturn('e2e-schema');
+		$schema = new \OCA\OpenRegister\Db\Schema();
+		$schema->setSlug('e2e-schema');
 		$schemaMapper->method('find')->willReturn($schema);
 
 		NotifyPushListener::resetStaticState();

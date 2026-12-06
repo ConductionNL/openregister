@@ -26,7 +26,6 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
-use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -163,7 +162,7 @@ class EmailsControllerGoldenTest extends TestCase
             new EmailsControllerServices(
                 new EmailsDomain($emailService, $links),
                 new EmailsObjectAccess($objectService, $permissions),
-                new EmailsPlatform($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class))
+                new EmailsPlatform($this->createMock(LoggerInterface::class))
             )
         );
     }

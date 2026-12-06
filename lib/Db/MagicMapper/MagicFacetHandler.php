@@ -63,6 +63,8 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use DateTimeImmutable;
+use ValueError;
 
 /**
  * Faceting and aggregation handler for MagicMapper dynamic tables
@@ -138,13 +140,6 @@ class MagicFacetHandler {
 	 * @var array
 	 */
 	private array $facetCache = [];
-
-	/**
-	 * In-memory cache for UUID to label mappings (batch-resolved).
-	 *
-	 * @var array
-	 */
-	private array $uuidLabelCache = [];
 
 	/**
 	 * In-memory cache for field-level label maps (persistent across searches).
@@ -2308,12 +2303,12 @@ class MagicFacetHandler {
 		$startMonth = (((int)$matches[2] - 1) * 3) + 1;
 		$endMonth = $startMonth + 2;
 		if (checkdate($endMonth, 1, $year) === false) {
-			throw new \ValueError('Invalid date');
+			throw new ValueError('Invalid date');
 		}
 
 		return [
 			'from' => sprintf('%04d-%02d-01', $year, $startMonth),
-			'to' => (new \DateTimeImmutable(sprintf('%04d-%02d-01', $year, $endMonth)))->format('Y-m-t'),
+			'to' => (new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $endMonth)))->format('Y-m-t'),
 		];
 	}//end quarterBounds()
 
@@ -2875,7 +2870,7 @@ class MagicFacetHandler {
 	}//end logLabelsResolved()
 
 	/**
-	 * Keep resolved labels in the lookup, the uuid and field caches and the distributed cache.
+	 * Keep resolved labels in the lookup, the field cache and the distributed cache.
 	 *
 	 * @param FacetLabelLookup      $lookup        The lookup.
 	 * @param array<string, string> $batchedLabels Labels keyed by uuid.
@@ -2886,7 +2881,6 @@ class MagicFacetHandler {
 	 */
 	private function keepResolvedLabels(FacetLabelLookup $lookup, array $batchedLabels): void {
 		foreach ($batchedLabels as $uuid => $label) {
-			$this->uuidLabelCache[$uuid] = $label;
 			$lookup->result[$uuid] = $label;
 		}
 

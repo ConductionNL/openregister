@@ -40,7 +40,7 @@ use Throwable;
  * the gate's answer to "could not scan" is a refusal, and a refusal needs no
  * exception to happen.
  *
- * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+ * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
  */
 class AntivirusScannerAdapter implements AntivirusScannerInterface {
 
@@ -93,7 +93,7 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 	 *
 	 * @return AntivirusScan
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	public function scan(string $name, string $bytes): AntivirusScan {
 		if ($this->apps->isEnabledForAnyone(self::APP) === false) {
@@ -128,7 +128,7 @@ class AntivirusScannerAdapter implements AntivirusScannerInterface {
 	 *
 	 * @return object
 	 *
-	 * @spec openspec/changes/upload-malware-scan/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
+	 * @spec openspec/specs/file-actions/spec.md#requirement-every-upload-is-scanned-by-files_antivirus-and-without-it-nothing-is-accepted-req-ums-001
 	 */
 	private function scanner(string $name, int $size): object {
 		return $this->container->get(self::FACTORY)->getScanner($name, $size);

@@ -23,7 +23,7 @@ const PRESENTATION_PATHS = ['kanban.groupByField', 'calendar.dateField', 'calend
  *
  * @param {string} message The server's refusal message.
  * @return {object} The errors by picker path.
- * @spec openspec/changes/saved-view-presentation-picker/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-the-view-editor-sets-a-views-presentation-req-view-pres-06
  */
 export function presentationErrorsFrom(message) {
 	const errors = {}
@@ -40,7 +40,7 @@ export function presentationErrorsFrom(message) {
  *
  * @param {Error} error What went wrong.
  * @return {string|null} The message.
- * @spec openspec/changes/saved-view-presentation-picker/tasks.md#2.2
+ * @spec openspec/changes/archive/2026-12-05-saved-view-presentation-picker/tasks.md#2.2
  */
 export function saveFailureMessage(error) {
 	return error?.body?.error || error?.response?.data?.error || error?.message || null

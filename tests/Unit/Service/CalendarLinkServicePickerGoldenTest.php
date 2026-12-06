@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -89,9 +90,7 @@ class CalendarLinkServicePickerGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testPickerGolden(string $uri, ?int $limit, ?string $after): void {
 		$warnings = [];
 		$dav = $this->createMock(CalDavBackend::class);

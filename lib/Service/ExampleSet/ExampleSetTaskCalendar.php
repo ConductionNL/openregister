@@ -83,10 +83,12 @@ class ExampleSetTaskCalendar {
 		}
 
 		try {
-			/** @var CalDavBackend $caldav */
-			$caldav = $this->container->get(CalDavBackend::class);
-			/** @var VtodoCalendarLocator $locator */
-			$locator   = $this->container->get(VtodoCalendarLocator::class);
+			$caldav  = $this->container->get(CalDavBackend::class);
+			$locator = $this->container->get(VtodoCalendarLocator::class);
+			if ($caldav instanceof CalDavBackend === false || $locator instanceof VtodoCalendarLocator === false) {
+				return false;
+			}
+
 			$principal = 'principals/users/'.$uid;
 			foreach ($caldav->getCalendarsForUser($principal) as $calendar) {
 				// A calendar that takes tasks is there; a Personal calendar that does not is the account's choice.

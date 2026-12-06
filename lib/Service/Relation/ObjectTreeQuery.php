@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * A tree query: the object to walk from, which way to walk, how deep, and which properties each node carries.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class ObjectTreeQuery {
 	/**
@@ -38,7 +38,7 @@ final class ObjectTreeQuery {
 	 * @param int|null $depth     The depth asked for; null means the declared bound.
 	 * @param string[] $fields    Object properties to copy onto each node, after the read-side redaction.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $root,

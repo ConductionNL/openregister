@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  * reply threads on, so every column the resolver and the e-mails list read is pinned here
  * (reply-threading-by-headers 1.3, 3.1).
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 #[CoversClass(OutboundMailLinkWriter::class)]
 #[UsesClass(EmailLink::class)]

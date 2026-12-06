@@ -1,16 +1,14 @@
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
-		name="Confirm Rebase Operation"
+		:name="t('openregister', 'Confirm rebase')"
 		@closing="$emit('closing')">
 		<div class="rebase-dialog-content">
-			<h3>⚠️ Confirm Rebase Operation</h3>
+			<h3>⚠️ {{ t('openregister', 'Confirm rebase') }}</h3>
 			<p>
-				This operation will recalculate deletion times for all objects and
-				logs based on current retention settings. It will also assign default
-				owners and organizations to objects that don't have them assigned.
+				{{ t('openregister', 'This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.') }}
 			</p>
-			<p><strong>This operation may take some time to complete.</strong></p>
+			<p><strong>{{ t('openregister', 'This operation may take some time to complete.') }}</strong></p>
 
 			<SettingsDialogActions
 				:busy="rebasing"
@@ -22,23 +20,27 @@
 				</template>
 			</SettingsDialogActions>
 		</div>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import Refresh from 'vue-material-design-icons/Refresh.vue'
 import SettingsDialogActions from './SettingsDialogActions.vue'
 
 export default {
 	name: 'RebaseConfirmationDialog',
-	components: { NcDialog, Refresh, SettingsDialogActions },
+	components: { CnDialog, Refresh, SettingsDialogActions },
 	props: {
 		open: { type: Boolean, required: true },
 		rebasing: { type: Boolean, default: false },
 	},
 
 	emits: ['closing', 'confirm'],
+	methods: {
+		t,
+	},
 }
 </script>
 

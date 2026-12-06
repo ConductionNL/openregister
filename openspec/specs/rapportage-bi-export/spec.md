@@ -261,7 +261,7 @@ Aggregation query results and generated report files MUST be cached to avoid red
 
 #### Scenario: Cache aggregation query results
 - **GIVEN** an aggregation query on schema `meldingen` with 50,000 objects takes 2 seconds
-- **WHEN** the same query is repeated within the cache TTL (default: 5 minutes)
+- **WHEN** the same query is repeated within the cache TTL (60 seconds, the aggregation cache's TTL set by the aggregations-backend-native capability; every create, update, delete and transition evicts sooner)
 - **THEN** the cached result MUST be returned in under 50ms
 - **AND** the response MUST include a `X-Cache: HIT` header
 
@@ -371,6 +371,59 @@ External BI tools (Power BI, Tableau, Looker, Metabase) MUST be able to integrat
 - **AND** the Content-Type MUST be `application/x-ndjson`
 - **AND** the response MUST stream without buffering the full dataset in memory
 
+### Requirement: The system MUST provide an OData v4 endpoint for external BI tool integration
+An OData v4 compatible endpoint MUST be available for integration with Power BI, Tableau, QlikView, and other BI tools that support OData data sources. The endpoint SHALL translate OData query parameters (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`) to OpenRegister's internal query format using `MagicSearchHandler` as the backend.
+
+#### Scenario: Connect Power BI to OData endpoint
+- **GIVEN** the OData endpoint is configured for register `zaken` with schema `meldingen`
+- **WHEN** Power BI connects to `GET /api/odata/{register}/{schema}` with OData query parameters
+- **THEN** the endpoint MUST return an OData v4 JSON response with `@odata.context`, `@odata.count`, and `value` array
+- **AND** the endpoint MUST support `$filter`, `$select`, `$orderby`, `$top`, `$skip`, and `$count` parameters
+- **AND** the OData service document at `GET /api/odata/` MUST list all available register-schema pairs as entity sets
+
+#### Scenario: OData authentication and RBAC
+- **GIVEN** an OData endpoint request with Basic Auth credentials
+- **WHEN** the credentials map to user `medewerker-1`
+- **THEN** the endpoint MUST enforce the same RBAC rules as the REST API
+- **AND** schemas the user cannot access MUST NOT appear in the service document
+- **AND** property-level RBAC MUST filter the `$select` results
+
+#### Scenario: OData pagination for large datasets
+- **GIVEN** schema `meldingen` contains 50,000 objects
+- **WHEN** Power BI requests the first page without `$top`
+- **THEN** the endpoint MUST return a default page size of 100 objects
+- **AND** include `@odata.nextLink` for the next page
+- **AND** Power BI MUST be able to follow `@odata.nextLink` to retrieve all pages
+
+#### Scenario: OData filter translation
+- **GIVEN** Power BI sends `$filter=status eq 'nieuw' and created gt 2026-01-01`
+- **WHEN** the OData controller parses the filter
+- **THEN** it MUST translate to the equivalent OpenRegister query: `{"status": "nieuw", "@self.created>": "2026-01-01"}`
+- **AND** execute the query via `ObjectService::searchObjects()` with RBAC enforcement
+
+### Requirement: The system MUST support API access for external BI tools beyond OData
+For BI tools that do not support OData (or prefer REST/JDBC), the existing REST API MUST support query parameters that enable efficient data extraction: cursor-based pagination for full data sync, `_fields` parameter for column selection, `_format` parameter for response format (JSON, CSV, JSONL), and `If-Modified-Since` headers for incremental sync.
+
+#### Scenario: Full data sync with cursor pagination
+- **GIVEN** an external ETL tool needs to sync all 50,000 `meldingen` objects
+- **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000&_cursor=<last_uuid>` repeatedly
+- **THEN** each page MUST return 1000 objects sorted by a stable cursor (UUID or internal ID)
+- **AND** the response MUST include `_nextCursor` for the next page
+- **AND** the full sync MUST complete without missing or duplicating objects
+
+#### Scenario: Incremental sync with If-Modified-Since
+- **GIVEN** an ETL tool last synced at 2026-03-18T00:00:00Z
+- **WHEN** it sends `GET /api/objects/{register}/{schema}?_limit=1000` with header `If-Modified-Since: 2026-03-18T00:00:00Z`
+- **THEN** the response MUST include only objects created or updated after the specified timestamp
+- **AND** deleted objects MUST be indicated with `_includeDeleted=true` parameter support
+
+#### Scenario: JSONL format for streaming to data pipelines
+- **GIVEN** a data pipeline tool requests `GET /api/objects/{register}/{schema}?_format=jsonl&_limit=999999`
+- **WHEN** the response is generated
+- **THEN** each line MUST be a complete JSON object (JSON Lines format per RFC 7464)
+- **AND** the Content-Type MUST be `application/x-ndjson`
+- **AND** the response MUST stream without buffering the full dataset in memory
+
 ### Requirement: Server-side report rendering MUST resolve widget data then dispatch to a pluggable format writer
 
 The system MUST render a dashboard object into downloadable bytes via a
@@ -455,7 +508,10 @@ which the reports endpoint answers with HTTP 501 `office_server_required`.
   - HTTP entry point: `POST /api/reports/{id}/render?format=…`.
 - **Scheduled rendering**: [`ReportRenderJob`](../../../lib/BackgroundJob/ReportRenderJob.php) daily TimedJob walks every dashboard, evaluates `schedule.active` + `schedule.intervalSec` against `lastRenderedAt`, renders to the configured `delivery.format`, and writes to the dashboard's Files folder via `IRootFolder`. Operator kill switch: `rapportage_scheduled_renders_enabled` app-config flag.
 - **Phase 3 templates**: [`lib/Resources/RapportageSchemas/templates/woo.json`](../../../lib/Resources/RapportageSchemas/templates/woo.json) (Woo transparency) and [`lib/Resources/RapportageSchemas/templates/audit-trail.json`](../../../lib/Resources/RapportageSchemas/templates/audit-trail.json) (per-register/per-schema audit summary) are object-only configuration bundles operators import via `POST /api/configurations/import`.
-- **Out of scope**: OData v4 / ODBC endpoint — GraphQL covers the BI-tool integration use case via existing connectors for Power BI, Tableau, Looker, and Metabase. Operators with a strict OData requirement can run an OpenConnector mapping.
+- **OData v4**: [`ODataController`](../../../lib/Search/Controller/ODataController.php) over [`ODataService`](../../../lib/Search/Service/OData/ODataService.php) and [`ODataQueryTranslator`](../../../lib/Search/Service/OData/ODataQueryTranslator.php): `GET /api/odata` (service document), `/api/odata/$metadata` (CSDL) and `/api/odata/{register}/{schema}` (`$filter`, `$select`, `$orderby`, `$top`, `$skip`, `$count`, `@odata.nextLink`), read through `searchObjectsPaginated()` with RBAC, multi-tenancy, property rules and doelbinding. GraphQL stays available beside it.
+- **Sync and BI options on the object list**: [`ListingSyncParams`](../../../lib/Controller/Support/ListingSyncParams.php): `_cursor` / `_nextCursor` keyset paging by UUID, the `If-Modified-Since` header, and `_format=jsonl` (`application/x-ndjson`, streamed 500 rows at a time).
+- **Calculated metrics**: report template sections of type `metric` evaluate [`ReportMetricExpression`](../../../lib/Search/Service/Reporting/ReportMetricExpression.php); `DATEDIFF` is answered by [`ReportDateDifference`](../../../lib/Search/Service/Reporting/ReportDateDifference.php) over rows read by [`ReportRowReader`](../../../lib/Search/Service/Reporting/ReportRowReader.php).
+- **Woo transparency**: [`WooReportController`](../../../lib/Search/Controller/WooReportController.php) over [`WooComplianceReport`](../../../lib/Search/Service/Reporting/WooComplianceReport.php): `GET /api/reports/woo-compliance` (figures per TOOI category, the annual report through the report writers, and the publication package).
 
 ## Standards & References
 - **ISO 32000 (PDF specification)** — for PDF report generation

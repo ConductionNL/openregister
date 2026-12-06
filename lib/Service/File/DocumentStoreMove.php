@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use RuntimeException;
 /**
  * The move of an existing corpus into a new store.
  *
- * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+ * @spec openspec/specs/file-actions/spec.md
  *
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One move, kept in one place so its fail-closed order is readable.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
@@ -81,7 +81,7 @@ class DocumentStoreMove {
 	 * @param RegisterMapperInterface   $registers The registers to move.
 	 * @param DocumentStoreMovePlatform $platform  Files, app config, database, shares and tags.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function __construct(
 		private readonly DocumentStore $store,
@@ -104,7 +104,7 @@ class DocumentStoreMove {
 	 *
 	 * @throws RuntimeException When the target is missing, not a folder, or on the current root's storage.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function move(DocumentStoreMoveOptions $options): array {
 		$target = $this->targetRoot(options: $options);
@@ -137,7 +137,7 @@ class DocumentStoreMove {
 	 *
 	 * @return DocumentMoveOutcome
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function moveRegister(Register $register, Folder $target, bool $keepsVersions, DocumentStoreMoveOptions $options): DocumentMoveOutcome {
 		$registerId = (int)$register->getId();
@@ -206,7 +206,7 @@ class DocumentStoreMove {
 	 *
 	 * @return array{moved: array<int, int>, kinds: array<int, string>, pairs: list<array{0: Node, 1: Node}>, withoutVersions: array<int, int>}
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function copyRegister(
 		Register $register,
@@ -256,7 +256,7 @@ class DocumentStoreMove {
 	 *
 	 * @return int The shares recreated.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function recreateShares(array $pairs, DocumentMoveOutcome $outcome): int {
 		$plans = [];
@@ -304,7 +304,7 @@ class DocumentStoreMove {
 	 *
 	 * @return int The objects changed; 0 when the rewrite was rolled back.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function rewriteReferences(Register $register, array $copy, DocumentMoveOutcome $outcome): int {
 		$db = $this->platform->db;
@@ -340,7 +340,7 @@ class DocumentStoreMove {
 	 *
 	 * @return bool Whether the root switched.
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function switchRoot(string $target): bool {
 		foreach ($this->allRegisters() as $register) {
@@ -370,7 +370,7 @@ class DocumentStoreMove {
 	 *
 	 * @return array{deleted: bool, path: string|null, unmapped: list<string>}
 	 *
-	 * @spec openspec/changes/register-document-store/specs/file-actions/spec.md
+	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function purge(): array {
 		$path = $this->platform->appConfig->getValueString('openregister', self::MOVED_FROM_KEY, '');
@@ -526,8 +526,8 @@ class DocumentStoreMove {
 			}
 
 			$copy = $this->writeCopy(file: $file, parent: $parent, versions: $versions, run: $run);
-			$sha = self::sha256(stream: $file->fopen('r'));
-			if ($sha !== self::sha256(stream: $copy->fopen('r'))) {
+			$sha = DocumentStreamHash::sha256(stream: $file->fopen('r'));
+			if ($sha !== DocumentStreamHash::sha256(stream: $copy->fopen('r'))) {
 				throw new RuntimeException('the copy does not match its source (SHA-256)');
 			}
 
@@ -631,7 +631,7 @@ class DocumentStoreMove {
 		$versionRows = [];
 		foreach ($versions as $version) {
 			$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $copy, stream: $this->versions->read(version: $version));
-			$versionRows[] = ['time' => (int)$version->getTimestamp(), 'sha' => self::sha256(stream: $this->versions->read(version: $version))];
+			$versionRows[] = ['time' => (int)$version->getTimestamp(), 'sha' => DocumentStreamHash::sha256(stream: $this->versions->read(version: $version))];
 		}
 
 		$copy = $this->writeInto(parent: $parent, name: $file->getName(), copy: $copy, stream: $file->fopen('r'));
@@ -698,7 +698,8 @@ class DocumentStoreMove {
 		}
 
 		foreach ($source as $index => $version) {
-			if (self::sha256(stream: $this->versions->read(version: $version)) !== self::sha256(stream: $this->versions->read(version: $copied[$index]))) {
+			$sourceSha = DocumentStreamHash::sha256(stream: $this->versions->read(version: $version));
+			if ($sourceSha !== DocumentStreamHash::sha256(stream: $this->versions->read(version: $copied[$index]))) {
 				throw new RuntimeException(sprintf(
 					'the earlier version of %s does not match its source (SHA-256)',
 					(new DateTime())->setTimestamp((int)$version->getTimestamp())->format('c')
@@ -731,15 +732,40 @@ class DocumentStoreMove {
 			}
 
 			$outcome->files++;
-			$count = count($this->versions->versionsOf(file: $child));
+			$versions = $this->versions->versionsOf(file: $child);
+			$count = count($versions);
 			$outcome->versions += $count;
 			if ($count > 0 && $keepsVersions === false && $options->withoutVersions === false) {
 				$outcome->refuse(reason: sprintf('%s: has %d earlier versions and the target keeps none.', $child->getPath(), $count));
 			}
 
+			if ($keepsVersions === true) {
+				$this->surveyVersions(file: $child, versions: $versions, outcome: $outcome);
+			}
+
 			$this->surveyShares(node: $child, outcome: $outcome);
 		}
 	}//end survey()
+
+	/**
+	 * Name each earlier version a move would carry but cannot read, so the dry run shows it.
+	 *
+	 * @param File                $file     The file.
+	 * @param list<object>        $versions Its earlier versions.
+	 * @param DocumentMoveOutcome $outcome  Counts and refusals.
+	 *
+	 * @return void
+	 */
+	private function surveyVersions(File $file, array $versions, DocumentMoveOutcome $outcome): void {
+		foreach ($versions as $version) {
+			try {
+				$stream = $this->versions->read(version: $version);
+				fclose($stream);
+			} catch (\Throwable $e) {
+				$outcome->refuse(reason: sprintf('%s: %s', $file->getPath(), $e->getMessage()));
+			}
+		}
+	}//end surveyVersions()
 
 	/**
 	 * Count a node's shares in a dry run and name a password-protected link.
@@ -1013,24 +1039,4 @@ class DocumentStoreMove {
 	private function home(): Folder {
 		return $this->platform->rootFolder->getUserFolder(DocumentStore::ACCOUNT);
 	}//end home()
-
-	/**
-	 * The SHA-256 of a stream, read to its end and closed.
-	 *
-	 * @param resource|false $stream The stream.
-	 *
-	 * @return string
-	 *
-	 * @throws RuntimeException When the stream cannot be read.
-	 */
-	private static function sha256($stream): string {
-		if (is_resource($stream) === false) {
-			throw new RuntimeException('the bytes cannot be read');
-		}
-
-		$context = hash_init('sha256');
-		hash_update_stream($context, $stream);
-		fclose($stream);
-		return hash_final($context);
-	}//end sha256()
 }//end class

@@ -239,6 +239,8 @@ final class ObservabilityManifest {
 	 * @return HealthCheckDescriptor
 	 *
 	 * @throws ObservabilityValidationException When the entry is not an object or not a valid check.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HealthCheckDescriptor is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function parseCheck(mixed $rawCheck, int|string $index): HealthCheckDescriptor {
 		if (is_array($rawCheck) === false) {
@@ -277,6 +279,8 @@ final class ObservabilityManifest {
 	 * @param string[] $diagnostics Diagnostics collected so far; appended to.
 	 *
 	 * @return MetricDescriptor[]
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) MetricDescriptor is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function parseMetrics(mixed $rawMetrics, array &$diagnostics): array {
 		if (is_array($rawMetrics) === false) {

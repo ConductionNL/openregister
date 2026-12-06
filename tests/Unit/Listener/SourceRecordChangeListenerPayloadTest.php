@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-event-sync-async-split/tasks.md
+ * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md
  */
 
 declare(strict_types=1);

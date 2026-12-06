@@ -159,6 +159,25 @@ class TransferRecordServiceBehaviourTest extends TestCase {
 	}//end testListingKeepsArrayRowsAndFailsSoft()
 
 	/**
+	 * The store answers with entities, not arrays: listing and the proof lookup render them instead of dropping them.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreRenderedNotDropped(): void {
+		$this->objects->method('findAll')->willReturnOnConsecutiveCalls(
+			[$this->entity(data: ['status' => 'approved'], uuid: 'u-1'), $this->entity(data: ['status' => 'in_review'], uuid: 'u-2')],
+			[$this->entity(data: ['objectUuid' => 'o-1'], uuid: 'p-1')]
+		);
+		$service = $this->service();
+
+		$this->assertSame(
+			[['id' => 'u-1', 'status' => 'approved', 'uuid' => 'u-1'], ['id' => 'u-2', 'status' => 'in_review', 'uuid' => 'u-2']],
+			$service->listTransferLists()
+		);
+		$this->assertSame(['id' => 'p-1', 'objectUuid' => 'o-1', 'uuid' => 'p-1'], $service->findProof(objectUuid: 'o-1', transferUuid: 't-1'));
+	}//end testEntityRowsAreRenderedNotDropped()
+
+	/**
 	 * A proof is found by object and transfer; blank ids, no array row and a failing search are null.
 	 *
 	 * @return void

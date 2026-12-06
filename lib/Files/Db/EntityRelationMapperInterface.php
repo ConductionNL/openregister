@@ -280,7 +280,7 @@ interface EntityRelationMapperInterface {
 	 * @return list<array<string, mixed>> Rows with `relation_id`, `entity_type`, `entity_value`,
 	 *                                    `position_start` and `redaction_decision`.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/tasks.md#task-2.3
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
 	 */
 	public function findDetectionsForReview(int $fileId): array;
 
@@ -338,7 +338,7 @@ interface EntityRelationMapperInterface {
 	 *
 	 * @throws DecisionConflictException When guarded and the stored link changed in the meantime.
 	 *
-	 * @spec openspec/changes/reviewer-owns-their-decisions/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
+	 * @spec openspec/specs/decisions/spec.md#requirement-a-decision-is-its-own-object-req-dec-001
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The default keeps every unguarded caller unchanged; the guard is one
 	 * extra statement, not a second behaviour.

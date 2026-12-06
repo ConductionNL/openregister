@@ -49,8 +49,9 @@ class ObjectSaveChecks {
 	/**
 	 * Constructor.
 	 *
-	 * @param CodedValueValidationListener $codedValues     The coded-value and concept-shape rule.
-	 * @param DependentValueCheckInterface $dependentValues The dependent-value rule.
+	 * @param CodedValueValidationListener  $codedValues     The coded-value and concept-shape rule.
+	 * @param DependentValueCheckInterface  $dependentValues The dependent-value rule.
+	 * @param ClassificationFloorCheck|null $floor           The classification floor, which the save checks itself.
 	 *
 	 * @return void
 	 *
@@ -59,8 +60,14 @@ class ObjectSaveChecks {
 	public function __construct(
 		CodedValueValidationListener $codedValues,
 		DependentValueCheckInterface $dependentValues,
+		?ClassificationFloorCheck $floor=null,
 	) {
-		$this->checks = [$codedValues, $dependentValues];
+		$checks = [$codedValues, $dependentValues];
+		if ($floor !== null) {
+			$checks[] = $floor;
+		}
+
+		$this->checks = $checks;
 	}//end __construct()
 
 	/**

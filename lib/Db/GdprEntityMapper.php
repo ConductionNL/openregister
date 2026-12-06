@@ -124,6 +124,39 @@ class GdprEntityMapper extends QBMapper implements GdprEntityMapperInterface {
 	}//end findOneByValueAndType()
 
 	/**
+	 * Find the catalogue row for a value and type within one organisation.
+	 *
+	 * A null organisation matches only rows without one, so a row stamped for
+	 * one organisation is never handed to another.
+	 *
+	 * @param string      $value        The entity value.
+	 * @param string      $type         The entity type tag.
+	 * @param string|null $organisation The organisation UUID, or null for rows without one.
+	 *
+	 * @return GdprEntity|null The matching entity, or null when no row matches.
+	 */
+	public function findOneInOrganisation(string $value, string $type, ?string $organisation): ?GdprEntity {
+		$qb = $this->selectByValueAndType(value: $value, type: $type);
+		$organisationMatch = $qb->expr()->isNull('organisation');
+		if ($organisation !== null) {
+			$organisationMatch = $qb->expr()->eq('organisation', $qb->createNamedParameter($organisation, IQueryBuilder::PARAM_STR));
+		}
+
+		$qb->andWhere($organisationMatch);
+
+		$matches = $this->findEntities(query: $qb);
+		if (empty($matches) === true) {
+			return null;
+		}
+
+		if (count($matches) > 1 && $this->logger !== null) {
+			$this->warnCatalogueCollision(type: $type, matches: $matches);
+		}
+
+		return $matches[0];
+	}//end findOneInOrganisation()
+
+	/**
 	 * The catalogue rows for one value and type, lowest id first, at most two.
 	 *
 	 * @param string $value The entity value.

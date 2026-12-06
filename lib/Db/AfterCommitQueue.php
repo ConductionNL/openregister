@@ -46,6 +46,13 @@ final class AfterCommitQueue {
 	private static array $frames = [];
 
 	/**
+	 * Per open frame, the work that runs once the transaction ends, committed or rolled back.
+	 *
+	 * @var list<list<callable>>
+	 */
+	private static array $settled = [];
+
+	/**
 	 * Whether a write transaction frame is open.
 	 *
 	 * @return bool True while work handed in waits for a commit.
@@ -60,7 +67,8 @@ final class AfterCommitQueue {
 	 * @return void
 	 */
 	public static function open(): void {
-		self::$frames[] = [];
+		self::$frames[]  = [];
+		self::$settled[] = [];
 	}//end open()
 
 	/**
@@ -80,6 +88,28 @@ final class AfterCommitQueue {
 	}//end defer()
 
 	/**
+	 * Run the work once the open transaction ends, whether it commits or rolls back; now when none is open.
+	 *
+	 * For records that belong to a refusal rather than to the write: a write held
+	 * for approval throws out of the save, so its transaction rolls back, but the
+	 * pending change and its approval tasks must stay.
+	 *
+	 * @param callable $work The work.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 */
+	public static function afterSettle(callable $work): void {
+		if (self::$frames === []) {
+			$work();
+			return;
+		}
+
+		self::$settled[array_key_last(self::$settled)][] = $work;
+	}//end afterSettle()
+
+	/**
 	 * Close the innermost frame after its commit; the outermost one runs its work.
 	 *
 	 * Every piece of work runs even when an earlier one throws; the first failure
@@ -90,13 +120,28 @@ final class AfterCommitQueue {
 	 * @throws Throwable The first failure of the work that ran.
 	 */
 	public static function commit(): void {
-		$work = array_pop(self::$frames) ?? [];
+		$work    = array_pop(self::$frames) ?? [];
+		$settled = array_pop(self::$settled) ?? [];
 		if (self::$frames !== []) {
 			$outer = array_key_last(self::$frames);
-			self::$frames[$outer] = array_merge(self::$frames[$outer], $work);
+			self::$frames[$outer]  = array_merge(self::$frames[$outer], $work);
+			self::$settled[$outer] = array_merge(self::$settled[$outer], $settled);
 			return;
 		}
 
+		self::runAll(work: array_merge($work, $settled));
+	}//end commit()
+
+	/**
+	 * Run every piece of work, then rethrow the first failure.
+	 *
+	 * @param list<callable> $work The work.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable The first failure of the work that ran.
+	 */
+	private static function runAll(array $work): void {
 		$failure = null;
 		foreach ($work as $piece) {
 			try {
@@ -109,15 +154,27 @@ final class AfterCommitQueue {
 		if ($failure !== null) {
 			throw $failure;
 		}
-	}//end commit()
+	}//end runAll()
 
 	/**
-	 * Close the innermost frame after its rollback; its work is dropped.
+	 * Close the innermost frame after its rollback; its work is dropped, its afterSettle() work kept.
+	 *
+	 * The kept work moves to the enclosing frame, or runs when this was the outermost one.
 	 *
 	 * @return void
+	 *
+	 * @throws Throwable The first failure of the kept work that ran.
 	 */
 	public static function rollBack(): void {
 		array_pop(self::$frames);
+		$settled = array_pop(self::$settled) ?? [];
+		if (self::$settled !== []) {
+			$outer = array_key_last(self::$settled);
+			self::$settled[$outer] = array_merge(self::$settled[$outer], $settled);
+			return;
+		}
+
+		self::runAll(work: $settled);
 	}//end rollBack()
 
 	/**
@@ -126,6 +183,7 @@ final class AfterCommitQueue {
 	 * @return void
 	 */
 	public static function reset(): void {
-		self::$frames = [];
+		self::$frames  = [];
+		self::$settled = [];
 	}//end reset()
 }//end class

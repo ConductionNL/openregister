@@ -716,8 +716,6 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 	 * @param mixed $value The field's value.
 	 * @param array<int, string> $expected The uids notified.
 	 * @param array<int, string> $unknown The uids reported unknown.
-	 *
-	 * @dataProvider roleShapes
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('roleShapes')]
 	public function testSendNotificationReadsRoleShapedFields(mixed $value, array $expected, array $unknown): void {

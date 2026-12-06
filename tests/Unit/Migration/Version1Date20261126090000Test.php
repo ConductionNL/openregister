@@ -17,7 +17,6 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20261126090000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\Schema\IColumn;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261126090000
  *
- * @spec openspec/changes/published-file-digest/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
  */
 class Version1Date20261126090000Test extends TestCase {
 	use SchemaTableMockTrait;
@@ -39,7 +38,7 @@ class Version1Date20261126090000Test extends TestCase {
 		$table->expects($this->exactly(2))->method('addColumn')->willReturnCallback(
 			function (string $name, string $type, array $options) use (&$added) {
 				$added[$name] = [$type, $options['notnull'], ($options['length'] ?? null)];
-				return $this->createMock(IColumn::class);
+				return $this->createColumnMock();
 			}
 		);
 

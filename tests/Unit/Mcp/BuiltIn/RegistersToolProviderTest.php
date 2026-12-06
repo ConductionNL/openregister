@@ -61,10 +61,24 @@ class RegistersToolProviderTest extends TestCase {
 	 * @return Register&MockObject
 	 */
 	private function mockRegister(array $data): Register {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn($data);
+		$register = new Register();
+		foreach ($data as $field => $value) {
+			$register->{'set' . ucfirst($field)}($value);
+		}
+
 		return $register;
 	}//end mockRegister()
+
+	/**
+	 * The id and title of a serialised register, the part of the real serialisation these tests check.
+	 *
+	 * @param array<string, mixed> $serialised The tool's answer for one register.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shown(array $serialised): array {
+		return array_filter(['id' => $serialised['id'] ?? null, 'title' => $serialised['title'] ?? null], static fn ($value): bool => $value !== null);
+	}//end shown()
 
 	/**
 	 * A provider acting for a plain user in the given groups.
@@ -183,7 +197,7 @@ class RegistersToolProviderTest extends TestCase {
 
 		$result = $this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'list']);
 
-		$this->assertSame([['id' => 1], ['id' => 2]], $result);
+		$this->assertSame([['id' => 1], ['id' => 2]], array_map(self::shown(...), $result));
 
 	}//end testListReturnsSerializedRegisters()
 
@@ -208,7 +222,7 @@ class RegistersToolProviderTest extends TestCase {
 	public function testGetReturnsSerializedRegister(): void {
 		$this->registerService->expects($this->once())->method('find')->with(id: 7)->willReturn($this->mockRegister(['id' => 7, 'title' => 'R']));
 
-		$this->assertSame(['id' => 7, 'title' => 'R'], $this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'get', 'id' => 7]));
+		$this->assertSame(['id' => 7, 'title' => 'R'], self::shown($this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'get', 'id' => 7])));
 
 	}//end testGetReturnsSerializedRegister()
 
@@ -227,7 +241,7 @@ class RegistersToolProviderTest extends TestCase {
 			->with(data: ['title' => 'New'])
 			->willReturn($this->mockRegister(['id' => 9, 'title' => 'New']));
 
-		$this->assertSame(['id' => 9, 'title' => 'New'], $this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'create', 'data' => ['title' => 'New']]));
+		$this->assertSame(['id' => 9, 'title' => 'New'], self::shown($this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'create', 'data' => ['title' => 'New']])));
 
 	}//end testCreateReturnsSerializedRegister()
 
@@ -246,7 +260,7 @@ class RegistersToolProviderTest extends TestCase {
 			->with(id: 3, data: ['title' => 'Edited'])
 			->willReturn($this->mockRegister(['id' => 3, 'title' => 'Edited']));
 
-		$this->assertSame(['id' => 3, 'title' => 'Edited'], $this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'update', 'id' => 3, 'data' => ['title' => 'Edited']]));
+		$this->assertSame(['id' => 3, 'title' => 'Edited'], self::shown($this->provider->invokeTool(RegistersToolProvider::TOOL_ID, ['action' => 'update', 'id' => 3, 'data' => ['title' => 'Edited']])));
 
 	}//end testUpdateReturnsSerializedRegister()
 

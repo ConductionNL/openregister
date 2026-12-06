@@ -257,7 +257,7 @@ parent to its children:
   "slug": "afdelingen",
   "properties": {
     "naam": { "type": "string" },
-    "bovenliggendeAfdeling": { "type": "string", "format": "uuid" }
+    "bovenliggendeAfdeling": { "type": "string", "format": "uuid", "$ref": "afdelingen" }
   },
   "configuration": {
     "x-openregister-hierarchy": { "parent": "bovenliggendeAfdeling" }
@@ -265,8 +265,9 @@ parent to its children:
 }
 ```
 
-`parent` names the property that holds the parent record's uuid; the older spelling
-`parentField` is read too. A schema without the annotation cannot be shown as a tree:
+`parent` names the property that holds the parent record's uuid. That property must be
+declared as a reference to the same schema (`$ref` naming the schema's own slug), or the
+schema save is refused. The older spelling `parentField` is read too. A schema without the annotation cannot be shown as a tree:
 saving a tree view on it is refused with an error naming the missing hierarchy.
 
 - **`labelField`** (required): the property shown as the node's label.

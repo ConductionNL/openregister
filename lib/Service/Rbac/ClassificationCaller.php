@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * The caller of one classification check.
  *
- * @spec openspec/changes/classification-clearance-on-an-object/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+ * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
  */
 final class ClassificationCaller {
 
@@ -51,7 +51,7 @@ final class ClassificationCaller {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/platform-provided-capabilities/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
+	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	public function isAdministrator(): bool {
 		if ($this->administrator !== null) {

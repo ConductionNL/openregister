@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Integration\IntegrationRegistry;
 use OCA\OpenRegister\Tests\Unit\Service\Object\PermissionAskArgs;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -324,9 +325,8 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 	/**
 	 * The same holds for the other four verbs, which share the guard.
-	 *
-	 * @dataProvider guardedVerbProvider
 	 */
+	#[DataProvider('guardedVerbProvider')]
 	public function testEveryGuardedVerbReturns404WhenTheObjectDoesNotExist(string $verb): void {
 		$registry = new IntegrationRegistry(new NullLogger());
 		$registry->addProvider(new _ControllerStubProvider('stub'));

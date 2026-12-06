@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-quality-operators-and-facets/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -56,19 +56,19 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 	 * @return SettingsController The controller under test.
 	 */
 	private function controllerWith(SearchIndexMaintenance $maintenance): SettingsController {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')
 			->with(SearchIndexMaintenanceInterface::class)
 			->willReturn($maintenance);
 
 		return SettingsControllerFactory::create(
 			appName: 'openregister',
-			request: $this->createMock(originalClassName: IRequest::class),
-			config: $this->createMock(originalClassName: IAppConfig::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			request: $this->createMock(IRequest::class),
+			config: $this->createMock(IAppConfig::class),
+			db: $this->createMock(IDBConnection::class),
 			container: $container,
-			settingsService: $this->createMock(originalClassName: SettingsService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			settingsService: $this->createMock(SettingsService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controllerWith()
 
@@ -80,7 +80,7 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 	public function testTheStatusCarriesTheInventoryAndTheLastRun(): void {
 		$lastRun = ['finishedAt' => '2026-09-16T08:00:00+00:00', 'created' => 2, 'failed' => 0];
 
-		$maintenance = $this->createMock(originalClassName: SearchIndexMaintenance::class);
+		$maintenance = $this->createMock(SearchIndexMaintenance::class);
 		$maintenance->method('supportsConcurrentRebuild')->willReturn(true);
 		$maintenance->method('tablesInScope')->willReturn(['oc_openregister_table_1_2', 'oc_openregister_table_1_3']);
 		$maintenance->method('indexNamesFor')->willReturn(
@@ -93,9 +93,9 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 
 		$response = $this->controllerWith(maintenance: $maintenance)->getSearchIndexStatus();
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
+		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(
-			expected: [
+			[
 				'concurrentRebuildSupported' => true,
 				'tables' => [
 					'oc_openregister_table_1_2' => ['idx_a', 'idx_b'],
@@ -105,7 +105,7 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 				'indexCount' => 3,
 				'lastRun' => $lastRun,
 			],
-			actual: $response->getData()
+			$response->getData()
 		);
 	}//end testTheStatusCarriesTheInventoryAndTheLastRun()
 
@@ -117,7 +117,7 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-the-search-index-status-names-how-many-rows-it-covers
 	 */
 	public function testTheStatusCarriesTheRowCounts(): void {
-		$maintenance = $this->createMock(originalClassName: SearchIndexMaintenance::class);
+		$maintenance = $this->createMock(SearchIndexMaintenance::class);
 		$maintenance->method('tablesInScope')->willReturn([]);
 		$maintenance->method('indexNamesFor')->willReturn([]);
 		$maintenance->method('lastRun')->willReturn([]);
@@ -125,9 +125,9 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 
 		$data = $this->controllerWith(maintenance: $maintenance)->getSearchIndexStatus()->getData();
 
-		$this->assertSame(expected: 44320, actual: $data['rowsInTables']);
-		$this->assertSame(expected: ['cases' => 12418, 'documents' => 31902], actual: $data['indexed']);
-		$this->assertSame(expected: [], actual: $data['lastRun']);
+		$this->assertSame(44320, $data['rowsInTables']);
+		$this->assertSame(['cases' => 12418, 'documents' => 31902], $data['indexed']);
+		$this->assertSame([], $data['lastRun']);
 	}//end testTheStatusCarriesTheRowCounts()
 
 	/**
@@ -138,7 +138,7 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFreshInstanceAnswersWithEmptyValuesRatherThanMissingKeys(): void {
-		$maintenance = $this->createMock(originalClassName: SearchIndexMaintenance::class);
+		$maintenance = $this->createMock(SearchIndexMaintenance::class);
 		$maintenance->method('supportsConcurrentRebuild')->willReturn(false);
 		$maintenance->method('tablesInScope')->willReturn([]);
 		$maintenance->method('indexNamesFor')->willReturn([]);
@@ -146,11 +146,11 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 
 		$data = $this->controllerWith(maintenance: $maintenance)->getSearchIndexStatus()->getData();
 
-		$this->assertSame(expected: false, actual: $data['concurrentRebuildSupported']);
-		$this->assertSame(expected: [], actual: $data['tables']);
-		$this->assertSame(expected: 0, actual: $data['tableCount']);
-		$this->assertSame(expected: 0, actual: $data['indexCount']);
-		$this->assertSame(expected: [], actual: $data['lastRun']);
+		$this->assertSame(false, $data['concurrentRebuildSupported']);
+		$this->assertSame([], $data['tables']);
+		$this->assertSame(0, $data['tableCount']);
+		$this->assertSame(0, $data['indexCount']);
+		$this->assertSame([], $data['lastRun']);
 	}//end testAFreshInstanceAnswersWithEmptyValuesRatherThanMissingKeys()
 
 	/**
@@ -159,13 +159,13 @@ class SettingsControllerSearchIndexStatusTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableInventoryIsA500NamingTheError(): void {
-		$maintenance = $this->createMock(originalClassName: SearchIndexMaintenance::class);
+		$maintenance = $this->createMock(SearchIndexMaintenance::class);
 		$maintenance->method('supportsConcurrentRebuild')->willReturn(true);
 		$maintenance->method('tablesInScope')->willThrowException(new Exception('information_schema is unreachable'));
 
 		$response = $this->controllerWith(maintenance: $maintenance)->getSearchIndexStatus();
 
-		$this->assertSame(expected: 500, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'information_schema is unreachable'], actual: $response->getData());
+		$this->assertSame(500, $response->getStatus());
+		$this->assertSame(['error' => 'information_schema is unreachable'], $response->getData());
 	}//end testAnUnreadableInventoryIsA500NamingTheError()
 }//end class

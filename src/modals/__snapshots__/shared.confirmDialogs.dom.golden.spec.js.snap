@@ -309,7 +309,7 @@ exports[`confirm dialog object asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <span>book</span><b>Dune</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -339,7 +339,7 @@ exports[`confirm dialog object closed by hand after a success, stops its timer a
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <span>book</span><b>Dune</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -429,28 +429,28 @@ exports[`confirm dialog object shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <span>book</span><b>Dune</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog organisation asks 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -464,44 +464,44 @@ exports[`confirm dialog organisation cancels 1`] = `
 `;
 
 exports[`confirm dialog organisation closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog organisation confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>Cannot read properties of undefined (reading 'push')</p></slot-default>
@@ -529,23 +529,23 @@ exports[`confirm dialog organisation confirms, reports success and closes by its
 `;
 
 exports[`confirm dialog organisation reports a refusal 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p></slot-default>
@@ -554,70 +554,70 @@ exports[`confirm dialog organisation reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog organisation shows the blocked state 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Cannot delete the default organisation. The default organisation is required for the system to function properly. </p>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p>
-    <p> This organisation has 2 members. Please remove all members before deleting the organisation. </p>
-    <p> Cannot delete your currently active organisation. Please switch to another organisation first. </p></slot-default>
+    <p>t:The default organisation cannot be deleted, because the system needs it to work.</p>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p>
+    <p>t:This organisation still has members. Remove all members before deleting it. t:Members ({count})</p>
+    <p>t:Your active organisation cannot be deleted. Switch to another organisation first.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog organisation shows the blocked state 2`] = `2`;
 
 exports[`confirm dialog organisation shows the busy state 1`] = `
-"<x-ncdialog name="Delete Organisation" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete organisation" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Cancel</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Delete Organisation</slot-default>
+      <slot-default> t:Delete organisation</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> You can only delete organisations that you own. You are not the owner of <b>O</b>. </p></slot-default>
+    <p>t:You can only delete organisations you own. You are not the owner of {name}.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog register asks 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleer</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijderen</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>R</b> definitief verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>R</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -631,31 +631,31 @@ exports[`confirm dialog register cancels 1`] = `
 `;
 
 exports[`confirm dialog register closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleer</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijderen</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>R</b> definitief verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>R</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog register confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Sluiten</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -664,7 +664,7 @@ exports[`confirm dialog register confirms, reports success and closes by itself 
   <slot-default>
     <x-ncnotecard type="success">
       <slot-default>
-        <p>Register succesvol verwijderd</p></slot-default>
+        <p>t:Register successfully deleted</p></slot-default>
     </x-ncnotecard></slot-default>
 </x-ncdialog>"
 `;
@@ -694,23 +694,23 @@ exports[`confirm dialog register confirms, reports success and closes by itself 
 `;
 
 exports[`confirm dialog register reports a refusal 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleer</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijderen</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>R</b> definitief verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b>R</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p></slot-default>
@@ -719,61 +719,61 @@ exports[`confirm dialog register reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog register shows the blocked state 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Sluiten</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Het register kan niet worden verwijderd omdat het nog schema's bevat. Verwijder eerst alle schema's voordat u het register verwijdert. Er zijn nog <b>2</b> schema's in het register. </p></slot-default>
+    <p>t:This register cannot be deleted because it still contains schemas. Delete all its schemas first. t:Schemas in this register: {count}</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog register shows the blocked state 2`] = `1`;
 
 exports[`confirm dialog register shows the busy state 1`] = `
-"<x-ncdialog name="Register verwijderen" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete register" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleer</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Verwijderen</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>R</b> definitief verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>R</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog schema asks 1`] = `
-"<x-ncdialog name="Verwijder Schema" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete schema" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>S</b> permanent verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>S</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -787,31 +787,31 @@ exports[`confirm dialog schema cancels 1`] = `
 `;
 
 exports[`confirm dialog schema closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Verwijder Schema" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete schema" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>S</b> permanent verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>S</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog schema confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Verwijder Schema" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete schema" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Sluiten</slot-default>
+      <slot-default> t:Close</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
@@ -846,23 +846,23 @@ exports[`confirm dialog schema confirms, reports success and closes by itself 2`
 `;
 
 exports[`confirm dialog schema reports a refusal 1`] = `
-"<x-ncdialog name="Verwijder Schema" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete schema" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="false" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-trashcanoutline size="20"></x-trashcanoutline>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>S</b> permanent verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p>
+    <p>t:Are you sure you want to permanently delete <b>S</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p></slot-default>
@@ -871,28 +871,28 @@ exports[`confirm dialog schema reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog schema shows the busy state 1`] = `
-"<x-ncdialog name="Verwijder Schema" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete schema" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
-      <slot-default> Annuleren</slot-default>
+      <slot-default> t:Cancel</slot-default>
       <slot-icon>
         <x-cancel size="20"></x-cancel>
       </slot-icon>
     </x-ncbutton>
     <x-ncbutton disabled="true" variant="error">
-      <slot-default> Verwijder</slot-default>
+      <slot-default> t:Delete</slot-default>
       <slot-icon>
         <x-ncloadingicon size="20"></x-ncloadingicon>
       </slot-icon>
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Wil je <b>S</b> permanent verwijderen? Deze actie kan niet ongedaan worden gemaakt. </p></slot-default>
+    <p>t:Are you sure you want to permanently delete <b>S</b>? t:This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog source asks 1`] = `
-"<x-ncdialog name="Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -908,7 +908,7 @@ exports[`confirm dialog source asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <b>S</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
@@ -922,7 +922,7 @@ exports[`confirm dialog source cancels 1`] = `
 `;
 
 exports[`confirm dialog source closed by hand after a success, stops its timer and asks again 1`] = `
-"<x-ncdialog name="Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -938,12 +938,12 @@ exports[`confirm dialog source closed by hand after a success, stops its timer a
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <b>S</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;
 
 exports[`confirm dialog source confirms, reports success and closes by itself 1`] = `
-"<x-ncdialog name="Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Close</slot-default>
@@ -984,7 +984,7 @@ exports[`confirm dialog source confirms, reports success and closes by itself 2`
 `;
 
 exports[`confirm dialog source reports a refusal 1`] = `
-"<x-ncdialog name="Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1000,7 +1000,7 @@ exports[`confirm dialog source reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <b>S</b>? This action cannot be undone. </p>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p>
     <x-ncnotecard type="error">
       <slot-default>
         <p>refused</p></slot-default>
@@ -1009,7 +1009,7 @@ exports[`confirm dialog source reports a refusal 1`] = `
 `;
 
 exports[`confirm dialog source shows the busy state 1`] = `
-"<x-ncdialog name="Delete Source" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Source" size="normal" noclose="true">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1025,6 +1025,6 @@ exports[`confirm dialog source shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
-    <p> Do you want to permanently delete <b>S</b>? This action cannot be undone. </p></slot-default>
+    <p>t:Do you want to permanently delete {name}? This action cannot be undone.</p></slot-default>
 </x-ncdialog>"
 `;

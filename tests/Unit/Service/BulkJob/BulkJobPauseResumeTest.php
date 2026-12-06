@@ -132,6 +132,19 @@ final class BulkJobPauseResumeTest extends TestCase {
 		);
 	}
 
+	public function testAJobThatWalksItsOwnRowsIsNeverPaused(): void {
+		foreach ([BulkJob::SELECTION_FILE_ROWS, BulkJob::SELECTION_INSTANCE_SET] as $selectionType) {
+			$job = $this->job(BulkJob::STATE_RUNNING);
+			$job->setSelectionType($selectionType);
+			try {
+				$this->service()->pause($job);
+				$this->fail('An import or instance set job must not pause: nothing would resume it.');
+			} catch (BulkJobRefusedException $refusal) {
+				$this->assertSame(BulkJob::STATE_RUNNING, $job->getState());
+			}
+		}
+	}
+
 	public function testPausingAJobThatIsNotRunningIsRefusedNamingTheState(): void {
 		try {
 			$this->service()->pause($this->job(BulkJob::STATE_COMPLETED));

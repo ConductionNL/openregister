@@ -1,8 +1,6 @@
 <template>
-	<NcModal :name="consumer.name || t('openregister', 'Grant')" @close="$emit('close')">
+	<CnDialog :name="consumer.name || t('openregister', 'Grant')" size="normal" @closing="$emit('close')">
 		<div class="consumer-grant-modal">
-			<h3>{{ consumer.name }}</h3>
-
 			<TokenGrantEditor
 				:grant="grant"
 				:busy="busy"
@@ -23,19 +21,19 @@
 				</ul>
 			</section>
 		</div>
-	</NcModal>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcModal } from '@nextcloud/vue'
 import TokenGrantEditor from '../../components/tokens/TokenGrantEditor.vue'
 
 export default {
 	name: 'ConsumerGrantModal',
-	components: { NcModal, TokenGrantEditor },
+	components: { CnDialog, TokenGrantEditor },
 
 	props: {
 		/** The consumer whose grant is edited, as `/api/consumers` returns it. */
@@ -49,16 +47,31 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The Consumer's authorization configuration, or an empty object.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		configuration() {
 			const configuration = this.consumer.authorizationConfiguration
 			return configuration && typeof configuration === 'object' && !Array.isArray(configuration) ? configuration : {}
 		},
 
+		/**
+		 * The grant stored on the Consumer, or null.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		grant() {
 			const grant = this.configuration.grant
 			return grant && typeof grant === 'object' ? grant : null
 		},
 
+		/**
+		 * The recorded end-date renewals of the grant.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 */
 		renewals() {
 			const renewals = this.configuration.grantRenewals
 			return Array.isArray(renewals) ? [...renewals].reverse() : []
@@ -71,7 +84,7 @@ export default {
 		 * Store the grant in the consumer's authorization configuration, keeping
 		 * the rest of it; the server records a changed end date as a renewal.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 		 * @param {object} grant - the grant from the editor
 		 * @return {Promise<void>}
 		 */
@@ -82,7 +95,7 @@ export default {
 		/**
 		 * Take the grant off the consumer, keeping the rest of its configuration.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async remove() {

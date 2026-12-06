@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/draft-owner-activation-and-lifetime/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
+ * @spec openspec/specs/form-destination/spec.md#requirement-one-background-job-must-remove-drafts-past-their-schemas-lifetime
  */
 
 declare(strict_types=1);
@@ -438,9 +438,8 @@ class DraftExpiryTest extends TestCase {
 	 * A schema served from an object source holds no drafts of its own; that source is never asked.
 	 */
 	public function testASchemaServedFromAnObjectSourceIsNotListed(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getObjectSource')->willReturn(['provider' => 'view']);
-		$schema->method('getConfiguration')->willReturn([]);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-object-source' => ['provider' => 'view']]);
 		$this->schemas[5] = $schema;
 		$this->register(id: 10, slug: 'service', schemaIds: [5]);
 

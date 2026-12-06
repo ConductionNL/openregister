@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Verwerkingsactiviteit;
 use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
 use OCA\OpenRegister\Service\Audit\PurposeRegistry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class PurposeRegistryRefusalGoldenTest extends TestCase {
@@ -109,9 +110,7 @@ final class PurposeRegistryRefusalGoldenTest extends TestCase {
 		];
 	}//end refusals()
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testEachRefusalIsPinned(string $status, ?string $named, array $expected): void {
 		try {
 			$this->registry($status)->requirePurpose($named);

@@ -153,7 +153,7 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 
 		// The feed's generator and the object search path are never asked.
 		$this->feed->expects($this->never())->method('eventsFor');
-		$this->objects->expects($this->never())->method('searchObjects');
+		$this->objects->expects($this->never())->method('searchObjectsPaginated');
 
 		$calendars = $this->provider->getCalendars('principals/users/alice');
 
@@ -166,8 +166,8 @@ class RegisterCalendarProviderDeclaredDatesTest extends TestCase {
 			'principals/users/alice',
 			$this->sources
 		);
-		$this->assertSame($expected->search(), $calendars[0]->search());
-		$this->assertSame([$event], $calendars[0]->search());
+		$this->assertSame($expected->search('', [], ['types' => []]), $calendars[0]->search('', [], ['types' => []]));
+		$this->assertSame([$event], $calendars[0]->search('', [], ['types' => []]));
 		$this->assertSame($expected->getDisplayName(), $calendars[0]->getDisplayName());
 		$this->assertSame($expected->getDisplayColor(), $calendars[0]->getDisplayColor());
 	}

@@ -142,7 +142,10 @@ class ExampleSetRegisters {
 	 */
 	public function isBehind(string $slug, bool $mock): bool {
 		try {
-			return $this->container->get(RegisterDescriptorService::class)->isShippedBehind(register: new ShippedRegister(appId: self::APP, slug: $slug), mock: $mock);
+			return $this->container->get(RegisterDescriptorService::class)->isShippedBehind(
+				register: new ShippedRegister(appId: self::APP, slug: $slug),
+				mock: $mock
+			);
 		} catch (Throwable) {
 			return false;
 		}

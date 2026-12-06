@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-list-must-hide-drafts-unless-asked
  */
 
 declare(strict_types=1);
@@ -16,6 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Service\Object\DraftListing;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\DraftListLens;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -43,9 +44,8 @@ class DraftListLensTest extends TestCase {
 	 *
 	 * @param mixed  $value    What arrives over the wire.
 	 * @param string $expected The lens.
-	 *
-	 * @dataProvider askedFor
 	 */
+	#[DataProvider('askedFor')]
 	public function testTheParameterPicksTheLens(mixed $value, string $expected): void {
 		$this->assertSame($expected, (new DraftListLens())->modeFor(query: ['_drafts' => $value]));
 	}//end testTheParameterPicksTheLens()

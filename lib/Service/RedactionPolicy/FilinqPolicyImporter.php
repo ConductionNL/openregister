@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * off: the import is an operator act over every organisation's lists, and a
  * caller-scoped read would silently import only the caller's share of them.
  *
- * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+ * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
  */
 class FilinqPolicyImporter {
 
@@ -103,7 +103,7 @@ class FilinqPolicyImporter {
 	 * @return array{filinq: bool, created: int, updated: int, unchanged: int, skipped: array<int, string>}
 	 *     Whether a filinq register exists, the counts, and the uuids of filinq objects without a usable match rule.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public function import(): array {
 		return $this->objectService->runAsSystem(fn (): array => $this->importAsSystem());
@@ -277,7 +277,7 @@ class FilinqPolicyImporter {
 	 *
 	 * @return array<string, mixed>|null The rule.
 	 *
-	 * @spec openspec/changes/redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
+	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#requirement-filinqs-lists-are-imported-into-the-engine-req-rpd-007
 	 */
 	public static function ruleFor(array $row, string $list): ?array {
 		$name = $row['entityText'] ?? null;
@@ -340,17 +340,31 @@ class FilinqPolicyImporter {
 
 			$type  = ($rule['type'] ?? null);
 			$value = ($rule['value'] ?? null);
-			if (in_array($type, self::MATCH_TYPES, true) === true && is_string($value) === true && trim($value) !== '') {
+			if (in_array($type, self::MATCH_TYPES, true) === true && self::isText(value: $value) === true) {
 				$kept[] = ['type' => $type, 'value' => mb_substr($value, 0, self::MAX_VALUE)];
 			}
 		}
 
-		if ($kept === [] && is_string($name) === true && trim($name) !== '') {
+		if ($kept === [] && self::isText(value: $name) === true) {
 			$kept[] = ['type' => 'exact', 'value' => mb_substr($name, 0, self::MAX_VALUE)];
 		}
 
 		return $kept;
 	}//end matchRules()
+
+	/**
+	 * Whether a value is a string with more than whitespace.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 *
+	 * @phpstan-assert-if-true string $value
+	 * @psalm-assert-if-true string $value
+	 */
+	private static function isText(mixed $value): bool {
+		return is_string($value) === true && trim($value) !== '';
+	}//end isText()
 
 	/**
 	 * The grounds as a list of strings, or null when the object carries none.

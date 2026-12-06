@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -217,10 +218,10 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 	 * @param array<string, mixed> $config The extra configuration.
 	 * @param int                  $status The target's answer.
 	 *
-	 * @dataProvider noProcessing
 	 *
 	 * @return void
 	 */
+	#[DataProvider('noProcessing')]
 	public function testNoProcessingLog(array $config, int $status): void {
 		$this->webhookMapper->method('findEnabled')->willReturn([$this->webhook(1, $config)]);
 		$this->clientAnswers([new GuzzleResponse($status, [], '{}')]);
@@ -316,10 +317,10 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 	 * @param array<string, mixed> $filters  The webhook filters.
 	 * @param bool                 $expected Whether the payload passes.
 	 *
-	 * @dataProvider filterCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('filterCases')]
 	public function testPassesFilters(array $filters, bool $expected): void {
 		$webhook = $this->webhook(1);
 		$webhook->setFilters(json_encode($filters));

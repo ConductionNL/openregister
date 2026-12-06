@@ -63,6 +63,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Service\Resilience\Sheddable;
+use XMLReader;
 
 /**
  * Serves the export of a register and schema's objects.
@@ -490,7 +491,7 @@ class ObjectExportController extends Controller {
 	 *
 	 * @return DataDownloadResponse The file.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md
+	 * @spec openspec/specs/rapportage-bi-export/spec.md
 	 */
 	private function odsExport(ObjectExport $export): DataDownloadResponse {
 		$spreadsheet = $this->exportService->exportToExcel(
@@ -734,7 +735,7 @@ class ObjectExportController extends Controller {
 	 */
 	private static function countXmlExportRows(string $xml): int {
 		$previous = libxml_use_internal_errors(true);
-		$reader = new \XMLReader();
+		$reader = new XMLReader();
 		$count = 0;
 		if ($reader->XML($xml) === true) {
 			while ($reader->read() === true) {

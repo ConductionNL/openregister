@@ -503,12 +503,12 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 				analysis: $this->analysisWithCascade(targets: [$this->target(uuid: 'uuid-1')]),
 				origin: new CascadeDeleteOrigin(userId: 'bob', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
 			);
-			$this->fail(message: 'The cascade should be refused.');
+			$this->fail('The cascade should be refused.');
 		} catch (HookStoppedException $refusal) {
-			$this->assertStringNotContainsString(needle: 'Alice', haystack: $refusal->getMessage());
+			$this->assertStringNotContainsString('Alice', $refusal->getMessage());
 			$this->assertSame(
-				expected: ['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
-				actual: $refusal->getErrors()
+				['message' => $refusal->getMessage(), 'code' => 'object-locked', 'status' => 423],
+				$refusal->getErrors()
 			);
 		}
 	}//end testARefusedTargetDoesNotNameItsLockHolder()
@@ -792,8 +792,8 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 			->willReturn(
 				[
 					'object' => $object,
-					'register' => $this->createMock(\OCA\OpenRegister\Db\Register::class),
-					'schema' => $this->createMock(\OCA\OpenRegister\Db\Schema::class),
+					'register' => new \OCA\OpenRegister\Db\Register(),
+					'schema' => new \OCA\OpenRegister\Db\Schema(),
 				]
 			);
 

@@ -30,7 +30,7 @@ use OCP\IUserSession;
 /**
  * Services of the portal task API.
  *
- * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+ * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
  */
 final class PortalTaskDomain {
 	/**
@@ -41,7 +41,7 @@ final class PortalTaskDomain {
 	 * @param PortalTaskDeliveryServiceInterface $delivery    The delivery ledger.
 	 * @param IUserSession              $userSession Names the operator on the delivery routes.
 	 *
-	 * @spec openspec/changes/flow-portal-task/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-only-the-matched-party-completes-fail-closed
 	 */
 	public function __construct(
 		public readonly PortalSubjectAssertionInterface $assertion,

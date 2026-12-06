@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Service\Relation;
 /**
  * A relation type's declared `exposes`, as a schema save checks it against the linked schema.
  *
- * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+ * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
  */
 final class ExposureDeclaration {
 	/**

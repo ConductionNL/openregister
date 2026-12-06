@@ -13,7 +13,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://github.com/ConductionNL/openregister
  *
- * @spec openspec/changes/object-quota-per-organisation/tasks.md#4-follow-ups
+ * @spec openspec/changes/archive/2026-12-05-object-quota-per-organisation/tasks.md#4-follow-ups
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * count that cannot be made refuses that group's creates with
  * `object-quota-unchecked`, as the listener does.
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+ * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
  */
 final class BulkObjectQuota {
 
@@ -50,7 +50,7 @@ final class BulkObjectQuota {
 	 * @param ObjectQuotaInterface $quotas Reads the cap and counts the stored objects.
 	 * @param LoggerInterface      $logger Logs a count that failed.
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public function __construct(
 		private readonly ObjectQuotaInterface $quotas,
@@ -68,7 +68,7 @@ final class BulkObjectQuota {
 	 *
 	 * @return array{0: array<int, array<string, mixed>>, 1: array<int, array{object: array<string, mixed>, error: string, code: string}>}
 	 *
-	 * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
+	 * @spec openspec/specs/tenant-quotas/spec.md#requirement-a-create-past-an-organisations-cap-is-refused-req-oqp-002
 	 */
 	public function screen(array $rows, array $storedUuids, Closure $schemaOf, Closure $registerOf): array {
 		$passed  = [];

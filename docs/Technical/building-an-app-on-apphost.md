@@ -205,6 +205,29 @@ The same pattern applies to the settings service (`AppHostSettingsService::confi
 the action-auth service, the repair steps, the admin settings, and the deep-link
 listener.
 
+## Taking only the settings plane
+
+A leaf that keeps its own action-auth service (and its type hints on it) cannot
+call `Bootstrap::register()` yet: `registerServices()` replaces
+`Service\ActionAuthService` with the generic one. It can still drop its settings
+copies, one plane at a time, after the autoload prelude:
+
+```php
+if (class_exists(\OCA\OpenRegister\AppHost\LeafRegistration::class) === true) {
+    $leaf = new \OCA\OpenRegister\AppHost\LeafRegistration(context: $context, appId: self::APP_ID);
+    $leaf->registerSettingsServices(serviceNs: 'OCA\\PetStore\\Service');
+    $leaf->registerControllers(controllerNs: 'OCA\\PetStore\\Controller');
+}
+```
+
+`registerSettingsServices()` binds the app-scoped `AppHostSettingsService` under
+the generic name and under `Service\SettingsService`. `registerControllers()`
+aliases `PreferencesController` and `SettingsController` (and the dashboard and
+store controllers) unless the leaf ships its own. Delete the leaf's
+`SettingsService`, `SettingsController` and `PreferencesController`; code that
+only asked the settings service whether OpenRegister is there asks
+`IAppManager::isInstalled('openregister')` instead. petstore is the reference.
+
 ## Publishing to a marketplace registry
 
 The store plane can write one object to the registry your app's store reads from.

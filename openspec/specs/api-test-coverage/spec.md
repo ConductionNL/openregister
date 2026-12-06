@@ -10,16 +10,7 @@ status: draft
 
 Achieve 100% API route coverage with Newman integration tests and measure server-side code coverage from those tests using PCOV. Every API route defined in `appinfo/routes.php` SHALL have at least one Newman test covering the success path and one covering the error path.
 
-## Current State
-
-- **376 API routes** defined in `appinfo/routes.php`
-- **71 Newman requests** in the existing Postman collection
-- **18.9% route coverage** — only CRUD operations on core resources are tested
-- **0% code coverage measurement** from integration tests — PCOV is not configured for API requests
-- Existing collections: `openregister-crud.postman_collection.json`, `openregister-referential-integrity.postman_collection.json`, `magic-mapper-import.postman_collection.json`
-- CI runs Newman against 4 database/storage combinations (PostgreSQL/MySQL x Normal/MagicMapper)
-
-## Code Coverage from Integration Tests
+## Requirements
 
 ### Requirement: PCOV coverage collection during Newman tests
 
@@ -68,6 +59,8 @@ register_shutdown_function(function() {
 
 ### Requirement: Dual coverage reporting (unit + API)
 
+The unit and API coverage reports SHALL be merged into one combined project report.
+
 #### Scenario: Combined coverage report
 
 - **GIVEN** unit test coverage in `coverage/unit-clover.xml`
@@ -75,8 +68,6 @@ register_shutdown_function(function() {
 - **WHEN** both reports are merged with `phpcov merge`
 - **THEN** a combined `coverage/clover.xml` shows total project coverage
 - **AND** the combined coverage SHALL be higher than either individual report
-
-## Route Coverage Requirements
 
 ### Requirement: Test all core CRUD resources
 
@@ -92,36 +83,6 @@ Every resource with standard CRUD endpoints SHALL have tests for all operations.
   - `POST /api/{resource}` — create (valid, missing required fields, invalid data)
   - `PUT /api/{resource}/{id}` — update (valid, not found, invalid data)
   - `DELETE /api/{resource}/{id}` — delete (exists, not found, has dependencies)
-
-### Currently Tested Resources (partial coverage)
-
-| Resource | Routes | Tested | Coverage |
-|----------|--------|--------|----------|
-| Registers | 15 | 3 | 20% |
-| Schemas | 16 | 3 | 19% |
-| Objects | 25 | 9 | 36% |
-| Organisations | 13 | 4 | 31% |
-| Audit Trail | 7 | 2 | 29% |
-| Deleted | 7 | 1 | 14% |
-| **Subtotal** | **83** | **22** | **27%** |
-
-### Untested Resource Groups (0% coverage)
-
-| Resource Group | Routes | Priority |
-|----------------|--------|----------|
-| Settings (12 controllers) | 86 | High |
-| Files & Extraction | 30 | High |
-| Webhooks & Workflow | 18 | High |
-| Dashboard & Analytics | 23 | Medium |
-| Search & SearchTrail | 14 | Medium |
-| Configuration (GitHub/GitLab) | 15 | Medium |
-| Endpoints | 10 | Medium |
-| UI Pages | 19 | Low |
-| Chat/Conversation | 5 | Low |
-| Agents | 4 | Low |
-| Other (Tags, Notes, Tasks, etc.) | 15 | Low |
-| MCP | 8 | Low |
-| **Subtotal** | **247** | |
 
 ### Requirement: Test settings controllers
 
@@ -139,6 +100,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test file operations
 
+The API tests SHALL cover file upload, download, delete, text extraction and vectorization, including their refusals.
+
 #### Scenario: File upload, download, and management
 
 - **GIVEN** the Files controller and FileExtraction controller
@@ -151,6 +114,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
   - Vectorization triggers
 
 ### Requirement: Test webhook lifecycle
+
+The API tests SHALL cover a webhook's create, update, delivery and delete.
 
 #### Scenario: Webhook CRUD and delivery testing
 
@@ -165,6 +130,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test search and filtering
 
+The API tests SHALL cover full-text search, property and date filters, and pagination.
+
 #### Scenario: Advanced search across storage modes
 
 - **GIVEN** the Search controller and Objects controller filtering
@@ -178,6 +145,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
   - Faceted search results
 
 ### Requirement: Test authorization and multi-tenancy
+
+The API tests SHALL prove that RBAC refuses a caller without permission and that one organisation never reads another's data.
 
 #### Scenario: RBAC enforcement on API routes
 
@@ -194,6 +163,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test error responses
 
+The API tests SHALL check that every error answer has the right status, a JSON `message` and no internal details.
+
 #### Scenario: Standard error format across all endpoints
 
 - **GIVEN** any API endpoint
@@ -205,6 +176,8 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 
 ### Requirement: Test public endpoints
 
+The API tests SHALL check that public routes answer without authentication and that other routes answer 401.
+
 #### Scenario: Unauthenticated access to public routes
 
 - **GIVEN** routes marked with `@PublicPage` or configured as public
@@ -212,8 +185,6 @@ The 12 settings controllers expose 86 routes for admin configuration. These affe
 - **THEN** they SHALL return data normally
 - **AND WHEN** non-public routes are accessed without authentication
 - **THEN** they SHALL return 401
-
-## Newman Collection Organization
 
 ### Requirement: Modular collection structure
 
@@ -230,7 +201,14 @@ Tests SHALL be organized in separate Postman collections by domain:
 | `openregister-advanced.postman_collection.json` (new) | Dashboard, config, MCP, agents | ~60 |
 | `openregister-referential-integrity.postman_collection.json` (exists) | Cascading deletes | ~30 |
 
+#### Scenario: Each domain has its own collection
+
+- **GIVEN** the Newman test folder
+- **THEN** settings, files, webhooks, search and auth routes are each tested from their own collection
+
 ### Requirement: Postman test patterns
+
+Every Postman request SHALL assert its outcome, and every collection SHALL clean up after itself.
 
 #### Scenario: Every request has assertions
 
@@ -247,9 +225,9 @@ Tests SHALL be organized in separate Postman collections by domain:
 - **THEN** it SHALL have cleanup requests at the end that delete created resources
 - **AND** the collection SHALL be idempotent (can be run multiple times)
 
-## Composer Scripts
-
 ### Requirement: Add API coverage commands
+
+Composer SHALL offer commands that run the API tests with coverage, run every collection, and build the API and combined coverage reports.
 
 ```json
 {
@@ -260,9 +238,15 @@ Tests SHALL be organized in separate Postman collections by domain:
 }
 ```
 
-## CI Integration
+#### Scenario: One command gives the combined report
+
+- **GIVEN** unit and API coverage were collected
+- **WHEN** `composer coverage:combined` runs
+- **THEN** a combined coverage report is written
 
 ### Requirement: Coverage reporting in CI pipeline
+
+The CI pipeline SHALL report API coverage and fail on a coverage regression.
 
 #### Scenario: API coverage in PR comments
 
@@ -271,50 +255,6 @@ Tests SHALL be organized in separate Postman collections by domain:
 - **THEN** the PR comment SHALL include API code coverage percentage
 - **AND** coverage regressions SHALL fail the pipeline
 
-## Estimated Scope
-
-| Category | New Requests | New Collections |
-|----------|-------------|-----------------|
-| Expand existing CRUD collection | ~30 | 0 |
-| Settings endpoints | ~120 | 1 |
-| File operations | ~50 | 1 |
-| Webhooks & workflow | ~30 | 1 |
-| Search & filtering | ~40 | 1 |
-| Authorization & multi-tenancy | ~40 | 1 |
-| Advanced features (dashboard, config, MCP) | ~60 | 1 |
-| Coverage infrastructure | — | 0 |
-| **Total** | **~370 new requests** | **6 new collections** |
-
-### Current Implementation Status
-- **Implemented:**
-  - Existing Postman/Newman collections with 71 requests covering basic CRUD: `tests/integration/openregister-crud.postman_collection.json`, `tests/integration/openregister-referential-integrity.postman_collection.json`, `tests/integration/magic-mapper-import.postman_collection.json`
-  - Additional test collections in `tests/postman/` (GraphQL tests, CRUD tests, relations tests)
-  - Agent CMS testing collection in `tests/newman/agent-cms-testing.postman_collection.json`
-  - CI pipeline running Newman in `.github/workflows/quality.yml` against 4 database/storage combinations
-  - Integration test results tracking in `tests/integration/results.json` and `tests/integration/newman-results.json`
-- **NOT implemented:**
-  - PCOV coverage collection during Newman/API test runs (no `coverage-prepend.php` exists)
-  - Coverage merge or dual reporting (unit + API)
-  - Settings endpoint collections (86 routes untested)
-  - File operations, webhook lifecycle, search, auth, and advanced feature test collections
-  - Coverage guard or regression checks
-  - Composer scripts for API coverage commands
-- **Partial:**
-  - Core CRUD resources have ~27% route coverage; most resource groups at 0%
-
-### Standards & References
-- Newman/Postman collection format v2.1
-- OpenAPI 3.0 (routes should align with OAS spec generated by `OasService`)
-- PHP PCOV extension for code coverage
-- PHPUnit clover XML format for coverage reports
-- Nextcloud CI best practices for app testing
-
-### Specificity Assessment
-- The spec is highly specific and actionable: it lists exact route counts, collection file names, coverage percentages, and implementation code snippets (e.g., `coverage-prepend.php`).
-- The PCOV approach is well-defined but untested; it assumes `auto_prepend_file` can be configured in the Docker container without side effects.
-- Missing: specific priority ordering for which collections to build first, and acceptance thresholds for what coverage percentage constitutes "done" vs incremental milestones.
-- Open question: Should the coverage target be 100% route coverage or a lower practical threshold (e.g., 90%)?
-## Requirements
 ### Requirement: Newman collection per API resource group with full CRUD lifecycle
 
 Every resource group (Registers, Schemas, Objects, Organisations, Sources, Configurations, Applications, Agents, Endpoints, Mappings, Consumers, Views, Webhooks, WorkflowEngines, Conversations, AuditTrails, SearchTrails, Deleted, Files, Tags, Notes, Tasks, Names, Bulk, Chat, Dashboard, Search, FileExtraction, FileText, FileSearch, GDPR Entities, OAS, Revert, User, UserSettings, Migration, Tables, Heartbeat, Metrics, Health) SHALL have dedicated test folders within Newman collections covering the complete CRUD lifecycle. Tests SHALL exercise every HTTP verb defined for the resource in `appinfo/routes.php`.
@@ -852,3 +792,87 @@ Every Postman request SHALL have a `Tests` script that validates the response. C
 - **GIVEN** a request expected to return an error (4xx/5xx)
 - **THEN** the test script SHALL verify: the response contains a `message` field, the message is a non-empty string, no stack traces or file paths appear in the response body
 
+## Current State
+
+- **376 API routes** defined in `appinfo/routes.php`
+- **71 Newman requests** in the existing Postman collection
+- **18.9% route coverage** — only CRUD operations on core resources are tested
+- **0% code coverage measurement** from integration tests — PCOV is not configured for API requests
+- Existing collections: `openregister-crud.postman_collection.json`, `openregister-referential-integrity.postman_collection.json`, `magic-mapper-import.postman_collection.json`
+- CI runs Newman against 4 database/storage combinations (PostgreSQL/MySQL x Normal/MagicMapper)
+
+## Route Coverage Requirements
+
+### Currently Tested Resources (partial coverage)
+
+| Resource | Routes | Tested | Coverage |
+|----------|--------|--------|----------|
+| Registers | 15 | 3 | 20% |
+| Schemas | 16 | 3 | 19% |
+| Objects | 25 | 9 | 36% |
+| Organisations | 13 | 4 | 31% |
+| Audit Trail | 7 | 2 | 29% |
+| Deleted | 7 | 1 | 14% |
+| **Subtotal** | **83** | **22** | **27%** |
+
+### Untested Resource Groups (0% coverage)
+
+| Resource Group | Routes | Priority |
+|----------------|--------|----------|
+| Settings (12 controllers) | 86 | High |
+| Files & Extraction | 30 | High |
+| Webhooks & Workflow | 18 | High |
+| Dashboard & Analytics | 23 | Medium |
+| Search & SearchTrail | 14 | Medium |
+| Configuration (GitHub/GitLab) | 15 | Medium |
+| Endpoints | 10 | Medium |
+| UI Pages | 19 | Low |
+| Chat/Conversation | 5 | Low |
+| Agents | 4 | Low |
+| Other (Tags, Notes, Tasks, etc.) | 15 | Low |
+| MCP | 8 | Low |
+| **Subtotal** | **247** | |
+
+## Estimated Scope
+
+| Category | New Requests | New Collections |
+|----------|-------------|-----------------|
+| Expand existing CRUD collection | ~30 | 0 |
+| Settings endpoints | ~120 | 1 |
+| File operations | ~50 | 1 |
+| Webhooks & workflow | ~30 | 1 |
+| Search & filtering | ~40 | 1 |
+| Authorization & multi-tenancy | ~40 | 1 |
+| Advanced features (dashboard, config, MCP) | ~60 | 1 |
+| Coverage infrastructure | — | 0 |
+| **Total** | **~370 new requests** | **6 new collections** |
+
+### Current Implementation Status
+- **Implemented:**
+  - Existing Postman/Newman collections with 71 requests covering basic CRUD: `tests/integration/openregister-crud.postman_collection.json`, `tests/integration/openregister-referential-integrity.postman_collection.json`, `tests/integration/magic-mapper-import.postman_collection.json`
+  - Additional test collections in `tests/postman/` (GraphQL tests, CRUD tests, relations tests)
+  - Agent CMS testing collection in `tests/newman/agent-cms-testing.postman_collection.json`
+  - CI pipeline running Newman in `.github/workflows/quality.yml` against 4 database/storage combinations
+  - Integration test results tracking in `tests/integration/results.json` and `tests/integration/newman-results.json`
+- **NOT implemented:**
+  - PCOV coverage collection during Newman/API test runs (no `coverage-prepend.php` exists)
+  - Coverage merge or dual reporting (unit + API)
+  - Settings endpoint collections (86 routes untested)
+  - File operations, webhook lifecycle, search, auth, and advanced feature test collections
+  - Coverage guard or regression checks
+  - Composer scripts for API coverage commands
+- **Partial:**
+  - Core CRUD resources have ~27% route coverage; most resource groups at 0%
+
+### Standards & References
+- Newman/Postman collection format v2.1
+- OpenAPI 3.0 (routes should align with OAS spec generated by `OasService`)
+- PHP PCOV extension for code coverage
+- PHPUnit clover XML format for coverage reports
+- Nextcloud CI best practices for app testing
+
+### Specificity Assessment
+- The spec is highly specific and actionable: it lists exact route counts, collection file names, coverage percentages, and implementation code snippets (e.g., `coverage-prepend.php`).
+- The PCOV approach is well-defined but untested; it assumes `auto_prepend_file` can be configured in the Docker container without side effects.
+- Missing: specific priority ordering for which collections to build first, and acceptance thresholds for what coverage percentage constitutes "done" vs incremental milestones.
+- Open question: Should the coverage target be 100% route coverage or a lower practical threshold (e.g., 90%)?

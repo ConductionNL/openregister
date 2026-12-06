@@ -34,7 +34,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
  *   composes the shipped OR capabilities (resolver, object write path,
  *   relations, audit, queue, events) rather than reimplementing any of them.
  *
- * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+ * @spec openspec/specs/semantic-object-handoff/spec.md
  *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
  */
 class HandoffService implements HandoffServiceInterface {
@@ -135,7 +135,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws \Exception When the object cannot be read by the caller.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Handoff REST surface)
 	 */
 	public function listAvailability(HandoffSourceRef $ref): array {
@@ -151,6 +151,8 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws HandoffException When the object does not exist.
 	 * @throws \Exception       When the object cannot be read by the caller.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) WriteCause is a request-wide frame stack every writer shares by design; an injected instance would split it.
 	 */
 	private function loadSource(HandoffSourceRef $ref): ObjectEntity {
 		$source = WriteCause::asLookup(fn () => $this->objects->objectService->find(
@@ -252,8 +254,10 @@ class HandoffService implements HandoffServiceInterface {
 	 * @throws NotAuthorizedException When the caller lacks write-on-source or create-on-target.
 	 * @throws \Exception Underlying write-path errors (surfaced after rollback).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) A published signature callers pass by name; splitting it breaks consumers.
 	 */
 	public function execute(
 		string $register,
@@ -483,7 +487,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array{drained: int, failed: int, skipped: int} Drain summary.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	public function drainParked(?string $kindUri = null): array {
@@ -553,7 +557,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return bool True when the entry executed; false when it failed (status updated accordingly).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function drainEntry(HandoffQueueEntry $entry): bool {
@@ -618,7 +622,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @throws HandoffException In hide mode (provider unavailable).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, hide mode)
 	 */
 	private function degrade(HandoffPlan $plan): array {
@@ -686,7 +690,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return Schema|null The provider schema, or null when none qualifies.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Graceful degradation when no provider implements the kind)
 	 */
 	private function resolveProvider(string $kindUri, ?int $consumingRegisterId = null): ?Schema {
@@ -716,6 +720,8 @@ class HandoffService implements HandoffServiceInterface {
 	 * @param string $kindUri The canonical kind URI.
 	 *
 	 * @return bool True when the binding is an array and complete.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HandoffContractBindingValidator is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function hasCompleteBinding(Schema $schema, string $kindUri): bool {
 		$configuration = ($schema->getConfiguration() ?? []);
@@ -739,7 +745,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed> Provider property → value.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: Kind contract binding on the implementing schema)
 	 */
 	private function translateThroughBinding(array $fieldMap, array $contractData): array {
@@ -777,7 +783,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed> The provenance pointer.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: HandoffService executes conversions on top of SemanticTypeResolver)
 	 */
 	private function buildProvenance(ObjectEntity $source, Schema $sourceSchema): array {
@@ -802,7 +808,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Target create fails mid-handoff)
 	 */
 	private function compensate(
@@ -869,7 +875,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function applyOnSuccess(HandoffPlan $plan): void {
@@ -905,7 +911,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function writeProvenanceRelations(HandoffRun $run): void {
@@ -955,7 +961,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Successful request-to-case handoff)
 	 */
 	private function writeAuditRows(HandoffRun $run): void {
@@ -998,7 +1004,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function auditDequeued(HandoffQueueEntry $entry): void {
@@ -1044,7 +1050,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: No provider installed, queue mode)
 	 */
 	private function notifyDrainFailure(HandoffQueueEntry $entry): void {
@@ -1084,7 +1090,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The declared entries (empty when none).
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Requirement: `x-openregister-handoff` declarative dialect)
 	 */
 	public function declaredHandoffs(Schema $schema): array {
@@ -1112,7 +1118,7 @@ class HandoffService implements HandoffServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The entry, or null when not declared.
 	 *
-	 * @spec openspec/changes/semantic-object-handoff-engine/specs/semantic-object-handoff/spec.md
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
 	 *   (Scenario: Execute endpoint on an object whose schema declares no handoffs)
 	 */
 	private function declaredHandoff(Schema $schema, string $handoffId): ?array {

@@ -73,6 +73,26 @@ class TransferListServiceTest extends TestCase {
 	}
 
 	/**
+	 * The references carry register and schema as integers, the type the
+	 * transfer schema stores; a string id made the list fail validation and
+	 * left it unpersisted.
+	 */
+	public function testReferencesCarryIntegerIds(): void {
+		$result = $this->service->createTransferList([
+			$this->createObjectEntity('uuid-1', '94', '29'),
+			$this->createObjectEntity('uuid-2', null, ''),
+		]);
+
+		$this->assertSame(
+			[
+				['uuid' => 'uuid-1', 'schema' => 94, 'register' => 29],
+				['uuid' => 'uuid-2', 'schema' => null, 'register' => null],
+			],
+			$result['objectReferences']
+		);
+	}
+
+	/**
 	 * Test creating a transfer list with no objects throws.
 	 */
 	public function testCreateTransferListEmptyThrows(): void {
@@ -188,6 +208,49 @@ class TransferListServiceTest extends TestCase {
 	}
 
 	/**
+	 * A list read back from the store has no objectCount; the escalation counts
+	 * its references instead of failing on the missing key.
+	 */
+	public function testAStoredListIsCountedFromItsReferences(): void {
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $method) {
+			$notification->method($method)->willReturnSelf();
+		}
+
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('edepot_transfer_list_created', ['uuid' => 'transfer-uuid-1', 'objectCount' => 2])
+			->willReturnSelf();
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+
+		$list = $this->createSampleList();
+		unset($list['objectCount']);
+		$this->service->notifyArchivists($list);
+	}
+
+	/**
+	 * A list that ran out of attempts escalates as a failure, naming how many
+	 * attempts were made, not as a new list to review.
+	 */
+	public function testAnExhaustedListEscalatesAsAFailure(): void {
+		$notification = $this->createMock(INotification::class);
+		foreach (['setApp', 'setUser', 'setDateTime', 'setObject'] as $method) {
+			$notification->method($method)->willReturnSelf();
+		}
+
+		$notification->expects($this->once())
+			->method('setSubject')
+			->with('edepot_transfer_failed', ['uuid' => 'transfer-uuid-1', 'objectCount' => 2, 'attempts' => 2])
+			->willReturnSelf();
+		$this->notificationManager->method('createNotification')->willReturn($notification);
+
+		$list = $this->createSampleList();
+		$list['status']   = TransferListService::STATUS_FAILED;
+		$list['attempts'] = [['attempt' => 1], ['attempt' => 2]];
+		$this->service->notifyArchivists($list);
+	}
+
+	/**
 	 * Create a sample transfer list.
 	 *
 	 * @return array<string,mixed> Sample list data.
@@ -217,15 +280,11 @@ class TransferListServiceTest extends TestCase {
 	// STRING, not int: `schema` and `register` are `addType(…, 'string')` fields
 	// backed by `?string` properties, so an int is a value the entity cannot
 	// hold. It went unnoticed while these getters were magic and untyped.
-	private function createObjectEntity(string $uuid, ?string $schema = null, ?string $register = null): ObjectEntity&MockObject {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['jsonSerialize'])
-			->onlyMethods(['getUuid', 'getSchema', 'getRegister'])
-			->getMock();
-		$object->method('getUuid')->willReturn($uuid);
-		$object->method('getSchema')->willReturn($schema);
-		$object->method('getRegister')->willReturn($register);
+	private function createObjectEntity(string $uuid, ?string $schema = null, ?string $register = null): ObjectEntity {
+		$object = new ObjectEntity();
+		$object->setUuid($uuid);
+		$object->setSchema($schema);
+		$object->setRegister($register);
 
 		return $object;
 	}

@@ -32,16 +32,10 @@ class MigrateStorageCommandTest extends TestCase {
 	}
 
 	private function makeResolved(): array {
-		$register = new class extends Register {
-			public function getName(): string {
-				return 'Test Register';
-			}
-		};
-		$schema = new class extends Schema {
-			public function getName(): string {
-				return 'Test Schema';
-			}
-		};
+		$register = new Register();
+		$register->setTitle('Test Register');
+		$schema = new Schema();
+		$schema->setTitle('Test Schema');
 		return ['register' => $register, 'schema' => $schema];
 	}
 

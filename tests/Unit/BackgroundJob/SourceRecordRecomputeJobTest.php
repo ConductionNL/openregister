@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Pins which masters the deferred source-record recompute reaches, and as whom.
  *
- * @spec openspec/changes/object-event-sync-async-split/tasks.md#4.1
+ * @spec openspec/changes/archive/2026-12-05-object-event-sync-async-split/tasks.md#4.1
  */
 class SourceRecordRecomputeJobTest extends TestCase {
 
@@ -45,7 +45,7 @@ class SourceRecordRecomputeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecomputesEachNamedMasterAndSkipsBlankOnes(): void {
-		$recompute = $this->createMock(originalClassName: MasterRecomputeInterface::class);
+		$recompute = $this->createMock(MasterRecomputeInterface::class);
 		$seen = [];
 		$recompute->method('recompute')->willReturnCallback(
 			function (string $masterUuid) use (&$seen): void {
@@ -54,12 +54,12 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		);
 
 		$job = new SourceRecordRecomputeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				userManager: $this->createMock(originalClassName: IUserManager::class),
-				organisation: $this->createMock(originalClassName: OrganisationServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				userSession: $this->createMock(IUserSession::class),
+				userManager: $this->createMock(IUserManager::class),
+				organisation: $this->createMock(OrganisationServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			recompute: $recompute
 		);
@@ -73,7 +73,7 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		$method = (new \ReflectionClass($job))->getMethod('run');
 		$method->invoke($job, $argument);
 
-		$this->assertSame(expected: ['m-1', 'm-2'], actual: $seen);
+		$this->assertSame(['m-1', 'm-2'], $seen);
 	}//end testRecomputesEachNamedMasterAndSkipsBlankOnes()
 
 	/**
@@ -83,11 +83,11 @@ class SourceRecordRecomputeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecomputeRunsAsTheForwardedActorAndRestoresTheSession(): void {
-		$alice = $this->createMock(originalClassName: IUser::class);
+		$alice = $this->createMock(IUser::class);
 		$alice->method('getUID')->willReturn('alice');
 
 		$current = null;
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(
 			function () use (&$current): ?IUser {
 				return $current;
@@ -99,12 +99,12 @@ class SourceRecordRecomputeJobTest extends TestCase {
 			}
 		);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->once())->method('get')->with('alice')->willReturn($alice);
 
 		$actorDuringRecompute = [];
-		$recompute = $this->createMock(originalClassName: MasterRecomputeInterface::class);
-		$recompute->expects($this->exactly(count: 2))->method('recompute')->willReturnCallback(
+		$recompute = $this->createMock(MasterRecomputeInterface::class);
+		$recompute->expects($this->exactly(2))->method('recompute')->willReturnCallback(
 			function (string $masterUuid) use (&$current, &$actorDuringRecompute): void {
 				$actorDuringRecompute[$masterUuid] = $current?->getUID();
 			}
@@ -116,8 +116,8 @@ class SourceRecordRecomputeJobTest extends TestCase {
 			entries: [['masterUuid' => 'm-1'], ['masterUuid' => 'm-2']]
 		);
 
-		$this->assertSame(expected: ['m-1' => 'alice', 'm-2' => 'alice'], actual: $actorDuringRecompute);
-		$this->assertNull(actual: $current);
+		$this->assertSame(['m-1' => 'alice', 'm-2' => 'alice'], $actorDuringRecompute);
+		$this->assertNull($current);
 	}//end testRecomputeRunsAsTheForwardedActorAndRestoresTheSession()
 
 	/**
@@ -127,10 +127,10 @@ class SourceRecordRecomputeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testAVanishedActorRecomputesNothing(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->with('gone-user')->willReturn(null);
 
-		$recompute = $this->createMock(originalClassName: MasterRecomputeInterface::class);
+		$recompute = $this->createMock(MasterRecomputeInterface::class);
 		$recompute->expects($this->never())->method('recompute');
 
 		$this->runJob(
@@ -153,8 +153,8 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		$live->setSchema('9');
 		$live->setObject(['name' => 'Golden']);
 
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
-		$objects->expects($this->exactly(count: 2))->method('find')->willReturnCallback(
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(2))->method('find')->willReturnCallback(
 			static function (int|string $id) use ($live): ?ObjectEntity {
 				if ($id === 'm-live') {
 					return $live;
@@ -172,7 +172,7 @@ class SourceRecordRecomputeJobTest extends TestCase {
 			}
 		);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$this->runJob(
@@ -181,7 +181,7 @@ class SourceRecordRecomputeJobTest extends TestCase {
 			entries: [['masterUuid' => 'm-gone'], ['masterUuid' => 'm-live']]
 		);
 
-		$this->assertSame(expected: ['m-live'], actual: $saved);
+		$this->assertSame(['m-live'], $saved);
 	}//end testAStaleMasterIsANoOpAndTheNextMasterIsStillRecomputed()
 
 	/**
@@ -199,12 +199,12 @@ class SourceRecordRecomputeJobTest extends TestCase {
 		?IUserManager $users=null
 	): SourceRecordRecomputeJob {
 		return new SourceRecordRecomputeJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $session ?? $this->createMock(originalClassName: IUserSession::class),
-				userManager: $users ?? $this->createMock(originalClassName: IUserManager::class),
-				organisation: $this->createMock(originalClassName: OrganisationServiceInterface::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				userSession: $session ?? $this->createMock(IUserSession::class),
+				userManager: $users ?? $this->createMock(IUserManager::class),
+				organisation: $this->createMock(OrganisationServiceInterface::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			recompute: $recompute
 		);

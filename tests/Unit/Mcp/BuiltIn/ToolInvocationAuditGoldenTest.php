@@ -81,7 +81,7 @@ class ToolInvocationAuditGoldenTest extends TestCase
                 ['isError' => false, 'id' => 'lead-1'],
                 new AuditedObject(null, null, null, 'lead-1')
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $provider = new AttributeToolProvider(appId: 'pipelinq', entries: $entries, auditTrailMapper: $audit, logger: $logger);
         $provider->invokeTool('pipelinq.createLead', ['score' => 3, 'email' => 'a@example.com', 'company' => 'Ü/co']);
@@ -113,7 +113,7 @@ class ToolInvocationAuditGoldenTest extends TestCase
                     && $invocation->resultSummary['isError'] === false && $invocation->resultSummary['count'] === 0
                     && $invocation->about == new AuditedObject(null, 1, null, null)
             )
-        )->willReturn($this->createMock(AuditTrail::class));
+        )->willReturn(new AuditTrail());
 
         $provider = new SchemaDerivedToolProvider(
         	appId: 'pipelinq',

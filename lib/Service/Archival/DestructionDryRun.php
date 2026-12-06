@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * because an ancestor is kept permanently or could not be read, naming that
  * ancestor and its appraisal.
  *
- * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+ * @spec openspec/specs/archivering-vernietiging/spec.md
  */
 class DestructionDryRun {
 
@@ -65,7 +65,7 @@ class DestructionDryRun {
 	 *
 	 * @return array{eligible: array<int, array<string, string>>, heldBack: array<int, array<string, mixed>>, scanned: int, truncated: bool}
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function run(): array {
 		$sweep    = new DisposalSweep(
@@ -104,7 +104,7 @@ class DestructionDryRun {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public static function isInherited(string $reason): bool {
 		return str_starts_with($reason, InheritedAppraisal::REASON_PERMANENT_ANCESTOR.':') === true

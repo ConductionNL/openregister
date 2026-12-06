@@ -1,0 +1,635 @@
+<?php
+
+/**
+ * WooComplianceReport — publication timeliness under the Wet open overheid (Woo).
+ *
+ * Reads the documents of one register/schema with the caller's rights and
+ * judges each against its statutory deadline: published on time (on or
+ * before the deadline day), published late, not yet published (and of those,
+ * overdue: the deadline has passed), or published without a deadline. A
+ * document belongs to the year of its deadline, else of its publication date,
+ * else of its creation. Compliance is `on time / total * 100`, one decimal; a
+ * document published without a deadline does not count as on time.
+ *
+ * The field names are configuration (`WooReportFields`), with the Woo
+ * register's own names as defaults. Categories are matched to the TOOI list
+ * of Woo information categories by URI or by label; the annual report lists
+ * every TOOI category, also with no documents.
+ *
+ * Three answers: the compliance figures (a dashboard), the annual report
+ * content (for the report writers: per category, timeliness, the previous
+ * year side by side, the documents), and a publication package with each
+ * document's identifier, title, category, publication date and reference,
+ * plus its metadata under the DiWoo element names.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Search\Service\Reporting
+ *
+ * @author    Conduction Development Team <dev@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Search\Service\Reporting;
+
+use DateTimeImmutable;
+
+/**
+ * Judges Woo publication timeliness and builds the Woo reports.
+ *
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+ */
+class WooComplianceReport {
+	/**
+	 * The verdicts, and their Dutch wording in the annual report.
+	 *
+	 * @var array<string, string>
+	 */
+	public const STATUSES = [
+		'onTime' => 'op tijd gepubliceerd',
+		'late' => 'te laat gepubliceerd',
+		'notPublished' => 'nog niet gepubliceerd',
+		'overdue' => 'termijn verstreken',
+		'publishedWithoutDeadline' => 'gepubliceerd zonder termijn',
+	];
+
+	/**
+	 * The TOOI vocabulary of Woo information categories.
+	 */
+	private const CATEGORY_VOCABULARY = __DIR__.'/../../../Resources/Vocabulary/tooi-informatiecategorieen.jsonld';
+
+	/**
+	 * The TOOI categories, URI => label, read once.
+	 *
+	 * @var array<string, string>|null
+	 */
+	private static ?array $tooi = null;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ReportRowReader $reader Reads the documents with the caller's rights.
+	 */
+	public function __construct(
+		private readonly ReportRowReader $reader,
+	) {
+	}//end __construct()
+
+	/**
+	 * The documents of one year, each with its verdict.
+	 *
+	 * @param string            $registerRef The register's slug or id.
+	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
+	 * @param int               $year        The year.
+	 * @param WooReportFields   $fields      The field names.
+	 * @param DateTimeImmutable $today       Today, for "published" and "overdue".
+	 *
+	 * @return array{register: string, schema: string, documents: list<array<string, mixed>>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function documents(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
+		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
+
+		return ['register' => $byYear['register'], 'schema' => $byYear['schema'], 'documents' => ($byYear['years'][$year] ?? [])];
+	}//end documents()
+
+	/**
+	 * The compliance figures of one year: per category and in total.
+	 *
+	 * @param string            $registerRef The register's slug or id.
+	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
+	 * @param int               $year        The year.
+	 * @param WooReportFields   $fields      The field names.
+	 * @param DateTimeImmutable $today       Today.
+	 *
+	 * @return array<string, mixed> `{register, schema, year, categories: [...], totals, compliance}`.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function compliance(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): array {
+		$set = $this->documents(registerRef: $registerRef, schemaRef: $schemaRef, year: $year, fields: $fields, today: $today);
+		$figures = self::figures(documents: $set['documents'], allCategories: false);
+
+		return [
+			'register' => $set['register'],
+			'schema' => $set['schema'],
+			'year' => $year,
+			'categories' => $figures['categories'],
+			'totals' => $figures['totals'],
+			'compliance' => $figures['totals']['compliance'],
+		];
+	}//end compliance()
+
+	/**
+	 * The annual report as resolved widgets for the report writers.
+	 *
+	 * @param string            $registerRef The register's slug or id.
+	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
+	 * @param int               $year        The year.
+	 * @param WooReportFields   $fields      The field names.
+	 * @param DateTimeImmutable $today       Today.
+	 *
+	 * @return ReportContent
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function annualContent(string $registerRef, string $schemaRef, int $year, WooReportFields $fields, DateTimeImmutable $today): ReportContent {
+		$byYear = $this->documentsByYear(registerRef: $registerRef, schemaRef: $schemaRef, fields: $fields, today: $today);
+		$current = self::figures(documents: ($byYear['years'][$year] ?? []), allCategories: true);
+		$previous = self::figures(documents: ($byYear['years'][($year - 1)] ?? []), allCategories: true);
+
+		$widgets = [
+			self::widget(title: 'Documenten per informatiecategorie', subtitle: (string)$year, data: ['table' => self::categoryTable(figures: $current)]),
+			self::widget(title: 'Tijdigheid', subtitle: (string)$year, data: ['groups' => self::timelinessGroups(totals: $current['totals'])]),
+			self::widget(
+				title: 'Vergelijking met het vorige jaar',
+				subtitle: ($year - 1).' en '.$year,
+				data: ['table' => self::trendTable(current: $current, previous: $previous, year: $year)]
+			),
+			self::widget(title: 'Documenten', subtitle: (string)$year, data: ['table' => self::documentTable(documents: ($byYear['years'][$year] ?? []))]),
+		];
+
+		return new ReportContent(
+			dashboard: [
+				'titel' => 'Woo-jaarrapportage '.$year,
+				'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
+				'category' => '',
+				'generated' => $today->format(DATE_ATOM),
+				'widgets' => array_column($widgets, 'widget'),
+			],
+			resolvedWidgets: $widgets
+		);
+	}//end annualContent()
+
+	/**
+	 * The publication package: every document of the year that has a publication date.
+	 *
+	 * @param string            $registerRef The register's slug or id.
+	 * @param string            $schemaRef   The schema's slug or id; empty when the register has one schema.
+	 * @param int               $year        The year.
+	 * @param WooReportFields   $fields      The field names.
+	 * @param DateTimeImmutable $today       Today.
+	 * @param callable          $reference   `fn(string $register, string $schema, string $id): string`, the document's URL.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public function publicationPackage(
+		string $registerRef,
+		string $schemaRef,
+		int $year,
+		WooReportFields $fields,
+		DateTimeImmutable $today,
+		callable $reference
+	): array {
+		$set = $this->documents(registerRef: $registerRef, schemaRef: $schemaRef, year: $year, fields: $fields, today: $today);
+		$records = [];
+		foreach ($set['documents'] as $document) {
+			if ($document['publicationDate'] === null) {
+				continue;
+			}
+
+			$categories = [];
+			foreach ($document['categories'] as $category) {
+				$categories[] = array_filter(['resource' => $category['uri'], 'label' => $category['label']], static fn (?string $v): bool => $v !== null);
+			}
+
+			$records[] = [
+				'identifier' => $document['identifier'],
+				'title' => $document['title'],
+				'category' => implode(', ', array_column($document['categories'], 'label')),
+				'publicationDate' => $document['publicationDate'],
+				'documentReference' => $reference($set['register'], $set['schema'], $document['identifier']),
+				'diwoo' => [
+					'identifiers' => [$document['identifier']],
+					'titelcollectie' => ['officieleTitel' => $document['title']],
+					'classificatiecollectie' => ['informatiecategorieen' => $categories],
+				],
+			];
+		}//end foreach
+
+		return [
+			'register' => $set['register'],
+			'schema' => $set['schema'],
+			'year' => $year,
+			'generated' => $today->format(DATE_ATOM),
+			'count' => count($records),
+			'documents' => $records,
+		];
+	}//end publicationPackage()
+
+	/**
+	 * Judge one document.
+	 *
+	 * @param array<string, mixed> $row    The rendered object.
+	 * @param WooReportFields      $fields The field names.
+	 * @param DateTimeImmutable    $today  Today.
+	 *
+	 * @return array<string, mixed> `{identifier, title, categories, deadline, publicationDate, status, year}`; dates as Y-m-d.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public static function judge(array $row, WooReportFields $fields, DateTimeImmutable $today): array {
+		$deadline = self::day(value: ReportRowReader::valueOf(row: $row, field: $fields->deadline));
+		$published = self::day(value: ReportRowReader::valueOf(row: $row, field: $fields->published));
+		$created = self::day(value: ReportRowReader::valueOf(row: $row, field: '@self.created'));
+		$todayDay = $today->format('Y-m-d');
+
+		$status = 'notPublished';
+		if ($published !== null && $published <= $todayDay) {
+			$status = 'publishedWithoutDeadline';
+			if ($deadline !== null) {
+				$status = 'late';
+				if ($published <= $deadline) {
+					$status = 'onTime';
+				}
+			}
+		} else if ($deadline !== null && $deadline < $todayDay) {
+			$status = 'overdue';
+		}
+
+		$reference = ($deadline ?? $published ?? $created);
+		$year = null;
+		if ($reference !== null) {
+			$year = (int)substr($reference, 0, 4);
+		}
+
+		return [
+			'identifier' => (string)(ReportRowReader::valueOf(row: $row, field: '@self.id') ?? ReportRowReader::valueOf(row: $row, field: '@self.uuid') ?? ''),
+			'title' => self::title(row: $row, field: $fields->title),
+			'categories' => self::categories(value: ReportRowReader::valueOf(row: $row, field: $fields->category)),
+			'deadline' => $deadline,
+			'publicationDate' => $published,
+			'status' => $status,
+			'year' => $year,
+		];
+	}//end judge()
+
+	/**
+	 * Per-category and total counts of judged documents.
+	 *
+	 * @param list<array<string, mixed>> $documents     The judged documents.
+	 * @param bool                       $allCategories List every TOOI category, also with no documents.
+	 *
+	 * @return array{categories: list<array<string, mixed>>, totals: array<string, mixed>}
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
+	 */
+	public static function figures(array $documents, bool $allCategories): array {
+		$rows = [];
+		if ($allCategories === true) {
+			foreach (self::tooi() as $uri => $label) {
+				$rows[$label] = self::emptyRow(category: $label, uri: $uri);
+			}
+		}
+
+		$totals = self::emptyRow(category: 'Totaal', uri: null);
+		foreach ($documents as $document) {
+			$categories = $document['categories'];
+			if ($categories === []) {
+				$categories = [['label' => 'Zonder categorie', 'uri' => null]];
+			}
+
+			foreach ($categories as $category) {
+				$rows[$category['label']] ??= self::emptyRow(category: $category['label'], uri: $category['uri']);
+				$rows[$category['label']] = self::count(row: $rows[$category['label']], status: $document['status']);
+			}
+
+			$totals = self::count(row: $totals, status: $document['status']);
+		}
+
+		$categories = [];
+		foreach ($rows as $row) {
+			$categories[] = self::withCompliance(row: $row);
+		}
+
+		return ['categories' => $categories, 'totals' => self::withCompliance(row: $totals)];
+	}//end figures()
+
+	/**
+	 * Every document of the register/schema, judged and grouped by year.
+	 *
+	 * @param string            $registerRef The register's slug or id.
+	 * @param string            $schemaRef   The schema's slug or id.
+	 * @param WooReportFields   $fields      The field names.
+	 * @param DateTimeImmutable $today       Today.
+	 *
+	 * @return array{register: string, schema: string, years: array<int, list<array<string, mixed>>>}
+	 */
+	private function documentsByYear(string $registerRef, string $schemaRef, WooReportFields $fields, DateTimeImmutable $today): array {
+		[$register, $schema] = $this->reader->pair(registerRef: $registerRef, schemaRef: $schemaRef);
+		$years = [];
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: [], fields: $fields->read()) as $row) {
+			$document = self::judge(row: $row, fields: $fields, today: $today);
+			if ($document['year'] !== null) {
+				$years[$document['year']][] = $document;
+			}
+		}
+
+		return [
+			'register' => (string)($register->getSlug() ?? $register->getId()),
+			'schema' => (string)($schema->getSlug() ?? $schema->getId()),
+			'years' => $years,
+		];
+	}//end documentsByYear()
+
+	/**
+	 * One resolved widget.
+	 *
+	 * @param string               $title    The title.
+	 * @param string               $subtitle The subtitle.
+	 * @param array<string, mixed> $data     Its data.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 */
+	private static function widget(string $title, string $subtitle, array $data): array {
+		return ['widget' => ['title' => $title, 'subtitle' => $subtitle, 'type' => 'table'], 'data' => $data];
+	}//end widget()
+
+	/**
+	 * The per-category table, the total last.
+	 *
+	 * @param array{categories: list<array<string, mixed>>, totals: array<string, mixed>} $figures The figures.
+	 *
+	 * @return array{columns: list<string>, rows: list<list<mixed>>}
+	 */
+	private static function categoryTable(array $figures): array {
+		$rows = [];
+		foreach (array_merge($figures['categories'], [$figures['totals']]) as $row) {
+			$rows[] = [
+				$row['category'],
+				$row['total'],
+				$row['onTime'],
+				$row['late'],
+				$row['notPublished'],
+				$row['overdue'],
+				$row['publishedWithoutDeadline'],
+				$row['compliance'],
+			];
+		}
+
+		return [
+			'columns' => [
+				'Informatiecategorie',
+				'Totaal',
+				'Op tijd',
+				'Te laat',
+				'Nog niet gepubliceerd',
+				'Waarvan termijn verstreken',
+				'Zonder termijn gepubliceerd',
+				'Tijdig (%)',
+			],
+			'rows' => $rows,
+		];
+	}//end categoryTable()
+
+	/**
+	 * The timeliness figures as label/value groups.
+	 *
+	 * @param array<string, mixed> $totals The totals.
+	 *
+	 * @return list<array{key: string, value: mixed}>
+	 */
+	private static function timelinessGroups(array $totals): array {
+		return [
+			['key' => 'Documenten', 'value' => $totals['total']],
+			['key' => 'Op tijd gepubliceerd', 'value' => $totals['onTime']],
+			['key' => 'Te laat gepubliceerd', 'value' => $totals['late']],
+			['key' => 'Nog niet gepubliceerd', 'value' => $totals['notPublished']],
+			['key' => 'Waarvan termijn verstreken', 'value' => $totals['overdue']],
+			['key' => 'Zonder termijn gepubliceerd', 'value' => $totals['publishedWithoutDeadline']],
+			['key' => 'Tijdig (%)', 'value' => ($totals['compliance'] ?? '-')],
+		];
+	}//end timelinessGroups()
+
+	/**
+	 * This year beside the previous one, per category and in total.
+	 *
+	 * @param array<string, mixed> $current  This year's figures.
+	 * @param array<string, mixed> $previous The previous year's figures.
+	 * @param int                  $year     This year.
+	 *
+	 * @return array{columns: list<string>, rows: list<list<mixed>>}
+	 */
+	private static function trendTable(array $current, array $previous, int $year): array {
+		$before = [];
+		foreach (array_merge($previous['categories'], [$previous['totals']]) as $row) {
+			$before[$row['category']] = $row;
+		}
+
+		$rows = [];
+		foreach (array_merge($current['categories'], [$current['totals']]) as $row) {
+			$was = ($before[$row['category']] ?? self::withCompliance(row: self::emptyRow(category: $row['category'], uri: null)));
+			$rows[] = [$row['category'], $was['total'], $row['total'], ($row['total'] - $was['total']), $was['compliance'], $row['compliance']];
+		}
+
+		return [
+			'columns' => [
+				'Informatiecategorie',
+				'Totaal '.($year - 1),
+				'Totaal '.$year,
+				'Verschil',
+				'Tijdig '.($year - 1).' (%)',
+				'Tijdig '.$year.' (%)',
+			],
+			'rows' => $rows,
+		];
+	}//end trendTable()
+
+	/**
+	 * The documents of the year, one row each.
+	 *
+	 * @param list<array<string, mixed>> $documents The judged documents.
+	 *
+	 * @return array{columns: list<string>, rows: list<list<mixed>>}
+	 */
+	private static function documentTable(array $documents): array {
+		usort($documents, static fn (array $a, array $b): int => [($a['deadline'] ?? ''), $a['title']] <=> [($b['deadline'] ?? ''), $b['title']]);
+
+		$rows = [];
+		foreach ($documents as $document) {
+			$rows[] = [
+				$document['identifier'],
+				$document['title'],
+				implode(', ', array_column($document['categories'], 'label')),
+				($document['deadline'] ?? ''),
+				($document['publicationDate'] ?? ''),
+				self::STATUSES[$document['status']],
+			];
+		}
+
+		return ['columns' => ['Kenmerk', 'Titel', 'Informatiecategorie', 'Wettelijke termijn', 'Publicatiedatum', 'Status'], 'rows' => $rows];
+	}//end documentTable()
+
+	/**
+	 * A row with every count at zero.
+	 *
+	 * @param string      $category The category label.
+	 * @param string|null $uri      Its TOOI URI.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function emptyRow(string $category, ?string $uri): array {
+		return [
+			'category' => $category,
+			'uri' => $uri,
+			'total' => 0,
+			'onTime' => 0,
+			'late' => 0,
+			'notPublished' => 0,
+			'overdue' => 0,
+			'publishedWithoutDeadline' => 0,
+		];
+	}//end emptyRow()
+
+	/**
+	 * Count one verdict in a row; an overdue document is also not published.
+	 *
+	 * @param array<string, mixed> $row    The row.
+	 * @param string               $status The verdict.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function count(array $row, string $status): array {
+		$row['total']++;
+		$row[$status]++;
+		if ($status === 'overdue') {
+			$row['notPublished']++;
+		}
+
+		return $row;
+	}//end count()
+
+	/**
+	 * Add the compliance percentage: on time of all, one decimal; null without documents.
+	 *
+	 * @param array<string, mixed> $row The row.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withCompliance(array $row): array {
+		$row['compliance'] = null;
+		if ($row['total'] > 0) {
+			$row['compliance'] = round(($row['onTime'] / $row['total'] * 100), 1);
+		}
+
+		return $row;
+	}//end withCompliance()
+
+	/**
+	 * The categories of a value: TOOI URIs or labels, one or a list.
+	 *
+	 * @param mixed $value The category field's value.
+	 *
+	 * @return list<array{label: string, uri: string|null}>
+	 */
+	private static function categories(mixed $value): array {
+		$categories = [];
+		foreach ((array)$value as $item) {
+			if (is_array($item) === true) {
+				$item = ($item['resource'] ?? $item['uri'] ?? $item['label'] ?? $item['value'] ?? null);
+			}
+
+			if (is_scalar($item) === false || trim((string)$item) === '') {
+				continue;
+			}
+
+			$categories[] = self::category(value: trim((string)$item));
+		}
+
+		return $categories;
+	}//end categories()
+
+	/**
+	 * One category matched to the TOOI list by URI or label.
+	 *
+	 * @param string $value A URI or a label.
+	 *
+	 * @return array{label: string, uri: string|null}
+	 */
+	private static function category(string $value): array {
+		foreach (self::tooi() as $uri => $label) {
+			if ($value === $uri || mb_strtolower($value) === mb_strtolower($label)) {
+				return ['label' => $label, 'uri' => $uri];
+			}
+		}
+
+		return ['label' => $value, 'uri' => null];
+	}//end category()
+
+	/**
+	 * The TOOI Woo information categories, URI => label.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function tooi(): array {
+		if (self::$tooi !== null) {
+			return self::$tooi;
+		}
+
+		self::$tooi = [];
+		$document = [];
+		if (is_readable(self::CATEGORY_VOCABULARY) === true) {
+			$document = json_decode((string)file_get_contents(self::CATEGORY_VOCABULARY), true);
+		}
+
+		foreach (($document['@graph'] ?? []) as $concept) {
+			$label = ($concept['skos:prefLabel'] ?? $concept['prefLabel'] ?? null);
+			if (is_array($label) === true) {
+				$label = ($label['@value'] ?? $label[0]['@value'] ?? $label[0] ?? null);
+			}
+
+			if (is_string($label) === true && is_string(($concept['@id'] ?? null)) === true) {
+				self::$tooi[$concept['@id']] = $label;
+			}
+		}
+
+		return self::$tooi;
+	}//end tooi()
+
+	/**
+	 * A date value as `Y-m-d`, or null.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null
+	 */
+	private static function day(mixed $value): ?string {
+		$moment = ReportDateDifference::moment(value: $value);
+		if ($moment === null) {
+			return null;
+		}
+
+		return $moment->format('Y-m-d');
+	}//end day()
+
+	/**
+	 * A document's title: the title field, else its name, else its identifier.
+	 *
+	 * @param array<string, mixed> $row   The object.
+	 * @param string               $field The title field.
+	 *
+	 * @return string
+	 */
+	private static function title(array $row, string $field): string {
+		foreach ([$field, '@self.name', 'title', 'naam'] as $candidate) {
+			$value = ReportRowReader::valueOf(row: $row, field: $candidate);
+			if (is_scalar($value) === true && trim((string)$value) !== '') {
+				return trim((string)$value);
+			}
+		}
+
+		return (string)(ReportRowReader::valueOf(row: $row, field: '@self.id') ?? '');
+	}//end title()
+}//end class

@@ -11,7 +11,7 @@
  * aborts the rest (per-report isolation).
  *
  * This is the reserved `ScheduledReportJob` class named in
- * `openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md`'s
+ * `openspec/specs/rapportage-bi-export/spec.md`'s
  * "scheduled report generation" requirement — see this app's
  * `openspec/changes/scheduled-report-jobs/design.md` for the full
  * reconciliation with that proposal and with `ReportRenderJob` (the

@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
  * The audit report file: an Excel or ODS workbook with an entries sheet and a summary sheet, or CSV
  * with the entries only.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-audit-report-generation
  */
 #[CoversClass(AuditReportFile::class)]
 final class AuditReportFileTest extends TestCase {
@@ -101,6 +101,15 @@ final class AuditReportFileTest extends TestCase {
 		$this->assertSame(AuditReport::COLUMNS, $lines[0]);
 		$this->assertCount(3, $lines);
 		$this->assertSame("'=HYPERLINK(\"x\")", $lines[2][3]);
+	}
+
+	public function testALeadingTabStaysText(): void {
+		$report = self::report();
+		$report['entries'][1]['objectName'] = "\t=1+1";
+		$written = (new AuditReportFile())->write(report: $report, format: 'csv');
+		$lines = array_map('str_getcsv', array_filter(explode("\n", $written['bytes'])));
+
+		$this->assertSame("'\t=1+1", $lines[2][3], 'A tab some spreadsheets skip before a formula is neutralised too.');
 	}
 
 	public function testAnUnknownFormatIsRefused(): void {

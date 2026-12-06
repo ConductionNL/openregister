@@ -30,6 +30,7 @@ use OCP\Files\Node;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -87,9 +88,8 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 	 * @param string $failure The endpoint's failure message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testUnreachableFileIsRefusedBeforeTheService(string $method, string $failure): void {
 		$this->sidebar->expects($this->never())->method($method);
 		$this->logger->expects($this->never())->method('error');
@@ -107,9 +107,8 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 	 * @param string $failure The endpoint's failure message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testAnonymousCallerIsRefused(string $method, string $failure): void {
 		$this->sidebar->expects($this->never())->method($method);
 		$session = $this->createMock(IUserSession::class);
@@ -132,9 +131,8 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 	 * @param string $failure The endpoint's failure message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testReachableFileGetsTheServiceAnswer(string $method, string $failure): void {
 		$this->sidebar->expects($this->once())->method($method)->with(42)->willReturn(['answer' => $method]);
 		$this->logger->expects($this->never())->method('error');
@@ -152,9 +150,8 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 	 * @param string $failure The endpoint's failure message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider endpoints
 	 */
+	#[DataProvider('endpoints')]
 	public function testFailingServiceIsA500AndLogged(string $method, string $failure): void {
 		$this->sidebar->method($method)->willThrowException(new Exception('disk gone'));
 		$logged = [

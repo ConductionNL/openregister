@@ -2,7 +2,7 @@
 	<div class="chartGrid">
 		<!-- Audit Trail Actions Chart -->
 		<div class="chartCard">
-			<h3>Audit Trail Actions</h3>
+			<h3>{{ t('openregister', 'Audit trail actions') }}</h3>
 			<VueApexCharts
 				v-if="chartData?.auditTrailActions"
 				type="line"
@@ -27,7 +27,7 @@
 
 		<!-- Objects by Size Chart -->
 		<div class="chartCard">
-			<h3>Objects by Size Distribution</h3>
+			<h3>{{ t('openregister', 'Objects by size distribution') }}</h3>
 			<VueApexCharts
 				v-if="chartData?.objectsBySize"
 				type="bar"
@@ -40,6 +40,7 @@
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import VueApexCharts from 'vue3-apexcharts'
 
 /**
@@ -111,6 +112,10 @@ export default {
 				},
 			]
 		},
+	},
+
+	methods: {
+		t,
 	},
 }
 </script>

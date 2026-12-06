@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/property-explicit-reveal/specs/row-field-level-security/spec.md
+ * @spec openspec/specs/row-field-level-security/spec.md
  */
 
 declare(strict_types=1);
@@ -168,12 +168,12 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 				'citizenServiceNumber' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']],
 			]
 		);
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($schema);
 
 		return new LogService(
 			$trails,
-			new SchemaCatalog($this->createMock(originalClassName: RegisterMapper::class), $schemas, $this->createMock(originalClassName: MagicMapper::class))
+			new SchemaCatalog($this->createMock(RegisterMapper::class), $schemas, $this->createMock(MagicMapper::class))
 		);
 	}//end logService()
 
@@ -183,36 +183,36 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSingleEntryShowsItMasked(): void {
-		$trails = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$trails = $this->createMock(AuditTrailMapper::class);
 		$trails->method('find')->willReturn($this->entry());
 		$logService = $this->logService(trails: $trails);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 
 		$controller = AuditTrailControllerFactory::create(
 			'openregister',
-			$this->createMock(originalClassName: IRequest::class),
+			$this->createMock(IRequest::class),
 			$logService,
 			$trails,
-			$this->createMock(originalClassName: AuditHashService::class),
+			$this->createMock(AuditHashService::class),
 			$session,
 			$groups,
-			$this->createMock(originalClassName: ReadableAuditTrailLister::class),
-			$this->createMock(originalClassName: AuditTrailPageService::class),
-			$this->createMock(originalClassName: ObjectHistoryForReaders::class)
+			$this->createMock(ReadableAuditTrailLister::class),
+			$this->createMock(AuditTrailPageService::class),
+			$this->createMock(ObjectHistoryForReaders::class)
 		);
 
 		$response = $controller->show(id: 1);
 		$encoded  = (string)json_encode(value: $response->getData());
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: $encoded);
-		$this->assertStringContainsString(needle: self::MASK, haystack: $encoded);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertStringNotContainsString(self::BSN, $encoded);
+		$this->assertStringContainsString(self::MASK, $encoded);
 	}//end testTheSingleEntryShowsItMasked()
 
 	/**
@@ -222,13 +222,13 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheExportShowsItMasked(): void {
-		$logService = $this->logService(trails: $this->createMock(originalClassName: AuditTrailMapper::class));
+		$logService = $this->logService(trails: $this->createMock(AuditTrailMapper::class));
 
 		foreach (['csv', 'json', 'xml', 'txt'] as $format) {
 			$file = $logService->exportRows(format: $format, logs: [$this->entry()], config: ['includeChanges' => true]);
 
-			$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)$file['content'], message: $format);
-			$this->assertStringContainsString(needle: self::MASK, haystack: (string)$file['content'], message: $format);
+			$this->assertStringNotContainsString(self::BSN, (string)$file['content'], $format);
+			$this->assertStringContainsString(self::MASK, (string)$file['content'], $format);
 		}
 	}//end testTheExportShowsItMasked()
 
@@ -238,12 +238,12 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListExportShowsItMasked(): void {
-		$trails = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$trails = $this->createMock(AuditTrailMapper::class);
 		$trails->method('findTrail')->willReturn([$this->entry()]);
 
 		$file = $this->logService(trails: $trails)->exportLogs(format: 'json', config: ['includeChanges' => true]);
 
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)$file['content']);
+		$this->assertStringNotContainsString(self::BSN, (string)$file['content']);
 	}//end testTheListExportShowsItMasked()
 	/**
 	 * The person schema, its BSN explicit-reveal.
@@ -268,24 +268,24 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return AuditTrailController The controller.
 	 */
 	private function adminController(LogService $logService, AuditTrailMapper $trails, ?IRequest $request = null): AuditTrailController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
 
 		return AuditTrailControllerFactory::create(
 			'openregister',
-			($request ?? $this->createMock(originalClassName: IRequest::class)),
+			($request ?? $this->createMock(IRequest::class)),
 			$logService,
 			$trails,
-			$this->createMock(originalClassName: AuditHashService::class),
+			$this->createMock(AuditHashService::class),
 			$session,
 			$groups,
-			$this->createMock(originalClassName: ReadableAuditTrailLister::class),
-			$this->createMock(originalClassName: AuditTrailPageService::class),
-			$this->createMock(originalClassName: ObjectHistoryForReaders::class)
+			$this->createMock(ReadableAuditTrailLister::class),
+			$this->createMock(AuditTrailPageService::class),
+			$this->createMock(ObjectHistoryForReaders::class)
 		);
 	}//end adminController()
 
@@ -297,7 +297,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	public function testTheReadableTrailShowsItMasked(): void {
 		$entry = $this->entry();
 		$entry->setObjectUuid('obj-1');
-		$trails = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$trails = $this->createMock(AuditTrailMapper::class);
 		$trails->method('findTrail')->willReturnCallback(AuditTrailListing::positional(
 			static function (?int $limit = null, ?int $offset = null) use ($entry): array {
 				if (($offset ?? 0) > 0) {
@@ -311,18 +311,18 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setRegister('5');
 		$object->setSchema('7');
-		$objects = $this->createMock(originalClassName: MagicMapper::class);
+		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('findMultipleAcrossAllMagicTables')->willReturn([$object]);
-		$access = $this->createMock(originalClassName: ObjectReadAccess::class);
+		$access = $this->createMock(ObjectReadAccess::class);
 		$access->method('readable')->willReturn($object);
 		$access->method('schemaOf')->willReturn($this->personSchema());
-		$registers = $this->createMock(originalClassName: RegisterMapper::class);
+		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn(new Register());
-		$reads = $this->createMock(originalClassName: ReadEventVisibility::class);
+		$reads = $this->createMock(ReadEventVisibility::class);
 		$reads->method('maySeeReadEvents')->willReturn(true);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
-		$properties = new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groups), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(originalClassName: ConditionMatcher::class), self::stateFieldRuleResolver($session, $groups)), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$session = $this->createMock(IUserSession::class);
+		$groups = $this->createMock(IGroupManager::class);
+		$properties = new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groups), rules: new \OCA\OpenRegister\Service\PropertyRbacRules($this->createMock(ConditionMatcher::class), self::stateFieldRuleResolver($session, $groups)), logger: $this->createMock(LoggerInterface::class));
 
 		$lister = new ReadableAuditTrailLister(
 			auditTrailMapper: $trails,
@@ -334,15 +334,15 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 					new HistoryEntryRedactor($properties),
 					$registers
 				),
-				$this->createMock(originalClassName: PurposeGuard::class),
+				$this->createMock(PurposeGuard::class),
 				$reads
 			),
 			cursors: $this->auditCursors()
 		);
 		$encoded = (string)json_encode(value: $lister->page(userId: 'alice', options: new TrailPageOptions(limit: 20)));
 
-		$this->assertStringContainsString(needle: 'obj-1', haystack: $encoded);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: $encoded);
+		$this->assertStringContainsString('obj-1', $encoded);
+		$this->assertStringNotContainsString(self::BSN, $encoded);
 	}//end testTheReadableTrailShowsItMasked()
 
 	/**
@@ -351,22 +351,22 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheAdminObjectHistoryShowsItMasked(): void {
-		$real = $this->logService(trails: $this->createMock(originalClassName: AuditTrailMapper::class));
-		$logService = $this->createMock(originalClassName: LogService::class);
+		$real = $this->logService(trails: $this->createMock(AuditTrailMapper::class));
+		$logService = $this->createMock(LogService::class);
 		$logService->method('getLogs')->willReturn([$this->entry()]);
 		$logService->method('count')->willReturn(1);
 		$logService->method('maskExplicitReveal')->willReturnCallback(
 			static fn (array $entries): array => $real->maskExplicitReveal(entries: $entries)
 		);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn([]);
 
-		$trails   = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$trails   = $this->createMock(AuditTrailMapper::class);
 		$response = $this->adminController(logService: $logService, trails: $trails, request: $request)
 			->objects(register: 'brp', schema: 'person', id: 'obj-1');
 
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode(value: $response->getData()));
+		$this->assertSame(200, $response->getStatus());
+		$this->assertStringNotContainsString(self::BSN, (string)json_encode(value: $response->getData()));
 	}//end testTheAdminObjectHistoryShowsItMasked()
 
 	/**
@@ -375,7 +375,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSubjectAuditTrailShowsItMasked(): void {
-		$trails = $this->createMock(originalClassName: AuditTrailMapper::class);
+		$trails = $this->createMock(AuditTrailMapper::class);
 		// The mapper's real shape: raw rows grouped by schema id, `changed` as JSON text.
 		$trails->method('findByIdentifier')->willReturn(
 			[
@@ -389,7 +389,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 				],
 			]
 		);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturn('123457609');
 
 		$response = $this->adminController(logService: $this->logService(trails: $trails), trails: $trails, request: $request)
@@ -398,9 +398,9 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		$row     = $response->getData()['7'][0];
 		$changed = json_decode(json: $row['changed'], associative: true);
 
-		$this->assertIsString(actual: $row['changed'], message: 'the raw row keeps its JSON text');
-		$this->assertSame(expected: self::MASK, actual: $changed['citizenServiceNumber']['new']);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: $row['changed']);
+		$this->assertIsString($row['changed'], 'the raw row keeps its JSON text');
+		$this->assertSame(self::MASK, $changed['citizenServiceNumber']['new']);
+		$this->assertStringNotContainsString(self::BSN, $row['changed']);
 	}//end testTheSubjectAuditTrailShowsItMasked()
 
 	/**
@@ -409,17 +409,17 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryWithoutASchemaAndAListValueAreMasked(): void {
-		$masker = new ExplicitRevealTrailMasker(schemaMapper: $this->createMock(originalClassName: SchemaMapper::class));
+		$masker = new ExplicitRevealTrailMasker(schemaMapper: $this->createMock(SchemaMapper::class));
 		$rows   = $masker->mask(entries: [['schema' => null, 'changed' => ['pin' => '4321']], ['schema' => '', 'changed' => ['codes' => ['123457609']]]]);
 
-		$this->assertSame(expected: '*****', actual: $rows[0]['changed']['pin']);
-		$this->assertSame(expected: '*****', actual: $rows[1]['changed']['codes']);
+		$this->assertSame('*****', $rows[0]['changed']['pin']);
+		$this->assertSame('*****', $rows[1]['changed']['codes']);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->personSchema());
 		$listed = (new ExplicitRevealTrailMasker(schemaMapper: $schemas))->mask(
 			entries: [['schema' => 7, 'changed' => ['citizenServiceNumber' => ['123457609', '987654321']]]]
 		);
-		$this->assertSame(expected: '*****', actual: $listed[0]['changed']['citizenServiceNumber']);
+		$this->assertSame('*****', $listed[0]['changed']['citizenServiceNumber']);
 	}//end testAnEntryWithoutASchemaAndAListValueAreMasked()
 }//end class

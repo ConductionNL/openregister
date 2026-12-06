@@ -2,7 +2,7 @@
  "info": {
   "_postman_id": "or-record-type-audit-2026-11-25",
   "name": "OpenRegister Record Type Audit",
-  "description": "Schema and register changes on the audit trail, asserted over HTTP (change capability-rows-verified-c, task 2.3).\n\nWHAT IT ASSERTS: creating, changing and deleting a register and a schema each leave one audit row with the action (`register.created|updated|deleted`, `schema.created|updated|deleted`), the item's uuid and the acting administrator; a change row carries what changed.\n\nWHAT IT DOES NOT ASSERT: the before and after values of a change. The audit list masks `changed` for every reader; RecordTypeAuditListenerTest covers the values.\n\nHermetic: it creates its register and schema and removes both.",
+  "description": "Schema and register changes on the audit trail, asserted over HTTP (change capability-rows-verified-c, task 2.3).\n\nWHAT IT ASSERTS: creating, changing and deleting a register and a schema each leave one audit row with the action (`register.created|updated|deleted`, `schema.created|updated|deleted`), the item's uuid and the acting administrator; a change row carries what changed.\n\nWHAT IT DOES NOT ASSERT: the before and after values of a change. The audit list masks `changed` for every reader; EntityEditAuditorTest covers the values. One row per edit: the entity edit auditor is the only writer for these six actions (history-schema-and-settings-edits-audited 1.4).\n\nHermetic: it creates its register and schema and removes both.",
   "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
  },
  "auth": {
@@ -381,7 +381,7 @@
        "  pm.expect(row, 'no schema.updated row for this schema').to.be.an('object');",
        "  pm.expect(row.action).to.eql('schema.updated');",
        "  pm.expect(row.user).to.eql(pm.collectionVariables.get('admin_user'));",
-       "  pm.expect(row.changed, 'a change row carries what changed').to.have.property('changes');",
+       "  pm.expect(row.changed, 'a change row carries what changed').to.have.property('fields');",
        "});"
       ]
      }
@@ -491,7 +491,7 @@
        "  pm.expect(row, 'no register.updated row for this register').to.be.an('object');",
        "  pm.expect(row.action).to.eql('register.updated');",
        "  pm.expect(row.user).to.eql(pm.collectionVariables.get('admin_user'));",
-       "  pm.expect(row.changed, 'a change row carries what changed').to.have.property('changes');",
+       "  pm.expect(row.changed, 'a change row carries what changed').to.have.property('fields');",
        "});"
       ]
      }

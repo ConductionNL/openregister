@@ -2,6 +2,7 @@
 
 ## 0. The measure is a test
 - [ ] 0.1 hydra ADR-119 (revised 2026-11-18) accepted
+  - blocked (or-04, 5 Dec): accepting ADR-119 is Ruben's call in hydra; sections 1 to 7 are a staged migration of about 1,500 cross-area references that waits on it, too large for one app-lane run, and today's main already fails four Architecture tests (component map rows, D1 bindings, ContractIsALeaf) that the migration would move.
 - [x] 0.1b `scripts/component-map.csv`: every contract in `lib/Kernel/Contracts/<Area>/` assigned to its owning area, so a call through it counts as a line to its owner
 - [x] 0.2 `tools/sig/modularity_check.py --check` and `--write-baseline`: exposed lines per area, Kernel size and violation degree in the functional view, no lizard needed
 - [x] 0.3 `tools/sig/modularity-baseline.json` recorded on main

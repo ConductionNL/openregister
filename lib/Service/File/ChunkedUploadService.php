@@ -16,8 +16,8 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-an-interrupted-upload-resumes-and-states-its-completeness-req-lfh-003
  */
 
 declare(strict_types=1);
@@ -58,7 +58,10 @@ use Throwable;
  * the session expires. The file is created through FileWriterInterface::addFile(),
  * the path `FilesController::create()` uses, so it gets the same upload checks.
  *
- * @spec openspec/changes/large-file-handling/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ * @spec openspec/specs/file-actions/spec.md#requirement-a-large-file-uploads-in-parts-with-stated-boundaries-req-lfh-002
+ *
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A session spans the app data folder, the session store, the object
+ *   rule, hashing, the clock and the file writer; each is one step of open, store, complete or expire.
  */
 class ChunkedUploadService {
 
@@ -116,7 +119,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 400 for a missing name, a size that is not positive or a SHA-256 that is not 64 hex digits.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function open(ObjectEntity $object, string $userId, array $declared): array {
 		$name   = trim((string) ($declared['name'] ?? ''));
@@ -134,7 +137,7 @@ class ChunkedUploadService {
 			throw new FileActionRefusal(message: 'size must be a positive whole number of bytes', code: 400);
 		}
 
-		if (preg_match('/^[0-9a-f]{64}$/', $sha256) !== 1) {
+		if (preg_match('/^[0-9a-f]{64}$/D', $sha256) !== 1) {
 			throw new FileActionRefusal(message: 'sha256 must be the 64 hex digit SHA-256 of the file', code: 400);
 		}
 
@@ -168,7 +171,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 404 when it is not the caller's usable session.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	public function sessionFor(string $uploadId, string $userId, ObjectEntity $object): UploadSession {
 		$session = $this->sessions->findByUploadId(uploadId: $uploadId);
@@ -196,7 +199,7 @@ class ChunkedUploadService {
 	 *
 	 * @throws FileActionRefusal With 400 for a part number outside the plan or a wrong length.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function storePart(UploadSession $session, int $n, string $bytes): array {
 		if ($n < 1 || $n > $session->partCount()) {
@@ -226,7 +229,7 @@ class ChunkedUploadService {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-1
 	 */
 	public function status(UploadSession $session): array {
 		$missing = $session->missingParts();
@@ -256,7 +259,7 @@ class ChunkedUploadService {
 	 * @throws FileActionRefusal With 409 naming the missing parts or the mismatch.
 	 * @throws \Exception        When the file creation refuses the upload (the shared upload checks).
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-3-1
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-1
 	 */
 	public function complete(UploadSession $session, ObjectEntity $object): File {
 		$missing = $session->missingParts();
@@ -287,7 +290,10 @@ class ChunkedUploadService {
 			);
 			$check->record(fileId: (int)$file->getId(), verdict: $verdict);
 		} finally {
-			fclose($assembled['stream']);
+			// Nextcloud's file write closes the stream it was handed; close it only when it is still open.
+			if (is_resource($assembled['stream']) === true) {
+				fclose($assembled['stream']);
+			}
 		}
 
 		$this->discard(session: $session);
@@ -300,7 +306,7 @@ class ChunkedUploadService {
 	 *
 	 * @return int How many were removed.
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-3-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-3-2
 	 */
 	public function removeExpired(): int {
 		$removed = 0;
@@ -446,6 +452,8 @@ class ChunkedUploadService {
 	 * Now, from the clock.
 	 *
 	 * @return DateTime
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DateTime::createFromImmutable() converts the clock's value; no instance to call it on.
 	 */
 	private function now(): DateTime {
 		return DateTime::createFromImmutable($this->clock->now());

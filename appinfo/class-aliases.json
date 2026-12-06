@@ -1026,6 +1026,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Controller\\WooReportController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\WooReportController",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Controller\\ODataController": {
+			"class": "OCA\\OpenRegister\\Search\\Controller\\ODataController",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Controller\\ContactSearchController": {
 			"class": "OCA\\OpenRegister\\Search\\Controller\\ContactSearchController",
 			"eager": false,

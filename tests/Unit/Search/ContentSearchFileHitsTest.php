@@ -279,6 +279,25 @@ final class ContentSearchFileHitsTest extends TestCase {
 		$this->assertTrue($this->chunkSearches[0]->allowUnrankedFallback);
 	}//end testAWordOnlyInsideAnAttachedFileIsOneFileHitLinkingToTheObject()
 
+	public function testAHitInsideAZipNamesTheArchiveAndTheMemberPath(): void {
+		$member = self::chunk(fileId: 70, text: 'De kapvergunning Lindelaan is verleend.');
+		$member['metadata'] = ['member' => 'brieven/bezwaar-2024.pdf'];
+		$provider = $this->provider(
+			chunks: [$member],
+			owners: [70 => 'zaak-1'],
+			readable: ['zaak-1' => self::object(uuid: 'zaak-1')]
+		);
+
+		$entries = $this->entries(provider: $provider, filters: ['term' => 'kapvergunning Lindelaan']);
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('aanslag-70.txt › brieven/bezwaar-2024.pdf', $entries[0]['title']);
+		$this->assertSame('brieven/bezwaar-2024.pdf', $entries[0]['attributes']['member']);
+		$this->assertSame('aanslag-70.txt', $entries[0]['attributes']['fileName']);
+		$this->assertSame('70', $entries[0]['attributes']['fileId']);
+		$this->assertStringEndsWith('Aanslag zaak-1', $entries[0]['subline']);
+	}//end testAHitInsideAZipNamesTheArchiveAndTheMemberPath()
+
 	public function testAnObjectHitIsMarkedAsAnObjectBesideTheFileHit(): void {
 		$provider = $this->provider(
 			chunks: [self::chunk(fileId: 70, text: 'dijkgraaf')],
@@ -371,7 +390,7 @@ final class ContentSearchFileHitsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/file-hits-open-in-their-app/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
+	 * @spec openspec/specs/deep-link-registry/spec.md#requirement-a-file-hit-opens-in-the-app-that-registered-a-file-route
 	 */
 	public function testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles(): void {
 		$provider = $this->provider(
@@ -383,9 +402,9 @@ final class ContentSearchFileHitsTest extends TestCase {
 
 		$entries = $this->entries(provider: $provider, filters: ['term' => 'waterschapsheffing']);
 
-		$this->assertCount(expectedCount: 2, haystack: $entries);
-		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $entries[0]['resourceUrl']);
-		$this->assertSame(expected: '/apps/dossiq/zaken/zaak-2', actual: $entries[1]['resourceUrl']);
-		$this->assertSame(expected: [['zaak-1', 70], ['zaak-2', 71]], actual: $this->fileRouteAsks);
+		$this->assertCount(2, $entries);
+		$this->assertSame('/apps/filinq/my-documents?file=70', $entries[0]['resourceUrl']);
+		$this->assertSame('/apps/dossiq/zaken/zaak-2', $entries[1]['resourceUrl']);
+		$this->assertSame([['zaak-1', 70], ['zaak-2', 71]], $this->fileRouteAsks);
 	}//end testAFileHitOpensTheRouteTheOwningAppRegisteredForItsFiles()
 }//end class

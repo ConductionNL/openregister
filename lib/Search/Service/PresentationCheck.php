@@ -70,7 +70,7 @@ final class PresentationCheck {
 	 *
 	 * @return mixed The id, uuid or slug, or null.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	public function registerRef(): mixed {
 		return $this->query['registers'][0] ?? null;

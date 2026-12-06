@@ -113,3 +113,93 @@ key material outside the server boundary.
 - **AND** the rotation endpoint (if exposed) SHALL return only the
   metadata array (`tenant_id`, `rotated_at`, `retired_key_id`)
 
+### Requirement: A register or schema may be shared master data across organisations (REQ-SLE-001)
+
+An organisation MAY be declared the holder of a register or a schema, and
+other organisations MAY be declared its consumers. A consumer SHALL read
+the holder's objects through the same tenant-scoped query path as its own,
+and SHALL be refused any write to them, with the refusal naming the
+holder. The organisation UUID SHALL remain the only tenant key, and a
+shared row SHALL NOT be copied into the consumer.
+
+#### Scenario: two entities read one code list
+
+- **GIVEN** organisation A holds a code list register and organisation B consumes it
+- **WHEN** a user of B lists the code list
+- **THEN** the rows A holds are returned
+
+#### Scenario: a consumer cannot write the holder's row
+
+- **GIVEN** the sharing above
+- **WHEN** a user of B updates one of those rows
+- **THEN** the write is refused and the message names organisation A
+
+#### Scenario: an organisation that consumes nothing is unchanged
+
+- **GIVEN** an organisation with no shared master declaration
+- **WHEN** it lists its registers
+- **THEN** it sees exactly what it saw before this change
+
+### Requirement: An object graph moves between organisations under a per-type policy (REQ-SLE-002)
+
+The system SHALL move an object and the graph beneath it from one
+organisation to another. Each object type under the root SHALL carry a
+policy of `move`, `copy` or `drop`. The operation SHALL be previewed
+first, listing every object and the policy that will apply to it, and
+SHALL only run on an approved preview. The completed move SHALL be written
+to the audit trail of both organisations under one correlation.
+
+#### Scenario: a case moves to the omgevingsdienst with its documents
+
+- **GIVEN** a case with documents, notes and a shared party, and a policy of move, drop and copy in that order
+- **WHEN** the move to the other organisation is previewed and approved
+- **THEN** the documents move, the notes are dropped, the party is copied, and both audit trails hold the act
+
+#### Scenario: an unapproved move does not run
+
+- **GIVEN** a preview that has not been approved
+- **WHEN** the move endpoint is called
+- **THEN** it is refused and nothing is written
+- @e2e exclude {guard behaviour, covered by unit tests}
+
+### Requirement: A schema can derive an object's organisation from a property (REQ-OOP-001)
+
+`x-openregister-organisation` with `fromProperty` SHALL be an accepted schema annotation; import SHALL refuse it when the property is not declared or is neither a string nor a reference. For an object of such a schema, every create and update SHALL set `@self.organisation` to the `Organisation` the property names (a uuid, or a reference's `uuid` or `id`). A client-supplied `@self.organisation` that differs SHALL be refused with 422. A value naming no organisation SHALL be refused with 422. A caller who is neither an administrator nor a member of that organisation SHALL be refused with 403, with no fallback to the caller's active organisation. An empty property SHALL receive the organisation the save would stamp today, so the property and `@self.organisation` are equal after every save.
+
+#### Scenario: naming the unit is what scopes the rights
+- **GIVEN** the publication schema declares `fromProperty: "organization"` and an officer who is a member of both `Gemeente Voorbeeld` and `Omgevingsdienst Voorbeeld`, with `Gemeente Voorbeeld` active
+- **WHEN** the officer creates a publication with `organization` set to `Omgevingsdienst Voorbeeld`
+- **THEN** the publication's `@self.organisation` is `Omgevingsdienst Voorbeeld`
+- **AND** a user who is only a member of `Gemeente Voorbeeld` does not see it in the list
+
+#### Scenario: a non-member cannot plant an object in another unit
+<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testANonMemberIsRefusedWithoutFallback through SaveObject. -->
+
+- **GIVEN** a caller who is not a member of `Omgevingsdienst Voorbeeld`
+- **WHEN** they save an object whose property names it
+- **THEN** the save is refused with 403 and nothing is stored
+
+#### Scenario: a contradicting @self.organisation is refused
+<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testAContradictingSelfOrganisationIsRefused. -->
+
+- **GIVEN** a body whose property names unit A and whose `@self.organisation` names unit B
+- **WHEN** it is saved
+- **THEN** the response is 422 naming both values
+
+#### Scenario: an empty property is filled
+<!-- @e2e exclude Covered by PHPUnit OrganisationFromPropertyTest::testAnEmptyPropertyIsFilledWithTheStampedOrganisation. -->
+
+- **GIVEN** a body with no value for the property
+- **WHEN** it is saved by a member of the active organisation
+- **THEN** the property and `@self.organisation` both hold the active organisation
+
+### Requirement: Existing disagreements are reported and reconciled (REQ-OOP-002)
+
+`occ openregister:organisation:reconcile` SHALL list every object of the given schema whose property and `@self.organisation` disagree, and SHALL change nothing without `--apply`. With `--apply` it SHALL set `@self.organisation` from the property and write one audit row per changed object with cause `migration`.
+
+#### Scenario: a dry run changes nothing
+<!-- @e2e exclude occ command; covered by PHPUnit ReconcileOrganisationCommandTest::testADryRunChangesNothing. -->
+
+- **GIVEN** three publications whose property and organisation disagree
+- **WHEN** the command runs without `--apply`
+- **THEN** it lists the three and no object changes

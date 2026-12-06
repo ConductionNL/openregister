@@ -70,16 +70,14 @@ class EntityRecognitionHandlerBranchTest extends TestCase {
 		int $sourceId,
 		string $textContent,
 		int $chunkIndex = 0,
-	): Chunk&MockObject {
-		$mock = $this->getMockBuilder(Chunk::class)
-			->addMethods(['getId', 'getSourceType', 'getSourceId', 'getTextContent', 'getChunkIndex'])
-			->getMock();
-		$mock->method('getId')->willReturn($id);
-		$mock->method('getSourceType')->willReturn($sourceType);
-		$mock->method('getSourceId')->willReturn($sourceId);
-		$mock->method('getTextContent')->willReturn($textContent);
-		$mock->method('getChunkIndex')->willReturn($chunkIndex);
-		return $mock;
+	): Chunk {
+		$chunk = new Chunk();
+		$chunk->setId($id);
+		$chunk->setSourceType($sourceType);
+		$chunk->setSourceId($sourceId);
+		$chunk->setTextContent($textContent);
+		$chunk->setChunkIndex($chunkIndex);
+		return $chunk;
 	}
 
 	/**

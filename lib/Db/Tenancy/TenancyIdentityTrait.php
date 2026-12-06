@@ -143,7 +143,7 @@ trait TenancyIdentityTrait {
 	 */
 	private function warnRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null) {
+		if ($line !== null && isset($this->logger) === true) {
 			$this->logger->warning($message, $line);
 		}
 	}//end warnRedacted()
@@ -160,7 +160,7 @@ trait TenancyIdentityTrait {
 	 */
 	private function infoRedacted(string $message, array $context): void {
 		$line = $this->redactedLine(context: $context);
-		if ($line !== null) {
+		if ($line !== null && isset($this->logger) === true) {
 			$this->logger->info($message, $line);
 		}
 	}//end infoRedacted()

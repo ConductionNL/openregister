@@ -17,6 +17,8 @@ import { navigationStore } from '../store/store.js'
 		which every OpenRegister page paid for with the dialog closed. -->
 	<ImportConfiguration v-if="navigationStore.modal === 'importConfiguration'" />
 	<ExportConfiguration v-if="navigationStore.modal === 'exportConfiguration'" />
+	<InstanceBackup v-if="navigationStore.modal === 'instanceBackup'" />
+	<InstanceBackup v-if="navigationStore.modal === 'instanceRestore'" restore />
 	<PublishConfiguration v-if="navigationStore.modal === 'publishConfiguration'" />
 	<PublishToGitlab v-if="navigationStore.modal === 'publishConfigurationGitLab'" />
 	<ExploreSchema v-if="navigationStore.dialog === 'exploreSchema'" />
@@ -77,6 +79,7 @@ const PublishRegister = defineAsyncComponent(() => import('./register/PublishReg
 const DeleteRegister = defineAsyncComponent(() => import('./register/DeleteRegister.vue'))
 const DeleteConfiguration = defineAsyncComponent(() => import('./configuration/DeleteConfiguration.vue'))
 const ExportConfiguration = defineAsyncComponent(() => import('./configuration/ExportConfiguration.vue'))
+const InstanceBackup = defineAsyncComponent(() => import('./configuration/InstanceBackup.vue'))
 const PublishConfiguration = defineAsyncComponent(() => import('./configuration/PublishConfiguration.vue'))
 const PublishToGitlab = defineAsyncComponent(() => import('./gitlab/PublishToGitlab.vue'))
 const DeleteSchema = defineAsyncComponent(() => import('./schema/DeleteSchema.vue'))
@@ -131,6 +134,7 @@ export default {
 		DeleteConfiguration,
 		ImportConfiguration,
 		ExportConfiguration,
+		InstanceBackup,
 		PublishConfiguration,
 		PublishToGitlab,
 		EditSchema,

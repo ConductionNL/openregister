@@ -31,7 +31,7 @@ final class ObjectExistsExceptionTest extends TestCase {
 	 */
 	public function testExceptionCarriesStatus409(): void {
 		$exception = new ObjectExistsException();
-		self::assertSame(expected: 409, actual: $exception->getCode());
+		self::assertSame(409, $exception->getCode());
 
 	}//end testExceptionCarriesStatus409()
 
@@ -46,7 +46,7 @@ final class ObjectExistsExceptionTest extends TestCase {
 			uuid: 'abc'
 		);
 
-		self::assertSame(expected: 'abc', actual: $exception->getUuid());
+		self::assertSame('abc', $exception->getUuid());
 
 	}//end testExceptionExposesUuid()
 
@@ -57,7 +57,7 @@ final class ObjectExistsExceptionTest extends TestCase {
 	 */
 	public function testUuidIsNullWhenNotSupplied(): void {
 		$exception = new ObjectExistsException();
-		self::assertNull(actual: $exception->getUuid());
+		self::assertNull($exception->getUuid());
 
 	}//end testUuidIsNullWhenNotSupplied()
 }//end class

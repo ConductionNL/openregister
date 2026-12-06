@@ -36,8 +36,7 @@
                 "attempt": 1,
                 "timestamp": "<now>",
                 "transport": "rest_api",
-                "outcome": "partially_failed",
-                "error": null
+                "outcome": "partially_failed"
             }
         ]
     },

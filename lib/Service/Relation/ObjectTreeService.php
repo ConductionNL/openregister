@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  * fail-closed answer for each unreadable level or ancestor; each is a short method, and
  * splitting them would scatter one walk's bounds over several classes.
  *
- * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 class ObjectTreeService implements ObjectTreeServiceInterface {
 
@@ -111,7 +111,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array{property: string, maxDepth: int, source: string}|null The declaration.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function declarationFor(Schema $schema): ?array {
 		$hierarchy = $this->sources->hierarchies->declarationFor(schema: $schema);
@@ -165,7 +165,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) `_rbac` follows ObjectService's own read signature.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function tree(ObjectTreeQuery $query, bool $_rbac = true): array {
 		$root    = $query->root;
@@ -187,7 +187,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function rootAnswer(ObjectTreeQuery $query): array {
 		$root = $query->root;
@@ -245,7 +245,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array{register: Register, schema: Schema, property: string, depth: int, maxDepth: int, nameProperty: string|null}|null The walk.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function treeWalk(ObjectEntity $root, int|null $depth): array|null {
 		$context = $this->context(registerId: (int)$root->getRegister(), schemaId: (int)$root->getSchema());
@@ -274,7 +274,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The answer.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function withBranches(array $answer, array $walk): array {
 		$ancestors   = $this->ancestorBranch(direction: $answer['direction'], walk: $walk);
@@ -709,7 +709,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return bool True when at least one object has no own name.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function anyUnnamed(array $objects): bool {
 		foreach ($objects as $object) {
@@ -749,7 +749,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return array<string, mixed> The node.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function node(ObjectEntity|string $object, array $fields, ?string $nameProperty = null): array {
 		$loaded = null;
@@ -782,7 +782,7 @@ class ObjectTreeService implements ObjectTreeServiceInterface {
 	 *
 	 * @return string The name.
 	 *
-	 * @spec openspec/changes/object-tree-read/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
+	 * @spec openspec/specs/referential-integrity/spec.md#requirement-an-objects-tree-along-its-declared-parent-property-can-be-read-req-otr-001
 	 */
 	private static function nameOf(?ObjectEntity $loaded, string $uuid, ?string $nameProperty): string {
 		$own = null;

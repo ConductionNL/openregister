@@ -30,13 +30,13 @@ class SearchScopesCapabilityOnDemandTest extends TestCase {
 	 * @return void
 	 */
 	public function testConstructingItBuildsNothing(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->never())->method('get');
 
 		$capability = new SearchScopesCapabilityOnDemand(container: $container);
 
-		$this->assertInstanceOf(expected: ICapability::class, actual: $capability);
-		$this->assertInstanceOf(expected: IInitialStateExcludedCapability::class, actual: $capability);
+		$this->assertInstanceOf(ICapability::class, $capability);
+		$this->assertInstanceOf(IInitialStateExcludedCapability::class, $capability);
 	}//end testConstructingItBuildsNothing()
 
 	/**
@@ -46,13 +46,13 @@ class SearchScopesCapabilityOnDemandTest extends TestCase {
 	 */
 	public function testItAnswersTheSearchScopesBlock(): void {
 		$block = ['openregister' => ['search' => ['contractVersion' => 1, 'scopes' => [['type' => 'app', 'value' => 'docs']]]]];
-		$inner = $this->createMock(originalClassName: SearchScopesCapability::class);
+		$inner = $this->createMock(SearchScopesCapability::class);
 		$inner->expects($this->once())->method('getCapabilities')->willReturn($block);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(SearchScopesCapability::class)->willReturn($inner);
 
 		$capability = new SearchScopesCapabilityOnDemand(container: $container);
 
-		$this->assertSame(expected: $block, actual: $capability->getCapabilities());
+		$this->assertSame($block, $capability->getCapabilities());
 	}//end testItAnswersTheSearchScopesBlock()
 }//end class

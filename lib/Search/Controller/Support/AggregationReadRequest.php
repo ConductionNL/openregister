@@ -131,6 +131,7 @@ final class AggregationReadRequest implements IRequest {
 	 * @return null Always none.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md#requirement-aggregation-reads-can-be-asked-in-one-request
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is fixed by OCP IRequest::getUploadedFile(); a read carries no upload.
 	 */
 	public function getUploadedFile(string $key) {
 		return null;

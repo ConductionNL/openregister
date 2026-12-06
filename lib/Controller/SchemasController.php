@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaFormDependentsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaRenameWarningsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\EnvelopedDefinitionControllerInterface;
 use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
+use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RevalidatedJson;
 use OCA\OpenRegister\Controller\Support\SchemaRemoval;
 use OCA\OpenRegister\Controller\Support\SchemasControllerServices;
@@ -96,7 +97,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandlerInterface;
 use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -106,6 +107,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\DB\Exception as DBException;
 use OCP\IRequest;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -216,7 +218,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var ReferenceFilterOperandGuard
 	 */
-	private readonly ReferenceFilterOperandGuard $referenceFilterOperands;
+	private readonly ReferenceFilterOperandGuard $filterOperandGuard;
 
 	/**
 	 * The schema mapper.
@@ -279,7 +281,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @var SchemaVersioningService
 	 */
-	private readonly SchemaVersioningService $schemaVersioningService;
+	private readonly SchemaVersioningService $schemaVersioning;
 
 	/**
 	 * The schema import service.
@@ -319,6 +321,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param SchemasControllerServices $services The schemas controller services.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RegisterScopedSchemaResolvers is a stateless helper over its arguments; there is nothing to
+	 * inject.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -335,7 +340,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		$this->facetResults = $services->schemas->facetResults;
 		$this->logger = $services->platform->logger;
 		$this->container = $services->platform->container;
-		$this->schemaVersioningService = $services->schemas->versioning;
+		$this->schemaVersioning = $services->schemas->versioning;
 		$this->schemaImportService = $services->semantics->schemaImportService;
 		$this->semanticTypeResolver = $services->semantics->semanticTypeResolver;
 		$this->semanticRoles = $services->semantics->semanticRoles;
@@ -343,7 +348,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			registerMapper: $this->registerMapper,
 			schemaMapper: $this->schemaMapper
 		);
-		$this->referenceFilterOperands = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
+		$this->filterOperandGuard = new ReferenceFilterOperandGuard(schemaMapper: $this->schemaMapper);
 	}//end __construct()
 
 	/**
@@ -371,6 +376,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * the copy drifts.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RevalidatedJson is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -426,6 +433,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return Response|null The answer, or null to build it.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RevalidatedJson is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cachedPlainList(array $params): ?Response {
 		unset($params['_route']);
@@ -494,7 +503,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|JSONResponse The parameters, or a 400 naming the field.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaCatalogue is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function withClassificationFilter(array $params): array|JSONResponse {
 		$filters = ($params['filters'] ?? []);
@@ -529,7 +540,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed> The schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaCatalogue is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function forCaller(array $schema): array {
 		if ($this->isAnonymousRequest() === false) {
@@ -949,7 +962,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function changes(int $id): JSONResponse {
 		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
@@ -1028,6 +1041,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return array The schema.
 	 *
 	 * @spec openspec/specs/schema-property-exploration/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PropertyTitles is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function inRequestedLanguage(array $schemaArr): array {
 		$language = PropertyTitles::requestedLanguage(
@@ -1191,7 +1206,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		try {
-			$this->referenceFilterOperands->assertProperties(properties: $properties);
+			$this->filterOperandGuard->assertProperties(properties: $properties);
 		} catch (ReferenceFilterException $e) {
 			return new JSONResponse(
 				data: [
@@ -1486,6 +1501,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse|null A 422 naming each refusal, or null when there is nothing to refuse.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-position-may-declare-the-form-its-task-presents
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ApprovalChainDeclarations is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function validateApprovalPositionForms(array $data): ?JSONResponse {
 		if (ApprovalChainDeclarations::declaresForms(data: $data) === false) {
@@ -1513,7 +1530,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 400 naming the field, or null when the body is fine.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaCatalogue is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private static function validateCatalogue(array $data): ?JSONResponse {
 		$violation = SchemaCatalogue::violation(data: $data);
@@ -1783,7 +1802,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return array<string, mixed>|null The assessment (refused, schema, affected), or null when the definition is unchanged.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
+	 * @spec openspec/specs/form-destination/spec.md#requirement-saving-a-schema-must-re-check-the-forms-that-submit-into-it
 	 */
 	private function assessDependentForms(Schema $existing, array $data): ?array {
 		if (isset($data['properties']) === false && isset($data['required']) === false) {
@@ -1934,13 +1953,21 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param array<string, mixed> $data     The update body, authorization as stored.
 	 *
 	 * @return JSONResponse|null The first refusal, or null when the body may be classified.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HeldGrantAnswer is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function updateBodyRefusal(Schema $existing, array $data): ?JSONResponse {
 		return ($this->orphanCleanupRefusal(schema: $existing, document: $data)
 			?? $this->validateSchemaBody(data: $data)
 			?? $this->crossOrganisationRefusal(old: $existing->getAuthorization(), document: $data)
 			?? $this->grantCeilingRefusal(existing: $existing, document: $data)
-			?? $this->lastAdministratorRefusal(existing: $existing, document: $data));
+			?? $this->lastAdministratorRefusal(existing: $existing, document: $data)
+			?? HeldGrantAnswer::for(
+				container: $this->container,
+				target: $existing,
+				document: $data,
+				requestedBy: ($this->container->get(IUserSession::class)?->getUser()?->getUID() ?? '')
+			));
 	}//end updateBodyRefusal()
 
 	/**
@@ -1952,6 +1979,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @return JSONResponse|null A 409 naming the schema, or null when the edit may go on.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) LastAdministratorGuard is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function lastAdministratorRefusal(Schema $existing, array $document): ?JSONResponse {
 		$refusal = LastAdministratorGuard::refusal(
@@ -2081,6 +2110,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param array<string, mixed> $update   The update: id, data and oldAuthorization
 	 *
 	 * @return array<string, mixed>|JSONResponse The update with changeSet and acknowledged, or a 409
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SchemaChangeNoticeService is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function classifySchemaUpdate(Schema $existing, array $update): array|JSONResponse {
 		$update['changeSet'] = null;
@@ -2102,7 +2133,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			$renames = $this->request->getParam('renames');
 		}
 
-		$changeSet = $this->schemaVersioningService->classify(
+		$changeSet = $this->schemaVersioning->classify(
 			existing: $existing,
 			incoming: new IncomingDefinition(
 				definition: [
@@ -2114,7 +2145,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		);
 
 		try {
-			$this->schemaVersioningService->gateChange(
+			$this->schemaVersioning->gateChange(
 				schemaId: $update['id'],
 				record: new SchemaChangeRecord(changeSet: $changeSet, acknowledged: $update['acknowledged'])
 			);
@@ -2123,7 +2154,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 		}
 
 		if (isset($data['version']) === false && $changeSet->hasChanges() === true) {
-			$update['data']['version'] = $this->schemaVersioningService->nextVersion(existing: $existing, changeSet: $changeSet);
+			$update['data']['version'] = $this->schemaVersioning->nextVersion(existing: $existing, changeSet: $changeSet);
 		}
 
 		$update['changeSet'] = $changeSet;
@@ -2211,7 +2242,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$flowWarnings = [];
 		if ($update['changeSet'] !== null) {
-			$entry = $this->schemaVersioningService->recordChange(
+			$entry = $this->schemaVersioning->recordChange(
 				schemaId: $updatedSchema->getId(),
 				record: new SchemaChangeRecord(changeSet: $update['changeSet'], acknowledged: $update['acknowledged'], version: $updatedSchema->getVersion())
 			);
@@ -2970,7 +3001,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403, or null when the write may go ahead.
 	 *
-	 * @spec openspec/changes/rbac-cross-organisation-is-explicit/specs/rbac-scopes/spec.md
+	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function crossOrganisationRefusal(mixed $old, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false
@@ -2998,7 +3029,7 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Schema $existing, array $document): ?JSONResponse {
 		if (array_key_exists('authorization', $document) === false) {
@@ -3007,7 +3038,11 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		$grants = array_map(
 			static fn (string $action): GrantedRight => new GrantedRight(schema: $existing, action: $action),
-			(new AddedGrants())->between(old: $existing->getAuthorization(), new: $document['authorization'])
+			(new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $document['authorization'],
+				definitions: $this->roleDefinitionsFor(schema: $existing)
+			)
 		);
 		if ($grants === [] || $this->isCurrentUserAdmin() === true) {
 			return null;
@@ -3028,6 +3063,35 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 
 		return null;
 	}//end grantCeilingRefusal()
+
+	/**
+	 * The role definitions a schema's role matrix resolves against: its register's `configuration.roles`.
+	 *
+	 * Read without RBAC or tenancy, so a register the editor cannot see still
+	 * decides what a role assignment grants.
+	 *
+	 * @param Schema $schema The schema as stored.
+	 *
+	 * @return array<int, mixed> The definitions, or an empty list.
+	 */
+	private function roleDefinitionsFor(Schema $schema): array {
+		try {
+			$registerId = $this->registerMapper->getFirstRegisterWithSchema($schema->getId());
+			if ($registerId === null) {
+				return [];
+			}
+
+			$configuration = $this->registerMapper->find(id: $registerId, _rbac: false, _multitenancy: false)->getConfiguration();
+		} catch (\Throwable $e) {
+			return [];
+		}
+
+		if (is_array($configuration) === false || is_array($configuration['roles'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values($configuration['roles']);
+	}//end roleDefinitionsFor()
 
 	/**
 	 * Refuse a schema write by a non-administrator that sets or changes `orphanCleanup`.
@@ -3314,12 +3378,9 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// Metadata-read bypass per auth-system "Schema and register
 			// METADATA-READ lookups MUST bypass multi-tenancy" — stats over
 			// a schema is a catalog read; the underlying object-row
-			// statistics remain tenant-scoped via MultiTenancyTrait.
-			$schema = $this->schemaMapper->find($id, _multitenancy: false);
-
-			if ($schema === null) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
-			}
+			// statistics remain tenant-scoped via MultiTenancyTrait. An unknown
+			// id throws DoesNotExistException, answered 404 below.
+			$this->schemaMapper->find($id, _multitenancy: false);
 
 			// Get detailed object statistics for this schema using the existing method.
 			// Default every key: mapper variants (and mocked test doubles) may
@@ -3808,6 +3869,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param string               $reference The objecttype to import.
 	 *
 	 * @return array<string, mixed>|JSONResponse The mapped schema array, or an error response.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function importGgmIntermediate(array $document, string $reference): array|JSONResponse {
 		try {
@@ -3829,6 +3892,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param string $reference The type or objecttype to import.
 	 *
 	 * @return array<string, mixed>|JSONResponse The mapped schema array, or an error response.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportOptions is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function importDialectReference(string $dialect, string $reference): array|JSONResponse {
 		try {
@@ -3944,6 +4009,8 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 	 * @param Schema $schema The schema to check manage permission for.
 	 *
 	 * @return bool True if the current user may manage this schema.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RbacRuleChecks is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function checkSchemaManagePermission(Schema $schema): bool {
 		try {

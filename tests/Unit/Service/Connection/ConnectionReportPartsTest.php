@@ -16,7 +16,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-report-can-go-to-all-administrators
  */
 
 declare(strict_types=1);
@@ -146,11 +146,11 @@ final class ConnectionReportPartsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderReadsBoundedRows(): void {
-		$register = $this->createMock(Register::class);
-		$register->method('getSchemas')->willReturn([4, 5]);
+		$register = new Register();
+		$register->setSchemas([4, 5]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->with('integriq', false, false)->willReturn($register);
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('findBySlugInIds')->willReturnCallback(
 			static fn (string $slug, array $schemaIds): ?Schema => ($slug === 'synchronization_run' && $schemaIds === [4, 5] ? $schema : null)

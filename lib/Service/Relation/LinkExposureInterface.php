@@ -42,7 +42,7 @@ interface LinkExposureInterface {
 	 *
 	 * @return bool True when the type declares a set.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function declaresExposure(array $relationType): bool;
 
@@ -55,7 +55,7 @@ interface LinkExposureInterface {
 	 *
 	 * @return string|null The reason.
 	 *
-	 * @spec openspec/changes/relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
 	 */
 	public function refusalFor(array $relationType, array $farProperties, string $typeName): ?string;
 }//end interface

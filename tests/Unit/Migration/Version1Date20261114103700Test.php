@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
+ * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-human-tasks/spec.md
  */
 
 declare(strict_types=1);

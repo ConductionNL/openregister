@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Db\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\InvalidAuthorizationRuleException;
+use OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs;
 use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
 
 /**
@@ -27,7 +28,8 @@ use OCA\OpenRegister\Service\Rbac\PermissionCatalogueInterface;
  *
  * The vocabulary is CLOSED by default and EXTENSIBLE by declaration: the
  * canonical verbs plus the actions the schema declares under
- * `x-openregister-action`. The gate is the feature rather than a rail bolted
+ * `x-openregister-action`, plus the verbs apps declare through the permission
+ * catalogue ({@see AppDeclaredVerbs}), asked only for a name outside the first two. The gate is the feature rather than a rail bolted
  * onto it: an open vocabulary lets a typo save cleanly as a permission that is
  * never granted and never errors.
  *
@@ -131,7 +133,9 @@ final class AuthorizationRulesValidator {
 	 * @return void
 	 */
 	private function validateActionRules(AuthorizationEntry $entry): void {
-		if (in_array($entry->key, $this->validActions) === false) {
+		if (in_array($entry->key, $this->validActions) === false
+			&& in_array($entry->key, AppDeclaredVerbs::names(), true) === false
+		) {
 			$validList = implode(', ', $this->validActions);
 			$msg = "Invalid authorization action '{$entry->key}' in {$entry->context}. Must be one of: {$validList}";
 			throw new InvalidAuthorizationRuleException(message: $msg);

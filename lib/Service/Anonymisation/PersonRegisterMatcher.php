@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * names: the run then changes no confidence for it, drops nothing, and the
  * failure is logged.
  *
- * @spec openspec/changes/detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
+ * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
  */
 class PersonRegisterMatcher {
 
@@ -62,7 +62,7 @@ class PersonRegisterMatcher {
 	 *
 	 * @return PersonRegisterRun
 	 *
-	 * @spec openspec/changes/detection-knows-the-person/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.2
 	 */
 	public function run(?array $personRegister, float $boost, ?array $placeRegister): PersonRegisterRun {
 		if ($personRegister === null) {

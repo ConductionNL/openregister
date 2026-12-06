@@ -33,7 +33,7 @@ const { configurationStore, navigationStore } = jest.requireMock('../../store/st
  */
 function dialog() {
 	return mount(DeleteConfiguration, {
-		global: { mocks: { t: (app, text) => text } },
+		global: { mocks: { t: (app, s, vars = {}) => s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) } },
 	})
 }
 

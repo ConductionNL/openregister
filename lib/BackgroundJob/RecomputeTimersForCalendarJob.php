@@ -26,7 +26,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Recomputes every open timer measured against one changed calendar.
  *
- * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+ * @spec openspec/specs/flow-business-timers/spec.md
  */
 class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecomputeJobInterface {
 
@@ -104,7 +104,7 @@ class RecomputeTimersForCalendarJob extends QueuedJob implements CalendarRecompu
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-change-recomputes-timers/specs/flow-business-timers/spec.md
+	 * @spec openspec/specs/flow-business-timers/spec.md
 	 */
 	protected function run($argument): void {
 		$arguments = [];

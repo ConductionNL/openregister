@@ -85,6 +85,25 @@ class PackagedFileChecksumTest extends TestCase {
 	}
 
 	/**
+	 * A stored SHA-256 with a line ending is still the recorded checksum: a match is accepted.
+	 */
+	public function testAMatchingStoredChecksumWithALineEndingIsAccepted(): void {
+		$result = $this->checksum->compute(path: $this->path, stored: hash('sha256', 'archival bytes') . "\n");
+
+		$this->assertSame(hash('sha256', 'archival bytes'), $result['checksum']);
+	}
+
+	/**
+	 * A stale stored SHA-256 with a line ending is still a fixity failure, not an ignored shape.
+	 */
+	public function testAStaleStoredChecksumWithALineEndingIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/Fixity failure/');
+
+		$this->checksum->compute(path: $this->path, stored: ' ' . hash('sha256', 'other bytes') . "\r\n");
+	}
+
+	/**
 	 * A file that cannot be read is refused, not given an empty checksum.
 	 */
 	public function testAnUnreadableFileIsRefused(): void {

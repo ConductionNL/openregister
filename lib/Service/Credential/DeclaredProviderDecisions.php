@@ -28,16 +28,13 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Credential;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use DateTimeZone;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -47,7 +44,7 @@ use Throwable;
 /**
  * Writes approve, reject and revoke decisions as approval records.
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+ * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
  */
 class DeclaredProviderDecisions {
 
@@ -97,7 +94,7 @@ class DeclaredProviderDecisions {
 	 * @param ObjectOperationsInterface $objectService Writes the approval record.
 	 * @param LoggerInterface           $logger        Logs a failed write, secret-free.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function __construct(
 		private readonly DeclaredProviderLoader $loader,
@@ -121,7 +118,7 @@ class DeclaredProviderDecisions {
 	 *
 	 * @throws DeclaredProviderDecisionRefused When the decision cannot be recorded.
 	 *
-	 * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-approval-decisions-are-recorded-in-the-audit-trail-with-the-deciding-user
 	 */
 	public function decide(string $identifier, string $decision, string $decidedBy, string $note=''): array {
 		if (array_key_exists($decision, self::FROM) === false) {
@@ -199,7 +196,7 @@ class DeclaredProviderDecisions {
 			'declarationDigest'  => $this->validator->digest(entry: $entry),
 			'status'             => $decision,
 			'decidedBy'          => $decidedBy,
-			'decidedAt'          => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeInterface::ATOM),
+			'decidedAt'          => gmdate(DATE_ATOM),
 			'decisionNote'       => trim($note),
 			'baseUrl'            => (string)$entry['baseUrl'],
 			'allowRulesSnapshot' => array_map(

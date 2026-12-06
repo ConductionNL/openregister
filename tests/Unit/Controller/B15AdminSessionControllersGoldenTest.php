@@ -15,6 +15,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -67,10 +68,10 @@ final class B15AdminSessionControllersGoldenTest extends TestCase {
 	 * @param int $member The status a signed-in non-administrator gets.
 	 * @param int $anonymous The status an anonymous caller gets.
 	 *
-	 * @dataProvider caseProvider
 	 *
 	 * @return void
 	 */
+	#[DataProvider('caseProvider')]
 	public function testCallersGetThePinnedStatus(
 		string $factory,
 		string $action,

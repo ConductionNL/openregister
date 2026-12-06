@@ -51,7 +51,7 @@ use OCA\OpenRegister\BackgroundJob\Support\ActorForwardingServices;
 /**
  * Deferred deleted-object relation cleanup under the forwarded actor.
  *
- * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+ * @spec openspec/specs/event-driven-architecture/spec.md
  */
 class ObjectCleanupJob extends ActorForwardedJob {
 	/**
@@ -88,7 +88,7 @@ class ObjectCleanupJob extends ActorForwardedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/object-event-sync-async-split/specs/event-driven-architecture/spec.md
+	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	protected function runDeferred(DeferredListenerContext $context): void {
 		foreach ($context->getEntries() as $entry) {

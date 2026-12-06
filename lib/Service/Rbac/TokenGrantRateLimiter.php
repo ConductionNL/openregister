@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
  * nothing: a limit the platform cannot count is reported as not enforced, not
  * turned into a refusal of every call.
  *
- * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
+ * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-its-own-rate-limit-and-outbound-destinations-are-allowlisted-req-sat-005
  */
 class TokenGrantRateLimiter {
 
@@ -79,7 +79,7 @@ class TokenGrantRateLimiter {
 	 * @return array{allowed: bool, limit: int, remaining: int, resetAt: int}|null Null when the grant
 	 *     carries no limit or no id, or the counter cannot be kept.
 	 *
-	 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
 	public function consume(TokenGrant $grant, int $now): ?array {
 		$limit = $grant->rateLimit;

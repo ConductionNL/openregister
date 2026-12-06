@@ -31,6 +31,7 @@ use OCA\OpenRegister\Exception\TaskValidationException;
 use OCA\OpenRegister\Service\Task\TaskBlockerGuard;
 use OCA\OpenRegister\Service\Task\TaskSequenceDecisionGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -133,10 +134,10 @@ class TaskGuardsGoldenTest extends TestCase {
 	}//end blockers()
 
 	/**
-	 * @dataProvider blockers
 	 *
 	 * @param array<string, string|null> $chain
 	 */
+	#[DataProvider('blockers')]
 	public function testABlockerDeclaration(?string $blockedBy, array $chain, ?callable $mayRead, string $expected): void {
 		$guard = $this->blockerGuard($chain);
 
@@ -172,10 +173,10 @@ class TaskGuardsGoldenTest extends TestCase {
 	}//end decisions()
 
 	/**
-	 * @dataProvider decisions
 	 *
 	 * @param string|null|false $requester False when the sequence does not exist.
 	 */
+	#[DataProvider('decisions')]
 	public function testADecision(?string $sequenceUuid, string|null|false $requester, mixed $policy, ?string $onBehalfOf, ?string $actor, string $expected): void {
 		$sequences = $this->createMock(TaskSequenceMapper::class);
 		if ($requester === false) {

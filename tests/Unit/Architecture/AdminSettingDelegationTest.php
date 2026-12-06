@@ -113,7 +113,7 @@ class AdminSettingDelegationTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: [], actual: $wrong);
+		$this->assertSame([], $wrong);
 	}//end testEveryAttributeNamesTheOpenRegisterAdminSetting()
 
 	/**
@@ -124,8 +124,8 @@ class AdminSettingDelegationTest extends TestCase {
 	public function testTheScanSeesTheActionRightsEndpoints(): void {
 		$delegations = $this->delegations();
 
-		$this->assertSame(expected: OpenRegisterAdmin::class, actual: ($delegations[ActionRightsController::class . '::index'] ?? null));
-		$this->assertSame(expected: OpenRegisterAdmin::class, actual: ($delegations[ActionRightsController::class . '::update'] ?? null));
+		$this->assertSame(OpenRegisterAdmin::class, ($delegations[ActionRightsController::class . '::index'] ?? null));
+		$this->assertSame(OpenRegisterAdmin::class, ($delegations[ActionRightsController::class . '::update'] ?? null));
 	}//end testTheScanSeesTheActionRightsEndpoints()
 
 	/**
@@ -140,7 +140,7 @@ class AdminSettingDelegationTest extends TestCase {
 		);
 
 		foreach (array_keys(self::OTHER_SETTINGS) as $class) {
-			$this->assertContains(needle: $class, haystack: $classes);
+			$this->assertContains($class, $classes);
 		}
 	}//end testTheExemptionsAreStillInUse()
 }//end class

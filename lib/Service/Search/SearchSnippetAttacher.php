@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 
 declare(strict_types=1);
@@ -40,12 +40,14 @@ use Throwable;
  * schema's definitions keep a write-only or encrypted property out, and a row
  * whose schema cannot be read gets no snippet (fail closed).
  *
- * 🔑 NO CONTENT SNIPPET YET. A content snippet needs the anonymised copy's
- * verification verdict (`redaction-release-safeguards`); until a file carries
- * one, a content hit gets no snippet (task 2.4), so only property hits are
- * quoted here.
+ * 🔑 A CONTENT HIT QUOTES A CLEAN, PUBLISHED COPY ONLY. A row the content
+ * search found through a file (`@self.matchedFileId`) and that has no
+ * property passage asks {@see ContentSnippetFinder}, which quotes only an
+ * anonymised copy whose stored verdict is `clean`, that is published and
+ * that the caller may read. Without a finder (or for any other content hit)
+ * the row gets no snippet.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 final class SearchSnippetAttacher {
 
@@ -66,14 +68,16 @@ final class SearchSnippetAttacher {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaMapperInterface $schemas  Where a row's schema definitions are read.
-	 * @param SnippetBuilder        $snippets Builds the passage under the safety rules.
+	 * @param SchemaMapperInterface     $schemas  Where a row's schema definitions are read.
+	 * @param SnippetBuilder            $snippets Builds the passage under the safety rules.
+	 * @param ContentSnippetFinder|null $content  Quotes a content hit from a clean published copy; null quotes none.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemas,
 		private readonly SnippetBuilder $snippets = new SnippetBuilder(),
+		private readonly ?ContentSnippetFinder $content = null,
 	) {
 	}//end __construct()
 
@@ -84,13 +88,13 @@ final class SearchSnippetAttacher {
 	 *
 	 * @return bool True when snippets are wanted.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public static function asked(array $query): bool {
-		$flag = ($query[self::FLAG] ?? false);
-		$on   = ($flag === true || $flag === 1 || (is_string($flag) === true && in_array(strtolower($flag), ['true', '1'], true) === true));
+		$flag    = ($query[self::FLAG] ?? false);
+		$enabled = ($flag === true || $flag === 1 || (is_string($flag) === true && in_array(strtolower($flag), ['true', '1'], true) === true));
 
-		return $on === true && is_string($query['_search'] ?? null) === true && trim($query['_search']) !== '';
+		return $enabled === true && is_string($query['_search'] ?? null) === true && trim($query['_search']) !== '';
 	}//end asked()
 
 	/**
@@ -101,7 +105,7 @@ final class SearchSnippetAttacher {
 	 *
 	 * @return array<string, mixed> The result.
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function attach(array $result, array $query): array {
 		if (self::asked(query: $query) === false || is_array($result['results'] ?? null) === false) {
@@ -141,6 +145,10 @@ final class SearchSnippetAttacher {
 		$values = $row;
 		unset($values['@self']);
 		$snippet = $this->snippets->forProperty(search: $search, object: $values, properties: $properties);
+		if ($snippet === null && $this->content !== null) {
+			$snippet = $this->content->find(search: $search, row: $row);
+		}
+
 		if ($snippet !== null) {
 			$row['@self']['snippet'] = $snippet;
 		}

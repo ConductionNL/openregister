@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/app-declared-credential-providers/specs/app-declared-credential-providers/spec.md
+ * @spec openspec/specs/app-declared-credential-providers/spec.md
  */
 
 declare(strict_types=1);
@@ -39,6 +39,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -155,9 +156,7 @@ class CredentialControllerDeclaredProviderTest extends TestCase {
 		$this->assertSame(201, $this->controller()->create()->getStatus());
 	}
 
-	/**
-	 * @dataProvider unadmitted
-	 */
+	#[DataProvider('unadmitted')]
 	public function testADeclaredProviderThatIsNotAdmittedMintsNothing(string $status): void {
 		$this->resolvesAs($status);
 		$this->params = ['name' => 'forge', 'provider' => 'alpha:codeberg', 'allowedApps' => ['alpha']];

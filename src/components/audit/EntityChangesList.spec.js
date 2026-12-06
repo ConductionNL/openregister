@@ -3,7 +3,7 @@
  * `changes` endpoint, with who, when, the cause and each changed path with its
  * old and new value (history-schema-and-settings-edits-audited, task 3.1).
  *
- * @spec openspec/changes/history-schema-and-settings-edits-audited/tasks.md#task-3-1
+ * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md#task-3-1
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

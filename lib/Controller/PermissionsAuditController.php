@@ -299,7 +299,7 @@ class PermissionsAuditController extends Controller {
 	 *
 	 * @return Response The streamed export, or a JSON refusal.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-an-administrator-exports-the-full-authorisation-matrix-with-provenance-req-rah-001
 	 */
 	#[NoCSRFRequired]
 	public function matrix(string $format = PermissionMatrixExport::FORMAT_CSV, string $level = PermissionMatrixSubject::TYPE_GROUP): Response {
@@ -600,7 +600,7 @@ class PermissionsAuditController extends Controller {
 	 *
 	 * @return Register|null The register a schema slug is looked up inside, or null without a filter.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function narrowedTo(?string $filter, array $registers): ?Register {
 		if ($filter === null || $filter === '' || count($registers) !== 1) {

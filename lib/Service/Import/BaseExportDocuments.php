@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * BaseExportDocuments: the JSON documents in a base export, zipped or not.
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Import
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://OpenRegister.app
+ *
+ * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Import;
+
+use InvalidArgumentException;
+use ZipArchive;
+
+/**
+ * Every decoded `.json` entry of a zip archive, or the file itself decoded.
+ *
+ * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ */
+final class BaseExportDocuments {
+
+	/**
+	 * The decoded JSON documents in the file; entries that are not JSON objects or lists are left out.
+	 *
+	 * @param string $filePath Path to the export on disk.
+	 * @param string $product  The product, for the refusal.
+	 *
+	 * @return list<array<mixed>>
+	 *
+	 * @throws InvalidArgumentException When the file cannot be read.
+	 *
+	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 */
+	public static function read(string $filePath, string $product): array {
+		if (is_file($filePath) === false || is_readable($filePath) === false) {
+			throw new InvalidArgumentException('The '.$product.' export "'.basename($filePath).'" cannot be read.');
+		}
+
+		$raw = [];
+		$zip = new ZipArchive();
+		$isZip = ($zip->open($filePath, ZipArchive::RDONLY) === true);
+		if ($isZip === false) {
+			$raw[] = (string) file_get_contents($filePath);
+		}
+
+		if ($isZip === true) {
+			for ($index = 0; $index < $zip->numFiles; $index++) {
+				if (str_ends_with(strtolower((string) $zip->getNameIndex($index)), '.json') === true) {
+					$raw[] = (string) $zip->getFromIndex($index);
+				}
+			}
+
+			$zip->close();
+		}
+
+		$documents = [];
+		foreach ($raw as $document) {
+			$decoded = json_decode($document, true);
+			if (is_array($decoded) === true) {
+				$documents[] = $decoded;
+			}
+		}
+
+		return $documents;
+	}//end read()
+}//end class

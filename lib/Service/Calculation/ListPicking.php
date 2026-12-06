@@ -67,7 +67,9 @@ trait ListPicking {
 				continue;
 			}
 
-			if ($this->normaliseForCompare(v: $item[$args['where']]) == $wanted) {
+			// Loose on purpose, like the evaluator's own `eq`: 1 and "1" are the same answer.
+			$matches = ($this->normaliseForCompare(v: $item[$args['where']]) == $wanted);
+			if ($matches === true) {
 				return $this->pickedValue(item: $item, take: ($args['take'] ?? null));
 			}
 		}
@@ -99,13 +101,26 @@ trait ListPicking {
 			throw new EvaluationException('pick requires "from" and "equals".');
 		}
 
+		$this->requirePickKeyNames(args: $args);
+	}//end requirePickShape()
+
+	/**
+	 * Refuse a `pick` operand whose `where` (required) or `take` (when given) is not a non-empty key name.
+	 *
+	 * @param array<string, mixed> $args The `pick` operand.
+	 *
+	 * @return void
+	 *
+	 * @throws EvaluationException When a key name is wrong.
+	 */
+	private function requirePickKeyNames(array $args): void {
 		foreach (['where', 'take'] as $key) {
 			$optional = ($key === 'take' && array_key_exists($key, $args) === false);
 			if ($optional === false && (is_string($args[$key] ?? null) === false || $args[$key] === '')) {
 				throw new EvaluationException(sprintf('pick: "%s" must be a non-empty key name.', $key));
 			}
 		}
-	}//end requirePickShape()
+	}//end requirePickKeyNames()
 
 	/**
 	 * The picked item, or its `take` key when one is named.

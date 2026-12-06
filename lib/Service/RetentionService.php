@@ -89,24 +89,6 @@ class RetentionService implements RetentionServiceInterface {
 	public const REFUSAL_NOT_NOMINATED_FOR_ANONYMISING = 'not_nominated_for_anonymising';
 
 	/**
-	 * Valid archiefnominatie values.
-	 */
-	private const VALID_NOMINATIES = ['vernietigen', 'bewaren', 'nog_niet_bepaald'];
-
-	/**
-	 * Valid archiefstatus values.
-	 *
-	 * GAP A4. One vocabulary now, the Archiefwet lifecycle in English, shared
-	 * with TmloService and with the abstract `_retention` layer. The Dutch
-	 * spellings this service and TmloService each used are accepted on READ
-	 * through {@see RecordState}'s alias lists, because stored data carries
-	 * whatever was current when it was written and there is no migration.
-	 *
-	 * @var string[]
-	 */
-	private const VALID_STATUSES = RecordState::ALL_ALIASES;
-
-	/**
 	 * Immutable archival statuses (no further updates allowed).
 	 *
 	 * @var string[]
@@ -257,7 +239,8 @@ class RetentionService implements RetentionServiceInterface {
 	 * @param array       $archiveConfig  The schema's archive block
 	 * @param string|null $classification The record's effective category
 	 *
-	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>, classification: string|null}
+	 * @return array{archiefnominatie: string, bewaartermijn: string|null, selectielijstBron: string|null, provenance: array<string, string>,
+	 *                                 classification: string|null}
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
@@ -856,7 +839,7 @@ class RetentionService implements RetentionServiceInterface {
 	 * @return string|null One of the REFUSAL_* reasons or an InheritedAppraisal reason, or null when the object may be destroyed.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function destructionRefusalIn(ObjectEntity $object, DisposalSweep $sweep): ?string {
 		// The retention rules first, then the rules about this object, then the
@@ -875,7 +858,7 @@ class RetentionService implements RetentionServiceInterface {
 	 *
 	 * @return string|null An InheritedAppraisal reason naming the ancestor or the unresolved reference.
 	 *
-	 * @spec openspec/changes/appraisal-inherited-from-a-parent/specs/archivering-vernietiging/spec.md
+	 * @spec openspec/specs/archivering-vernietiging/spec.md
 	 */
 	public function heldBackByAncestor(ObjectEntity $object): ?string {
 		return $this->inherited?->holdBack(object: $object);

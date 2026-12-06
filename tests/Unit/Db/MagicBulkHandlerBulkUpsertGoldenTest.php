@@ -34,7 +34,6 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
-use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
@@ -198,7 +197,6 @@ class MagicBulkHandlerBulkUpsertGoldenTest extends TestCase {
 
 		return new MagicBulkHandler(
 			sql: new MagicTableSql(db: $db, config: $config, logger: $logger),
-			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			dateTimeNormalizer: $this->createMock(DateTimeNormalizer::class)
 		);
 	}//end makeHandler()

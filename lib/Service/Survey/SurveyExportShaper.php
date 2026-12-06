@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+ * @spec openspec/specs/survey-object/spec.md
  */
 
 declare(strict_types=1);
@@ -58,7 +58,7 @@ class SurveyExportShaper {
 	 *
 	 * @return string[] The column headings.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function headers(array $survey, array $questions): array {
 		$headers = ['surveyVersion', 'submittedAt', 'subjectObject'];
@@ -83,7 +83,7 @@ class SurveyExportShaper {
 	 *
 	 * @throws RuntimeException When an anonymous survey is below its minimum.
 	 *
-	 * @spec openspec/changes/survey-object/specs/survey-object/spec.md
+	 * @spec openspec/specs/survey-object/spec.md
 	 */
 	public function rows(SurveyExport $export): array {
 		$this->assertDisclosable(export: $export);

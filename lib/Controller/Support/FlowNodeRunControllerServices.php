@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the flow node run API.
  *
- * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+ * @spec openspec/specs/flow-run-node/spec.md
  */
 final class FlowNodeRunControllerServices {
 	/**
@@ -36,7 +36,7 @@ final class FlowNodeRunControllerServices {
 	 * @param FlowNodeRunExecution $execution The execution bundle.
 	 * @param DsarCasePlatform     $platform  The platform bundle.
 	 *
-	 * @spec openspec/changes/or-flow-run-node/specs/flow-run-node/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function __construct(
 		public readonly FlowNodeRunMappers $mappers,

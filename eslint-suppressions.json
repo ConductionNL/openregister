@@ -187,7 +187,7 @@
   },
   "src/files-sidebar.js": {
     "@nextcloud/no-removed-globals": {
-      "count": 5
+      "count": 4
     }
   },
   "src/integrations/builtin/bookmarks.js": {
@@ -1036,9 +1036,6 @@
     }
   },
   "src/views/schema/SchemasIndex.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    },
     "no-console": {
       "count": 1
     },
@@ -1067,11 +1064,6 @@
       "count": 4
     },
     "vue/prefer-define-options": {
-      "count": 1
-    }
-  },
-  "src/views/settings/sections/CacheManagement.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }
   },
@@ -1126,11 +1118,6 @@
     }
   },
   "src/views/settings/sections/RbacConfiguration.vue": {
-    "@nextcloud/l10n-enforce-ellipsis": {
-      "count": 1
-    }
-  },
-  "src/views/settings/sections/RetentionConfiguration.vue": {
     "@nextcloud/l10n-enforce-ellipsis": {
       "count": 1
     }

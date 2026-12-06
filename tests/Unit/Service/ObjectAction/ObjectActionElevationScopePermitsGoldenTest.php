@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectAction;
 use OCA\OpenRegister\Service\ObjectAction\ActionElevation;
 use OCA\OpenRegister\Service\ObjectAction\ElevatedWrite;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionElevationScope;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -56,10 +57,10 @@ class ObjectActionElevationScopePermitsGoldenTest extends TestCase {
 	 * @param ElevatedWrite $write    The write.
 	 * @param bool          $expected Whether it is permitted.
 	 *
-	 * @dataProvider writes
 	 *
 	 * @return void
 	 */
+	#[DataProvider('writes')]
 	public function testPermits(ElevatedWrite $write, bool $expected): void {
 		$elevation = new ActionElevation(
 			action: 'publish',

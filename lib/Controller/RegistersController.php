@@ -28,6 +28,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\EntityChangesPage;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Controller\Support\HeldGrantAnswer;
 use OCA\OpenRegister\Controller\Support\RegisterAccessAudit;
 use OCA\OpenRegister\Controller\Support\RegisterDownloads;
 use OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher;
@@ -69,7 +70,7 @@ use OCA\OpenRegister\Service\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
-use OCA\OpenRegister\Service\Hardening\LastAdministratorGuard;
+use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -592,7 +593,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/history-schema-and-settings-edits-audited/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-administrators-read-an-entitys-change-history
 	 */
 	public function changes(int $id): JSONResponse {
 		$page = (new EntityChangesPage(auditTrails: $this->auditTrailMapper))->read(
@@ -765,7 +766,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return JSONResponse JSON response with updated register or error
 	 *
 	 * @psalm-return JSONResponse<200, Register,
-	 *     array<never, never>>|JSONResponse<403|404|409, array{error: string},
+	 *     array<never, never>>|JSONResponse<202|403|404|409, array{error: string},
 	 *     array<never, never>>
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-2/tasks.md#task-7
@@ -802,6 +803,16 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			return new JSONResponse(data: $lastAdministrator, statusCode: 409);
 		}
 
+		$held = HeldGrantAnswer::for(
+			container: $this->container,
+			target: $existingRegister,
+			document: $update->data,
+			requestedBy: ($this->userSession->getUser()?->getUID() ?? '')
+		);
+		if ($held !== null) {
+			return $held;
+		}
+
 		return $this->updateResponse(update: $update, existing: $existingRegister);
 	}//end update()
 
@@ -821,26 +832,116 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse|null A 403 naming every excess right, or null when the write may go on.
 	 *
-	 * @spec openspec/changes/rights-administration-hardening/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
 	 */
 	private function grantCeilingRefusal(Register $existing, array $document): ?JSONResponse {
-		if (array_key_exists('authorization', $document) === false) {
+		if ($this->isCurrentUserAdmin() === true) {
 			return null;
 		}
 
-		$actions = (new AddedGrants())->between(old: $existing->getAuthorization(), new: $document['authorization']);
-		if ($actions === [] || $this->isCurrentUserAdmin() === true) {
-			return null;
+		$definitions = $this->roleDefinitions(configuration: ($document['configuration'] ?? $existing->getConfiguration()));
+		$actions     = [];
+		if (array_key_exists('authorization', $document) === true) {
+			$actions = (new AddedGrants())->between(
+				old: $existing->getAuthorization(),
+				new: $document['authorization'],
+				definitions: $definitions
+			);
 		}
 
 		try {
-			$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			if ($actions !== []) {
+				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			}
+
+			$this->assertRoleDefinitionsWithinCeiling(existing: $existing, document: $document, definitions: $definitions);
 		} catch (GrantExceedsGranterException $refusal) {
 			return new JSONResponse(data: $refusal->body(), statusCode: 403);
 		}
 
 		return null;
 	}//end grantCeilingRefusal()
+
+	/**
+	 * Throw unless the editor holds every action a role definition gains, wherever that role is assigned.
+	 *
+	 * An action added to a role reaches every group the role is assigned to:
+	 * through the register's own block on the schemas it decides, and through
+	 * a schema's own block on that schema. A role assigned nowhere grants nothing.
+	 *
+	 * @param Register             $existing    The register as stored.
+	 * @param array<string, mixed> $document    The incoming register.
+	 * @param array<int, mixed>    $definitions The role definitions as they will be stored.
+	 *
+	 * @return void
+	 *
+	 * @throws GrantExceedsGranterException When a gained action is beyond the editor's rights.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-nobody-grants-a-right-they-do-not-hold-req-rah-002
+	 */
+	private function assertRoleDefinitionsWithinCeiling(Register $existing, array $document, array $definitions): void {
+		if (is_array($document['configuration'] ?? null) === false) {
+			return;
+		}
+
+		$gained = (new AddedGrants())->roleActionsAdded(
+			old: $this->roleDefinitions(configuration: $existing->getConfiguration()),
+			new: $definitions
+		);
+		if ($gained === []) {
+			return;
+		}
+
+		$block = ($document['authorization'] ?? $existing->getAuthorization());
+		foreach ($gained as $role => $actions) {
+			if (self::assignsRole(block: $block, role: $role) === true) {
+				$this->assertWithinCeiling(actions: $actions, schemas: $this->schemasDecidedBy(register: $existing), register: $existing);
+			}
+
+			foreach ($this->schemasWithOwnBlock(register: $existing) as $schema) {
+				if (self::assignsRole(block: $schema->getAuthorization(), role: $role) === true) {
+					$this->assertWithinCeiling(actions: $actions, schemas: [$schema], register: $existing);
+				}
+			}
+		}
+	}//end assertRoleDefinitionsWithinCeiling()
+
+	/**
+	 * The `roles` definitions of a register configuration, as a list.
+	 *
+	 * @param mixed $configuration The configuration (array or anything else).
+	 *
+	 * @return array<int, mixed> The definitions.
+	 */
+	private function roleDefinitions(mixed $configuration): array {
+		if (is_array($configuration) === false || is_array($configuration['roles'] ?? null) === false) {
+			return [];
+		}
+
+		return array_values($configuration['roles']);
+	}//end roleDefinitions()
+
+	/**
+	 * Whether an authorization block assigns a role to at least one group.
+	 *
+	 * @param mixed  $block The block (array, JSON text or null).
+	 * @param string $role  The role name.
+	 *
+	 * @return bool True when the role has a group.
+	 */
+	private static function assignsRole(mixed $block, string $role): bool {
+		if (is_string($block) === true) {
+			$block = json_decode($block, true);
+		}
+
+		if (is_array($block) === false) {
+			return false;
+		}
+
+		$groups = ($block['roles'][$role] ?? null);
+
+		return is_array($groups) === true && $groups !== [];
+	}//end assignsRole()
 
 	/**
 	 * Throw unless the editor holds every added action on every schema the register decides.
@@ -888,6 +989,41 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @return array<int, Schema> The schemas.
 	 */
 	private function schemasDecidedBy(Register $register): array {
+		return array_values(
+			array_filter(
+				$this->schemasOf(register: $register),
+				static fn (Schema $schema): bool => is_array($schema->getAuthorization()) === false || $schema->getAuthorization() === []
+			)
+		);
+	}//end schemasDecidedBy()
+
+	/**
+	 * The schemas of a register that write a block of their own.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 */
+	private function schemasWithOwnBlock(Register $register): array {
+		return array_values(
+			array_filter(
+				$this->schemasOf(register: $register),
+				static fn (Schema $schema): bool => is_array($schema->getAuthorization()) === true && $schema->getAuthorization() !== []
+			)
+		);
+	}//end schemasWithOwnBlock()
+
+	/**
+	 * Every schema of a register, read without RBAC or tenancy.
+	 *
+	 * A schema the editor cannot see is still one a grant would reach, and
+	 * leaving it out would let the grant through unjudged there.
+	 *
+	 * @param Register $register The register.
+	 *
+	 * @return array<int, Schema> The schemas.
+	 */
+	private function schemasOf(Register $register): array {
 		$ids = array_values(array_filter(($register->getSchemas() ?? []), static fn (mixed $id): bool => is_int($id) === true || is_string($id) === true));
 		if ($ids === []) {
 			return [];
@@ -897,10 +1033,9 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 			array_filter(
 				$this->schemaMapper->findMultiple(ids: $ids, _rbac: false, _multitenancy: false),
 				static fn (mixed $schema): bool => $schema instanceof Schema
-					&& (is_array($schema->getAuthorization()) === false || $schema->getAuthorization() === [])
 			)
 		);
-	}//end schemasDecidedBy()
+	}//end schemasOf()
 
 	/**
 	 * Save an update the caller may make and answer with the result.
@@ -1910,7 +2045,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When no schema matches.
 	 *
-	 * @spec openspec/changes/register-scoped-schema-slug-resolution/specs/schema-slug-resolution/spec.md
+	 * @spec openspec/specs/schema-slug-resolution/spec.md
 	 */
 	private function schemaInRegister(mixed $schemaRef, ?Register $register): Schema {
 		return (new SchemaRefInRegister(schemas: $this->schemaMapper))->find(schemaRef: $schemaRef, register: $register);

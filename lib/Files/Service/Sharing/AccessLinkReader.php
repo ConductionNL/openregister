@@ -388,7 +388,7 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	 *
 	 * @return array<string, mixed> The published projection.
 	 *
-	 * @spec openspec/changes/public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
+	 * @spec openspec/changes/archive/2026-12-05-public-pages-open-without-a-session/specs/apphost-public-pages/spec.md#requirement-an-anonymous-caller-reads-no-more-than-the-access-link-reader-publishes-req-pub-003
 	 */
 	public function publish(ObjectEntityInterface $object): array {
 		return $this->project(object: StoredEntity::object(object: $object));
@@ -516,14 +516,8 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 		}
 
 		foreach ($this->filesOf(object: $object) as $file) {
-			if (is_array($file) === false) {
-				continue;
-			}
-
-			foreach (['id', 'fileId', 'uuid'] as $key) {
-				if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
-					return $file;
-				}
+			if (self::fileIs(file: $file, wanted: $wanted) === true) {
+				return $file;
 			}
 		}
 
@@ -536,6 +530,28 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 
 		return $this->sources->files->formatFile(file: $node);
 	}//end fileDescriptor()
+
+	/**
+	 * Whether a recorded file is the wanted one, by its id, fileId or uuid.
+	 *
+	 * @param mixed  $file   The recorded file.
+	 * @param string $wanted The file the link names.
+	 *
+	 * @return bool
+	 */
+	private static function fileIs(mixed $file, string $wanted): bool {
+		if (is_array($file) === false) {
+			return false;
+		}
+
+		foreach (['id', 'fileId', 'uuid'] as $key) {
+			if (isset($file[$key]) === true && (string)$file[$key] === $wanted) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end fileIs()
 
 	/**
 	 * The file a file link names, for its holder to download, or null.

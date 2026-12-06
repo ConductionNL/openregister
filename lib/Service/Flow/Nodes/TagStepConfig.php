@@ -101,7 +101,7 @@ final class TagStepConfig {
 			return null;
 		}
 
-		if (is_string($color) === false || preg_match('/^#?[0-9a-fA-F]{6}$/', $color) !== 1) {
+		if (is_string($color) === false || preg_match('/^#?[0-9a-fA-F]{6}$/D', $color) !== 1) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('A tag step\'s colour must be six hex digits, such as d94c3d.')
 			);

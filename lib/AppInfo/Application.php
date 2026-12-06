@@ -139,6 +139,10 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 33 *Registrar / *Bootstrap classes are stateless boot-time registration steps. Registration
+	 * runs before the container can inject; OCP\Server::get is the public accessor (see the inline note). WritePhase is a stateless helper
+	 * over its arguments; there is nothing to inject.
 	 */
 	public function register(IRegistrationContext $context): void {
 		include_once __DIR__ . '/../../vendor/autoload.php';
@@ -252,6 +256,10 @@ class Application extends App implements IBootstrap {
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The 2 *Registrar / *Bootstrap classes are stateless boot-time registration steps.
+	 * AppDeclaredVerbs holds the process-wide verb catalogue source set at boot. WritePhase is a stateless helper over its arguments; there
+	 * is nothing to inject.
 	 */
 	public function boot(IBootContext $context): void {
 		\OCA\OpenRegister\Service\WritePhase::stamp('or.boot.in');
@@ -273,6 +281,13 @@ class Application extends App implements IBootstrap {
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
 		$this->bootFederation(server: $server);
+		// The schema entity checks its authorization verbs without a container;
+		// give it the app-declared ones, read only when it meets an unknown name.
+		\OCA\OpenRegister\Service\Rbac\AppDeclaredVerbs::useSource(
+			static fn (): array => \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::permissionCatalogue(
+				eventDispatcher: $server->get(\OCP\EventDispatcher\IEventDispatcher::class)
+			)->verbs()
+		);
 
 		// Allow GitHub-hosted avatars in img-src so the CnRoadmapItem
 		// component can render submitter faces alongside the issues

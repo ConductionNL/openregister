@@ -1,3 +1,13 @@
+<!--
+  The Consumers screen: every Consumer with the grant it carries, edited in ConsumerGrantModal.
+
+  @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+  @visual exclude an admin screen whose rows are the instance's own Consumers, and
+  the visual fixture seeds none, so a baseline would only capture the empty state.
+  Its behaviour (list, open the grant dialog, save) is asserted in ConsumersIndex.spec.js.
+  SPDX-License-Identifier: EUPL-1.2
+  SPDX-FileCopyrightText: 2026 Conduction B.V.
+-->
 <template>
 	<NcAppContent>
 		<div class="viewContainer">
@@ -57,6 +67,11 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The table columns of the Consumers list.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		columns() {
 			return [
 				{ key: 'name', label: t('openregister', 'Name'), cellClass: 'cn-cell--wrap' },
@@ -76,7 +91,7 @@ export default {
 		/**
 		 * Load the consumers.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {Promise<void>}
 		 */
 		async load() {

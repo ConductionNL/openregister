@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ImportService;
 use OCA\OpenRegister\Service\Object\MovedObjectLookupInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\App\IAppManager;
@@ -64,6 +65,8 @@ class ObjectsControllerBreakGlassReadTest extends TestCase {
 	private PermissionHandlerInterface&MockObject $permissions;
 
 	private Schema $schema;
+
+	private ?PartyRelationshipGrantResolver $relationships = null;
 
 	private ObjectsController $controller;
 
@@ -110,6 +113,7 @@ class ObjectsControllerBreakGlassReadTest extends TestCase {
 		$container->method('get')->willReturnCallback(
 			fn (string $id) => match ($id) {
 				PermissionHandlerInterface::class => $this->permissions,
+				PartyRelationshipGrantResolver::class => ($this->relationships ?? $magicMapper),
 				MovedObjectLookupInterface::class => $lookup,
 				default => $magicMapper,
 			}
@@ -137,7 +141,7 @@ class ObjectsControllerBreakGlassReadTest extends TestCase {
 			$groupManager,
 			$this->createMock(ExportService::class),
 			$this->createMock(ImportService::class),
-			$this->createMock(originalClassName: IEventDispatcher::class),
+			$this->createMock(IEventDispatcher::class),
 			$this->createMock(LoggerInterface::class),
 			windowService: $this->createMock(DeletionWindowService::class)
 		);
@@ -177,6 +181,56 @@ class ObjectsControllerBreakGlassReadTest extends TestCase {
 	}
 
 	public function testASchemaWithoutBreakGlassCostsNoSecondRead(): void {
+		$this->permissions->expects($this->never())->method('hasPermission');
+
+		$response = $this->controller->show('the-uuid', 'zaken', 'dossier', $this->objectService);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame([['the-uuid', true, true]], $this->finds);
+	}
+
+	/**
+	 * Some relationship schema declares relationship grants.
+	 *
+	 * @param bool $declared Whether a declaration exists.
+	 *
+	 * @return void
+	 */
+	private function declareRelationshipGrants(bool $declared): void {
+		$resolver = $this->createMock(PartyRelationshipGrantResolver::class);
+		$resolver->method('declaresAny')->willReturn($declared);
+		$this->relationships = $resolver;
+	}
+
+	/**
+	 * A current party relationship opens the single read, as the list's handler would.
+	 *
+	 * @return void
+	 */
+	public function testARelationshipGrantOpensTheSingleRead(): void {
+		$this->declareRelationshipGrants(declared: true);
+		$this->permissions->expects($this->once())->method('hasPermission')
+			->with($this->callback(fn (PermissionAsk $ask): bool => $ask->action === 'read' && $ask->schema === $this->schema))
+			->willReturn(true);
+
+		$status = null;
+		try {
+			$status = $this->controller->show('the-uuid', 'zaken', 'dossier', $this->objectService)->getStatus();
+		} catch (\Throwable $e) {
+			// Rendering is not under test here; only that the record was handed on.
+		}
+
+		$this->assertNotSame(404, $status);
+		$this->assertSame([['the-uuid', true, true], ['the-uuid', false, true]], $this->finds);
+	}
+
+	/**
+	 * Without any relationship declaration (and no break glass) the miss costs no second read.
+	 *
+	 * @return void
+	 */
+	public function testNoRelationshipDeclarationCostsNoSecondRead(): void {
+		$this->declareRelationshipGrants(declared: false);
 		$this->permissions->expects($this->never())->method('hasPermission');
 
 		$response = $this->controller->show('the-uuid', 'zaken', 'dossier', $this->objectService);

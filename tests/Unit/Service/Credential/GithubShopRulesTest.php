@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/github-provider-shop-rules/specs/credential-broker/spec.md
+ * @spec openspec/specs/credential-broker/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -136,9 +137,7 @@ class GithubShopRulesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider allowedCalls
-	 */
+	#[DataProvider('allowedCalls')]
 	public function testAShopCallIsAllowedAndHostLocked(string $method, string $path): void {
 		$captured = [];
 
@@ -192,9 +191,7 @@ class GithubShopRulesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedCalls
-	 */
+	#[DataProvider('refusedCalls')]
 	public function testACallOutsideTheRulesIsRefusedBeforeAnyOutboundCall(string $method, string $path): void {
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('request');

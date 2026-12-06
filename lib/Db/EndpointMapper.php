@@ -264,7 +264,7 @@ class EndpointMapper extends QBMapper implements EndpointMapperInterface {
 	/**
 	 * Delete an endpoint
 	 *
-	 * @param Entity $entity Endpoint entity to delete
+	 * @param Endpoint $entity Endpoint entity to delete
 	 *
 	 * @return Endpoint
 	 * @throws \Exception

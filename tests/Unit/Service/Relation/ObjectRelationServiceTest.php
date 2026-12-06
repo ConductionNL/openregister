@@ -18,7 +18,7 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace Unit\Service\Relation;
@@ -118,7 +118,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: one melding becomes two zaken, traceably.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testASplitNamesTheSourceObjectAndTheEntryItCameFrom(): void {
 		$row = $this->service->recordSplit(
@@ -137,7 +137,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: a sub-case starts with the parent's access triad.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAChildTakesTheParentsTriadAndTheRowRecordsIt(): void {
 		$parent = $this->object(
@@ -187,7 +187,7 @@ class ObjectRelationServiceTest extends TestCase {
 	 * inherited something would lose exactly the provenance the split exists
 	 * to keep.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testADerivationKeepsTheEntryItCameOutOf(): void {
 		$row = $this->service->recordDerived(derivation: new Derivation(parent: $this->object('uuid-parent'), child: $this->object('uuid-child'), link: new ProvenanceLink(entry: 'entry-9', relationType: 'deelzaak'), inherited: ['classification' => ['property' => 'classificatie', 'value' => 'intern']]));
@@ -216,7 +216,7 @@ class ObjectRelationServiceTest extends TestCase {
 	 * is asserted AFTER the parent moved: asserting only that the two differ
 	 * would pass on a child that never inherited anything.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testReclassifyingTheParentDoesNotReclassifyTheChild(): void {
 		$parent = $this->object('uuid-parent', ['classificatie' => 'intern']);
@@ -265,7 +265,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Scenario: a link to another system is part of the record.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnExternalAddressIsARelationWithATitleAndAType(): void {
 		$row = $this->service->addExternalLink(
@@ -308,7 +308,7 @@ class ObjectRelationServiceTest extends TestCase {
 	 * Scenario: the graph follows from the prose. A mention writes a row on
 	 * BOTH sides, under one anchor.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAProseReferenceWritesARowOnBothSides(): void {
 		$this->mapper->method('findByAnchor')->willReturn([]);
@@ -359,7 +359,7 @@ class ObjectRelationServiceTest extends TestCase {
 	/**
 	 * Withdrawing the text withdraws the rows on both sides.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testWithdrawingTheTextWithdrawsBothSides(): void {
 		$existing = new ObjectRelation();

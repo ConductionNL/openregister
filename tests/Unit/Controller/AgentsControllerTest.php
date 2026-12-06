@@ -142,8 +142,19 @@ class AgentsControllerTest extends TestCase {
 		$this->assertEquals(Http::STATUS_CREATED, $result->getStatus());
 	}
 
-	public function testCreateException(): void {
+	public function testCreateWithoutNameIsRefusedBeforeTheMapper(): void {
 		$this->request->method('getParams')->willReturn([]);
+		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
+		$this->agentMapper->expects($this->never())->method('createFromArray');
+
+		$result = $this->controller->create();
+
+		$this->assertEquals(Http::STATUS_BAD_REQUEST, $result->getStatus());
+		$this->assertSame(['error' => 'name is required', 'field' => 'name'], $result->getData());
+	}
+
+	public function testCreateException(): void {
+		$this->request->method('getParams')->willReturn(['name' => 'Test Agent']);
 		$this->organisationService->method('getActiveOrganisation')->willReturn(null);
 		$this->agentMapper->method('createFromArray')
 			->willThrowException(new \Exception('Validation failed'));

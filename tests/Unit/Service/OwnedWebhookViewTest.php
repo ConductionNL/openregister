@@ -246,6 +246,16 @@ final class OwnedWebhookViewTest extends TestCase {
 		self::assertSame([], $this->disabled, 'An unreadable object does not disable the webhook.');
 	}//end testAnObjectTheOwnerCannotReadIsNotDelivered()
 
+	/**
+	 * holdsTheRight asks the action matrix for the webhook-ownership right, and answers what it says.
+	 *
+	 * @return void
+	 */
+	public function testHoldsTheRightAsksForTheOwnershipRight(): void {
+		self::assertTrue($this->view(owner: $this->piet())->holdsTheRight(user: $this->piet()));
+		self::assertFalse($this->view(owner: $this->piet(), mayOwn: false)->holdsTheRight(user: $this->piet()));
+	}//end testHoldsTheRightAsksForTheOwnershipRight()
+
 	public function testAnotherEventIsNotDelivered(): void {
 		self::assertNull($this->view(owner: $this->piet())->view(webhook: self::hook(), event: new WebhookEvent(name: RegisterCreatedEvent::class, payload: ['register' => []])));
 		self::assertSame([], $this->disabled);

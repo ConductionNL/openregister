@@ -143,6 +143,11 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The verbs a grant may carry, labelled (never manage).
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		verbs() {
 			const labels = {
 				read: t('openregister', 'Read'),
@@ -154,12 +159,23 @@ export default {
 			return GRANTABLE_VERBS.map((id) => ({ id, label: labels[id] }))
 		},
 
+		/**
+		 * Whether register, schema and object are all named for the preview.
+		 *
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		targetComplete() {
 			return Object.values(this.target).every((value) => String(value).trim() !== '')
 		},
 	},
 
 	watch: {
+		/**
+		 * Reload the form when another grant is handed in.
+		 *
+		 * @param {object|null} grant the grant handed in
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 */
 		grant(grant) {
 			this.form = formFromGrant(grant)
 			this.errors = []
@@ -171,7 +187,7 @@ export default {
 		/**
 		 * The grant the form describes, or null after showing why it cannot be saved.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-carries-a-required-end-date-and-is-warned-before-it-lapses-req-sat-003
 		 * @return {object|null} the grant
 		 */
 		validGrant() {
@@ -183,7 +199,7 @@ export default {
 		/**
 		 * Emit the grant to save.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {void}
 		 */
 		save() {
@@ -194,7 +210,7 @@ export default {
 		/**
 		 * Emit the grant and the chosen object to preview.
 		 *
-		 * @spec openspec/changes/scoped-api-tokens/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
+		 * @spec openspec/specs/auth-system/spec.md#requirement-a-token-or-consumer-may-carry-a-grant-narrower-than-its-user
 		 * @return {void}
 		 */
 		preview() {

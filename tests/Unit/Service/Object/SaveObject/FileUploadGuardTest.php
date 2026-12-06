@@ -17,6 +17,7 @@ use Exception;
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyLog;
 use OCA\OpenRegister\Service\Object\SaveObject\FileUploadGuard;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -136,10 +137,10 @@ final class FileUploadGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider pdfOnlyProperties
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-c/tasks.md
 	 */
+	#[DataProvider('pdfOnlyProperties')]
 	public function testAPngOnAPdfOnlyPropertyIsRefusedByType(array $fileConfig): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage("File at permit has invalid type 'image/png'. Allowed types: application/pdf");
@@ -156,10 +157,10 @@ final class FileUploadGuardTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider pdfOnlyProperties
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-capability-rows-verified-c/tasks.md
 	 */
+	#[DataProvider('pdfOnlyProperties')]
 	public function testAPdfAboveTheLimitIsRefusedBySize(array $fileConfig): void {
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('File at permit exceeds maximum size (1048576 bytes). File size: 1048577 bytes');
@@ -175,9 +176,8 @@ final class FileUploadGuardTest extends TestCase {
 	 * @param array<string, mixed> $fileConfig The property configuration.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider pdfOnlyProperties
 	 */
+	#[DataProvider('pdfOnlyProperties')]
 	public function testAPdfAtTheLimitIsAccepted(array $fileConfig): void {
 		$this->guard()->assertAccepted(
 			new UploadCheck(fileData: ['filename' => 'permit.pdf', 'mimeType' => 'application/pdf', 'size' => 1048576], errorPrefix: 'File at permit', fileConfig: $fileConfig)

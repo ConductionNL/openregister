@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Search;
  * Near-duplicate detection (Search) asks before it compares any text; Files
  * keeps the file cache and the read rule and binds its answer in its own wiring.
  *
- * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+ * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
  */
 interface FileScopeInterface {
 
@@ -37,7 +37,7 @@ interface FileScopeInterface {
 	 *
 	 * @return array<string, int[]> Uuid => its file ids; an empty list when it has none.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function fileIdsOfObjects(array $uuids): array;
 
@@ -48,7 +48,7 @@ interface FileScopeInterface {
 	 *
 	 * @return list<int> The file ids, in file-cache order.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function fileIdsInFolder(int $folderId): array;
 
@@ -59,7 +59,7 @@ interface FileScopeInterface {
 	 *
 	 * @return bool True when the caller may read it.
 	 *
-	 * @spec openspec/changes/near-duplicate-documents-by-text/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
+	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-near-identical-documents-are-grouped-by-their-text-req-ndt-002
 	 */
 	public function mayReadFile(int $fileId): bool;
 }//end interface

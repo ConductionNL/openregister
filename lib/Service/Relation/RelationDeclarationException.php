@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Exception;
 /**
  * Raised when a relation declaration is refused at schema save time.
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 final class RelationDeclarationException extends Exception {
 	/**
@@ -45,7 +45,7 @@ final class RelationDeclarationException extends Exception {
 	 *
 	 * @param array<int, array{code: string, message: string}> $errors The refusals.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(private readonly array $errors) {
 		$messages = array_map(
@@ -61,7 +61,7 @@ final class RelationDeclarationException extends Exception {
 	 *
 	 * @return array<int, array{code: string, message: string}> The refusals.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function getErrors(): array {
 		return $this->errors;

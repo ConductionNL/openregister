@@ -49,11 +49,11 @@ class TaskMapperTest extends TestCase {
 	 * @return TaskMapper The mapper.
 	 */
 	private function mapperOn(string $platformClass, string $quote): TaskMapper {
-		$platform = $this->createMock(originalClassName: $platformClass);
+		$platform = $this->createMock($platformClass);
 		$platform->method('quoteIdentifier')->willReturnCallback(
 			static fn (string $identifier): string => $quote . $identifier . $quote
 		);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn($platform);
 
 		return new TaskMapper(db: $db);
@@ -68,8 +68,8 @@ class TaskMapperTest extends TestCase {
 	public function testWatcherPredicateCastsJsonToTextOnPostgres(): void {
 		$sql = $this->mapperOn(platformClass: PostgreSQLPlatform::class, quote: '"')->watchersAsText();
 
-		$this->assertSame(expected: 'CAST("watchers" AS TEXT)', actual: $sql);
-		$this->assertStringNotContainsString(needle: '`', haystack: $sql);
+		$this->assertSame('CAST("watchers" AS TEXT)', $sql);
+		$this->assertStringNotContainsString('`', $sql);
 	}//end testWatcherPredicateCastsJsonToTextOnPostgres()
 
 	/**
@@ -80,7 +80,7 @@ class TaskMapperTest extends TestCase {
 	public function testWatcherPredicateCastsToCharOnMysql(): void {
 		$sql = $this->mapperOn(platformClass: MySQLPlatform::class, quote: '`')->watchersAsText();
 
-		$this->assertSame(expected: 'CAST(`watchers` AS CHAR)', actual: $sql);
+		$this->assertSame('CAST(`watchers` AS CHAR)', $sql);
 	}//end testWatcherPredicateCastsToCharOnMysql()
 
 	/**
@@ -96,11 +96,11 @@ class TaskMapperTest extends TestCase {
 			groupsPlaceholder: ':groups'
 		);
 
-		$this->assertStringContainsString(needle: "\"tc\".\"kind\" = 'user' AND \"tc\".\"ref\" = :uid", haystack: $sql);
-		$this->assertStringContainsString(needle: "\"tc\".\"kind\" = 'group' AND \"tc\".\"ref\" IN (:groups)", haystack: $sql);
-		$this->assertStringContainsString(needle: "\"tc\".\"kind\" = 'role' AND \"tc\".\"ref\" IN (:groups)", haystack: $sql);
-		$this->assertStringContainsString(needle: '"*PREFIX*openregister_task_candidates"', haystack: $sql);
-		$this->assertStringNotContainsString(needle: '`', haystack: $sql);
+		$this->assertStringContainsString("\"tc\".\"kind\" = 'user' AND \"tc\".\"ref\" = :uid", $sql);
+		$this->assertStringContainsString("\"tc\".\"kind\" = 'group' AND \"tc\".\"ref\" IN (:groups)", $sql);
+		$this->assertStringContainsString("\"tc\".\"kind\" = 'role' AND \"tc\".\"ref\" IN (:groups)", $sql);
+		$this->assertStringContainsString('"*PREFIX*openregister_task_candidates"', $sql);
+		$this->assertStringNotContainsString('`', $sql);
 	}//end testCandidateMembershipMatchesRolesAndQuotesPerPlatform()
 
 	/**
@@ -114,8 +114,8 @@ class TaskMapperTest extends TestCase {
 			groupsPlaceholder: null
 		);
 
-		$this->assertStringContainsString(needle: "= 'user'", haystack: $sql);
-		$this->assertStringNotContainsString(needle: "= 'group'", haystack: $sql);
-		$this->assertStringNotContainsString(needle: "= 'role'", haystack: $sql);
+		$this->assertStringContainsString("= 'user'", $sql);
+		$this->assertStringNotContainsString("= 'group'", $sql);
+		$this->assertStringNotContainsString("= 'role'", $sql);
 	}//end testCandidateMembershipWithoutGroupsHasOnlyTheUserBranch()
 }//end class

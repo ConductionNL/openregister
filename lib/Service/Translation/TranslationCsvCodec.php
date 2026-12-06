@@ -50,7 +50,7 @@ class TranslationCsvCodec {
 	/**
 	 * BCP 47-style language code accepted as a column suffix or a value key.
 	 */
-	private const LANGUAGE_CODE = '/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/';
+	private const LANGUAGE_CODE = '/^[a-zA-Z][a-zA-Z0-9-]{0,15}$/D';
 
 	/**
 	 * Flatten an object's data into CSV-compatible columns.

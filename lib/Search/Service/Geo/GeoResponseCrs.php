@@ -172,8 +172,8 @@ final class GeoResponseCrs implements GeoResponseCrsInterface {
 			return array_map(fn (array $inner): array => $this->coordinatesInRd(coordinates: $inner), $coordinates);
 		}
 
-		[$x, $y] = $this->transformer->wgs84ToRd(longitude: (float)$coordinates[0], latitude: (float)$coordinates[1]);
+		[$easting, $northing] = $this->transformer->wgs84ToRd(longitude: (float)$coordinates[0], latitude: (float)$coordinates[1]);
 
-		return array_merge([$x, $y], array_slice($coordinates, 2));
+		return array_merge([$easting, $northing], array_slice($coordinates, 2));
 	}//end coordinatesInRd()
 }//end class

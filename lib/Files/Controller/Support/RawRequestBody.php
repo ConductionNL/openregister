@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
  */
 
 declare(strict_types=1);
@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
  * IRequest exposes form and JSON parameters, not the raw body of a PUT with
  * binary content, so this reads `php://input`, never more than the bound.
  *
- * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+ * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
  */
 class RawRequestBody {
 
@@ -39,7 +39,7 @@ class RawRequestBody {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/large-file-handling/tasks.md#task-2-2
+	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-2-2
 	 */
 	public function read(int $maxBytes): string {
 		$input = fopen('php://input', 'rb');

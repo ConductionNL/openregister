@@ -160,7 +160,7 @@ class PdfMetadataSanitizer {
 	 * @throws PdfAnonymisationException On reflection / SAPP errors.
 	 *
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	public function sanitize(PDFDoc $doc, ?MetadataMask $mask = null): array {
 		$diagnostic = [
@@ -283,7 +283,7 @@ class PdfMetadataSanitizer {
 	 *
 	 * @return int The number of fields stripped, masked or removed.
 	 *
-	 * @spec openspec/changes/redaction-release-safeguards/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
 	 */
 	private function maskInfoFields(PDFDoc $doc, \ddn\sapp\PDFObject $infoObj, MetadataMask $mask): int {
 		$changed   = 0;

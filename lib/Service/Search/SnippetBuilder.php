@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 
 declare(strict_types=1);
@@ -30,10 +30,17 @@ namespace OCA\OpenRegister\Service\Search;
  * carries. A property hit never quotes a property declared write-only or
  * encrypted, nor one the caller may not read. A content hit is quoted only
  * from an anonymised copy whose verdict is `clean`, which is published and
- * which the caller may read; anything else gives no snippet. This is the
- * window fallback of REQ-SDL-002; PostgreSQL's `ts_headline` is a later step.
+ * which the caller may read; anything else gives no snippet.
  *
- * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+ * The window is cut around the first substring match, which also marks a
+ * term inside a compound (`vergunning` in `omgevingsvergunning`, which the
+ * stemmer does not split). When no substring matches and a
+ * {@see StemmedHeadline} is given, PostgreSQL's `ts_headline` with the saved
+ * text search configuration marks what only the stemmer matched
+ * (`omgevingsvergunningen` finds `omgevingsvergunning`), and the window is cut
+ * around its first mark.
+ *
+ * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
  */
 final class SnippetBuilder {
 
@@ -52,6 +59,18 @@ final class SnippetBuilder {
 	public const CLEAN_VERDICT = 'clean';
 
 	/**
+	 * Constructor.
+	 *
+	 * @param StemmedHeadline|null $headline Marks a match only the stemmer finds; null quotes substring matches only.
+	 *
+	 * @return void
+	 */
+	public function __construct(
+		private readonly ?StemmedHeadline $headline = null,
+	) {
+	}//end __construct()
+
+	/**
 	 * The snippet of the first readable property whose value matches the search, or null.
 	 *
 	 * @param string                              $search     The search text.
@@ -61,7 +80,7 @@ final class SnippetBuilder {
 	 *
 	 * @return array{source: string, property: string, text: string}|null
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function forProperty(string $search, array $object, array $properties, ?callable $mayRead = null): ?array {
 		$terms = $this->terms(search: $search);
@@ -75,7 +94,7 @@ final class SnippetBuilder {
 				continue;
 			}
 
-			$text = $this->passage(text: $value, terms: $terms);
+			$text = $this->passage(text: $value, terms: $terms, search: $search);
 			if ($text !== null) {
 				return ['source' => 'property', 'property' => (string)$name, 'text' => $text];
 			}
@@ -92,7 +111,7 @@ final class SnippetBuilder {
 	 *
 	 * @return array{source: string, fileId: int, text: string}|null
 	 *
-	 * @spec openspec/changes/search-dutch-language-quality/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
 	 */
 	public function forContent(string $search, ContentSnippetSource $source): ?array {
 		if ($source->anonymisedCopy === false
@@ -103,7 +122,7 @@ final class SnippetBuilder {
 			return null;
 		}
 
-		$text = $this->passage(text: $source->text, terms: $this->terms(search: $search));
+		$text = $this->passage(text: $source->text, terms: $this->terms(search: $search), search: $search);
 		if ($text === null) {
 			return null;
 		}
@@ -162,12 +181,13 @@ final class SnippetBuilder {
 	/**
 	 * The marked, escaped window around the first match, or null when no term occurs.
 	 *
-	 * @param string       $text  The text to quote from.
-	 * @param list<string> $terms The terms.
+	 * @param string       $text   The text to quote from.
+	 * @param list<string> $terms  The terms.
+	 * @param string       $search The search as typed, for the stemmed passage.
 	 *
 	 * @return string|null
 	 */
-	private function passage(string $text, array $terms): ?string {
+	private function passage(string $text, array $terms, string $search = ''): ?string {
 		$text = trim((string)preg_replace('/\s+/u', ' ', $text));
 		$first = null;
 		foreach ($terms as $term) {
@@ -178,7 +198,7 @@ final class SnippetBuilder {
 		}
 
 		if ($first === null) {
-			return null;
+			return $this->stemmedPassage(text: $text, search: $search);
 		}
 
 		$length = mb_strlen($text);
@@ -201,6 +221,22 @@ final class SnippetBuilder {
 
 		return $prefix . $this->mark(text: mb_substr($text, $start, $size), terms: $terms) . $suffix;
 	}//end passage()
+
+	/**
+	 * The passage around the first match only the stemmer finds, from the headline; null without one.
+	 *
+	 * @param string $text   The text, whitespace already collapsed.
+	 * @param string $search The search as typed.
+	 *
+	 * @return string|null The marked, escaped passage, or null.
+	 */
+	private function stemmedPassage(string $text, string $search): ?string {
+		if ($this->headline === null || $text === '') {
+			return null;
+		}
+
+		return $this->headline->passage(text: $text, search: $search, maxLength: self::MAX_LENGTH);
+	}//end stemmedPassage()
 
 	/**
 	 * Escape a text and wrap every occurrence of a term in `<mark>`.

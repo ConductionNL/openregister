@@ -30,7 +30,7 @@ use Psr\Log\LoggerInterface;
 /**
  * The platform services of the forms API.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final class FormsPlatform {
 	/**
@@ -41,7 +41,7 @@ final class FormsPlatform {
 	 * @param IL10N           $l10n        Translations.
 	 * @param LoggerInterface $logger      Logs a throttler failure.
 	 *
-	 * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+	 * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
 	 */
 	public function __construct(
 		public readonly IUserSession $userSession,

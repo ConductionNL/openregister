@@ -23,6 +23,7 @@ use OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannel;
 use OCA\OpenRegister\Mcp\Service\Chat\ToolManagementHandler;
 use OCA\OpenRegister\Mcp\Service\ChatService;
 use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRights;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Mcp\Service\Chat\ChatServiceStores;
@@ -207,9 +208,7 @@ class ChatServiceProcessMessageGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testProcessMessageGolden(array $s): void {
 		$service = $this->service($s);
 		$request = new ChatMessageRequest(7, 'u1', 'Hi there');

@@ -103,13 +103,13 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&PermissionHandler */
-	private MockObject $permissionHandler;
+	private PermissionHandler&MockObject $permissionHandler;
 
 	/** @var MockObject&OrganisationMapper */
-	private MockObject $organisationMapper;
+	private OrganisationMapper&MockObject $organisationMapper;
 
 	/** @var ObjectSourceRegistry */
 	private ObjectSourceRegistry $registry;

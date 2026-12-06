@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\WorkingCalendarChangedListener;
+use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarWriteGuardInterface;
 use OCP\BackgroundJob\IJobList;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
@@ -101,7 +102,13 @@ class WorkingCalendarChangedListenerGoldenTest extends TestCase {
 			}
 		};
 
-		(new WorkingCalendarChangedListener($jobs, $logger))->handle($event);
+		// The guard resolves the schema id to its slug; here the fixture's schema stands for that answer.
+		$guard = $this->createMock(WorkingCalendarWriteGuardInterface::class);
+		$guard->method('isWorkingCalendar')->willReturnCallback(
+			static fn (ObjectEntity $object): bool => in_array($object->getSchema(), ['working-calendar', '12'], true)
+		);
+
+		(new WorkingCalendarChangedListener($jobs, $logger, $guard))->handle($event);
 
 		return $logger->lines;
 	}//end dispatch()
@@ -165,13 +172,24 @@ class WorkingCalendarChangedListenerGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testQueuesOneRecomputeWithTrimmedKey(): void {
-		$lines = $this->dispatch(new ObjectUpdatedEvent(self::calendar(['schema' => 'x-working-calendar-y'])));
+		// A stored object names its schema by id ('12'), never by slug: the guard's answer decides.
+		$lines = $this->dispatch(new ObjectUpdatedEvent(self::calendar(['schema' => '12'])));
 		$this->assertSame([], $lines);
 		$this->assertSame(
 			[[RecomputeTimersForCalendarJob::class, ['slug' => 'nl-2026', 'version' => '1.2.0']]],
 			$this->queued
 		);
 	}//end testQueuesOneRecomputeWithTrimmedKey()
+
+	/**
+	 * A schema whose name merely contains the word is not a working calendar.
+	 *
+	 * @return void
+	 */
+	public function testASchemaNamedLikeACalendarIsNotOne(): void {
+		$this->assertSame([], $this->dispatch(new ObjectUpdatedEvent(self::calendar(['schema' => 'x-working-calendar-y']))));
+		$this->assertSame([], $this->queued);
+	}//end testASchemaNamedLikeACalendarIsNotOne()
 
 	/**
 	 * @return void

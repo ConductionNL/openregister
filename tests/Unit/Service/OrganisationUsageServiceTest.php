@@ -67,9 +67,9 @@ class OrganisationUsageServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magicMapper = $this->createMock(originalClassName: MagicMapper::class);
-		$this->fileMapper = $this->createMock(originalClassName: FileMapper::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->magicMapper = $this->createMock(MagicMapper::class);
+		$this->fileMapper = $this->createMock(FileMapper::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 	}
 
 	/**
@@ -147,8 +147,8 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testUsersAndGroupsCountTheMembers(): void {
 		$usage = $this->service(available: false)->measure($this->organisation());
 
-		$this->assertSame(expected: 2, actual: $usage['users']);
-		$this->assertSame(expected: 1, actual: $usage['groups']);
+		$this->assertSame(2, $usage['users']);
+		$this->assertSame(1, $usage['groups']);
 	}
 
 	/**
@@ -162,7 +162,7 @@ class OrganisationUsageServiceTest extends TestCase {
 		$this->fileMapper->expects($this->once())->method('sumSizesByFileIds')
 			->with([11, 12])->willReturn(5120);
 
-		$this->assertSame(expected: 5120, actual: $this->service(available: false)->measure($this->organisation())['storage']);
+		$this->assertSame(5120, $this->service(available: false)->measure($this->organisation())['storage']);
 	}
 
 	/**
@@ -171,9 +171,9 @@ class OrganisationUsageServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStorageThatCannotBeReadIsNullNotZero(): void {
-		$this->magicMapper->method('findFolderIdsByOrganisation')->willThrowException(exception: new Exception(message: 'db down'));
+		$this->magicMapper->method('findFolderIdsByOrganisation')->willThrowException(new Exception(message: 'db down'));
 
-		$this->assertNull(actual: $this->service(available: false)->measure($this->organisation())['storage']);
+		$this->assertNull($this->service(available: false)->measure($this->organisation())['storage']);
 	}
 
 	/**
@@ -184,7 +184,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testRequestsAreNullWithoutAQuotaBecauseNothingCountsThem(): void {
 		$usage = $this->service(available: true, counters: ['or_quota_org-1_' . date('YmdH') => 7])->measure($this->organisation());
 
-		$this->assertNull(actual: $usage['requests']);
+		$this->assertNull($usage['requests']);
 	}
 
 	/**
@@ -193,7 +193,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequestsAreNullWithoutApcu(): void {
-		$this->assertNull(actual: $this->service(available: false)->measure($this->organisation(requestQuota: 100))['requests']);
+		$this->assertNull($this->service(available: false)->measure($this->organisation(requestQuota: 100))['requests']);
 	}
 
 	/**
@@ -205,7 +205,7 @@ class OrganisationUsageServiceTest extends TestCase {
 		$usage = $this->service(available: true, counters: ['or_quota_org-1_' . date('YmdH') => 7])
 			->measure($this->organisation(requestQuota: 100));
 
-		$this->assertSame(expected: 7, actual: $usage['requests']);
+		$this->assertSame(7, $usage['requests']);
 	}
 
 	/**
@@ -216,7 +216,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testRequestsAreZeroWhenCountedAndNoneThisHour(): void {
 		$usage = $this->service(available: true)->measure($this->organisation(requestQuota: 100));
 
-		$this->assertSame(expected: 0, actual: $usage['requests']);
+		$this->assertSame(0, $usage['requests']);
 	}
 
 	/**
@@ -225,7 +225,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testBandwidthIsNeverClaimed(): void {
-		$this->assertNull(actual: $this->service(available: true)->measure($this->organisation(requestQuota: 100))['bandwidth']);
+		$this->assertNull($this->service(available: true)->measure($this->organisation(requestQuota: 100))['bandwidth']);
 	}
 
 	/**
@@ -242,7 +242,7 @@ class OrganisationUsageServiceTest extends TestCase {
 		$this->schemaMapper->expects($this->once())->method('findIdsBySlugs')->with(['case'])->willReturn(['case' => ['7', '9']]);
 		$this->magicMapper->expects($this->once())->method('countObjectsByOrganisation')->with('org-1', [7, 9])->willReturn(1240);
 
-		$this->assertSame(expected: 1240, actual: $this->service(available: false)->measure($organisation)['objects']);
+		$this->assertSame(1240, $this->service(available: false)->measure($organisation)['objects']);
 	}
 
 	/**
@@ -255,7 +255,7 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testObjectsAreNullWithoutAnObjectQuota(): void {
 		$this->magicMapper->expects($this->never())->method('countObjectsByOrganisation');
 
-		$this->assertNull(actual: $this->service(available: false)->measure($this->organisation())['objects']);
+		$this->assertNull($this->service(available: false)->measure($this->organisation())['objects']);
 	}
 
 	/**
@@ -268,8 +268,8 @@ class OrganisationUsageServiceTest extends TestCase {
 	public function testObjectsThatCannotBeCountedAreNullNotZero(): void {
 		$organisation = $this->organisation();
 		$organisation->setObjectQuota(5000);
-		$this->magicMapper->method('countObjectsByOrganisation')->willThrowException(exception: new Exception(message: 'db down'));
+		$this->magicMapper->method('countObjectsByOrganisation')->willThrowException(new Exception(message: 'db down'));
 
-		$this->assertNull(actual: $this->service(available: false)->measure($organisation)['objects']);
+		$this->assertNull($this->service(available: false)->measure($organisation)['objects']);
 	}
 }

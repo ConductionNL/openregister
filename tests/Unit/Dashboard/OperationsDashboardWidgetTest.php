@@ -129,6 +129,9 @@ final class OperationsDashboardWidgetTest extends TestCase {
 		$this->assertSame('OpenRegister operations', $widget->getTitle());
 		$this->assertSame('https://nc/apps/openregister/', $widget->getUrl());
 		$this->assertSame('https://nc/apps/openregister/img/app-dark.svg', $widget->getIconUrl());
+		$this->assertSame(30, $widget->getOrder());
+		$this->assertSame('', $widget->getIconClass(), 'the icon is the url, not a class');
+		$widget->load();
 	}//end testIdentity()
 
 	private function widget(?string $viewer = 'admin'): OperationsDashboardWidget {

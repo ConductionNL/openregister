@@ -11,6 +11,7 @@
  *   factor   := number | "(" expr ")" | "-" factor | call
  *   call     := COUNT "(" "*" ")" | COUNT "(" field ("=" | "!=") string ")"
  *             | (SUM | AVG | MIN | MAX) "(" field ")"
+ *             | DATEDIFF "(" field "," field ["," unit] ")"
  *   field    := a property name or `@self.<name>`
  *   string   := '...' or "..."
  *
@@ -19,6 +20,11 @@
  * of `evaluate()`, so the caller's rights apply to each. A division by zero
  * makes the whole metric null rather than an error: "no meldingen" has no
  * percentage.
+ *
+ * `DATEDIFF(@self.updated, @self.created, 'days')` is the average, over the
+ * source's objects, of the first date minus the second, in `days` (the
+ * default), `weeks`, `hours`, `minutes` or `seconds`: the average handling
+ * time. An object missing either date does not count.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -32,7 +38,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 
 declare(strict_types=1);
@@ -44,7 +50,7 @@ use InvalidArgumentException;
 /**
  * Parses a metric expression once and evaluates it through an aggregation callback.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
  */
 final class ReportMetricExpression {
 	/**
@@ -53,6 +59,18 @@ final class ReportMetricExpression {
 	 * @var array<string, string>
 	 */
 	private const AGGREGATES = ['COUNT' => 'count', 'SUM' => 'sum', 'AVG' => 'avg', 'MIN' => 'min', 'MAX' => 'max'];
+
+	/**
+	 * The metric name of a DATEDIFF call, as `evaluate()` hands it to the aggregator.
+	 */
+	public const DATEDIFF = 'datediff';
+
+	/**
+	 * The units of DATEDIFF, in seconds.
+	 *
+	 * @var array<string, int>
+	 */
+	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
 
 	/**
 	 * The parsed expression.
@@ -82,7 +100,7 @@ final class ReportMetricExpression {
 	 *
 	 * @throws InvalidArgumentException When it does not parse.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function __construct(string $expression) {
 		$this->tokens = self::tokenize(expression: $expression);
@@ -96,11 +114,13 @@ final class ReportMetricExpression {
 	/**
 	 * The value, with every aggregation answered by `$aggregate`.
 	 *
-	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter): int|float|null`, one aggregation over the data source.
+	 * @param callable $aggregate `fn(string $metric, ?string $field, array $extraFilter, array $dates): int|float|null`,
+	 *                            one aggregation over the data source; `$dates` is `{later, earlier, unit}` for
+	 *                            DATEDIFF and empty otherwise.
 	 *
 	 * @return float|null The value, or null when it divides by zero or an aggregation has no value.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function evaluate(callable $aggregate): ?float {
 		return self::value(node: $this->tree, aggregate: $aggregate);
@@ -294,10 +314,18 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For an unknown function or bad arguments.
 	 */
 	private function parseCall(string $name): array {
+		if (strtoupper($name) === 'DATEDIFF') {
+			return $this->parseDateDiff();
+		}
+
 		$metric = (self::AGGREGATES[strtoupper($name)] ?? null);
 		if ($metric === null) {
 			throw new InvalidArgumentException(
-				sprintf('Unknown function "%s" in the metric expression; use one of %s', $name, implode(', ', array_keys(self::AGGREGATES)))
+				sprintf(
+					'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF',
+					$name,
+					implode(', ', array_keys(self::AGGREGATES))
+				)
 			);
 		}
 
@@ -320,6 +348,57 @@ final class ReportMetricExpression {
 
 		return $this->parseCountCondition(field: $field[1]);
 	}//end parseCall()
+
+	/**
+	 * The arguments of DATEDIFF: two date fields and an optional unit.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{later: string, earlier: string, unit: string}}
+	 *
+	 * @throws InvalidArgumentException When an argument is missing or the unit is unknown.
+	 */
+	private function parseDateDiff(): array {
+		$this->expect(operator: '(');
+		$fields = [];
+		foreach ([0, 1] as $index) {
+			if ($index === 1) {
+				$this->expect(operator: ',');
+			}
+
+			$field = $this->peek();
+			if ($field === null || $field[0] !== 'name') {
+				throw new InvalidArgumentException('DATEDIFF needs two date fields');
+			}
+
+			$this->position++;
+			$fields[] = $field[1];
+		}
+
+		$unit = 'days';
+		if ($this->accept(operator: ',') === true) {
+			$given = $this->peek();
+			if ($given === null || $given[0] !== 'string') {
+				throw new InvalidArgumentException('DATEDIFF takes its unit quoted, as \'days\'');
+			}
+
+			$this->position++;
+			$unit = strtolower($given[1]);
+		}
+
+		if (array_key_exists($unit, self::DATEDIFF_UNITS) === false) {
+			throw new InvalidArgumentException(
+				sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
+			);
+		}
+
+		$this->expect(operator: ')');
+
+		return [
+			'metric' => self::DATEDIFF,
+			'field' => null,
+			'filter' => [],
+			'dates' => ['later' => $fields[0], 'earlier' => $fields[1], 'unit' => $unit],
+		];
+	}//end parseDateDiff()
 
 	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.
@@ -366,7 +445,7 @@ final class ReportMetricExpression {
 		}
 
 		if (array_key_exists('metric', $node) === true) {
-			$result = $aggregate($node['metric'], $node['field'], $node['filter']);
+			$result = $aggregate($node['metric'], $node['field'], $node['filter'], ($node['dates'] ?? []));
 			if ($result === null) {
 				return null;
 			}

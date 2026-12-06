@@ -4,7 +4,7 @@ import EntityDetail from './EntityDetail.vue'
  * A detection decided by another reviewer under a hiding review policy is
  * marked as decided, without its ground (reviewer-owns-their-decisions 2.2).
  *
- * @spec openspec/changes/reviewer-owns-their-decisions/tasks.md#task-2.2
+ * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-schema-can-hide-one-reviewers-decisions-from-another-req-rod-002
  */
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: { get: jest.fn(), patch: jest.fn() } }))

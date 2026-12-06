@@ -29,6 +29,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -125,25 +126,19 @@ class BulkControllerWholeTableDeleteTest extends TestCase {
 		];
 	}//end routes()
 
-	/**
-	 * @dataProvider routes
-	 */
+	#[DataProvider('routes')]
 	public function testAManagerWhoIsNoAdministratorIsRefused(callable $route): void {
 		$this->assertSame(403, $route($this->controller('mallory'))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}
 
-	/**
-	 * @dataProvider routes
-	 */
+	#[DataProvider('routes')]
 	public function testACallerWithoutASessionIsRefused(callable $route): void {
 		$this->assertSame(403, $route($this->controller(null))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}
 
-	/**
-	 * @dataProvider routes
-	 */
+	#[DataProvider('routes')]
 	public function testAnAdministratorDeletes(callable $route, string $door): void {
 		$this->assertSame(200, $route($this->controller('root'))->getStatus());
 		$this->assertSame([$door], $this->deletes);

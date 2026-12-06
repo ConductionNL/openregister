@@ -56,9 +56,8 @@ class SearchQueryHandlerAnonymousOwnerTest extends TestCase {
 	 * @return SearchQueryHandler
 	 */
 	private function makeHandler(?string $uid): SearchQueryHandler {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn([]);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties([]);
 		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 

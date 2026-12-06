@@ -262,6 +262,19 @@
             "message": "x-openregister-lifecycle.states.\"open\".fields.\"hidden\" names field \"title\", which is not declared in `properties`."
         }
     ],
+    "states: refusesDelete string": [
+        {
+            "code": "lifecycle-state-refuses-delete-malformed",
+            "message": "x-openregister-lifecycle.states.\"open\".refusesDelete must be true or false."
+        }
+    ],
+    "states: refusesDelete true with message": [],
+    "states: refusesDeleteMessage not text": [
+        {
+            "code": "lifecycle-state-refuses-delete-malformed",
+            "message": "x-openregister-lifecycle.states.\"open\".refusesDeleteMessage must be text."
+        }
+    ],
     "states: state block scalar": [
         {
             "code": "lifecycle-state-malformed",

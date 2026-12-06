@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use InvalidArgumentException;
 /**
  * Reshapes, gap-fills and post-filters an aggregation result for reporting.
  *
- * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
  */
 final class AggregateReportEnvelope {
 
@@ -61,7 +61,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @return string The column the runner groups on.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function column(string $field): string {
 		return (self::SELF_FIELDS[$field] ?? $field);
@@ -80,7 +80,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @return array<int, array<string, mixed>> The rows.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function rows(array $groups, array $groupFields, array $metrics): array {
 		$names = self::metricNames(metrics: $metrics);
@@ -110,7 +110,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @return int|float The total.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function total(array $rows): int|float {
 		$total = 0;
@@ -142,7 +142,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @throws InvalidArgumentException When it names an unknown column or operator, or an operand is not a number.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function parseHaving(mixed $raw, array $columns): array {
 		if ($raw === null || $raw === '' || $raw === []) {
@@ -208,7 +208,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @return array<int, array<string, mixed>> The kept rows, in order.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function applyHaving(array $rows, array $having): array {
 		if ($having === []) {
@@ -234,7 +234,7 @@ final class AggregateReportEnvelope {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The runner's own key rule, read rather than copied.
 	 *
-	 * @spec openspec/changes/rapportage-bi-export/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-provide-a-general-purpose-aggregation-api
 	 */
 	public static function metricNames(array $metrics): array {
 		$uses = array_count_values(array_map(static fn (array $entry): string => $entry['metric'], $metrics));

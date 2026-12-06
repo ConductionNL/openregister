@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
 /**
  * Where a submit lands: the destination's register and schema, its validator and the object write path.
  *
- * @spec openspec/changes/form-destination-validator/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
+ * @spec openspec/specs/form-destination/spec.md#requirement-a-submit-must-create-the-destination-in-one-request-and-return-its-reference
  */
 final readonly class FormSubmitDestinations {
 

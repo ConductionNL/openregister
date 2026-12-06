@@ -19,7 +19,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/connections-daily-report-mail/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
+ * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-the-report-says-what-needs-attention-and-what-each-source-delivered
  */
 
 declare(strict_types=1);
@@ -241,6 +241,18 @@ final class ConnectionHealthReportBuilderTest extends TestCase {
 		$this->assertSame('attention,"\'=HYPERLINK(""x"")",,\'+1,error,,,,,,,,,\'@cmd', $lines[1]);
 		$this->assertSame('connections,"\'=HYPERLINK(""x"")",,\'+1,error,,,,,,,,,', $lines[2]);
 	}//end testTheCsvIsFormulaSafe()
+
+	/**
+	 * A cell starting with a tab is prefixed too: some spreadsheets skip it before reading a formula.
+	 *
+	 * @return void
+	 */
+	public function testALeadingTabIsFormulaSafe(): void {
+		$report = $this->build(['app_connection' => [['app' => "\t=1+1", 'key' => 'k', 'title' => 'Zaken', 'status' => 'error']]]);
+		$lines = explode("\n", trim(substr($report->csv, 3)));
+
+		$this->assertStringStartsWith("attention,\"'\t=1+1\",,Zaken,error", $lines[1]);
+	}//end testALeadingTabIsFormulaSafe()
 
 	/**
 	 * A source's configuration never reaches the mail or the CSV.

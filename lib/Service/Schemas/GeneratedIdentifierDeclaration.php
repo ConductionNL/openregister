@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Schemas;
 
 use DateTimeInterface;
+use LogicException;
 
 /**
  * A parsed, validated `x-openregister-generated` block.
@@ -74,7 +75,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 *
 	 * @var string
 	 */
-	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/';
+	private const PARTITION_PROPERTY = '/^[A-Za-z_][A-Za-z0-9_]*$/D';
 
 	/**
 	 * The property whose value splits the counter, or null for one counter.
@@ -340,7 +341,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 		$code = null;
 		if ($this->random !== null) {
 			if ($randomKey === null || $randomKey === '') {
-				throw new \LogicException('A random sequence is rendered with its key.');
+				throw new LogicException('A random sequence is rendered with its key.');
 			}
 
 			$code = (new RandomSequenceCode(alphabet: $this->random['alphabet'], length: $this->random['length'], key: $randomKey))
@@ -453,6 +454,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	 * @return void
 	 *
 	 * @throws GeneratedIdentifierException When the entry is unusable.
+	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid pattern answers false; @ silences its warning.
 	 */
 	private static function assertReservedEntry(mixed $entry, string $path): void {
 		if (is_string($entry) === false || $entry === '') {
@@ -769,7 +771,7 @@ final class GeneratedIdentifierDeclaration implements GeneratedIdentifierDeclara
 	private static function assertKnownPlaceholders(string $format, string $path): void {
 		preg_match_all('/\{([^}]*)\}/', $format, $matches);
 		foreach ($matches[1] as $placeholder) {
-			if (preg_match('/^(seq(?::\d+)?|year|month)$/', $placeholder) !== 1) {
+			if (preg_match('/^(seq(?::\d+)?|year|month)$/D', $placeholder) !== 1) {
 				$message = '%s.format at \'%s\' uses unknown placeholder \'{%s}\'. It accepts {seq}, {seq:n}, {year} and {month}.';
 				throw self::refusal(message: sprintf($message, self::ANNOTATION, $path, $placeholder), path: $path);
 			}

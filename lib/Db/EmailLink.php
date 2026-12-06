@@ -213,7 +213,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 *
 	 * @return string|null The id to store.
 	 *
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public static function storableMessageId(string|null $messageId): string|null {
 		if ($messageId === null || $messageId === '' || strlen($messageId) > self::RFC_MESSAGE_ID_LENGTH) {
@@ -232,7 +232,7 @@ class EmailLink extends Entity implements JsonSerializable {
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/email-link-sender-name-and-details/spec.md#requirement-an-email-link-carries-the-details-the-row-shows
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	public function details(): array {
 		$metadata = json_decode((string) $this->metadata, true);

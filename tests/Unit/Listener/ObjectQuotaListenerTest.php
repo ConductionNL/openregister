@@ -24,7 +24,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/object-quota-per-organisation/specs/tenant-quotas/spec.md
+ * @spec openspec/specs/tenant-quotas/spec.md
  */
 
 declare(strict_types=1);
@@ -42,6 +42,7 @@ use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\ObjectQuotaListener;
 use OCA\OpenRegister\Service\Quota\ObjectQuotaService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -216,9 +217,7 @@ class ObjectQuotaListenerTest extends TestCase {
 		];
 	}//end invalidLimits()
 
-	/**
-	 * @dataProvider invalidLimits
-	 */
+	#[DataProvider('invalidLimits')]
 	public function testAnInvalidLimitIsNoQuota(mixed $limit): void {
 		$annotation = [];
 		if ($limit !== null) {

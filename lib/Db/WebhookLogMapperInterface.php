@@ -143,4 +143,14 @@ interface WebhookLogMapperInterface extends WebhookLogStatisticsInterface {
 	 *
 	 */
 	public function insert(Entity $entity): Entity;
+
+	/**
+	 * Update a webhook log
+	 *
+	 * @param Entity $entity WebhookLog entity to update
+	 *
+	 * @return WebhookLog The updated log
+	 *
+	 */
+	public function update(Entity $entity): Entity;
 }//end interface

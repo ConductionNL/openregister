@@ -41,7 +41,7 @@ final class RowsTable {
 	 * @param bool                             $wholeCells True to print every cell whole instead of cut to the object export's length.
 	 *
 	 * @spec openspec/specs/export-pdf-format/spec.md
-	 * @spec openspec/changes/notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
+	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-an-objects-notes-export-as-a-journal-sheet
 	 */
 	public function __construct(
 		public readonly string $title,

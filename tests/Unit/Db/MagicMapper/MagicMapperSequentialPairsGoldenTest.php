@@ -46,6 +46,7 @@ use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -244,13 +245,13 @@ class MagicMapperSequentialPairsGoldenTest extends TestCase {
 	/**
 	 * Rows, their tags and the log lines match the recorded golden.
 	 *
-	 * @dataProvider cases
 	 *
 	 * @param array<int, array{0: ?string, 1: int}> $pairSpec The pairs.
 	 * @param array<string, mixed>                  $query    The query.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cases')]
 	public function testSequentialPairsMatchGolden(array $pairSpec, array $query): void {
 		$pairs = array_map(static fn (array $spec): array => self::pair($spec[0], $spec[1]), $pairSpec);
 		$results = $this->mapper()->searchAcrossMultipleTables(query: $query, registerSchemaPairs: $pairs);

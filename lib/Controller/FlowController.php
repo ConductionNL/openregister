@@ -1472,7 +1472,7 @@ class FlowController extends Controller {
 	 *
 	 * @no-admin-idor-exempt Guarded downstream: see versions().
 	 *
-	 * @spec openspec/changes/flow-semantic-versions/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
+	 * @spec openspec/specs/flow-semantic-versions/spec.md#requirement-the-author-is-told-what-it-will-be-before-publishing
 	 */
 	#[NoAdminRequired]
 	public function versionPreview(string $id): JSONResponse {

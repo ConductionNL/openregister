@@ -7,11 +7,12 @@ SPDX-License-Identifier: EUPL-1.2
 		<table class="table">
 			<thead>
 				<tr class="table-row">
-					<th scope="col">ID</th>
+					<th scope="col">{{ t('openregister', 'ID') }}</th>
+					<!-- eslint-disable-next-line vue/no-bare-strings-in-template -- an acronym, the same in every language -->
 					<th scope="col">URI</th>
-					<th scope="col">Schema</th>
-					<th scope="col">Register</th>
-					<th scope="col">Actions</th>
+					<th scope="col">{{ t('openregister', 'Schema') }}</th>
+					<th scope="col">{{ t('openregister', 'Register') }}</th>
+					<th scope="col">{{ t('openregister', 'Actions') }}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -28,7 +29,7 @@ SPDX-License-Identifier: EUPL-1.2
 							<template #icon>
 								<Eye :size="20" />
 							</template>
-							View Object
+							{{ t('openregister', 'View Object') }}
 						</NcButton>
 					</td>
 				</tr>
@@ -41,6 +42,7 @@ SPDX-License-Identifier: EUPL-1.2
 </template>
 
 <script>
+import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcNoteCard } from '@nextcloud/vue'
 import Eye from 'vue-material-design-icons/Eye.vue'
 
@@ -73,5 +75,8 @@ export default {
 	},
 
 	emits: ['view'],
+	methods: {
+		t,
+	},
 }
 </script>

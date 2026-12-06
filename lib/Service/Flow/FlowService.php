@@ -47,6 +47,7 @@ use OCA\OpenRegister\Db\FlowVersionMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\AppFramework\Db\DoesNotExistException;
 use Throwable;
+use InvalidArgumentException;
 
 /**
  * Reads, writes and runs flows on behalf of a request.
@@ -742,7 +743,7 @@ class FlowService implements FlowServiceInterface {
 	private function applyCredentialIdentity(Flow $flow, mixed $value): void {
 		$value ??= Flow::CREDENTIAL_IDENTITY_RUNNER;
 		if ($value !== Flow::CREDENTIAL_IDENTITY_RUNNER && $value !== Flow::CREDENTIAL_IDENTITY_OWNER) {
-			throw new \InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
+			throw new InvalidArgumentException('credentialIdentity must be "runner" or "owner".');
 		}
 
 		if ($value === $flow->effectiveCredentialIdentity()) {

@@ -41,7 +41,7 @@ use OCP\Migration\IOutput;
  * `idx_email_object_message` (object, account, message, uid) is ensured, so
  * one row per message and object stays unique.
  *
- * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+ * @spec openspec/specs/integration-email/spec.md
  */
 class Version1Date20261121190000 extends TargetedMigrationStep {
 
@@ -75,7 +75,7 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 	 * @return ISchemaWrapper|null The schema.
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
@@ -109,7 +109,7 @@ class Version1Date20261121190000 extends TargetedMigrationStep {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The signature is Nextcloud's.
-	 * @spec openspec/changes/reply-threading-by-headers/specs/integration-email/spec.md
+	 * @spec openspec/specs/integration-email/spec.md
 	 */
 	protected function afterTargetedSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
 		$this->jobList->add(BackfillEmailLinkMessageIdJob::class);

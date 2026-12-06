@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Formats\EmailFormat;
  * The classification is descriptive metadata: nothing here or anywhere reads
  * it as an access decision (openregister ADR-006).
  *
- * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 final class SchemaCatalogue {
 
@@ -58,7 +58,7 @@ final class SchemaCatalogue {
 	 *
 	 * @return array{field: string, message: string}|null The refusal, naming the field.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-a-data-classification
 	 */
 	public static function violation(array $data): ?array {
 		$classification = ($data['classification'] ?? null);
@@ -85,7 +85,7 @@ final class SchemaCatalogue {
 	 *
 	 * @return bool True when it is.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-schemas-can-be-listed-by-classification
 	 */
 	public static function isClassification(mixed $value): bool {
 		return is_string($value) === true && in_array($value, self::CLASSIFICATIONS, true) === true;
@@ -98,7 +98,7 @@ final class SchemaCatalogue {
 	 *
 	 * @return array<string, mixed> The schema.
 	 *
-	 * @spec openspec/changes/modelling-type-catalogue-metadata/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
+	 * @spec openspec/specs/schema-catalogue-metadata/spec.md#requirement-a-schema-carries-catalogue-metadata
 	 */
 	public static function withoutContact(array $schema): array {
 		if (is_array($schema['catalogue'] ?? null) === true) {
@@ -117,14 +117,13 @@ final class SchemaCatalogue {
 	 */
 	private static function catalogueViolation(array $catalogue): ?array {
 		foreach (['maintainer', 'contact'] as $part) {
-			$value = ($catalogue[$part] ?? null);
-			if ($value !== null && (is_array($value) === false || ($value !== [] && array_is_list($value) === true))) {
+			if (self::isObjectOrAbsent(value: ($catalogue[$part] ?? null)) === false) {
 				return self::refusal(field: 'catalogue.' . $part, message: 'catalogue.' . $part . ' must be an object.');
 			}
 		}
 
 		$frequency = ($catalogue['updateFrequency'] ?? null);
-		if ($frequency !== null && (is_string($frequency) === false || in_array($frequency, self::UPDATE_FREQUENCIES, true) === false)) {
+		if ($frequency !== null && in_array($frequency, self::UPDATE_FREQUENCIES, true) === false) {
 			return self::refusal(
 				field: 'catalogue.updateFrequency',
 				message: 'catalogue.updateFrequency must be one of: ' . implode(', ', self::UPDATE_FREQUENCIES) . '.'
@@ -138,6 +137,21 @@ final class SchemaCatalogue {
 
 		return null;
 	}//end catalogueViolation()
+
+	/**
+	 * Whether a value is absent or a JSON object: null, an empty array or an array with keys.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isObjectOrAbsent(mixed $value): bool {
+		if ($value === null || $value === []) {
+			return true;
+		}
+
+		return is_array($value) === true && array_is_list($value) === false;
+	}//end isObjectOrAbsent()
 
 	/**
 	 * A refusal naming its field.

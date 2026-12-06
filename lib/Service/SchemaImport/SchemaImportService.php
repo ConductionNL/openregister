@@ -58,6 +58,8 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 *
 	 * @param DialectDetector $detector The dialect detector.
 	 * @param ThreeWayMerge   $merge    The pure three-way merge.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) BundledImporters is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function __construct(
 		private readonly DialectDetector $detector,
@@ -182,6 +184,8 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @throws SchemaImportException When the objecttype is unknown to the upload.
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) GgmSnapshot is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	public function importGgmUpload(GgmUpload $upload, ImportOptions $options): ImportedSchema {
 		$importer = new GgmImporter(GgmSnapshot::fromNormalised($upload->normalised), $upload->sourceLabel);
@@ -200,6 +204,9 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @throws SchemaImportException When the dialect cannot be resolved (422).
 	 *
 	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DialectDetector is a stateless helper over its arguments; there is nothing to inject.
+	 * SchemaImportException is built through its named constructor.
 	 */
 	public function resolveUploadDialect(array $document, ?string $explicitDialect): string {
 		if ($explicitDialect !== null && $explicitDialect !== '') {
@@ -222,6 +229,9 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	 * @return string The dialect.
 	 *
 	 * @throws SchemaImportException When the dialect is not supported (422).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DialectDetector is a stateless helper over its arguments; there is nothing to inject.
+	 * SchemaImportException is built through its named constructor.
 	 */
 	private function supportedExplicitDialect(string $explicitDialect): string {
 		if (in_array($explicitDialect, DialectDetector::supportedDialects(), true) === false) {
@@ -246,7 +256,12 @@ class SchemaImportService implements SchemaImportServiceInterface {
 	public function previewUpdateFromSource(SourceUpdate $update): array {
 		$fresh = $this->freshImport(importSource: $update->importSource);
 		$baseline = $this->baselineOf(importSource: $update->importSource);
-		$merge = new MergeInstruction(baseline: $baseline, current: $update->currentProperties, incoming: $fresh->properties, resolved: $update->resolvedConflicts);
+		$merge = new MergeInstruction(
+			baseline: $baseline,
+			current: $update->currentProperties,
+			incoming: $fresh->properties,
+			resolved: $update->resolvedConflicts
+		);
 		return $this->merge->compute($merge) + ['incomingSource' => $fresh->importSource, 'jsonld' => $fresh->jsonld];
 	}//end previewUpdateFromSource()
 

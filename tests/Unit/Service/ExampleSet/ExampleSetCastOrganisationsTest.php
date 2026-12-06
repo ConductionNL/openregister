@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCastOrganisations;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -91,9 +92,8 @@ class ExampleSetCastOrganisationsTest extends TestCase {
 	 * @param string               $message      The refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refused
 	 */
+	#[DataProvider('refused')]
 	public function testAFaultyOrganisationIsRefused(array $organisation, string $message): void {
 		$this->expectException(ExampleSetException::class);
 		$this->expectExceptionMessage($message);

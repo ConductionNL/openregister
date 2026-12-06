@@ -38,11 +38,15 @@ final class TransitionDispatch {
 	 *                                                          the request-scoped automatic-transition pass.
 	 * @param LifecycleActionProviderRegistry $providerRegistry Resolves a provider-mode annotation's
 	 *                                                          `provider` tag to the app service that answers available actions.
+	 * @param LifecycleEdgeResolver|null      $edgeResolver     Reads an edges-mode lifecycle's transitions off the
+	 *                                                          object's definition; without it such a lifecycle offers
+	 *                                                          and allows no move.
 	 */
 	public function __construct(
 		public readonly IEventDispatcher $eventDispatcher,
 		public readonly LifecycleWriteBoundary $writeBoundary,
 		public readonly LifecycleActionProviderRegistry $providerRegistry,
+		public readonly ?LifecycleEdgeResolver $edgeResolver=null,
 	) {
 	}//end __construct()
 }//end class

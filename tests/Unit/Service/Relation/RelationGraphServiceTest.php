@@ -17,7 +17,7 @@ declare(strict_types=1);
  * @author  Conduction Development Team <dev@conduction.nl>
  * @license EUPL-1.2
  *
- * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+ * @spec openspec/specs/referential-integrity/spec.md
  */
 
 namespace Unit\Service\Relation;
@@ -121,7 +121,7 @@ class RelationGraphServiceTest extends TestCase {
 	/**
 	 * Scenario: what is this case linked to.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testADepthTwoRequestReturnsTheObjectsAndTheirTypedEdges(): void {
 		$service = $this->service(['a' => ['b'], 'b' => ['c'], 'c' => []]);
@@ -176,7 +176,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * A request above the administered maximum is BOUNDED at the maximum and
 	 * marked, rather than refused or silently answered at a smaller depth.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testARequestAboveTheMaximumIsBoundedAtItAndMarked(): void {
 		$service = $this->service(
@@ -251,7 +251,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * object you may not read" and "a link to another system" are different
 	 * answers to "what is this case linked to".
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testAnExternalAddressIsANamedGraphNode(): void {
 		$external = new ObjectRelation();
@@ -293,7 +293,7 @@ class RelationGraphServiceTest extends TestCase {
 	 * The export is an edge list with a header, and the truncation marker
 	 * rides along as a row so it survives a paste into a sheet.
 	 *
-	 * @spec openspec/changes/relation-types-with-inverses/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function testTheExportIsAnEdgeListThatCarriesItsTruncation(): void {
 		$service = $this->service(['a' => ['b'], 'b' => ['c'], 'c' => []]);

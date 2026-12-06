@@ -190,7 +190,7 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 	 *
 	 * @return ObjectDateEvents|null The events, or null.
 	 *
-	 * @spec openspec/changes/platform-caldav-backend/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
+	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function eventsFor(IUser $user, string $scopeType, string $scopeId): ?ObjectDateEvents {
 		try {
@@ -378,21 +378,25 @@ class ObjectCalendarFeedService implements ObjectDateEventsSourceInterface {
 		}
 
 		if ($views === null) {
-			$query['@self'] = ['schema' => $scope['schemaId']];
+			$query['@self'] = ['schema' => [$scope['schemaId']]];
 		}
 
-		$results = $this->sources->objects->searchObjects(
+		// The paginated search: a schema without its register resolves no
+		// single magic table, while a one-item schema list is a multi-schema
+		// search that finds the owning register(s) itself.
+		$page = $this->sources->objects->searchObjectsPaginated(
 			query: $query,
 			_rbac: true,
 			_multitenancy: true,
 			options: new SearchOptions(views: $views)
 		);
 
+		$results = ($page['results'] ?? []);
 		if (is_array($results) === false) {
 			return [];
 		}
 
-		return $results;
+		return array_values($results);
 	}//end listObjects()
 
 	/**
