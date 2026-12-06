@@ -413,3 +413,4 @@ RUNNING 2026-12-06T03:13Z run 46: read run 47598707409 and publish; dispatch at 
 - MEASURING zuiddrecht-baarn run 47603310794 (boards LpToday,LpDepartment,LpStart; launchpad 67582d8f = #3603 + #3604 + #3606, thematiq b844bac3, dossiq ccf90746, openregister f9164073).
 - 2026-12-06T03:50Z run 46 end (lease released). Next run: read run 47603310794 and publish; once nextcloud-vue#3085 is merged and a -dev carries it: launchpad lock bump; LpStart Today first firstRowInsetLeft 41 vs 25 (itemCards inset); LpToday work packages footer link; CnPeopleWidget content.searchQuery + showRefresh.
 - 2026-12-06T03:58Z run 46: nextcloud-vue#3085 Quality Report red only because every job of quality run 47602506474 was cancelled; local jest/eslint/vue3-compile green, check:docs red only on CnDetailPage (untouched, same on development); said so on the PR. MERGE PLEASE stands.
+RUNNING 2026-12-06T04:13Z run 47: read run 47603310794 and publish; next flag
