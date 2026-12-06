@@ -2548,6 +2548,8 @@ components:
       - ".*/lib/Service/Anonymisation/TextDisclosureSource[.]php"
       - ".*/lib/Service/Archival/[^/]*"
       - ".*/lib/Service/Audit/AccessLinkUseRecorder[.]php"
+      - ".*/lib/Service/Audit/ActingAgentAttribution[.]php"
+      - ".*/lib/Service/Audit/ActingAgentContext[.]php"
       - ".*/lib/Service/Audit/AdministrativeRetention[.]php"
       - ".*/lib/Service/Audit/AnnouncementRecipients[.]php"
       - ".*/lib/Service/Audit/AuditAggregationService[.]php"
