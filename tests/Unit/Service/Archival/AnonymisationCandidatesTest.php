@@ -59,6 +59,8 @@ require_once __DIR__ . '/AnonymisationRunTest.php';
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\TargetWriteRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\AnonymisationProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class AnonymisationCandidatesTest extends TestCase {
 
 	private const TODAY = '2026-11-14';

@@ -858,7 +858,7 @@ export default {
 			// For now, return common groups
 			return [
 				{ value: 'admin', label: 'Administrators' },
-				{ value: 'users', label: 'All Users' },
+				{ value: 'users', label: 'All users' },
 			]
 		},
 	},

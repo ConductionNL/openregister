@@ -65,6 +65,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Db\SoftDeletion
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
  */
 class DraftRemovalRecordTest extends TestCase {
 

@@ -171,7 +171,7 @@ describe('EditConfiguration opening', () => {
 		expect(vm.selectedApplication).toEqual({ uuid: 'app-1', name: 'App' })
 		expect(vm.selectedType.value).toBe('manual')
 		expect(vm.selectedSourceType.value).toBe('url')
-		expect(vm.selectedNotificationGroups).toStrictEqual([{ value: 'users', label: 'All Users' }])
+		expect(vm.selectedNotificationGroups).toStrictEqual([{ value: 'users', label: 'All users' }])
 		expect(vm.loadLinkedSelection).toHaveBeenCalledTimes(7)
 	})
 

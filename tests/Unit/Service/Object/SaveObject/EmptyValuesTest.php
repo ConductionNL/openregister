@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\EmptyValues
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
  */
 class EmptyValuesTest extends TestCase {
 

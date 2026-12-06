@@ -69,22 +69,22 @@ exports[`LLM configuration modal DOM golden open 1`] = `
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -160,22 +160,22 @@ exports[`LLM configuration modal DOM golden saving 1`] = `
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -285,22 +285,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -415,22 +415,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding firework
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -547,22 +547,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -676,22 +676,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding ollama, 
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -803,22 +803,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -929,22 +929,22 @@ exports[`LLM configuration modal provider sections DOM golden embedding openai, 
         <h3>✨ AI Features</h3>
         <div class="features-grid">
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">✍️ Text Generation</span></slot-default>
+            <slot-default><span class="feature-label">✍️ Text generation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">📋 Document Summarization</span></slot-default>
+            <slot-default><span class="feature-label">📋 Document summarization</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🔍 Semantic Search</span></slot-default>
+            <slot-default><span class="feature-label">🔍 Semantic search</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="true" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🧮 Text Embeddings</span></slot-default>
+            <slot-default><span class="feature-label">🧮 Text embeddings</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
             <slot-default><span class="feature-label">🌍 Translation</span></slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="false" type="checkbox" data-on="onUpdate:modelValue">
-            <slot-default><span class="feature-label">🏷️ Content Classification</span></slot-default>
+            <slot-default><span class="feature-label">🏷️ Content classification</span></slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>

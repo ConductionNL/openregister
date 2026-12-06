@@ -407,23 +407,23 @@ exports[`dialog clearCacheModal asks 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear All Cache (Recommended)</slot-default>
+            <slot-default>Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object Cache Only</slot-default>
+            <slot-default>Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema Cache Only</slot-default>
+            <slot-default>Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet Cache Only</slot-default>
+            <slot-default>Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed Cache Only</slot-default>
+            <slot-default>Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -479,23 +479,23 @@ exports[`dialog clearCacheModal confirms 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear All Cache (Recommended)</slot-default>
+            <slot-default>Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object Cache Only</slot-default>
+            <slot-default>Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema Cache Only</slot-default>
+            <slot-default>Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet Cache Only</slot-default>
+            <slot-default>Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed Cache Only</slot-default>
+            <slot-default>Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>
@@ -565,23 +565,23 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
         <h4>t:Cache type:</h4>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="all">
-            <slot-default>Clear All Cache (Recommended)</slot-default>
+            <slot-default>Clear all cache (recommended)</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="object">
-            <slot-default>Object Cache Only</slot-default>
+            <slot-default>Object cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="schema">
-            <slot-default>Schema Cache Only</slot-default>
+            <slot-default>Schema cache only</slot-default>
           </x-nccheckboxradioswitch>
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="facet">
-            <slot-default>Facet Cache Only</slot-default>
+            <slot-default>Facet cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
         <div class="radio-group">
           <x-nccheckboxradioswitch modelvalue="facet" name="cache_type" type="radio" value="distributed">
-            <slot-default>Distributed Cache Only</slot-default>
+            <slot-default>Distributed cache only</slot-default>
           </x-nccheckboxradioswitch>
         </div>
       </div>

@@ -474,25 +474,25 @@ exports[`initial component data golden LLMConfigModal starts from the recorded s
       "enabled": true,
       "icon": "✍️",
       "id": "text_generation",
-      "label": "Text Generation",
+      "label": "Text generation",
     },
     {
       "enabled": true,
       "icon": "📋",
       "id": "summarization",
-      "label": "Document Summarization",
+      "label": "Document summarization",
     },
     {
       "enabled": true,
       "icon": "🔍",
       "id": "semantic_search",
-      "label": "Semantic Search",
+      "label": "Semantic search",
     },
     {
       "enabled": true,
       "icon": "🧮",
       "id": "embedding",
-      "label": "Text Embeddings",
+      "label": "Text embeddings",
     },
     {
       "enabled": false,
@@ -504,7 +504,7 @@ exports[`initial component data golden LLMConfigModal starts from the recorded s
       "enabled": false,
       "icon": "🏷️",
       "id": "classification",
-      "label": "Content Classification",
+      "label": "Content classification",
     },
   ],
   "chatProviderOptions": [

@@ -398,14 +398,14 @@ exports[`list page action menus golden cardRemote 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview Update</slot-default>
+<slot-default> Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check Version</slot-default>
+<slot-default> Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
@@ -457,10 +457,10 @@ exports[`list page action menus golden cardRemote 2`] = `
     "View",
   ],
   [
-    "Preview Update",
+    "Preview update",
   ],
   [
-    "Check Version",
+    "Check version",
   ],
   [
     "Edit",
@@ -498,7 +498,7 @@ exports[`list page action menus golden configurations 1`] = `
 <x-ncactions>
 <slot-default>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Create Configuration</slot-default>
+<slot-default> Create configuration</slot-default>
 <slot-icon>
 <x-plus size="20">
 </x-plus>
@@ -657,14 +657,14 @@ exports[`list page action menus golden configurations 1`] = `
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Check Version</slot-default>
+<slot-default> Check version</slot-default>
 <slot-icon>
 <x-sync size="20">
 </x-sync>
 </slot-icon>
 </x-ncactionbutton>
 <x-ncactionbutton closeafterclick="">
-<slot-default> Preview Update</slot-default>
+<slot-default> Preview update</slot-default>
 <slot-icon>
 <x-eyeoutline size="20">
 </x-eyeoutline>
@@ -700,7 +700,7 @@ exports[`list page action menus golden configurations 1`] = `
 exports[`list page action menus golden configurations 2`] = `
 [
   [
-    "Create Configuration",
+    "Create configuration",
     [
       "configurationStore.setConfigurationItem",
       null,
@@ -790,10 +790,10 @@ exports[`list page action menus golden configurations 2`] = `
     ],
   ],
   [
-    "Check Version",
+    "Check version",
   ],
   [
-    "Preview Update",
+    "Preview update",
     [
       "configurationStore.setConfigurationItem",
       2,

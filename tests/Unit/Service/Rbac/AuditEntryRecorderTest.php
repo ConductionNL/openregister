@@ -30,6 +30,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\AuditEntryRecorder
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
  */
 class AuditEntryRecorderTest extends TestCase {
 
