@@ -234,3 +234,4 @@
 - 2026-12-06T15:02:25Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13301 (aacb6dce; branch app-lane/or-x10/utc-error-branches-mw-9): KeyAuditHashChainOutcomesTest 2, TypePerformerReferencesTest +1; 5/5 mutations. [skip ci]
 - 2026-12-06T15:03:08Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13305 (6b7d87c3; branch app-lane/or-x10/utc-error-branches-mw-10): NotifierTest +2, break_glass_taken (REQ-GSR-004) rendered by no test; 3/3 mutations. [skip ci]
 - 2026-12-06T15:04:30Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13308 (29a68ac9; branch app-lane/or-x10/utc-error-branches-mw-11): GenericInitializeSettingsOutcomesTest 5; 5/6 mutations, 1 equivalent. [skip ci]
+- 2026-12-06T15:05:48Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13310 (1d642da7; branch app-lane/or-x10/utc-error-branches-mw-12): ExportSelectionActionFailuresTest 6; 7/7 mutations. [skip ci]
