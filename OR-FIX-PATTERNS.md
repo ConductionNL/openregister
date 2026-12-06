@@ -1132,3 +1132,7 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: after merging main, a test that exists only on main errors with ArgumentCountError 'Argument #N ($x) not passed' on a class the PR extended (e.g. ExportHandlerObjectSlugTest vs #5968's $flowTransfer).
 - Cause: the PR adds a required constructor parameter and updated every caller it knew of; main later added another caller (usually a named-argument test).
 - Fix: after every main merge, grep 'new <Class>(' across tests/ and lib/ and pass the new argument (a createMock of its interface) in each caller that lacks it. (#5968 9ee53b80)
+## Main's new test constructs a class the PR made lazy (or-fix-2)
+- Symptom: after merging main, 'Error: Unknown named parameter $objects' (or similar) in a test main just added, e.g. FileHitSearchGuardsTest from #13251 on #12322.
+- Cause: the PR swapped an eager constructor dependency for a ContainerInterface; main's new test still passes the old named argument.
+- Fix: pass container: new OneServiceContainer(<Interface>::class, <mock>) (tests/Unit/Support/OneServiceContainer.php), as the PR's other tests do; commit with the merge, REVERIFY.
