@@ -68,6 +68,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\StoredViewQueriesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ViewNamingDocumentsInterface;
 use OCA\OpenRegister\Search\Service\StoredViewQueries;
 use OCA\OpenRegister\Search\Service\ViewNamingDocuments;
+use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
+use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -90,6 +92,7 @@ final class SearchWiring {
 	 */
 	public const BINDINGS = [
 		VectorEmbeddingsInterface::class => VectorEmbeddings::class,
+		ScheduledTemplateReportInterface::class => ScheduledTemplateReport::class,
 		EmbeddingGeneratorInterface::class => VectorEmbeddings::class,
 		GeoFeatureCollectionBuilderInterface::class => GeoFeatureCollectionBuilder::class,
 		GeoFilterApplierInterface::class => GeoFilterApplier::class,
