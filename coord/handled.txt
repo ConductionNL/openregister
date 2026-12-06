@@ -2061,3 +2061,22 @@ opencatalogi#3586 coordinator merged cloud 2026-12-06T10:12:29Z
 launchpad#3576 coordinator merged cloud 2026-12-06T10:12:29Z
 openregister#11900 coordinator skipped (no lane MERGE PLEASE) cloud 2026-12-06T10:12:29Z
 openregister#11930 coordinator skipped (no lane MERGE PLEASE) cloud 2026-12-06T10:12:29Z
+nextcloud-vue#3051 coordinator merged cloud 2026-12-06T10:40:14Z
+nextcloud-vue#3102 coordinator merged cloud 2026-12-06T10:40:14Z
+nextcloud-vue#3067 coordinator merged cloud 2026-12-06T10:40:14Z
+integriq#4382 coordinator merged cloud 2026-12-06T10:40:14Z
+thematiq#3065 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#13035 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#13036 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#12131 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#12218 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#12062 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#11899 coordinator merged cloud 2026-12-06T10:40:14Z
+openregister#12003 coordinator skipped cloud 2026-12-06T10:40:14Z
+openregister#12153 coordinator skipped cloud 2026-12-06T10:40:14Z
+openregister#11910 coordinator skipped cloud 2026-12-06T10:40:14Z
+thematiq#3015 coordinator skipped cloud 2026-12-06T10:40:14Z
+buildiq#2112 coordinator skipped cloud 2026-12-06T10:40:14Z
+decidiq#2 coordinator skipped cloud 2026-12-06T10:40:14Z
+nextcloud-vue#2775 coordinator skipped cloud 2026-12-06T10:40:14Z
+thematiq#3061 coordinator skipped cloud 2026-12-06T10:40:14Z

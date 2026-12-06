@@ -64,3 +64,9 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | integriq | gateway-declared-data-feeds | Power BI Desktop pulls ledger-lines | Power BI Desktop (Windows) against a reachable instance |
 | integriq | messaging-intake-routing-rules | manual check in Outlook on the web | a Microsoft 365 mailbox with the add-in sideloaded |
 | integriq | brp-relations-read | live pass against the Haal Centraal proefomgeving | Haal Centraal proefomgeving credentials |
+
+## A person with assistive technology (live-3, 2026-12-06T10:48:25Z)
+
+| repo | change | task | unblocks it |
+|---|---|---|---|
+| pipelinq | platform-accessibility-statement | 2.1 WCAG-EM audit with NVDA and Orca (16 criteria still 'not evaluated' in docs/compliance/wcag-audit-2026-11-30.md) | a tester running NVDA on Windows and Orca on a Linux desktop; a headless sandbox has neither |
