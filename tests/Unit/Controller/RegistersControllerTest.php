@@ -5,7 +5,7 @@ declare(strict_types=1);
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Controller\RegistersController;
@@ -45,7 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ImportRequest;
 /**
  * Unit tests for RegistersController
  *
- * @package Unit\Controller
+ * @package OCA\OpenRegister\Tests\Unit\Controller
  */
 
 class RegistersControllerTest extends TestCase {
@@ -798,7 +798,52 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('register', $data);
-		$this->assertArrayHasKey('message', $data);
+		$this->assertArrayNotHasKey('message', $data);
+		$this->assertSame(['register', 'objectCount', 'objects_count', 'objects', 'logs', 'files', 'schemas'], array_keys($data));
+	}
+
+	public function testStatsCountsTheRegistersObjectsAndAuditLogScopedToIt(): void {
+		$register = $this->createRealRegister(7, 'Test');
+		$this->setRegisterSchemas($register, [10, 11]);
+		$this->registerService->method('find')->willReturn($register);
+		$this->objectMapper->expects($this->once())->method('getStatistics')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7 && $scope->schemaId === null))
+			->willReturn(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096]);
+		$this->auditTrailMapper->expects($this->once())->method('statisticsTotals')
+			->with($this->callback(static fn ($scope): bool => $scope->registerId === 7))
+			->willReturn(['total' => 5, 'size' => 900]);
+
+		$data = $this->controller->stats(7)->getData();
+
+		$this->assertSame(12, $data['objectCount']);
+		$this->assertSame(12, $data['objects_count']);
+		$this->assertSame(['total' => 12, 'invalid' => 1, 'deleted' => 2, 'locked' => 3, 'size' => 4096], $data['objects']);
+		$this->assertSame(['total' => 5, 'size' => 900], $data['logs']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['files']);
+		$this->assertSame(2, $data['schemas']);
+	}
+
+	public function testStatsDefaultsMissingCountsAndHidesTheAuditLogFromANonAdmin(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 2]);
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+
+		$data = $this->controller->stats(3)->getData();
+
+		$this->assertSame(['total' => 2, 'invalid' => 0, 'deleted' => 0, 'locked' => 0, 'size' => 0], $data['objects']);
+		$this->assertSame(['total' => 0, 'size' => 0], $data['logs']);
+		$this->assertSame(0, $data['schemas']);
+	}
+
+	public function testStatsDoesNotLeakAnUnexpectedFailure(): void {
+		$this->registerService->method('find')->willReturn($this->createRealRegister(3, 'Test'));
+		$this->objectMapper->method('getStatistics')->willThrowException(new Exception('table oc_secret gone'));
+
+		$result = $this->controller->stats(3);
+
+		$this->assertSame(500, $result->getStatus());
+		$this->assertStringNotContainsString('oc_secret', (string)json_encode($result->getData()));
 	}
 
 	// ── Create with all fields ────────────────────────────────────────

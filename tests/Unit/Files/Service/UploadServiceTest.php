@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Files\Service;
+namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -85,11 +85,16 @@ class UploadServiceTest extends TestCase {
 
 	// ── getUploadedJson: file upload throws ──
 
-	public function testGetUploadedJsonThrowsForFileUpload(): void {
-		$this->expectException(\Exception::class);
-		$this->expectExceptionMessage('File upload handling is not yet implemented');
+	public function testGetUploadedJsonRefusesAFileThatWasNotUploaded(): void {
+		// File uploads are read now; a value that is not a successful PHP upload entry is a 400, not an exception.
+		$result = $this->service->getUploadedJson(['file' => 'something']);
 
-		$this->service->getUploadedJson(['file' => 'something']);
+		$this->assertInstanceOf(JSONResponse::class, $result);
+		$this->assertSame(400, $result->getStatus());
+		$this->assertSame(['error' => 'The file must be sent as an uploaded file (multipart/form-data).'], $result->getData());
+
+		$failed = $this->service->getUploadedJson(['file' => ['tmp_name' => '/nonexistent', 'error' => UPLOAD_ERR_PARTIAL]]);
+		$this->assertSame(400, $failed->getStatus());
 	}
 
 	// ── getUploadedJson: null json ──

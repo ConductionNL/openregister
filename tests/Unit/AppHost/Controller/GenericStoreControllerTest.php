@@ -289,6 +289,26 @@ class GenericStoreControllerTest extends TestCase {
 	}//end testPublishSendsTheItemWithTheDeclaredFields()
 
 	/**
+	 * A publish request without an item object is a 400 and sends nothing to the store.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md
+	 *
+	 * @return void
+	 */
+	public function testPublishWithoutAnItemIsABadRequest(): void {
+		$this->signIn();
+		$this->manifestLoader->method('loadStore')->willReturn($this->publishingStore());
+		$this->request->method('getParam')->with('item')->willReturn('woo-intake');
+		$this->actionAuthorizer->method('canPublish')->willReturn(true);
+		$this->storeService->expects($this->never())->method('publish');
+
+		$response = $this->controller('pipelinq')->publish();
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(['outcome' => 'not_publishable', 'slug' => ''], $response->getData());
+	}//end testPublishWithoutAnItemIsABadRequest()
+
+	/**
 	 * An app without a store block answers not_configured.
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md

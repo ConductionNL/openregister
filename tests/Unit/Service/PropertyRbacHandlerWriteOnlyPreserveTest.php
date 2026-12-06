@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @link     https://github.com/OpenRegister/OpenRegister
  */
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ConditionMatcher;

@@ -28,7 +28,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CredentialOauth2ControllerFactory;
 use OCA\OpenRegister\Controller\CredentialOauth2Controller;

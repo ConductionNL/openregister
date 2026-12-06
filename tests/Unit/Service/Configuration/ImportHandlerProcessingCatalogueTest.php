@@ -14,7 +14,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Configuration;
+namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;

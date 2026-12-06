@@ -15,7 +15,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Oas;
+namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use PHPUnit\Framework\TestCase;

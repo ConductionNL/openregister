@@ -31,6 +31,8 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\FilePropertyHandler;
@@ -106,7 +108,11 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateFieldValues')->willReturnCallback(fn (array $t): array => $this->track('validateFieldValues', $t, $config['fieldErrors']));
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
-		$reflection->getProperty('tmloService')->setValue($handler, $tmlo);
+		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			tmloService: $tmlo
+		));
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$register = new Register();
@@ -139,7 +145,7 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 				$this->names[] = [$identifier, $name, $organisation];
 			}
 		);
-		$reflection->getProperty('cacheHandler')->setValue($handler, $cache);
+		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(cacheHandler: $cache));
 		$logger = new class ($this->records) extends AbstractLogger {
 			/**
 			 * @param array $records The test's record list.

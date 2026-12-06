@@ -1,6 +1,6 @@
 <?php
 
-namespace Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\RelationsControllerFactory;
 use OCA\OpenRegister\Controller\RelationsController;

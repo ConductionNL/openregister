@@ -105,6 +105,7 @@ final class NotificationsWiring {
 		OptOutAuthorityInterface::class => OptOutAuthority::class,
 		WatcherMapperInterface::class => WatcherMapper::class,
 		TimelineVisibilityServiceInterface::class => TimelineVisibilityService::class,
+		\OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface::class => \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class,
 		NcNotificationSenderInterface::class => NcNotificationSender::class,
 		PresenceServiceInterface::class => PresenceService::class,
 		ObjectPresenceInterface::class => ObjectPresenceTracker::class,

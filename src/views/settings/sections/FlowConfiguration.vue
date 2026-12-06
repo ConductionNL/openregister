@@ -59,7 +59,7 @@
 		</NcNoteCard>
 
 		<NcCheckboxRadioSwitch v-model="form.killSwitch" type="switch">
-			{{ t('openregister', 'Kill switch — stop all flow execution now') }}
+			{{ t('openregister', 'Kill switch: stop all flow execution now') }}
 		</NcCheckboxRadioSwitch>
 		<p class="flow-settings__hint">
 			{{

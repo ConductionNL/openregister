@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Service\Object\BulkSaveReporting;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRecords;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObjects;
@@ -44,7 +45,11 @@ final class SystemWriteAuditTest extends TestCase {
 		$handler = (new ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => true]);
-		(new ReflectionClass(SaveObject::class))->getProperty('settingsService')->setValue($handler, $settings);
+		(new ReflectionClass(SaveObject::class))->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $settings,
+			tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		return $handler;
 	}//end saveHandler()

@@ -37,7 +37,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -86,7 +85,6 @@ use OCA\OpenRegister\Service\Object\DeletionOptions;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\DeletionGraph\ReadableDeletionAnalysis;
 use OCA\OpenRegister\Service\Object\GetObject;
-use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
@@ -111,7 +109,6 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Object\SaveObjects;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
-use OCA\OpenRegister\Service\Object\SearchQueryHandler;
 use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
@@ -122,12 +119,9 @@ use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
 use OCA\OpenRegister\Service\Object\RelationHandler;
 use OCA\OpenRegister\Service\Object\RelationLookup;
-use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCA\OpenRegister\Service\Object\CrudHandler;
 use OCA\OpenRegister\Service\Object\ObjectSourcePageReader;
 use OCA\OpenRegister\Service\Object\ObjectSourceQuery;
-use OCA\OpenRegister\Service\Object\FacetHandler;
-use OCA\OpenRegister\Service\Object\QueryHandler;
 use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
@@ -135,8 +129,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
-use OCA\OpenRegister\Service\Object\CascadingHandler;
-use OCA\OpenRegister\Service\Object\MigrationHandler;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Exception\AppendOnlyException;
@@ -176,6 +168,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
+use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
 
@@ -355,18 +351,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private ?NotSuppliedHandler $notSuppliedHandler = null;
 
     /**
-     * Collaborator taken from the removal bundle.
+     * Removal collaborators (delete, cascade, merge, migrate), the write bundle's own group.
      *
-     * @var DeleteObject
+     * @var ObjectRemovalServices
      */
-    private readonly DeleteObject $deleteHandler;
+    private readonly ObjectRemovalServices $removal;
 
     /**
-     * Collaborator taken from the read bundle.
+     * Storage collaborators (object folders, cache handler, object sources), the platform bundle's own group.
      *
-     * @var GetObject
+     * @var ObjectStorageServices
      */
-    private readonly GetObject $getHandler;
+    private readonly ObjectStorageServices $storage;
+
+    /**
+     * Read collaborators (get, render, relations), the query bundle's own group.
+     *
+     * @var ObjectReadServices
+     */
+    private readonly ObjectReadServices $read;
 
     /**
      * Collaborator taken from the authorisation bundle.
@@ -374,13 +377,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var PermissionHandlerInterface
      */
     private readonly PermissionHandlerInterface $permissionHandler;
-
-    /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var RenderObject
-     */
-    private readonly RenderObject $renderHandler;
 
     /**
      * Collaborator taken from the save bundle.
@@ -397,11 +393,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly SaveObjects $saveObjectsHandler;
 
     /**
-     * Collaborator taken from the search bundle.
+     * Search collaborators (search query, query, facets), the query bundle's own group.
      *
-     * @var SearchQueryHandler
+     * @var ObjectSearchServices
      */
-    private readonly SearchQueryHandler $searchQueryHandler;
+    private readonly ObjectSearchServices $search;
 
     /**
      * Collaborator taken from the save bundle.
@@ -418,34 +414,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly LockHandler $lockHandler;
 
     /**
-     * Collaborator taken from the read bundle.
-     *
-     * @var RelationHandler
-     */
-    private readonly RelationHandler $relationHandler;
-
-    /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var MergeHandler
-     */
-    private readonly MergeHandler $mergeHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var FacetHandler
-     */
-    private readonly FacetHandler $facetHandler;
-
-    /**
-     * Collaborator taken from the search bundle.
-     *
-     * @var QueryHandler
-     */
-    private readonly QueryHandler $queryHandler;
-
-    /**
      * Collaborator taken from the shaping bundle.
      *
      * @var UtilityHandler
@@ -458,20 +426,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var ValidationHandler
      */
     private readonly ValidationHandler $validationHandler;
-
-    /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var CascadingHandler
-     */
-    private readonly CascadingHandler $cascadingHandler;
-
-    /**
-     * Collaborator taken from the removal bundle.
-     *
-     * @var MigrationHandler
-     */
-    private readonly MigrationHandler $migrationHandler;
 
     /**
      * Collaborator taken from the mappers bundle.
@@ -493,13 +447,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var MagicMapperInterface
      */
     private readonly MagicMapperInterface $objectMapper;
-
-    /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var ObjectFolderAccessInterface
-     */
-    private readonly ObjectFolderAccessInterface $fileService;
 
     /**
      * Collaborator taken from the caller bundle.
@@ -537,13 +484,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private readonly LoggerInterface $logger;
 
     /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var CacheHandlerInterface
-     */
-    private readonly CacheHandlerInterface $cacheHandler;
-
-    /**
      * Collaborator taken from the shaping bundle.
      *
      * @var DateTimeNormalizer
@@ -556,13 +496,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @var IAppContainer
      */
     private readonly IAppContainer $container;
-
-    /**
-     * Collaborator taken from the storage bundle.
-     *
-     * @var ObjectSourceRegistry
-     */
-    private readonly ObjectSourceRegistry $objectSourceRegistry;
 
     /**
      * Collaborator taken from the history bundle.
@@ -595,36 +528,27 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectAccessServices $access,
         ObjectPlatformServices $platform
     ) {
-        $this->deleteHandler = $write->removal->deleteHandler;
-        $this->getHandler = $query->read->getHandler;
+        $this->removal = $write->removal;
+        $this->storage = $platform->storage;
+        $this->read = $query->read;
         $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->renderHandler = $query->read->renderHandler;
         $this->saveHandler = $write->save->saveHandler;
         $this->saveObjectsHandler = $write->save->saveObjectsHandler;
-        $this->searchQueryHandler = $query->search->searchQueryHandler;
+        $this->search = $query->search;
         $this->validateHandler = $write->save->validateHandler;
         $this->lockHandler = $write->history->lockHandler;
-        $this->relationHandler = $query->read->relationHandler;
-        $this->mergeHandler = $write->removal->mergeHandler;
-        $this->facetHandler = $query->search->facetHandler;
-        $this->queryHandler = $query->search->queryHandler;
         $this->utilityHandler = $query->shaping->utilityHandler;
         $this->validationHandler = $write->save->validationHandler;
-        $this->cascadingHandler = $write->removal->cascadingHandler;
-        $this->migrationHandler = $write->removal->migrationHandler;
         $this->registerMapper = $platform->mappers->registerMapper;
         $this->schemaMapper = $platform->mappers->schemaMapper;
         $this->objectMapper = $platform->mappers->objectMapper;
-        $this->fileService = $platform->storage->fileService;
         $this->userSession = $access->caller->userSession;
         $this->groupManager = $access->caller->groupManager;
         $this->userManager = $access->caller->userManager;
         $this->organisationService = $access->authorisation->organisationService;
         $this->logger = $platform->runtime->logger;
-        $this->cacheHandler = $platform->storage->cacheHandler;
         $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
         $this->container = $platform->runtime->container;
-        $this->objectSourceRegistry = $platform->storage->objectSourceRegistry;
         $this->autoTransitions = $write->history->autoTransitions;
         $this->tokenGrantSource = $access->caller->tokenGrantSource;
 
@@ -1895,7 +1819,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new TypeError('GetObject::find(): Argument #1 ($id) must be of type string, '.get_debug_type($request->id).' given');
         }
 
-        return $this->getHandler->find(request: $request, scope: new ReadScope(register: $scope->register, schema: $scope->schema));
+        return $this->read->getHandler->find(request: $request, scope: new ReadScope(register: $scope->register, schema: $scope->schema));
     }//end getForFind()
 
     /**
@@ -1988,7 +1912,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // gated on the schema's `x-openregister-processing` opt-in.
         $this->logProcessingRead(object: $object);
 
-        return $this->renderHandler->renderEntity(
+        return $this->read->renderHandler->renderEntity(
             entity: $object,
             _extend: $request->extend,
             registers: $registers,
@@ -2122,7 +2046,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 $this->discardPendingSchemaRef();
                 $this->applyScope(register: $target->register, schema: $target->schema);
 
-                return $this->getHandler->findSilent(
+                return $this->read->getHandler->findSilent(
                     request: new ObjectFindRequest(
                         id: (string) $request->id,
                         extend: $request->extend,
@@ -2198,7 +2122,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // only with the relation/file caches pre-warmed, so output is unchanged;
         // registers/schemas were a pre-resolution optimization renderEntity()
         // reproduces internally, not a correctness input.
-        return $this->renderHandler->renderEntities(
+        return $this->read->renderHandler->renderEntities(
             entities: $this->loadFindAllRows(config: $config, access: $access),
             _extend: ($config['extend'] ?? []),
             _filter: ($config['unset'] ?? null),
@@ -2223,7 +2147,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function loadFindAllRows(array $config, AccessFlags $access): array
     {
-        return $this->getHandler->findAll(
+        return $this->read->getHandler->findAll(
             request: $this->findAllSelection(config: $config),
             _rbac: $access->rbac,
             _multitenancy: $access->multitenancy
@@ -2424,7 +2348,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getLogs(string $uuid, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array
     {
-        return $this->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
+        return $this->read->getHandler->findLogs(object: $this->logsSubject(uuid: $uuid, filters: $filters), filters: $filters);
     }//end getLogs()
 
     /**
@@ -2642,7 +2566,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function openSaveRun(array | ObjectEntity $object, array $options): ObjectSaveRun
     {
         $this->discardPendingSchemaRef();
-        $this->fileService->resetFolderAccessRevalidationCache();
+        $this->storage->fileService->resetFolderAccessRevalidationCache();
 
         \OCA\OpenRegister\Service\WritePhaseProbe::mark('start');
 
@@ -2829,7 +2753,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderSave(ObjectSaveRun $run, ObjectEntity $saved): ObjectEntity
     {
-        $renderedObject = $this->renderHandler->renderEntity(
+        $renderedObject = $this->read->renderHandler->renderEntity(
             entity: $saved,
             _extend: $run->options['extend'] ?? [],
             registers: null,
@@ -3059,7 +2983,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function bulkCacheInvalidator(): BulkCacheInvalidator
     {
         $this->bulkCacheInvalidator ??= new BulkCacheInvalidator(
-            cacheHandler: $this->cacheHandler,
+            cacheHandler: $this->storage->cacheHandler,
             logger: $this->logger,
             facetVersions: $this->facetCacheVersions()
         );
@@ -3626,7 +3550,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $currentRegisterId = $this->currentRegister->getId();
         }
 
-        $cascadeResult = $this->cascadingHandler->handlePreValidationCascading(
+        $cascadeResult = $this->removal->cascadingHandler->handlePreValidationCascading(
             object: $object,
             schema: $parentSchema,
             uuid: $uuid,
@@ -4345,7 +4269,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             // controller layer when the acting user cannot access
             // the bound folder. The existing binding is kept, so no
             // folder id is returned (auto-create is not needed).
-            $this->fileService->assertObjectFolderAccessible(
+            $this->storage->fileService->assertObjectFolderAccessible(
                 object: $existingObject,
                 currentUser: $currentUser
             );
@@ -4526,7 +4450,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5015,7 +4939,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _rbac: $request->rbac
         );
 
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $this->currentRegister,
                 schema: $schema,
@@ -5334,7 +5258,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         int | string | array | null $schema=null,
         ?array $ids=null
     ): array {
-        return $this->searchQueryHandler->buildSearchQuery(
+        return $this->search->searchQueryHandler->buildSearchQuery(
             requestParams: $requestParams,
             register: $register,
             schema: $schema,
@@ -5400,7 +5324,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         SearchOptions $options=new SearchOptions()
     ): array|int {
         // ARCHITECTURAL DELEGATION: Delegate to QueryHandler for all search operations.
-        return $this->queryHandler->searchObjects(
+        return $this->search->queryHandler->searchObjects(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $_multitenancy,
@@ -5607,7 +5531,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true,
         ObjectSelection $selection=new ObjectSelection()
     ): int {
-        return $this->queryHandler->countSearchObjects(
+        return $this->search->queryHandler->countSearchObjects(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $_multitenancy,
@@ -5645,7 +5569,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
         // This provides clean separation of concerns and centralized faceting logic.
-        return $this->facetHandler->getFacetsForObjects($query);
+        return $this->search->facetHandler->getFacetsForObjects($query);
     }//end getFacetsForObjects()
 
     /**
@@ -5681,7 +5605,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function getFacetableFields(array $baseQuery=[], int $sampleSize=100): array
     {
         // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
-        return $this->facetHandler->getFacetableFields(baseQuery: $baseQuery, _sampleSize: $sampleSize);
+        return $this->search->facetHandler->getFacetableFields(baseQuery: $baseQuery, _sampleSize: $sampleSize);
     }//end getFacetableFields()
 
     /**
@@ -5817,7 +5741,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $query = $this->scopeSearchQuery(query: $query, options: $options);
 
-        $result = $this->queryHandler->searchObjectsPaginatedDatabase(
+        $result = $this->search->queryHandler->searchObjectsPaginatedDatabase(
             query: $query,
             _rbac: $_rbac,
             _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
@@ -5842,7 +5766,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         (new SearchTrailRecorder(
-            searchQueryHandler: $this->searchQueryHandler,
+            searchQueryHandler: $this->search->searchQueryHandler,
             logger: $this->logger,
             startTime: $searchStartTime
         ))->record(query: $query, result: $result);
@@ -5918,7 +5842,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $query = $this->scopeQueryToContext(query: $query);
 
         if (empty($options->views) === false) {
-            $query = $this->searchQueryHandler->applyViewsToQuery(
+            $query = $this->search->searchQueryHandler->applyViewsToQuery(
                 query: $query,
                 viewIds: $options->views,
                 _viewScopeRequired: $options->viewScopeRequired
@@ -6089,7 +6013,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->cacheHandler))->namesFor(
+            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->storage->cacheHandler))->namesFor(
                 results: $resultsToProcess
             );
         } catch (\Throwable $e) {
@@ -6151,7 +6075,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $schema,
             query: (new ObjectSourceQuery())->forProvider(query: $query),
             config: ($source['config'] ?? []),
-            provider: $this->objectSourceRegistry->get($source['provider'])
+            provider: $this->storage->objectSourceRegistry->get($source['provider'])
         );
 
         $page = (new ObjectSourcePageReader(logger: $this->logger))->read(read: $read, register: $this->currentRegister);
@@ -6162,7 +6086,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // list answered the raw keys while a single read answered the objects.
         $extend = ($query['_extend'] ?? []);
         if (empty($extend) === false) {
-            $page['results'] = $this->renderHandler->renderEntities(
+            $page['results'] = $this->read->renderHandler->renderEntities(
                 entities: $page['results'],
                 _extend: $extend,
                 _rbac: $_rbac
@@ -6296,7 +6220,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
     {
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
-        return $this->renderHandler->render(
+        return $this->read->renderHandler->render(
             entity: $entity,
             request: RenderRequest::page(selection: $selection),
             _rbac: $_rbac,
@@ -6315,7 +6239,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getExtendedObjects(): array
     {
-        return $this->renderHandler->getObjectsCache();
+        return $this->read->renderHandler->getObjectsCache();
     }//end getExtendedObjects()
 
     /**
@@ -6340,7 +6264,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getCacheHandler(): CacheHandlerInterface
     {
-        return $this->cacheHandler;
+        return $this->storage->cacheHandler;
     }//end getCacheHandler()
 
     /**
@@ -6350,7 +6274,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getDeleteHandler(): DeleteObject
     {
-        return $this->deleteHandler;
+        return $this->removal->deleteHandler;
     }//end getDeleteHandler()
 
     /**
@@ -6641,7 +6565,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function openBulkSave(Register | string | int | null $register, Schema | string | int | null $schema): void
     {
         $this->discardPendingSchemaRef();
-        $this->fileService->resetFolderAccessRevalidationCache();
+        $this->storage->fileService->resetFolderAccessRevalidationCache();
         $this->applyScope(register: $register, schema: $schema);
     }//end openBulkSave()
 
@@ -7006,7 +6930,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->rejectSharedMasterDataDelete(registerId: $targetRegisterId, schemaId: $targetSchema->getId());
 
         $permitted = $this->migratableObjectIds(table: $source, objectIds: $migration->objectIds);
-        $report    = $this->migrationHandler->migrateObjects(
+        $report    = $this->removal->migrationHandler->migrateObjects(
             migration: new ObjectMigration(
                 source: $migration->source,
                 target: $migration->target,
@@ -7399,7 +7323,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function callDeleteHandler(array $scope, array $run): bool
     {
-        return $this->deleteHandler->deleteObject(
+        return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
                 register: $scope['register'],
                 schema: $scope['schema'],
@@ -7667,7 +7591,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function recordBulkDeleted(array $scope, array &$run): void
     {
         $run['deleted'][]     = $scope['uuid'];
-        $run['cascadeCount'] += $this->deleteHandler->getLastCascadeCount();
+        $run['cascadeCount'] += $this->removal->deleteHandler->getLastCascadeCount();
         if ($scope['schemaId'] === null || $scope['schemaId'] === '') {
             return;
         }
@@ -7930,7 +7854,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function getObjectContracts(string $objectId, array $filters=[]): array
     {
-        return $this->relationHandler->getContracts(objectId: $objectId, filters: $filters);
+        return $this->read->relationHandler->getContracts(objectId: $objectId, filters: $filters);
     }//end getObjectContracts()
 
     /**
@@ -7956,7 +7880,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
-        return $this->relationHandler->getUses(lookup: $lookup);
+        return $this->read->relationHandler->getUses(lookup: $lookup);
     }//end getObjectUses()
 
     /**
@@ -7982,44 +7906,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $lookup = (new RelationLookup(objectId: $objectId, query: $query))
             ->filteredBy(rbac: $_rbac, multitenancy: $_multitenancy)
             ->pinnedTo(registerId: $this->currentRegister?->getId(), schemaId: $this->currentSchema?->getId());
-        return $this->relationHandler->getUsedBy(lookup: $lookup);
+        return $this->read->relationHandler->getUsedBy(lookup: $lookup);
     }//end getObjectUsedBy()
-
-    /**
-     * Vectorize objects in batch
-     *
-     * @param array|null $_views     Optional view filters
-     * @param int        $_batchSize Number of objects to process per batch
-     *
-     * @return never Vectorization results
-     *
-     * @throws \Exception If vectorization fails
-     *
-     * @spec exclude Deprecated throwing stub; disabled pending VectorizationService circular-dependency refactor.
-     */
-    public function vectorizeBatchObjects(?array $_views=null, int $_batchSize=25)
-    {
-        // TODO: TEMPORARILY DISABLED due to circular dependency with VectorizationService.
-        // Requires architectural refactoring to fix. See DEBUGGING_REGISTER_CREATION_TIMEOUT.md.
-        throw new Exception('Vectorization temporarily disabled due to circular dependency issues');
-    }//end vectorizeBatchObjects()
-
-    /**
-     * Get vectorization statistics
-     *
-     * @param array|null $_views Optional view filters
-     *
-     * @return never Statistics data
-     *
-     * @throws \Exception If stats retrieval fails
-     *
-     * @spec exclude Deprecated throwing stub; disabled pending VectorizationService circular-dependency refactor.
-     */
-    public function getVectorizationStatistics(?array $_views=null)
-    {
-        // TODO: TEMPORARILY DISABLED due to circular dependency with VectorizationService.
-        throw new Exception('Vectorization temporarily disabled due to circular dependency issues');
-    }//end getVectorizationStatistics()
 
     // =========================================================================
     // CRUD HANDLER DELEGATION METHODS
@@ -8362,7 +8250,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     public function mergeObjects(string $sourceObjectId, array $mergeData): array
     {
-        return $this->mergeHandler->mergeObjects(sourceObjectId: $sourceObjectId, mergeData: $mergeData);
+        return $this->removal->mergeHandler->mergeObjects(sourceObjectId: $sourceObjectId, mergeData: $mergeData);
     }//end mergeObjects()
 
     /**

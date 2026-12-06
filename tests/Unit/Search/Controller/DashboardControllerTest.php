@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Search\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\DashboardController;
 use DateTime;

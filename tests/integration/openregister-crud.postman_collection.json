@@ -6388,8 +6388,8 @@
           "listen": "test",
           "script": {
             "exec": [
-              "pm.test('Status code is 200, 204, 400, or 409 (400=not found error, should be 404 but acceptable for cleanup)', function () {",
-              "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 400, 409]);",
+              "pm.test('Status code is 200, 204, 400, 404 or 409 (cleanup: Configuration 5 already deleted it, so 404 is the normal answer)', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([200, 204, 400, 404, 409]);",
               "});"
             ],
             "type": "text/javascript"

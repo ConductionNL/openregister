@@ -180,6 +180,94 @@ class MagicMapperStatisticsTableMemoTest extends TestCase {
 		$this->assertSame(['k' => 0], $mapper->countManyIn(['k' => new \OCA\OpenRegister\Db\RegisterSchema(register: $register, schema: $schema)]));
 	}
 
+	/**
+	 * An existing table's count query is built by the search handler and sent in the batch;
+	 * a table whose query cannot be built is left out for the caller to count.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-dashboard-pair-counts-in-one-statement/tasks.md#task-2
+	 *
+	 * @return void
+	 */
+	public function testABatchSendsTheBuiltCountsTogetherAndLeavesOutAFailedOne(): void {
+		MagicMapper::clearAllStaticCaches();
+		$mapper = $this->makeMapper();
+		(new \ReflectionProperty(MagicMapper::class, 'tableExistsMemo'))->setValue(
+			$mapper,
+			['openregister_table_1_10' => true, 'openregister_table_1_11' => true, 'openregister_table_1_12' => false]
+		);
+		$built = [];
+		$handler = $this->createMock(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class);
+		$handler->method('countQueryBuilder')->willReturnCallback(
+			function (array $query, \OCA\OpenRegister\Db\MagicMapper\TableSearch $tableSearch) use (&$built): \OCP\DB\QueryBuilder\IQueryBuilder {
+				$built[] = [$query, $tableSearch->tableName];
+				if ($tableSearch->tableName === 'openregister_table_1_11') {
+					throw new \Exception('query not built');
+				}
+
+				$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
+				$qb->method('getSQL')->willReturn('SELECT COUNT(*) AS count FROM `oc_'.$tableSearch->tableName.'` WHERE x = :dcValue1');
+				$qb->method('getParameters')->willReturn(['dcValue1' => 'v']);
+				$qb->method('getParameterTypes')->willReturn([]);
+				return $qb;
+			}
+		);
+		(new \ReflectionProperty(MagicMapper::class, 'searchHandler'))->setValue($mapper, $handler);
+		$sent = [];
+		$result = $this->createMock(\OCP\DB\IResult::class);
+		$result->method('fetchAll')->willReturn([['pair_index' => 0, 'count' => '7']]);
+		$this->db->method('executeQuery')->willReturnCallback(
+			function (string $sql, array $params) use (&$sent, $result): \OCP\DB\IResult {
+				$sent[] = [$sql, $params];
+				return $result;
+			}
+		);
+
+		$counts = $mapper->countManyIn(
+			[
+				'a' => $this->pair(10),
+				'b' => $this->pair(11),
+				'c' => $this->pair(12),
+			]
+		);
+
+		$this->assertSame(['c' => 0, 'a' => 7], $counts, 'b is left to the caller');
+		$this->assertSame(
+			[[['_count' => true], 'openregister_table_1_10'], [['_count' => true], 'openregister_table_1_11']],
+			$built,
+			'a table without a table is not asked'
+		);
+		$this->assertCount(1, $sent, 'one statement for the batch');
+		$this->assertSame(['u0_dcValue1' => 'v'], $sent[0][1]);
+	}
+
+	/**
+	 * Nothing to batch sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyBatchSendsNothing(): void {
+		MagicMapper::clearAllStaticCaches();
+		$this->db->expects($this->never())->method('executeQuery');
+
+		$this->assertSame([], $this->makeMapper()->countManyIn([]));
+	}
+
+	/**
+	 * A register+schema pair of register 1.
+	 *
+	 * @param int $schemaId The schema id.
+	 *
+	 * @return \OCA\OpenRegister\Db\RegisterSchema
+	 */
+	private function pair(int $schemaId): \OCA\OpenRegister\Db\RegisterSchema {
+		$register = new Register();
+		$register->setId(1);
+		$schema = new Schema();
+		$schema->setId($schemaId);
+
+		return new \OCA\OpenRegister\Db\RegisterSchema(register: $register, schema: $schema);
+	}
+
 	private function makeMapper(): MagicMapper {
 		return new MagicMapper(
 			$this->db,

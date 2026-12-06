@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service;
 
 require_once __DIR__ . '/Fixtures/DeckAppDoubles.php';
 
@@ -40,10 +40,10 @@ use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use Unit\Service\Fixtures\DeckCardMapperDouble;
-use Unit\Service\Fixtures\DeckCardServiceDouble;
-use Unit\Service\Fixtures\DeckEntityDouble;
-use Unit\Service\Fixtures\DeckListingServiceDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardMapperDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckCardServiceDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckEntityDouble;
+use OCA\OpenRegister\Tests\Unit\Service\Fixtures\DeckListingServiceDouble;
 
 /**
  * DeckCardServiceAppPresentTest.

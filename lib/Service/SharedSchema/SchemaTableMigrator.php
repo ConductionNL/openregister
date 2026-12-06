@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SharedSchema;
 
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
@@ -82,7 +82,7 @@ class SchemaTableMigrator {
 	 * @param IConfig         $config      System config, read for `dbtableprefix`.
 	 * @param MagicMapperInterface     $magicMapper Magic-table DDL and introspection.
 	 * @param LoggerInterface $logger      Audit trail for every mutation.
-	 * @param ObjectIndexMapper|null $objectIndex Marked incomplete when rows move between tables.
+	 * @param ObjectIndexInvalidatorInterface|null $objectIndex Marked incomplete when rows move between tables.
 	 *
 	 * @return void
 	 */
@@ -91,7 +91,7 @@ class SchemaTableMigrator {
 		private readonly IConfig $config,
 		private readonly MagicMapperInterface $magicMapper,
 		private readonly LoggerInterface $logger,
-		private readonly ?ObjectIndexMapper $objectIndex=null,
+		private readonly ?ObjectIndexInvalidatorInterface $objectIndex=null,
 	) {
 	}//end __construct()
 
