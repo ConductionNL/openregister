@@ -111,7 +111,10 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return new \stdClass();
 			}
 		);
-		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class), container: $container));
+		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(
+			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			container: $container
+		));
 
 		$schema = new Schema();
 		$call = new ObjectSaveCall();

@@ -380,8 +380,15 @@ class SaveObjectAccessPathsGoldenTest extends TestCase {
 		$handler    = $reflection->newInstanceWithoutConstructor();
 		$values     = [
 			'tenancy' => new SaveObjectTenancy(organisationService: $organisations),
-			'runtime' => new SaveObjectRuntime(cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class), container: $container),
-			'records' => new SaveObjectRecords(auditTrailMapper: $audit, settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class), tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)),
+			'runtime' => new SaveObjectRuntime(
+				cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+				container: $container
+			),
+			'records' => new SaveObjectRecords(
+				auditTrailMapper: $audit,
+				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+				tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+			),
 			'logger' => $logger,
 			'objectEntityMapper' => $mapper,
 			'userSession' => $session,

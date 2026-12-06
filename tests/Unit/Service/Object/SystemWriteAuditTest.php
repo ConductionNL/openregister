@@ -45,7 +45,11 @@ final class SystemWriteAuditTest extends TestCase {
 		$handler = (new ReflectionClass(SaveObject::class))->newInstanceWithoutConstructor();
 		$settings = $this->createMock(SettingsServiceInterface::class);
 		$settings->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => true]);
-		(new ReflectionClass(SaveObject::class))->getProperty('records')->setValue($handler, new SaveObjectRecords(auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class), settingsService: $settings, tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)));
+		(new ReflectionClass(SaveObject::class))->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $settings,
+			tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+		));
 
 		return $handler;
 	}//end saveHandler()

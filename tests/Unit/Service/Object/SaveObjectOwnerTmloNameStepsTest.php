@@ -108,7 +108,11 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('validateFieldValues')->willReturnCallback(fn (array $t): array => $this->track('validateFieldValues', $t, $config['fieldErrors']));
 		$tmlo->method('validateStatusTransition')->willReturnCallback(fn (array $t, string $old): array => $this->track('validateStatusTransition', [$t, $old], $config['transitionErrors']));
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
-		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class), settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class), tmloService: $tmlo));
+		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
+			auditTrailMapper: $this->createMock(originalClassName: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
+			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			tmloService: $tmlo
+		));
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$register = new Register();
