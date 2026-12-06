@@ -132,3 +132,4 @@
 - 2026-12-06T04:28:43Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12703 (24f6e44b): ObjectSlugSourceDirectTest stamp/suffix/client value (5 tests; 9/9 + 6/7 mutations, 1 equivalent).
 - 2026-12-06T04:30:06Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12704 (5ec9c6ab): TokenGrantSourceDirectTest binding/current id/runWithoutGrant/rate-limit refusal (5 tests, 9/9 mutations).
 - 2026-12-06T04:31:41Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12705 (a4bd5811): FlowRecipientAddressesDirectTest resolveLiteral/resolveTemplate (4 tests, 15/16 mutations, 1 equivalent).
+- 2026-12-06T04:32:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12706 (1d17a154): RelatedRowJoinOnTest joinOn/innerFieldExpression (4 tests, 5/5 mutations).
