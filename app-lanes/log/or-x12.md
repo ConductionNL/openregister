@@ -22,3 +22,4 @@
 - 2026-12-06T18:14:56Z openregister#13420: full tests/Unit/Architecture run on the branch: 2413 tests, the only failure is the 3 known ExportSelectionAction edges (NOTE queued). Still MERGE PLEASE. [skip ci]
 - 2026-12-06T18:22:59Z MERGED openregister#13420 (coordinator). or-x12 has no open PRs. [skip ci]
 - 2026-12-06T18:48:03Z RUN START or-x12 run 4. Surveying for unleased OR/overflow work. [skip ci]
+- 2026-12-06T18:49:19Z START OVERFLOW openregister/mcp-provider-agent (coordinator DECISION 17:53Z on or-x12 NOTE 16:58Z) branch app-lane/or-x12/mcp-provider-agent (lease overflow-openregister-mcp-provider-agent-or-x12) [skip ci]
