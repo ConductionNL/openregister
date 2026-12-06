@@ -39,3 +39,4 @@
 - 2026-12-06T19:25:03Z MERGED openregister#13426 (coordinator). [skip ci]
 - 2026-12-06T19:25:16Z MERGED openregister#13427 (coordinator). [skip ci]
 - 2026-12-06T19:27:23Z MERGED openregister#13426-#13437 (coordinator, 19:24-19:26Z). main merged into #13438 and #13439 after the squashes (rm corrections unioned; et.json 3-way, keeps 'You' = 'Sina'); both mergeable again, selfcheck + parity green. Open: #13438 #13439 #13440, MERGE PLEASE stands (#13438 before #13439). [skip ci]
+- 2026-12-06T19:48:55Z MERGED openregister#13440 #13438 (coordinator). main merged into #13439 again (l10n/rm.json 3-way, 0 clashes); diff now backend json only, selfcheck rm + parity green. MERGE PLEASE #13439 stands (last one). [skip ci]
