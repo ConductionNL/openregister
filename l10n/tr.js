@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Denetim",
     "Audit entries" : "Denetim kayıtları",
     "Audit trail" : "Denetim izi",
-    "Audit trail #{id}" : "#{id} Denetim İzi",
     "Audit trail actions" : "Denetim izi eylemleri",
     "Audit Trail Changes" : "Denetim İzi Değişiklikleri",
     "Audit trail data copied to clipboard" : "Denetim izi verileri panoya kopyalandı",

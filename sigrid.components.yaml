@@ -43,6 +43,7 @@ components:
       - ".*/lib/Kernel/.*"
       - ".*/lib/Lifecycle/GuardResult[.]php"
       - ".*/lib/Lifecycle/LifecycleGuardInterface[.]php"
+      - ".*/lib/Lifecycle/LifecycleInputsInterface[.]php"
       - ".*/lib/Notifications/Service/TimelineVisibilityServiceInterface[.]php"
       - ".*/lib/Search/Service/ViewAudience[.]php"
       - ".*/lib/Search/Service/ViewDefinition[.]php"

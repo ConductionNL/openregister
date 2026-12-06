@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Tarkastus",
     "Audit entries" : "Auditointimerkinnät",
     "Audit trail" : "Kirjausketju",
-    "Audit trail #{id}" : "Tarkastuspolku #{id}",
     "Audit trail actions" : "Kirjausketjun toiminnot",
     "Audit Trail Changes" : "Tarkastuspolun muutokset",
     "Audit trail data copied to clipboard" : "Tarkastuspolun tiedot kopioitiin leikepöydälle",

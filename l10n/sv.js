@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Granskning",
     "Audit entries" : "Granskningsposter",
     "Audit trail" : "Granskningslogg",
-    "Audit trail #{id}" : "Revisionslogg #{id}",
     "Audit trail actions" : "Åtgärder i granskningsloggen",
     "Audit Trail Changes" : "Ändringar i revisionsloggen",
     "Audit trail data copied to clipboard" : "Data från revisionsloggen kopierades till urklipp",

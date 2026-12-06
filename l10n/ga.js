@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Iniúchadh",
     "Audit entries" : "Iontrálacha iniúchta",
     "Audit trail" : "Rian iniúchta",
-    "Audit trail #{id}" : "Rian Iniúchta #{id}",
     "Audit trail actions" : "Gníomhartha an rian iniúchta",
     "Audit Trail Changes" : "Athruithe ar Rian Iniúchta",
     "Audit trail data copied to clipboard" : "Cóipeáladh sonraí an riain iniúchta chuig an ngearrthaisce",

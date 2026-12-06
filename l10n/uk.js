@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Аудит",
     "Audit entries" : "Записи аудиту",
     "Audit trail" : "Журнал аудиту",
-    "Audit trail #{id}" : "Запис журналу аудиту #{id}",
     "Audit trail actions" : "Дії в журналі аудиту",
     "Audit Trail Changes" : "Зміни у журнале аудиту",
     "Audit trail data copied to clipboard" : "Дані журналу аудиту скопійовано у буфер обміну",

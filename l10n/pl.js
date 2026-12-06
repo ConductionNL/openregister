@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audyt",
     "Audit entries" : "Wpisy audytu",
     "Audit trail" : "Ślad audytowy",
-    "Audit trail #{id}" : "Ścieżka audytu #{id}",
     "Audit trail actions" : "Działania w śladzie audytowym",
     "Audit Trail Changes" : "Zmiany ścieżki audytu",
     "Audit trail data copied to clipboard" : "Dane ścieżki audytu skopiowane do schowka",

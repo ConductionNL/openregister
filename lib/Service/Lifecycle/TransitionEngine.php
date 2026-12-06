@@ -1007,7 +1007,12 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 			return $available;
 		}
 
-		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId);
+		$declared = [];
+		foreach ((array)($annotation['transitions'] ?? []) as $action => $spec) {
+			$declared[(string)$action] = array_map('strval', array_keys($this->normaliseDeclaredInputs(inputs: (array)($spec['inputs'] ?? []))));
+		}
+
+		return $this->edgeVerdicts->mark(available: $available, object: $object, userId: $userId, declared: $declared);
 	}//end withEdgeVerdicts()
 
 	/**
@@ -1604,8 +1609,13 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 	 */
 	private function publishedInputs(array $inputs): array {
 		$asked     = $this->inputPresentation(inputs: $inputs);
+		$unoffered = $this->unofferedInputs(inputs: $inputs);
 		$published = [];
 		foreach ($this->normaliseDeclaredInputs(inputs: $inputs) as $field => $required) {
+			if (isset($unoffered[(string)$field]) === true) {
+				continue;
+			}
+
 			$published[] = array_merge(
 				[
 					'field' => (string)$field,
@@ -1617,6 +1627,35 @@ class TransitionEngine implements LifecycleTransitionInterface, LifecycleActions
 
 		return $published;
 	}//end publishedInputs()
+
+	/**
+	 * The declared inputs a move accepts but the available actions do not ask for (`offer: false`).
+	 *
+	 * Such a field is still accepted on the move; a list reader is not asked
+	 * for it. A later declaration of the same field replaces an earlier one.
+	 *
+	 * @param array<int, mixed> $inputs The transition's declared `inputs` list.
+	 *
+	 * @return array<string, true> The unoffered fields.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function unofferedInputs(array $inputs): array {
+		$unoffered = [];
+		foreach ($inputs as $input) {
+			if (self::declaresField(input: $input) === false) {
+				continue;
+			}
+
+			$field = (string)$input['field'];
+			unset($unoffered[$field]);
+			if (($input['offer'] ?? true) === false) {
+				$unoffered[$field] = true;
+			}
+		}
+
+		return $unoffered;
+	}//end unofferedInputs()
 
 	/**
 	 * How each declared input asks for its value: its `label` and `options`.

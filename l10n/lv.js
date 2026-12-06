@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audits",
     "Audit entries" : "Audita ieraksti",
     "Audit trail" : "Audita pēdas",
-    "Audit trail #{id}" : "Audita pēda #{id}",
     "Audit trail actions" : "Audita pēdu darbības",
     "Audit Trail Changes" : "Audita pēdas izmaiņas",
     "Audit trail data copied to clipboard" : "Audita pēdas dati kopēti starpliktuvē",

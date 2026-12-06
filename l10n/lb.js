@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audit",
     "Audit entries" : "Auditanträg",
     "Audit trail" : "Audit-Protokoll",
-    "Audit trail #{id}" : "Audit-Trail #{id}",
     "Audit trail actions" : "Aktiounen am Audit-Protokoll",
     "Audit Trail Changes" : "Audit-Trail-Ännerungen",
     "Audit trail data copied to clipboard" : "Audit-Trail-Donnéeën an d'Zwëschenoflag kopéiert",

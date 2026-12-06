@@ -439,6 +439,35 @@ class TransitionEngineInputsTest extends TestCase {
 	}//end testAvailableActionsPublishesDeclaredInputs()
 
 	/**
+	 * An input declared `offer: false` is accepted on the move but not published in the available actions.
+	 *
+	 * @return void
+	 */
+	public function testAnUnofferedInputIsAcceptedButNotPublished(): void {
+		$this->wire(
+			$this->timesheet(),
+			$this->annotation([['field' => 'hours', 'required' => true], ['field' => 'note', 'required' => false, 'offer' => false]])
+		);
+
+		$actions = $this->engine->availableActions(self::OBJ);
+		$this->assertSame([['field' => 'hours', 'required' => true]], $actions[0]['inputs']);
+
+		$captured = null;
+		$this->objectService->expects($this->once())
+			->method('saveObject')
+			->willReturnCallback(
+				function (array|ObjectEntity $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true) use (&$captured): ObjectEntity {
+					$captured = $object;
+					return $this->timesheet();
+				}
+			);
+
+		$this->engine->transition(self::OBJ, 'submit', ['hours' => 8, 'note' => 'week 33']);
+
+		$this->assertSame('week 33', $captured['note']);
+	}//end testAnUnofferedInputIsAcceptedButNotPublished()
+
+	/**
 	 * A transition declaring no inputs publishes an EMPTY list: the key is present,
 	 * because empty is the positive statement "this transition accepts no payload".
 	 *

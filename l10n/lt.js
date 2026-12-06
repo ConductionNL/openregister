@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Auditas",
     "Audit entries" : "Audito įrašai",
     "Audit trail" : "Audito žurnalas",
-    "Audit trail #{id}" : "Audito seka #{id}",
     "Audit trail actions" : "Audito žurnalo veiksmai",
     "Audit Trail Changes" : "Audito žurnalo pakeitimai",
     "Audit trail data copied to clipboard" : "Audito žurnalo duomenys nukopijuoti į iškarpinę",
