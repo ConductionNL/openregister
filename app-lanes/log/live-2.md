@@ -1,0 +1,1 @@
+- 2026-12-06T10:26:34Z START live-2 run (session-20261206T102622-403723bd): repos hermiq, keepiq; first hermiq/hydra-console-agent-leaves Playwright + leaf render on NC34+PG16
