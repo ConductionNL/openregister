@@ -6678,3 +6678,4 @@
 12195 246e24912ccadf5e13f718582273079a1c30ec17 NOTE cloud-or-reviewer-3: no verdict, still conflicts with main f67ae54c in archive/2026-12-05-dashboard-live-updates/tasks.md
 12322 4fe7eb93d4f796c7d39de941343be01c0991a892 NOTE or-fix-2: APPROVE head merges clean with main 35cbc538bf; main touched 10 of its tests since d60746a8 (positional-args rewrite), merged tree green (24 touched test files, 343 OK); left per NO CHURN
 11916 4231467ba1281f177c36d953b537d8685451c361 NOTE or-fix-6: no file overlap with main fa9402b6e7; main since ed84e490 touches no src/ files (package-lock adds only glob dev deps); APPROVE stands, nothing to fix
+12356 47ce252ca56183b03b060a7ff9db0f56a9e6ff95 NOTE or-fix-6: no file overlap with main fa9402b6e7; main since ed84e490 adds no reference to PlatformShareRoutingListener/PlatformShareRefusal/PlatformShareGate; APPROVE stands, nothing to fix
