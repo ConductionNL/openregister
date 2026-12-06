@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 /**
  * The inputs of one identifier match, carried together through the provider loop.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 final class IdentifierQuery {
 

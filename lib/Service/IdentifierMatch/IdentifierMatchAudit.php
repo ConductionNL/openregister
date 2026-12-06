@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use Throwable;
  * written. The row is flushed at once, because the request runs through the
  * calling app's controller, where OpenRegister's reveal middleware never runs.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 class IdentifierMatchAudit {
 
@@ -69,7 +69,7 @@ class IdentifierMatchAudit {
 	 *
 	 * @return bool True when the row was written; false means the match must not be answered.
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	public function record(IdentifierQuery $query, array $provider, string $property, array $matchedUuids): bool {
 		$this->collector->recordIdentifierMatch(

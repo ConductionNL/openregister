@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use RuntimeException;
  * reveal naming who asked, the calling app, the schema, when and whether it
  * matched. These tests run the real collector and flusher over a capturing trail.
  *
- * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 #[CoversClass(IdentifierMatchAudit::class)]
 #[CoversClass(IdentifierMatchReveal::class)]

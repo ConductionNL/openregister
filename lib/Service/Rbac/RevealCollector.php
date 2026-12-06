@@ -170,7 +170,7 @@ class RevealCollector {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/identifier-match-seam/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 */
 	public function recordIdentifierMatch(IdentifierMatchReveal $match, ?int $schemaId = null, ?int $registerId = null): void {
 		$this->pending['match|' . count($this->pending) . '|' . bin2hex(random_bytes(4))] = [
