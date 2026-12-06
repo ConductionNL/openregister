@@ -112,3 +112,8 @@ DONE
 - 2026-12-06T06:19:12Z MERGED OVERFLOW dossiq#8507 (9b025ae4): procedures-are-configuration-dossiq T13 ticked (no code name left; stored/standard/published names stay, DECISION queued). Open T04-T12 all wait other changes/repos
 - 2026-12-06T06:22:43Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object (new change for dossiq gate-23 4.1) branch app-lane/dossiq-1/gate-23-exceptions-retired-openregister (lease xrepo-openregister-lifecycle-edges-read-from-a-definition-object)
 - 2026-12-06T06:22:43Z MERGED OVERFLOW openregister#12804 (86d6e0ec): change lifecycle-edges-read-from-a-definition-object written (proposal, design, delta spec object-lifecycle +3 requirements, tasks 1.1-4.3; validate --strict valid). MERGED dossiq#8509 (02916fef): gate-23 4.1 points at it. Next: task 1.1 validator
+- 2026-12-06T06:25:12Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object build branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object
+- 2026-12-06T06:25:34Z MERGED OVERFLOW openregister#12805 (fe33418a): LifecycleEdgesValidator + LifecycleEdgeList with 21 unit tests (unwired on purpose); lifecycle Unit 678 OK, phpcs/phpstan clean
+- 2026-12-06T06:27:36Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 2 (resolver) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-2
+- 2026-12-06T06:27:54Z MERGED OVERFLOW openregister#12806 (732cb07d): LifecycleEdgeResolver (one definition, as system, memo, fail closed) + 5 tests; lifecycle Unit 683 OK
+- 2026-12-06T06:31:18Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 3 (save-path wiring) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-3
