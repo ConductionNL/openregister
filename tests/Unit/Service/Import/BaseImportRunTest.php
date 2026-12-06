@@ -163,7 +163,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, $overrides, $policy);
+		$job = $run->queue('beheer', 'baserow', $upload, $overrides, $policy, false, false);
 		unlink($upload);
 
 		return $run->run($run->runnable($job['id']), null);
@@ -173,7 +173,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 
-		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null);
+		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 		@unlink($job['selection']['path']);
 
@@ -191,7 +191,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null, true);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, true, false);
 		unlink($upload);
 
 		$this->assertTrue($job['parameters']['trial']);
@@ -231,7 +231,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun(views: $views);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 
 		$done = $run->run($run->runnable($job['id']), null);
@@ -242,7 +242,7 @@ final class BaseImportRunTest extends TestCase {
 	public function testAFullImportIsNoTrial(): void {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
-		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null);
+		$job = $this->baseRun()->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 		@unlink($job['selection']['path']);
 
@@ -252,7 +252,7 @@ final class BaseImportRunTest extends TestCase {
 	public function testAnUnreadableBaseIsRefusedBeforeAnythingIsQueued(): void {
 		$this->expectException(InvalidArgumentException::class);
 		try {
-			$this->baseRun()->queue('beheer', 'grist', self::FIXTURE, [], null);
+			$this->baseRun()->queue('beheer', 'grist', self::FIXTURE, [], null, false, false);
 		} finally {
 			$this->assertSame([], $this->queued);
 			$this->assertSame([], $this->records->records);
@@ -314,7 +314,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		copy(self::FIXTURE, $upload);
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -333,7 +333,7 @@ final class BaseImportRunTest extends TestCase {
 		$upload = (string) tempnam(sys_get_temp_dir(), 'upload');
 		file_put_contents($upload, json_encode($base));
 		$run = $this->baseRun();
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 
 		$done = $run->run($job, null);
@@ -363,7 +363,7 @@ final class BaseImportRunTest extends TestCase {
 		);
 
 		$run = $this->baseRun(files: $files);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 		$done = $run->run($run->runnable($job['id']), null);
 
@@ -390,7 +390,7 @@ final class BaseImportRunTest extends TestCase {
 		);
 
 		$run = $this->baseRun(history: $history);
-		$job = $run->queue('beheer', 'baserow', $upload, [], null);
+		$job = $run->queue('beheer', 'baserow', $upload, [], null, false, false);
 		unlink($upload);
 		$done = $run->run($run->runnable($job['id']), null);
 

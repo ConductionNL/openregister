@@ -459,7 +459,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->once())->method('commit');
 		$this->db->expects($this->never())->method('rollBack');
 
-		$result = $this->service->restore(root: self::root());
+		$result = $this->service->restore(root: self::root(), cascade: true);
 
 		self::assertSame([self::ROOT, 'act-1', 'act-2'], $restored);
 		self::assertSame([['quote-1', ['lead' => self::ROOT], '7', '3']], $patches);
@@ -485,7 +485,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->db->expects($this->never())->method('beginTransaction');
 
 		try {
-			$this->service->restore(root: self::root());
+			$this->service->restore(root: self::root(), cascade: true);
 			self::fail('A forbidden dependant must refuse the act');
 		} catch (CascadeRestoreRefusedException $refusal) {
 			self::assertSame(403, $refusal->status);
@@ -511,7 +511,7 @@ final class CascadeRestoreServiceTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('validation failed');
 
-		$this->service->restore(root: self::root());
+		$this->service->restore(root: self::root(), cascade: true);
 	}//end testAFailedRelinkRollsBackTheWholeAct()
 
 	public function testDeletedWithAcceptsTheCascadeSpanAndRefusesALaterDeletion(): void {
