@@ -15,3 +15,4 @@
 - 2026-12-06T17:38:31Z END run 2: openregister#13401 #13403 merged; leases released
 - 2026-12-06T18:10:12Z START live-6 run 3 (live-6-20261206T181003-5726326e): repos openregister dossiq
 - 2026-12-06T18:11:02Z TAKEOVER stale lease xrepo-openregister-lifecycle-input-options-from-the-app from dossiq-1-20261206T1517 (silent since 15:44Z): building dossiq 3.1 of openregister/lifecycle-edge-inputs-from-the-guard under xrepo-dossiq-lifecycle-edge-inputs-from-the-guard, then 2.1 live
+- 2026-12-06T18:21:07Z START openregister/lifecycle-edge-inputs-from-the-guard 3.1 in dossiq, branch app-lane/live-6/case-edge-guard-result-inputs (dossiq#8571); stack setting up for 2.1
