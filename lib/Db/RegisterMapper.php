@@ -1100,8 +1100,11 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @param bool  $_rbac     Whether to apply RBAC filtering to each schema.
 	 *
 	 * @return Schema[] The schemas found, in link order.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
 	 */
 	private function findLinkedSchemas(array $schemaIds, bool $_rbac): array {
+		$this->schemaMapper->preloadUnfiltered(ids: array_map('intval', $schemaIds));
 		$schemas = [];
 		foreach ($schemaIds as $schemaId) {
 			try {

@@ -1271,9 +1271,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Db\Schema>
 	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
 	 */
 	public function findMultiple(array $ids, bool $_rbac = true, bool $_multitenancy = true): array {
+		// One read for the numeric ids first; each find() below is then answered from the
+		// request's find cache, and refused, unknown or non-numeric ids keep their own lookup.
+		if ($_multitenancy === true) {
+			$this->preloadFiltered(ids: $ids);
+		} else {
+			$this->preloadUnfiltered(ids: $ids);
+		}
+
 		$result = [];
 		foreach ($ids as $id) {
 			try {
