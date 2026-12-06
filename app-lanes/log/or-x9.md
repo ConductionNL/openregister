@@ -117,3 +117,4 @@
 - 2026-12-06T11:38:27Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13193 (c694d206; DdlRunnerAndReadTraceDirectTest 4 tests: MagicDdlRunner::attempt, SchemaReadTrace::record; 2 mutations caught).
 - 2026-12-06T11:39:55Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13195 (95386c77; SyncRecordMapperReadsTest 5 tests: findPending, findLatestBySource, findOfSource, save, objectUuidsTombstonedAt; 2 mutations caught).
 - 2026-12-06T11:40:55Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13196 (5d56c351; SearchTrailStatisticsDirectTest 4 tests: popularTerms, byRegisterSchema, userAgents, filterByCreated; 2 mutations caught).
+- 2026-12-06T11:42:15Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13199 (e7c681ff; ObjectIndexMapperUncalledTest 5 tests: markIncomplete, setSlug, resync; 2 mutations caught).
