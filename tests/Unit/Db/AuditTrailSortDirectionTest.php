@@ -92,7 +92,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 	public function testDescendingIsAskedForAndDescendingIsBuilt(): void {
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC']));
 
-		$this->assertSame([['created', 'DESC']], $this->ordered);
+		$this->assertSame([['created', 'DESC'], ['id', 'DESC']], $this->ordered);
 	}//end testDescendingIsAskedForAndDescendingIsBuilt()
 
 	public function testTheDefaultSortIsDescending(): void {
@@ -100,7 +100,7 @@ class AuditTrailSortDirectionTest extends TestCase {
 		// `['created' => 'DESC']`, and it has to survive the same loop.
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC']));
 
-		$this->assertSame([['created', 'DESC']], $this->ordered);
+		$this->assertSame([['created', 'DESC'], ['id', 'DESC']], $this->ordered);
 	}//end testTheDefaultSortIsDescending()
 
 	public function testAscendingStaysAscending(): void {
@@ -108,13 +108,13 @@ class AuditTrailSortDirectionTest extends TestCase {
 		// fix reads the caller's value rather than always answering DESC.
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'asc']));
 
-		$this->assertSame([['created', 'ASC']], $this->ordered);
+		$this->assertSame([['created', 'ASC'], ['id', 'ASC']], $this->ordered);
 	}//end testAscendingStaysAscending()
 
 	public function testAnUnknownDirectionFallsBackToAscending(): void {
 		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'sideways']));
 
-		$this->assertSame([['created', 'ASC']], $this->ordered);
+		$this->assertSame([['created', 'ASC'], ['id', 'ASC']], $this->ordered);
 	}//end testAnUnknownDirectionFallsBackToAscending()
 
 	public function testAColumnTheTableDoesNotHaveIsNotOrderedOn(): void {
@@ -122,4 +122,18 @@ class AuditTrailSortDirectionTest extends TestCase {
 
 		$this->assertSame([], $this->ordered);
 	}//end testAColumnTheTableDoesNotHaveIsNotOrderedOn()
+	public function testRowsOfTheSameSecondReadNewestFirst(): void {
+		// A create and its update written in the same second share `created`.
+		// Without a second key the database may return the create first, and
+		// a newest-first history then shows the older write on top.
+		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC']));
+
+		$this->assertSame(['id', 'DESC'], $this->ordered[1] ?? null);
+	}//end testRowsOfTheSameSecondReadNewestFirst()
+
+	public function testAnExplicitIdSortIsNotRepeated(): void {
+		$this->mapper()->findTrail(ListQuery::unbounded([], ['created' => 'DESC', 'id' => 'ASC']));
+
+		$this->assertSame([['created', 'DESC'], ['id', 'ASC']], $this->ordered);
+	}//end testAnExplicitIdSortIsNotRepeated()
 }//end class

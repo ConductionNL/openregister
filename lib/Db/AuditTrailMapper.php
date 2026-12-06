@@ -910,7 +910,8 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 
 	/**
 	 * Apply the sort of findTrail(): columns outside QUERY_COLUMNS are ignored,
-	 * and a direction other than DESC (any case) sorts ascending.
+	 * a direction other than DESC (any case) sorts ascending, and `id` in the
+	 * last key's direction breaks ties unless the caller sorts on it.
 	 *
 	 * @param IQueryBuilder $qb   The query being built.
 	 * @param array         $sort Direction keyed by column.
@@ -920,6 +921,7 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyFindSort(IQueryBuilder $qb, array $sort): void {
+		$lastOrder = null;
 		foreach ($sort as $field => $direction) {
 			if (in_array(
 				$field,
@@ -942,6 +944,13 @@ class AuditTrailMapper extends QBMapper implements AuditTrailMapperInterface {
 			}
 
 			$qb->addOrderBy($field, $order);
+			$lastOrder = $order;
+		}
+
+		// Rows written in the same second share `created`; the id (insertion
+		// order) breaks the tie so a create never reads above its update.
+		if ($lastOrder !== null && array_key_exists('id', $sort) === false) {
+			$qb->addOrderBy('id', $lastOrder);
 		}
 	}//end applyFindSort()
 
