@@ -136,13 +136,12 @@ class PublishedDigestService {
 	 */
 	public function publishSealed(ObjectEntity $object, File $file, Closure $makePublic): FileDigest {
 		$record = $this->newRecord(object: $object, file: $file);
-		$auditRow = $this->trail->publicationRow(object: $object, record: $record);
-		$record->setAuditTrailUuid($auditRow->getUuid());
+		$record->setAuditTrailUuid($this->trail->newSealUuid());
 
 		$this->db->beginTransaction();
 		try {
 			$record = $this->recordDigest(record: $record);
-			$this->trail->seal(auditRow: $auditRow);
+			$this->trail->sealPublication(object: $object, record: $record);
 			$makePublic();
 			$this->db->commit();
 		} catch (Throwable $e) {

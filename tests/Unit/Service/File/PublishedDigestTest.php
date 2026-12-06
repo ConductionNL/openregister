@@ -43,6 +43,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
@@ -148,7 +149,7 @@ class PublishedDigestTest extends TestCase {
 		$db = $this->digestConnection();
 		$service = new PublishedDigestService(
 			new FileDigestMapper($db),
-			new PublishedDigestTrail($this->auditTrailMapper(logger: $logger), $this->metadataManager()),
+			new PublishedDigestTrail(new ObjectAuditSeal($this->auditTrailMapper(logger: $logger)), $this->metadataManager()),
 			$db,
 			$logger
 		);

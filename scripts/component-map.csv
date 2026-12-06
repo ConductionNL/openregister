@@ -5469,3 +5469,4 @@ Service/Import/BaseImportExtras.php,,Service,,,,,Configuration
 Service/Schema/SchemaNoticeLookup.php,,Service,,,,,Core
 Controller/Support/FlowWebhookCallReaders.php,,Controller,,,,,Processes
 Controller/Support/RecordImportTargets.php,,Controller,,,,,Core
+Db/AuditTrail/ObjectAuditSeal.php,,Db,,,,,Core
