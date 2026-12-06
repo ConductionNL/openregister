@@ -205,6 +205,43 @@ class RegisterCalendarTest extends TestCase {
 		$this->assertSame([], $result);
 	}
 
+	/**
+	 * Nextcloud's CalDAV wrapper asks with no arguments, or by UID or file name,
+	 * and gets VEVENT components; empty properties are left out.
+	 *
+	 * @return void
+	 */
+	public function testTheCaldavWrapperGetsComponentsFilteredByUidOrFileName(): void {
+		$register = new Register();
+		$register->setSchemas([42]);
+		$this->registerMapper->method('findAll')->willReturn([$register]);
+		$this->magicMapper->method('findAllInRegisterSchemaTable')->willReturn([new ObjectEntity(), new ObjectEntity()]);
+
+		$event = static fn (string $uid): array => [
+			'id' => $uid, 'type' => 'VEVENT', 'calendar-key' => 'k', 'calendar-uri' => 'k',
+			'objects' => [['UID' => [$uid, []], 'SUMMARY' => ['Zitting ' . $uid, []], 'DESCRIPTION' => [], 'LOCATION' => 'not a pair']],
+		];
+		$this->transformer->method('transform')->willReturnOnConsecutiveCalls(
+			$event('u-1'), $event('u-2'), $event('u-1'), $event('u-2'), $event('u-1'), $event('u-2')
+		);
+
+		$all = $this->calendar->search();
+		$this->assertCount(2, $all);
+		$this->assertInstanceOf(\Sabre\VObject\Component\VEvent::class, $all[0]);
+		$this->assertSame('u-1', (string)$all[0]->UID);
+		$this->assertSame('Zitting u-1', (string)$all[0]->SUMMARY);
+		$this->assertNull($all[0]->DESCRIPTION);
+		$this->assertNull($all[0]->LOCATION);
+
+		$byUid = $this->calendar->search('u-2', ['UID']);
+		$this->assertCount(1, $byUid);
+		$this->assertSame('u-2', (string)$byUid[0]->UID);
+
+		$byFileName = $this->calendar->search('u-1.ics', ['X-FILENAME']);
+		$this->assertCount(1, $byFileName);
+		$this->assertSame('u-1', (string)$byFileName[0]->UID);
+	}
+
 	private function sources(): RegisterCalendarSources {
 		return new RegisterCalendarSources(
 			new SchemaCatalog($this->registerMapper, $this->createMock(SchemaMapper::class), $this->magicMapper),
