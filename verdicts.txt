@@ -6661,3 +6661,4 @@
 12205 50d60aed9eb86b97ec5f7a1b184266123a238e0a NOTE or-fix-5: obsolete, archived on main via #12207 with V.2 ticked and REQ-OFAE-001 in file-actions spec; commented, not pushed
 12062 4d133c397a48700aafd427590106134800f705e2 NOTE or-fix-2: APPROVE head merges clean with main ed84e49071 (main touched only component-map/yaml rows); merged tree component-patterns --check 0, yaml not stale; left per NO CHURN
 12302 30950628ca7ab9940da3aeadbb268ff72246d2ee NOTE or-fix-2: APPROVE head merges clean with main ed84e49071; main untouched in its files since 49ff7223eb; left per NO CHURN
+13035 7eb78ff23dbed06b7b371b8cb2e35e795960228e APPROVE cloud-or-reviewer-3: tests only (2 new Credential test files, no lib change, no clock/env pinning); merged with main 6c809e3669: new tests 16+7 green, tests/Unit/Service/Credential 821 green, Contract 159 green, Architecture only main's own ComponentDependencyRulesTest red (identical on main)
