@@ -52,8 +52,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       BooleanArgumentFlag 168, ExcessiveClassComplexity 143, TooManyMethods 113): MissingImport 4 -> 0, UnusedLocalVariable 1 -> 0,
       ShortVariable 61 -> ~44 (the rest are `$at` and other public parameters passed by name), ErrorControlOperator 25 -> 13 (reasoned
       suppressions on temp-file cleanups, checked copies and regex validators; the bundled-file reads, image/PDF decoders and
-      inet_pton are left, removing their @ is a behaviour choice per site). ElseExpression outside: DeletedController::restoreFound and
-      ODataService::entity.
+      inet_pton are left, removing their @ is a behaviour choice per site).
+      Slices 17-20 (or-x10, 6 Dec): ElseExpression is zero inside and outside the baseline (ODataService::entity via recordAndMeta(),
+      DeletedController::restoreFound via runRestore(), neither adds a complexity finding). ErrorControlOperator outside 13 -> 10 (three
+      bundled-file reads behind is_readable()). UnusedFormalParameter: four interface-fixed files (TimedJob, MarkingStoreInterface,
+      IEntity, IOperation) suppressed per method with the reason; phpmd.baseline.xml 385 -> 381. Left there: FileSettingsController
+      $apiEndpoint and SchemaMigrationService $startedBy (public signatures).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
