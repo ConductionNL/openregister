@@ -55,6 +55,30 @@ final class PdfImageBurnerTest extends TestCase {
 		$this->assertFalse(PdfImageBurner::handles('image/png'));
 	}//end testOnlyAPdfIsHandled()
 
+	public function testThePageImageIsReadAsPngOfTheImageItself(): void {
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages(PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1)), 'scan.pdf');
+
+		$this->assertSame([], $pages['skipped']);
+		$png = imagecreatefromstring($pages['images'][1]);
+		$this->assertSame([PdfImageFixture::SIZE, PdfImageFixture::SIZE], [imagesx($png), imagesy($png)]);
+	}//end testThePageImageIsReadAsPngOfTheImageItself()
+
+	public function testAPageWithoutAnImageIsSkippedWithItsReason(): void {
+		$pdf = PdfImageFixture::pdf(
+			[
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 100] /Contents 4 0 R >>',
+				PdfImageFixture::stream('', 'q Q'),
+			]
+		);
+
+		$pages = (new PdfImageBurner(new ImageBurner()))->pageImages($pdf, 'text.pdf');
+
+		$this->assertSame([], $pages['images']);
+		$this->assertSame([1 => 'page 1 holds 0 images, so the region\'s box addresses no single image.'], $pages['skipped']);
+	}//end testAPageWithoutAnImageIsSkippedWithItsReason()
+
 	public function testAJpegPageImageIsReplacedByAFlateRasterWithTheRegionFilled(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
 
