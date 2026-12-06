@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Auditimi",
     "Audit entries" : "Zëra auditimi",
     "Audit trail" : "Gjurmë auditimi",
-    "Audit trail #{id}" : "Gjurma e Auditimit #{id}",
     "Audit trail actions" : "Veprimet në gjurmën e auditimit",
     "Audit Trail Changes" : "Ndryshimet e Gjurmës së Auditimit",
     "Audit trail data copied to clipboard" : "Të dhënat e gjurmës së auditimit u kopjuan në clipboard",

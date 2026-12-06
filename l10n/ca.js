@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Auditoria",
     "Audit entries" : "Entrades d'auditoria",
     "Audit trail" : "Registre d'auditoria",
-    "Audit trail #{id}" : "Rastre d'auditoria #{id}",
     "Audit trail actions" : "Accions del registre d'auditoria",
     "Audit Trail Changes" : "Canvis del rastre d'auditoria",
     "Audit trail data copied to clipboard" : "Les dades del rastre d'auditoria s'han copiat al porta-retalls",

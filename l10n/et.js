@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Audit",
     "Audit entries" : "Auditikirjed",
     "Audit trail" : "Auditijälg",
-    "Audit trail #{id}" : "Auditi jälg #{id}",
     "Audit trail actions" : "Auditijälje toimingud",
     "Audit Trail Changes" : "Auditi jälje muudatused",
     "Audit trail data copied to clipboard" : "Auditi jälje andmed kopeeritud lõikelauale",

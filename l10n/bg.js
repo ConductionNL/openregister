@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Одит",
     "Audit entries" : "Одитни записи",
     "Audit trail" : "Одитна следа",
-    "Audit trail #{id}" : "Одитна следа #{id}",
     "Audit trail actions" : "Действия в одитната следа",
     "Audit Trail Changes" : "Промени в одитната следа",
     "Audit trail data copied to clipboard" : "Данните от одитната следа са копирани в клипборда",

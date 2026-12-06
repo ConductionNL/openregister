@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Controllo",
     "Audit entries" : "Voci di audit",
     "Audit trail" : "Registro di controllo",
-    "Audit trail #{id}" : "Registro di controllo n. {id}",
     "Audit trail actions" : "Azioni del registro di controllo",
     "Audit Trail Changes" : "Modifiche del registro di controllo",
     "Audit trail data copied to clipboard" : "Dati del registro di controllo copiati negli appunti",

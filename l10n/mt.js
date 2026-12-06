@@ -390,7 +390,6 @@ OC.L10N.register(
     "Audit" : "Awditjar",
     "Audit entries" : "Entrati tal-verifika",
     "Audit trail" : "Traċċa tal-verifika",
-    "Audit trail #{id}" : "Audit Trail #{id}",
     "Audit trail actions" : "Azzjonijiet fit-traċċa tal-verifika",
     "Audit Trail Changes" : "Bidliet fl-Audit Trail",
     "Audit trail data copied to clipboard" : "Id-data tal-audit trail ġiet ikkupjata fil-clipboard",
