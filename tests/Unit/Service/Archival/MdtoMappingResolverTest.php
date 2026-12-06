@@ -58,11 +58,8 @@ class MdtoMappingResolverTest extends TestCase {
 	 * @return void
 	 */
 	private function withSchemaConfiguration(array $configuration): void {
-		$schema = $this->getMockBuilder(Schema::class)
-			->disableOriginalConstructor()
-			->onlyMethods(['getConfiguration'])
-			->getMock();
-		$schema->method('getConfiguration')->willReturn($configuration);
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 		$this->schemaMapper->method('find')->willReturn($schema);
 	}
 

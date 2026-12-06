@@ -351,10 +351,10 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 * @return Register
 	 */
 	private function register(int $id, ?string $title, array $schemas): Register {
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getTitle', 'getId'])->onlyMethods(['getSchemas'])->getMock();
-		$register->method('getId')->willReturn($id);
-		$register->method('getTitle')->willReturn($title);
-		$register->method('getSchemas')->willReturn($schemas);
+		$register = new Register();
+		$register->setId($id);
+		$register->setTitle($title);
+		$register->setSchemas($schemas);
 		return $register;
 	}//end register()
 
@@ -367,9 +367,9 @@ class FileSidebarObjectsForFileGoldenTest extends TestCase {
 	 * @return Schema
 	 */
 	private function schema(int $id, ?string $title): Schema {
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getTitle', 'getId'])->getMock();
-		$schema->method('getId')->willReturn($id);
-		$schema->method('getTitle')->willReturn($title);
+		$schema = new Schema();
+		$schema->setId($id);
+		$schema->setTitle($title);
 		return $schema;
 	}//end schema()
 }//end class

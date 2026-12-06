@@ -180,9 +180,7 @@ class RenderObjectDeepTest extends TestCase {
 	 * Helper to create a mock Register using getMockBuilder for __call magic.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;

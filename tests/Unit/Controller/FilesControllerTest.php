@@ -476,10 +476,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundReturns404(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn(null);
+		$object = new ObjectEntity();
+		$object->setOwner(null);
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -494,11 +492,9 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundFallbackViaOwner(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
-		$object->method('getUuid')->willReturn('object-uuid-1');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
+		$object->setUuid('object-uuid-1');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -553,11 +549,9 @@ class FilesControllerTest extends TestCase {
 	 * the guard must reject it and return 404.
 	 */
 	public function testShowFallbackRejectsSiblingObjectFile(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
-		$object->method('getUuid')->willReturn('object-uuid-A');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
+		$object->setUuid('object-uuid-A');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -585,11 +579,9 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundFallbackViaSystemUser(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn(null);
-		$object->method('getUuid')->willReturn('sysobj-uuid');
+		$object = new ObjectEntity();
+		$object->setOwner(null);
+		$object->setUuid('sysobj-uuid');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -634,10 +626,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackUserFolderThrowsException(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('baduser');
+		$object = new ObjectEntity();
+		$object->setOwner('baduser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -664,10 +654,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackEmptyNodesReturnsNotFound(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -706,10 +694,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackNodeNotFileInstance(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);

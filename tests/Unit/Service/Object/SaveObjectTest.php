@@ -360,9 +360,7 @@ class SaveObjectTest extends TestCase {
 	 * @return Register&MockObject
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;
@@ -3432,11 +3430,9 @@ class SaveObjectTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setUuid('parent-uuid');
 		$entity->setRegister('1');
-		$targetSchema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$targetSchema = new Schema();
 		$targetSchema->setId(2);
-		$targetSchema->method('getConfiguration')->willReturn([]);
+		$targetSchema->setConfiguration([]);
 		$this->setPrivateProperty('schemaReferenceCache', ['#/components/schemas/deelnemer' => '2']);
 		$this->setPrivateProperty('schemaCache', ['2' => $targetSchema]);
 		$this->setPrivateProperty('registerCache', ['1' => $this->createMockRegister(1, 'test')]);

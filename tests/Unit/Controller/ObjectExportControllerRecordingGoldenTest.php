@@ -77,11 +77,11 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 	}//end testARefusedExportIsRecordedWithItsRuleAndTable()
 
 	private function objectService(): ObjectService {
-		$register = $this->getMockBuilder(Register::class)->addMethods(['getSlug'])->getMock();
-		$register->method('getSlug')->willReturn('my-register');
+		$register = new Register();
+		$register->setSlug('my-register');
 		$register->setId(7);
-		$schema = $this->getMockBuilder(Schema::class)->addMethods(['getSlug'])->getMock();
-		$schema->method('getSlug')->willReturn('my-schema');
+		$schema = new Schema();
+		$schema->setSlug('my-schema');
 		$schema->setId(19);
 
 		$objectService = $this->createMock(ObjectService::class);

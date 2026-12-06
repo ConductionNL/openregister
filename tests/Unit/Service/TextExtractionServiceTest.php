@@ -3443,12 +3443,9 @@ class TextExtractionServiceTest extends TestCase {
 	// ────────────────────────────────────────────────────────
 
 	public function testExtractObjectSkipsWhenUpToDate(): void {
-		$object = $this->getMockBuilder(\OCA\OpenRegister\Db\ObjectEntity::class)
-			->disableOriginalConstructor()
-			->addMethods(['getUpdated'])
-			->getMock();
+		$object = new \OCA\OpenRegister\Db\ObjectEntity();
 		$updated = new DateTime('2024-01-15 10:30:00');
-		$object->method('getUpdated')->willReturn($updated);
+		$object->setUpdated($updated);
 
 		$this->objectMapper->method('find')->willReturn($object);
 
