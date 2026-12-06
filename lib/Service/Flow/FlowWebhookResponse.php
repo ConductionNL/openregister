@@ -91,7 +91,7 @@ final class FlowWebhookResponse {
 		}
 
 		foreach ($headers as $name => $value) {
-			if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/', $name) !== 1 || is_scalar($value) === false) {
+			if (is_string($name) === false || preg_match('/^[A-Za-z0-9-]+$/D', $name) !== 1 || is_scalar($value) === false) {
 				throw new InvalidArgumentException('A webhook response "headers" must be an object of header names to text values.');
 			}
 

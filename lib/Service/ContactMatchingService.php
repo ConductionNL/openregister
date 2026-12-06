@@ -780,7 +780,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			$schema = $this->mappers->schemaMapper->find($schemaId);
 			return [
 				'id' => $schemaId,
-				'title' => $schema->getTitle() ?? $schema->getName() ?? 'Unknown',
+				'title' => $schema->getTitle() ?? 'Unknown',
 			];
 		} catch (\Exception $e) {
 			return ['id' => $schemaId, 'title' => 'Unknown'];
@@ -804,7 +804,7 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 			$register = $this->mappers->registerMapper->find($registerId);
 			return [
 				'id' => $registerId,
-				'title' => $register->getTitle() ?? $register->getName() ?? 'Unknown',
+				'title' => $register->getTitle() ?? 'Unknown',
 			];
 		} catch (\Exception $e) {
 			return ['id' => $registerId, 'title' => 'Unknown'];

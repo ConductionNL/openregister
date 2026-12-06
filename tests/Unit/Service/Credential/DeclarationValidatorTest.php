@@ -144,6 +144,9 @@ class DeclarationValidatorTest extends TestCase {
 			'an unrooted pattern' => [array_merge($base, ['allowRules' => [['method' => 'GET', 'pathPattern' => 'repos/*']]]), 'an allow-rule must carry a /-rooted pathPattern'],
 			'an auth scheme without {secret}' => [array_merge($base, ['authScheme' => ['header' => 'Authorization', 'template' => 'token x']]), 'the authScheme must name a header and a template carrying {secret}'],
 			'an auth scheme with an extra field' => [array_merge($base, ['authScheme' => ['header' => 'Authorization', 'template' => '{secret}', 'query' => 'k']]), 'the authScheme must carry only a header and a template'],
+			'a method with a trailing newline' => [array_merge($base, ['allowRules' => [['method' => "GET\n", 'pathPattern' => '/x']]]), 'an allow-rule must name an upper-case method'],
+			'an auth header with a trailing newline' => [array_merge($base, ['authScheme' => ['header' => "Authorization\n", 'template' => 'token {secret}']]), 'the authScheme must name a header and a template carrying {secret}'],
+			'a local id with a trailing newline' => [array_merge($base, ['identifier' => "alpha:codeberg\n"]), 'the local id must be lower-case letters, digits, dots, dashes or underscores'],
 			'no title' => [array_merge($base, ['title' => ' ']), 'the entry has no title'],
 		];
 	}

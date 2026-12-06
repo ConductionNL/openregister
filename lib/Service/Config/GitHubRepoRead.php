@@ -38,12 +38,12 @@ final class GitHubRepoRead {
 	/**
 	 * A safe owner or repository name.
 	 */
-	private const NAME_PATTERN = '/^[A-Za-z0-9._-]{1,100}$/';
+	private const NAME_PATTERN = '/^[A-Za-z0-9._-]{1,100}$/D';
 
 	/**
 	 * A safe ref: a branch, tag or sha; no spaces, no `..`.
 	 */
-	private const REF_PATTERN = '/^[A-Za-z0-9._\/-]{1,255}$/';
+	private const REF_PATTERN = '/^[A-Za-z0-9._\/-]{1,255}$/D';
 
 	/**
 	 * Constructor.

@@ -317,33 +317,6 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface {
 	private array $folderAccessRevalidationCache = [];
 
 	/**
-	 * Application group name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_GROUP = 'openregister';
-
-	/**
-	 * Application user name.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const APP_USER = 'OpenRegister';
-
-	/**
-	 * File tag type identifier.
-	 *
-	 * @var string
-	 * @readonly
-	 * @psalm-readonly
-	 */
-	private const FILE_TAG_TYPE = 'files';
-
-	/**
 	 * The handlers, by property name, that get this service through setFileService() as
 	 * it is constructed, in order.
 	 *
