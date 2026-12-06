@@ -136,3 +136,4 @@
 - 2026-12-06T09:48:54Z #3068 development merged in again (spec union), MERGE PLEASE re-queued.
 - 2026-12-06T09:59:34Z OVERFLOW run start
 - 2026-12-06T10:01:02Z START OVERFLOW nextcloud-vue archive first-content-frame-after-attach + manifest-failure-verdict-remembered + task-inbox-counts-in-one-request (all tasks ticked on development) branch app-lane/pipelinq/ncvue-archive-ticked-trio
+- 2026-12-06T10:02:17Z PR OVERFLOW nextcloud-vue#3101 (0daaaa3c): archive-first, three fully ticked changes archived (first-content-frame-after-attach, manifest-failure-verdict-remembered, task-inbox-counts-in-one-request), specs synced. MERGE PLEASE queued.
