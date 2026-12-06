@@ -629,5 +629,7 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchService::class,
 		\OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface::class
 			=> \OCA\OpenRegister\Service\Operations\ReindexSelectionService::class,
+		\OCA\OpenRegister\Kernel\Contracts\PdfPageImagesInterface::class
+			=> \OCA\OpenRegister\Service\File\PdfImageBurner::class,
 	];
 }//end class
