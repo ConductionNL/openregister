@@ -5,3 +5,4 @@ START sweep i-z (lease e2e-dossiq-sweep-i-to-z).
 MERGED: dossiq#8608 spec-coverage/workflow-operations Case map: an unnumbered point is a CnMapWidget circle marker (overlay path), not a .leaflet-marker-icon: 5/6 -> 6/6.
 MERGED: dossiq#8610 supervision-plan: the year is a description-line select (current-4..current+1); page scenario seeds the oldest offered year and picks it: 1/2 -> 2/2.
 MERGED: dossiq#8612 the-social-domain-plan-and-its-grounds: plan pointed at a made-up caseId, FamilyPlanAccess answered 403; seed a real case: 3/7 -> 7/7.
+MERGED: dossiq#8613 the-working-week-is-administered: /api/complaints is gone (complaints-are-a-case-type); the 5 May discriminator now runs on a case's working-day term: 1/2 -> 2/2.
