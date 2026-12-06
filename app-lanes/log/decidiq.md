@@ -47,3 +47,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T02:15:50Z MERGED OVERFLOW openregister#12622 (uk: 41 values with the non-word Про'єкт restored/rewritten), #12623 (be: entity strings сутнасць), #12624 (sl: Entitete, Poročila); one language per PR, corrections recorded, selfcheck uk/be/sl ALL PASS, parity OK on main. [skip ci]
 - 2026-12-06T02:17:56Z MERGED OVERFLOW openregister#12628 (52252baa): 72 short half-Russian uk values rewritten in Ukrainian, corrections recorded, selfcheck uk ALL PASS. ~73 longer ones left (queue NOTE 02:16Z stands). [skip ci]
 - 2026-12-06T02:19:12Z MERGED OVERFLOW openregister#12631 (07303362): 40 more half-Russian uk values rewritten, placeholders kept, selfcheck uk ALL PASS. 33 longer ones left. [skip ci]
+- 2026-12-06T02:20:12Z MERGED OVERFLOW openregister#12633 (b443f481): 14 long half-Russian uk values rewritten; selfcheck uk ALL PASS. 19 left. [skip ci]
