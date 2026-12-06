@@ -98,3 +98,4 @@
 - 2026-12-06T11:29:39Z MERGED openregister#13189 (legacy-quality-cleanup 3.2 TooManyFields: StoreManifest as a reasoned suppression, flat readonly projection read by name; @spec on 3 posture methods; tests/Unit/AppHost 1068/1068).
 - 2026-12-06T11:41:04Z MERGED openregister#13197 (legacy-quality-cleanup 3.2 TooManyFields: FilesController 19 -> 12 via its FileGuards bundle; 28 FilesController test files 1276/1276, phpmd/phpcs/phpstan clean).
 - 2026-12-06T11:42:29Z MERGED openregister#13200 (legacy-quality-cleanup 3.2 TooManyFields: AggregationRunner 19 -> 14 via AggregationAccess/AggregationCaller bundles; Aggregation unit 870/870 + other AggregationRunner tests green).
+- 2026-12-06T11:57:16Z MERGED openregister#13221 (legacy-quality-cleanup 3.2 TooManyFields: RenderObject 19 -> 12, eight page memos into RenderPageMemo via lazy memo(); Service/Object unit 5423/5423, RenderPageMemo in Core of sigrid.components.yaml).
