@@ -1,0 +1,1 @@
+- 2026-12-06T10:14:36Z START live-1 run 1 (live-1-20261206T101423-5343ff38): repo thematiq; archive baarn-team-files-rows (all ticked), then zuiddrecht style=baarn Lp measurements (LpToday, LpDepartment) on a sandbox stack
