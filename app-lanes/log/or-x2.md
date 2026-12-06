@@ -170,3 +170,4 @@
 - 2026-12-06T10:16:09Z MERGED openregister#13087 (b7bee418): unit-test-coverage indirect-only 21: ConditionUser, OrganisationlessAdmission, TaskProjectionState, LocalFile (10 tests, mutations caught)
 - 2026-12-06T10:17:19Z MERGED openregister#13089 (481474c1): unit-test-coverage indirect-only 22: DbalListClauses on a real SQLite table (9 tests, 6 mutations caught)
 - 2026-12-06T10:18:32Z MERGED openregister#13091 (7073ad27): unit-test-coverage indirect-only 23: CasePlanValidation direct (20 tests, 7 mutations caught)
+- 2026-12-06T10:19:52Z MERGED openregister#13094 (555ba1d8): unit-test-coverage indirect-only 24: AuthorizationRulesValidator direct (20 tests, 7/8 mutations caught, survivor equivalent)
