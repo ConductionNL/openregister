@@ -162,3 +162,4 @@
 - 2026-12-06T15:22:16Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13342 (FlowRunMapperResumeAndCountTest 6; 7/7 mutations caught) [skip ci]
 - 2026-12-06T15:23:12Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13344 (EntityRelationMapperFileReadsTest 4; 5/5 mutations caught) [skip ci]
 - 2026-12-06T15:24:22Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13346 (TaskMapperReadsAndRegisterFindMultipleTest 4; 6/6 mutations caught) [skip ci]
+- 2026-12-06T15:27:42Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13347 (SchemaMapperFindMultipleTest 2; 3/3), #13348 (tasks.md progress, docs), #13349 (AuditTrailMapper findByIdentifier/findByImportJobId 2; 5/5), #13351 (AuditTrailMapper find/findChangesForObject/findByObjectUntil moment 3; 4/4) [skip ci]
