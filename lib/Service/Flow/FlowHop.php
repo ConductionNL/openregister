@@ -149,6 +149,7 @@ abstract class FlowHop {
 	 * @return array<string, mixed> The entry.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md#requirement-a-run-records-what-each-node-received-returned-and-logged
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 */
 	public function failedEntry(Throwable $error): array {
 		$entry = $this->head(status: 'failed') + [
@@ -156,8 +157,39 @@ abstract class FlowHop {
 			'durationMs' => $this->elapsedMs(),
 		];
 
+		// A refusal with details keeps them, so the action's answer can list them.
+		$details = $this->refusalDetails(error: $error);
+		if ($details !== []) {
+			$entry['details'] = $details;
+		}
+
 		return $this->withReport(entry: $entry);
 	}//end failedEntry()
+
+	/**
+	 * The details of the first refusal on an error's chain that carries any.
+	 *
+	 * Read by duck type (`getDetails()` on a \OCA\OpenRegister\Exception\FlowStepRefusedException),
+	 * so the hop stays free of exception classes.
+	 *
+	 * @param Throwable $error The failure, possibly wrapping a refusal.
+	 *
+	 * @return array<string, mixed> The details; empty when none carries any.
+	 *
+	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 */
+	private function refusalDetails(Throwable $error): array {
+		$current = $error;
+		while ($current !== null) {
+			if (method_exists($current, 'getDetails') === true && is_array($current->getDetails()) === true && $current->getDetails() !== []) {
+				return $current->getDetails();
+			}
+
+			$current = $current->getPrevious();
+		}
+
+		return [];
+	}//end refusalDetails()
 
 	/**
 	 * The log entry of a hop a Stop step or an oversight check stopped. The
