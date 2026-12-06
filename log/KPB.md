@@ -99,3 +99,5 @@
 - 2026-12-06T01:24Z coordinator: portaliq#3798=MERGED 8620eeea3c088a42c5f6dedbc3530a6e406e17fa; thematiq#3028=MERGED a725da81caca5e35ab40fa2c377481b09046122f; [skip ci]; NEEDS-COORDINATOR cleared.
 - 2026-12-06T01:24Z KPB: portaliq #3798 merged 8620eeea3c088a42c5f6dedbc3530a6e406e17fa; thematiq #3028 merged a725da81caca5e35ab40fa2c377481b09046122f; NEEDS-COORDINATOR for both cleared. Next PtHome measure: portaliq_ref=8620eee, thematiq_ref=a725da8 (after reading run 47592500578).
 - RUNNING 2026-12-06T01:50Z
+- 2026-12-06T01:52Z MEASURED kvk 20261206-0119 reports/kvk/20261206-0119 kvk-PtStart 10/2 kvk-PtSignIn 12/2 kvk-PtHome 22/5 kvk-PtMessages 14/5 kvk-PtCompany 13/2 (run 47592500578, portaliq 6df4c07, thematiq e67ebd7). PtHome: x 138 holds, tile/greeting type flags are what #3798/#3028 fix; missing: tabs full width (0,114 1440x54; live 114,114 688x52), greeting buttons under the intro at y 340 right, status block "10" 1164x295, check card + "Je organisatie" aside, top band 1440x168.
+- 2026-12-06T01:52Z KPB: MEASURING kvk run 47595150357 (Pt boards; portaliq_ref=8620eee #3798, thematiq_ref=a725da8 #3028).
