@@ -6339,7 +6339,8 @@ class ImportHandler {
 	private function newSeedEntity(SeedDataObject $object): ObjectEntity {
 		$objectEntity = new ObjectEntity();
 		$objectEntity->setUuid($object->data['uuid'] ?? \Symfony\Component\Uid\Uuid::v4()->toRfc4122());
-		$objectEntity->setSchema($object->schema->getId());
+		// The object's schema column holds the id as a string.
+		$objectEntity->setSchema((string) $object->schema->getId());
 		$objectEntity->setRegister($object->registerId);
 		$seedData = $this->withoutSeedMetadataKeys(objectData: $object->data, schema: $object->schema);
 		$objectEntity->setObject($this->withSeedReferencesResolved(object: $object, data: $seedData));
