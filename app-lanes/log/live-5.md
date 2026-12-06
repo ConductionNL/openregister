@@ -4,3 +4,5 @@
 - 2026-12-06T10:28:03Z MERGED filinq#2689 (be122aae): connectorless suites named without a delivery; edit-through-the-open-editor archived
 - 2026-12-06T10:40:39Z LIVE integriq connectors-webshop-orders Task 3 real-shop run: WooCommerce 11.3.1 in docker; first run sent modified_after= (empty cursor) -> 400 Invalid date, found 0 reported as Success; template defaults the cursor (sync 1.0.1). Then run 1 created paid 20.51/2.34/22.85, refund run 2 updated the same WebshopOrder to refunded, run 3 found 0
 - 2026-12-06T10:40:39Z MERGED integriq#4384 (6a49f7ae): woocommerce first-run cursor default; connectors-webshop-orders archived
+- 2026-12-06T10:50:40Z LIVE integriq connectors-case-system-document-delivery Task 4 e2e: Open Zaak 1.31.0 docker; filinq generated PDF -> caseSystemDelivery -> integriq push: DOCUMENT-2026-0000000001, same SHA-256, zaakinformatieobject to the case, written_back; re-save no second doc; unknown document type -> writeback_failed with Open Zaak's 400
+- 2026-12-06T10:50:40Z MERGED integriq#4386 (5fa0a3ed): evidence + archive connectors-case-system-document-delivery
