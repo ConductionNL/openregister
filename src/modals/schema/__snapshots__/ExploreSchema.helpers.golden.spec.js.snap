@@ -97,7 +97,7 @@ exports[`ExploreSchema.formatOptions lists the common formats when none was dete
   },
   {
     "key": "date-time",
-    "label": "Date Time (ISO 8601)",
+    "label": "Date time (ISO 8601)",
     "value": "date-time",
   },
   {

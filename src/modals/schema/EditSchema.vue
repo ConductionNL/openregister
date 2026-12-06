@@ -149,7 +149,7 @@ function findParentSchema(ref) {
  */
 function fallbackGroups() {
 	return [
-		{ id: 'users', displayname: 'All Users' },
+		{ id: 'users', displayname: 'All users' },
 		{ id: 'editors', displayname: 'Editors' },
 		{ id: 'managers', displayname: 'Managers' },
 		{ id: 'viewers', displayname: 'Viewers' },

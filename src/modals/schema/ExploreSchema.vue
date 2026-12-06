@@ -869,7 +869,7 @@ function dateTimeFormatOptions() {
 	return [
 		{ label: 'Date (YYYY-MM-DD)', value: 'date', key: 'date' },
 		{
-			label: 'Date Time (ISO 8601)',
+			label: 'Date time (ISO 8601)',
 			value: 'date-time',
 			key: 'date-time',
 		},
