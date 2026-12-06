@@ -1,0 +1,4 @@
+board	paired	flagged	missing	extra	worst
+kvk-PtHome	21	0	3	3	
+kvk-PtSignIn	11	0	1	0	
+kvk-PtStatus	6	2	18	1	pageHeader:Inschrijving Bakkerij De Gouden Korst ~ Mijn zaken[header.fontSize 32>36; header.lineHeight 38.4>43.2; header.titleX 167>138; header.titleY 299>215] || page:page background[background rgb(255, 255, 255)>rgb(239, 239, 239)]

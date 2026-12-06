@@ -1,0 +1,2 @@
+clickIf: [data-testid=my-cases-row]:has-text("HR-2026-0412") .pq-case-card__link not shown, nothing to click
+clickIf: [data-testid=my-cases-row] .pq-case-card__link >> nth=0 not shown, nothing to click
