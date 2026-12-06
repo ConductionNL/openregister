@@ -32,3 +32,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T20:09:06Z MERGED (coordinator) learniq#3168. Lease released.
 - 2026-12-06T20:23:41Z MERGED (coordinator) opencatalogi#3593. All ovf-1 PRs of this run merged; no ovf-1 leases held.
 - 2026-12-06T20:34:24Z OVERFLOW run start (ovf-1)
+- 2026-12-06T20:35:51Z START OVERFLOW openregister/count-nouns-word-forms ('(s)' and '{count} <nouns>' t() strings through n(): ApplicationDetails, AvgIndex days, ReportsIndex, SearchSideBar, sidebars, MapView, ExploreSchema, JoinOrganisation, RuleReplayPanel) branch app-lane/ovf-1/count-nouns-word-forms-openregister (lease overflow-openregister-count-nouns-word-forms)
