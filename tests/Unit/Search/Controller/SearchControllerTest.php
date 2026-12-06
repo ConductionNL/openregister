@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\SearchController;
 use OCA\OpenRegister\Db\ObjectEntity;
