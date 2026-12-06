@@ -136,16 +136,19 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 	}//end noun()
 
 	/**
-	 * A flow's own declaration may quote its own uuid (`{{flow:self.uuid}}`), which only exists once it is written.
+	 * A flow's own declaration may quote its own uuid (`{{flow:self.uuid}}`), which only exists once it is written,
+	 * and the templates it fills when it runs (`{{runtime:assignee}}`).
 	 *
 	 * @param array<string, mixed> $context The context placeholders draw on.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-quote-its-own-uuid
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragments-flow-may-carry-the-templates-it-fills-when-it-runs
 	 */
 	protected function fillContext(array $context): array {
 		$context['flows'] = (['self' => ['uuid' => self::OWN_UUID]] + (array) ($context['flows'] ?? []));
+		$context[ExampleSetValues::RUNTIME] = true;
 
 		return $context;
 	}//end fillContext()
