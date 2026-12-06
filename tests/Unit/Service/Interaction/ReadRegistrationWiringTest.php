@@ -45,7 +45,17 @@ use Psr\Log\LoggerInterface;
 use ReflectionClass;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Service\ObjectService
+ * @covers \OCA\OpenRegister\Service\Object\GetObject
+ * @uses   \OCA\OpenRegister\Db\AuditTrail
+ * @uses   \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses   \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
+ * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses   \OCA\OpenRegister\Service\Object\GetObjectSources
+ * @uses   \OCA\OpenRegister\Service\Object\ObjectFindRequest
+ * @uses   \OCA\OpenRegister\Service\Object\ReadScope
  */
 class ReadRegistrationWiringTest extends TestCase {
 
