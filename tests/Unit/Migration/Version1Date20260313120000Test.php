@@ -66,7 +66,7 @@ class Version1Date20260313120000Test extends TestCase {
 			'false'      => ['false'],
 			'empty'      => [''],
 			'TRUE'       => ['TRUE'],
-			'1'          => ['1'],
+			'one'        => ['1'],
 		];
 	}
 
