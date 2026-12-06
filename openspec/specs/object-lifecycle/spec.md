@@ -4403,6 +4403,33 @@ that is not a list as `lifecycle-edges-malformed`, advisory like the other
 - WHEN the schema is saved
 - THEN the validator reports `lifecycle-edges-malformed` naming `inputs`
 
+### Requirement: Edges mode may name the value an empty match stands for
+
+An `edges` block MAY name `matchIfEmpty`, definition property to constant. When
+an object's value for a `match` pair is empty, the definition MUST be matched on
+that constant; a non-empty value MUST be matched as it is. A `matchIfEmpty` that
+is not a map of scalars MUST be reported as `lifecycle-edges-malformed`.
+
+#### Scenario: an object without a route uses the default route's definition
+
+- GIVEN `match` pairs the definition's `variant` with the object's `variant`
+- AND `matchIfEmpty` names `variant: standaard`
+- AND one active definition with `variant: standaard`
+- WHEN an object without a variant asks for its edges
+- THEN it gets the edges of that definition
+
+#### Scenario: a set value is matched as it is
+
+- GIVEN the same block
+- WHEN an object with `variant: spoed` asks for its edges
+- THEN it gets the edges of the `spoed` definition
+
+#### Scenario: a malformed value is reported
+
+- GIVEN a schema whose `edges.matchIfEmpty` is a list
+- WHEN the schema is saved
+- THEN the validator reports `lifecycle-edges-malformed`
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save
