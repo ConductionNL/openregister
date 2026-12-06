@@ -131,11 +131,6 @@ parameters:
 			path: lib/Db/MappingMapper.php
 
 		-
-			message: "#^Method OCA\\\\OpenRegister\\\\Notifications\\\\Db\\\\NotificationSubscriptionMapper\\:\\:findExisting\\(\\) should return OCA\\\\OpenRegister\\\\Notifications\\\\Db\\\\NotificationSubscription but returns OCP\\\\AppFramework\\\\Db\\\\Entity\\.$#"
-			count: 1
-			path: lib/Notifications/Db/NotificationSubscriptionMapper.php
-
-		-
 			message: "#^Call to an undefined static method OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:setSchemas\\(\\)\\.$#"
 			count: 1
 			path: lib/Db/Register.php
