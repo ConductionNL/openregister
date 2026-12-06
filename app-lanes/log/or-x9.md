@@ -182,3 +182,4 @@
 - 2026-12-06T15:46:00Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13374 (7242b012; SourceFailureAndTaskResolveDirectTest 4 tests: OpenConnectorHttpProvider failed, ConfiguredSourceUpstream list, WriteBackTaskResolver resolve; 5 mutations caught).
 - 2026-12-06T15:47:25Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13375 (99deaab8; RetentionFollowSourceDateTest 5 tests: RetentionService followSourceDate over real calculator/resolver; 5 mutations caught).
 - 2026-12-06T15:48:51Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13379 (1ac6a705; CalculationRecomputerChangesTest 6 tests: CalculationRecomputer changes; 7 mutations caught).
+- 2026-12-06T15:50:41Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13381 (ece97745; ExportServiceTemplateForTest 3 tests: templateSpreadsheetFor, templateCsvFor, spreadsheetFor; 6 mutations caught).
