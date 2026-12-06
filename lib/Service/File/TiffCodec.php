@@ -273,8 +273,8 @@ class TiffCodec {
 	private function readDirectory(string $bytes, int $offset, bool $little, string $fileName): array {
 		$count = $this->unsigned(bytes: $bytes, at: $offset, size: 2, little: $little, fileName: $fileName);
 		$tags = [];
-		for ($i = 0; $i < $count; $i++) {
-			$entry = ($offset + 2 + (12 * $i));
+		for ($index = 0; $index < $count; $index++) {
+			$entry = ($offset + 2 + (12 * $index));
 			$tag = $this->unsigned(bytes: $bytes, at: $entry, size: 2, little: $little, fileName: $fileName);
 			$type = $this->unsigned(bytes: $bytes, at: ($entry + 2), size: 2, little: $little, fileName: $fileName);
 			$number = $this->unsigned(bytes: $bytes, at: ($entry + 4), size: 4, little: $little, fileName: $fileName);
@@ -371,14 +371,14 @@ class TiffCodec {
 		}
 
 		$raw = '';
-		foreach ($offsets as $i => $stripOffset) {
-			$stripRows = min($rowsPerStrip, ($height - ($i * $rowsPerStrip)));
+		foreach ($offsets as $index => $stripOffset) {
+			$stripRows = min($rowsPerStrip, ($height - ($index * $rowsPerStrip)));
 			if ($stripRows <= 0) {
 				break;
 			}
 
-			$data = substr($bytes, (int)$stripOffset, (int)$counts[$i]);
-			if (strlen($data) !== (int)$counts[$i]) {
+			$data = substr($bytes, (int)$stripOffset, (int)$counts[$index]);
+			if (strlen($data) !== (int)$counts[$index]) {
 				throw $refuse('a TIFF strip runs past the end of the file.');
 			}
 
@@ -486,13 +486,13 @@ class TiffCodec {
 		if ($colour['kind'] === 'white-is-zero') {
 			$out = '';
 			$length = strlen($raw);
-			for ($i = 0; $i < $length; $i++) {
-				if ($colour['samples'] === 2 && ($i % 2) === 1) {
-					$out .= $raw[$i];
+			for ($index = 0; $index < $length; $index++) {
+				if ($colour['samples'] === 2 && ($index % 2) === 1) {
+					$out .= $raw[$index];
 					continue;
 				}
 
-				$out .= chr(255 - ord($raw[$i]));
+				$out .= chr(255 - ord($raw[$index]));
 			}
 
 			return $out;
@@ -501,8 +501,8 @@ class TiffCodec {
 		if ($colour['kind'] === 'palette') {
 			$palette = ($colour['palette'] ?? []);
 			$lookup = [];
-			for ($i = 0; $i < 256; $i++) {
-				$lookup[$i] = chr($palette[$i] >> 8) . chr($palette[(256 + $i)] >> 8) . chr($palette[(512 + $i)] >> 8);
+			for ($index = 0; $index < 256; $index++) {
+				$lookup[$index] = chr($palette[$index] >> 8) . chr($palette[(256 + $index)] >> 8) . chr($palette[(512 + $index)] >> 8);
 			}
 
 			return strtr($raw, array_combine(array_map('chr', range(0, 255)), $lookup));
@@ -523,8 +523,8 @@ class TiffCodec {
 	private function undoPredictor(string $data, int $rowBytes, int $samples): string {
 		$length = strlen($data);
 		for ($row = 0; $row < $length; $row += $rowBytes) {
-			for ($i = $samples; $i < $rowBytes; $i++) {
-				$data[($row + $i)] = chr((ord($data[($row + $i)]) + ord($data[($row + $i - $samples)])) & 0xFF);
+			for ($index = $samples; $index < $rowBytes; $index++) {
+				$data[($row + $index)] = chr((ord($data[($row + $index)]) + ord($data[($row + $index - $samples)])) & 0xFF);
 			}
 		}
 
@@ -576,22 +576,22 @@ class TiffCodec {
 	private function unpackBits(string $data, int $expected): ?string {
 		$out = '';
 		$length = strlen($data);
-		$i = 0;
-		while ($i < $length && strlen($out) < $expected) {
-			$n = ord($data[$i++]);
+		$index = 0;
+		while ($index < $length && strlen($out) < $expected) {
+			$n = ord($data[$index++]);
 			if ($n < 128) {
-				if (($i + $n + 1) > $length) {
+				if (($index + $n + 1) > $length) {
 					return null;
 				}
 
-				$out .= substr($data, $i, ($n + 1));
-				$i += ($n + 1);
+				$out .= substr($data, $index, ($n + 1));
+				$index += ($n + 1);
 			} else if ($n > 128) {
-				if ($i >= $length) {
+				if ($index >= $length) {
 					return null;
 				}
 
-				$out .= str_repeat($data[$i++], (257 - $n));
+				$out .= str_repeat($data[$index++], (257 - $n));
 			}
 		}
 
@@ -622,8 +622,8 @@ class TiffCodec {
 		$previous = null;
 		$out = '';
 		$length = strlen($data);
-		for ($i = 0; $i < $length && strlen($out) < $expected; $i++) {
-			$buffer = ((($buffer << 8) | ord($data[$i])) & 0xFFFFFF);
+		for ($index = 0; $index < $length && strlen($out) < $expected; $index++) {
+			$buffer = ((($buffer << 8) | ord($data[$index])) & 0xFFFFFF);
 			$held += 8;
 			while ($held >= $width) {
 				$held -= $width;

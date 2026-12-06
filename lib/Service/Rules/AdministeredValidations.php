@@ -182,8 +182,8 @@ class AdministeredValidations {
 	 * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
 	 */
 	private function triggerRefusal(string $name, array $declaration): ?string {
-		$on = ($declaration['on'] ?? self::ON_SAVE);
-		if (in_array($on, [self::ON_SAVE, self::ON_UPDATE], true) === false) {
+		$trigger = ($declaration['on'] ?? self::ON_SAVE);
+		if (in_array($trigger, [self::ON_SAVE, self::ON_UPDATE], true) === false) {
 			return sprintf('validation "%s" declares "on": use "%s" or "%s"', $name, self::ON_SAVE, self::ON_UPDATE);
 		}
 
