@@ -165,14 +165,20 @@ final class LifecycleEdgeResolver {
 	 * @param array<string, mixed> $edges The `edges` block.
 	 * @param array<string, mixed> $data  The object's data.
 	 *
-	 * @return array<string, scalar> Definition property to value; an empty object value stays ''.
+	 * @return array<string, scalar> Definition property to value; an empty object value stays '' unless
+	 *                               `matchIfEmpty` names a value for that definition property.
 	 */
 	private function wantedValues(array $edges, array $data): array {
 		$wanted = [];
+		$ifEmpty = (array)($edges['matchIfEmpty'] ?? []);
 		foreach ((array)($edges['match'] ?? []) as $definitionProperty => $objectProperty) {
 			$value = ($data[(string)$objectProperty] ?? '');
 			if (is_scalar($value) === false) {
 				$value = '';
+			}
+
+			if ($value === '' && is_scalar($ifEmpty[$definitionProperty] ?? null) === true) {
+				$value = $ifEmpty[$definitionProperty];
 			}
 
 			$wanted[(string)$definitionProperty] = $value;

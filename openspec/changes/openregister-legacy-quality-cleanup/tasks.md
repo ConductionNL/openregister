@@ -93,6 +93,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       MiddlewareWiring::register (length: registerRequestGuards, registerErrorMappers, registerApiSurface; the registerMiddleware calls
       diffed line for line, same order). Every finding in cache/or-complexity-outside-baseline-2026-12-06.txt is now gone; a fresh
       complexity scan of lib is the next step for 3.2.
+      Slices 1-3 (or-x8 run 13, 6 Dec; #13116 #13123 #13126): TooManyFields. IdentifierSchemeRun, SyncRecord, FederatedShare,
+      SchemaRun and Source carry a reasoned entity suppression (one property per column, as CaseItem), three baseline entries
+      dropped; BulkSaveRun 16 -> 14 fields (BulkSaveTimings); SchemaMapper 16 -> 14 (SchemaRequestMemo). Left outside the
+      baseline (cache/or-phpmd-outside-baseline-2026-12-06T07.txt): StoreManifest 17 (flat readonly manifest projection read
+      by name), ScheduledReportService 17 and FilesController 19 (injected collaborators), AggregationRunner 19, RenderObject 19,
+      SaveObject 42, ObjectService 42; NumberOfChildren on TargetedMigrationStep and LogicNodeBase (base classes by design).
       Slices 10-15 (or-x3, 6 Dec; #12774 #12778 #12782 #12784 #12787 and this one): phpmd.baseline.xml 154 -> 67. Fixed in code:
       FileTextController::anonymizeFile CC (anonymizationPlan()), ten long private names renamed, an unused bool default on
       DatabaseIntrospectionService::toSchemaDefinition. Every other file-level entry for ErrorControlOperator, LongVariable (except

@@ -448,6 +448,8 @@ class FileSidebarService {
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
 	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
 	 */
 	public function getExtractionStatus(int $fileId): array {
 		// Get chunks for this file.

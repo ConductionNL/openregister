@@ -241,6 +241,8 @@ class TextExtractionService implements TextExtractionServiceInterface {
 	 * The extraction ceiling the file settings state; the default when they cannot be read.
 	 *
 	 * @return ExtractionCeiling
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ExtractionCeiling::fromSettings is a pure named constructor.
 	 */
 	private function extractionCeiling(): ExtractionCeiling {
 		try {

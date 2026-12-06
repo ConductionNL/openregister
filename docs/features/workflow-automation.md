@@ -280,6 +280,7 @@ of a case type lists `transitions[]` from status to status.
 |-----|---------|
 | `schema` | The definition schema, read in the object's own register |
 | `match` | Definition property to object property; every pair must be equal. An empty object value matches an empty or absent definition property |
+| `matchIfEmpty` | Optional definition property to a constant, used in `match` when the object's value is empty (for example an object without a route matches the definition of the default route) |
 | `where` | Optional definition property to a constant (for example only the published definition) |
 | `list` | The definition property holding the edges, an array or a JSON-encoded array |
 | `keys` | Optional names inside one edge for `id`, `from`, `to`, `label`, `authorization`, `requires`, `actions` and `inputs`; the defaults are those names |
