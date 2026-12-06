@@ -48,3 +48,5 @@
 - 2026-12-06T21:45:32Z END run 6: dossiq#8615 merged (decision-outcomes 9/9); markers advice-overdue diagnosed and queued; leases released
 - 2026-12-06T22:10:23Z START live-6 run 7 (session-20261206T221006-4361c9b8): repos openregister dossiq; help-dossiq-advice-overdue-expired held by integriq-4 (skipped)
 - 2026-12-06T22:21:44Z LIVE stack up: NC 34 + PG 16.16 (embedded, :54329), php -S :8095, OR main a65ae347, dossiq development 7a4b6007, decidiq development, ci-seed; took over stale lease e2e-dossiq-slice-a-to-case-type-e (expired 30 Nov)
+- 2026-12-06T22:36:03Z MERGED dossiq#8636 (79e9de53): ai-features-on-the-case fakes match /api/v1/objects (2 failed -> 4/4 live)
+- 2026-12-06T22:36:03Z MERGED dossiq#8637 (1c59f452): approval-chain bystander test drops a file and opens Document properties from its row menu (1 failed -> 3 passed, 2 skipped by design; files_antivirus with a stub scanner, OR refuses uploads without one)
