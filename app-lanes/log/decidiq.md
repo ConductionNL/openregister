@@ -140,3 +140,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T15:12:36Z START decidiq/motion-refusals-translated branch app-lane/decidiq/motion-refusals-translated [skip ci]
 - 2026-12-06T15:14:39Z MERGED decidiq#2742 (465fa383): MotionController translates its 10 relayed refusals (new dynamic site), 3 'Motion <id> not found' now 'Motion not found.'; full PHPUnit 5970 OK, check:backend-l10n OK. START decidiq/amendment-refusals-translated branch app-lane/decidiq/amendment-refusals-translated [skip ci]
 - 2026-12-06T15:16:56Z MERGED decidiq#2743 (9fa1f1d2): amendment/co-author refusals without ids ('Amendment not found.', 'This amendment has already been decided.', 'Motion not found.'), MotionCoauthorController translates its relays; 2 keys in 38 catalogues; full PHPUnit 5970 OK, l10n gates OK. [skip ci]
+- 2026-12-06T15:17:47Z MERGED decidiq#2744 (3e124829): ProxyHoldings missing round now the plain key 'Voting round not found.'; full PHPUnit 5970 OK. [skip ci]
