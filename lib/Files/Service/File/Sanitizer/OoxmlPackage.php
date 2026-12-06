@@ -241,7 +241,8 @@ final class OoxmlPackage {
 	public static function relsName(string $part): string {
 		$directory = dirname($part);
 		$prefix    = '';
-		if ($directory !== '.') {
+		// The package root ('') has dirname '' and its rels part is `_rels/.rels`, not `/_rels/.rels`.
+		if ($directory !== '.' && $directory !== '') {
 			$prefix = $directory . '/';
 		}
 
@@ -343,7 +344,7 @@ final class OoxmlPackage {
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function isReferenced(string $name): bool {
-		foreach ($this->names(pattern: '#(^|/)_rels/[^/]+\.rels$#') as $relsName) {
+		foreach ($this->names(pattern: '#(^|/)_rels/[^/]*\.rels$#') as $relsName) {
 			$source = $this->sourceOf(relsName: $relsName);
 			if (in_array($name, array_column($this->relationships(part: $source), 'target'), true) === true) {
 				return true;
