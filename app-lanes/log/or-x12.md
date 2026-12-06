@@ -21,3 +21,4 @@
 - 2026-12-06T18:08:23Z MERGE PLEASE openregister#13420 queued (own merge call refused). Lease released. RUN END or-x12 run 3: OR rescan found every open change blocked or leased; fixed the red ADR-013 ComponentDependencyRulesTest from 11 to 3 edges past the baseline (#13420, open, MERGE PLEASE); the 3 left need an architect's call (NOTE queued). Next run: retry #13420's merge if still open. [skip ci]
 - 2026-12-06T18:14:56Z openregister#13420: full tests/Unit/Architecture run on the branch: 2413 tests, the only failure is the 3 known ExportSelectionAction edges (NOTE queued). Still MERGE PLEASE. [skip ci]
 - 2026-12-06T18:22:59Z MERGED openregister#13420 (coordinator). or-x12 has no open PRs. [skip ci]
+- 2026-12-06T18:48:03Z RUN START or-x12 run 4. Surveying for unleased OR/overflow work. [skip ci]
