@@ -16,8 +16,6 @@
  * object's own references is what scopes it. A caller who cannot read the case
  * type still has the case type's moves enforced on them.
  *
- * NOT WIRED into the engine or the listeners yet (task 3 of the change).
- *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
@@ -41,6 +39,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -72,16 +71,29 @@ final class LifecycleEdgeResolver {
 	/**
 	 * Wire the resolver.
 	 *
-	 * @param ObjectOperationsInterface $objects The object read path.
-	 * @param LifecycleEdgeList         $list    Reads one definition's edges.
-	 * @param LoggerInterface           $logger  Where skipped edges are reported.
+	 * The object read path comes from the container when first needed: the
+	 * save-path listeners hold this resolver, and resolving ObjectService while
+	 * they are built would run in a circle through ObjectService itself.
+	 *
+	 * @param ContainerInterface $container Supplies ObjectOperationsInterface.
+	 * @param LifecycleEdgeList  $list      Reads one definition's edges.
+	 * @param LoggerInterface    $logger    Where skipped edges are reported.
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objects,
+		private readonly ContainerInterface $container,
 		private readonly LifecycleEdgeList $list,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The object read path.
+	 *
+	 * @return ObjectOperationsInterface
+	 */
+	private function objects(): ObjectOperationsInterface {
+		return $this->container->get(ObjectOperationsInterface::class);
+	}//end objects()
 
 	/**
 	 * The transitions the object's definition gives it, or the refusal that applies instead.
@@ -189,7 +201,7 @@ final class LifecycleEdgeResolver {
 		}
 
 		$filters = $this->narrowingFilters(schema: $schema, register: $register, wanted: $wanted);
-		$found = $this->objects->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
+		$found = $this->objects()->findAll(config: ['filters' => $filters], _rbac: false, _multitenancy: false);
 		$matches = [];
 		foreach ($found as $candidate) {
 			if ($candidate instanceof ObjectEntity && $this->holds(data: $candidate->getObject(), wanted: $wanted) === true) {

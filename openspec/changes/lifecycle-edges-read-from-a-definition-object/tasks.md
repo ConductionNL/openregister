@@ -18,7 +18,9 @@ Asked for by dossiq `gate-23-exceptions-retired` task 4.1 (dossiq retires `Statu
 ## 3. One shape downstream
 
 - [ ] 3.1 Every reader of `annotation['transitions']` (`TransitionEngine` available actions and move, `LifecycleValidationListener`, `LifecycleActionListener`, the write boundary) asks for the object's transitions through one method that answers the static map or the resolved edges.
+  - Save-path half built 6 Dec 2026 (dossiq-1): `LifecycleEditReader::declarationOf()` puts the object's resolved edges under `transitions` (so `LifecycleValidationListener`, `LifecycleActionListener`, `ApprovalChainGateListener` read them unchanged) and carries the resolver's refusal on `LifecycleDeclaration::$edgesRefusal`, which `LifecycleValidationListener` returns before the "no transitions, app-managed" early return. Left: `TransitionEngine` (available actions, the named move) and wiring the validator.
 - [ ] 3.2 PHPUnit: an edge's authorization gate, guard and actions behave as a static transition's; a save outside the edges is refused.
+  - Save-path cases in `tests/Unit/Listener/LifecycleEdgesModeTest.php`: a move along an edge passes, outside is `lifecycle-invalid-transition`, no / two definitions refuse, an edge's authorization refuses, an edge's actions run. Engine cases left.
 
 ## 4. Docs and proof
 
