@@ -456,12 +456,10 @@ class GdprEntitiesControllerTest extends TestCase {
 	}
 
 	public function testShowSuccessWithRelations(): void {
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn([
-			'id' => 1,
-			'type' => 'EMAIL',
-			'value' => 'test@example.com',
-		]);
+		$entity = new GdprEntity();
+		$entity->setId(1);
+		$entity->setType('EMAIL');
+		$entity->setValue('test@example.com');
 
 		$relation = $this->createMock(\OCA\OpenRegister\Db\EntityRelation::class);
 		$relation->method('jsonSerialize')->willReturn([
