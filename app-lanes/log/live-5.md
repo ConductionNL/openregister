@@ -1,1 +1,4 @@
 - 2026-12-06T09:56:03Z START live-5 run 1 (session-20261206T095547-13b3d1e6): repos integriq dossiq filinq shillinq decidiq learniq; archive first, then live tasks
+- 2026-12-06T10:28:03Z LIVE stack up: NC 34.0.6 + PostgreSQL 16.15 (system pg as pgu, :54329), OpenRegister main, filinq development, Euro-Office DS 9.3.8 + eurooffice 11.0.7 (docker, ALLOW_PRIVATE_IP_ADDRESS allowed this run), ONLYOFFICE DS 10.0.0 for comparison
+- 2026-12-06T10:28:03Z LIVE filinq edit-through-the-open-editor 3.x + 5.1: Euro-Office/ONLYOFFICE community api.js has no createConnector, so connector delivery cannot exist; declared adapter null, refusal by name verified live (file byte-identical)
+- 2026-12-06T10:28:03Z MERGED filinq#2689 (be122aae): connectorless suites named without a delivery; edit-through-the-open-editor archived
