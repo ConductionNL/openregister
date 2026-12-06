@@ -429,9 +429,7 @@ class TiffCodec {
 	 */
 	private function colourModel(int $photometric, int $samples, int $bits, array $tags): ?array {
 		$alpha = isset($tags[self::TAG_EXTRA_SAMPLES]) === true && in_array((int)$tags[self::TAG_EXTRA_SAMPLES][0], [1, 2], true);
-		if (($photometric === 0 || $photometric === 1) && ($bits === 1 || $bits === 8)
-			&& ($samples === 1 || ($samples === 2 && $bits === 8 && $alpha === true))
-		) {
+		if (self::isGreyModel(photometric: $photometric, samples: $samples, bits: $bits, alpha: $alpha) === true) {
 			$kind = 'grey';
 			if ($photometric === 0) {
 				$kind = 'white-is-zero';
@@ -440,7 +438,7 @@ class TiffCodec {
 			return ['kind' => $kind, 'samples' => $samples, 'bits' => $bits, 'channels' => $samples];
 		}
 
-		if ($photometric === 2 && $bits === 8 && ($samples === 3 || ($samples === 4 && $alpha === true))) {
+		if (self::isRgbModel(photometric: $photometric, samples: $samples, bits: $bits, alpha: $alpha) === true) {
 			return ['kind' => 'rgb', 'samples' => $samples, 'bits' => 8, 'channels' => $samples];
 		}
 
@@ -451,6 +449,42 @@ class TiffCodec {
 
 		return null;
 	}//end colourModel()
+
+	/**
+	 * Whether the samples are 1- or 8-bit grey (either polarity), optionally with an 8-bit alpha sample.
+	 *
+	 * @param int  $photometric The photometric interpretation.
+	 * @param int  $samples     Samples per pixel.
+	 * @param int  $bits        Bits per sample.
+	 * @param bool $alpha       Whether an extra sample is alpha.
+	 *
+	 * @return bool
+	 */
+	private static function isGreyModel(int $photometric, int $samples, int $bits, bool $alpha): bool {
+		if (in_array($photometric, [0, 1], true) === false || in_array($bits, [1, 8], true) === false) {
+			return false;
+		}
+
+		return $samples === 1 || ($samples === 2 && $bits === 8 && $alpha === true);
+	}//end isGreyModel()
+
+	/**
+	 * Whether the samples are 8-bit RGB, optionally with an alpha sample.
+	 *
+	 * @param int  $photometric The photometric interpretation.
+	 * @param int  $samples     Samples per pixel.
+	 * @param int  $bits        Bits per sample.
+	 * @param bool $alpha       Whether an extra sample is alpha.
+	 *
+	 * @return bool
+	 */
+	private static function isRgbModel(int $photometric, int $samples, int $bits, bool $alpha): bool {
+		if ($photometric !== 2 || $bits !== 8) {
+			return false;
+		}
+
+		return $samples === 3 || ($samples === 4 && $alpha === true);
+	}//end isRgbModel()
 
 	/**
 	 * Convert stored samples to 8-bit grey (0 = black) or RGB, alpha kept.
