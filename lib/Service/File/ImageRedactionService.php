@@ -449,7 +449,7 @@ class ImageRedactionService {
 	 *
 	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
 	 *
-	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-009
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	private function runDetector(IImageRegionDetector $detector, array $pages): array {
 		if ($detector->isInstalled() === false) {

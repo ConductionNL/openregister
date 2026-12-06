@@ -136,7 +136,7 @@ class PdfImageBurner {
 	 *
 	 * @return array{images: array<int, string>, skipped: array<int, string>} The PNG per page, and why the other pages have none.
 	 *
-	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-009
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
 	 */
 	public function pageImages(string $bytes, string $fileName): array {
 		$doc = $this->load(bytes: $bytes, fileName: $fileName);
