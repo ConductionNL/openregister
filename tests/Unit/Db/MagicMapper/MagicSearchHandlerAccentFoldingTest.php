@@ -92,6 +92,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
  * @uses   \OCA\OpenRegister\Service\Search\SearchTermSqlCompiler
  * @uses   \OCA\OpenRegister\Service\Search\SearchTokenStream
  * @uses   \OCA\OpenRegister\Service\Search\TokenizeRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 

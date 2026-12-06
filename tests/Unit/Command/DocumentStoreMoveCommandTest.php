@@ -48,6 +48,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 #[UsesClass(DocumentReferenceMap::class)]
 #[UsesClass(DocumentMove::class)]
 #[UsesClass(Register::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentStreamHash::class)]
 class DocumentStoreMoveCommandTest extends TestCase {
 	use DocumentStoreMoveFixtureTrait;
 

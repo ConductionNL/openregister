@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * that would give two answers to "which period" is refused.
  *
  * @covers \OCA\OpenRegister\Search\Service\Aggregation\TimeseriesDateRangeFilter
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class TimeseriesDateRangeFilterTest extends TestCase {
 

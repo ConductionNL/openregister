@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Dto\DeepLinkRegistration
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
  * @uses \OCA\OpenRegister\Search\SearchProviderIdentity
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */

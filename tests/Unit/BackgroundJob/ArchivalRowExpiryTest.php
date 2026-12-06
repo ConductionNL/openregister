@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Archival\IndexedRule
  * @uses   \OCA\OpenRegister\Db\Register
  * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
  */
 class ArchivalRowExpiryTest extends TestCase {
 

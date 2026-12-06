@@ -32,12 +32,14 @@ use OCA\OpenRegister\Db\AuditTrail\AuditDiffStore;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the read and the rewrite.
  */
 #[CoversClass(AuditDiffStore::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 final class AuditDiffStoreTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

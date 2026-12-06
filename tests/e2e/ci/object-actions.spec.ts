@@ -22,13 +22,19 @@
  *     run answers 409, and the disabled item shows the reason;
  *   - the history line: the run is one `action.run` entry by the colleague.
  *
- * Not here: a run with inputs through a dialog. The pipelinq ticket page
- * offers only `assign-to-me` (`actionsInclude`), which has no inputs.
+ * A run with inputs through a dialog runs on the reference app petstore
+ * (petstore declares `reserve` on its pet schema, with a required
+ * `reservedFor` input and a `when` on status, and offers it on its pet
+ * page; the pipelinq ticket page offers only `assign-to-me`, which has no
+ * inputs): the dialog asks for the input, the run writes the record, and
+ * the item then reads the precondition's reason.
  *
- * Skips when pipelinq is not installed (no `pipelinq` register or no
- * `sales` group). Makes its own users and ticket and removes them.
+ * The pipelinq part skips when pipelinq is not installed (no `pipelinq`
+ * register or no `sales` group) and makes its own users and ticket and
+ * removes them; the petstore part skips without petstore's `reserve` action
+ * and removes the pet and category it made.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md
  */
 import type { APIRequestContext, Browser, Page } from '@playwright/test'
 
@@ -202,5 +208,93 @@ test.describe('object actions on a host page', () => {
 		const lines = (await res.json()).results as Array<Record<string, unknown>>
 		expect(lines).toHaveLength(1)
 		expect(lines[0]).toMatchObject({ action: 'assign-to-me', auditAction: 'action.run', outcome: 'completed', user: TAKER })
+	})
+})
+
+test.describe('an object action with inputs, through a dialog', () => {
+	test.setTimeout(120_000)
+
+	const RESERVE_ITEM = '[data-testid="cn-action-or-action-reserve"], [data-testid="cn-action-reserve"]'
+	let admin: APIRequestContext
+	let categoryId = ''
+	let petId = ''
+	let skipReason = ''
+
+	test.beforeAll(async () => {
+		admin = await contextFor(ADMIN, ADMIN_PASS)
+		const category = await admin.post(`${API}/objects/petstore/category`, { data: { name: `OA category ${RUN}` } })
+		if (category.status() >= 300) {
+			skipReason = 'petstore is not installed: no pet page offers an action with inputs'
+			return
+		}
+		categoryId = (await category.json()).id
+		const pet = await admin.post(`${API}/objects/petstore/pet`, { data: { name: `OA Rex ${RUN}`, status: 'available', category: categoryId } })
+		petId = (await pet.json()).id
+		const listed = await admin.get(`${API}/objects/petstore/pet/${petId}/actions`)
+		const reserve = ((listed.ok() ? (await listed.json()).actions : []) as Array<Record<string, unknown>>).find((a) => a.key === 'reserve')
+		if (reserve === undefined) {
+			skipReason = 'petstore declares no reserve action'
+		}
+	})
+
+	test.afterAll(async () => {
+		if (petId !== '') {
+			await admin.delete(`${API}/objects/petstore/pet/${petId}`)
+		}
+		if (categoryId !== '') {
+			await admin.delete(`${API}/objects/petstore/category/${categoryId}`)
+		}
+		await admin.dispose()
+	})
+
+	test('the dialog asks for the input, the run writes the record, the item then reads the reason', async ({ browser }) => {
+		test.skip(skipReason !== '', skipReason)
+		const context = await browser.newContext({
+			baseURL: BASE,
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: {},
+			viewport: { width: 1440, height: 900 },
+		})
+		await seedFirstVisitOverlaysSeen(context, ['petstore', 'openregister'])
+		const page = await context.newPage()
+		await page.goto('/index.php/login')
+		await page.fill('#user', ADMIN)
+		await page.fill('#password', ADMIN_PASS)
+		await page.click('button[type=submit]')
+		await page.waitForURL((url) => !url.pathname.includes('/login'))
+
+		await page.goto(`/index.php/apps/petstore/examples/${petId}`)
+		await expect(page.getByRole('heading', { name: `OA Rex ${RUN}` })).toBeVisible({ timeout: 30_000 })
+		// The header's menu: the first Actions button on the page (widgets carry their own below it).
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await expect(page.locator(RESERVE_ITEM)).toHaveCount(1)
+		await page.locator(RESERVE_ITEM).getByRole('menuitem').click()
+
+		const dialog = page.getByRole('dialog').filter({ has: page.getByLabel('Reserved for') })
+		await expect(dialog, 'the action has inputs, so it asks for them').toBeVisible({ timeout: 15_000 })
+		await dialog.getByLabel('Reserved for').fill(`Anna ${RUN}`)
+		const run = page.waitForResponse((r) => r.request().method() === 'POST'
+			&& r.url().includes(`/objects/petstore/pet/${petId}/actions/reserve`))
+		await dialog.getByRole('button', { name: /^(Reserve|Run|Confirm|Save)$/ }).last().click()
+		const answer = await run
+		expect(answer.status()).toBe(200)
+		expect(answer.request().postDataJSON()?.inputs).toMatchObject({ reservedFor: `Anna ${RUN}` })
+		await expect(dialog).toBeHidden({ timeout: 15_000 })
+
+		const pet = await (await admin.get(`${API}/objects/petstore/pet/${petId}`)).json()
+		expect(pet.status).toBe('pending')
+		expect(pet.notes).toBe(`Reserved for Anna ${RUN}`)
+
+		await page.reload()
+		await expect(page.getByRole('heading', { name: `OA Rex ${RUN}` })).toBeVisible({ timeout: 30_000 })
+		// The header's menu: the first Actions button on the page (widgets carry their own below it).
+		await page.getByRole('button', { name: 'Actions' }).first().click()
+		await expect(page.locator(RESERVE_ITEM).getByRole('menuitem'), 'reserved: the precondition no longer holds').toBeDisabled()
+		await expect(page.locator(RESERVE_ITEM)).toContainText('Only an available pet can be reserved.')
+
+		const history = await (await admin.get(`${API}/objects/petstore/pet/${petId}/actions/history`)).json()
+		expect(history.results).toHaveLength(1)
+		expect(history.results[0]).toMatchObject({ action: 'reserve', auditAction: 'action.run', outcome: 'completed', user: ADMIN })
+		await context.close()
 	})
 })

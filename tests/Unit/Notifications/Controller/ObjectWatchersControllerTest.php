@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\ObjectWatchersControllerServices
  * @uses \OCA\OpenRegister\Notifications\Controller\Support\ReadableObject
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class ObjectWatchersControllerTest extends TestCase {
 

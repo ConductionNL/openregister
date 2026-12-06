@@ -60,6 +60,10 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses   \OCA\OpenRegister\Kernel\Contracts\KeywordChunkSearch
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Search\SearchProviderIdentities
+ * @uses \OCA\OpenRegister\Search\SearchScopeTargets
  */
 final class ContentSearchFileHitsTest extends TestCase {
 

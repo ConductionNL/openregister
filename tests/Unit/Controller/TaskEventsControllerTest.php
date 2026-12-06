@@ -62,6 +62,7 @@ use OCA\OpenRegister\Service\LinkTarget;
  * @uses \OCA\OpenRegister\Controller\Support\TaskLeafGuard
  * @uses \OCA\OpenRegister\Service\LinkTarget
  * @uses \OCA\OpenRegister\Service\CalendarEventKey
+ * @uses \OCA\OpenRegister\Db\CalendarLink
  */
 class TaskEventsControllerTest extends TestCase {
 

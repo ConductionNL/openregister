@@ -197,7 +197,7 @@ class ManifestControllerTest extends TestCase {
 	/**
 	 * An app declaring features gets `runtime.features`: each toggle, merged for that app.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 *
 	 * @return void
 	 */

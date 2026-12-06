@@ -59,6 +59,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\DraftListing
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 final class MagicSearchHandlerDeletedLensTest extends TestCase {
 

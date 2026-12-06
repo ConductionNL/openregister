@@ -52,6 +52,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
  * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Db\AuthorizationRulesTrait
+ * @uses \OCA\OpenRegister\Db\Organisation
  */
 class EntityPlanePublicGrantTest extends TestCase {
 

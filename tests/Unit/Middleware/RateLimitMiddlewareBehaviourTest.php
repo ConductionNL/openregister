@@ -126,6 +126,18 @@ class RateLimitMiddlewareBehaviourTest extends TestCase {
 		$this->middleware()->beforeController($controller, 'index');
 	}
 
+	public function testAPublicPageIsReadFromAReflectorWithoutReflect(): void {
+		$reflector = $this->createMock(\OCP\AppFramework\Utility\IControllerMethodReflector::class);
+		$reflector->method('hasAnnotation')->with('PublicPage')->willReturn(true);
+		$this->security->expects($this->never())->method('checkAuthRateLimit');
+
+		$middleware = new RateLimitMiddleware(
+			new InboundCall($this->createMock(IRequest::class), $this->session, $reflector, $this->logger),
+			$this->security
+		);
+		$middleware->beforeController($this->controller(), 'index');
+	}
+
 	public function testAReflectorFailureTreatsThePageAsNonPublic(): void {
 		$this->reflector->method('reflect')->willThrowException(new RuntimeException('no method'));
 		$this->session->method('getUser')->willReturn(null);

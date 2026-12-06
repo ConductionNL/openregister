@@ -38,6 +38,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchFolding
  * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class MagicTableIndexDescribeTest extends TestCase {
 

@@ -62,6 +62,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLRequestGuard
  * @uses \OCA\OpenRegister\Search\Service\GraphQL\GraphQLSchemaServices
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
  */
 class GraphQLServiceGoldenTest extends TestCase {
 

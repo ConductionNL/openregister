@@ -153,6 +153,8 @@ final class InMemorySearchIndexState extends SearchIndexState {
 
 /**
  * @covers \OCA\OpenRegister\BackgroundJob\SearchIndexSyncJob
+ * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
+ * @uses \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText
  */
 class SearchIndexSyncJobTest extends TestCase {
 

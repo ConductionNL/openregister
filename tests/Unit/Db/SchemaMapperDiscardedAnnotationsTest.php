@@ -212,6 +212,10 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
  * @uses \OCA\OpenRegister\Service\Search\SearchResultDeclaration
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
  *
  * A schema save that ignores advisory annotations lists them, one entry per family,
  * still logs each one, and still saves (aggregation-dialect-repair, Fix 4).

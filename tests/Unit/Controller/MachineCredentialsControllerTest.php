@@ -60,6 +60,8 @@ use ReflectionMethod;
 #[UsesClass(TokenGrantValidator::class)]
 #[UsesClass(AuditEntryRecorder::class)]
 #[UsesClass(AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantReach::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantTerms::class)]
 class MachineCredentialsControllerTest extends TestCase {
 
 	/** @var array<string, string> User config, keyed "uid/key". */

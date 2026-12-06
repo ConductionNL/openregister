@@ -46,6 +46,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels
  * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpAnnotationValidators
  * @covers \OCA\OpenRegister\Event\TaskSequenceRejectedEvent
+ * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Db\TaskSequence
+ * @uses \OCA\OpenRegister\Event\AbstractTaskSequenceEvent
  */
 class McpFactoriesAndRejectedSequenceEventDirectTest extends TestCase {
 

@@ -34,6 +34,10 @@ require_once __DIR__.'/RecordingRegistrationContext.php';
  * @uses \OCA\OpenRegister\AppHost\LeafRegistration
  * @uses \OCA\OpenRegister\AppHost\Settings\GenericAdminSettings
  * @uses \OCA\OpenRegister\AppHost\Settings\GenericSettingsSection
+ * @uses \OCA\OpenRegister\AppHost\Settings\AdminFormServices
+ * @uses \OCA\OpenRegister\AppHost\Settings\SectionAppearance
+ * @uses \OCA\OpenRegister\AppHost\Settings\SettingsPlacement
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class BootstrapAdminSettingsCharacterisationTest extends TestCase
 {

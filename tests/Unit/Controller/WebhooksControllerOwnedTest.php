@@ -64,6 +64,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(TasksPlatform::class)]
 #[UsesClass(RequestListPage::class)]
 #[UsesClass(WebhookLogQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
 class WebhooksControllerOwnedTest extends TestCase {
 
 	private IRequest&MockObject $request;
