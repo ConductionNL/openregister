@@ -105,7 +105,7 @@ class ImportProgress {
 	 *
 	 * @spec openspec/specs/widget-record-import/spec.md
 	 */
-	public function report(string $key, int $rows, bool $done = false): void {
+	public function report(string $key, int $rows, bool $done): void {
 		$this->cache?->set($key, ['rows' => $rows, 'done' => $done], self::TTL);
 	}//end report()
 
