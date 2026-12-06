@@ -29,3 +29,4 @@
 - 2026-12-06T19:03:50Z PRs openregister#13432 ro (34), #13433 lb (13), #13434 rm (13): formal-register leaks fixed, selfcheck ALL PASS each. MERGE PLEASE. Left: et (193) and lv (277) formal forms in informal bundles. [skip ci]
 - 2026-12-06T19:07:00Z PRs openregister#13435 et (193) and #13436 lv (277): informal register restored (most had been fixed before and reverted by a merge; NOTE queued). MERGE PLEASE. Every locale's selfcheck passes once #13427-#13436 land. [skip ci]
 - 2026-12-06T19:08:24Z PR openregister#13437 (branch app-lane/or-x12/l10n-register-backend): backend l10n/*.json register leaks in 11 locales fixed (detector 0 left; rm keeps 7 Portuguese values, NOTE). MERGE PLEASE. [skip ci]
+- 2026-12-06T19:10:11Z PR openregister#13438 (branch app-lane/or-x12/l10n-rm-portuguese, stacked on #13434 + #13437): rm backend catalogue Portuguese -> Romansh (698 values). MERGE PLEASE. [skip ci]
