@@ -277,7 +277,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 
 		try {
 			// Fetch the object using ObjectService.
-			$object = WriteCause::asLookup(fn () => $this->sources->objectService->find(
+			$object = WriteCause::asLookup(fn () => $this->sources->objectService()->find(
 				id: $parsed['uuid'],
 				options: new ObjectFindOptions(register: $parsed['registerId'], schema: $parsed['schemaId'])
 			));
