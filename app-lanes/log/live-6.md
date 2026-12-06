@@ -28,3 +28,4 @@
 - 2026-12-06T19:28:51Z START dossiq pinia 4 live pass (dependabot #7983 waits for it), branch app-lane/live-6/pinia-4: pinia 4 ESM-only needs pinia$ alias on dist/pinia.js and @vue/devtools-api ^8.2.1 declared (legacy-peer-deps); build green
 - 2026-12-06T19:57:23Z MERGED dossiq#8590 (8cbc863e): pinia 3.0.4 -> 4.1.0 (pinia$ alias on dist/pinia.js, @vue/devtools-api ^8.2.1 declared). Build green, vitest pinia specs 37 files/391 green, live NC 34.0.6 + PG 16.16 (OR main a93ae86f) 27 passed across 5 specs; the 20 reds reproduce on the development (pinia 3) bundle
 - 2026-12-06T19:57:23Z END run 4: dossiq#8590 merged; openregister/dossiq live tasks otherwise unchanged (external, demo-host, or waiting on a host app); leases released
+- 2026-12-06T20:10:08Z START live-6 run 5 (session-20261206T201000-51d8f85e): repos openregister dossiq
