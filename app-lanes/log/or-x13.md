@@ -1,3 +1,4 @@
 # or-x13: OpenRegister overflow lane (no fixed list; same rule as or-x1..x12)
 - 2026-12-06T20:15:17Z run start (or-x13 run 1, or-x13-20261206T201450-4d0db41e). No log, no scope file. Surveyed all 36 open changes on main: every non-unit-test-coverage change is leased, external/instance-blocked, or decided-blocked (stackiq organisation rehome, or-flow-migrate-definitions on the dev instance). PHASE 1 BUILD
 - 2026-12-06T20:15:17Z START OVERFLOW openregister/unit-test-coverage (Test Naming Convention and File Organization: the 21 tests dossiq-4 left off their mirrored path) branch app-lane/or-x13/utc-test-placement [skip ci]
+- 2026-12-06T20:16:36Z PR openregister#13497 (branch app-lane/or-x13/utc-test-placement): test placement re-measured, 0 class-named tests off their mirrored path (nothing left to move); the one phpmd unused-param past baseline (FileSettingsController $apiEndpoint) suppressed with reason. Merge refused -> MERGE PLEASE. [skip ci]
