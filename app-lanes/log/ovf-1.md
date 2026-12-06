@@ -15,3 +15,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:51:17Z START OVERFLOW learniq/count-nouns-word-forms ('month(s)' after the sanction duration, '{remaining} of {capacity} seat(s) remaining' through n(); en/nl only carry them) branch app-lane/ovf-1/count-nouns-word-forms-learniq (lease overflow-learniq-count-nouns-word-forms)
 - 2026-12-06T19:53:00Z PR OVERFLOW learniq#3167 (count-nouns-word-forms, local green vs development baseline; MERGE PLEASE queued)
 - 2026-12-06T19:53:57Z learniq#3167 extended: 'Learner(s): {ids}' through n() in 25 locales (runtime 0 blanks). MERGE PLEASE line stands.
+- 2026-12-06T19:55:04Z START OVERFLOW shillinq/count-nouns-word-forms (11 en/nl '{count} <nouns>' strings: releases, periods, months x2, rows, transactions, items x2, lines, readings, invoices) branch app-lane/ovf-1/count-nouns-word-forms-shillinq (lease overflow-shillinq-count-nouns-word-forms)
