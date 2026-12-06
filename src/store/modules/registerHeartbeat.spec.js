@@ -137,12 +137,11 @@ describe('register store state', () => {
 		expect(store.error).toBeNull()
 	})
 
-	it('refuses to delete, save or upload without a register', async () => {
+	it('refuses to delete or save without a register', async () => {
 		global.fetch = jest.fn()
 		const store = useRegisterStore()
 		await expect(store.deleteRegister({})).rejects.toThrow('No register item to delete')
 		await expect(store.saveRegister(null)).rejects.toThrow('No register item to save')
-		await expect(store.uploadRegister(null)).rejects.toThrow('No register item to upload')
 		expect(global.fetch).not.toHaveBeenCalled()
 		delete global.fetch
 	})

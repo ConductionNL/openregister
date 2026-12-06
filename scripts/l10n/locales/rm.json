@@ -44,7 +44,6 @@
 		"Object": "Romansh 'object' is spelled identically and is this bundle's own term, lowercase in 63 prose values",
 		"Object A": "the same word plus a bare disambiguating letter, used with Object B in the merge wizard",
 		"Object B": "the same word plus a bare disambiguating letter, used with Object A in the merge wizard",
-		"Object:": "the same word with a colon",
 		"OpenDocument (.ods)": "a format name plus a file extension, neither of which is translated",
 		"PDF": "file-format acronym, not translated in any language",
 		"Quota": "Romansh 'quota' is the Romance form, spelled identically; ca and fr keep it unchanged too",
