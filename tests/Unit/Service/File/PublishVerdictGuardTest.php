@@ -51,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Exception\RedactionNotPublishableException
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
  */
 class PublishVerdictGuardTest extends TestCase {
 	use PassThroughDigestsTrait;

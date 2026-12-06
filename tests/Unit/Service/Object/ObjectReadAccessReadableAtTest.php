@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\ObjectReadAccess
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 final class ObjectReadAccessReadableAtTest extends TestCase {
 

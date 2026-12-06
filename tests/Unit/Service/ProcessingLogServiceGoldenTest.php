@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\Verwerkingsactiviteit
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
+ * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
 final class ProcessingLogServiceGoldenTest extends TestCase {
 

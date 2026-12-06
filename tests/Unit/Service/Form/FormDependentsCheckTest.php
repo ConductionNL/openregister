@@ -47,6 +47,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\Form\FormUnpublishRun
  * @uses \OCA\OpenRegister\Service\Form\MappedField
  * @uses \OCA\OpenRegister\Service\Form\PublishedForm
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
+ * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class FormDependentsCheckTest extends TestCase {
 

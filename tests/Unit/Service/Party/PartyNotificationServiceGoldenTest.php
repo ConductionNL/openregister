@@ -41,6 +41,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
  * @uses \OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion
  * @uses \OCA\OpenRegister\Notifications\Service\Party\PartyMessage
  * @uses \OCA\OpenRegister\Service\Party\PartyAddressSelection
+ * @uses \OCA\OpenRegister\Service\Party\PartyRecipients
  */
 class PartyNotificationServiceGoldenTest extends TestCase
 {

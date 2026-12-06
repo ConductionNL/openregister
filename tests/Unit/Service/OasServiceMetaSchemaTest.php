@@ -64,6 +64,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Rbac\EffectiveAuthorization
  * @uses \OCA\OpenRegister\Exception\OasValidationException
  * @uses \OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
  */
 class OasServiceMetaSchemaTest extends TestCase {
 

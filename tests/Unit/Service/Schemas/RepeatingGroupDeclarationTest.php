@@ -37,6 +37,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration
  * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
  * @uses \OCA\OpenRegister\Service\Schemas\RepeatingGroupDeclarationRun
+ * @uses \OCA\OpenRegister\Service\Schemas\ErrorMessagesDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyTitles
+ * @uses \OCA\OpenRegister\Service\Schemas\RequiredWhenDeclaration
+ * @uses \OCA\OpenRegister\Service\Schemas\SemanticReferenceDeclaration
  */
 final class RepeatingGroupDeclarationTest extends TestCase {
 

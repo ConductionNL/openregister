@@ -31,6 +31,12 @@ use Symfony\Component\Workflow\Workflow;
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowHop
  * @covers \OCA\OpenRegister\Service\Flow\FlowWalkHop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowHopPlan
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStop
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
+ * @uses \OCA\OpenRegister\Service\Flow\FlowSuspension
  */
 final class FlowWalkHopEntriesTest extends TestCase {
 

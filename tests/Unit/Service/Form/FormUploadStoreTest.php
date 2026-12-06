@@ -37,6 +37,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Form\FormUploadClaim
  * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
  * @uses \OCA\OpenRegister\Service\Form\FormUploadTarget
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
 class FormUploadStoreTest extends TestCase {
 

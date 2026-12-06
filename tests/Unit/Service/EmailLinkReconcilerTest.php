@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\EmailLinkReconciler
  * @uses   \OCA\OpenRegister\Db\EmailLink
  * @uses   \OCA\OpenRegister\Service\MailTableQueries
+ * @uses \OCA\OpenRegister\Service\EntityLink
  */
 class EmailLinkReconcilerTest extends TestCase {
 

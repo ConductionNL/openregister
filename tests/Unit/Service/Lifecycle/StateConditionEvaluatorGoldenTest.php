@@ -55,6 +55,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Rules\ConditionTracer
  * @uses \OCA\OpenRegister\Service\Rules\RuleTrace
  * @uses \OCA\OpenRegister\Service\Rules\RuleTraceValue
+ * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionLibrary
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionScope
  */
 class StateConditionEvaluatorGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/state-condition-golden.json';

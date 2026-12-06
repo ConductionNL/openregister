@@ -60,6 +60,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\ProcessingRead
  * @uses \OCA\OpenRegister\Service\ReadCaptureRun
+ * @uses \OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader
  */
 class ProcessingLogServiceTest extends TestCase {
 

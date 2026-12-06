@@ -23,6 +23,10 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Anonymisation\DetectorRecord
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendInfo
+ * @uses \OCA\OpenRegister\Service\Anonymisation\BackendState
+ * @uses \OCA\OpenRegister\Service\Anonymisation\DetectorVersion
+ * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  */
 final class DetectorRecordTest extends TestCase {
 

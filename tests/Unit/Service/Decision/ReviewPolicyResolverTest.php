@@ -39,6 +39,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
  * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  * @uses \OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  */
 class ReviewPolicyResolverTest extends TestCase {
 

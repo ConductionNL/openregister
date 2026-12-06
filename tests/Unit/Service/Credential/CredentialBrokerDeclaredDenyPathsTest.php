@@ -63,6 +63,10 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialPrincipals
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialOutbound
  * @uses   \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\CauseFrame
+ * @uses \OCA\OpenRegister\Service\Credential\DeclarationDigest
+ * @uses \OCA\OpenRegister\Service\Credential\OutsideCustody
+ * @uses \OCA\OpenRegister\Service\WriteCause
  */
 class CredentialBrokerDeclaredDenyPathsTest extends TestCase {
 

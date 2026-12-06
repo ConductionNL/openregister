@@ -28,12 +28,15 @@ use OCA\OpenRegister\Service\Import\BaseImportViews;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(BaseImportViews::class)]
 #[CoversClass(PrivateViewCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportViewsTest extends TestCase {
 
 	public function testEachRecordViewIsSavedPrivatelyOverItsTablesNewType(): void {

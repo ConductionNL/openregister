@@ -47,6 +47,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
  * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
+ * @uses \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
  */
 class TaskAssigneeMatchTest extends TestCase {
 

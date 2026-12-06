@@ -69,6 +69,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(RuleTargets::class)]
 #[UsesClass(RuleTrialRequest::class)]
 #[UsesClass(SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationPayload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\PayloadBuildRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\ReferringObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExpression::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionJudgement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleInventoryOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrialRun::class)]
 class RuleTrialReferencesTest extends TestCase {
 
 	/**

@@ -174,4 +174,45 @@ class ConfigurationServiceVersionAndHostsDirectTest extends TestCase {
 
 		$this->assertFalse($this->service()->hasOpenConnector());
 	}//end testNoConnectorWhenTheInstalledAppsServiceClassIsAbsent()
+	private function versions(?string $local, ?string $remote, ?\DateTime $checked = null): Configuration {
+		$configuration = new Configuration();
+		$configuration->setLocalVersion($local);
+		$configuration->setRemoteVersion($remote);
+		$configuration->setLastChecked($checked);
+		return $configuration;
+	}//end versions()
+
+	public function testANewerRemoteIsAnUpdate(): void {
+		$result = $this->service()->compareVersions($this->versions('1.2.0', '1.10.0', new \DateTime('2026-12-06T10:00:00+00:00')));
+
+		$this->assertSame(
+			['hasUpdate' => true, 'localVersion' => '1.2.0', 'remoteVersion' => '1.10.0', 'lastChecked' => '2026-12-06T10:00:00+00:00', 'message' => 'Update available: 1.2.0 → 1.10.0'],
+			$result
+		);
+	}//end testANewerRemoteIsAnUpdate()
+
+	public function testEqualVersionsAreUpToDate(): void {
+		$result = $this->service()->compareVersions($this->versions('2.0.0', '2.0.0'));
+
+		$this->assertFalse($result['hasUpdate']);
+		$this->assertNull($result['lastChecked']);
+		$this->assertSame('Local version is up to date', $result['message']);
+	}//end testEqualVersionsAreUpToDate()
+
+	public function testANewerLocalIsNoUpdate(): void {
+		$result = $this->service()->compareVersions($this->versions('3.0.0', '2.9.9'));
+
+		$this->assertFalse($result['hasUpdate']);
+		$this->assertSame('Local version is newer than remote version', $result['message']);
+	}//end testANewerLocalIsNoUpdate()
+
+	public function testAMissingVersionSaysWhichOne(): void {
+		$noLocal  = $this->service()->compareVersions($this->versions(null, '1.0.0'));
+		$noRemote = $this->service()->compareVersions($this->versions('1.0.0', null));
+
+		$this->assertFalse($noLocal['hasUpdate']);
+		$this->assertSame('No local version information available', $noLocal['message']);
+		$this->assertFalse($noRemote['hasUpdate']);
+		$this->assertSame('No remote version information available. Check remote version first.', $noRemote['message']);
+	}//end testAMissingVersionSaysWhichOne()
 }//end class

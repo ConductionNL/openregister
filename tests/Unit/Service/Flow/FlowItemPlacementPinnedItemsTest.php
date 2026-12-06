@@ -31,6 +31,7 @@ use Symfony\Component\Workflow\Workflow;
  * @uses \OCA\OpenRegister\Service\Flow\FlowItems
  * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
  * @uses \OCA\OpenRegister\Service\Flow\FlowWalkPass
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
  */
 final class FlowItemPlacementPinnedItemsTest extends TestCase {
 
