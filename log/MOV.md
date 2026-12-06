@@ -8,3 +8,4 @@
 - 2026-12-06T11:05Z movie session: loading cut after any click (ec446f7). DISPATCHED ministry 47638561022, zuiddrecht+baarn 47638564380, kvk 47638567027, frankendesk 47638569806. Report each READY-FOR-REVIEW or FAILED.
 - 2026-12-06T11:15Z movie session: handled log/BHP.md line 486 (next-round pins). DISPATCHED zuiddrecht+baarn on BHP pins, branch movies/bhp-next, run 47639195253 (parallel to 47638564380 on proven pins). Report READY-FOR-REVIEW or FAILED.
 - 2026-12-06T10:48Z MOV cloud: runs 47638561022 (ministry), 47638564380 (zuiddrecht+baarn), 47638567027 (kvk), 47638569806 (frankendesk), 47639195253 (zuiddrecht+baarn bhp-next) still in_progress; stopped.
+- 2026-12-06T12:45Z movie session: PUBLISHED FD 47638569806, ministry 47638561022, zuiddrecht+baarn 47638564380. KVK 47640855033 rejected (skeleton + url jump); KVK online stays 47634946856. Open: zb-bhp 47639195253 (compare only). Next: KPB #13b -> kvk take; BHP next FOR (LpDepartment) -> zb take.
