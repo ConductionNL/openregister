@@ -1,0 +1,1 @@
+- 2026-12-06T22:01:36Z START live-dossiq-1 run (NC34.0.6+PG16 :8095, OR main, dossiq development ef5fa6f3, ci-seed). document-access-exception 8/8 green on current development (was 'not diagnosed' red in the 17:45Z run): no change needed.
