@@ -71,6 +71,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 * @return Marking The current marking.
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) MarkingStoreInterface fixes the signature; the store holds one run's marking.
 	 */
 	public function getMarking(object $subject): Marking {
 		// Stored as `place => tokens`. A list of place names is also accepted,
@@ -91,6 +92,7 @@ class FlowRunMarkingStore implements MarkingStoreInterface {
 	 * @return void
 	 *
 	 * @spec openspec/specs/flow-runs/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) MarkingStoreInterface fixes the signature; the store holds one run's marking.
 	 */
 	public function setMarking(object $subject, Marking $marking, array $context = []): void {
 		// A DELTA, never the whole value. Symfony hands over the marking it

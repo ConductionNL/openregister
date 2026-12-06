@@ -121,6 +121,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @return void
 	 *
 	 * @throws UnexpectedValueException When no flow name is provided.
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
 	public function validateOperation(string $name, array $checks, string $operation): void {
 		if (trim($operation) === '') {
@@ -136,6 +137,7 @@ class RunFlowOperation implements RunFlowOperationInterface {
 	 * @param IRuleMatcher $ruleMatcher Matcher exposing the configured operations.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IOperation fixes the signature.
 	 */
 	public function onEvent(string $eventName, Event $event, IRuleMatcher $ruleMatcher): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
