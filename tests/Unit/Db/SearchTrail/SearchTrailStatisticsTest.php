@@ -5,7 +5,7 @@
  * the per-session averages and the summary of an empty store.
  *
  * @category  Test
- * @package   OCA\OpenRegister\Tests\Unit\Db
+ * @package   OCA\OpenRegister\Tests\Unit\Db\SearchTrail
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -16,7 +16,9 @@ declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Db;
+namespace OCA\OpenRegister\Tests\Unit\Db\SearchTrail;
+
+use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 
 use DateTime;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
