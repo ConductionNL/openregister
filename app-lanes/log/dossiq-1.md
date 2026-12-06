@@ -104,3 +104,4 @@ DONE
 - 2026-12-06T05:08:43Z confirmed: COORDINATOR-QUEUE 05:08:19Z, the decidiq lane verified filinq#2687 (Review unit suite 152 OK, diff gates equal to base) before merging ffe90218. filinq image-redaction 3.1 now waits only on a live check (a born-digital PDF reaches a detector on OR main)
 - 2026-12-06T05:17:25Z OVERFLOW run start
 - 2026-12-06T05:18:48Z START OVERFLOW dossiq/e2e-citation-integrity 5.2 gate half (gate-19 reports anchorless @e2e citations) branch app-lane/dossiq-1/e2e-citation-integrity-.github (leases overflow-dossiq-e2e-citation-integrity, xrepo-.github-e2e-citation-integrity)
+- 2026-12-06T05:21:16Z PR OVERFLOW .github#1029 (gate 19 prints anchorless @e2e citations as advisory WARN; pytest 201 passed, mutation checked, dossiq tree reports exactly the 14): own merge refused, MERGE PLEASE + DECISION (warn not reject) queued. MERGED dossiq#8500 (12424dd5): e2e-citation-integrity 5.2 note, ticks after #1029 merges
