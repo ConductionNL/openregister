@@ -58,3 +58,5 @@
 - 2026-12-06T00:34:04Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12559 (0701476f): JourneyAndQueryHelpersTest answersFrom/anyRepeats/declaredQuery/publicPageRoute/toCandidate (6 tests, 6/6 mutations).
 - 2026-12-06T00:36:32Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12560 (42424f02): SmallValueObjectsTest RegisterLanguages/SchemaAnnotation/FlowStreamVisits/ShareDraft (11 tests, 9/9 mutations).
 - 2026-12-06T00:37:35Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12561 (ba3ac234): OperandValueObjectsTest + ObjectTreeBounds::climbEnd (4 tests, 4/4 mutations).
+- 2026-12-06T00:40:55Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12562 (e6d80213): ReferenceTextObjectsTest ReferrerPage/SearchReferenceText/ReferenceText/PropertyDefinitionPair (7 tests, 8/8 mutations).
+- 2026-12-06T00:41:53Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12563 (548e7adf): PagingAndPlanObjectsTest MailboxPage/ObjectSearchHit/ZaaktypeSkeletonDraft/ApprovalChoice/AnonymisationPlan (8 tests, 8/8 mutations).
