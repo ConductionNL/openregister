@@ -1122,3 +1122,8 @@ Fix: resolve each conflict to main's side (git checkout --theirs), then diff vs 
 - Symptom: merging main conflicts in tests/Unit files on lines like createMock(originalClassName: X) vs createMock(X), willReturn(value: ...) vs willReturn(...), assertSame(expected: ..., actual: ...).
 - Cause: main #12969 (327e7c7d2a) rewrote 6,912 TestCase calls in 714 tests/Unit files to positional args (PHPUnit marks them @no-named-arguments). Any PR that edited a line in those files conflicts.
 - Fix: keep the PR's semantic change (new constructor args, new mocks) and main's positional call style: take the PR hunk and strip the PHPUnit named labels (sed 's/createMock(originalClassName: /createMock(/'); then grep the PR's added test lines for '(originalClassName|value|expected|actual|constraint):' and make them positional too. Fixed #12322.
+
+## Unstubbed OCP mock method answers null on NC34 stubs (or-fix-0, #11930)
+- Symptom: a unit test passes its assertions but exits 1 with 'foreach() argument must be of type array|object, null given' (or a TypeError on null) in lib code; phpunit.xml has failOnWarning=true so the PHP warning is red.
+- Cause: main's nextcloud/ocp lock leaves several OCP methods untyped (IConfig::getUserKeys, IUser::getUID, IDBConnection::getDatabasePlatform), so createMock() answers null instead of [] / ''.
+- Fix: stub the method in the test's shared helper (e.g. getUserKeys -> array_keys($stored)) rather than guarding production code; run with --no-coverage to read the real exit code (the 'No code coverage driver' PHPUnit warning also gives rc 1).
