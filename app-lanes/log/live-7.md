@@ -9,3 +9,6 @@
 - 2026-12-06T16:50:25Z PR decidiq#2745 -> MERGE PLEASE in COORDINATOR-QUEUE
 - 2026-12-06T16:51:16Z NOTE dialogs 8 toast position (bottom-start) + nextcloud-vue#2654 fleet-move context written to COORDINATOR-QUEUE
 - 2026-12-06T16:51:16Z RUN END live-7 run 1: merged hermiq#2233 (dialogs 8 live-checked, alias fix). PRs for the coordinator: humaniq#1439, decidiq#2745 (MERGE PLEASE). Own scope (opencatalogi keepiq hermiq integriq): no fully ticked change; all other open live tasks blocked external / NEEDS-DEMO-HOST / hydra repo / CI not reaching e2e (see 16:40Z line). pipelinq #3961 left to live-3 (its lane). Leases released.
+- 2026-12-06T17:20:02Z LIVE buildiq dependabot #2077 (pinia 2 -> 4) on NC 34.0.6 + PG16, nl: build broke (directory alias, exports-only pinia) -> fixed; 7 pages render without JS errors; App toevoegen wizard created Fietsenstalling (201) and its detail page; vitest 27 failures pre-existing (same on pinia 2.3.1)
+- 2026-12-06T17:20:02Z PR buildiq#2120 -> MERGE PLEASE in COORDINATOR-QUEUE
+- 2026-12-06T17:20:02Z RUN END live-7 run 1 (final): merged hermiq#2233; for the coordinator humaniq#1439, decidiq#2745, buildiq#2120; dialogs-8 toast position NOTE in COORDINATOR-QUEUE. Own-scope live tasks all blocked (see 16:40Z). Leases released.
