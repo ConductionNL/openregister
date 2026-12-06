@@ -52,7 +52,12 @@ foreach ($iterator as $file) {
 // Union of the executed lines over every request.
 $executed = [];
 $requests = 0;
-foreach (glob($coverageDir.'/*.json') ?: [] as $path) {
+$paths = glob($coverageDir.'/*.json');
+if ($paths === false) {
+    $paths = [];
+}
+
+foreach ($paths as $path) {
     $data = json_decode((string) file_get_contents($path), true);
     if (is_array($data) === false) {
         continue;
@@ -94,15 +99,30 @@ $filter->includeFiles($sources);
 
 // Nothing is collected here; the driver only satisfies the constructor.
 $driver = new class () extends Driver {
+    /**
+     * Names this stand-in driver in the report.
+     *
+     * @return string
+     */
     public function nameAndVersion(): string
     {
         return 'newman-request-files';
     }
 
+    /**
+     * Collects nothing: the data comes from the request files.
+     *
+     * @return void
+     */
     public function start(): void
     {
     }
 
+    /**
+     * Returns no data: the data comes from the request files.
+     *
+     * @return RawCodeCoverageData
+     */
     public function stop(): RawCodeCoverageData
     {
         return RawCodeCoverageData::fromXdebugWithoutPathCoverage([]);
