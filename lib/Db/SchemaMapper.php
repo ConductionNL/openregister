@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
@@ -155,39 +156,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private RequestIdentityMap $findCache;
 
 	/**
-	 * Raw rows loaded per composition `$ref` in this request, before composition.
+	 * The `$ref` loads, register-scoped lookups and update event counts of this request.
 	 *
-	 * The method loadSchema() runs once per `$ref` while composition resolves, and
-	 * the same parent is referenced by every child that extends it. Each hit
-	 * hands out a copy, because composition merges into the schema it is given.
-	 *
-	 * @var array<string, Schema>
+	 * @var SchemaRequestMemo
 	 */
-	private array $refCache = [];
-
-	/**
-	 * Register-scoped lookups answered in this request, keyed by lookup.
-	 *
-	 * The methods findInIds() and findBySlugInIds() resolve one identifier inside a
-	 * register's schema list, and a save asks the same pair again for every object
-	 * it touches. Only hits are kept, and the whole memo is dropped on every schema
-	 * write and clearFindCache(), because a rename or a new schema changes which
-	 * row a scoped identifier names. It never feeds the identity map: a scoped answer
-	 * is not the unscoped one.
-	 *
-	 * @var array<string, Schema>
-	 */
-	private array $scopedCache = [];
+	private readonly SchemaRequestMemo $memo;
 
 	// Note: $appConfig is provided by MultiTenancyTrait (protected ?IAppConfig $appConfig=null)
 	// We assign it in the constructor to make it available to the trait methods.
-
-	/**
-	 * SchemaUpdatedEvents dispatched in this request, keyed by schema id.
-	 *
-	 * @var array<int, int>
-	 */
-	private array $updateEventCounts = [];
 
 	/**
 	 * Whether a notification url action that cannot be linked to only warns on save.
@@ -300,6 +276,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// Assign appConfig to trait's protected property.
 		$this->appConfig = $appConfig;
 		$this->findCache = new RequestIdentityMap();
+		$this->memo      = new SchemaRequestMemo();
 	}//end __construct()
 
 	/**
@@ -795,8 +772,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$key = self::scopedKey(kind: 'slug', identifier: $slug, ids: $ids);
-		if (isset($this->scopedCache[$key]) === true) {
-			return $this->scopedCache[$key];
+		if (isset($this->memo->scoped[$key]) === true) {
+			return $this->memo->scoped[$key];
 		}
 
 		$this->readTrace()->record(method: 'findBySlugInIds');
@@ -810,7 +787,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schema = $this->firstStoredResolved(qb: $qb);
 		if ($schema !== null) {
-			$this->scopedCache[$key] = $schema;
+			$this->memo->scoped[$key] = $schema;
 		}
 
 		return $schema;
@@ -967,13 +944,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$key = self::scopedKey(kind: 'id', identifier: $id, ids: $ids);
-		if (isset($this->scopedCache[$key]) === true) {
-			return $this->scopedCache[$key];
+		if (isset($this->memo->scoped[$key]) === true) {
+			return $this->memo->scoped[$key];
 		}
 
 		$held = $this->heldByPrimaryKey(id: $id, ids: $ids);
 		if ($held !== null) {
-			$this->scopedCache[$key] = $held;
+			$this->memo->scoped[$key] = $held;
 			return $held;
 		}
 
@@ -987,7 +964,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 			$schema = $this->firstStoredResolved(qb: $qb);
 			if ($schema !== null) {
-				$this->scopedCache[$key] = $schema;
+				$this->memo->scoped[$key] = $schema;
 				$this->rememberPrimaryKeyHit(id: $id, schema: $schema);
 				return $schema;
 			}
@@ -1184,8 +1161,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-at-instance-floor/specs/object-write-performance/spec.md
 	 */
 	private function forgetRequestLoads(): void {
-		$this->refCache    = [];
-		$this->scopedCache = [];
+		$this->memo->forgetLoads();
 		$this->findCache->forgetAll();
 		$this->listAnswers->forget();
 	}//end forgetRequestLoads()
@@ -2266,7 +2242,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$schemaId = (int)$new->getId();
-		$this->updateEventCounts[$schemaId] = (($this->updateEventCounts[$schemaId] ?? 0) + 1);
+		$this->memo->updateEvents[$schemaId] = (($this->memo->updateEvents[$schemaId] ?? 0) + 1);
 		$this->eventDispatcher->dispatchTyped(new SchemaUpdatedEvent(newSchema: $new, oldSchema: $old));
 	}//end announceUpdate()
 
@@ -2284,7 +2260,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-schema-save-that-changes-nothing-publishes-nothing
 	 */
 	public function updateEventCount(int $schemaId): int {
-		return ($this->updateEventCounts[$schemaId] ?? 0);
+		return ($this->memo->updateEvents[$schemaId] ?? 0);
 	}//end updateEventCount()
 
 	/**
@@ -2664,8 +2640,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function loadSchema(string|int $identifier): Schema {
 		// Exact key, no lower-casing: the slug and uuid comparison below is case-sensitive.
 		$refKey = get_debug_type($identifier) . ':' . (string)$identifier;
-		if (isset($this->refCache[$refKey]) === true) {
-			return clone $this->refCache[$refKey];
+		if (isset($this->memo->refs[$refKey]) === true) {
+			return clone $this->memo->refs[$refKey];
 		}
 
 		try {
@@ -2677,7 +2653,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 				->where($qb->expr()->orX(...$this->identifierMatches(qb: $qb, identifier: $identifier)));
 
 			$schema = $this->findEntity(query: $qb);
-			$this->refCache[$refKey] = clone $schema;
+			$this->memo->refs[$refKey] = clone $schema;
 
 			return $schema;
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
