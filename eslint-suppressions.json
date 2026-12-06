@@ -948,7 +948,7 @@
   },
   "src/views/logs/AuditTrailIndex.vue": {
     "no-console": {
-      "count": 9
+      "count": 8
     },
     "vue/prefer-define-options": {
       "count": 1

@@ -7,7 +7,6 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 <template>
 	<NcAppContent>
 		<CnIndexPage
-			ref="indexPage"
 			:title="t('openregister', 'Audit Trails')"
 			:description="
 				t(
