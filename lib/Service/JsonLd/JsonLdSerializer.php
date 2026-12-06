@@ -162,15 +162,15 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	 * @return float The weight.
 	 */
 	private function qualityOf(array $segments): float {
-		$q = 1.0;
+		$quality = 1.0;
 		foreach (array_slice($segments, 1) as $paramSegment) {
 			$paramSegment = trim($paramSegment);
 			if (stripos($paramSegment, 'q=') === 0) {
-				$q = (float)substr($paramSegment, 2);
+				$quality = (float)substr($paramSegment, 2);
 			}
 		}
 
-		return $q;
+		return $quality;
 	}//end qualityOf()
 
 	/**

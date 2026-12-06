@@ -605,7 +605,7 @@ class FederationController extends Controller {
 
 		$share = $target['share'];
 		try {
-			$ok = $this->objectService->deleteObject(
+			$deleted = $this->objectService->deleteObject(
 				deletion: new ObjectDeletion(
 					uuid: $target['uuid'],
 					target: new ObjectFindTarget(register: $share->getRegister(), schema: $share->getSchema()),
@@ -621,7 +621,7 @@ class FederationController extends Controller {
 			return new JSONResponse(data: ['error' => 'Could not delete object'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		return new JSONResponse(data: ['deleted' => $ok]);
+		return new JSONResponse(data: ['deleted' => $deleted]);
 	}//end deleteObject()
 
 	/**
