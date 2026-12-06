@@ -113,3 +113,4 @@
 - 2026-12-06T11:30:17Z START OVERFLOW openregister/unit-test-coverage (Db direct calls) branch app-lane/or-x9/utc-db-direct
 - 2026-12-06T11:34:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13190 (92afe037; MagicCarriersDirectTest 8 tests: eight lib/Db helper methods no test called (column-name claims, DDL quoting, table-target log context, schema memo forgetLoads, search leaf scope/similarity, unprocessed uploads, facet labels); 3 mutations caught; 78 uncalled lib/Db methods left).
 - 2026-12-06T11:35:16Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13191 (35cbc538; DbRowShapesDirectTest: MagicRowMetadata::columns, RbacAccessCall::columns, RegisterJson::serialise; 2 mutations caught).
+- 2026-12-06T11:37:33Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13192 (c900b9c1; MagicFlaggedEncryptionDirectTest 3 tests: pass-through, refusal without handler, wrapper rows; mutation caught).
