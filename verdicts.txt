@@ -6691,3 +6691,6 @@
 12287 34b0b5a0ffcd88acbc08292fc6a430729a604e0b NOTE or-fix-7: APPROVE head merges clean with main 02c42826b7; main untouched in its files since 46a58e0612d green check; left per NO CHURN
 11917 e3c3d068f2254469a4eb59f2ed69a725c8302dd7 NOTE or-fix-7: APPROVE head merges clean with main 02c42826b7; main untouched in its files since 46a58e0612d green check; left per NO CHURN
 12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe NOTE or-fix-3: obsolete, main 02c42826 archived scoped-api-tokens with W.1 via tests/integration/openregister-token-row-condition (run-all token-row-condition); duplicate collection; commented, left open
+12491 5e8249aa37423b3a0866004098a5b76e250e4b4f NOTE or-fix-1: merges clean with main 02c42826b7 (main's new commits touch none of its files); merged: phpstan 0 errors, ViewPresentationService tests 29 green; APPROVE stands (NO CHURN)
+11916 4231467ba1281f177c36d953b537d8685451c361 NOTE or-fix-6: merges clean with main 02c42826b7; merged (incl. main's #12350 package bump): npm ci ok, jest src/views/register 171/171, eslint 0 errors; park is false, APPROVE stands (NO CHURN)
+12356 47ce252ca56183b03b060a7ff9db0f56a9e6ff95 NOTE or-fix-6: no file overlap with main 02c42826b7, merges clean; APPROVE stands, nothing to fix
