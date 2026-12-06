@@ -20,3 +20,4 @@
 - 2026-12-06T22:24:00Z MERGED openregister#13533 (coordinator). #13535 had a tasks.md conflict after the squash: main merged in, diff now only its 68 lib files, phpcs/php -l clean, mergeable; MERGE PLEASE stands. [skip ci]
 - 2026-12-06T22:24:19Z MERGED openregister#13535 (coordinator): BooleanArgumentFlag 170 -> 56. No open or-x14 PRs. [skip ci]
 - 2026-12-06T22:38:39Z RUN START or-x14 run 4; lease renewed 90. Next: BooleanArgumentFlag 56 left. [skip ci]
+- 2026-12-06T22:52:50Z PR openregister#13549 (branch app-lane/or-x14/legacy-quality-phpmd-5): BooleanArgumentFlag 56 -> 42. Merge refused -> MERGE PLEASE. [skip ci]
