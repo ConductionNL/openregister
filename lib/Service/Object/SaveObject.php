@@ -103,6 +103,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ReferenceFilterGuard;
 use OCA\OpenRegister\Service\Object\SaveObject\ReferenceValidator;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCallFrame;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveCallStack;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveHelperMemo;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveLookups;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectServices;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
@@ -233,11 +234,11 @@ class SaveObject implements SaveObjectInterface {
 	private ObjectVersionHandler $versionHandler;
 
 	/**
-	 * The saves in flight, for the cycle check on references; built on first use.
+	 * The helpers built on first use (reference checks, relation scan, defaults, orphan guard). Read it through memo().
 	 *
-	 * @var SaveCallStack|null
+	 * @var SaveHelperMemo|null
 	 */
-	private ?SaveCallStack $saveCalls = null;
+	private ?SaveHelperMemo $memo = null;
 
 	/**
 	 * Finds and keeps the schemas and registers of a save; built on first use.
@@ -262,20 +263,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @var array<string, array>
 	 */
 	private array $createdSubObjects = [];
-
-	/**
-	 * The reference existence check, built on first use.
-	 *
-	 * @var ReferenceExistence|null
-	 */
-	private ?ReferenceExistence $referenceExistence = null;
-
-	/**
-	 * The reference validator, built on first use.
-	 *
-	 * @var ReferenceValidator|null
-	 */
-	private ?ReferenceValidator $referenceValidator = null;
 
 	/**
 	 * How the most recently completed `saveObject()` actually resolved.
@@ -330,27 +317,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @var array<string, list<array{0: string[], 1: array}>>
 	 */
 	private array $pendingOrphans = [];
-
-	/**
-	 * Finds the relations in object data; built on first use.
-	 *
-	 * @var RelationScanner|null
-	 */
-	private ?RelationScanner $relationScanner = null;
-
-	/**
-	 * Applies the schema's defaults; built on first use.
-	 *
-	 * @var PropertyDefaults|null
-	 */
-	private ?PropertyDefaults $propertyDefaults = null;
-
-	/**
-	 * Decides whether orphan cleanup may delete a row; built on first use.
-	 *
-	 * @var OrphanDeletionGuard|null
-	 */
-	private ?OrphanDeletionGuard $orphanGuard = null;
 
 	/**
 	 * Runs a save that writes nested objects as one database transaction.
@@ -756,12 +722,21 @@ class SaveObject implements SaveObjectInterface {
 	}//end clearAllCaches()
 
 	/**
+	 * The helpers built on first use; a handler made without its constructor gets an empty memo.
+	 *
+	 * @return SaveHelperMemo The memo.
+	 */
+	private function memo(): SaveHelperMemo {
+		return $this->memo ??= new SaveHelperMemo();
+	}//end memo()
+
+	/**
 	 * The saves in flight on this handler.
 	 *
 	 * @return SaveCallStack
 	 */
 	private function saveCalls(): SaveCallStack {
-		return $this->saveCalls ??= new SaveCallStack();
+		return $this->memo()->saveCalls ??= new SaveCallStack();
 	}//end saveCalls()
 
 	/**
@@ -875,7 +850,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return RelationScanner
 	 */
 	private function relationScanner(): RelationScanner {
-		return $this->relationScanner ??= new RelationScanner(urls: $this->urlGenerator);
+		return $this->memo()->relationScanner ??= new RelationScanner(urls: $this->urlGenerator);
 	}//end relationScanner()
 
 	/**
@@ -884,7 +859,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return PropertyDefaults
 	 */
 	private function propertyDefaults(): PropertyDefaults {
-		return $this->propertyDefaults ??= new PropertyDefaults(hydration: $this->properties->metaHydrationHandler, urls: $this->urlGenerator);
+		return $this->memo()->propertyDefaults ??= new PropertyDefaults(hydration: $this->properties->metaHydrationHandler, urls: $this->urlGenerator);
 	}//end propertyDefaults()
 
 	/**
@@ -893,7 +868,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return ReferenceExistence
 	 */
 	private function referenceExistence(): ReferenceExistence {
-		return $this->referenceExistence ??= new ReferenceExistence(
+		return $this->memo()->referenceExistence ??= new ReferenceExistence(
 			lookups: $this->lookups(),
 			saveCalls: $this->saveCalls(),
 			mapper: $this->unifiedObjectMapper,
@@ -907,7 +882,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @return ReferenceValidator
 	 */
 	private function referenceValidator(): ReferenceValidator {
-		return $this->referenceValidator ??= new ReferenceValidator(
+		return $this->memo()->referenceValidator ??= new ReferenceValidator(
 			existence: $this->referenceExistence(),
 			filter: new ReferenceFilterGuard(lookups: $this->lookups(), mapper: $this->unifiedObjectMapper),
 			events: new ReferenceEvents(dispatcher: $this->eventDispatcher, logger: $this->logger),
@@ -2038,14 +2013,14 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		$this->orphanGuard ??= new OrphanDeletionGuard(
+		$guard = $this->memo()->orphanGuard ??= new OrphanDeletionGuard(
 			objectMapper: $this->objectEntityMapper,
 			permissionHandler: $this->permissionHandler,
 			userSession: $this->userSession,
 			container: $this->runtime->container
 		);
 
-		return $this->orphanGuard->allows(row: $orphan, table: new RegisterSchema(register: $scope['register'], schema: $scope['schema']));
+		return $guard->allows(row: $orphan, table: new RegisterSchema(register: $scope['register'], schema: $scope['schema']));
 	}//end orphanMayBeDeleted()
 
 	/**
