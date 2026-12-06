@@ -101,3 +101,4 @@
 - 2026-12-06T08:12:20Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12961 (327f031e; OoxmlPackageDirectTest 10 tests: sanitiser package part storage, removeRelationships, isReferenced, removeTree; it found the root _rels/.rels gap that #12949 fixed the same hour, test fails without that fix)
 - 2026-12-06T08:13:23Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12965 (a673d054; TaskVtodoDocumentEditTest 7 tests: taskOf/withChanges/withStatus direct, mutation-checked)
 - 2026-12-06T08:14:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12967 (049971e7; BrokeredKeysDirectTest 8 tests: provider check, removal with partial failures, decode refusals; mutation-checked)
+- 2026-12-06T08:15:44Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12970 (d14868b8; SchemaTeardownGuardDirectTest 6 tests: orphaned-table counts fail closed, forced-teardown audit line; mutation-checked)
