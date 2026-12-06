@@ -135,3 +135,4 @@
 - 2026-12-06T09:48:02Z MERGED OVERFLOW nextcloud-vue#3093 (by the coordinator): retention-board-facts-and-sections archived on development. #3068 still open.
 - 2026-12-06T09:48:54Z #3068 development merged in again (spec union), MERGE PLEASE re-queued.
 - 2026-12-06T09:59:34Z OVERFLOW run start
+- 2026-12-06T10:01:02Z START OVERFLOW nextcloud-vue archive first-content-frame-after-attach + manifest-failure-verdict-remembered + task-inbox-counts-in-one-request (all tasks ticked on development) branch app-lane/pipelinq/ncvue-archive-ticked-trio
