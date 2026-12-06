@@ -89,3 +89,5 @@ DONE
 - 2026-12-06T20:36:47Z MERGED (coordinator 20:36Z) dossiq#8575. Every PR of this lane's overflow runs is merged; none open, no leases held.
 - 2026-12-06T20:37:21Z START OVERFLOW shillinq/count-nouns-word-forms pass 2 (invoice hour lines) branch app-lane/integriq-4/count-nouns-word-forms-shillinq-2 (lease overflow-shillinq-count-nouns-word-forms-2)
 - 2026-12-06T20:37:21Z PR OVERFLOW shillinq#3644 (local green; MERGE PLEASE queued).
+- 2026-12-06T20:39:56Z START OVERFLOW decidiq/count-nouns-word-forms pass 2 (member import) branch app-lane/integriq-4/count-nouns-word-forms-decidiq-2 (lease overflow-decidiq-count-nouns-word-forms-2)
+- 2026-12-06T20:39:56Z PR OVERFLOW decidiq#2749 (local green; MERGE PLEASE queued). Left in decidiq: '{count} attendees × {rate}/h', '{decided} of {total} stages decided', '{filled} seats filled', '{count} findings', '{count} pages, {date}', '{states} states, {transitions} transitions'. stackiq candidates seen: ReviewsPanel '{count} reviews', SyncStatusView 'Every {hours} hours' / '{processed} of {total} items', IntegrationsOverview 'Checked {count} integrations.'.
