@@ -218,3 +218,4 @@
 - 2026-12-06T12:10:39Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13244 (547964ec; branch app-lane/or-x10/utc-error-branches-3): NotificationTriggerMatcherNoteVisibilityTest (10); 4/6 mutations, 2 equivalent. [skip ci]
 - 2026-12-06T12:11:36Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13245 (1a6d2cbc; branch app-lane/or-x10/utc-error-branches-4): NoteTriggerContextFallbacksTest (6); 5/6 mutations, 1 equivalent. [skip ci]
 - 2026-12-06T12:13:06Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13246 (3a6ce582; branch app-lane/or-x10/utc-error-branches-5): ChunkRelationCarryOverMatchingTest (7, its live test skips without installed OR); 8/9 mutations, 1 equivalent. [skip ci]
+- 2026-12-06T12:14:01Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#13247 (559942e2; branch app-lane/or-x10/utc-error-branches-6): ChunkTextMatcherEdgesTest (2); 4/4 mutations. [skip ci]
