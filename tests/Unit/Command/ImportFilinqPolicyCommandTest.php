@@ -32,12 +32,18 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\RedactionPolicy\FilinqPolicyImporter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(ImportFilinqPolicyCommand::class)]
 #[CoversClass(FilinqPolicyImporter::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class ImportFilinqPolicyCommandTest extends TestCase {
 
 	/**

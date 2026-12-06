@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  * language resolution (with the fallback flag) and the request-scoped setters.
  *
  * @covers \OCA\OpenRegister\Service\LanguageService
+ * @uses \OCA\OpenRegister\Service\AcceptLanguageHeader
  */
 final class LanguageServiceGoldenTest extends TestCase {
 

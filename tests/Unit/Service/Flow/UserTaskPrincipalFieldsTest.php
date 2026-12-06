@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
  */
 final class UserTaskPrincipalFieldsTest extends TestCase {
 

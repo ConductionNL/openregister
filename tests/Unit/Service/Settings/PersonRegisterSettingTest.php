@@ -33,6 +33,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(PersonRegisterSource::class)]
 #[UsesClass(CapacityPolicy::class)]
 #[UsesClass(OfficialsSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
 class PersonRegisterSettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

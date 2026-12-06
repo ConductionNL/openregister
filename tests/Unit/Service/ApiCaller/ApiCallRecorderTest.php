@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * @uses \OCA\OpenRegister\Db\ApiCallKeys
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
+ * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
  */
 class ApiCallRecorderTest extends TestCase {
 

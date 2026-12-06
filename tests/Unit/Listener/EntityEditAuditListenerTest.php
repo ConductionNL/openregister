@@ -50,6 +50,12 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Event\AbstractRegisterEvent
  * @uses   \OCA\OpenRegister\Event\SchemaUpdatedEvent
  * @uses   \OCA\OpenRegister\Event\RegisterUpdatedEvent
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Db\Register\RegisterJson
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Event\AbstractOrganisationEvent
+ * @uses \OCA\OpenRegister\Event\OrganisationUpdatedEvent
+ * @uses \OCA\OpenRegister\Search\Db\View
  */
 final class EntityEditAuditListenerTest extends TestCase {
 

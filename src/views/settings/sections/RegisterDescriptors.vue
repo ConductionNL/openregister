@@ -5,7 +5,7 @@
 		:description="
 			t(
 				'openregister',
-				'Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app\'s version stops changing that import never runs again, and a failed one is only written to the log — so a register can be missing on a instance that otherwise looks healthy. This is where you can see which ones landed.',
+				'Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app\'s version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.',
 			)
 		">
 		<div class="descriptors">

@@ -129,6 +129,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\BackgroundJob\JobRuntime
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	/** @var array<string, string> OpenRegister's own app config for the marks. */

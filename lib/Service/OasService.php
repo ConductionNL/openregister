@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasByKeyPaths;
 use OCA\OpenRegister\Service\Oas\OasExtendedTypes;
 use OCA\OpenRegister\Service\Oas\OasIssue;
+use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Oas\OasPropertySanitizer;
@@ -396,6 +397,7 @@ class OasService implements OasServiceInterface {
 	 * @param PropertyRbacHandlerInterface|null $propertyRbac Withholds a property the caller may not read. Nullable and
 	 *                                               last so no construction site shifts; absent, a governed
 	 *                                               property is withheld, which is the safe direction.
+	 * @param OasMetaSchemaCheck|null $metaSchemaCheck Remembers the meta-schema verdict per document; null judges every time.
 	 */
 	public function __construct(
 		OasSources $sources,
@@ -404,6 +406,8 @@ class OasService implements OasServiceInterface {
 		// container always supplies it; null happens only in a hand-built test,
 		// and then a GOVERNED property is withheld, which is the safe direction.
 		?PropertyRbacHandlerInterface $propertyRbac = null,
+		// Remembers the meta-schema verdict per document; null judges every time.
+		private readonly ?OasMetaSchemaCheck $metaSchemaCheck = null,
 	) {
 		$this->registerMapper = $sources->registerMapper;
 		$this->schemaMapper = $sources->schemaMapper;
@@ -1736,10 +1740,13 @@ class OasService implements OasServiceInterface {
 	 * @param array<string, mixed> $meta      The meta-schema.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/oas-validation/spec.md#requirement-performance-impact-of-validation
 	 */
 	private function runMetaSchemaValidation(OasRequestValidator $validator, array $meta): void {
 		try {
-			$this->reportMetaSchemaErrors(errors: $validator->validate(body: $this->oas, schema: $meta));
+			$errors = $this->metaSchemaCheck?->errors(validator: $validator, oas: $this->oas, meta: $meta);
+			$this->reportMetaSchemaErrors(errors: ($errors ?? $validator->validate(body: $this->oas, schema: $meta)));
 		} catch (\Throwable $e) {
 			// Validator errors MUST NOT block OAS generation — log and move on.
 			$this->logger?->warning(

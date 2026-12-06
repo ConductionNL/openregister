@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 /**
  * @covers \OCA\OpenRegister\Capabilities\SearchScopesCapability
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  *
  * @spec openspec/specs/unified-search-provider/spec.md
  */

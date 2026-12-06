@@ -88,7 +88,7 @@ exports[`push notifications section renders not installed, configured 1`] = `
 <div class="push-status__badge">
 <x-alertcircle size="20">
 </x-alertcircle>
-<span>t:Realtime push not available — the notify_push app is not installed</span>
+<span>t:Realtime push not available: the notify_push app is not installed</span>
 </div>
 <p class="push-status__hint">t:Install the notify_push app from the Nextcloud App Store to enable real-time updates.<a href="https://apps.nextcloud.com/apps/notify_push" target="_blank" rel="noopener noreferrer" class="push-status__link">t:Open Nextcloud App Store</a>
 </p>

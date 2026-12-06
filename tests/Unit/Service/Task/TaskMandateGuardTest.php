@@ -52,6 +52,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Schema
  * @uses \OCA\OpenRegister\Service\Object\ProvenanceRequest
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class TaskMandateGuardTest extends TestCase {
 

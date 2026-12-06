@@ -53,6 +53,10 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\Schema\PropertyAuthorization
  * @uses \OCA\OpenRegister\Service\OasSources
  * @uses \OCA\OpenRegister\Service\Oas\OasIssue
+ * @uses \OCA\OpenRegister\Service\Oas\OasByKeyPaths
+ * @uses \OCA\OpenRegister\Service\Oas\OasExtendedTypes
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaCatalogue
+ * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  */
 class OasServiceCreateOasGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/oas-create-oas-golden.json';

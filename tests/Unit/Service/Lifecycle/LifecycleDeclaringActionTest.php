@@ -23,6 +23,8 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
+ * @uses \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
+ * @uses \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
  */
 final class LifecycleDeclaringActionTest extends TestCase {
 

@@ -128,6 +128,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetCasePlansTest extends ExampleSetTestCase {
 	/**

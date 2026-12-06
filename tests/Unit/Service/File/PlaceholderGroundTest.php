@@ -95,6 +95,9 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\File\FileServicePlatform
  * @uses   \OCA\OpenRegister\Service\File\FileStorageHandlers
  * @uses   \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  */
 class PlaceholderGroundTest extends TestCase {
 

@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\SearchRegistrar
  * @uses \OCA\OpenRegister\Notifications\NotificationsWiring
  * @uses \OCA\OpenRegister\Search\SearchWiring
+ * @uses \OCA\OpenRegister\Db\DbRegistrar
  */
 class HubInterfaceBindingsTest extends TestCase {
 

@@ -210,6 +210,25 @@ jobs:
             OPENREGISTER_TEST_NC_ROOT=/var/www/html php vendor/bin/phpunit -c phpunit.xml --no-coverage --colors=never tests/Unit
           '
 
+      - name: Load PCOV for server coverage
+        # Measures which lib/ lines the Newman suite reaches. Loaded after the
+        # unit suite so that run is unchanged. collect.php (auto_prepend_file)
+        # writes each web request's executed lines to /tmp/or-coverage; it does
+        # nothing on the CLI. continue-on-error: a failed PCOV build costs the
+        # coverage report, never the API suite.
+        continue-on-error: true
+        run: |
+          docker exec -u root nextcloud bash -lc '
+            set -e
+            apt-get install -y -qq --no-install-recommends $PHPIZE_DEPS > /dev/null
+            pecl install pcov > /dev/null
+            docker-php-ext-enable pcov
+            printf "pcov.enabled=1\npcov.directory=/var/www/html/custom_apps/openregister/lib\nauto_prepend_file=/var/www/html/custom_apps/openregister/tests/newman/coverage/collect.php\n" > /usr/local/etc/php/conf.d/zz-openregister-coverage.ini
+            install -d -o www-data -g www-data /tmp/or-coverage
+            apache2ctl -k graceful
+          '
+          docker exec nextcloud php -r 'exit(extension_loaded("pcov") ? 0 : 1);'
+
       - name: Wait for openregister API to respond
         run: |
           # app:enable returns before the magic-mapping repair step + PHP-FPM
@@ -296,6 +315,21 @@ jobs:
             --env-var base_url=http://localhost:8080 \
             --env-var admin_user=admin \
             --env-var admin_password=admin
+
+      - name: Server coverage report
+        # Merges the per-request files into clover.xml and a summary, with the
+        # phpunit/php-code-coverage of the unit suite's dev install in /tmp/ortest.
+        # Lands in tests/newman/reports/coverage/, uploaded with the reports.
+        if: always()
+        continue-on-error: true
+        run: |
+          docker exec -u www-data nextcloud php -d pcov.enabled=0 -d memory_limit=2G \
+            /var/www/html/custom_apps/openregister/tests/newman/coverage/report.php \
+            /tmp/ortest/vendor/autoload.php /tmp/or-coverage \
+            /var/www/html/custom_apps/openregister/lib /tmp/or-coverage-report
+          mkdir -p tests/newman/reports/coverage
+          docker cp nextcloud:/tmp/or-coverage-report/. tests/newman/reports/coverage/
+          { echo '### Server coverage of the Newman run'; echo '```'; cat tests/newman/reports/coverage/summary.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Newman reports
         if: always()

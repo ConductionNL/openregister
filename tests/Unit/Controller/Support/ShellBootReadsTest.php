@@ -93,6 +93,10 @@ class ShellBootReadsTest extends TestCase {
 	 * @param array<string, string> $stored Stored key => value.
 	 */
 	private function storedPreferences(array $stored): void {
+		// IConfig::getUserKeys has no return type, so an unstubbed mock answers null.
+		$this->config->method('getUserKeys')->willReturnCallback(
+			static fn (string $uid, string $app) => ($app === 'openregister' ? array_keys($stored) : [])
+		);
 		$this->config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, $default = '') => ($app === 'openregister' ? ($stored[$key] ?? $default) : $default)
 		);
@@ -122,6 +126,46 @@ class ShellBootReadsTest extends TestCase {
 		$this->reads()->provide();
 
 		$this->assertSame(['seen' => null, 'progress' => null], $this->provided['walkthrough_preferences']);
+	}
+
+	/**
+	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 */
+	public function testAUserPageCarriesEveryStoredPreferenceUnderItsStoredKey(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences(['pref_columnsregisters' => '{"columns":["title"],"pinned":1}', 'pref_cnlandingpage' => '"Schemas"', 'some_other_setting' => 'x', 'pref_' => 'y']);
+
+		$this->reads()->provide();
+
+		$this->assertEquals(
+			['values' => (object) ['columnsregisters' => '{"columns":["title"],"pinned":1}', 'cnlandingpage' => '"Schemas"']],
+			$this->provided['user_preferences']
+		);
+	}
+
+	/**
+	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 */
+	public function testAReaderWithoutPreferencesGetsAnEmptyObjectSoEveryKeyReadsAsUnset(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences([]);
+
+		$this->reads()->provide();
+
+		$this->assertSame('{"values":{}}', json_encode($this->provided['user_preferences']));
+	}
+
+	/**
+	 * @spec openspec/changes/user-preferences-in-the-page/specs/apphost-boilerplate/spec.md#requirement-an-app-page-carries-the-readers-preferences
+	 */
+	public function testPreferencesPastTheSizeCapAreLeftOutSoTheAppAsksForEach(): void {
+		$this->signIn('pieter', false);
+		$this->storedPreferences(['pref_notepad' => str_repeat('a', ShellBootReads::PREFERENCES_MAX_BYTES), 'pref_columnsregisters' => '{}']);
+
+		$this->reads()->provide();
+
+		$this->assertArrayNotHasKey('user_preferences', $this->provided);
+		$this->assertArrayHasKey('walkthrough_preferences', $this->provided);
 	}
 
 	public function testANonAdminPageLeavesTheAdminOnlySetupStatusOut(): void {
@@ -199,7 +243,7 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new UiController('openregister', $this->createMock(IRequest::class), $this->reads()))->registers();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences', 'setup_status'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences', 'setup_status'], array_keys($this->provided));
 	}
 
 	public function testTheSpaRenderWithoutReadsStillRenders(): void {
@@ -221,6 +265,6 @@ class ShellBootReadsTest extends TestCase {
 		$response = (new DashboardController($this->createMock(IRequest::class), $services))->page();
 
 		$this->assertSame('index', $response->getTemplateName());
-		$this->assertSame(['walkthrough_preferences'], array_keys($this->provided));
+		$this->assertSame(['walkthrough_preferences', 'user_preferences'], array_keys($this->provided));
 	}
 }

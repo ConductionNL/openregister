@@ -80,6 +80,9 @@ use ReflectionProperty;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/changes/create-over-taken-identifier-runs-update-path/specs/object-lifecycle/spec.md
  */

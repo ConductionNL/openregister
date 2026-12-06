@@ -78,6 +78,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Anonymisation\ProbeResult
  * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
  * @uses \OCA\OpenRegister\Db\TypedFieldsJson
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  */
 class AnonymisationLogVersionTest extends TestCase {
 

@@ -46,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\Integration\ExternalRegisterLookup
  * @uses \OCA\OpenRegister\Service\Integration\ExternalRegisterDegrade
  * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
+ * @uses \OCA\OpenRegister\Service\Object\SchemaReadCheck
  */
 final class ExternalRegisterLookupTest extends TestCase {
 

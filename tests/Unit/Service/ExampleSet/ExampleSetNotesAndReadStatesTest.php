@@ -132,6 +132,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
+ * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  */
 class ExampleSetNotesAndReadStatesTest extends ExampleSetTestCase {
 	/**

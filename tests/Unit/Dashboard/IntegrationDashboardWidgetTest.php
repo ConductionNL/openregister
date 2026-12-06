@@ -18,11 +18,14 @@ namespace OCA\OpenRegister\Tests\Unit\Dashboard;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Dashboard\IntegrationDashboardWidget;
+use OCA\OpenRegister\Service\ScriptManifestLoader;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use OCP\Util;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 class IntegrationDashboardWidgetTest extends TestCase
 {
@@ -77,5 +80,26 @@ class IntegrationDashboardWidgetTest extends TestCase
             ->willReturn('https://nc/apps/openregister/');
 
         self::assertSame('https://nc/apps/openregister/', $this->widget($urls)->getUrl());
+    }
+
+    public function testLoadingAddsTheUserDashboardEntryScripts(): void
+    {
+        $scripts = new ReflectionProperty(Util::class, 'scripts');
+        $before  = $scripts->getValue();
+
+        try {
+            $this->widget()->load();
+            $after = $scripts->getValue();
+        } finally {
+            $scripts->setValue(null, $before);
+        }
+
+        $chunks   = ScriptManifestLoader::resolveEntryScripts('openregister', 'userDashboard') ?? ['openregister-user-dashboard'];
+        $expected = array_map(static fn (string $chunk): string => 'openregister/js/'.$chunk, $chunks);
+        $added    = array_slice($after['openregister'] ?? [], count($before['openregister'] ?? []));
+        // Util also queues the app's translations the first time; only the bundle scripts matter here.
+        $added = array_values(array_filter($added, static fn (string $path): bool => str_starts_with($path, 'openregister/js/')));
+
+        self::assertSame($expected, $added);
     }
 }

@@ -41,6 +41,7 @@ use ReflectionNamedType;
  * The Notifications interface names only Kernel types; the entity still passes and renders the same notice.
  *
  * @covers \OCA\OpenRegister\Service\NotificationService
+ * @uses \OCA\OpenRegister\Service\ConfigurationUpdateNotice
  */
 final class NotificationServiceConfigurationContractTest extends TestCase {
 

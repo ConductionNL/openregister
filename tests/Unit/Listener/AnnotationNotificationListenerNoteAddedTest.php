@@ -25,6 +25,12 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Listener\AnnotationNotificationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Event\ObjectNoteAddedEvent
+ * @uses \OCA\OpenRegister\Listener\NotificationTrigger
  */
 class AnnotationNotificationListenerNoteAddedTest extends TestCase {
 	private AnnotationNotificationDispatcher&MockObject $dispatcher;

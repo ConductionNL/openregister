@@ -58,6 +58,9 @@ use OCP\ICacheFactory;
  * @uses \OCA\OpenRegister\Service\WritePhaseProbe
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
+ * @uses \OCA\OpenRegister\Db\RequestIdentityMap
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
  */
 class SchemaMapperScopedRowCacheTest extends TestCase {
 	use RecordingQueryBuilderTrait;

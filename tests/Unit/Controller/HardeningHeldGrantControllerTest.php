@@ -16,8 +16,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaAccessChangeLogInterface;
+use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
@@ -129,7 +128,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			}
 		);
 
-		$registerLog = $this->createMock(RegisterAccessChangeLogInterface::class);
+		$registerLog = $this->createMock(AuthorizationAuditService::class);
 		$registerLog->method('recordRegisterChange')->willReturnCallback(
 			function (): void {
 				$this->logged++;
@@ -145,7 +144,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			schemas: $this->createMock(SchemaMapperInterface::class),
 			registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
 			registerLog: $registerLog,
-			schemaLog: $this->createMock(SchemaAccessChangeLogInterface::class),
+			schemaLog: $this->createMock(AuthorizationAuditService::class),
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()

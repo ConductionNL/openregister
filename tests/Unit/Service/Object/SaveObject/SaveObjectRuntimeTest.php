@@ -31,6 +31,8 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunContext
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunFrame
  */
 class SaveObjectRuntimeTest extends TestCase {
 

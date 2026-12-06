@@ -43,6 +43,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -53,6 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(IndexReconciliationProbes::class)]
 #[CoversClass(ConsistencyCheckService::class)]
 #[CoversClass(ConsistencyRepairService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Operations\OperatorAct::class)]
 final class IndexReconciliationTest extends TestCase {
 
 	/** @var array<int, list<string>> The calls each built query received, in order. */

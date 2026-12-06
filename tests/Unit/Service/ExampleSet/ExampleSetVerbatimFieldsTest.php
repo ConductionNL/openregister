@@ -108,6 +108,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ObjectCheck
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetVerbatimFieldsTest extends ExampleSetTestCase {
 	/**

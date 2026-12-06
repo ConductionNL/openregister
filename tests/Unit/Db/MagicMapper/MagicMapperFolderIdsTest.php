@@ -82,6 +82,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\SchemaCatalog
  * @uses \OCA\OpenRegister\Service\Query\RelatedRowLookups
  * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Db\CatalogueScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  */
 class MagicMapperFolderIdsTest extends TestCase {
 

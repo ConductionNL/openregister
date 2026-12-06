@@ -38,6 +38,12 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Search\Listener\ObjectMetricsListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
+ * @uses \OCA\OpenRegister\Search\Service\MetricOutcome
+ * @uses \OCA\OpenRegister\Search\Service\MetricRecord
+ * @uses \OCA\OpenRegister\Search\Service\MetricSubject
  */
 final class ObjectMetricsListenerBranchesTest extends TestCase {
 

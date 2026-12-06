@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
@@ -60,7 +62,7 @@ class ViewPresentationServiceTest extends TestCase {
 
 		$this->service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,
-			objectService: $this->objectService,
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 			logger: $this->logger
 		);
 	}//end setUp()
@@ -121,7 +123,7 @@ class ViewPresentationServiceTest extends TestCase {
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 		$service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,
-			objectService: $this->objectService,
+			container: new OneServiceContainer(ObjectOperationsInterface::class, $this->objectService),
 			logger: $this->logger,
 			propertyRbac: $propertyRbac
 		);
@@ -441,4 +443,23 @@ class ViewPresentationServiceTest extends TestCase {
 
 		$this->assertCount(1, $result['objects']);
 	}//end testGetCalendarObjectsCollapsesAnEntityAndItsRenderedArrayForm()
+
+	/**
+	 * Building the service resolves nothing: GET /api/views builds it on every
+	 * OpenRegister page, and only a board or calendar read needs the object service.
+	 *
+	 * @return void
+	 */
+	public function testBuildingTheServiceDoesNotResolveTheObjectService(): void {
+		$container = $this->createMock(originalClassName: \Psr\Container\ContainerInterface::class);
+		$container->expects($this->never())->method('get');
+
+		$service = new ViewPresentationService(
+			schemaMapper: $this->schemaMapper,
+			container: $container,
+			logger: $this->logger
+		);
+
+		$this->assertInstanceOf(expected: ViewPresentationService::class, actual: $service);
+	}//end testBuildingTheServiceDoesNotResolveTheObjectService()
 }//end class

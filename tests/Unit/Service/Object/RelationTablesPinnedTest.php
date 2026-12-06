@@ -33,6 +33,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Object\RelationTables
+ * @uses \OCA\OpenRegister\Service\Object\RelationLookup
  */
 final class RelationTablesPinnedTest extends TestCase {
 

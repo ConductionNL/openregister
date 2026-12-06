@@ -24,6 +24,18 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Listener\ListenerBootstrap
+ * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
+ * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
+ * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\ListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
+ * @uses \OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar
+ * @uses \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
+ * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
+ * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
+ * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
  */
 final class ListenerBootstrapTest extends TestCase {
 

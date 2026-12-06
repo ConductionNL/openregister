@@ -106,7 +106,7 @@ async function switchPush(client, checked) {
 function clientLoadingMessage(vm) {
 	return vm.t(
 		'openregister',
-		'Browser notification client is still loading — please try again in a moment.',
+		'Browser notification client is still loading. Please try again in a moment.',
 	)
 }
 

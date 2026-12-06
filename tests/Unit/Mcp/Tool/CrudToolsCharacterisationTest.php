@@ -80,6 +80,11 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeSet
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateApplicationCommand
  * @uses \OCA\OpenRegister\Mcp\Tool\CreateSchemaCommand
+ * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
+ * @uses \OCA\OpenRegister\Contract\ObjectSaveOptions
+ * @uses \OCA\OpenRegister\Contract\SaveActor
+ * @uses \OCA\OpenRegister\Contract\SavePolicy
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 class CrudToolsCharacterisationTest extends TestCase
 {

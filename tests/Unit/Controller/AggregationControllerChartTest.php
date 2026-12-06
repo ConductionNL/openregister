@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
  * @uses   \OCA\OpenRegister\Support\UnknownFilterKeys
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class AggregationControllerChartTest extends TestCase {
 

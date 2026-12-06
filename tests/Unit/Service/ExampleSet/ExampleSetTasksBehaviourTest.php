@@ -44,6 +44,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  */
 class ExampleSetTasksBehaviourTest extends TestCase {
 

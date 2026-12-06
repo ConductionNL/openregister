@@ -67,6 +67,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(AuditEntryWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditEntryRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SettingsChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 final class AuditCategoryBackfillTest extends TestCase {
 
 	/**

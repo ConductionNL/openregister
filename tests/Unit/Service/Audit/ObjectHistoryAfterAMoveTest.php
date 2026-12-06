@@ -11,6 +11,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions and mock builders.
+
+use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -62,6 +65,43 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 	}//end testTheRouteAddressDoesNotNarrowTheHistory()
 
 	/**
+	 * The scoped list's reader path checks the object without its `read` audit entry; the history tab keeps its own check.
+	 *
+	 * @return void
+	 */
+	public function testReaderEntriesChecksAccessWithoutLoggingARead(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('u-1');
+		$object->setRegister('5');
+		$object->setSchema('7');
+
+		$schema = new Schema();
+		$schema->setId(7);
+		$access = $this->createMock(ObjectReadAccess::class);
+		$access->expects($this->once())->method('readableUnlogged')->with('5', '7', 'u-1')->willReturn($object);
+		$access->expects($this->never())->method('readable');
+		$access->expects($this->never())->method('readableOrAmbiguous');
+		$access->method('schemaOf')->willReturn($schema);
+
+		$register = new Register();
+		$register->setId(5);
+		$registers = $this->createMock(RegisterMapper::class);
+		$registers->method('find')->willReturn($register);
+
+		$redactor = $this->createMock(HistoryEntryRedactor::class);
+		$redactor->method('redact')->willReturn([['id' => 1]]);
+
+		$history = new ObjectHistoryForReaders(
+			$access,
+			new ObjectHistoryServices($this->createMock(AuditTrailMapper::class), $redactor, $registers),
+			$this->createMock(PurposeGuard::class),
+			$this->createMock(ReadEventVisibility::class)
+		);
+
+		$this->assertSame([['id' => 1]], $history->readerEntries(located: $object, rows: [new AuditTrail()]));
+	}//end testReaderEntriesChecksAccessWithoutLoggingARead()
+
+	/**
 	 * The reader path over one readable object.
 	 *
 	 * @param AuditTrailMapper $audit The audit trail.
@@ -78,7 +118,7 @@ final class ObjectHistoryAfterAMoveTest extends TestCase {
 		$schema->setId(7);
 		$access = $this->createMock(ObjectReadAccess::class);
 		$access->method('readableOrAmbiguous')->willReturn($object);
-		$access->method('readable')->willReturn($object);
+		$access->method('readableUnlogged')->willReturn($object);
 		$access->method('schemaOf')->willReturn($schema);
 
 		$register = new Register();

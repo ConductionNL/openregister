@@ -122,6 +122,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RecordLedger
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 	/**

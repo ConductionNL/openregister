@@ -72,6 +72,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(SaveActor::class)]
 #[UsesClass(SavePolicy::class)]
 #[UsesClass(StoredEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class AccessLinkReaderEdgeTest extends TestCase {
 
 	/** @var ObjectService&MockObject */

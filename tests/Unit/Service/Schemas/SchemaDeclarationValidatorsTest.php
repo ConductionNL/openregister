@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * SchemaDeclarationValidators.
  *
  * @covers \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
+ * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
+ * @uses \OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration
  */
 class SchemaDeclarationValidatorsTest extends TestCase {
 

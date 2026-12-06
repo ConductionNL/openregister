@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Handoff\HandoffKindBinding
  * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntryScope
  * @covers \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Service\Relation\RelationEndpoint
  */
 final class RunDescriptionAndBindingObjectsTest extends TestCase {
 

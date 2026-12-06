@@ -34,6 +34,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
  */
 class AccessLinkUseRecorderTest extends TestCase {
 

@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
  * @uses \OCA\OpenRegister\Service\Object\UniqueFieldScope
  * @uses \OCA\OpenRegister\Service\OrganisationContext
  * @uses \OCA\OpenRegister\Service\SystemOperationContext
+ * @uses \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
  */
 class ValidateObjectWriteConstraintsGoldenTest extends TestCase {
 

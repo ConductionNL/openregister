@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(PublishedFileChangedException::class)]
 #[UsesClass(PublishedDigestService::class)]
 #[UsesClass(FileDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
 class PublishedDigestReadTest extends TestCase {
 
 	private const BYTES = 'the published decision';

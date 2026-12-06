@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\Aggregation\AggregationCache
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot
  */
 final class AggregationCacheScopeAndEvictTest extends TestCase {
 

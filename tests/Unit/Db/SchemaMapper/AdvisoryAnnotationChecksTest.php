@@ -56,6 +56,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationJoinAnnotationValidator
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaAggregationValidator
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationRule
+ * @uses \OCA\OpenRegister\Listener\SchemaDeclarationChecksListener
+ * @uses \OCA\OpenRegister\Search\Listener\AggregationDeclarationCheckListener
  */
 final class AdvisoryAnnotationChecksTest extends TestCase {
 	/**

@@ -127,6 +127,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\ProtectedPropertyRead
  * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
  * @uses   \OCA\OpenRegister\Service\SchemaProperty
+ * @uses \OCA\OpenRegister\Service\Audit\ReadableTrailBatch
+ * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
  */
 class ExplicitRevealAuditTrailTest extends TestCase {
 
@@ -314,7 +316,7 @@ class ExplicitRevealAuditTrailTest extends TestCase {
 		$objects = $this->createMock(MagicMapper::class);
 		$objects->method('findMultipleAcrossAllMagicTables')->willReturn([$object]);
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($object);
+		$access->method('readableUnlogged')->willReturn($object);
 		$access->method('schemaOf')->willReturn($this->personSchema());
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn(new Register());

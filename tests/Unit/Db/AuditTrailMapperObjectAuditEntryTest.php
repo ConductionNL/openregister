@@ -41,6 +41,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
  * @uses   \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
  * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 final class AuditTrailMapperObjectAuditEntryTest extends TestCase {
 

@@ -30,6 +30,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FileSettingsHandler::class)]
 #[CoversClass(OfficialsSource::class)]
 #[UsesClass(CapacityPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ArchiveBounds::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\EntityPatternSetSetting::class)]
 class CapacityPolicySettingTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

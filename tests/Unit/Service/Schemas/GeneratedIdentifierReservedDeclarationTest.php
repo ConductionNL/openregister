@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration
  * @uses   \OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException
+ * @uses \OCA\OpenRegister\Service\Schemas\PropertyVocabularyException
  */
 final class GeneratedIdentifierReservedDeclarationTest extends TestCase {
 

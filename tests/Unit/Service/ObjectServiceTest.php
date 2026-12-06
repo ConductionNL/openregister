@@ -2027,22 +2027,6 @@ class ObjectServiceTest extends TestCase {
 		}
 	}
 
-	// ── 39. vectorization methods — disabled ────────────────────────────
-
-	public function testVectorizeBatchObjectsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->vectorizeBatchObjects();
-	}
-
-	public function testGetVectorizationStatisticsThrowsDisabledException(): void {
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage('Vectorization temporarily disabled');
-
-		$this->service->getVectorizationStatistics();
-	}
-
 	// ── 41. mergeObjects delegation ─────────────────────────────────────
 
 	public function testMergeObjectsDelegatesToMergeHandler(): void {

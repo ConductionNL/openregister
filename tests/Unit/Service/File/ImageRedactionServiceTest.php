@@ -67,6 +67,8 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Db\Chunk
  * @uses   \OCA\OpenRegister\Db\GdprEntity
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
+ * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
  */
 final class ImageRedactionServiceTest extends TestCase {
 

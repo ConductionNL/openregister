@@ -40,6 +40,9 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\FormsAppRows
  * @covers \OCA\OpenRegister\Service\Consumer\ConsumerGrantListing
  * @covers \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Db\Consumer
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class ErasureFormsConsumerAndCodeObjectsTest extends TestCase {
 

@@ -23,6 +23,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Search\Service\ObjectVectorizer
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
  */
 class ObjectVectorizerTest extends TestCase {
 

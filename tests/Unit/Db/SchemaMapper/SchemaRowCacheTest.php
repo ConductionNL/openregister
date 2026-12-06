@@ -32,6 +32,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SchemaRowCacheTest extends TestCase {
 	private const ROW = ['id' => 7, 'uuid' => 'u7', 'slug' => 'seven', 'updated' => '2026-11-16 10:00:00', 'properties' => '{"a":{}}'];

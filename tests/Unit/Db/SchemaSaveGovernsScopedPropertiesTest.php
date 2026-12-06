@@ -58,6 +58,9 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Service\Schemas\ScopedField
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class SchemaSaveGovernsScopedPropertiesTest extends TestCase {
 

@@ -34,6 +34,8 @@ use stdClass;
 
 /**
  * @covers \OCA\OpenRegister\Controller\Support\HeldGrantAnswer
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class HeldGrantAnswerTest extends TestCase {
 

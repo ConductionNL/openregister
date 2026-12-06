@@ -37,6 +37,7 @@ use ReflectionMethod;
  * @covers \OCA\OpenRegister\AppHost\Controller\GenericMetricsController
  * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityManifest
  * @uses   \OCA\OpenRegister\AppHost\Observability\ObservabilityProbes
+ * @uses \OCA\OpenRegister\AppHost\Observability\HealthResponsePolicy
  */
 class GenericMetricsControllerTest extends TestCase {
 	public function testRendersCallingAppManifestAsPrometheusText(): void {

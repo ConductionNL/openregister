@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Files\Service\TextExtraction\OoxmlElements
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
  * @covers \OCA\OpenRegister\Search\Service\Quality\DedupRun
+ * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
+ * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
  */
 final class OoxmlTaskConfigAndDedupRunTest extends TestCase {
 

@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Calendar\CalendarFeedTokenService
  * @covers \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportRowReader
+ * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException
  */
 final class ShapeAndOrderHelpersTest extends TestCase {
 

@@ -8857,7 +8857,7 @@
     "owner": "ConductionNL/openregister",
     "evidence": "subsystems switch on or off in admin settings, e.g. src/views/settings/sections/MultitenancyConfiguration.vue:47 and RbacConfiguration.vue:44; no general per-feature toggle (grep -i 'feature flag|featureToggle' in lib/Service/SettingsService.php and appinfo/routes.php finds none)",
     "change": "feature-toggle-surface",
-    "requirement": "openspec/changes/feature-toggle-surface/specs/apphost-settings-plane :: An app declares feature toggles and the plane administers them",
+    "requirement": "openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane :: An app declares feature toggles and the plane administers them",
     "plan": "apphost-settings-plane"
    },
    "reachedOn": "/settings/admin/openregister",
@@ -10867,10 +10867,10 @@
     "change": "object-actions-declared-and-run",
     "readOn": "2026-11-12",
     "requirement": [
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: The actions a user may run on an object are listed in one place",
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: The actions a user may run on an object are listed in one place",
      "openspec/changes/archive/2026-12-05-records-bulk-transition/specs/object-lifecycle :: A bulk job can move selected records through one lifecycle action",
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Running an action validates inputs, checks the right and the precondition, then executes its body",
-     "openspec/changes/object-actions-declared-and-run/specs/object-actions :: Selections run per object, and large selections become a bulk job"
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: Running an action validates inputs, checks the right and the precondition, then executes its body",
+     "openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions :: Selections run per object, and large selections become a bulk job"
     ],
     "plan": [
      "fk-graph-lifecycle-transitions",

@@ -40,6 +40,13 @@ use PHPUnit\Framework\TestCase;
  * `_register`/`_registers` and `_schema`/`_schemas` add the entity keyed by its id; any extend adds the extended objects.
  *
  * @covers \OCA\OpenRegister\Controller\Support\ShownEntity
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
+ * @uses \OCA\OpenRegister\Controller\Support\ShowServices
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Register\RegisterJson
+ * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ShownEntityExtrasTest extends TestCase {
 	private function shown(mixed $extend, ?Register $register, ?Schema $schema, int $extendedCalls = 0): ShownEntity {

@@ -156,6 +156,10 @@ use ReflectionMethod;
  * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
  * @uses \OCA\OpenRegister\Db\HydrationKey
+ * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
+ * @uses \OCA\OpenRegister\Service\Object\SaveObjects\BulkSaveRun
+ * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
  */
 class SaveObjectsOrganisationBoundaryTest extends TestCase {
 

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Db\RegisterMapperServices;
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
  * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationFilterTrait
  * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
+ * @uses \OCA\OpenRegister\Db\IdentifierArms
  */
 class RegisterMapperFindGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;

@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Flow\FlowRecipientAddresses
+ * @uses \OCA\OpenRegister\Service\Flow\FlowScalarText
+ * @uses \OCA\OpenRegister\Service\Flow\RecipientLookup
  */
 final class FlowRecipientAddressesDirectTest extends TestCase {
 

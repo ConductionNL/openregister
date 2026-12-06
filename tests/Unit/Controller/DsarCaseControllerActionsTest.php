@@ -72,6 +72,7 @@ use RuntimeException;
 #[UsesClass(BulkSaveOptions::class)]
 #[UsesClass(LockTerms::class)]
 #[UsesClass(SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class DsarCaseControllerActionsTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objects;

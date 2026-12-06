@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use Throwable;
 /**
  * Reads the cases panel of one contact.
  *
- * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
  */
 class ContactCasesReader {
 	/**
@@ -54,7 +54,7 @@ class ContactCasesReader {
 	 * @param MagicObjectFinderInterface $objects  Reads a linked object with the caller's rights.
 	 * @param SchemaMapperInterface      $schemas  Names a group by its schema's title.
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function __construct(
 		private readonly ContactService $contacts,
@@ -71,7 +71,7 @@ class ContactCasesReader {
 	 *
 	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int,truncated:bool}
 	 *
-	 * @spec openspec/changes/contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
 	 */
 	public function forContact(string $contactUid): array {
 		$links = array_map(

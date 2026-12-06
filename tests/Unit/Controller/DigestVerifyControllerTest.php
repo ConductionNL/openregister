@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -46,6 +47,12 @@ use ReflectionMethod;
  * The verify endpoint for a citizen, a colleague and a stranger.
  */
 #[CoversClass(FilesController::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileEditing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileStore::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FilesControllerServices::class)]
 class DigestVerifyControllerTest extends TestCase {
 
 	/**

@@ -62,6 +62,7 @@ use ReflectionNamedType;
  * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
  * @uses \OCA\OpenRegister\Db\Register
  * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
  */
 class DeferredObjectEventJobGoldenTest extends TestCase {
 

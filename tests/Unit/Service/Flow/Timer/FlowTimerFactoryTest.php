@@ -59,6 +59,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\Flow\Timer\EscalationRule
  * @uses \OCA\OpenRegister\Service\Flow\Timer\FlowTimerArithmetic
  * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
+ * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarScope
  */
 class FlowTimerFactoryTest extends TestCase {
 

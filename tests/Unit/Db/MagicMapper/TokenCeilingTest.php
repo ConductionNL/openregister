@@ -80,6 +80,13 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenGrantUse
  * @uses   \OCA\OpenRegister\Service\Rbac\TokenNarrowing
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
+ * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
+ * @uses \OCA\OpenRegister\Service\Rbac\ClassificationListTerm
+ * @uses \OCA\OpenRegister\Service\Rbac\ClearanceResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\RecordMetadataConditions
+ * @uses \OCA\OpenRegister\Service\SystemOperationContext
  */
 final class TokenCeilingTest extends TestCase {
 

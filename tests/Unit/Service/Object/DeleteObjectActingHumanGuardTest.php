@@ -47,6 +47,11 @@ use Psr\Log\LoggerInterface;
  * Through deleteObject(): a refused machine delete never reaches the object table.
  *
  * @covers \OCA\OpenRegister\Service\Object\DeleteObject
+ * @uses \OCA\OpenRegister\Service\Object\AuditRecording
+ * @uses \OCA\OpenRegister\Service\Object\DeletionAttribution
+ * @uses \OCA\OpenRegister\Service\Object\DeletionIntegrity
+ * @uses \OCA\OpenRegister\Service\Object\DeletionOptions
+ * @uses \OCA\OpenRegister\Service\Object\DeletionRequest
  */
 class DeleteObjectActingHumanGuardTest extends TestCase {
 

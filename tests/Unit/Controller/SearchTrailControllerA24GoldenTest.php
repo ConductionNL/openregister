@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Db\SearchTrail
  * @uses \OCA\OpenRegister\Service\SearchPeriod
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  */
 class SearchTrailControllerA24GoldenTest extends TestCase {
 	/** @var SearchTrailService&MockObject */
@@ -136,8 +137,9 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 	public function testAdminCallerGetsPastTheGate(string $action): void {
 		$this->service->method('getSearchTrail')->willReturn(new SearchTrail());
 		$this->service->method('getSearchTrails')->willReturn(['results' => []]);
+		$this->mapper->method('find')->willReturn(new SearchTrail());
 
-		$response = $this->call($this->controller('admin'), $action);
+		$response = $this->call($this->controller('admin', ['ids' => [1]]), $action);
 
 		$this->assertSame(200, $response->getStatus());
 	}
@@ -548,36 +550,56 @@ class SearchTrailControllerA24GoldenTest extends TestCase {
 		$this->assertOutcome(500, ['error' => 'Export failed: boom'], $this->controller()->export());
 	}
 
-	public function testDestroyValidatesTheTrail(): void {
-		$this->service->expects($this->once())->method('getSearchTrail')->with(7)->willReturn(new SearchTrail());
+	public function testDestroyDeletesTheTrail(): void {
+		$trail = new SearchTrail();
+		$this->mapper->expects($this->once())->method('find')->with(7)->willReturn($trail);
+		$this->mapper->expects($this->once())->method('delete')->with($this->identicalTo($trail))->willReturn($trail);
 
-		$this->assertOutcome(
-			200,
-			['success' => true, 'message' => 'Search trail deletion not implemented yet'],
-			$this->controller()->destroy(7)
-		);
+		$this->assertOutcome(200, ['success' => true, 'message' => 'Search trail deleted'], $this->controller()->destroy(7));
 	}
 
 	public function testDestroyNotFound(): void {
-		$this->service->method('getSearchTrail')->willThrowException(new DoesNotExistException('gone'));
+		$this->mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
+		$this->mapper->expects($this->never())->method('delete');
 
 		$this->assertOutcome(404, ['error' => 'Search trail not found'], $this->controller()->destroy(7));
 	}
 
 	public function testDestroyFailure(): void {
-		$this->service->method('getSearchTrail')->willThrowException(new Exception('boom'));
+		$this->mapper->method('find')->willReturn(new SearchTrail());
+		$this->mapper->method('delete')->willThrowException(new Exception('boom'));
 
 		$this->assertOutcome(500, ['error' => 'Deletion failed: boom'], $this->controller()->destroy(7));
 	}
 
-	public function testDestroyMultiple(): void {
-		$message = 'Multiple search trail deletion not implemented yet';
+	public function testDestroyMultipleDeletesEachNamedTrail(): void {
+		$this->mapper->method('find')->willReturnCallback(
+			static fn (int $id): SearchTrail => $id === 404 ? throw new DoesNotExistException('gone') : new SearchTrail()
+		);
+		$this->mapper->expects($this->exactly(2))->method('delete');
+		$message = '2 search trail(s) deleted, 2 failed';
 
 		$this->assertOutcome(
 			200,
-			['success' => true, 'results' => ['deleted' => 0, 'failed' => 0, 'message' => $message], 'message' => $message],
-			$this->controller()->destroyMultiple()
+			['success' => true, 'results' => ['deleted' => 2, 'failed' => 2, 'message' => $message], 'message' => $message],
+			$this->controller('admin', ['ids' => [1, '2', 404, 'x']])->destroyMultiple()
 		);
+	}
+
+	public function testDestroyMultipleReadsACommaList(): void {
+		$this->mapper->method('find')->willReturn(new SearchTrail());
+		$this->mapper->expects($this->exactly(3))->method('delete');
+
+		$response = $this->controller('admin', ['ids' => '1, 2,3'])->destroyMultiple();
+
+		$this->assertSame(3, $response->getData()['results']['deleted']);
+	}
+
+	public function testDestroyMultipleWithoutIdsIsRefused(): void {
+		$this->mapper->expects($this->never())->method('delete');
+
+		$this->assertOutcome(400, ['error' => 'Name the search trails to delete in ids'], $this->controller()->destroyMultiple());
+		$this->assertOutcome(400, ['error' => 'Name the search trails to delete in ids'], $this->controller('admin', ['ids' => []])->destroyMultiple());
 	}
 
 	public function testClearAllWhenRowsWereCleared(): void {

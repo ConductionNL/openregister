@@ -50,6 +50,10 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\AppHost\Service\StoreSearch
  * @uses \OCA\OpenRegister\AppHost\Store\StoreActionCheck
  * @uses \OCA\OpenRegister\AppHost\Store\StoreManifest
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreListing
+ * @uses \OCA\OpenRegister\AppHost\Service\StoreSharing
+ * @uses \OCA\OpenRegister\AppHost\Store\StoreInstallTarget
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp
  */
 class GenericStoreControllerAccessGoldenTest extends TestCase
 {

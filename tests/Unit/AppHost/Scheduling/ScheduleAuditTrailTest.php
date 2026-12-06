@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\AppHost\Scheduling\ScheduleRelease
  * @uses   \OCA\OpenRegister\Db\AuditTrail
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCadence
+ * @uses \OCA\OpenRegister\AppHost\Scheduling\ScheduleCall
  */
 class ScheduleAuditTrailTest extends TestCase {
 

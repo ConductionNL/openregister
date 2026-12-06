@@ -13,7 +13,7 @@ import AuditTrailSideBar from './AuditTrailSideBar.vue'
 jest.mock('@nextcloud/vue', () => ({}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, s, vars) => (vars ? s.replace('{count}', vars.count) : s),
-	translatePlural: (app, s) => s,
+	translatePlural: (app, s, p, c, vars) => (c === 1 ? s : p).replace('{count}', vars ? vars.count : c),
 }))
 jest.mock('../../eventBus.js', () => ({ __esModule: true, default: { emit: jest.fn(), on: jest.fn(), off: jest.fn() } }))
 jest.mock('vue-material-design-icons/CogOutline.vue', () => ({}))

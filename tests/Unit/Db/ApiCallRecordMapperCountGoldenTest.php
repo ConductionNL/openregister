@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\ApiCaller\ApiCallObservation;
  * @uses \OCA\OpenRegister\Db\ApiCallRecord
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallObservation
  * @uses \OCA\OpenRegister\Service\ApiCaller\ApiCallRecorder
+ * @uses \OCA\OpenRegister\Service\ApiCaller\ApiClientName
  */
 final class ApiCallRecordMapperCountGoldenTest extends TestCase {
 

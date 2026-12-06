@@ -140,4 +140,21 @@ class ImportForAndNamesTransitionDirectTest extends TestCase {
 		$this->assertTrue($reader->namesTransition($this->edit('named')));
 		$this->assertFalse($reader->namesTransition($this->edit('other')));
 	}//end testNamesTransitionAsksTheResolverForTheEditsUuid()
+
+	/**
+	 * Whether an edit moves off the declared transitions is the resolver's answer for the edit's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
+	 */
+	public function testMovesOffTheEdgesAsksTheResolverForTheEditsUuid(): void {
+		$resolver = $this->createMock(LifecycleTransitionResolverInterface::class);
+		$resolver->expects($this->exactly(2))->method('movesOffTheEdges')->willReturnCallback(static fn (string $uuid): bool => $uuid === 'strict');
+		$resolver->expects($this->never())->method('namesTransition');
+		$reader = new LifecycleEditReader(new SchemaReading($this->createMock(SchemaMapperInterface::class), $this->createMock(LoggerInterface::class)), $resolver);
+
+		$this->assertTrue($reader->movesOffTheEdges($this->edit('strict')));
+		$this->assertFalse($reader->movesOffTheEdges($this->edit('free')));
+	}//end testMovesOffTheEdgesAsksTheResolverForTheEditsUuid()
 }//end class

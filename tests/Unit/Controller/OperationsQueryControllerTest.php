@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryExport
  * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  * @uses \OCA\OpenRegister\Exception\NoTabularResultException
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
  *
  * @spec openspec/specs/admin-query-console/spec.md
  */

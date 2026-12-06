@@ -41,6 +41,14 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Files\Controller\Settings\FileSettingsController
  * @covers \OCA\OpenRegister\Service\Settings\FileSettingsHandler
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
+ * @uses \OCA\OpenRegister\Kernel\Contracts\CapacityPolicy
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OfficialsSource
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource
+ * @uses \OCA\OpenRegister\Service\File\ArchiveBounds
+ * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser
+ * @uses \OCA\OpenRegister\Service\Settings\EntityPatternSetSetting
  */
 class FileSettingsContractTest extends TestCase {
 

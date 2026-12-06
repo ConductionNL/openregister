@@ -40,6 +40,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rules\ConditionRefusedException
  * @uses \OCA\OpenRegister\Service\Rules\ConditionEvaluation
  * @uses \OCA\OpenRegister\Service\Rules\ValidationInput
+ * @uses \OCA\OpenRegister\Service\Rules\RuleAttachment
+ * @uses \OCA\OpenRegister\Service\Rules\TransitionDocument
  */
 class AdministeredValidationsGoldenTest extends TestCase {
 

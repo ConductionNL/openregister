@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Listener\LifecycleInitialReference
  * @covers \OCA\OpenRegister\Listener\StateFieldSaveRun
  * @covers \OCA\OpenRegister\Listener\NotificationTrigger
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ListenerCarriersDirectTest extends TestCase {
 	public function testAnInitialReferenceIsCompleteOnlyWithNameAndField(): void {

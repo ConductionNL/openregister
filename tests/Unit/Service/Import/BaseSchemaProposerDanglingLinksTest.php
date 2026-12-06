@@ -21,6 +21,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Import\BaseSchemaProposer
+ * @uses \OCA\OpenRegister\Service\Import\BaseColumn
+ * @uses \OCA\OpenRegister\Service\Import\BaseSet
+ * @uses \OCA\OpenRegister\Service\Import\BaseTable
  */
 final class BaseSchemaProposerDanglingLinksTest extends TestCase {
 

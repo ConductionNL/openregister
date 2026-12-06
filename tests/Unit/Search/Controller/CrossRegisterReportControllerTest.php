@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
  * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class CrossRegisterReportControllerTest extends TestCase {
 

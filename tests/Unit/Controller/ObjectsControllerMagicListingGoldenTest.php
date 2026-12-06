@@ -32,6 +32,9 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Search\SearchTermLiteral
  * @uses \OCA\OpenRegister\Service\Search\SearchTokenStream
  * @uses \OCA\OpenRegister\Service\Search\TokenizeRun
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class ObjectsControllerMagicListingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-magic-listing-golden.json';

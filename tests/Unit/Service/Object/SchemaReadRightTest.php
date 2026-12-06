@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(SchemaReadRight::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 class SchemaReadRightTest extends TestCase {
 
 	public function testTheReadDecisionIsThePermissionChecks(): void {

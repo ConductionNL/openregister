@@ -47,6 +47,12 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
  * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableColumns
+ * @uses \OCA\OpenRegister\Service\Dmn\TableValidationRun
+ * @uses \OCA\OpenRegister\Service\Oas\DynamicAnchorScan
+ * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
+ * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
+ * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
  */
 class SourceServiceTest extends TestCase {
 

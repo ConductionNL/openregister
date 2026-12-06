@@ -4488,6 +4488,41 @@ logged; taking the move is still checked on the save path.
 - WHEN the reader asks for the available actions
 - THEN the edge is listed as before and a warning is logged
 
+### Requirement: A declared input may be accepted without being offered
+
+An `inputs` entry MAY declare `offer: false`. The move MUST accept that field as
+any declared input; the available actions MUST NOT list it. Without `offer`, or
+with `offer: true`, the input MUST be listed as before.
+
+#### Scenario: an unoffered input is accepted but not listed
+
+- GIVEN a transition declaring `hours` and `note` with `offer: false`
+- WHEN a reader asks for the available actions
+- THEN the transition lists only `hours`
+- AND a move carrying `hours` and `note` stores both
+
+### Requirement: An edge's guard may say what the listed move asks for
+
+In the `edges` mode, when an edge's `requires` guard implements
+`LifecycleInputsInterface`, the available actions MUST publish the inputs it
+answers for that object and edge in place of the declared ones. An answer of
+`null` MUST keep the declared inputs. An answered field the edge does not
+declare MUST be dropped and logged. A guard that throws while answering MUST
+leave the declared inputs.
+
+#### Scenario: a closing edge asks for a result with the object's own options
+
+- GIVEN an object in the edges mode whose edge declares the input `resultType` with `offer: false`
+- AND the edge's guard answers `resultType` required with two options
+- WHEN a reader asks for the available actions
+- THEN the edge lists `resultType` as required with those two options
+
+#### Scenario: a field the edge does not declare is not offered
+
+- GIVEN the guard answers a field `secret` the edge does not declare
+- WHEN a reader asks for the available actions
+- THEN the edge does not list `secret`
+
 ## Cross-References
 - **rbac-scopes** — RBAC checks are applied by `PermissionHandler` at the start of every pipeline stage
 - **schema-hooks** — schema hooks fire via event dispatcher after each successful save

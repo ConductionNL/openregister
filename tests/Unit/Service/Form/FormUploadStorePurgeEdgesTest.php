@@ -35,6 +35,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Form\FormUploadStore
  * @uses \OCA\OpenRegister\Service\Form\FormFileStorage
  * @uses \OCA\OpenRegister\Service\Form\FormUploadPurgeRun
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadPurge
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
  */
 class FormUploadStorePurgeEdgesTest extends TestCase {
 

@@ -88,6 +88,9 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\OrganisationContext
  * @uses   \OCA\OpenRegister\Service\SystemOperationContext
  * @uses   \OCA\OpenRegister\Service\WriteCause
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
+ * @uses \OCA\OpenRegister\Service\Audit\AuditCategory
+ * @uses \OCA\OpenRegister\Service\File\PublishedDigestTrail
  */
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;

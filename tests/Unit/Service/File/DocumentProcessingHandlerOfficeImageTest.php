@@ -81,6 +81,11 @@ use ZipArchive;
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
  * @uses   \OCA\OpenRegister\Service\File\ImageRegionNotBurnableException
  * @uses   \OCA\OpenRegister\Service\File\OcrWords
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionPackageRouteReader
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionRegionCutter
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
  */
 final class DocumentProcessingHandlerOfficeImageTest extends TestCase {
 

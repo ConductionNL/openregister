@@ -97,6 +97,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
  * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
  * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
+ * @uses \OCA\OpenRegister\Service\Object\InverseRelationRender
  */
 class RenderObjectExtendPreloadScopeTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';

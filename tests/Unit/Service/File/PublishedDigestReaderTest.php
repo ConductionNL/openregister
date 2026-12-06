@@ -36,6 +36,7 @@ use OCP\Files\File;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -44,6 +45,8 @@ use RuntimeException;
  * Unit tests for {@see PublishedDigestReader}.
  */
 #[CoversClass(PublishedDigestReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PublishedDigestTrail::class)]
 class PublishedDigestReaderTest extends TestCase {
 
 	private const BYTES = 'the published decision';

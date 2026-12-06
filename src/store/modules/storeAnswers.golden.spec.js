@@ -30,7 +30,6 @@ const ACTIONS = [
 	[useRegisterStore, 'registerItem', 'deleteRegister', [{ id: 5, title: 'Five' }]],
 	[useRegisterStore, 'registerItem', 'saveRegister', [{ id: 5, title: 'Five' }]],
 	[useRegisterStore, 'registerItem', 'saveRegister', [{ title: 'New' }]],
-	[useRegisterStore, 'registerItem', 'uploadRegister', [{ title: 'Up', id: 3 }]],
 	[
 		useConfigurationStore,
 		'configurationItem',
@@ -42,12 +41,6 @@ const ACTIONS = [
 		'configurationItem',
 		'saveConfiguration',
 		[{ title: 'New' }],
-	],
-	[
-		useConfigurationStore,
-		'configurationItem',
-		'uploadConfiguration',
-		[{ title: 'Up' }],
 	],
 	[useSchemaStore, 'schemaItem', 'uploadSchema', [{ title: 'Up', id: 2 }]],
 	[useSourceStore, 'sourceItem', 'deleteSource', [{ id: 6, title: 'Six' }]],

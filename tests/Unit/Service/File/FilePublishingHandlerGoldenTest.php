@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Db\ObjectEntity
  * @uses \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses \OCA\OpenRegister\Service\File\ObjectFileLookup
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
  */
 class FilePublishingHandlerGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;

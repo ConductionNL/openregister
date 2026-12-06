@@ -137,6 +137,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
+ * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  */
 class ExampleSetFlowRunsTest extends ExampleSetTestCase {
 	/**

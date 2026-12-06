@@ -50,6 +50,12 @@ use ReflectionMethod;
  * Locks path filters into `retention` and `tmlo` on both query paths and both platforms.
  *
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
+ * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
+ * @uses \OCA\OpenRegister\Db\MagicMapper\NestedPathTarget
+ * @uses \OCA\OpenRegister\Exception\UnknownMetadataFieldException
+ * @uses \OCA\OpenRegister\Service\DateTimeNormalizer
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
+ * @uses \OCA\OpenRegister\Support\NullFilter
  */
 class MagicSearchHandlerMetadataJsonPathTest extends TestCase {
 

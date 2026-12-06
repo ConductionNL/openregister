@@ -75,6 +75,13 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\WritePhase
  * @uses \OCA\OpenRegister\Support\UnknownFilterKeys
  * @uses \OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration
+ * @uses \OCA\OpenRegister\Contract\ObjectSelection
+ * @uses \OCA\OpenRegister\Contract\SearchOptions
+ * @uses \OCA\OpenRegister\Controller\Support\DraftKeysOnList
+ * @uses \OCA\OpenRegister\Controller\Support\FormerSlugSignal
+ * @uses \OCA\OpenRegister\Controller\Support\ListingSyncParams
+ * @uses \OCA\OpenRegister\Controller\Support\SyncWatermark
+ * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
  */
 class ObjectsControllerForgedScopeFlagsTest extends TestCase {
 

@@ -215,6 +215,8 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
  * @uses \OCA\OpenRegister\Service\Registers\EntityEventPublisher
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
  * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
  */
 class RunLockReleaseTerminalityTest extends TestCase {
 	use FluentQueryBuilderTrait;

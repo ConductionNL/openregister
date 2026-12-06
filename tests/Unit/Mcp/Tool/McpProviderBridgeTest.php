@@ -2,6 +2,8 @@
 
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Tool;
 
+use OCA\OpenRegister\Mcp\Db\Agent;
+use OCA\OpenRegister\Mcp\IAgentAwareMcpToolProvider;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Tool\McpProviderBridge;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -173,5 +175,68 @@ class McpProviderBridgeTest extends TestCase {
 		$this->assertArrayNotHasKey('idempotentHint', $function);
 		$this->assertArrayNotHasKey('scope', $function);
 		$this->assertArrayNotHasKey('reach', $function);
+	}
+
+	/**
+	 * A provider that asks for the agent gets the one the registry attached,
+	 * before its tool runs (coordinator DECISION 6 Dec 17:53Z).
+	 */
+	public function testAgentAwareProviderReceivesTheAgentBeforeInvoke(): void {
+		$agent = new Agent();
+		$agent->setId(42);
+
+		$calls    = [];
+		$provider = $this->createMock(IAgentAwareMcpToolProvider::class);
+		$provider->method('getAppId')->willReturn('pipelinq');
+		$provider->method('getTools')->willReturn([
+			['id' => 'pipelinq.lead.search', 'name' => 'lead_search', 'description' => 'Search leads.', 'inputSchema' => []],
+		]);
+		$provider->expects($this->once())->method('setAgent')
+			->willReturnCallback(function (?Agent $given) use (&$calls, $agent): void {
+				$this->assertSame($agent, $given);
+				$calls[] = 'setAgent';
+			});
+		$provider->expects($this->once())->method('invokeTool')
+			->with('pipelinq.lead.search', ['q' => 'x'])
+			->willReturnCallback(function () use (&$calls): array {
+				$calls[] = 'invokeTool';
+				return ['ok' => true];
+			});
+
+		$bridge = new McpProviderBridge(provider: $provider, logger: $this->logger);
+		$bridge->setAgent($agent);
+
+		$this->assertSame(['ok' => true], $bridge->executeFunction('pipelinq_lead_search', ['q' => 'x']));
+		$this->assertSame(['setAgent', 'invokeTool'], $calls);
+	}
+
+	public function testAgentAwareProviderGetsNullWithoutAnAgent(): void {
+		$provider = $this->createMock(IAgentAwareMcpToolProvider::class);
+		$provider->method('getAppId')->willReturn('pipelinq');
+		$provider->method('getTools')->willReturn([
+			['id' => 'pipelinq.lead.search', 'name' => 'lead_search', 'description' => 'Search leads.', 'inputSchema' => []],
+		]);
+		$provider->expects($this->once())->method('setAgent')->with(null);
+		$provider->method('invokeTool')->willReturn(['ok' => true]);
+
+		$bridge = new McpProviderBridge(provider: $provider, logger: $this->logger);
+
+		$this->assertSame(['ok' => true], $bridge->executeFunction('pipelinq.lead.search', []));
+	}
+
+	public function testPlainProviderStillRunsWithAnAgentAttached(): void {
+		$agent = new Agent();
+		$agent->setId(7);
+		$provider = $this->createMock(IMcpToolProvider::class);
+		$provider->method('getAppId')->willReturn('pipelinq');
+		$provider->method('getTools')->willReturn([
+			['id' => 'pipelinq.lead.search', 'name' => 'lead_search', 'description' => 'Search leads.', 'inputSchema' => []],
+		]);
+		$provider->expects($this->once())->method('invokeTool')->willReturn(['ok' => true]);
+
+		$bridge = new McpProviderBridge(provider: $provider, logger: $this->logger);
+		$bridge->setAgent($agent);
+
+		$this->assertSame(['ok' => true], $bridge->executeFunction('pipelinq_lead_search', []));
 	}
 }

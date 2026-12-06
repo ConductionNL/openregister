@@ -242,7 +242,7 @@ import { navigationStore, schemaStore } from '../../store/store.js'
 										"
 										class="issues-badge">
 										{{
-											t('openregister', '{count} issues', {
+											n('openregister', '{count} issue', '{count} issues', suggestion.issues.length, {
 												count: suggestion.issues.length,
 											})
 										}}

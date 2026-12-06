@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Form\PublishedForm
  * @uses   \OCA\OpenRegister\Service\Handoff\HandoffRequest
  * @uses   \OCA\OpenRegister\Service\Handoff\HandoffSourceRef
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class EventCollectorBehaviourTest extends TestCase {
 

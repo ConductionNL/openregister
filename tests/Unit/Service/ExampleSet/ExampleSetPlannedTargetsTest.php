@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetStore
  */
 class ExampleSetPlannedTargetsTest extends TestCase {
 

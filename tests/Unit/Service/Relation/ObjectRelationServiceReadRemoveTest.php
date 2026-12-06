@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * @covers \OCA\OpenRegister\Service\Relation\ObjectRelationService
+ * @uses \OCA\OpenRegister\Service\Relation\ObjectRelationStores
+ * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
  */
 class ObjectRelationServiceReadRemoveTest extends TestCase {
 

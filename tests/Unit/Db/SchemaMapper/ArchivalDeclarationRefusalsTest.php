@@ -34,6 +34,14 @@ use Psr\Log\NullLogger;
  * The MDTO mapping and archival annotation refuse a schema save as they did inside RecordAnnotationRefusals.
  *
  * @covers \OCA\OpenRegister\Db\SchemaMapper\ArchivalDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\AnnotationFaults
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalAnnotationValidator
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalFactsValidator
+ * @uses \OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators
  */
 class ArchivalDeclarationRefusalsTest extends TestCase {
 

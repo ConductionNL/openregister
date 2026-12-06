@@ -157,7 +157,8 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	 * audit list. The object is read again through the object GET's read path
 	 * by its register, schema and uuid, so the organisation boundary, RBAC,
 	 * drafts and deleted objects decide here as they do on the object, and the
-	 * doelbinding guard and property redaction of page() apply.
+	 * doelbinding guard and property redaction of page() apply. That read
+	 * writes no `read` entry on the audit trail.
 	 *
 	 * @param ObjectEntity      $located The object the entries point at, as some lookup found it.
 	 * @param array<AuditTrail> $rows    Entries of that object.
@@ -185,6 +186,9 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 	/**
 	 * The located object read again through the object GET's read path, by its register, schema and uuid.
 	 *
+	 * The access check writes no `read` audit entry: the caller is shown the
+	 * object's history entries, not the object.
+	 *
 	 * @param ObjectEntity $located The object as some lookup found it.
 	 *
 	 * @return ObjectEntity|null The object, or null when it has no uuid, is not readable, or the read answers another object.
@@ -195,7 +199,9 @@ class ObjectHistoryForReaders implements ObjectHistoryForReadersInterface {
 			return null;
 		}
 
-		$object = $this->access->readable(
+		// The list shows history entries, not the object: deciding what it may
+		// show writes no `read` entry (coordinator decision 6 Dec 2026, option (a)).
+		$object = $this->access->readableUnlogged(
 			register: (string)$located->getRegister(),
 			schema: (string)$located->getSchema(),
 			id: $uuid

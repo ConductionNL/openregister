@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Db\TaskAudit
  * @uses   \OCA\OpenRegister\Db\FlowRun
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  */
 class ExampleSetTasksImportPathTest extends TestCase {
 

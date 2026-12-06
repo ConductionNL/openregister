@@ -70,6 +70,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SchemaImportSteps::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline::class)]
 class ImportHandlerRelatedItemsGoldenTest extends TestCase {
 
 	/**

@@ -63,6 +63,12 @@ use stdClass;
  * @covers \OCA\OpenRegister\Service\TenancyCollaborators
  * @covers \OCA\OpenRegister\Service\PropertyAccessCollaborators
  * @uses   \OCA\OpenRegister\Service\Rbac\McpScope
+ * @uses \OCA\OpenRegister\Service\Audit\PurposeAttribution
+ * @uses \OCA\OpenRegister\Service\Audit\TokenAttribution
+ * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
+ * @uses \OCA\OpenRegister\Service\Rbac\SchemaManageGate
+ * @uses \OCA\OpenRegister\Service\SharedMasterDataService
+ * @uses \OCA\OpenRegister\Service\TenantLogRedactor
  */
 class CollaboratorFactoriesTest extends TestCase {
 

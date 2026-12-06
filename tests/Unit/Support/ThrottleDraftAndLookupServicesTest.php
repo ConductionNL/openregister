@@ -44,6 +44,10 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MultiSchemaSearch
  * @covers \OCA\OpenRegister\Service\Flow\FlowDeadEndSteps
  * @covers \OCA\OpenRegister\Service\Object\ValidationLookups
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket
+ * @uses \OCA\OpenRegister\Notifications\Service\Notification\RuleFiring
  */
 final class ThrottleDraftAndLookupServicesTest extends TestCase {
 

@@ -39,6 +39,11 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Service\Archival\RetentionEvaluator
  * @uses   \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
  * @uses   \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalContainment
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalParties
+ * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
+ * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
  */
 final class RecordArchivalReadingTest extends TestCase {
 

@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Search\Db\ViewFormatting
  * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\ObjectMetadataFields
  * @covers \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\Files\Db\Chunk
  */
 final class MaskViewAndAccessObjectsTest extends TestCase {
 

@@ -317,6 +317,7 @@ Controller/InstanceSetController.php,158,Controller,Configuration,Configuration/
 Controller/IntegrationRegistryController.php,30,Controller,Integrations,Integrations/Controller/IntegrationRegistryController.php,0,,Integrations
 Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Controller/IntegrationsController.php,0,,Integrations
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
+Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/OwnMailReverseLookup.php,,Controller,,,,,Integrations
 Controller/Support/MailMessageIdReverseLookup.php,,Controller,,,,,Integrations
@@ -1378,6 +1379,7 @@ Lifecycle/LifecycleActionInvoker.php,27,Lifecycle,Lifecycle,Lifecycle/LifecycleA
 Lifecycle/LifecycleActionProviderInterface.php,7,Lifecycle,Lifecycle,Lifecycle/LifecycleActionProviderInterface.php,3,,Processes
 Lifecycle/LifecycleGuardContext.php,19,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardContext.php,0,,Processes
 Lifecycle/LifecycleGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleGuardInterface.php,251,,Kernel
+Lifecycle/LifecycleInputsInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleInputsInterface.php,0,,Kernel
 Lifecycle/LifecycleTransitionGuardInterface.php,6,Lifecycle,Lifecycle,Lifecycle/LifecycleTransitionGuardInterface.php,0,,Processes
 Listener/AdministeredValidationListener.php,36,Listener,Flows,Flows/Listener/AdministeredValidationListener.php,0,,Processes
 Listener/AggregationCacheInvalidationListener.php,51,Listener,Flows,Flows/Listener/AggregationCacheInvalidationListener.php,0,,Processes
@@ -2025,6 +2027,7 @@ Service/Audit/PurposeRegistry.php,97,Service,Compliance,Compliance/Service/Audit
 Service/Audit/ReadEventVisibility.php,58,Service,Compliance,Compliance/Service/Audit/ReadEventVisibility.php,0,360,Compliance
 Service/Audit/ReadableAuditCursor.php,39,Service,Compliance,Compliance/Service/Audit/ReadableAuditCursor.php,0,,Compliance
 Service/Audit/ReadableAuditTrailLister.php,166,Service,Compliance,Compliance/Service/Audit/ReadableAuditTrailLister.php,0,157,Compliance
+Service/Audit/ReadableTrailBatch.php,,Service,,,,,Compliance
 Service/Audit/SecuritySettingAnnouncer.php,144,Service,Configuration,Configuration/Service/Audit/SecuritySettingAnnouncer.php,0,,Compliance
 Service/Audit/SecuritySettingRegistry.php,87,Service,Compliance,Compliance/Service/Audit/SecuritySettingRegistry.php,0,300,Compliance
 Service/Audit/TokenAttribution.php,71,Service,Compliance,Compliance/Service/Audit/TokenAttribution.php,0,,Compliance
@@ -2912,6 +2915,7 @@ Service/Notification/ReferencedAddressNotifier.php,200,Service,Service,Service/N
 Service/NotificationService.php,96,Service,Configuration,Configuration/Service/NotificationService.php,1,,Configuration
 Service/Oas/OasByKeyPaths.php,149,Service,Service,Service/Oas/OasByKeyPaths.php,0,,Core
 Service/Oas/OasETagComputer.php,50,Service,Service,Service/Oas/OasETagComputer.php,0,,Core
+Service/Oas/OasMetaSchemaCheck.php,187,Service,Service,Service/Oas/OasMetaSchemaCheck.php,0,,Core
 Service/Oas/OasExtendedTypes.php,60,Service,Service,Service/Oas/OasExtendedTypes.php,0,,Core
 Service/Oas/OasRbacAnnotator.php,118,Service,Service,Service/Oas/OasRbacAnnotator.php,0,,Core
 Service/Oas/OasRequestValidator.php,110,Service,Service,Service/Oas/OasRequestValidator.php,0,255,Core
@@ -5437,6 +5441,8 @@ Service/Search/StemmedHeadline.php,,Service,,,,,Core
 Kernel/Contracts/QueryTimerInterface.php,,Kernel,,,,,Kernel
 Listener/CollectionHint.php,,Listener,,,,,Platform
 Listener/RecentlyActiveUsers.php,,Listener,,,,,Platform
+Service/NamedUserScope.php,,Service,,,,,Core
+Kernel/Contracts/NamedUserScopeInterface.php,,Kernel,,,,,Kernel
 Service/File/DocumentStreamHash.php,,Service,,,,,Core
 Search/Service/OData/ODataQueryTranslator.php,,Search,,,,,Search
 Search/Service/OData/ODataRefusal.php,,Search,,,,,Search
@@ -5463,7 +5469,7 @@ Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
 Service/Decision/ReviewPolicyFileOwners.php,,Service,,,,,Kernel
 Service/Lifecycle/LifecycleEdgeList.php,171,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeList.php,0,,Processes
 Service/Lifecycle/LifecycleEdgeResolver.php,230,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeResolver.php,0,,Processes
-Service/Lifecycle/LifecycleEdgeVerdicts.php,113,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeVerdicts.php,0,,Processes
+Service/Lifecycle/LifecycleEdgeVerdicts.php,219,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeVerdicts.php,0,,Processes
 Service/Lifecycle/LifecycleEdgesValidator.php,196,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgesValidator.php,0,,Processes
 Listener/LifecycleMoveAnnounceListener.php,,Listener,,,,,Processes
 Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes
@@ -5483,3 +5489,6 @@ Service/Object/SaveObjects/BulkSaveTimings.php,,Service,,,,,Core
 Service/Rbac/SchemaPermissionCheck.php,,Service,,,,,Core
 Service/Rbac/PropertyReadRules.php,,Service,,,,,Core
 Service/Rbac/ReadPurposeCheck.php,,Service,,,,,Core
+Search/Service/PrivateViewCreator.php,,Search,,,,,Search
+Service/Anonymisation/PersonCapacity.php,,Service,,,,,Files
+Exception/FlowStepRefusedException.php,,Exception,,,,,Processes

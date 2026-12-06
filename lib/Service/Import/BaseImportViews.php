@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Import;
 
-use OCA\OpenRegister\Search\Service\ViewAudience;
-use OCA\OpenRegister\Search\Service\ViewDefinition;
-use OCA\OpenRegister\Search\Service\ViewEdit;
-use OCA\OpenRegister\Search\Service\ViewService;
+use OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -45,11 +42,11 @@ class BaseImportViews {
 	/**
 	 * Constructor.
 	 *
-	 * @param ViewService     $views  Saves the views.
-	 * @param LoggerInterface $logger Notes a view that could not be saved.
+	 * @param PrivateViewCreatorInterface $views  Saves the views.
+	 * @param LoggerInterface             $logger Notes a view that could not be saved.
 	 */
 	public function __construct(
-		private readonly ViewService $views,
+		private readonly PrivateViewCreatorInterface $views,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -76,25 +73,21 @@ class BaseImportViews {
 
 			foreach ($table->views as $name) {
 				try {
-					$view = $this->views->create(
-						edit: new ViewEdit(
-							definition: new ViewDefinition(
-								name: $name,
-								description: $table->name,
-								query: [
-									'registers'     => [$registerId],
-									'schemas'       => [(int) $schemaId],
-									'source'        => 'auto',
-									'searchTerms'   => [],
-									'facetFilters'  => [],
-									'enabledFacets' => [],
-								]
-							),
-							audience: new ViewAudience(owner: $owner)
-						)
+					$viewId = $this->views->createPrivateView(
+						name: $name,
+						description: $table->name,
+						query: [
+							'registers'     => [$registerId],
+							'schemas'       => [(int) $schemaId],
+							'source'        => 'auto',
+							'searchTerms'   => [],
+							'facetFilters'  => [],
+							'enabledFacets' => [],
+						],
+						owner: $owner
 					);
 					$result['saved']++;
-					$result['ids'][] = (int) $view->getId();
+					$result['ids'][] = $viewId;
 				} catch (Throwable $error) {
 					$result['failed']++;
 					$this->logger->warning(

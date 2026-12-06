@@ -37,6 +37,7 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Middleware\RequestMetricsMiddleware
+ * @uses \OCA\OpenRegister\Exception\ValidationException
  */
 final class RequestMetricsMiddlewareTest extends TestCase {
 

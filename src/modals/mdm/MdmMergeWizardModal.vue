@@ -24,7 +24,7 @@
 					{{
 						t(
 							'openregister',
-							'This is a preview only — no object or merge operation is written until you confirm.',
+							'This is a preview only. No object or merge operation is written until you confirm.',
 						)
 					}}
 				</NcNoteCard>

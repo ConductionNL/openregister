@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
  * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
  * @uses \OCA\OpenRegister\Service\Task\TaskAct
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
 final class TaskAuthorizationServiceGoldenTest extends TestCase {
 

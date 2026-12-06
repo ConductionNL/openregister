@@ -27,6 +27,7 @@ use RuntimeException;
  * only owned flows without a share list are written.
  *
  * @covers \OCA\OpenRegister\Migration\Version1Date20261205100000
+ * @uses \OCA\OpenRegister\Db\Flow\FlowShares
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */

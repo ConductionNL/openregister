@@ -42,6 +42,10 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\OpenRegister\Service\VocabularyConceptEdges
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamHalt
  * @covers \OCA\OpenRegister\Service\Object\GetObjectSources
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Files\Service\File\OfficeSessionToken
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRelease
  */
 final class SessionPublishEdgesAndHaltObjectsTest extends TestCase {
 

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamVisits
  * @covers \OCA\OpenRegister\Service\ShareDraft
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class SmallValueObjectsTest extends TestCase {
 

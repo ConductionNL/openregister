@@ -46,6 +46,25 @@ use Psr\Log\LoggerInterface;
  * whose concepts are read at save time (the repository double stands in for the vocabulary register).
  *
  * @covers \OCA\OpenRegister\Listener\CodedValueValidationListener
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
+ * @uses \OCA\OpenRegister\Event\AbstractPreWriteObjectEvent
+ * @uses \OCA\OpenRegister\Event\ObjectUpdatingEvent
+ * @uses \OCA\OpenRegister\Exception\CodedValueException
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclarationFactory
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueCheck
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueGuard
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueMatch
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRefusals
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueSubject
+ * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueWrite
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptHierarchy
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptLifecycle
+ * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptSchemeAccess
  */
 class CodedValueValidationListenerTest extends TestCase {
 

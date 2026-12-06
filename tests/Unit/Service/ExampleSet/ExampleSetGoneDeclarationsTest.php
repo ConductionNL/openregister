@@ -124,6 +124,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\FilledRow
  * @uses \OCA\OpenRegister\Service\ExampleSet\RowInstallStep
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetGoneDeclarationsTest extends ExampleSetTestCase {
 

@@ -660,6 +660,38 @@ class AuditTrail extends Entity implements JsonSerializable, AuditRecordInterfac
 	}//end __toString()
 
 	/**
+	 * Stamp the register and schema of the object the row is about.
+	 *
+	 * An object keeps its register and schema ids as strings; the row stores them as integers.
+	 *
+	 * @param string|null $register The object's register id.
+	 * @param string|null $schema   The object's schema id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
+	 */
+	public function stampObjectScope(?string $register, ?string $schema): void {
+		$this->setRegister(self::columnId(id: $register));
+		$this->setSchema(self::columnId(id: $schema));
+	}//end stampObjectScope()
+
+	/**
+	 * An object's string id as the integer the row's column holds, null stays null.
+	 *
+	 * @param string|null $id The id.
+	 *
+	 * @return int|null
+	 */
+	private static function columnId(?string $id): ?int {
+		if ($id === null) {
+			return null;
+		}
+
+		return (int) $id;
+	}//end columnId()
+
+	/**
 	 * Whether a string field holds a non-empty value.
 	 *
 	 * @param string|null $value The value.

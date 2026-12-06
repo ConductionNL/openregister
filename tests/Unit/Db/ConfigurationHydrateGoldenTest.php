@@ -28,6 +28,7 @@ use ReflectionProperty;
  * Golden hydration for Configuration.
  *
  * @covers \OCA\OpenRegister\Db\Configuration
+ * @uses \OCA\OpenRegister\Db\HydrationKey
  */
 final class ConfigurationHydrateGoldenTest extends TestCase {
 

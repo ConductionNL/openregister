@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
  */
 class DeferredEventSnapshotsTest extends TestCase {
 

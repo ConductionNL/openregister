@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Raised when a feature-toggle update names an undeclared key.
  *
- * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+ * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
  */
 class FeatureToggleRefusedException extends RuntimeException {
 

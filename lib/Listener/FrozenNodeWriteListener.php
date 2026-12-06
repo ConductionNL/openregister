@@ -81,6 +81,7 @@ use Throwable;
  * @template-implements IEventListener<Event>
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) The four node events, the node and the abort are the contract.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Four node events share one refusal rule; split, it would drift.
  *
  * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-file-writes-honour-the-frozen-and-archived-marker-req-oas-007
  */

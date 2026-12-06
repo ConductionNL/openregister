@@ -29,7 +29,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionRunnerInterface;
 /**
  * The domain services of the object actions API.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
  */
 final class ObjectActionsExecution {
 	/**
@@ -39,7 +39,7 @@ final class ObjectActionsExecution {
 	 * @param ObjectActionHistoryInterface $history Reads the runs recorded on an object.
 	 * @param ObjectActionBulkInterface    $bulk    Hands a large selection to a bulk job.
 	 *
-	 * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
+	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-the-actions-a-user-may-run-on-an-object-are-listed-in-one-place
 	 */
 	public function __construct(
 		public readonly ObjectActionRunnerInterface $runner,

@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskClaim
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskDates
  * @uses \OCA\OpenRegister\Service\Task\TaskImport
+ * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetTaskCalendar
  */
 class ExampleSetTasksWriteGoldenTest extends TestCase {
 	/**

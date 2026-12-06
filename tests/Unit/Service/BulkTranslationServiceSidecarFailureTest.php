@@ -35,6 +35,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Service\PropertyTranslation
  * @uses \OCA\OpenRegister\Service\TranslationStores
  * @uses \OCA\OpenRegister\Service\Translation\LanguagePair
+ * @uses \OCA\OpenRegister\Service\Translation\TranslationOutcome
  */
 class BulkTranslationServiceSidecarFailureTest extends TestCase {
 

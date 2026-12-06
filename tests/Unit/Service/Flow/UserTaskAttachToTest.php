@@ -84,6 +84,8 @@ use UnexpectedValueException;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
  * @uses \OCA\OpenRegister\Service\Task\TaskFormFields
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
  */
 final class UserTaskAttachToTest extends TestCase {
 

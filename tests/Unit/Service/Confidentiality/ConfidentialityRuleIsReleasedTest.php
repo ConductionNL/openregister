@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule
+ * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator
  */
 final class ConfidentialityRuleIsReleasedTest extends TestCase {
 

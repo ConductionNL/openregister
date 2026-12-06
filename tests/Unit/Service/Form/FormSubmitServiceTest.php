@@ -107,6 +107,10 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  * @uses \OCA\OpenRegister\Service\Form\OwnedDraft
  * @uses \OCA\OpenRegister\Service\Object\DraftAddress
  * @uses \OCA\OpenRegister\Service\Object\OwnDraftSearch
+ * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadIntake
+ * @uses \OCA\OpenRegister\Service\Form\FormUploadTokenFiles
+ * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
  */
 class FormSubmitServiceTest extends TestCase {
 

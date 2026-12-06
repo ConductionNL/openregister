@@ -59,6 +59,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
  */
 final class ExtractionCeilingTest extends TestCase {
 

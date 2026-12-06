@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
  * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
  * @uses   \OCA\OpenRegister\Exception\TaskAccessDeniedException
+ * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
  */
 final class TaskInboxServiceCanTest extends TestCase {
 

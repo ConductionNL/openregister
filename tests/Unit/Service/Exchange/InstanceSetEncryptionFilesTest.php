@@ -30,6 +30,10 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Exchange\InstanceSetEncryption
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetException
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
  */
 final class InstanceSetEncryptionFilesTest extends TestCase {
 

@@ -107,6 +107,9 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
  * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
+ * @uses \OCA\OpenRegister\Db\MagicMapper\EmptyTables
+ * @uses \OCA\OpenRegister\Db\MagicMapper\RbacResolvers
+ * @uses \OCA\OpenRegister\Service\Search\TextSearchConfiguration
  *
  * @spec openspec/changes/object-write-sub-500ms/tasks.md
  */

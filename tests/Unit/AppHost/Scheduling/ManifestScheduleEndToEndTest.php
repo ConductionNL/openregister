@@ -78,6 +78,9 @@ use OCA\OpenRegister\Event\ObjectUpdatedEvent;
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  * @uses \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
  * @uses \OCA\OpenRegister\Service\Flow\RunAttributionQuery
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowWebhookResponse
  */
 class ManifestScheduleEndToEndTest extends ManifestScheduleHarness {
 	public function testACronScheduleInAPublishedManifestFiresAsAFlowRun(): void {

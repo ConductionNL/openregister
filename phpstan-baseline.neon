@@ -17,23 +17,8 @@ parameters:
 
 		-
 			message: "#^Dead catch \\- OCA\\\\OpenRegister\\\\Exception\\\\NotAuthorizedException is never thrown in the try block\\.$#"
-			count: 2
+			count: 1
 			path: lib/Controller/MergeController.php
-
-		-
-			message: "#^Unreachable statement \\- code above always terminates\\.$#"
-			count: 2
-			path: lib/Controller/ObjectsController.php
-
-		-
-			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
-			count: 2
-			path: lib/Db/AuditTrailMapper.php
-
-		-
-			message: "#^Parameter \\#1 \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setSchema\\(\\) expects int\\|null, string\\|null given\\.$#"
-			count: 2
-			path: lib/Db/AuditTrailMapper.php
 
 		-
 			message: "#^Property OCP\\\\AppFramework\\\\Db\\\\Entity\\:\\:\\$id \\(int\\) on left side of \\?\\? is not nullable\\.$#"
@@ -76,16 +61,6 @@ parameters:
 			path: lib/Service/CalendarLinkService.php
 
 		-
-			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
-			count: 1
-			path: lib/Files/Service/File/FileAuditHandler.php
-
-		-
-			message: "#^Parameter \\#1 \\$schema of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setSchema\\(\\) expects int\\|null, string\\|null given\\.$#"
-			count: 1
-			path: lib/Files/Service/File/FileAuditHandler.php
-
-		-
 			message: "#^Empty array passed to foreach\\.$#"
 			count: 1
 			path: lib/Service/OasService.php
@@ -99,8 +74,3 @@ parameters:
 			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
 			count: 2
 			path: lib/Service/TaskVtodoDocument.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Mcp\\\\Tool\\\\McpProviderBridge\\:\\:\\$agent is never read, only written\\.$#"
-			count: 1
-			path: lib/Mcp/Tool/McpProviderBridge.php

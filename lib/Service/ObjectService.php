@@ -7909,42 +7909,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         return $this->read->relationHandler->getUsedBy(lookup: $lookup);
     }//end getObjectUsedBy()
 
-    /**
-     * Vectorize objects in batch
-     *
-     * @param array|null $_views     Optional view filters
-     * @param int        $_batchSize Number of objects to process per batch
-     *
-     * @return never Vectorization results
-     *
-     * @throws \Exception If vectorization fails
-     *
-     * @spec exclude Deprecated throwing stub; disabled pending VectorizationService circular-dependency refactor.
-     */
-    public function vectorizeBatchObjects(?array $_views=null, int $_batchSize=25)
-    {
-        // TODO: TEMPORARILY DISABLED due to circular dependency with VectorizationService.
-        // Requires architectural refactoring to fix. See DEBUGGING_REGISTER_CREATION_TIMEOUT.md.
-        throw new Exception('Vectorization temporarily disabled due to circular dependency issues');
-    }//end vectorizeBatchObjects()
-
-    /**
-     * Get vectorization statistics
-     *
-     * @param array|null $_views Optional view filters
-     *
-     * @return never Statistics data
-     *
-     * @throws \Exception If stats retrieval fails
-     *
-     * @spec exclude Deprecated throwing stub; disabled pending VectorizationService circular-dependency refactor.
-     */
-    public function getVectorizationStatistics(?array $_views=null)
-    {
-        // TODO: TEMPORARILY DISABLED due to circular dependency with VectorizationService.
-        throw new Exception('Vectorization temporarily disabled due to circular dependency issues');
-    }//end getVectorizationStatistics()
-
     // =========================================================================
     // CRUD HANDLER DELEGATION METHODS
     // =========================================================================

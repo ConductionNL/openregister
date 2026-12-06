@@ -39,6 +39,42 @@ use ReflectionProperty;
  * the storage are doubles.
  *
  * @covers \OCA\OpenRegister\Files\Controller\FileTextController
+ * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
+ * @uses \OCA\OpenRegister\Db\EntityRelation
+ * @uses \OCA\OpenRegister\Db\GdprEntity
+ * @uses \OCA\OpenRegister\Exception\PdfAnonymisationException
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextDomain
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextMappers
+ * @uses \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform
+ * @uses \OCA\OpenRegister\Files\Db\AnonymisationLog
+ * @uses \OCA\OpenRegister\Files\Service\File\CallerFileAccess
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
+ * @uses \OCA\OpenRegister\Files\Service\File\DocumentReplacement
+ * @uses \OCA\OpenRegister\Files\Service\File\MaskForm
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
+ * @uses \OCA\OpenRegister\Files\Service\File\PlaceholderText
+ * @uses \OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask
+ * @uses \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
+ * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
+ * @uses \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionIrreversibilityVerifier
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionOutputMode
+ * @uses \OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore
+ * @uses \OCA\OpenRegister\Service\FileService
+ * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
+ * @uses \OCA\OpenRegister\Service\File\ImageBurner
+ * @uses \OCA\OpenRegister\Service\File\ImageRedactionService
+ * @uses \OCA\OpenRegister\Service\File\ImageRegion
+ * @uses \OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry
+ * @uses \OCA\OpenRegister\Service\File\OcrWords
+ * @uses \OCA\OpenRegister\Service\File\OfficeMediaBurner
+ * @uses \OCA\OpenRegister\Service\File\PdfImageBurner
+ * @uses \OCA\OpenRegister\Service\File\PdfPageBlanker
  *
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
  */

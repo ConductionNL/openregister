@@ -52,6 +52,8 @@ use ReflectionProperty;
 #[UsesClass(RegisterSchema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLock::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
 class MagicMapperAtomicClaimTest extends TestCase {
 
 	/**

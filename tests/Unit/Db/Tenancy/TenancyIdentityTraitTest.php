@@ -140,6 +140,7 @@ final class TenancyIdentityHost {
  * @covers \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  * @uses   \OCA\OpenRegister\Service\TenantLogRedactor
+ * @uses \OCA\OpenRegister\Service\SharedMasterDataService
  */
 final class TenancyIdentityTraitTest extends TestCase {
 

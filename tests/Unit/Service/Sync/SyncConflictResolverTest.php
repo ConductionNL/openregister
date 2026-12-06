@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Sync\SyncConflictResolver
  * @uses \OCA\OpenRegister\Service\Sync\SyncConflict
+ * @uses \OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator
  */
 class SyncConflictResolverTest extends TestCase {
 

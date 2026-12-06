@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfPageBlanker::class)]
 final class PdfImageBurnerTest extends TestCase {
 
 	private static function region(?int $page = 1, float $x = 0.0, float $y = 0.0): ImageRegion {

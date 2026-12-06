@@ -50,6 +50,7 @@ use ReflectionMethod;
  * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
  * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
  * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
+ * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
  */
 class MagicSearchHandlerReferenceFilterTest extends TestCase {
 

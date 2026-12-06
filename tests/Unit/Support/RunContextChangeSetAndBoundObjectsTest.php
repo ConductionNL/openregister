@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\ObjectSlugChangeSet
  * @covers \OCA\OpenRegister\Service\Consent\ConsentPropertyWrite
  * @covers \OCA\OpenRegister\Search\Service\GraphQL\BoundedRun
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class RunContextChangeSetAndBoundObjectsTest extends TestCase {
 

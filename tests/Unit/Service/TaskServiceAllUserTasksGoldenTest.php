@@ -28,6 +28,8 @@ use Throwable;
  * @uses \OCA\OpenRegister\Kernel\Contracts\TaskLocation
  * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
  * @uses \OCA\OpenRegister\Service\Task\VtodoReader
+ * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
+ * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  */
 class TaskServiceAllUserTasksGoldenTest extends TestCase {
 

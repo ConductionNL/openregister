@@ -32,6 +32,10 @@ use PHPUnit\Framework\TestCase;
  * The hand-off annotation and contract binding refuse a schema save as they did inside ExchangeAnnotationRefusals.
  *
  * @covers \OCA\OpenRegister\Db\SchemaMapper\HandoffDeclarationRefusals
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
+ * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
 class HandoffDeclarationRefusalsTest extends TestCase {
 

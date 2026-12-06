@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Db\Task
  * @uses \OCA\OpenRegister\Repair\Support\ApprovalTaskStores
  * @uses \OCA\OpenRegister\Repair\Support\RepairPlatform
+ * @uses \OCA\OpenRegister\Service\Task\TaskBuilder
  */
 class MigrateApprovalChainsVerifyStepTest extends TestCase {
 

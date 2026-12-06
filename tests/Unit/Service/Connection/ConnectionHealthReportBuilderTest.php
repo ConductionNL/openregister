@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Service\Connection\ConnectionHealthReportBuilder
  * @uses   \OCA\OpenRegister\Service\Connection\ConnectionHealthReport
+ * @uses \OCA\OpenRegister\Service\Connection\ConnectionRegistryMissingException
  */
 final class ConnectionHealthReportBuilderTest extends TestCase {
 

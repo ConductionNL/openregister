@@ -42,6 +42,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Service\Rbac\PropertyReadRules
  * @covers \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck
  * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
+ * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
  */
 class KernelReadAdaptersTest extends TestCase {
 

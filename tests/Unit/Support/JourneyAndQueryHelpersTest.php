@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\ObjectSource\OpenConnectorHttpProvider
  * @covers \OCA\OpenRegister\AppHost\Routes
  * @covers \OCA\OpenRegister\Command\AdoptLeafOrganisationsCommand
+ * @uses \OCA\OpenRegister\Db\Organisation
  */
 final class JourneyAndQueryHelpersTest extends TestCase {
 

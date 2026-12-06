@@ -45,6 +45,10 @@ use ReflectionClass;
  *
  * @covers \OCA\OpenRegister\Controller\RegistersController::changes
  * @covers \OCA\OpenRegister\Controller\SchemasController::changes
+ * @uses \OCA\OpenRegister\Controller\Support\EntityChangesPage
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 class EntityChangesEndpointsDirectTest extends TestCase {
 

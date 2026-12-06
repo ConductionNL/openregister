@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSetReaderInterface;
 use OCA\OpenRegister\Service\Import\NocoDbBaseReader;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
@@ -38,6 +39,10 @@ use ZipArchive;
 #[CoversClass(AirtableBaseReader::class)]
 #[CoversClass(NocoDbBaseReader::class)]
 #[CoversClass(BaseExportDocuments::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
 final class OtherProductBaseReadersTest extends TestCase {
 
 	private const FIXTURES = __DIR__.'/../../../Fixtures/import/';

@@ -43,6 +43,9 @@ use RuntimeException;
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(RegisterSchemaSlugs::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class FillCalendarTimeZonesTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

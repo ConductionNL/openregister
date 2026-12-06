@@ -58,6 +58,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\MentionRun
  * @uses \OCA\OpenRegister\Notifications\Service\Timeline\WrittenEntry
  * @uses \OCA\OpenRegister\Service\Interaction\AddressedObject
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class EntryMentionGoldenTest extends TestCase {
 

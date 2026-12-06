@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Four rows: a, b and d are type x, c is type y.
  *
  * @covers \OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::countUpTo
+ * @uses \OCA\OpenRegister\Service\Calculation\RecomputeSelection
  */
 final class CalculationRematerialiserCountUpToTest extends TestCase {
 

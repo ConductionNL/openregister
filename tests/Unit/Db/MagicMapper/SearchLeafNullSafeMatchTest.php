@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\SearchLeaf
  * @uses   \OCA\OpenRegister\Db\MagicMapper\SearchLeafScope
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class SearchLeafNullSafeMatchTest extends TestCase {
 

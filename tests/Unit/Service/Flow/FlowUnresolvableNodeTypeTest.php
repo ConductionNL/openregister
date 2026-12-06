@@ -130,6 +130,8 @@ class UnresolvableNodeSubject {
  * @uses \OCA\OpenRegister\Service\Flow\FlowNodeInvoker
  * @uses \OCA\OpenRegister\Service\Flow\FlowStateDelta
  * @uses \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepRetry
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepFailure
  */
 class FlowUnresolvableNodeTypeTest extends TestCase {
 

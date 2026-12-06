@@ -41,6 +41,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
  * @covers \OCA\OpenRegister\Service\Form\FormUploadClaim
  * @covers \OCA\OpenRegister\Service\SchemaImport\ImportedSchema
+ * @uses \OCA\OpenRegister\Db\Schema
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaDefinition
+ * @uses \OCA\OpenRegister\Service\SchemaImport\ImportedSchemaHeading
  */
 final class ProgressClaimAndImportObjectsTest extends TestCase {
 

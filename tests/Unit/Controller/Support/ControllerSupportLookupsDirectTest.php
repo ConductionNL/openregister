@@ -47,6 +47,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Controller\Support\OwnMailReverseLookup
  * @covers \OCA\OpenRegister\Controller\Support\RelationsObjectLookup
  * @covers \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
  */
 class ControllerSupportLookupsDirectTest extends TestCase {
 	public function testOnlyMailTypesAreHandled(): void {
@@ -151,16 +153,9 @@ class ControllerSupportLookupsDirectTest extends TestCase {
 		$this->assertSame(['register:zaken', 'schema:zaak', 'object:u-1'], $calls);
 	}
 
-	/**
-	 * Scoping sets register then schema and selects no object.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
-	 */
-	public function testScopeSetsRegisterThenSchemaAndNoObject(): void {
-		$calls   = [];
+	public function testScopingAloneSetsRegisterAndSchemaWithoutReadingAnObject(): void {
 		$service = $this->createMock(ObjectOperationsInterface::class);
+		$calls   = [];
 		$service->method('setRegister')->willReturnCallback(
 			function (mixed $register) use (&$calls, $service) {
 				$calls[] = 'register:'.$register;
@@ -177,7 +172,6 @@ class ControllerSupportLookupsDirectTest extends TestCase {
 		$service->expects($this->never())->method('getObject');
 
 		(new RelationsObjectLookup($service))->scope('zaken', 'zaak');
-
 		$this->assertSame(['register:zaken', 'schema:zaak'], $calls);
 	}
 

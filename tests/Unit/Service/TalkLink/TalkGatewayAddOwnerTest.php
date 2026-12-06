@@ -27,6 +27,7 @@ use stdClass;
 
 /**
  * @covers \OCA\OpenRegister\Service\TalkLink\TalkGateway
+ * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
  */
 final class TalkGatewayAddOwnerTest extends TestCase {
 

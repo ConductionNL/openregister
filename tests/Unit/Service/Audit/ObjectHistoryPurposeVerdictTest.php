@@ -98,7 +98,7 @@ final class ObjectHistoryPurposeVerdictTest extends TestCase {
 		}
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);
 		$access->method('schemaOf')->willReturnCallback(

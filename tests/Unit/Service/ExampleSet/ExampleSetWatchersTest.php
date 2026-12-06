@@ -117,6 +117,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRecordedObject
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRemovalRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRestorePart
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetWatchersTest extends ExampleSetTestCase {
 	/**

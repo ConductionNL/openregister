@@ -84,6 +84,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Search\Service\Aggregation\CrossSchemaTarget
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationAccess
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationCaller
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationPresentation
+ * @uses \OCA\OpenRegister\Service\Aggregation\AggregationSources
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AggregationRunnerExplicitRevealTest extends TestCase {
 

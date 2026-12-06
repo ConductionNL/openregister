@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
  * @uses   \OCA\OpenRegister\Support\OrderParameter
  * @uses   \OCA\OpenRegister\Support\QueryLimit
+ * @uses \OCA\OpenRegister\Db\MagicMapper\IdentifierFilterLift
  */
 class MagicSearchHandlerOrganisationlessCountTest extends TestCase {
 

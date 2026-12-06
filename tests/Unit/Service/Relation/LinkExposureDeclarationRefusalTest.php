@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Relation\LinkExposure
+ * @uses \OCA\OpenRegister\Service\Relation\ExposureDeclaration
  */
 final class LinkExposureDeclarationRefusalTest extends TestCase {
 

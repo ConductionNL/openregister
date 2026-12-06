@@ -41,6 +41,8 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
  * @covers \OCA\OpenRegister\Controller\Support\ObjectReadResult
  * @covers \OCA\OpenRegister\Service\Flow\FlowStreamEntries
+ * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStreamRef
  */
 final class AudienceReadResultAndStreamEntriesTest extends TestCase {
 

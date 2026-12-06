@@ -78,6 +78,7 @@ use stdClass;
  * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
  * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
+ * @uses \OCA\OpenRegister\Service\Rules\ExpressionDefaultException
  */
 class SaveObjectContainerServicesGoldenTest extends TestCase {
 

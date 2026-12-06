@@ -622,7 +622,7 @@
 								{{
 									t(
 										'openregister',
-										'Calls the installed OpenAnonymiser ExApp directly through AppAPI — no endpoint needed.',
+										'Calls the installed OpenAnonymiser ExApp directly through AppAPI, no endpoint needed.',
 									)
 								}}
 							</p>

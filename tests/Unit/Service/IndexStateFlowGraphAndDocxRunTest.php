@@ -31,6 +31,7 @@ use ZipArchive;
  * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexState
  * @covers \OCA\OpenRegister\Service\Flow\FlowGraph
  * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\DocxSanitizationRun
+ * @uses \OCA\OpenRegister\Service\Flow\EdgeArrival
  */
 final class IndexStateFlowGraphAndDocxRunTest extends TestCase {
 

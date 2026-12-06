@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EntriesClosedException::class)]
 #[UsesClass(EntryClosure::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoteWriteRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
 final class EntryClosureServiceTest extends TestCase {
 
 	/** @var array<string, EntryClosure> */

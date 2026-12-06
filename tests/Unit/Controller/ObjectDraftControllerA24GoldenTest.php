@@ -63,6 +63,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
  * @uses \OCA\OpenRegister\Service\Object\DraftAddress
  * @uses \OCA\OpenRegister\Service\Object\UserDraftActivation
+ * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
  */
 final class ObjectDraftControllerA24GoldenTest extends TestCase {
 

@@ -45,6 +45,12 @@ use RuntimeException;
  * An unknown link or object is 404 and counted; a wrong password is 401 and counted; a link without edit is 403.
  *
  * @covers \OCA\OpenRegister\Controller\Support\LinkJourneyGate
+ * @uses \OCA\OpenRegister\Controller\Support\AccessLinkPlatform
+ * @uses \OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\StoredEntity
+ * @uses \OCA\OpenRegister\Service\Sharing\AccessLinkUse
+ * @uses \OCA\OpenRegister\Service\Sharing\LinkAct
  */
 class LinkJourneyGateTest extends TestCase {
 	/**

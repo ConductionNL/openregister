@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\Object\SearchReferenceText
  * @covers \OCA\OpenRegister\Service\Object\SaveObject\ReferenceText
  * @covers \OCA\OpenRegister\Service\Schema\PropertyDefinitionPair
+ * @uses \OCA\OpenRegister\Formats\UuidFormat
  */
 final class ReferenceTextObjectsTest extends TestCase {
 

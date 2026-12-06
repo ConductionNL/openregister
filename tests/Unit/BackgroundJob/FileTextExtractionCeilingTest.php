@@ -76,6 +76,7 @@ use RuntimeException;
  * @uses   \OCA\OpenRegister\Files\Service\SourceStamp
  * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
  * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
+ * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
  */
 final class FileTextExtractionCeilingTest extends TestCase {
 

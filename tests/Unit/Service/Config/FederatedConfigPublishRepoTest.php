@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(BrokeredPublishTarget::class)]
 #[UsesClass(ConfigPublishRequest::class)]
 #[UsesClass(FederatedConfigTransport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Config\BrokerIdentity::class)]
 final class FederatedConfigPublishRepoTest extends TestCase {
 
 	/**

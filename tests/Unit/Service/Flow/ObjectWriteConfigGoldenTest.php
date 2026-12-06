@@ -77,6 +77,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
  * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteStores
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
  */
 final class ObjectWriteConfigGoldenTest extends TestCase {
 

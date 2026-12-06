@@ -44,6 +44,19 @@ use UnexpectedValueException;
  * @covers \OCA\OpenRegister\Service\Flow\Nodes\CodeNode
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodePreflight
  * @covers \OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRun
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunAnswer
+ * @uses \OCA\OpenRegister\Service\Flow\FlowConnectivity
+ * @uses \OCA\OpenRegister\Service\Flow\FlowGraph
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses \OCA\OpenRegister\Service\Flow\FlowItems
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
+ * @uses \OCA\OpenRegister\Service\Flow\FlowPreflightStep
+ * @uses \OCA\OpenRegister\Service\Flow\FlowStepReport
+ * @uses \OCA\OpenRegister\Service\Flow\Nodes\LogicNodeBase
+ * @uses \OCA\OpenRegister\Service\Flow\CodeRunFailedException
+ * @uses \OCA\OpenRegister\Service\Flow\FlowNodeRightRefused
  */
 final class CodeNodeRunnerAndRightTest extends TestCase {
 

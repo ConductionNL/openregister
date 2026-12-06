@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(SecretAtRest::class)]
 #[UsesClass(ColumnFiltersTrait::class)]
 #[UsesClass(ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class ConsumerMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

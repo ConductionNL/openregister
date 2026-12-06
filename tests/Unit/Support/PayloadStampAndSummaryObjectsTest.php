@@ -41,6 +41,10 @@ use stdClass;
  * @covers \OCA\OpenRegister\Search\Service\Vectorization\HybridSearchRequest
  * @covers \OCA\OpenRegister\Db\NewRowStamps
  * @covers \OCA\OpenRegister\Service\Audit\AuditRowAttribution
+ * @uses \OCA\OpenRegister\Db\AuditTrail
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\ProcessingPurpose
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 final class PayloadStampAndSummaryObjectsTest extends TestCase {
 

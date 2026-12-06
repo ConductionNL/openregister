@@ -100,6 +100,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\SlugRequest
  * @uses \OCA\OpenRegister\Service\Object\SaveObject\TemplateSource
  * @uses \OCA\OpenRegister\Service\Configuration\SeedReferenceResolver
+ * @uses \OCA\OpenRegister\Service\Configuration\ShippedRegisterBaseline
  */
 class ImportHandlerSeedMetadataKeysTest extends TestCase {
 	use BuildsObjectSlugHandler;

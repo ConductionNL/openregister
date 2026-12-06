@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\Object\CachedName
  * @uses \OCA\OpenRegister\Service\Object\NameLookupRun
  * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Service\Object\NameVisibilityRun
  */
 final class CacheHandlerLookupMetricsTest extends TestCase {
 

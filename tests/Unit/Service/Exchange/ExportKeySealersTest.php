@@ -39,6 +39,10 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealers
  * @covers \OCA\OpenRegister\Service\Exchange\ExportKeySealer
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetReader
+ * @uses \OCA\OpenRegister\Service\Exchange\EncryptedSetWriter
+ * @uses \OCA\OpenRegister\Service\Exchange\ExportKeyException
  */
 class ExportKeySealersTest extends TestCase {
 

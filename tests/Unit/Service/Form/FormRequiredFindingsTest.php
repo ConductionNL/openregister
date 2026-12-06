@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * @covers \OCA\OpenRegister\Service\Form\FormRequiredFindings
  * @uses \OCA\OpenRegister\Service\Object\ServerFilledProperty
+ * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
+ * @uses \OCA\OpenRegister\Service\Form\FormFinding
  */
 class FormRequiredFindingsTest extends TestCase {
 

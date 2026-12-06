@@ -39,6 +39,8 @@ use ReflectionNamedType;
  * @covers \OCA\OpenRegister\Event\TaskTransitionedEvent
  * @covers \OCA\OpenRegister\Event\TaskSequenceCompletedEvent
  * @covers \OCA\OpenRegister\Event\TaskSequenceUndecidedEvent
+ * @uses \OCA\OpenRegister\Db\Task
+ * @uses \OCA\OpenRegister\Db\TaskSequence
  */
 final class TaskEventContractsTest extends TestCase {
 	private function returnType(string $class, string $method): string {

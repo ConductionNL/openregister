@@ -42,6 +42,12 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredChangeEvents
+ * @uses \OCA\OpenRegister\Db\AfterCommitQueue
+ * @uses \OCA\OpenRegister\Db\MagicMapper\ObjectEventDeferral
+ * @uses \OCA\OpenRegister\Db\ObjectEntity
+ * @uses \OCA\OpenRegister\Db\Register
+ * @uses \OCA\OpenRegister\Db\RegisterSchema
+ * @uses \OCA\OpenRegister\Db\Schema
  */
 class DeferredChangeEventsTest extends TestCase {
 

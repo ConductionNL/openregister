@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift
  * @covers \OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange
  * @covers \OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope
+ * @uses \OCA\OpenRegister\Db\MagicMapper\MagicColumnSql
+ * @uses \OCA\OpenRegister\Db\MagicMapper\TableStructureSync
  */
 final class ColumnDriftAndScopeObjectsTest extends TestCase {
 

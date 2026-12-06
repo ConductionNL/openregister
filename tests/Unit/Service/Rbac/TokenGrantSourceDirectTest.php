@@ -30,6 +30,9 @@ use RuntimeException;
 
 /**
  * @covers \OCA\OpenRegister\Service\Rbac\TokenGrantSource
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrant
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantRateLimiter
+ * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantTerms
  */
 final class TokenGrantSourceDirectTest extends TestCase {
 

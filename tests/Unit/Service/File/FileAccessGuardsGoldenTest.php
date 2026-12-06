@@ -66,6 +66,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileFinder
  * @uses   \OCA\OpenRegister\Service\File\ObjectFileLookup
  * @uses   \OCA\OpenRegister\Service\File\ExecutableContentDetector
+ * @uses \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
  */
 class FileAccessGuardsGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;

@@ -113,6 +113,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteRun
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewriteTally
  * @uses \OCA\OpenRegister\Service\ExampleSet\RewrittenObject
+ * @uses \OCA\OpenRegister\Service\OrganisationContext
  */
 class ExampleSetObjectOwnerTest extends ExampleSetTestCase {
 	/**

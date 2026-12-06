@@ -56,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Service\Rbac\CallerContext
  * @uses   \OCA\OpenRegister\Service\Rbac\GrantCaller
  * @uses   \OCA\OpenRegister\Service\Rbac\WrittenRuleRun
+ * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
  */
 class AccessReviewGateTest extends TestCase {
 

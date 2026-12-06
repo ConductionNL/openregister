@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\OpenRegister\Service\GraphQL\AdminQueryAudit
  * @uses \OCA\OpenRegister\Db\AuditTrail
  * @uses \OCA\OpenRegister\Db\Organisation
+ * @uses \OCA\OpenRegister\Service\Audit\AuditEntryWriter
  *
  * @spec openspec/specs/admin-query-console/spec.md
  */

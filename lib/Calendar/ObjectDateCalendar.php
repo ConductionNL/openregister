@@ -49,6 +49,20 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	public const READ_ONLY_MESSAGE = 'This calendar is generated from register objects and is read-only.';
 
 	/**
+	 * Every event of this calendar for the principal, read once per instance.
+	 *
+	 * Nextcloud's CalDAV wrapper (AppCalendar) lists the calendar with search('')
+	 * and then looks up EVERY listed entry by name with search(<name>,
+	 * ['X-FILENAME']) or ['UID']; each of those is answered from the full,
+	 * unfiltered list. Without this memo one REPORT computed that list once
+	 * for the listing and once more per entry. The instance lives for one
+	 * request, so no change made by another request is hidden.
+	 *
+	 * @var array|null
+	 */
+	private ?array $everyResult = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectDateCalendarScope $scope  What the calendar holds and for whom.
@@ -128,11 +142,11 @@ class ObjectDateCalendar implements ICreateFromString, ICalendarIsWritable {
 	): array {
 		$wrapper = new VeventComponents();
 		if ($wrapper->wantsComponents(pattern: $pattern, searchProperties: $searchProperties, options: $options) === true) {
-			$results = $this->source->searchResults(
+			$this->everyResult ??= $this->source->searchResults(
 				scope: $this->scope,
 				query: new CalendarSearchQuery(pattern: '', options: [], limit: null, offset: null)
 			);
-			return $wrapper->components(results: $results, searchProperties: $searchProperties, pattern: $pattern);
+			return $wrapper->components(results: $this->everyResult, searchProperties: $searchProperties, pattern: $pattern);
 		}
 
 		return $this->source->searchResults(

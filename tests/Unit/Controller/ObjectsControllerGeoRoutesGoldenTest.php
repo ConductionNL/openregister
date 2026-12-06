@@ -40,6 +40,7 @@ use ReflectionClass;
  * @uses \OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory
  * @uses \OCA\OpenRegister\Search\Service\Geo\GetFeatureRequest
  * @uses \OCA\OpenRegister\Service\Geo\GeocodeOptions
+ * @uses \OCA\OpenRegister\Search\Service\Geo\SpatialFilter
  */
 class ObjectsControllerGeoRoutesGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/objects-geo-routes-golden.json';

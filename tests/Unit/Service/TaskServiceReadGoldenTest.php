@@ -32,6 +32,8 @@ use RuntimeException;
  * @uses \OCA\OpenRegister\Service\TaskVtodoDocument
  * @uses \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  * @uses \OCA\OpenRegister\Service\Task\VtodoReader
+ * @uses \OCA\OpenRegister\Service\Task\TaskListDirectory
+ * @uses \OCA\OpenRegister\Service\Task\TaskTargetResolver
  */
 class TaskServiceReadGoldenTest extends TestCase {
 

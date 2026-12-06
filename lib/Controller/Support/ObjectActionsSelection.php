@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\ObjectAction\ObjectActionRequest;
  * One request to run an action on a selection, or on a single object as a selection of one:
  * the action, the objects, the inputs, and the route as the caller named it.
  *
- * @spec openspec/changes/object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 final class ObjectActionsSelection {
 	/**

@@ -71,6 +71,7 @@ use RuntimeException;
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectFindTarget::class)]
 #[UsesClass(ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\RandomSequenceCode::class)]
 class IdentifierSchemeMigrationServiceTest extends TestCase {
 
 	/**

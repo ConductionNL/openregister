@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Db\SchemaRunEntryMapperInterface;
 use OCA\OpenRegister\Db\SchemaRunMapperInterface;
@@ -35,6 +36,7 @@ use OCA\OpenRegister\Service\ObjectAction\StepsFlowIdentity;
 use OCA\OpenRegister\Service\Schema\SchemaEntryRollbackRun;
 use OCA\OpenRegister\Service\Schema\SchemaObjectMigrationRun;
 use OCA\OpenRegister\Service\Schema\SchemaObjectWrite;
+use OCA\OpenRegister\Service\Schema\SchemaPopulationRuns;
 use OCA\OpenRegister\Service\Schema\SchemaRunBatch;
 use OCA\OpenRegister\Service\Schema\SchemaRunPopulation;
 use PHPUnit\Framework\TestCase;
@@ -49,12 +51,18 @@ class SchemaRunPopulationAndCarriersTest extends TestCase
     ): object {
         $objects ??= $this->createStub(ObjectOperationsInterface::class);
         $entries ??= $this->createStub(SchemaRunEntryMapperInterface::class);
-        return new class ($runs, $objects, $entries) {
+        $populationRuns = new SchemaPopulationRuns(
+            $runs,
+            $entries,
+            $this->createStub(SchemaMapperInterface::class),
+            $objects
+        );
+        return new class ($runs, $populationRuns, $entries) {
             use SchemaRunPopulation;
 
             public function __construct(
                 private SchemaRunMapperInterface $runMapper,
-                private ObjectOperationsInterface $objectService,
+                private SchemaPopulationRuns $runs,
                 private SchemaRunEntryMapperInterface $runEntryMapper
             ) {
             }

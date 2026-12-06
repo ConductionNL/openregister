@@ -43,6 +43,7 @@ use RuntimeException;
  * @covers \OCA\OpenRegister\Notifications\Db\ReminderProgress
  * @covers \OCA\OpenRegister\Notifications\Db\SubscriptionKey
  * @covers \OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket
+ * @uses \OCA\OpenRegister\Notifications\Db\NotificationDedupeState
  */
 final class NotificationPolicyObjectsTest extends TestCase {
 

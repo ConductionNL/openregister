@@ -48,6 +48,8 @@ use RuntimeException;
 #[UsesClass(ListQuery::class)]
 #[UsesClass(LockTerms::class)]
 #[UsesClass(SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 final class ContentReportControllerPathsTest extends TestCase {
 	/** @var ContentReportMapperInterface&MockObject */
 	private ContentReportMapperInterface $reports;

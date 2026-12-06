@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Lifecycle\GuardResult;
 use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
+use OCA\OpenRegister\Lifecycle\LifecycleInputsInterface;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeVerdicts;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGuardRegistryInterface;
 use PHPUnit\Framework\TestCase;
@@ -103,6 +104,42 @@ class LifecycleEdgeVerdictsTest extends TestCase {
 		self::assertTrue($marked[0]['blocked']);
 		self::assertSame('Close it.', $marked[0]['description']);
 	}//end testARefusalWithoutAMessageKeepsTheDescription()
+
+	/**
+	 * A guard that answers inputs replaces the edge's published inputs; undeclared fields are not offered.
+	 *
+	 * @return void
+	 */
+	public function testAGuardThatAnswersInputsReplacesThePublishedOnes(): void {
+		$guard = $this->createMockForIntersectionOfInterfaces([LifecycleGuardInterface::class, LifecycleInputsInterface::class]);
+		$guard->method('check')->willReturn(GuardResult::allow());
+		$guard->method('inputsFor')->willReturnCallback(
+			static fn (array $object, string $action, string $userId): ?array => $action === 'close'
+				? [
+					['field' => 'resultType', 'required' => true, 'label' => 'Result', 'options' => [['value' => 'r1', 'label' => 'Granted'], ['value' => 'r2'], ['label' => 'no value']]],
+					['field' => 'secret', 'required' => true],
+				]
+				: null
+		);
+		$registry = $this->createMock(LifecycleGuardRegistryInterface::class);
+		$registry->method('resolve')->willReturn($guard);
+
+		$marked = (new LifecycleEdgeVerdicts(guards: $registry, logger: $this->createMock(LoggerInterface::class)))->mark(
+			available: [
+				['action' => 'close', 'to' => 'b', 'requires' => 'App\\Guard', 'inputs' => []],
+				['action' => 'move', 'to' => 'c', 'requires' => 'App\\Guard', 'inputs' => [['field' => 'note', 'required' => false]]],
+			],
+			object: [],
+			userId: 'jan',
+			declared: ['close' => ['resultType', 'moveComment'], 'move' => ['note']]
+		);
+
+		self::assertSame(
+			[['field' => 'resultType', 'required' => true, 'label' => 'Result', 'options' => [['value' => 'r1', 'label' => 'Granted'], ['value' => 'r2', 'label' => 'r2']]]],
+			$marked[0]['inputs']
+		);
+		self::assertSame([['field' => 'note', 'required' => false]], $marked[1]['inputs']);
+	}//end testAGuardThatAnswersInputsReplacesThePublishedOnes()
 
 	/**
 	 * A registry whose one guard refuses the named actions with the given messages.

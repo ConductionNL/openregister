@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Calculation\RateSchedule
+ * @uses \OCA\OpenRegister\Service\Calculation\BandPosition
  */
 final class RateScheduleRateAtTest extends TestCase {
 

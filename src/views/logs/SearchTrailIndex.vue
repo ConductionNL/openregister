@@ -794,7 +794,7 @@ export default {
 			// The list read after the deletion must not share a read sent before it.
 			forgetReadsInFlight()
 			const response = await fetch(
-				'/index.php/apps/openregister/api/v1/search-trails/bulk-delete',
+				'/index.php/apps/openregister/api/v1/search-trails',
 				withRequestToken({
 					method: 'DELETE',
 					headers: { 'Content-Type': 'application/json' },

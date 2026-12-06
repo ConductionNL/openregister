@@ -371,7 +371,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<int, mixed> The declared toggles.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	protected function featureDeclarations(): array {
 		if ($this->featureDeclarations !== null) {
@@ -410,7 +410,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array<string, bool> The toggles.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function getFeatures(): array {
 		$toggles = $this->featureToggles();
@@ -428,7 +428,7 @@ class AppHostSettingsService {
 	 *
 	 * @return array{features: array<string, bool>, featureDeclarations: array<int, mixed>}
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function featureSettings(): array {
 		return ['features' => $this->getFeatures(), 'featureDeclarations' => $this->featureDeclarations()];
@@ -443,7 +443,7 @@ class AppHostSettingsService {
 	 *
 	 * @throws \OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException When a key is not declared.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function updateFeatures(array $overrides): array {
 		$toggles = $this->featureToggles();
@@ -471,7 +471,7 @@ class AppHostSettingsService {
 	 *
 	 * @return bool True when the feature is on.
 	 *
-	 * @spec openspec/changes/feature-toggle-surface/specs/apphost-settings-plane/spec.md
+	 * @spec openspec/changes/archive/2026-12-06-feature-toggle-surface/specs/apphost-settings-plane/spec.md
 	 */
 	public function isFeatureEnabled(string $key): bool {
 		$toggles = $this->featureToggles();

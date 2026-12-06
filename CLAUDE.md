@@ -127,10 +127,11 @@ finished locale one key short, which parity treats as fatal — procedure in
 
 ## Known state
 
-`npm run test:l10n` is **red at HEAD, and not because of l10n work**: a `development` merge
-replaced the Dutch GDPR source terms with English ones and added flow strings, leaving 17
-keys used in `src/` but missing from `en.js`. That is the §6.15 procedure and its own
-commit. Everything else is green.
+`npm run test:l10n` and `npm run test:l10n:parity` are green on `main` (checked 6 Dec 2026),
+and `l10n:selfcheck` passes for every locale. `check:l10n` still reports unused keys; see
+the `clean:l10n` gotcha above before removing any. Re-run the gates rather than trusting this
+line: a merge that adds `t()` calls without `en.js` keys turns `test:l10n` red again, and
+that fix is the §6.15 procedure in its own commit.
 
 Do not trust key or locale counts written down anywhere — `npm run test:l10n:parity` prints
 the current parity / enforced / unreviewed split, and that is the only number that cannot go

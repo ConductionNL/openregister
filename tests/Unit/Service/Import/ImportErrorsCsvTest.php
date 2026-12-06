@@ -24,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * One row per error under a BOM and a header; scalars as text, structures as JSON, anything else blank.
  *
  * @covers \OCA\OpenRegister\Service\Import\ImportErrorsCsv
+ * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
  */
 class ImportErrorsCsvTest extends TestCase {
 

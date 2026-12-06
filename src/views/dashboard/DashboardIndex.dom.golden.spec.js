@@ -13,7 +13,10 @@ import DashboardIndex from './DashboardIndex.vue'
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		vars ? `${text} ${JSON.stringify(vars)}` : text,
-	translatePlural: (app, one) => one,
+	translatePlural: (app, one, many, count, vars) => {
+		const text = count === 1 ? one : many
+		return vars ? `${text} ${JSON.stringify(vars)}` : text
+	},
 }))
 jest.mock('@nextcloud/vue', () => ({
 	__esModule: true,
