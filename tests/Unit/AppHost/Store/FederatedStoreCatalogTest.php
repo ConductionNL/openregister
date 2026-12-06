@@ -674,4 +674,22 @@ class FederatedStoreCatalogTest extends TestCase {
 		$this->assertTrue($store->isFederated());
 		$this->assertSame(['openregister.configset', 'openregister.flows'], $store->declaredTypes());
 	}//end testDeclaredTypesAreCarried()
+	/**
+	 * Type names are given for registered types with a name, keyed by id; an unregistered or unnamed type is left out.
+	 *
+	 * @return void
+	 */
+	public function testTypeNamesNameOnlyRegisteredNamedTypes(): void {
+		$registered = [
+			'openregister.configset' => $this->type(id: 'openregister.configset', topic: 'c', name: 'Configuration set'),
+			'openregister.blank'     => $this->type(id: 'openregister.blank', topic: 'b', name: ''),
+		];
+		$this->registry->method('get')->willReturnCallback(static fn (string $id) => ($registered[$id] ?? null));
+
+		$this->assertSame(
+			expected: ['openregister.configset' => 'Configuration set'],
+			actual: $this->catalog->typeNames(typeIds: ['nldesign.theme', 'openregister.blank', 'openregister.configset'])
+		);
+		$this->assertSame(expected: [], actual: $this->catalog->typeNames(typeIds: []));
+	}//end testTypeNamesNameOnlyRegisteredNamedTypes()
 }//end class
