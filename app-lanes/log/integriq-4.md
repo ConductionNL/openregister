@@ -44,3 +44,4 @@ DONE
 - 2026-12-06T18:25:59Z PR OVERFLOW dossiq#8572 (time-word-forms, local green; MERGE PLEASE queued)
 - 2026-12-06T18:26:43Z MERGED (coordinator) integriq#4400, portaliq#3874, dossiq#8570. dossiq#8572 went dirty after #8570 (language-neutral-keys.json both lines kept), development merged in, l10n gates + 130/130 green, pushed; MERGE PLEASE stands.
 - 2026-12-06T18:26:56Z START OVERFLOW dossiq/progress-word-forms (checklist 'item(s)', '1 records still hold', 'of 1 pages', 'of 1 phases done', '1 conflicts') branch app-lane/integriq-4/progress-word-forms (lease overflow-dossiq-progress-word-forms)
+- 2026-12-06T18:28:32Z PR OVERFLOW dossiq#8575 (progress-word-forms, local green; MERGE PLEASE queued)
