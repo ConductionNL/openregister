@@ -118,6 +118,17 @@ class PerformerTypingTest extends TestCase {
 		$this->assertSame(1, $typing->rewritten());
 	}
 
+	public function testABlankBesideTypedEntriesAloneDoesNotRewriteTheFlow(): void {
+		$typing = $this->typing([]);
+		$config = ['candidateUsers' => [['type' => 'user', 'id' => 'a'], '  ']];
+		$flow   = $this->flow([['id' => 's1', 'config' => $config]]);
+
+		$typing->typeFlow($flow);
+
+		$this->assertSame([], $this->updated);
+		$this->assertSame($config, $flow->getNodes()[0]['config']);
+	}
+
 	public function testStepsWithoutConfigAndEmptyFlowsAreSkipped(): void {
 		$typing = $this->typing([]);
 		$empty  = $this->flow([]);
