@@ -270,6 +270,9 @@
 		"Request account deactivation. This will notify administrators for review.": "PLEONASM (the clitic ho had no antecedent distinct from the subject Això)",
 		"View and manage authorization across registers and schemas": "CONSISTENCY-VIEW + SENSE (entre = between, where the sense is across all)",
 		"Operators you can use": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register",
-		"Runs the rules above without saving, so you can read the dates before you commit to them.": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register"
+		"Runs the rules above without saving, so you can read the dates before you commit to them.": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register",
+		"A flow runs a series of steps when something happens: an object changes, a schedule fires, or you run it yourself. This list shows every app's flows.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Apps ship their registers as descriptors that are imported when the app is installed or upgraded. Once an app's version stops changing that import never runs again, and a failed one is only written to the log. So a register can be missing on an instance that otherwise looks healthy. This is where you can see which ones landed.": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026.",
+		"Enabled, but has no owner: it will not start": "EM-DASH: the English source lost its em-dash in #13389 (Ruben: no em-dashes in UI text); this value still mirrored it. Replaced with the colon, comma or full stop the English now uses; wording unchanged. or-x12 6 Dec 2026."
 	}
 }
