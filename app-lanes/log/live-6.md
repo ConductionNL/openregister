@@ -1,1 +1,4 @@
 - 2026-12-06T16:10:11Z START live-6 run 1 (live-6-20261206T161003-5cb6aa20): repos openregister dossiq; archive fully ticked, then live tasks
+- 2026-12-06T16:30:22Z LIVE stack up: NC 34.0.6 + PostgreSQL 16.16 (embedded, :54329), OR main 76c2ae3b, dossiq development c2382515, opencatalogi development; opencatalogi:value-lists:refresh then example-set zuiddrecht (+ --refresh); only Collectives page + audit entry jeugdwet-toestemming-vastgelegd not written
+- 2026-12-06T16:30:22Z LIVE openregister/example-set-access-links-and-grants 5.2: Toegang card as pieter on Lindelaan after refresh lists Juridische zaken (Tot 20 dec) + Link voor Sanne de Vries (Verloopt 20 dec); measured against DqCaseParties card, differences are dossiq's (NOTE)
+- 2026-12-06T16:30:22Z MERGED openregister#13392 (9eb9f5c6): 5.2 ticked, example-set-access-links-and-grants archived
