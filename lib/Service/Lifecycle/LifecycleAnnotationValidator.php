@@ -69,6 +69,13 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 	private readonly LifecycleTransitionOptionsValidator $options;
 
 	/**
+	 * Shape rules of an edges-mode block.
+	 *
+	 * @var LifecycleEdgesValidator
+	 */
+	private readonly LifecycleEdgesValidator $edges;
+
+	/**
 	 * Constructor: the part validators are pure shape checks without
 	 * collaborators, so the validator builds them itself.
 	 *
@@ -79,6 +86,7 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		$this->forms = new LifecycleDeclarationForms();
 		$this->graph = new LifecycleGraphValidator();
 		$this->options = new LifecycleTransitionOptionsValidator();
+		$this->edges = new LifecycleEdgesValidator();
 	}//end __construct()
 
 	/**
@@ -97,6 +105,17 @@ final class LifecycleAnnotationValidator implements LifecycleAnnotationValidator
 		}
 
 		$annotation = $this->normalisedAnnotation(annotation: $schema['x-openregister-lifecycle']);
+
+		// Edges mode is checked first: its block refuses every other mode beside
+		// it by name, and its states are definition rows, not an enum.
+		if (isset($annotation['edges']) === true) {
+			$errors = array_merge(
+				$this->declaredFieldErrors(annotation: $annotation, schema: $schema),
+				$this->forms->validateEndpoints(annotation: $annotation),
+				$this->edges->validate(annotation: $annotation)
+			);
+			return array_merge($errors, $this->unscopedStateErrors(annotation: $annotation, schema: $schema));
+		}
 
 		// Provider mode is checked BEFORE graph so an annotation that declares
 		// both is refused by the provider-mode conflict rule, with a message

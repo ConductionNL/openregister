@@ -5455,3 +5455,6 @@ Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicObjectFinderInterface.php,,Db,,,,,Kernel
 Db/MagicMapper/MagicListRequest.php,,Db,,,,,Kernel
 Service/Decision/ReviewPolicyFileOwners.php,,Service,,,,,Kernel
+Service/Lifecycle/LifecycleEdgeList.php,171,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeList.php,0,,Processes
+Service/Lifecycle/LifecycleEdgeResolver.php,230,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeResolver.php,0,,Processes
+Service/Lifecycle/LifecycleEdgesValidator.php,196,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgesValidator.php,0,,Processes
