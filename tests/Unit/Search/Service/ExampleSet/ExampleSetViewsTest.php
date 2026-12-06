@@ -13,7 +13,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
+
+use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;

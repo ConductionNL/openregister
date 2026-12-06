@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\Service\Quality
+ * @package  OCA\OpenRegister\Tests\Unit\Search\Service\Quality
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
-namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
+namespace OCA\OpenRegister\Tests\Unit\Search\Service\Quality;
+
+use OCA\OpenRegister\Tests\Unit\Service\Quality\NearDuplicateTexts;
 
 use DateTimeImmutable;
 use InvalidArgumentException;

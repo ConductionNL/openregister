@@ -11,7 +11,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\ExampleSet;
+
+use OCA\OpenRegister\Tests\Unit\Service\ExampleSet\ExampleSetTestCase;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use PHPUnit\Framework\Attributes\DataProvider;

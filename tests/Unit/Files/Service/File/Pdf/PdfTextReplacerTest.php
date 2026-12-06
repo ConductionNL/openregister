@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\File\Pdf;
+namespace Unit\Files\Service\File\Pdf;
 
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureInspector;
@@ -609,7 +609,7 @@ class PdfTextReplacerTest extends TestCase {
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function testReplaceInWordStyleFixture(): void {
-		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../fixtures/pdf/testdoc.pdf');
+		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../../fixtures/pdf/testdoc.pdf');
 
 		$result = $this->replacer->replaceInPdf(
 			pdfBytes: $pdf,
@@ -631,7 +631,7 @@ class PdfTextReplacerTest extends TestCase {
 	 * @spec openspec/specs/pdf-anonymisation/spec.md
 	 */
 	public function testReplaceInLibreOfficeFixture(): void {
-		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../fixtures/pdf/libreoffice-carlito.pdf');
+		$pdf = (string) file_get_contents(filename: __DIR__ . '/../../../../../fixtures/pdf/libreoffice-carlito.pdf');
 
 		$result = $this->replacer->replaceInPdf(
 			pdfBytes: $pdf,

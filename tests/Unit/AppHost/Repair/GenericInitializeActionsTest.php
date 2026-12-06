@@ -13,7 +13,7 @@
  * entry may be an admin's narrowing.
  *
  * @category Test
- * @package  OCA\OpenRegister\Tests\Unit\AppHost
+ * @package  OCA\OpenRegister\Tests\Unit\AppHost\Repair
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -29,7 +29,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\AppHost;
+namespace OCA\OpenRegister\Tests\Unit\AppHost\Repair;
 
 use OCA\OpenRegister\AppHost\Repair\GenericInitializeActions;
 use OCA\OpenRegister\AppHost\Service\GenericActionAuthService;
@@ -233,7 +233,7 @@ class GenericInitializeActionsTest extends TestCase {
 			]
 		);
 
-		$this->repair($actionAuth, dirname(__DIR__, 3))->run($this->createMock(IOutput::class));
+		$this->repair($actionAuth, dirname(__DIR__, 4))->run($this->createMock(IOutput::class));
 
 		$this->assertTrue(
 			$actionAuth->can(user: $this->user(), action: 'flow.read'),
@@ -264,7 +264,7 @@ class GenericInitializeActionsTest extends TestCase {
 		$actionAuth = $this->actionAuth();
 		$actionAuth->setMatrix($customised);
 
-		$this->repair($actionAuth, dirname(__DIR__, 3))->run($this->createMock(IOutput::class));
+		$this->repair($actionAuth, dirname(__DIR__, 4))->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
 			$customised + [

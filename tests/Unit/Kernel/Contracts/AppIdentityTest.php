@@ -9,7 +9,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Contract;
+namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\AppInfo\Application;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -25,7 +25,7 @@ class AppIdentityTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothNamesGiveTheInfoXmlId(): void {
-		$infoXml = (string)file_get_contents(__DIR__ . '/../../../appinfo/info.xml');
+		$infoXml = (string)file_get_contents(__DIR__ . '/../../../../appinfo/info.xml');
 		preg_match('#<id>([^<]+)</id>#', $infoXml, $match);
 
 		$this->assertSame($match[1], AppIdentity::APP_ID);
