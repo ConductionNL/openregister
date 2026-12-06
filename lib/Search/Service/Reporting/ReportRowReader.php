@@ -39,8 +39,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use Throwable;
 
@@ -73,15 +73,15 @@ class ReportRowReader {
 	 * @param RegisterMapperInterface      $registers    Finds the register.
 	 * @param SchemaMapperInterface        $schemas      Finds the schema.
 	 * @param ObjectOperationsInterface    $objects      Runs the search with the caller's rights.
-	 * @param PermissionHandlerInterface   $permissions  The schema-level read check.
-	 * @param PropertyRbacHandlerInterface $propertyRbac Whether the caller may read a property.
+	 * @param SchemaPermissionCheckInterface $permissions  The schema-level read check.
+	 * @param PropertyReadRulesInterface     $propertyRbac Whether the caller may read a property.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly ObjectOperationsInterface $objects,
-		private readonly PermissionHandlerInterface $permissions,
-		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		private readonly SchemaPermissionCheckInterface $permissions,
+		private readonly PropertyReadRulesInterface $propertyRbac,
 	) {
 	}//end __construct()
 
