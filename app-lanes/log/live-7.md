@@ -1,0 +1,1 @@
+- 2026-12-06T16:21:07Z START live-7 run 1 (live-7-20261206T162059-ed797d5b): repos opencatalogi keepiq hermiq integriq; archive fully ticked, then live tasks
