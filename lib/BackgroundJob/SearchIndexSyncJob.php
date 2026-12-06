@@ -106,10 +106,7 @@ class SearchIndexSyncJob extends TimedJob {
 	public function sync(int $deadline): bool {
 		$tables = $this->objectTables();
 		$synced = array_intersect_key($this->state->syncedTables(), $tables);
-		$cursor = $this->state->cursor();
-		if ($cursor !== null && isset($tables[$cursor['table']]) === false) {
-			$cursor = null;
-		}
+		$cursor = $this->liveCursor(tables: $tables);
 
 		$complete = true;
 		foreach ($tables as $key => [$registerId, $schemaId, $table]) {
@@ -149,6 +146,22 @@ class SearchIndexSyncJob extends TimedJob {
 
 		return $complete;
 	}//end sync()
+
+	/**
+	 * The stored cursor, or null when there is none or its table no longer exists.
+	 *
+	 * @param array<string, array{0: int, 1: int, 2: string}> $tables The object tables by key.
+	 *
+	 * @return array{table: string, lastId: int, startedAt: int}|null
+	 */
+	private function liveCursor(array $tables): ?array {
+		$cursor = $this->state->cursor();
+		if ($cursor === null || isset($tables[$cursor['table']]) === false) {
+			return null;
+		}
+
+		return $cursor;
+	}//end liveCursor()
 
 	/**
 	 * Whether a table's index rows still match it.
