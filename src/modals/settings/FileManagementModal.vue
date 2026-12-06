@@ -138,8 +138,8 @@ export default {
 						batchSize: data.batchSize ?? this.config.batchSize,
 					}
 				}
-			} catch (error) {
-				console.error('Failed to load file settings:', error)
+			} catch {
+				// Unreadable settings leave the dialog's defaults in place.
 			}
 		},
 
