@@ -218,6 +218,44 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 	}//end testAFullyPopulatedEntitySerialisesToJson()
 
 	/**
+	 * A database row of text (as MySQL answers) hydrates every typed field as its type.
+	 *
+	 * @param class-string<Entity> $class The entity.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('entities')]
+	public function testARowOfTextHydratesEveryFieldAsItsType(string $class): void {
+		$columns = ['string' => 'value-1', 'integer' => '7', 'boolean' => '1', 'float' => '1.5', 'json' => '{"key":1}', 'datetime' => '2026-01-02 03:04:05'];
+		$checks  = [
+			'string'   => 'is_string',
+			'integer'  => 'is_int',
+			'boolean'  => 'is_bool',
+			'float'    => 'is_float',
+			'json'     => 'is_array',
+			'datetime' => static fn (mixed $value): bool => $value instanceof DateTimeInterface,
+		];
+		$types   = array_filter(
+			(new $class())->getFieldTypes(),
+			static fn (string $type): bool => array_key_exists(key: $type, array: $columns)
+		);
+		$row     = [];
+		foreach ($types as $field => $type) {
+			$row[(new $class())->propertyToColumn($field)] = $columns[$type];
+		}
+
+		$entity = $class::fromRow($row);
+
+		foreach ($types as $field => $type) {
+			$value = $entity->{'get'.ucfirst($field)}();
+			$this->assertTrue(
+				condition: $checks[$type]($value),
+				message: $class.'::'.$field.' ('.$type.') hydrates as '.get_debug_type($value)
+			);
+		}
+	}//end testARowOfTextHydratesEveryFieldAsItsType()
+
+	/**
 	 * One value per field type the setters cast.
 	 *
 	 * @return array<string, mixed>
