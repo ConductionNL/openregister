@@ -24,3 +24,4 @@
 - 2026-12-06T12:35:59Z MERGED openregister#13259 (d92aafd0): cast mariekejansen (uid marieke), member of Gemeente Zuiddrecht; dossiq#8541 (802b60d4): mariekejansen in dossiq-medewerkers. Task stays open for style baarn (restricted set, admin licence confirmation)
 - 2026-12-06T14:55:30Z TAKEOVER stale lease app-live-5 from session-20261206T115529-c3f7e21b (silent since 12:35Z)
 - 2026-12-06T14:55:30Z START live-5 run 4 (session-20261206T145524-136a74a0): continue dossiq zuiddrecht-team-lead-cases (style baarn), then remaining live tasks
+- 2026-12-06T15:06:26Z START dossiq/company-record-details + company-record-last-changed branch app-lane/live-5/company-record-details
