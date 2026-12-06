@@ -196,7 +196,7 @@ class DeletedControllerReadScopeTest extends TestCase {
 	 */
 	public function testNonAdminStatisticsCountOnlyTheCallersReadScope(): void {
 		$this->signIn(uid: 'burger', isAdmin: false);
-		[, $countArgs] = $this->captureScanArguments();
+		[, $countArgs] = $this->captureScanArguments(count: 1);
 
 		$response = $this->controller->statistics();
 
@@ -269,9 +269,11 @@ class DeletedControllerReadScopeTest extends TestCase {
 	/**
 	 * Record the arguments the two cross-table scans are called with.
 	 *
+	 * @param int $count What the deleted count answers.
+	 *
 	 * @return array{0: \stdClass, 1: \stdClass} The list and count call arguments, filled in when called.
 	 */
-	private function captureScanArguments(): array {
+	private function captureScanArguments(int $count = 0): array {
 		$listArgs = new \stdClass();
 		$listArgs->args = null;
 		$countArgs = new \stdClass();
@@ -285,10 +287,10 @@ class DeletedControllerReadScopeTest extends TestCase {
 			}
 		);
 		$this->objectMapper->method('countDeletedAcrossAllMagicTables')->willReturnCallback(
-			static function (...$args) use ($countArgs): int {
+			static function (...$args) use ($countArgs, $count): int {
 				$countArgs->args    = $args;
 				$countArgs->calls[] = $args;
-				return 0;
+				return $count;
 			}
 		);
 

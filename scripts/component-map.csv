@@ -5461,3 +5461,5 @@ Service/Lifecycle/LifecycleEdgesValidator.php,196,Service,Flows,Flows/Service/Li
 Listener/LifecycleMoveAnnounceListener.php,,Listener,,,,,Processes
 Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionEventScope.php,,Service,,,,,Processes
+Service/Observability/RequestMetricSources.php,,Service,,,,,Integrations
+Service/Observability/WebhookMetricSources.php,,Service,,,,,Integrations

@@ -377,12 +377,15 @@ abstract class ExampleSetTestCase extends TestCase {
 			DeckLinkMapperInterface::class => $this->deckLinkMapper(),
 			EmailLinkMapperInterface::class => $this->emailLinkMapper(),
 			CalDavBackend::class      => $this->caldav(),
+			\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class => new \OCA\OpenRegister\Service\Task\VtodoCalendarLocator($this->caldav()),
 			CalendarLinkMapperInterface::class => $this->calendarLinkMapper(),
 			CasePlanService::class    => $this->casePlans(),
 			CaseItemMapperInterface::class => $this->caseItemMapper(),
 			IUserManager::class       => $this->createMock(IUserManager::class),
 			OrganisationServiceInterface::class => $this->organisationService(),
 			DefaultOrganisationInterface::class => $this->organisationService(),
+			// Nextcloud 34+: ExampleSetFiles sets the account's storage up through it.
+			\OCP\Files\ISetupManager::class => $this->createMock(\OCP\Files\ISetupManager::class),
 			default                   => $this->services[$id],
 		});
 		$files     = new ExampleSetFiles(container: $container);
