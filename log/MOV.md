@@ -18,3 +18,4 @@
 - 2026-12-06T15:00Z movie session: DISPATCHED ministry run 47661993584 (EO load mask fix). Report READY-FOR-REVIEW or FAILED.
 - 2026-12-06T14:49Z MOV cloud: ministry run 47661993584 (15a9840) still in_progress; stopped. No new FOR workspace-demo lines (KC 52, KPB 76/no #13b yet, BHP 516, RHP 338, FD3 395). Open runs: 47661993584 (ministry).
 - 2026-12-06T15:45Z movie session: PUBLISHED ministry 47661993584. Open runs: none. Remaining: KPB #13b -> kvk take.
+- 2026-12-06T15:55Z movie session: DISPATCHED kvk run 47667413498 on KPB merged pins (portaliq e565900c, thematiq 57ead037, dossiq 30dbc5db, OR 2247d085) without waiting for the #13b line. Report READY-FOR-REVIEW or FAILED.
