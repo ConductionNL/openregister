@@ -23,3 +23,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T19:59:54Z START OVERFLOW opencatalogi/count-nouns-word-forms (most viewed '{count} views' (nl had no value), harvest '{when}: {count} errors') branch app-lane/ovf-1/count-nouns-word-forms-opencatalogi (lease overflow-opencatalogi-count-nouns-word-forms)
 - 2026-12-06T20:01:37Z PR OVERFLOW opencatalogi#3593 (count-nouns-word-forms, local green vs development; MERGE PLEASE queued)
 - 2026-12-06T20:01:49Z MERGED (coordinator) shillinq#3641. Lease released.
+- 2026-12-06T20:02:25Z START OVERFLOW buildiq/count-nouns-word-forms pass 2 (SchemasWidget '{count} objects' in 29 locales, forms per getPlural; be/uk held Russian, ca Spanish) branch app-lane/ovf-1/count-nouns-word-forms-buildiq-2 (lease overflow-buildiq-count-nouns-word-forms-2)
