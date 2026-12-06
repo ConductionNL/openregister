@@ -1,0 +1,1 @@
+- 2026-12-06T23:43:38Z OVERFLOW run start (helper-planninq-3: planninq has no open change, admin-settings-tabs adopted; dossiq open tasks gated/leased). MERGED OVERFLOW openregister/unit-test-coverage openregister#13575 (3ce05766): OrganisationPublicationDirectTest 6 tests (isPublished, publishedOrganisations by name, fail-closed paths); 9/9 mutations, ObjectSource 481 green.
