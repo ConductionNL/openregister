@@ -302,13 +302,13 @@ class MappingRuntimeTest extends TestCase {
 	 * was ported byte-for-byte from OpenConnector for that reason; these cases
 	 * pin the behaviour that port preserved.
 	 *
-	 * @dataProvider slugProvider
 	 *
 	 * @param string $input The text to slugify.
 	 * @param string $expected The expected slug.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('slugProvider')]
 	public function testCreateSlugIsStable(string $input, string $expected): void {
 		$this->assertSame($expected, $this->runtime->createSlug($input));
 	}

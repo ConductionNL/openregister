@@ -100,7 +100,7 @@ class IdentifierMatchAuditTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$providers = $this->createMock(originalClassName: SemanticProvidersInterface::class);
+		$providers = $this->createMock(SemanticProvidersInterface::class);
 		$providers->method('list')->willReturn(
 			[
 				[
@@ -125,13 +125,13 @@ class IdentifierMatchAuditTest extends TestCase {
 				'name' => ['type' => 'string'],
 			]
 		);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($schemas);
-		$this->objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(ObjectOperationsInterface::class);
 
-		$trail = $this->createMock(originalClassName: AuditEntryWriterInterface::class);
+		$trail = $this->createMock(AuditEntryWriterInterface::class);
 		$trail->method('writeAuditEntries')->willReturnCallback(
 			function (array $entries): void {
 				if ($this->trailFails === true) {
@@ -143,9 +143,9 @@ class IdentifierMatchAuditTest extends TestCase {
 		);
 		$collector = new RevealCollector();
 		$flusher   = new RevealFlusher(recording: new RevealRecording(logger: new NullLogger(), reveals: $collector), trail: $trail);
-		$user      = $this->createMock(originalClassName: IUser::class);
+		$user      = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('kcc-agent');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$this->service = new IdentifierMatchService(
@@ -181,20 +181,20 @@ class IdentifierMatchAuditTest extends TestCase {
 
 		$matches = $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
-		$this->assertCount(expectedCount: 1, haystack: $matches);
-		$this->assertSame(expected: self::UUID, actual: $matches[0]['id']);
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
+		$this->assertCount(1, $matches);
+		$this->assertSame(self::UUID, $matches[0]['id']);
+		$this->assertCount(1, $this->written);
 		$row = $this->written[0];
-		$this->assertSame(expected: RevealCollector::ACTION, actual: $row->entry->action);
-		$this->assertSame(expected: 'kcc-agent', actual: $row->entry->user);
-		$this->assertSame(expected: self::UUID, actual: $row->entry->objectUuid);
-		$this->assertSame(expected: 7, actual: $row->schema);
-		$this->assertSame(expected: 3, actual: $row->register);
+		$this->assertSame(RevealCollector::ACTION, $row->entry->action);
+		$this->assertSame('kcc-agent', $row->entry->user);
+		$this->assertSame(self::UUID, $row->entry->objectUuid);
+		$this->assertSame(7, $row->schema);
+		$this->assertSame(3, $row->register);
 		$this->assertSame(
-			expected: ['property' => 'citizenServiceNumber', 'identifierMatch' => 'bsn', 'callingApp' => 'pipelinq', 'matched' => 1],
-			actual: $row->entry->changed
+			['property' => 'citizenServiceNumber', 'identifierMatch' => 'bsn', 'callingApp' => 'pipelinq', 'matched' => 1],
+			$row->entry->changed
 		);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode([$matches, $row->entry->changed, $row->entry->objectUuid]));
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode([$matches, $row->entry->changed, $row->entry->objectUuid]));
 	}//end testABsnMatchIsLoggedAsARevealWithoutTheNumber()
 
 	/**
@@ -207,10 +207,10 @@ class IdentifierMatchAuditTest extends TestCase {
 
 		$matches = $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
-		$this->assertSame(expected: [], actual: $matches);
-		$this->assertCount(expectedCount: 1, haystack: $this->written);
-		$this->assertNull(actual: $this->written[0]->entry->objectUuid);
-		$this->assertSame(expected: 0, actual: $this->written[0]->entry->changed['matched']);
+		$this->assertSame([], $matches);
+		$this->assertCount(1, $this->written);
+		$this->assertNull($this->written[0]->entry->objectUuid);
+		$this->assertSame(0, $this->written[0]->entry->changed['matched']);
 	}//end testABsnWithoutAMatchIsLoggedAsMatchedNone()
 
 	/**
@@ -224,7 +224,7 @@ class IdentifierMatchAuditTest extends TestCase {
 		$this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 		$this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
-		$this->assertCount(expectedCount: 2, haystack: $this->written);
+		$this->assertCount(2, $this->written);
 	}//end testEveryMatchIsItsOwnRow()
 
 	/**
@@ -238,7 +238,7 @@ class IdentifierMatchAuditTest extends TestCase {
 
 		$matches = $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 	}//end testAMatchThatCannotBeLoggedAnswersNoMatch()
 
 	/**
@@ -247,7 +247,7 @@ class IdentifierMatchAuditTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheAuditARevealOnlyIdentifierIsNotRead(): void {
-		$providers = $this->createMock(originalClassName: SemanticProvidersInterface::class);
+		$providers = $this->createMock(SemanticProvidersInterface::class);
 		$providers->method('list')->willReturn(
 			[['uri' => self::REQUESTER, 'register' => 3, 'schema' => 7, 'appId' => 'dossiq', 'available' => true]]
 		);
@@ -255,11 +255,11 @@ class IdentifierMatchAuditTest extends TestCase {
 		$schema->setProperties(
 			['citizenServiceNumber' => ['type' => 'string', 'x-openregister-identifier' => 'bsn', 'authorization' => ['reveal' => 'explicit']]]
 		);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($schema);
-		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($schemas);
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('findAll');
 		$service = new IdentifierMatchService(
 			providers: $providers,
@@ -269,6 +269,6 @@ class IdentifierMatchAuditTest extends TestCase {
 			explicitReveal: new ExplicitReveal()
 		);
 
-		$this->assertSame(expected: [], actual: $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
 	}//end testWithoutTheAuditARevealOnlyIdentifierIsNotRead()
 }//end class

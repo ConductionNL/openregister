@@ -191,7 +191,7 @@ class ExplicitRevealReReviewTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEntryOfADeletedSchemaIsMasked(): void {
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willThrowException(new DoesNotExistException(msg: 'gone'));
 		$entry = new AuditTrail();
 		$entry->setSchema(7);
@@ -199,8 +199,8 @@ class ExplicitRevealReReviewTest extends TestCase {
 
 		$rows = (new ExplicitRevealTrailMasker($schemas))->mask(entries: [$entry]);
 
-		$this->assertSame(expected: '*****7609', actual: $rows[0]['changed']['citizenServiceNumber']['new']);
-		$this->assertSame(expected: '*****', actual: $rows[0]['changed']['pin']);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string)json_encode(value: $rows));
+		$this->assertSame('*****7609', $rows[0]['changed']['citizenServiceNumber']['new']);
+		$this->assertSame('*****', $rows[0]['changed']['pin']);
+		$this->assertStringNotContainsString(self::BSN, (string)json_encode(value: $rows));
 	}//end testAnEntryOfADeletedSchemaIsMasked()
 }//end class

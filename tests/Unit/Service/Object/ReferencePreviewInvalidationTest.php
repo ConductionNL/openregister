@@ -76,17 +76,17 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	 * @return ReferencePreviewInvalidation
 	 */
 	private function invalidation(?string $deepLink): ReferencePreviewInvalidation {
-		$references = $this->createMock(originalClassName: IReferenceManager::class);
+		$references = $this->createMock(IReferenceManager::class);
 		$references->method('invalidateCache')->willReturnCallback(
 			function (string $cachePrefix): void {
 				$this->cleared[] = $cachePrefix;
 			}
 		);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturn('https://cloud.example/');
 
-		$deepLinks = $this->createMock(originalClassName: DeepLinkRegistryService::class);
+		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
 		$deepLinks->method('resolveUrl')->willReturnCallback(
 			function (int $registerId, int $schemaId, array $objectData) use ($deepLink): ?string {
 				$this->resolved[] = ['registerId' => $registerId, 'schemaId' => $schemaId, 'objectData' => $objectData];
@@ -96,14 +96,14 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 
 		$formatter = new ObjectPreviewFormatter(
 			urlGenerator: $urls,
-			l10n: $this->createMock(originalClassName: IL10N::class),
+			l10n: $this->createMock(IL10N::class),
 			sources: new ObjectPreviewSources(
-				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(originalClassName: ObjectOperationsInterface::class)),
+				container: new OneServiceContainer(ObjectOperationsInterface::class, $this->createMock(ObjectOperationsInterface::class)),
 				deepLinkRegistry: $deepLinks,
-				schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class),
-				registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class)
+				schemaMapper: $this->createMock(SchemaMapperInterface::class),
+				registerMapper: $this->createMock(RegisterMapperInterface::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return new ReferencePreviewInvalidation(references: $references, formatter: $formatter, deepLinks: $deepLinks);
@@ -132,7 +132,7 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	public function testThePrefixIsClearedOnceAndTheDeepLinkAfterIt(): void {
 		$this->invalidation(deepLink: 'https://cloud.example/apps/zaken/#/case/1')->invalidate(saved: self::saved(data: ['title' => 'Case']));
 
-		$this->assertSame(expected: ['3/5/'.self::UUID, 'https://cloud.example/apps/zaken/#/case/1'], actual: $this->cleared);
+		$this->assertSame(['3/5/'.self::UUID, 'https://cloud.example/apps/zaken/#/case/1'], $this->cleared);
 	}//end testThePrefixIsClearedOnceAndTheDeepLinkAfterIt()
 
 	/**
@@ -144,14 +144,14 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: ['title' => 'Case', 'uuid' => 'stale', 'register' => 99]));
 
 		$this->assertSame(
-			expected: [
+			[
 				[
 					'registerId' => 3,
 					'schemaId'   => 5,
 					'objectData' => ['id' => self::UUID, 'title' => 'Case', 'uuid' => self::UUID, 'register' => 3, 'schema' => 5],
 				],
 			],
-			actual: $this->resolved
+			$this->resolved
 		);
 	}//end testTheDeepLinkIsResolvedWithTheIdentityTriple()
 
@@ -163,6 +163,6 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	public function testNoDeepLinkClearsOnlyThePrefix(): void {
 		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: []));
 
-		$this->assertSame(expected: ['3/5/'.self::UUID], actual: $this->cleared);
+		$this->assertSame(['3/5/'.self::UUID], $this->cleared);
 	}//end testNoDeepLinkClearsOnlyThePrefix()
 }//end class

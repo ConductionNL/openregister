@@ -74,11 +74,11 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $threads);
-		$this->assertSame(expected: ['a@x', 'b@x', 'c@x'], actual: self::ids(thread: $threads[0]));
-		$this->assertSame(expected: ['', 'a@x', 'b@x'], actual: array_map(static fn (array $n): string => (string)$n['parent'], $threads[0]));
-		$this->assertSame(expected: [1, 2, 3], actual: array_map(static fn (array $n) => $n['fileId'], $threads[0]));
-		$this->assertSame(expected: [false, false, false], actual: array_map(static fn (array $n): bool => $n['gap'], $threads[0]));
+		$this->assertCount(1, $threads);
+		$this->assertSame(['a@x', 'b@x', 'c@x'], self::ids(thread: $threads[0]));
+		$this->assertSame(['', 'a@x', 'b@x'], array_map(static fn (array $n): string => (string)$n['parent'], $threads[0]));
+		$this->assertSame([1, 2, 3], array_map(static fn (array $n) => $n['fileId'], $threads[0]));
+		$this->assertSame([false, false, false], array_map(static fn (array $n): bool => $n['gap'], $threads[0]));
 	}//end testAReplyChainIsOneThread()
 
 	/**
@@ -95,9 +95,9 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $threads);
-		$this->assertSame(expected: ['root@x', 'child@x'], actual: self::ids(thread: $threads[0]));
-		$this->assertSame(expected: 'root@x', actual: (string)$threads[0][1]['parent']);
+		$this->assertCount(1, $threads);
+		$this->assertSame(['root@x', 'child@x'], self::ids(thread: $threads[0]));
+		$this->assertSame('root@x', (string)$threads[0][1]['parent']);
 	}//end testAnEditedSubjectStaysInTheThread()
 
 	/**
@@ -121,17 +121,17 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $threads);
-		$this->assertSame(expected: ['lost@x', 'reply@x'], actual: self::ids(thread: $threads[0]));
+		$this->assertCount(1, $threads);
+		$this->assertSame(['lost@x', 'reply@x'], self::ids(thread: $threads[0]));
 
 		$gap = $threads[0][0];
-		$this->assertTrue(condition: $gap['gap']);
-		$this->assertSame(expected: 'lost@x', actual: (string)$gap['messageId']);
-		$this->assertNull(actual: $gap['fileId']);
-		$this->assertSame(expected: '', actual: (string)$gap['from']);
-		$this->assertSame(expected: '', actual: (string)$gap['subject']);
-		$this->assertNull(actual: $gap['sentAt']);
-		$this->assertFalse(condition: $threads[0][1]['gap']);
+		$this->assertTrue($gap['gap']);
+		$this->assertSame('lost@x', (string)$gap['messageId']);
+		$this->assertNull($gap['fileId']);
+		$this->assertSame('', (string)$gap['from']);
+		$this->assertSame('', (string)$gap['subject']);
+		$this->assertNull($gap['sentAt']);
+		$this->assertFalse($threads[0][1]['gap']);
 	}//end testAParentOutsideTheSetIsAGap()
 
 	/**
@@ -149,9 +149,9 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $threads);
-		$this->assertSame(expected: ['a0@x', 'a1@x', 'reply@x'], actual: self::ids(thread: $threads[0]));
-		$this->assertSame(expected: 'a1@x', actual: (string)$threads[0][2]['parent']);
+		$this->assertCount(1, $threads);
+		$this->assertSame(['a0@x', 'a1@x', 'reply@x'], self::ids(thread: $threads[0]));
+		$this->assertSame('a1@x', (string)$threads[0][2]['parent']);
 	}//end testReferencesThreadOnTheirLastEntry()
 
 	/**
@@ -168,10 +168,10 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 2, haystack: $threads);
+		$this->assertCount(2, $threads);
 		$this->assertSame(
-			expected: [['one@x'], ['two@x']],
-			actual: [self::ids(thread: $threads[0]), self::ids(thread: $threads[1])]
+			[['one@x'], ['two@x']],
+			[self::ids(thread: $threads[0]), self::ids(thread: $threads[1])]
 		);
 	}//end testEqualSubjectsWithoutHeadersStayApart()
 
@@ -189,8 +189,8 @@ final class MailThreadAssemblerTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 1, haystack: $threads);
-		$this->assertCount(expectedCount: 1, haystack: $threads[0]);
-		$this->assertSame(expected: 1, actual: $threads[0][0]['fileId']);
+		$this->assertCount(1, $threads);
+		$this->assertCount(1, $threads[0]);
+		$this->assertSame(1, $threads[0][0]['fileId']);
 	}//end testADuplicateMessageIdIsOneNode()
 }//end class

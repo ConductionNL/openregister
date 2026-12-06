@@ -16,6 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetDeckCards
@@ -181,36 +182,36 @@ class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 		$this->caseWithCards(cards: [['key' => 'offerte', 'data' => self::card()]]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->deck['cards'], message: 'the check writes no card');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->deck['cards'], 'the check writes no card');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
+		$this->assertTrue($report['ok'], (string) json_encode($report));
 
 		$board = array_values($this->deck['boards'])[0];
-		$this->assertSame(expected: ['owner' => 'esra.demir', 'title' => 'Woo en informatie', 'groups' => ['demo-staff']], actual: $board);
+		$this->assertSame(['owner' => 'esra.demir', 'title' => 'Woo en informatie', 'groups' => ['demo-staff']], $board);
 		$card = array_values($this->deck['cards'])[0];
-		$this->assertSame(expected: 'Lakken offerte lantaarnpalen', actual: $card['title']);
-		$this->assertSame(expected: ['esra.demir'], actual: $card['assignees']);
-		$this->assertSame(expected: '2026-10-24', actual: $card['due']);
-		$this->assertSame(expected: array_keys($this->deck['labels']), actual: $card['labels']);
+		$this->assertSame('Lakken offerte lantaarnpalen', $card['title']);
+		$this->assertSame(['esra.demir'], $card['assignees']);
+		$this->assertSame('2026-10-24', $card['due']);
+		$this->assertSame(array_keys($this->deck['labels']), $card['labels']);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$link   = array_values($this->deckLinks)[0];
-		$this->assertSame(expected: $caseId, actual: $link->getObjectUuid());
-		$this->assertSame(expected: 'alpha', actual: $link->getLinkedBy());
-		$this->assertSame(expected: 'Bezig', actual: json_decode((string) $link->getLabels(), true)[0]['title']);
+		$this->assertSame($caseId, $link->getObjectUuid());
+		$this->assertSame('alpha', $link->getLinkedBy());
+		$this->assertSame('Bezig', json_decode((string) $link->getLabels(), true)[0]['title']);
 
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertCount(expectedCount: 1, haystack: $this->deck['cards'], message: 'a kept card is written once');
+		$this->assertCount(1, $this->deck['cards'], 'a kept card is written once');
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: [], actual: $this->deck['cards']);
-		$this->assertSame(expected: [], actual: $this->deck['labels']);
-		$this->assertSame(expected: [], actual: $this->deck['stacks']);
-		$this->assertSame(expected: [], actual: $this->deck['boards']);
-		$this->assertSame(expected: [], actual: $this->deckLinks);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame([], $this->deck['cards']);
+		$this->assertSame([], $this->deck['labels']);
+		$this->assertSame([], $this->deck['stacks']);
+		$this->assertSame([], $this->deck['boards']);
+		$this->assertSame([], $this->deckLinks);
 	}//end testACardIsWrittenLinkedOnceAndTakenAwayWithItsBoard()
 
 	/**
@@ -225,12 +226,12 @@ class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 		$plan = $this->catalogue->gather(set: 'demo');
 		$this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertCount(expectedCount: 1, haystack: $this->deck['boards']);
-		$this->assertSame(expected: 51, actual: array_values($this->deck['cards'])[0]['stack']);
+		$this->assertCount(1, $this->deck['boards']);
+		$this->assertSame(51, array_values($this->deck['cards'])[0]['stack']);
 
 		$this->remover->remove(set: 'demo');
-		$this->assertArrayHasKey(key: 50, array: $this->deck['boards']);
-		$this->assertArrayHasKey(key: 51, array: $this->deck['stacks']);
+		$this->assertArrayHasKey(50, $this->deck['boards']);
+		$this->assertArrayHasKey(51, $this->deck['stacks']);
 	}//end testAnExistingBoardIsUsedAndKept()
 
 	/**
@@ -243,8 +244,8 @@ class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 		$this->caseWithCards(cards: [['key' => 'offerte', 'data' => self::card()]]);
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: [], actual: $this->deck['cards']);
-		$this->assertStringContainsString(needle: 'Deck is not installed', haystack: (string) json_encode($report));
+		$this->assertSame([], $this->deck['cards']);
+		$this->assertStringContainsString('Deck is not installed', (string) json_encode($report));
 	}//end testWithoutDeckTheCardIsNotWritten()
 
 	/**
@@ -254,16 +255,15 @@ class ExampleSetDeckCardsTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedCards
 	 */
+	#[DataProvider('refusedCards')]
 	public function testACheckRefusesAFaultyCard(array $data, string $reason): void {
 		$this->caseWithCards(cards: [['key' => 'bad', 'data' => $data]]);
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->deck['cards']);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->deck['cards']);
 	}//end testACheckRefusesAFaultyCard()
 
 	/**

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -102,9 +103,8 @@ class RegistryLensTest extends TestCase {
 
 	/**
 	 * A lens it cannot read is refused, never dropped: dropping answers the whole list.
-	 *
-	 * @dataProvider refusedLenses
 	 */
+	#[DataProvider('refusedLenses')]
 	public function testALensThatCannotBeReadIsRefused(mixed $lens): void {
 		$this->expectException(RegistryLensException::class);
 		(new RegistryLens())->parse(['_registry' => $lens]);

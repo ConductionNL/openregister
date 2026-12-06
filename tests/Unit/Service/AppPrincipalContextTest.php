@@ -18,6 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\AppPrincipalContext;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -106,14 +107,12 @@ class AppPrincipalContextTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLongestValidAppIdIsSixtyFourCharacters(): void {
-		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'a' . str_repeat(string: 'b', times: 63)));
-		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'open_register2'));
-		$this->assertTrue(condition: AppPrincipalContext::isValidAppId(appId: 'a'));
+		$this->assertTrue(AppPrincipalContext::isValidAppId(appId: 'a' . str_repeat(string: 'b', times: 63)));
+		$this->assertTrue(AppPrincipalContext::isValidAppId(appId: 'open_register2'));
+		$this->assertTrue(AppPrincipalContext::isValidAppId(appId: 'a'));
 	}//end testTheLongestValidAppIdIsSixtyFourCharacters()
 
-	/**
-	 * @dataProvider invalidAppIds
-	 */
+	#[DataProvider('invalidAppIds')]
 	public function testAnInvalidAppIdIsRefusedBeforeTheCallableRuns(string $appId): void {
 		$ran = false;
 		try {

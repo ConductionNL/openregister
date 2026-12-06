@@ -50,14 +50,14 @@ class GrantShareTest extends TestCase {
 		$empty = new Register();
 		$empty->setId(2);
 
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([1, 2]);
 		$registers->method('find')->willReturnCallback(static fn (int|string $id): Register => ((int) $id === 1) ? $full : $empty);
 		$registers->method('getSchemasOfRegister')->willReturnCallback(
 			fn (Register $register): array => ($register->getId() === 1) ? [$this->schema(7), $this->schema(8)] : [$this->schema(7)]
 		);
 
-		$objects = $this->createMock(originalClassName: MagicTableRowReaderInterface::class);
+		$objects = $this->createMock(MagicTableRowReaderInterface::class);
 		$objects->method('countObjectsInRegisterSchemaTable')->willReturnCallback(
 			static function (array $query, Register $register, Schema $schema): int {
 				if ($register->getId() === 2) {

@@ -29,6 +29,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -187,9 +188,7 @@ class TextExtractionServiceProvidedTextGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scenarios
-	 */
+	#[DataProvider('scenarios')]
 	public function testExtractFromProvidedTextGolden(array $s): void {
 		$service = $this->service($s);
 		try {

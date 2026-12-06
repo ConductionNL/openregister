@@ -80,6 +80,7 @@ use OCP\IUserManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use Opis\JsonSchema\ValidationResult;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -155,28 +156,28 @@ class ObjectServiceDraftWriteTest extends TestCase {
 	private ObjectService $service;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&IUserSession */
-	private MockObject $session;
+	private IUserSession&MockObject $session;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	/** @var MockObject&PermissionHandler */
-	private MockObject $permissionHandler;
+	private PermissionHandler&MockObject $permissionHandler;
 
 	/** @var array<int, array<string, mixed>> What reached the save handler. */
 	private array $saves = [];
@@ -381,12 +382,12 @@ class ObjectServiceDraftWriteTest extends TestCase {
 	/**
 	 * Somebody else's draft is not written, and nothing reaches the save handler.
 	 *
-	 * @dataProvider notTheOwner
 	 *
 	 * @param string|null $uid The caller.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notTheOwner')]
 	public function testSomebodyElsesDraftIsNotWritten(?string $uid): void {
 		$this->signedIn(uid: $uid);
 		$this->hiddenFromTheCaller(status: 'draft');

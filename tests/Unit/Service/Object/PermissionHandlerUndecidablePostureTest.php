@@ -42,6 +42,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\AbstractLogger;
@@ -240,9 +241,8 @@ final class PermissionHandlerUndecidablePostureTest extends TestCase {
 	 * @param array|null $authorization The schema's block.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider closedBlocks
 	 */
+	#[DataProvider('closedBlocks')]
 	public function testANonOpenSchemaRefusesWhenTheCascadeFails(?array $authorization): void {
 		$verdict = $this->asks($this->handler(), self::schema($authorization), 'read');
 

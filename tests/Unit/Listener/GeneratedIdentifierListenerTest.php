@@ -78,14 +78,14 @@ class GeneratedIdentifierListenerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->sequences = $this->createMock(originalClassName: SequenceService::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->sequences = $this->createMock(SequenceService::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->listener = new GeneratedIdentifierListener(
 			$this->schemaMapper,
 			new RunningNumbers($this->sequences),
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			// The real gate: it decides what a draft is held from, here as after a write.
-			new ObjectEventGate($this->createMock(originalClassName: IEventDispatcher::class))
+			new ObjectEventGate($this->createMock(IEventDispatcher::class))
 		);
 
 	}//end setUp()
@@ -162,13 +162,13 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00001$/',
-			string: (string)($object->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00001$/',
+			(string)($object->getObject()['identifier'] ?? '')
 		);
 		$this->assertSame(
-			expected: 'A case',
-			actual: ($object->getObject()['title'] ?? null),
-			message: 'filling the identifier must not drop the rest of the body'
+			'A case',
+			($object->getObject()['title'] ?? null),
+			'filling the identifier must not drop the rest of the body'
 		);
 
 	}//end testAnEmptyIdentifierIsFilled()
@@ -199,9 +199,9 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectCreatingEvent($this->objectWith(body: [])));
 
-		$this->assertSame(expected: 0, actual: $seenScope[0]);
-		$this->assertSame(expected: 0, actual: $seenScope[1]);
-		$this->assertStringContainsString(needle: 'register', haystack: $seenScope[2]);
+		$this->assertSame(0, $seenScope[0]);
+		$this->assertSame(0, $seenScope[1]);
+		$this->assertStringContainsString('register', $seenScope[2]);
 
 	}//end testANamedCounterIsGlobalAndKeyedByItsName()
 
@@ -220,7 +220,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 				'publicNumber' => $this->declaredProperty(sequence: 'public', format: 'P-{year}-{seq:3}'),
 			]
 		);
-		$this->sequences->expects($this->exactly(count: 2))
+		$this->sequences->expects($this->exactly(2))
 			->method('reserveNext')
 			->willReturn(4);
 
@@ -229,12 +229,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00004$/',
-			string: (string)($object->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00004$/',
+			(string)($object->getObject()['identifier'] ?? '')
 		);
 		$this->assertMatchesRegularExpression(
-			pattern: '/^P-\d{4}-004$/',
-			string: (string)($object->getObject()['publicNumber'] ?? '')
+			'/^P-\d{4}-004$/',
+			(string)($object->getObject()['publicNumber'] ?? '')
 		);
 
 	}//end testASecondDeclaredIdentifierIsAlsoFilled()
@@ -260,9 +260,9 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertSame(
-			expected: 'Z-2026-00120',
-			actual: ($object->getObject()['identifier'] ?? null),
-			message: 'a supplied identifier must be kept, not overwritten'
+			'Z-2026-00120',
+			($object->getObject()['identifier'] ?? null),
+			'a supplied identifier must be kept, not overwritten'
 		);
 
 	}//end testASuppliedValueIsKeptAndAdvancesTheCounter()
@@ -302,14 +302,14 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$this->listener->handle(new ObjectCreatingEvent($object));
 
 		$this->assertSame(
-			expected: 'A case',
-			actual: ($object->getObject()['title'] ?? null),
-			message: 'a schema declaring nothing must leave the body as it was'
+			'A case',
+			($object->getObject()['title'] ?? null),
+			'a schema declaring nothing must leave the body as it was'
 		);
 		$this->assertArrayNotHasKey(
-			key: 'identifier',
-			array: $object->getObject(),
-			message: 'nothing may be written where no identifier was declared'
+			'identifier',
+			$object->getObject(),
+			'nothing may be written where no identifier was declared'
 		);
 
 	}//end testASchemaWithoutADeclarationIsUntouched()
@@ -329,8 +329,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$event = new ObjectCreatingEvent($this->objectWith(body: []));
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertNotEmpty(actual: $event->getErrors());
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertNotEmpty($event->getErrors());
 
 	}//end testAnUnavailableCounterRefusesTheCreate()
 
@@ -349,10 +349,10 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
+		$this->assertTrue($event->isPropagationStopped());
 		$this->assertSame(
-			expected: GeneratedIdentifierListener::ERROR_CODE,
-			actual: ($event->getErrors()['code'] ?? null)
+			GeneratedIdentifierListener::ERROR_CODE,
+			($event->getErrors()['code'] ?? null)
 		);
 
 	}//end testAnUpdateThatChangesTheIdentifierIsRefused()
@@ -375,8 +375,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		IdentityRewriteScope::run(fn () => $this->listener->handle($event));
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
-		$this->assertSame(expected: [], actual: $event->getErrors());
+		$this->assertFalse($event->isPropagationStopped());
+		$this->assertSame([], $event->getErrors());
 
 	}//end testTheSchemeMigrationMayRewriteTheIdentifier()
 
@@ -399,7 +399,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 
 	}//end testAnUpdateThatKeepsTheIdentifierIsAllowed()
 
@@ -421,7 +421,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 
 	}//end testAPartialUpdateOmittingTheIdentifierIsAllowed()
 
@@ -472,12 +472,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$draft = $this->objectIn(status: 'draft', body: ['title' => 'Half typed']);
 		$this->listener->handle(new ObjectCreatingEvent($draft));
 
-		$this->assertArrayNotHasKey(key: 'identifier', array: $draft->getObject());
+		$this->assertArrayNotHasKey('identifier', $draft->getObject());
 
 		$later = $this->objectIn(status: 'draft', body: ['title' => 'Typed a little more']);
 		$this->listener->handle(new ObjectUpdatingEvent($later, $draft));
 
-		$this->assertArrayNotHasKey(key: 'identifier', array: $later->getObject());
+		$this->assertArrayNotHasKey('identifier', $later->getObject());
 
 	}//end testADraftTakesNoNumber()
 
@@ -496,12 +496,12 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle($event);
 
-		$this->assertFalse(condition: $event->isPropagationStopped());
+		$this->assertFalse($event->isPropagationStopped());
 		$this->assertMatchesRegularExpression(
-			pattern: '/^Z-\d{4}-00007$/',
-			string: (string)($active->getObject()['identifier'] ?? '')
+			'/^Z-\d{4}-00007$/',
+			(string)($active->getObject()['identifier'] ?? '')
 		);
-		$this->assertSame(expected: 'A case', actual: ($active->getObject()['title'] ?? null));
+		$this->assertSame('A case', ($active->getObject()['title'] ?? null));
 
 		// Control: from here on it is an ordinary object. Its next save takes
 		// no number, and its number is frozen.
@@ -510,8 +510,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		$refused = new ObjectUpdatingEvent($next, $active);
 		$this->listener->handle($refused);
 
-		$this->assertTrue(condition: $refused->isPropagationStopped());
-		$this->assertSame(expected: $issued, actual: ($refused->getErrors()['issued'] ?? null));
+		$this->assertTrue($refused->isPropagationStopped());
+		$this->assertSame($issued, ($refused->getErrors()['issued'] ?? null));
 
 	}//end testLeavingDraftIssuesTheNumber()
 
@@ -531,7 +531,7 @@ class GeneratedIdentifierListenerTest extends TestCase {
 
 		$this->listener->handle(new ObjectUpdatingEvent($active, $draft));
 
-		$this->assertSame(expected: 'Z-' . $year . '-00042', actual: $active->getObject()['identifier']);
+		$this->assertSame('Z-' . $year . '-00042', $active->getObject()['identifier']);
 
 	}//end testLeavingDraftKeepsASuppliedNumber()
 
@@ -550,8 +550,8 @@ class GeneratedIdentifierListenerTest extends TestCase {
 		);
 		$this->listener->handle($event);
 
-		$this->assertTrue(condition: $event->isPropagationStopped());
-		$this->assertSame(expected: 'generated-identifier-unavailable', actual: ($event->getErrors()['code'] ?? null));
+		$this->assertTrue($event->isPropagationStopped());
+		$this->assertSame('generated-identifier-unavailable', ($event->getErrors()['code'] ?? null));
 
 	}//end testAnUnavailableCounterRefusesLeavingDraft()
 

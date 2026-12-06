@@ -41,7 +41,7 @@ class PdfInfoTextTest extends TestCase {
 	 */
 	#[DataProvider('literals')]
 	public function testALiteralIsUnescaped(string $literal, string $text): void {
-		$this->assertSame(expected: $text, actual: PdfInfoText::read(value: new PDFValueString($literal)));
+		$this->assertSame($text, PdfInfoText::read(value: new PDFValueString($literal)));
 	}//end testALiteralIsUnescaped()
 
 	/**
@@ -72,9 +72,9 @@ class PdfInfoTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testAHexStringIsDecoded(): void {
-		$this->assertSame(expected: 'AB', actual: PdfInfoText::read(value: new PDFValueHexString('41 42')));
-		$this->assertSame(expected: 'AP', actual: PdfInfoText::read(value: new PDFValueHexString('415')));
-		$this->assertSame(expected: 'Zaak €', actual: PdfInfoText::read(value: new PDFValueHexString('FEFF005A00610061006B002020AC')));
+		$this->assertSame('AB', PdfInfoText::read(value: new PDFValueHexString('41 42')));
+		$this->assertSame('AP', PdfInfoText::read(value: new PDFValueHexString('415')));
+		$this->assertSame('Zaak €', PdfInfoText::read(value: new PDFValueHexString('FEFF005A00610061006B002020AC')));
 	}//end testAHexStringIsDecoded()
 
 	/**
@@ -83,8 +83,8 @@ class PdfInfoTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonStringIsNotText(): void {
-		$this->assertNull(actual: PdfInfoText::read(value: null));
-		$this->assertNull(actual: PdfInfoText::read(value: 'Besluit'));
+		$this->assertNull(PdfInfoText::read(value: null));
+		$this->assertNull(PdfInfoText::read(value: 'Besluit'));
 	}//end testANonStringIsNotText()
 
 	/**
@@ -94,15 +94,15 @@ class PdfInfoTextTest extends TestCase {
 	 */
 	public function testTextIsWrittenAsLiteralOrHex(): void {
 		$ascii = PdfInfoText::write(text: 'Besluit (concept)');
-		$this->assertNotInstanceOf(expected: PDFValueHexString::class, actual: $ascii);
-		$this->assertSame(expected: 'Besluit \\(concept\\)', actual: $ascii->val());
+		$this->assertNotInstanceOf(PDFValueHexString::class, $ascii);
+		$this->assertSame('Besluit \\(concept\\)', $ascii->val());
 
 		$accented = PdfInfoText::write(text: 'é');
-		$this->assertInstanceOf(expected: PDFValueHexString::class, actual: $accented);
-		$this->assertSame(expected: 'FEFF00E9', actual: $accented->val());
+		$this->assertInstanceOf(PDFValueHexString::class, $accented);
+		$this->assertSame('FEFF00E9', $accented->val());
 
 		$tab = PdfInfoText::write(text: "a\tb");
-		$this->assertInstanceOf(expected: PDFValueHexString::class, actual: $tab);
-		$this->assertSame(expected: "a\tb", actual: PdfInfoText::read(value: $tab));
+		$this->assertInstanceOf(PDFValueHexString::class, $tab);
+		$this->assertSame("a\tb", PdfInfoText::read(value: $tab));
 	}//end testTextIsWrittenAsLiteralOrHex()
 }//end class

@@ -168,10 +168,10 @@ class PublicFormDefinitionTest extends TestCase {
 	public function testOnlyADeclaredIndexingAnswerIsPassedOn(): void {
 		$body = ['published' => true, 'writes' => [['schema' => 's', 'register' => 'r']], 'fields' => [['key' => 'x']]];
 
-		$this->assertFalse(condition: $this->forms(body: $body + ['indexable' => false])->forVisitor(formId: 'form-1')['indexable']);
-		$this->assertTrue(condition: $this->forms(body: $body + ['indexable' => true])->forVisitor(formId: 'form-1')['indexable']);
-		$this->assertArrayNotHasKey(key: 'indexable', array: $this->forms(body: $body)->forVisitor(formId: 'form-1'));
-		$this->assertArrayNotHasKey(key: 'indexable', array: $this->forms(body: $body + ['indexable' => 'no'])->forVisitor(formId: 'form-1'));
+		$this->assertFalse($this->forms(body: $body + ['indexable' => false])->forVisitor(formId: 'form-1')['indexable']);
+		$this->assertTrue($this->forms(body: $body + ['indexable' => true])->forVisitor(formId: 'form-1')['indexable']);
+		$this->assertArrayNotHasKey('indexable', $this->forms(body: $body)->forVisitor(formId: 'form-1'));
+		$this->assertArrayNotHasKey('indexable', $this->forms(body: $body + ['indexable' => 'no'])->forVisitor(formId: 'form-1'));
 	}//end testOnlyADeclaredIndexingAnswerIsPassedOn()
 
 	/**

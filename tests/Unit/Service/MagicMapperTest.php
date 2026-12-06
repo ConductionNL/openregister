@@ -51,6 +51,7 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -278,7 +279,6 @@ class MagicMapperTest extends TestCase {
 	/**
 	 * Test table name generation for register+schema combinations
 	 *
-	 * @dataProvider registerSchemaTableNameProvider
 	 *
 	 * @param int $registerId The register ID to test
 	 * @param int $schemaId The schema ID to test
@@ -286,6 +286,7 @@ class MagicMapperTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('registerSchemaTableNameProvider')]
 	public function testGetTableNameForRegisterSchema(int $registerId, int $schemaId, string $expectedResult): void {
 		// Create real register and schema instances.
 		$register = new Register();
@@ -331,7 +332,6 @@ class MagicMapperTest extends TestCase {
 	/**
 	 * Test magic mapping enablement check for register+schema
 	 *
-	 * @dataProvider magicMappingConfigProvider
 	 *
 	 * @param array|null $schemaConfig Schema configuration
 	 * @param string $globalConfig Global configuration value
@@ -339,6 +339,7 @@ class MagicMapperTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('magicMappingConfigProvider')]
 	public function testIsMagicMappingEnabled(?array $schemaConfig, string $globalConfig, bool $expectedResult): void {
 		$schema = new TestableSchema();
 		$schema->testConfiguration = $schemaConfig ?? [];
@@ -398,13 +399,13 @@ class MagicMapperTest extends TestCase {
 	/**
 	 * Test column name sanitization
 	 *
-	 * @dataProvider columnSanitizationProvider
 	 *
 	 * @param string $input Input column name
 	 * @param string $expected Expected sanitized result
 	 *
 	 * @return void
 	 */
+	#[DataProvider('columnSanitizationProvider')]
 	public function testColumnNameSanitization(string $input, string $expected): void {
 		$reflection = new \ReflectionClass($this->magicMapper);
 		$method = $reflection->getMethod('sanitizeColumnName');
@@ -484,7 +485,6 @@ class MagicMapperTest extends TestCase {
 	/**
 	 * Test JSON schema property to SQL column mapping
 	 *
-	 * @dataProvider schemaPropertyMappingProvider
 	 *
 	 * @param array $propertyConfig Expected property configuration
 	 * @param array $expectedColumn Expected column definition
@@ -492,6 +492,7 @@ class MagicMapperTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('schemaPropertyMappingProvider')]
 	public function testSchemaPropertyToColumnMapping(array $propertyConfig, array $expectedColumn, ?string $propertyName = null): void {
 		$propertyName = $propertyName ?? 'testProperty';
 
@@ -669,13 +670,13 @@ class MagicMapperTest extends TestCase {
 			['@self' => ['uuid' => 'u-1', 'lastUserActivity' => new \DateTime('2026-09-01 10:00:00', new \DateTimeZone('UTC'))], 'name' => 'x'],
 			new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema)
 		);
-		$this->assertSame(expected: '2026-09-01 10:00:00', actual: $stamped['_last_user_activity']);
-		$this->assertNotNull(actual: $stamped['_updated']);
+		$this->assertSame('2026-09-01 10:00:00', $stamped['_last_user_activity']);
+		$this->assertNotNull($stamped['_updated']);
 
 		$never = $method->invoke($this->magicMapper, ['@self' => ['uuid' => 'u-2'], 'name' => 'x'], new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertArrayHasKey(key: '_last_user_activity', array: $never);
-		$this->assertNull(actual: $never['_last_user_activity'], message: 'a row no person wrote has no last user activity');
-		$this->assertNotNull(actual: $never['_updated'], message: 'while `updated` keeps defaulting to now');
+		$this->assertArrayHasKey('_last_user_activity', $never);
+		$this->assertNull($never['_last_user_activity'], 'a row no person wrote has no last user activity');
+		$this->assertNotNull($never['_updated'], 'while `updated` keeps defaulting to now');
 	}//end testLastUserActivityIsWrittenAsCarriedAndNeverDefaulted()
 
 	/**
@@ -697,11 +698,11 @@ class MagicMapperTest extends TestCase {
 		$entity->setObject(['name' => 'x']);
 
 		$prepared = $method->invoke($this->magicMapper, $entity->jsonSerialize(), new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertSame(expected: '2.1.0', actual: $prepared['_schema_version']);
+		$this->assertSame('2.1.0', $prepared['_schema_version']);
 
 		$snakeData = ['@self' => ['uuid' => 'u-2', 'schema_version' => '1.0.0'], 'name' => 'x'];
 		$snake = $method->invoke($this->magicMapper, $snakeData, new \OCA\OpenRegister\Db\RegisterSchema($this->mockRegister, $schema));
-		$this->assertSame(expected: '1.0.0', actual: $snake['_schema_version']);
+		$this->assertSame('1.0.0', $snake['_schema_version']);
 	}//end testSchemaVersionIsWrittenFromItsSerialisedName()
 
 	/**

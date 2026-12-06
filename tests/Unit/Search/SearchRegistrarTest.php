@@ -54,7 +54,7 @@ final class SearchRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		SearchRegistrar::register(context: $context);
 
-		$this->assertSame(expected: [VectorizationService::class], actual: $context->services);
+		$this->assertSame([VectorizationService::class], $context->services);
 
 		$file   = $this->createMock(FileVectorizationStrategy::class);
 		$object = $this->createMock(ObjectVectorizationStrategy::class);
@@ -69,9 +69,9 @@ final class SearchRegistrarTest extends TestCase {
 
 		$service = $context->factories[VectorizationService::class]($container);
 
-		$this->assertInstanceOf(expected: VectorizationService::class, actual: $service);
+		$this->assertInstanceOf(VectorizationService::class, $service);
 		$strategies = (new \ReflectionProperty($service, 'strategies'))->getValue($service);
-		$this->assertSame(expected: ['file' => $file, 'object' => $object], actual: $strategies);
+		$this->assertSame(['file' => $file, 'object' => $object], $strategies);
 	}//end testTheVectorizationServiceGetsTheFileAndObjectStrategies()
 
 	/**
@@ -93,7 +93,7 @@ final class SearchRegistrarTest extends TestCase {
 		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
 		$this->assertSame(ViewMapper::class, SearchRegistrar::BINDINGS[ViewFinderInterface::class]);
 		$this->assertSame(ViewNamingDocuments::class, SearchRegistrar::BINDINGS[ViewNamingDocumentsInterface::class]);
-		$this->assertSame(expected: $expected, actual: $context->aliases);
+		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
 
 	/**
@@ -106,11 +106,11 @@ final class SearchRegistrarTest extends TestCase {
 		SearchRegistrar::register(context: $context);
 
 		$this->assertSame(
-			expected: [
+			[
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => AggregationDeclarationCheckListener::class],
 				['event' => SchemaDeclarationChecksEvent::class, 'listener' => UniqueHintDeclarationCheckListener::class],
 			],
-			actual: array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
+			array_map(static fn (array $r): array => ['event' => $r['event'], 'listener' => $r['listener']], $context->listeners)
 		);
 	}//end testTheDeclarationCheckListenersAreRegistered()
 
@@ -121,8 +121,8 @@ final class SearchRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile(): void {
-		$this->assertArrayNotHasKey(key: FilterPlaceholdersInterface::class, array: SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(key: PlaceholderResolverInterface::class, array: SearchRegistrar::BINDINGS);
-		$this->assertArrayNotHasKey(key: PropertySearchProfileInterface::class, array: SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(FilterPlaceholdersInterface::class, SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(PlaceholderResolverInterface::class, SearchRegistrar::BINDINGS);
+		$this->assertArrayNotHasKey(PropertySearchProfileInterface::class, SearchRegistrar::BINDINGS);
 	}//end testSearchNoLongerBindsThePlaceholdersOrTheSearchProfile()
 }//end class

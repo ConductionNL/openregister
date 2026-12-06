@@ -9,6 +9,7 @@ use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -119,9 +120,7 @@ class GraduatedRateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider malformedSchedules
-	 */
+	#[DataProvider('malformedSchedules')]
 	public function testAMalformedScheduleIsRefused(mixed $bands): void {
 		$this->expectException(EvaluationException::class);
 		$this->fee(4, $bands);
@@ -129,9 +128,8 @@ class GraduatedRateTest extends TestCase {
 
 	/**
 	 * `bandRate` refuses a malformed schedule at a unit of zero or less too, as `graduated` does at any quantity.
-	 *
-	 * @dataProvider malformedSchedules
 	 */
+	#[DataProvider('malformedSchedules')]
 	public function testAMalformedScheduleIsRefusedByBandRateAtAUnitOfZero(mixed $bands): void {
 		$this->expectException(EvaluationException::class);
 		$this->eval->evaluate(['u' => 0, 'b' => $bands], ['bandRate' => [['prop' => 'u'], ['prop' => 'b']]]);

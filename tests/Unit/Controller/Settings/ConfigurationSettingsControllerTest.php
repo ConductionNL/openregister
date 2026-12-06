@@ -8,6 +8,7 @@ use OCA\OpenRegister\Controller\Settings\ConfigurationSettingsController;
 use OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -31,9 +32,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider settingsGetterProvider
-	 */
+	#[DataProvider('settingsGetterProvider')]
 	public function testGetSettingsSuccess(string $method, string $serviceMethod): void {
 		$data = ['setting1' => 'value1'];
 		$this->settingsService->method($serviceMethod)->willReturn($data);
@@ -43,9 +42,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	/**
-	 * @dataProvider settingsGetterProvider
-	 */
+	#[DataProvider('settingsGetterProvider')]
 	public function testGetSettingsException(string $method, string $serviceMethod): void {
 		$this->settingsService->method($serviceMethod)
 			->willThrowException(new \Exception('Error'));
@@ -68,9 +65,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider settingsUpdaterProvider
-	 */
+	#[DataProvider('settingsUpdaterProvider')]
 	public function testUpdateSettingsSuccess(string $method, string $serviceMethod): void {
 		$this->request->method('getParams')->willReturn(['key' => 'value']);
 		$this->settingsService->method($serviceMethod)->willReturn(['updated' => true]);
@@ -80,9 +75,7 @@ class ConfigurationSettingsControllerTest extends TestCase {
 		$this->assertEquals(200, $result->getStatus());
 	}
 
-	/**
-	 * @dataProvider settingsUpdaterProvider
-	 */
+	#[DataProvider('settingsUpdaterProvider')]
 	public function testUpdateSettingsException(string $method, string $serviceMethod): void {
 		$this->request->method('getParams')->willReturn([]);
 		$this->settingsService->method($serviceMethod)

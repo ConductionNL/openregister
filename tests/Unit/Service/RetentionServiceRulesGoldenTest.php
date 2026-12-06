@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ArchivalSettingsReaderInterface;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -271,10 +272,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param array      $data      Object data
 	 * @param array|null $expected  Expected retention
 	 *
-	 * @dataProvider archivalMetadataCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('archivalMetadataCases')]
 	public function testApplyArchivalMetadata(?array $archive, ?array $retention, array $data, ?array $expected): void {
 		$object = $this->object($retention, $data);
 		$result = $this->service->applyArchivalMetadata($object, $this->schema($archive));
@@ -375,10 +376,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param class-string $exception Expected exception class
 	 * @param string       $message   Expected message
 	 *
-	 * @dataProvider classificationRefusalCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('classificationRefusalCases')]
 	public function testApplyClassificationOnUpdateRefusals(array $retention, array $data, string $exception, string $message): void {
 		$object = $this->object($retention, $data);
 		try {
@@ -459,10 +460,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param list<string> $excluded  Excluded UUIDs
 	 * @param string|null  $expected  Expected refusal
 	 *
-	 * @dataProvider destructionCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('destructionCases')]
 	public function testDestructionRefusal(?array $retention, string $uuid, array $excluded, ?string $expected): void {
 		$this->assertSame($expected, $this->service->destructionRefusalIn($this->object($retention, [], $uuid), new DisposalSweep('2030-06-01', $excluded)));
 	}//end testDestructionRefusal()
@@ -496,10 +497,10 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 	 * @param list<string> $excluded  Excluded UUIDs
 	 * @param string|null  $expected  Expected refusal
 	 *
-	 * @dataProvider anonymisationCases
 	 *
 	 * @return void
 	 */
+	#[DataProvider('anonymisationCases')]
 	public function testAnonymisationRefusal(?array $retention, string $uuid, array $excluded, ?string $expected): void {
 		$this->assertSame($expected, $this->service->anonymisationRefusalIn($this->object($retention, [], $uuid), new DisposalSweep('2030-06-01', $excluded)));
 	}//end testAnonymisationRefusal()

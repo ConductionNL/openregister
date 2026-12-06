@@ -39,8 +39,8 @@ class ZaaktypeRoleMapperTest extends TestCase {
 			$draft = new ZaaktypeSkeletonDraft(settings: ['naam' => 'Vergunning']);
 			(new ZaaktypeRoleMapper())->mapRoles(zaaktype: $zaaktype, draft: $draft);
 
-			$this->assertSame(expected: ['naam' => 'Vergunning'], actual: $draft->settings);
-			$this->assertSame(expected: [], actual: $draft->result()['report']);
+			$this->assertSame(['naam' => 'Vergunning'], $draft->settings);
+			$this->assertSame([], $draft->result()['report']);
 		}
 	}//end testNoRolesLeaveTheDraftUntouched()
 
@@ -58,22 +58,22 @@ class ZaaktypeRoleMapperTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: 'Vergunningverlener', actual: $draft->behandelaar);
+		$this->assertSame('Vergunningverlener', $draft->behandelaar);
 		$this->assertSame(
-			expected: [
+			[
 				['role' => 'Vergunningverlener', 'generic' => 'behandelaar'],
 				['role' => 'Tweede lezer', 'generic' => 'behandelaar'],
 				['role' => 'Aanvrager', 'generic' => 'initiator'],
 			],
-			actual: $draft->settings['candidateRoles']
+			$draft->settings['candidateRoles']
 		);
 
 		$report = $draft->result()['report'];
-		$this->assertSame(expected: ["roltypen 'Vergunningverlener'", 'mapped'], actual: [$report[0]['element'], $report[0]['status']]);
-		$this->assertStringContainsString(needle: "a group named 'Vergunningverlener'", haystack: $report[0]['action']);
-		$this->assertSame(expected: 'carried', actual: $report[1]['status']);
-		$this->assertSame(expected: 'carried', actual: $report[2]['status']);
-		$this->assertStringContainsString(needle: "generic designation 'initiator'", haystack: $report[2]['reason']);
+		$this->assertSame(["roltypen 'Vergunningverlener'", 'mapped'], [$report[0]['element'], $report[0]['status']]);
+		$this->assertStringContainsString("a group named 'Vergunningverlener'", $report[0]['action']);
+		$this->assertSame('carried', $report[1]['status']);
+		$this->assertSame('carried', $report[2]['status']);
+		$this->assertStringContainsString("generic designation 'initiator'", $report[2]['reason']);
 	}//end testTheFirstBehandelaarRoleIsTheBehandelaar()
 
 	/**
@@ -84,14 +84,14 @@ class ZaaktypeRoleMapperTest extends TestCase {
 	public function testUnnamedAndMalformedRolesAreReported(): void {
 		$draft = $this->mapped(roles: [['omschrijving' => '  ', 'omschrijvingGeneriek' => 'behandelaar'], 'niet een object']);
 
-		$this->assertNull(actual: $draft->behandelaar);
-		$this->assertSame(expected: [], actual: $draft->settings['candidateRoles']);
+		$this->assertNull($draft->behandelaar);
+		$this->assertSame([], $draft->settings['candidateRoles']);
 		$this->assertSame(
-			expected: [
+			[
 				['element' => 'roltypen[0]', 'status' => 'unmapped', 'reason' => 'No `omschrijving`.', 'action' => 'Name the role.'],
 				['element' => 'roltypen[1]', 'status' => 'unmapped', 'reason' => 'Not an object.', 'action' => 'Correct the source document.'],
 			],
-			actual: $draft->result()['report']
+			$draft->result()['report']
 		);
 	}//end testUnnamedAndMalformedRolesAreReported()
 
@@ -106,8 +106,8 @@ class ZaaktypeRoleMapperTest extends TestCase {
 		$later = ['omschrijving' => 'Later', 'omschrijvingGeneriek' => 'behandelaar'];
 		(new ZaaktypeRoleMapper())->mapRoles(zaaktype: ['roltypen' => [$later]], draft: $draft);
 
-		$this->assertSame(expected: 'Eerder', actual: $draft->behandelaar);
-		$this->assertSame(expected: 'carried', actual: $draft->result()['report'][0]['status']);
+		$this->assertSame('Eerder', $draft->behandelaar);
+		$this->assertSame('carried', $draft->result()['report'][0]['status']);
 	}//end testAnExistingBehandelaarIsKept()
 
 	/**

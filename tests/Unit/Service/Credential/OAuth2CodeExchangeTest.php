@@ -98,16 +98,16 @@ class OAuth2CodeExchangeTest extends TestCase {
 	public function testSecretInFormByDefault(): void {
 		$result = $this->exchange(body: '{"access_token":"at"}')->redeem(redemption: $this->redemption(oauth2: [], secret: 's3cret'));
 
-		self::assertSame(expected: ['access_token' => 'at'], actual: $result);
+		self::assertSame(['access_token' => 'at'], $result);
 		[$url, $options] = $this->sent;
-		self::assertSame(expected: 'https://auth.example/token', actual: $url);
+		self::assertSame('https://auth.example/token', $url);
 		self::assertSame(
-			expected: ['grant_type' => 'authorization_code', 'code' => 'the-code', 'redirect_uri' => 'https://nc.example/cb', 'client_id' => 'cid', 'client_secret' => 's3cret'],
-			actual: $options['body']
+			['grant_type' => 'authorization_code', 'code' => 'the-code', 'redirect_uri' => 'https://nc.example/cb', 'client_id' => 'cid', 'client_secret' => 's3cret'],
+			$options['body']
 		);
 		self::assertArrayNotHasKey('auth', $options);
-		self::assertSame(expected: ['Accept' => 'application/json'], actual: $options['headers']);
-		self::assertSame(expected: 20, actual: $options['timeout']);
+		self::assertSame(['Accept' => 'application/json'], $options['headers']);
+		self::assertSame(20, $options['timeout']);
 	}//end testSecretInFormByDefault()
 
 	/**
@@ -119,7 +119,7 @@ class OAuth2CodeExchangeTest extends TestCase {
 		$this->exchange(body: '{"access_token":"at"}')->redeem(redemption: $this->redemption(oauth2: ['clientAuth' => 'client_secret_basic'], secret: 's3cret'));
 
 		[, $options] = $this->sent;
-		self::assertSame(expected: ['cid', 's3cret'], actual: $options['auth']);
+		self::assertSame(['cid', 's3cret'], $options['auth']);
 		self::assertArrayNotHasKey('client_secret', $options['body']);
 	}//end testBasicAuthKeepsSecretOutOfForm()
 
@@ -143,7 +143,7 @@ class OAuth2CodeExchangeTest extends TestCase {
 	 */
 	public function testVerifierOnlyWithPkce(): void {
 		$this->exchange(body: '{}')->redeem(redemption: $this->redemption(oauth2: ['pkce' => 'S256'], secret: null));
-		self::assertSame(expected: 'the-verifier', actual: $this->sent[1]['body']['code_verifier']);
+		self::assertSame('the-verifier', $this->sent[1]['body']['code_verifier']);
 
 		$this->exchange(body: '{}')->redeem(redemption: $this->redemption(oauth2: [], secret: null));
 		self::assertArrayNotHasKey('code_verifier', $this->sent[1]['body']);
@@ -158,7 +158,7 @@ class OAuth2CodeExchangeTest extends TestCase {
 		$redemption = $this->redemption(oauth2: ['tokenEndpoint' => '/oauth/token', 'endpointsRelativeToInstance' => true], secret: null, instance: 'https://mastodon.example');
 		$this->exchange(body: '{}')->redeem(redemption: $redemption);
 
-		self::assertSame(expected: 'https://mastodon.example/oauth/token', actual: $this->sent[0]);
+		self::assertSame('https://mastodon.example/oauth/token', $this->sent[0]);
 	}//end testInstanceRelativeEndpoint()
 
 	/**
@@ -171,7 +171,7 @@ class OAuth2CodeExchangeTest extends TestCase {
 			$this->exchange(body: null)->redeem(redemption: $this->redemption(oauth2: [], secret: 's3cret'));
 			self::fail('expected a refusal');
 		} catch (RuntimeException $refusal) {
-			self::assertSame(expected: 'token exchange failed: RuntimeException', actual: $refusal->getMessage());
+			self::assertSame('token exchange failed: RuntimeException', $refusal->getMessage());
 			self::assertInstanceOf(RuntimeException::class, $refusal->getPrevious());
 		}
 	}//end testTransportFailureWrapped()

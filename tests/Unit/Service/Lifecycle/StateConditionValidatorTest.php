@@ -46,7 +46,7 @@ class StateConditionValidatorTest extends TestCase {
 			],
 		];
 
-		$this->assertSame(expected: [], actual: (new StateConditionValidator())->validate(condition: $condition, site: $this->site()));
+		$this->assertSame([], (new StateConditionValidator())->validate(condition: $condition, site: $this->site()));
 	}//end testDeclaredReferencesPass()
 
 	/**
@@ -60,13 +60,13 @@ class StateConditionValidatorTest extends TestCase {
 		$errors = (new StateConditionValidator())->validate(condition: $condition, site: $this->site());
 
 		$this->assertSame(
-			expected: [
+			[
 				'x-openregister-lifecycle.states."besloten" condition reads property "zaaktype", which is not declared in `properties`.',
 				'x-openregister-lifecycle.states."besloten" condition reads property "mandaat", which is not declared in `properties`.',
 			],
-			actual: array_column($errors, 'message')
+			array_column($errors, 'message')
 		);
-		$this->assertSame(expected: 'lifecycle-state-condition-property-missing', actual: $errors[0]['code']);
+		$this->assertSame('lifecycle-state-condition-property-missing', $errors[0]['code']);
 	}//end testEachUndeclaredPropertyIsRefusedOnce()
 
 	/**
@@ -78,8 +78,8 @@ class StateConditionValidatorTest extends TestCase {
 		foreach ([true, 'status == open', [], null] as $condition) {
 			$errors = (new StateConditionValidator())->validate(condition: $condition, site: $this->site());
 
-			$this->assertSame(expected: ['lifecycle-state-condition-malformed'], actual: array_column($errors, 'code'));
-			$this->assertStringContainsString(needle: '"besloten" condition must be a non-empty condition object.', haystack: $errors[0]['message']);
+			$this->assertSame(['lifecycle-state-condition-malformed'], array_column($errors, 'code'));
+			$this->assertStringContainsString('"besloten" condition must be a non-empty condition object.', $errors[0]['message']);
 		}
 	}//end testAScalarOrEmptyConditionIsMalformed()
 
@@ -98,12 +98,12 @@ class StateConditionValidatorTest extends TestCase {
 
 		$errors = (new StateConditionValidator())->validateBlock(block: $block, site: $this->site());
 
-		$this->assertCount(expectedCount: 2, haystack: $errors);
+		$this->assertCount(2, $errors);
 		$this->assertSame(
-			expected: 'x-openregister-lifecycle.states."besloten" entry reads property "onbekend", which is not declared in `properties`.',
-			actual: $errors[0]['message']
+			'x-openregister-lifecycle.states."besloten" entry reads property "onbekend", which is not declared in `properties`.',
+			$errors[0]['message']
 		);
-		$this->assertStringContainsString(needle: '"besloten" condition must be a non-empty condition object.', haystack: $errors[1]['message']);
+		$this->assertStringContainsString('"besloten" condition must be a non-empty condition object.', $errors[1]['message']);
 	}//end testABlockChecksEachKeyUnderItsLabel()
 
 	/**
@@ -112,7 +112,7 @@ class StateConditionValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testABlockWithoutConditionsPasses(): void {
-		$this->assertSame(expected: [], actual: (new StateConditionValidator())->validateBlock(block: ['label' => 'Besloten'], site: $this->site()));
+		$this->assertSame([], (new StateConditionValidator())->validateBlock(block: ['label' => 'Besloten'], site: $this->site()));
 	}//end testABlockWithoutConditionsPasses()
 
 	/**

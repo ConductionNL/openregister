@@ -142,7 +142,7 @@ class CredentialBrokerSessionlessOrganisationTest extends TestCase {
 			actingUserId: null,
 			actingOrganisationId: self::ORG_UUID
 		);
-		$this->assertSame(expected: false, actual: ($this->findCalls[0][3] ?? null), message: 'sessionless: unscoped lookup');
+		$this->assertSame(false, ($this->findCalls[0][3] ?? null), 'sessionless: unscoped lookup');
 
 		$this->findCalls = [];
 		$this->makeBroker(sessionUid: 'member')->resolveInjectable(
@@ -151,7 +151,7 @@ class CredentialBrokerSessionlessOrganisationTest extends TestCase {
 			actingUserId: null,
 			actingOrganisationId: null
 		);
-		$this->assertSame(expected: true, actual: ($this->findCalls[0][3] ?? null), message: 'with a session: scoped to its tenant');
+		$this->assertSame(true, ($this->findCalls[0][3] ?? null), 'with a session: scoped to its tenant');
 	}
 
 	/**

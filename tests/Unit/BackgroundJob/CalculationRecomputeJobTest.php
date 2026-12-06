@@ -70,14 +70,14 @@ class CalculationRecomputeJobTest extends TestCase {
 	 */
 	#[DataProvider('unnamed')]
 	public function testARunWithoutRegisterAndSchemaIsRefused(mixed $argument): void {
-		$recompute = $this->createMock(originalClassName: CalculationRecomputeInterface::class);
+		$recompute = $this->createMock(CalculationRecomputeInterface::class);
 		$recompute->expects($this->never())->method('recomputeQueued');
 		$runtime = new RecordedJobRuntime(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			recorder: $this->createMock(originalClassName: JobRunRecordingInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			recorder: $this->createMock(JobRunRecordingInterface::class)
 		);
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->runRecorded(job: new CalculationRecomputeJob(runtime: $runtime, recompute: $recompute), argument: $argument);
 	}//end testARunWithoutRegisterAndSchemaIsRefused()
 
@@ -88,11 +88,11 @@ class CalculationRecomputeJobTest extends TestCase {
 	 */
 	public function testTheCountsAreReportedAsProgress(): void {
 		$argument = ['register' => 3, 'schema' => 7, 'offset' => 200];
-		$recompute = $this->createMock(originalClassName: CalculationRecomputeInterface::class);
+		$recompute = $this->createMock(CalculationRecomputeInterface::class);
 		$recompute->expects($this->once())->method('recomputeQueued')->with($argument)->willReturn(['recomputed' => 40, 'failed' => 1]);
-		$recorder = $this->createMockForIntersectionOfInterfaces(interfaces: [JobRunRecordingInterface::class, JobRunProgressInterface::class]);
+		$recorder = $this->createMockForIntersectionOfInterfaces([JobRunRecordingInterface::class, JobRunProgressInterface::class]);
 		$recorder->expects($this->once())->method('progress')->with(CalculationRecomputeJob::class, ['recomputed' => 40, 'failed' => 1])->willReturn(true);
-		$runtime = new RecordedJobRuntime(time: $this->createMock(originalClassName: ITimeFactory::class), recorder: $recorder);
+		$runtime = new RecordedJobRuntime(time: $this->createMock(ITimeFactory::class), recorder: $recorder);
 
 		$this->runRecorded(job: new CalculationRecomputeJob(runtime: $runtime, recompute: $recompute), argument: $argument);
 	}//end testTheCountsAreReportedAsProgress()
@@ -103,11 +103,11 @@ class CalculationRecomputeJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARecorderWithoutProgressStillRecomputes(): void {
-		$recompute = $this->createMock(originalClassName: CalculationRecomputeInterface::class);
+		$recompute = $this->createMock(CalculationRecomputeInterface::class);
 		$recompute->expects($this->once())->method('recomputeQueued')->willReturn(['recomputed' => 0]);
 		$runtime = new RecordedJobRuntime(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			recorder: $this->createMock(originalClassName: JobRunRecordingInterface::class)
+			time: $this->createMock(ITimeFactory::class),
+			recorder: $this->createMock(JobRunRecordingInterface::class)
 		);
 
 		$job = new CalculationRecomputeJob(runtime: $runtime, recompute: $recompute);

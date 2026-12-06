@@ -58,10 +58,10 @@ class ObjectIndexBackfillJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->backfill = $this->createMock(originalClassName: ObjectIndexBackfill::class);
-		$this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->backfill = $this->createMock(ObjectIndexBackfill::class);
+		$this->logger   = $this->createMock(LoggerInterface::class);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[ObjectIndexBackfill::class, $this->backfill],
@@ -70,7 +70,7 @@ class ObjectIndexBackfillJobTest extends TestCase {
 		);
 
 		$this->job = new ObjectIndexBackfillJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
+			time: $this->createMock(ITimeFactory::class),
 			container: $container
 		);
 	}//end setUp()
@@ -91,7 +91,7 @@ class ObjectIndexBackfillJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testItRunsEveryTenMinutes(): void {
-		$this->assertSame(expected: 600, actual: $this->job->getInterval());
+		$this->assertSame(600, $this->job->getInterval());
 	}//end testItRunsEveryTenMinutes()
 
 	/**

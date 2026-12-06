@@ -49,8 +49,8 @@ class DashboardRenderRunTest extends TestCase {
 	public function testScheduleAndDeliveryAreReadAsStored(): void {
 		$run = $this->renderRun(payload: ['schedule' => '0 7 * * 1', 'delivery' => ['email' => ['j.devries@example.nl']]]);
 
-		$this->assertSame(expected: '0 7 * * 1', actual: $run->schedule());
-		$this->assertSame(expected: ['email' => ['j.devries@example.nl']], actual: $run->delivery());
+		$this->assertSame('0 7 * * 1', $run->schedule());
+		$this->assertSame(['email' => ['j.devries@example.nl']], $run->delivery());
 	}//end testScheduleAndDeliveryAreReadAsStored()
 
 	/**
@@ -61,8 +61,8 @@ class DashboardRenderRunTest extends TestCase {
 	public function testMissingScheduleAndDeliveryAreNullAndEmpty(): void {
 		$run = $this->renderRun(payload: []);
 
-		$this->assertNull(actual: $run->schedule());
-		$this->assertSame(expected: [], actual: $run->delivery());
+		$this->assertNull($run->schedule());
+		$this->assertSame([], $run->delivery());
 	}//end testMissingScheduleAndDeliveryAreNullAndEmpty()
 
 	/**
@@ -71,6 +71,6 @@ class DashboardRenderRunTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArrayDeliveryIsReadAsNone(): void {
-		$this->assertSame(expected: [], actual: $this->renderRun(payload: ['delivery' => 'email'])->delivery());
+		$this->assertSame([], $this->renderRun(payload: ['delivery' => 'email'])->delivery());
 	}//end testANonArrayDeliveryIsReadAsNone()
 }//end class

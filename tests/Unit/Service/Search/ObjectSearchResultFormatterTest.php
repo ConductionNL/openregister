@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Search\SearchResultEntry;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -536,12 +537,12 @@ class ObjectSearchResultFormatterTest extends TestCase {
 	 * nothing and return `/apps/dossiq/cases/`, a broken link with no brace
 	 * left to catch it. The registry's real substitution runs here.
 	 *
-	 * @dataProvider emptyOwnValues
 	 *
 	 * @param mixed $value The own property's value.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('emptyOwnValues')]
 	public function testAnEmptyOwnPropertyFallsBackToTheOpenRegisterRoute(mixed $value): void {
 		$registration = new DeepLinkRegistration(appId: 'dossiq', registerSlug: 'r', schemaSlug: 's', urlTemplate: '/apps/dossiq/cases/{case}');
 		$this->schemaMapper->method('find')->willReturn(new Schema());
@@ -587,10 +588,10 @@ class ObjectSearchResultFormatterTest extends TestCase {
 
 		$url = $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]], fileId: 70);
 
-		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $url);
+		$this->assertSame('/apps/filinq/my-documents?file=70', $url);
 		$this->assertSame(
-			expected: [[3, 12, ['fileId' => 70, 'objectUuid' => 'dos-1', 'register' => 3, 'schema' => 12]]],
-			actual: $asked
+			[[3, 12, ['fileId' => 70, 'objectUuid' => 'dos-1', 'register' => 3, 'schema' => 12]]],
+			$asked
 		);
 	}//end testFileUrlIsTheOwningAppsFileRoute()
 
@@ -615,10 +616,10 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		);
 		$owner = ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]];
 
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 7));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 8));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 9));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 0));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1']], fileId: 7));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 7));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 8));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 9));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 0));
+		$this->assertNull($this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1']], fileId: 7));
 	}//end testFileUrlIsNullWhenNoUsableRouteExists()
 }//end class

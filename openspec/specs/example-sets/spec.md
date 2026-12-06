@@ -767,6 +767,11 @@ with the set.
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
 
+#### Scenario: A flow whose publish is refused
+- GIVEN a flow with a step the flow publish gate refuses
+- WHEN the set is installed
+- THEN the flow is reported failed and no draft of it is left behind
+
 #### Scenario: Removing the set
 - WHEN the set is removed
 - THEN the flow is deleted with its versions
@@ -1328,6 +1333,20 @@ Inside a fragment's flow, `{{flow:self.uuid}}` and its alias `{{flow:self}}` SHA
 - **GIVEN** a fragment's flow whose case-opening step sets `handoffSource` to `planned-series:{{flow:self.uuid}}`
 - **WHEN** the set is installed
 - **THEN** that step SHALL carry `planned-series:` followed by the flow's own uuid
+
+### Requirement: A fragment's flow may carry the templates it fills when it runs
+
+A flow step reads its item through templates such as `{{ assignee }}`, which the set cannot fill and so would refuse. Inside a fragment's flow, `{{runtime:<expression>}}` SHALL fill to the flow template `{{ <expression> }}`, which the flow then fills per item when it runs. Outside a flow, and with an empty expression, the token SHALL be refused like any unresolvable placeholder.
+
+#### Scenario: A reminder to the handler
+- **GIVEN** a fragment's flow whose notification step has recipients `["{{runtime:assignee}}"]`
+- **WHEN** the set is installed
+- **THEN** that step SHALL carry recipients `["{{ assignee }}"]`, and the flow SHALL pass the publish gate
+
+#### Scenario: Outside a flow
+- **GIVEN** an object of a fragment with a field `{{runtime:assignee}}`
+- **WHEN** the set is checked
+- **THEN** the set SHALL be refused with `cannot resolve {{runtime:assignee}}`
 
 ### Requirement: A fragment's flow may name its application and be switched on
 

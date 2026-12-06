@@ -39,8 +39,8 @@ class ValidatedWriteTest extends TestCase {
 
 		$write = new ValidatedWrite(object: new ObjectEntity(), schema: $schema);
 
-		$this->assertSame(expected: 'besluit', actual: $write->schemaSlug());
-		$this->assertSame(expected: 'title', actual: $write->configuration()['objectNameField']);
+		$this->assertSame('besluit', $write->schemaSlug());
+		$this->assertSame('title', $write->configuration()['objectNameField']);
 	}//end testTheSchemaSlugAndConfigurationAreRead()
 
 	/**
@@ -51,7 +51,7 @@ class ValidatedWriteTest extends TestCase {
 	public function testAnEmptySchemaGivesEmptyValues(): void {
 		$write = new ValidatedWrite(object: new ObjectEntity(), schema: new Schema());
 
-		$this->assertSame(expected: '', actual: $write->schemaSlug());
-		$this->assertSame(expected: [], actual: $write->configuration());
+		$this->assertSame('', $write->schemaSlug());
+		$this->assertSame([], $write->configuration());
 	}//end testAnEmptySchemaGivesEmptyValues()
 }//end class

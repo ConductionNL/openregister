@@ -340,8 +340,8 @@ class ObjectTreeServiceTest extends TestCase {
 
 		$names = array_column($tree['nodes'], 'name', 'uuid');
 		$this->assertSame(
-			expected: ['holding' => 'Org holding', 'sub-a' => 'Org sub-a', 'sub-b' => 'Org sub-b', 'sub-a1' => 'Org sub-a1'],
-			actual: $names
+			['holding' => 'Org holding', 'sub-a' => 'Org sub-a', 'sub-b' => 'Org sub-b', 'sub-a1' => 'Org sub-a1'],
+			$names
 		);
 	}//end testANodeWithoutANameIsCalledByTheDeclaredPartyName()
 
@@ -359,7 +359,7 @@ class ObjectTreeServiceTest extends TestCase {
 	public function testTheDeclaredNameIsReadThroughTheRedaction(): void {
 		$this->unnamed = true;
 		$redactions    = 0;
-		$renderer      = $this->createMock(originalClassName: RenderObject::class);
+		$renderer      = $this->createMock(RenderObject::class);
 		$renderer->method('redactWriteOnlyFromRows')->willReturnCallback(
 			function (array &$rows, bool $_rbac = true) use (&$redactions): void {
 				foreach ($rows as $row) {
@@ -375,15 +375,15 @@ class ObjectTreeServiceTest extends TestCase {
 		$root = $this->organisation(uuid: 'holding', parent: null);
 		$tree = $this->service(parentOf: self::group())->tree(query: new ObjectTreeQuery(root: $root));
 
-		$this->assertSame(expected: 4, actual: $redactions);
+		$this->assertSame(4, $redactions);
 		$this->assertSame(
-			expected: ['holding' => 'holding', 'sub-a' => 'sub-a', 'sub-b' => 'sub-b', 'sub-a1' => 'sub-a1'],
-			actual: array_column(array: $tree['nodes'], column_key: 'name', index_key: 'uuid')
+			['holding' => 'holding', 'sub-a' => 'sub-a', 'sub-b' => 'sub-b', 'sub-a1' => 'sub-a1'],
+			array_column(array: $tree['nodes'], column_key: 'name', index_key: 'uuid')
 		);
 		$this->assertSame(
-			expected: 'Org holding',
-			actual: $root->getObject()['tradeName'],
-			message: 'The entity the caller passed in is not changed.'
+			'Org holding',
+			$root->getObject()['tradeName'],
+			'The entity the caller passed in is not changed.'
 		);
 	}//end testTheDeclaredNameIsReadThroughTheRedaction()
 

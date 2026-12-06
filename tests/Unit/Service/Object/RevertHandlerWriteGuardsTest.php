@@ -348,8 +348,8 @@ final class RevertHandlerWriteGuardsTest extends TestCase {
 		$this->audit->expects($this->never())->method('revertObjectWith');
 		$this->events->expects($this->never())->method('dispatchTyped');
 
-		$this->expectException(exception: \OCA\OpenRegister\Exception\NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'You do not have permission to revert this object');
+		$this->expectException(\OCA\OpenRegister\Exception\NotAuthorizedException::class);
+		$this->expectExceptionMessage('You do not have permission to revert this object');
 
 		$this->handler()->revert(register: '5', schema: '7', id: self::OBJ, point: new \OCA\OpenRegister\Service\Object\RevertPoint(until: '1.0.1'));
 	}//end testShippedConfigurationOfAnotherOrganisationIsNotReverted()

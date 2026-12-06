@@ -588,7 +588,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 		$this->auditTrailMapper->expects($this->never())->method('createAuditTrail');
 		$this->notificationManager->expects($this->never())->method('notify');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->service->claim(
 			record: new OwnedRecord(register: new Register(), schema: new Schema(), object: $this->record(uuid: 'uuid-1', owner: 'alice')),
 			cascade: true
@@ -603,7 +603,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 	public function testAClaimCascadeCarriesWhenTheCallerMayEditEveryChild(): void {
 		$this->signIn(uid: 'bob', groups: ['redactie']);
 		$this->expectNotification();
-		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(originalClassName: AuditTrail::class));
+		$this->auditTrailMapper->method('createAuditTrail')->willReturn($this->createMock(AuditTrail::class));
 		$this->permissions->method('hasPermission')->willReturn(true);
 		$this->relatedFamily();
 
@@ -619,7 +619,7 @@ class ObjectOwnershipServiceTest extends TestCase {
 			cascade: true
 		);
 
-		$this->assertSame(expected: ['uuid-1' => 'bob', 'uuid-child' => 'bob', 'uuid-grandchild' => 'bob'], actual: $written);
+		$this->assertSame(['uuid-1' => 'bob', 'uuid-child' => 'bob', 'uuid-grandchild' => 'bob'], $written);
 	}//end testAClaimCascadeCarriesWhenTheCallerMayEditEveryChild()
 
 	/**

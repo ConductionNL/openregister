@@ -15,6 +15,7 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -65,7 +66,7 @@ class Version1Date20260313120000Test extends TestCase {
 			'false'      => ['false'],
 			'empty'      => [''],
 			'TRUE'       => ['TRUE'],
-			'1'          => ['1'],
+			'one'        => ['1'],
 		];
 	}
 
@@ -75,9 +76,8 @@ class Version1Date20260313120000Test extends TestCase {
 	 * @param string $complete The recorded completion flag.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompleteProvider
 	 */
+	#[DataProvider('incompleteProvider')]
 	public function testAnIncompleteMigrationKeepsTheTable(string $complete): void {
 		$schema = $this->schema(true);
 		$schema->expects($this->never())->method('dropTable');

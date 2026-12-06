@@ -99,11 +99,11 @@ class FlowScheduleServiceTest extends TestCase {
 
 		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:30+00:00'));
 
-		$this->assertSame(expected: ['fired', 'saved', 'unseen'], actual: array_keys($next));
-		$this->assertSame(expected: '2026-07-25T10:00:00+00:00', actual: $next['fired']->format(DATE_ATOM));
-		$this->assertSame(expected: '2026-12-02T06:00:00+00:00', actual: $next['saved']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
-		$this->assertSame(expected: '2026-07-25T11:00:00+00:00', actual: $next['unseen']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
-		$this->assertSame(expected: $before, actual: $this->store, message: 'Reading the next run must not record a baseline or a fire.');
+		$this->assertSame(['fired', 'saved', 'unseen'], array_keys($next));
+		$this->assertSame('2026-07-25T10:00:00+00:00', $next['fired']->format(DATE_ATOM));
+		$this->assertSame('2026-12-02T06:00:00+00:00', $next['saved']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame('2026-07-25T11:00:00+00:00', $next['unseen']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame($before, $this->store, 'Reading the next run must not record a baseline or a fire.');
 	}//end testTheNextRunIsReadWithoutFiringOrRecording()
 
 	/**
@@ -120,7 +120,7 @@ class FlowScheduleServiceTest extends TestCase {
 
 		$next = $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00'));
 
-		$this->assertSame(expected: '2026-07-26T05:00:00+00:00', actual: $next['zoned']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
+		$this->assertSame('2026-07-26T05:00:00+00:00', $next['zoned']->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM));
 	}//end testTheNextRunHonoursTheTriggerTimezone()
 
 	/**
@@ -133,7 +133,7 @@ class FlowScheduleServiceTest extends TestCase {
 	public function testNoFlowStoreReadsNoNextRuns(): void {
 		$this->registry->method('scheduledFlows')->willThrowException(new \RuntimeException('no such register'));
 
-		$this->assertSame(expected: [], actual: $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00')));
+		$this->assertSame([], $this->service->nextRuns(new \DateTimeImmutable('2026-07-25T10:00:00+00:00')));
 	}//end testNoFlowStoreReadsNoNextRuns()
 
 	/**

@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\ImportValueCaster;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -78,7 +79,6 @@ class ImportValueCasterTest extends TestCase {
 	/**
 	 * Each cell casts as listed.
 	 *
-	 * @dataProvider cells
 	 *
 	 * @param mixed                $value    The cell
 	 * @param array<string, mixed> $property The property definition
@@ -86,6 +86,7 @@ class ImportValueCasterTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	#[DataProvider('cells')]
 	public function testACellCastsByItsType(mixed $value, array $property, mixed $expected): void {
 		$this->assertSame($expected, (new ImportValueCaster())->cast(value: $value, propertyDef: $property));
 	}//end testACellCastsByItsType()
@@ -114,13 +115,13 @@ class ImportValueCasterTest extends TestCase {
 	/**
 	 * Each datetime normalises as listed.
 	 *
-	 * @dataProvider dateTimes
 	 *
 	 * @param string $value    The text
 	 * @param string $expected The result
 	 *
 	 * @return void
 	 */
+	#[DataProvider('dateTimes')]
 	public function testADateTimeNormalises(string $value, string $expected): void {
 		$this->assertSame($expected, (new ImportValueCaster())->dateTime(value: $value));
 	}//end testADateTimeNormalises()

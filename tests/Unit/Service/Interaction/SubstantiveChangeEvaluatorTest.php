@@ -47,7 +47,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
 	}//end setUp()
 
@@ -76,7 +76,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		$schema->setConfiguration($configuration);
 		$this->schemaMapper->method('find')->willReturn($schema);
 
-		return new SubstantiveChangeEvaluator(schemas: new SchemaReading(schemaMapper: $this->schemaMapper, logger: $this->createMock(originalClassName: LoggerInterface::class)));
+		return new SubstantiveChangeEvaluator(schemas: new SchemaReading(schemaMapper: $this->schemaMapper, logger: $this->createMock(LoggerInterface::class)));
 
 	}//end evaluatorFor()
 
@@ -223,7 +223,7 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		];
 
 		$this->assertFalse(
-			condition: $this->evaluatorFor()->isSubstantive(
+			$this->evaluatorFor()->isSubstantive(
 				new: $this->objectWith(
 					body: [
 						'groupName' => '',
@@ -257,19 +257,19 @@ class SubstantiveChangeEvaluatorTest extends TestCase {
 		$evaluator = $this->evaluatorFor();
 
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['statusHistory' => json_encode(value: [['status' => 'closed']])]),
 				old: $this->objectWith(body: ['statusHistory' => [['status' => 'received']]])
 			)
 		);
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['daysRemaining' => 0]),
 				old: $this->objectWith(body: ['daysRemaining' => null])
 			)
 		);
 		$this->assertTrue(
-			condition: $evaluator->isSubstantive(
+			$evaluator->isSubstantive(
 				new: $this->objectWith(body: ['steps' => ['b', 'a']]),
 				old: $this->objectWith(body: ['steps' => ['a', 'b']])
 			)

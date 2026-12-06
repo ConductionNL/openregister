@@ -414,7 +414,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'gone' => throw new DoesNotExistException('gone'),
 			'null' => null,
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->expects($this->once())->method('deleteObject')->willReturn(false);
 		$store = $this->store();
@@ -427,7 +427,7 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	public function testAFailedReadOrDeleteIsLogged(): void {
 		$this->objects->method('find')->willReturnCallback(fn (string|int $id): ?ObjectEntity => match ($id) {
 			'unreadable' => throw new RuntimeException('db down'),
-			default => $this->createMock(ObjectEntity::class),
+			default => new ObjectEntity(),
 		});
 		$this->objects->method('deleteObject')->willThrowException(new RuntimeException('relation'));
 		$logged = [];

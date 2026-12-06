@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -68,7 +69,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
 
         $this->files    = $this->createMock(FileService::class);
         $this->mapper   = $this->createMock(MagicMapper::class);
-        $this->logger   = $this->createMock(originalClassName: LoggerInterface::class);
+        $this->logger   = $this->createMock(LoggerInterface::class);
         $this->register = new Register();
         $this->schema   = new Schema();
 
@@ -125,9 +126,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
         $this->assertNull($this->ensure($user));
     }
 
-    /**
-     * @dataProvider noBindingProvider
-     */
+    #[DataProvider('noBindingProvider')]
     public function testNoNumericBindingMeansNothingToCheck(?string $folder): void
     {
         $this->stored($folder);
@@ -186,9 +185,9 @@ class ObjectServiceFolderRevalidationTest extends TestCase
 
         try {
             $this->ensure();
-            $this->fail(message: 'The save went ahead without the folder binding check.');
+            $this->fail('The save went ahead without the folder binding check.');
         } catch (FolderAccessDeniedException $e) {
-            $this->assertSame(expected: $cause, actual: $e->getPrevious());
+            $this->assertSame($cause, $e->getPrevious());
         }
     }
 
@@ -204,7 +203,7 @@ class ObjectServiceFolderRevalidationTest extends TestCase
             ->willThrowException(new RuntimeException('storage unavailable'));
         $this->logger->expects($this->once())->method('warning');
 
-        $this->expectException(exception: FolderAccessDeniedException::class);
+        $this->expectException(FolderAccessDeniedException::class);
 
         $this->ensure();
     }

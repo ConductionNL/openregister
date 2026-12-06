@@ -55,14 +55,14 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
-			expected: [
+			[
 				['iterate', self::OLD],
 				['add', LogCleanUpTask::class, ['a' => 1]],
 				['add', LogCleanUpTask::class, null],
 				['remove', self::OLD, null],
 				['carry', self::OLD, LogCleanUpTask::class],
 			],
-			actual: $calls
+			$calls
 		);
 	}//end testEveryRowIsReaddedWithItsArgumentAndTheOldNameRemoved()
 
@@ -83,7 +83,7 @@ final class RepointMovedBackgroundJobsTest extends TestCase {
 		);
 		$step->run($this->createMock(IOutput::class));
 
-		$this->assertSame(expected: [], actual: $calls);
+		$this->assertSame([], $calls);
 	}//end testANonJobEntryIsSkipped()
 
 	/**

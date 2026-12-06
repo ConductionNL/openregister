@@ -551,15 +551,17 @@ class GdprEntitiesControllerTest extends TestCase {
 			'category' => 'identity',
 		];
 
-		$entity = $this->createMock(GdprEntity::class);
-		$entity->method('jsonSerialize')->willReturn($entityData);
+		$entity = new GdprEntity();
+		foreach ($entityData as $field => $value) {
+			$entity->{'set' . ucfirst($field)}($value);
+		}
 		$this->entityMapper->method('find')->with(5)->willReturn($entity);
 		$this->entityRelationMapper->method('findByEntityId')->with(5)->willReturn([]);
 
 		$result = $this->controller->show(5);
 
 		$data = $result->getData();
-		$this->assertEquals($entityData, $data['data']);
+		$this->assertSame($entityData, array_intersect_key($data['data'], $entityData));
 		$this->assertEmpty($data['relations']);
 	}
 

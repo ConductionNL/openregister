@@ -85,14 +85,14 @@ class ArrayElementFilterTest extends TestCase {
 	 */
 	public function testBlocksAreReadPerElement(): void {
 		$filter = new ArrayElementFilter();
-		$this->assertSame(expected: [], actual: $filter->blocks(query: ['title' => 'x']));
+		$this->assertSame([], $filter->blocks(query: ['title' => 'x']));
 		$this->assertSame(
-			expected: [['root' => 'properties', 'fields' => ['propertyDefinition' => 'pd-7', 'value' => ['gte' => '100']]]],
-			actual: $filter->blocks(query: ['_element' => ['properties' => ['propertyDefinition' => 'pd-7', 'value' => ['gte' => '100']]]])
+			[['root' => 'properties', 'fields' => ['propertyDefinition' => 'pd-7', 'value' => ['gte' => '100']]]],
+			$filter->blocks(query: ['_element' => ['properties' => ['propertyDefinition' => 'pd-7', 'value' => ['gte' => '100']]]])
 		);
 		$this->assertCount(
-			expectedCount: 2,
-			haystack: $filter->blocks(query: ['_element' => ['properties' => [['propertyDefinition' => 'pd-7'], ['propertyDefinition' => 'pd-8']]]])
+			2,
+			$filter->blocks(query: ['_element' => ['properties' => [['propertyDefinition' => 'pd-7'], ['propertyDefinition' => 'pd-8']]]])
 		);
 	}//end testBlocksAreReadPerElement()
 
@@ -102,7 +102,7 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyBlockRefuses(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 		(new ArrayElementFilter())->blocks(query: ['_element' => ['properties' => []]]);
 	}//end testAnEmptyBlockRefuses()
 
@@ -121,9 +121,9 @@ class ArrayElementFilterTest extends TestCase {
 		foreach ($malformed as $case => $query) {
 			try {
 				(new ArrayElementFilter())->blocks(query: $query);
-				$this->fail(message: $case . ' was not refused');
+				$this->fail($case . ' was not refused');
 			} catch (RelatedRowFilterNotSupportedException $e) {
-				$this->assertStringContainsString(needle: '_element', haystack: $e->getMessage(), message: $case);
+				$this->assertStringContainsString('_element', $e->getMessage(), $case);
 			}
 		}
 	}//end testAMalformedBlockIsTheRefusalTheApiAnswersWith400()
@@ -140,11 +140,11 @@ class ArrayElementFilterTest extends TestCase {
 		);
 
 		$this->assertStringStartsWith(
-			prefix: 'EXISTS (SELECT 1 FROM json_array_elements(CASE WHEN json_typeof(t.properties::json)',
-			string: (string)$sql
+			'EXISTS (SELECT 1 FROM json_array_elements(CASE WHEN json_typeof(t.properties::json)',
+			(string)$sql
 		);
-		$this->assertStringContainsString(needle: "(cn_el.e #>> '{propertyDefinition}') = :pd-7 AND ", haystack: (string)$sql);
-		$this->assertStringContainsString(needle: "(cn_el.e #>> '{value}') IN (:a, :b)", haystack: (string)$sql);
+		$this->assertStringContainsString("(cn_el.e #>> '{propertyDefinition}') = :pd-7 AND ", (string)$sql);
+		$this->assertStringContainsString("(cn_el.e #>> '{value}') IN (:a, :b)", (string)$sql);
 	}//end testPostgresMatchesOneElementOnEveryField()
 
 	/**
@@ -158,8 +158,8 @@ class ArrayElementFilterTest extends TestCase {
 			fields: ['propertyDefinition' => 'pd-7']
 		);
 
-		$this->assertStringContainsString(needle: "JSON_TABLE(CASE WHEN JSON_TYPE(t.properties) = 'ARRAY'", haystack: (string)$sql);
-		$this->assertStringContainsString(needle: "JSON_UNQUOTE(JSON_EXTRACT(cn_el.e, '$.propertyDefinition')) = :pd-7", haystack: (string)$sql);
+		$this->assertStringContainsString("JSON_TABLE(CASE WHEN JSON_TYPE(t.properties) = 'ARRAY'", (string)$sql);
+		$this->assertStringContainsString("JSON_UNQUOTE(JSON_EXTRACT(cn_el.e, '$.propertyDefinition')) = :pd-7", (string)$sql);
 	}//end testMysqlReadsTheElementsThroughJsonTable()
 
 	/**
@@ -172,7 +172,7 @@ class ArrayElementFilterTest extends TestCase {
 			column: new NestedPathTarget(expression: 't.properties', bind: self::bind(), isPostgres: true),
 			fields: ["value') OR 1=1 --" => 'x']
 		);
-		$this->assertNull(actual: $sql);
+		$this->assertNull($sql);
 	}//end testAFieldNameOutsideAPlainNameWritesNothing()
 
 	/**
@@ -183,8 +183,8 @@ class ArrayElementFilterTest extends TestCase {
 	public function testTheListIsNarrowedByABlock(): void {
 		$captured = $this->apply(query: ['_element' => ['properties' => ['propertyDefinition' => 'pd-7', 'value' => 'ja']]]);
 
-		$this->assertCount(expectedCount: 1, haystack: $captured);
-		$this->assertStringContainsString(needle: "(cn_el.e #>> '{value}') = :ja", haystack: $captured[0]);
+		$this->assertCount(1, $captured);
+		$this->assertStringContainsString("(cn_el.e #>> '{value}') = :ja", $captured[0]);
 	}//end testTheListIsNarrowedByABlock()
 
 	/**
@@ -193,8 +193,8 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArrayOrUnreadablePropertyMatchesNothing(): void {
-		$this->assertSame(expected: ['1 = 0'], actual: $this->apply(query: ['_element' => ['title' => ['x' => 'y']]]));
-		$this->assertSame(expected: ['1 = 0'], actual: $this->apply(query: ['_element' => ['properties' => ['value' => 'ja']]], mayRead: false));
+		$this->assertSame(['1 = 0'], $this->apply(query: ['_element' => ['title' => ['x' => 'y']]]));
+		$this->assertSame(['1 = 0'], $this->apply(query: ['_element' => ['properties' => ['value' => 'ja']]], mayRead: false));
 	}//end testANonArrayOrUnreadablePropertyMatchesNothing()
 
 	/**
@@ -203,7 +203,7 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEncryptedPropertyRefuses(): void {
-		$this->expectException(exception: EncryptedFieldFilterException::class);
+		$this->expectException(EncryptedFieldFilterException::class);
 		$this->apply(query: ['_element' => ['secrets' => ['value' => 'x']]]);
 	}//end testAnEncryptedPropertyRefuses()
 
@@ -213,7 +213,7 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUnionPathRefuses(): void {
-		$this->expectException(exception: RelatedRowFilterNotSupportedException::class);
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
 		$this->handler(mayRead: true, postgres: true)->refuseRelatedRowFilters(query: ['_element' => ['properties' => ['value' => 'x']]]);
 	}//end testTheUnionPathRefuses()
 
@@ -223,8 +223,8 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheUnionPathRefusesARefBlock(): void {
-		$this->expectException(exception: RelatedRowFilterNotSupportedException::class);
-		$this->expectExceptionMessage(message: "'_ref' filters are not supported on a query across several schemas");
+		$this->expectException(RelatedRowFilterNotSupportedException::class);
+		$this->expectExceptionMessage("'_ref' filters are not supported on a query across several schemas");
 		$this->handler(mayRead: true, postgres: true)->refuseRelatedRowFilters(query: ['_ref' => ['aanvrager' => ['woonplaats' => 'x']]]);
 	}//end testTheUnionPathRefusesARefBlock()
 
@@ -242,7 +242,7 @@ class ArrayElementFilterTest extends TestCase {
 
 		$this->captured = [];
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('createNamedParameter')->willReturnCallback(static fn ($value): string => ':'.$value);
 		$qb->method('andWhere')->willReturnCallback(
 			function (...$predicates) use ($qb) {
@@ -269,22 +269,22 @@ class ArrayElementFilterTest extends TestCase {
 	 * @return MagicSearchHandler
 	 */
 	private function handler(bool $mayRead, bool $postgres): MagicSearchHandler {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
-		$platform = $this->createMock(originalClassName: PostgreSQL120Platform::class);
+		$db = $this->createMock(IDBConnection::class);
+		$platform = $this->createMock(PostgreSQL120Platform::class);
 		if ($postgres === false) {
-			$platform = $this->createMock(originalClassName: MySQL80Platform::class);
+			$platform = $this->createMock(MySQL80Platform::class);
 		}
 
 		$db->method('getDatabasePlatform')->willReturn($platform);
-		$logger  = $this->createMock(originalClassName: LoggerInterface::class);
-		$related = $this->createMock(originalClassName: RelatedRowQueryApplier::class);
+		$logger  = $this->createMock(LoggerInterface::class);
+		$related = $this->createMock(RelatedRowQueryApplier::class);
 		$related->method('mayReadProperty')->willReturn($mayRead);
 
 		return new MagicSearchHandler(
 			db: $db,
 			logger: $logger,
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
+			rbacHandler: $this->createMock(MagicRbacHandler::class),
+			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
 			schemaTypeConverter: new SchemaTypeConverter(),
 			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
 			relatedRows: $related

@@ -58,7 +58,7 @@ class ConditionTracerTest extends TestCase {
 			dialect: new ConditionDialect(
 				ast: new CalculationEvaluator(
 					placeholders: new PlaceholderResolver(
-						userSession: $this->createMock(originalClassName: IUserSession::class)
+						userSession: $this->createMock(IUserSession::class)
 					)
 				)
 			)
@@ -77,9 +77,9 @@ class ConditionTracerTest extends TestCase {
 	public function testARuleThatDidNotFireNamesTheOperandAndTheValueItRead(): void {
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: ['>' => [['var' => 'bedrag'], 500]], document: ['bedrag' => 120], verdict: RuleVocabulary::VERDICT_NO_MATCH));
 
-		$this->assertSame(expected: RuleVocabulary::VERDICT_NO_MATCH, actual: $trace->getVerdict());
-		$this->assertSame(expected: 'bedrag', actual: $trace->getOperand());
-		$this->assertSame(expected: '120', actual: $trace->getOperandValue());
+		$this->assertSame(RuleVocabulary::VERDICT_NO_MATCH, $trace->getVerdict());
+		$this->assertSame('bedrag', $trace->getOperand());
+		$this->assertSame('120', $trace->getOperandValue());
 
 	}//end testARuleThatDidNotFireNamesTheOperandAndTheValueItRead()
 
@@ -93,8 +93,8 @@ class ConditionTracerTest extends TestCase {
 	public function testTheAstDialectTracesToTheSameOperand(): void {
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: ['gt' => [['prop' => 'bedrag'], 500]], document: ['bedrag' => 120], verdict: RuleVocabulary::VERDICT_NO_MATCH));
 
-		$this->assertSame(expected: 'bedrag', actual: $trace->getOperand());
-		$this->assertSame(expected: '120', actual: $trace->getOperandValue());
+		$this->assertSame('bedrag', $trace->getOperand());
+		$this->assertSame('120', $trace->getOperandValue());
 
 	}//end testTheAstDialectTracesToTheSameOperand()
 
@@ -113,8 +113,8 @@ class ConditionTracerTest extends TestCase {
 				],
 			], document: ['bedrag' => 400, 'status' => 'gesloten'], verdict: RuleVocabulary::VERDICT_NO_MATCH));
 
-		$this->assertSame(expected: 'status', actual: $trace->getOperand());
-		$this->assertSame(expected: 'gesloten', actual: $trace->getOperandValue());
+		$this->assertSame('status', $trace->getOperand());
+		$this->assertSame('gesloten', $trace->getOperandValue());
 
 	}//end testAnAndNamesTheClauseThatActuallyFailed()
 
@@ -129,8 +129,8 @@ class ConditionTracerTest extends TestCase {
 	public function testAnAbsentPropertyIsReportedAsNull(): void {
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: ['==' => [['var' => 'object.outcome'], 'toegewezen']], document: ['object' => ['status' => 'closed']], verdict: RuleVocabulary::VERDICT_REFUSED));
 
-		$this->assertSame(expected: 'object.outcome', actual: $trace->getOperand());
-		$this->assertSame(expected: 'null', actual: $trace->getOperandValue());
+		$this->assertSame('object.outcome', $trace->getOperand());
+		$this->assertSame('null', $trace->getOperandValue());
 
 	}//end testAnAbsentPropertyIsReportedAsNull()
 
@@ -145,8 +145,8 @@ class ConditionTracerTest extends TestCase {
 	public function testAFiredRuleCarriesNoOperand(): void {
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: ['>' => [['var' => 'bedrag'], 500]], document: ['bedrag' => 900], verdict: RuleVocabulary::VERDICT_FIRED));
 
-		$this->assertNull(actual: $trace->getOperand());
-		$this->assertNull(actual: $trace->getOperandValue());
+		$this->assertNull($trace->getOperand());
+		$this->assertNull($trace->getOperandValue());
 
 	}//end testAFiredRuleCarriesNoOperand()
 
@@ -164,9 +164,9 @@ class ConditionTracerTest extends TestCase {
 	public function testAnUnreadableConditionKeepsTheVerdict(): void {
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: 'not a rule object', document: ['bedrag' => 120], verdict: RuleVocabulary::VERDICT_REFUSED, message: 'Refused by the engine.'));
 
-		$this->assertSame(expected: RuleVocabulary::VERDICT_REFUSED, actual: $trace->getVerdict());
-		$this->assertSame(expected: 'Refused by the engine.', actual: $trace->getMessage());
-		$this->assertNull(actual: $trace->getOperand());
+		$this->assertSame(RuleVocabulary::VERDICT_REFUSED, $trace->getVerdict());
+		$this->assertSame('Refused by the engine.', $trace->getMessage());
+		$this->assertNull($trace->getOperand());
 
 	}//end testAnUnreadableConditionKeepsTheVerdict()
 
@@ -183,8 +183,8 @@ class ConditionTracerTest extends TestCase {
 
 		$trace = $this->tracer->trace(judgement: new ConditionJudgement(condition: ['==' => [['var' => 'toelichting'], 'kort']], document: ['toelichting' => $long], verdict: RuleVocabulary::VERDICT_NO_MATCH));
 
-		$this->assertSame(expected: (RuleTrace::VALUE_LIMIT + 1), actual: mb_strlen((string)$trace->getOperandValue()));
-		$this->assertStringEndsWith(suffix: '…', string: (string)$trace->getOperandValue());
+		$this->assertSame((RuleTrace::VALUE_LIMIT + 1), mb_strlen((string)$trace->getOperandValue()));
+		$this->assertStringEndsWith('…', (string)$trace->getOperandValue());
 
 	}//end testALongValueIsCutAndSaysSo()
 }//end class

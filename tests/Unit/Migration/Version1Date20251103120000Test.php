@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20251103120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -61,9 +62,8 @@ class Version1Date20251103120000Test extends TestCase {
 	 * @param array<int, string> $tables The tables present.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider incompleteProvider
 	 */
+	#[DataProvider('incompleteProvider')]
 	public function testNothingIsCopiedUnlessBothTablesExist(array $tables): void {
 		$connection = $this->createMock(IDBConnection::class);
 		$connection->expects($this->never())->method('executeQuery');

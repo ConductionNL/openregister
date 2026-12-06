@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\CalendarEventsControllerFactory;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\LinkTarget;
@@ -128,9 +129,7 @@ class CalendarEventsControllerTest extends TestCase {
 		return ['create' => ['create'], 'link' => ['link'], 'unlink' => ['unlink'], 'destroy' => ['destroy']];
 	}
 
-	/**
-	 * @dataProvider writes
-	 */
+	#[DataProvider('writes')]
 	public function testEveryWriteNeedsTheObjectUpdateRight(string $write): void {
 		$this->mayUpdate = false;
 		$this->calendarLinkService->expects($this->never())->method('createLinkedEvent');

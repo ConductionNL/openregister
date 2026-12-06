@@ -146,10 +146,10 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsImplementedAndBound(string $class, string $contract): void {
-		$this->assertTrue(condition: interface_exists($contract), message: $contract . ' exists');
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
+		$this->assertTrue(interface_exists($contract), $contract . ' exists');
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 		$bindings = constant(self::CLASSES[$class][1] . '::BINDINGS');
-		$this->assertSame(expected: $class, actual: ($bindings[$contract] ?? null), message: $contract . ' is bound');
+		$this->assertSame($class, ($bindings[$contract] ?? null), $contract . ' is bound');
 	}//end testTheInterfaceIsImplementedAndBound()
 
 	/**
@@ -163,9 +163,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testNoBackgroundJobNamesTheClass(string $class, string $contract): void {
 		$this->assertSame(
-			expected: [],
-			actual: $this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
-			message: 'Type against ' . $contract . ' instead.'
+			[],
+			$this->filesNaming(class: $class, prefix: 'BackgroundJob/'),
+			'Type against ' . $contract . ' instead.'
 		);
 	}//end testNoBackgroundJobNamesTheClass()
 
@@ -177,9 +177,9 @@ final class C07InterfaceBindingsTest extends TestCase {
 	public function testNoFileOutsideServiceNamesAHiddenClass(): void {
 		foreach (self::HIDDEN as $class) {
 			$this->assertSame(
-				expected: [],
-				actual: $this->filesNaming(class: $class, prefix: null),
-				message: 'Type against ' . self::CLASSES[$class][0] . ' instead.'
+				[],
+				$this->filesNaming(class: $class, prefix: null),
+				'Type against ' . self::CLASSES[$class][0] . ' instead.'
 			);
 		}
 	}//end testNoFileOutsideServiceNamesAHiddenClass()
@@ -229,13 +229,13 @@ final class C07InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('nullProviders')]
 	public function testTheNullProviderIdLivesOnTheInterface(string $class, string $contract): void {
-		$this->assertContains(needle: $contract, haystack: class_implements($class), message: $class . ' implements ' . $contract);
-		$this->assertSame(expected: constant($contract . '::NULL_PROVIDER_ID'), actual: constant($class . '::PROVIDER_ID'));
-		$this->assertSame(expected: constant($contract . '::NULL_PROVIDER_ID'), actual: (new $class())->getProviderId());
+		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		$this->assertSame(constant($contract . '::NULL_PROVIDER_ID'), constant($class . '::PROVIDER_ID'));
+		$this->assertSame(constant($contract . '::NULL_PROVIDER_ID'), (new $class())->getProviderId());
 		$this->assertSame(
-			expected: [],
-			actual: $this->filesNaming(class: $class, prefix: null),
-			message: 'Use ' . $contract . '::NULL_PROVIDER_ID instead.'
+			[],
+			$this->filesNaming(class: $class, prefix: null),
+			'Use ' . $contract . '::NULL_PROVIDER_ID instead.'
 		);
 	}//end testTheNullProviderIdLivesOnTheInterface()
 

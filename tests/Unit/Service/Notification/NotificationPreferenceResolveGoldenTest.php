@@ -28,6 +28,7 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\PreferenceAddress;
@@ -114,9 +115,8 @@ final class NotificationPreferenceResolveGoldenTest extends TestCase {
 	 * @param string $name The case name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testResolveEffectiveMatchesGolden(string $name): void {
 		$actual = $this->runCase(case: self::corpus()[$name]);
 

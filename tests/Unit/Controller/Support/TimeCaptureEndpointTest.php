@@ -68,7 +68,7 @@ class TimeCaptureEndpointTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(string $header, string $param): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(self::FIELDS);
 		$request->method('getHeader')->willReturnMap([['Idempotency-Key', $header]]);
 		$request->method('getParam')->willReturnMap([['idempotencyKey', '', $param]]);
@@ -99,11 +99,11 @@ class TimeCaptureEndpointTest extends TestCase {
 		$endpoint = new TimeCaptureEndpoint(
 			request: $this->request(header: '', param: ''),
 			capture: null,
-			idempotency: $this->createMock(originalClassName: IntegrationCreateIdempotency::class)
+			idempotency: $this->createMock(IntegrationCreateIdempotency::class)
 		);
 
-		$this->expectException(exception: Exception::class);
-		$this->expectExceptionCode(code: 503);
+		$this->expectException(Exception::class);
+		$this->expectExceptionCode(503);
 		$endpoint->answer(object: $this->object(name: 'Lead'), target: new LinkTarget(objectUuid: '9b1c-uuid', registerId: 1), table: 'crm/lead');
 	}//end testWithoutTheCaptureServiceItIsUnavailable()
 
@@ -114,7 +114,7 @@ class TimeCaptureEndpointTest extends TestCase {
 	 */
 	public function testTheHeaderKeyAndTheTableReachTheIdempotencyRun(): void {
 		$seen = [];
-		$idempotency = $this->createMock(originalClassName: IntegrationCreateIdempotency::class);
+		$idempotency = $this->createMock(IntegrationCreateIdempotency::class);
 		$idempotency->expects($this->once())->method('run')->willReturnCallback(
 			function (string $key, string $integrationId, ObjectRef $object, array $payload, callable $create) use (&$seen): array {
 				$seen = compact('key', 'integrationId', 'object', 'payload');
@@ -123,23 +123,23 @@ class TimeCaptureEndpointTest extends TestCase {
 		);
 		$endpoint = new TimeCaptureEndpoint(
 			request: $this->request(header: ' hdr-key ', param: 'param-key'),
-			capture: $this->createMock(originalClassName: TimeEntryCaptureService::class),
+			capture: $this->createMock(TimeEntryCaptureService::class),
 			idempotency: $idempotency
 		);
 
 		$target   = new LinkTarget(objectUuid: '9b1c-uuid', registerId: 1);
 		$response = $endpoint->answer(object: $this->object(name: 'Lead'), target: $target, table: 'crm/lead');
 
-		$this->assertSame(expected: 'hdr-key', actual: $seen['key']);
-		$this->assertSame(expected: 'time-tracker', actual: $seen['integrationId']);
-		$this->assertSame(expected: ['crm', 'lead', '9b1c-uuid'], actual: [$seen['object']->register, $seen['object']->schema, $seen['object']->id]);
+		$this->assertSame('hdr-key', $seen['key']);
+		$this->assertSame('time-tracker', $seen['integrationId']);
+		$this->assertSame(['crm', 'lead', '9b1c-uuid'], [$seen['object']->register, $seen['object']->schema, $seen['object']->id]);
 		$this->assertSame(
-			expected: ['start' => '2026-12-05T09:00:00+00:00', 'durationMinutes' => 45, 'note' => 'call', 'project' => CapturedTime::DEFAULT_PROJECT],
-			actual: $seen['payload']
+			['start' => '2026-12-05T09:00:00+00:00', 'durationMinutes' => 45, 'note' => 'call', 'project' => CapturedTime::DEFAULT_PROJECT],
+			$seen['payload']
 		);
-		$this->assertSame(expected: 201, actual: $response->getStatus());
-		$this->assertSame(expected: ['id' => 7], actual: $response->getData());
-		$this->assertSame(expected: 'true', actual: $this->headerOf(response: $response, name: 'Idempotent-Replayed'));
+		$this->assertSame(201, $response->getStatus());
+		$this->assertSame(['id' => 7], $response->getData());
+		$this->assertSame('true', $this->headerOf(response: $response, name: 'Idempotent-Replayed'));
 	}//end testTheHeaderKeyAndTheTableReachTheIdempotencyRun()
 
 	/**
@@ -150,7 +150,7 @@ class TimeCaptureEndpointTest extends TestCase {
 	 */
 	public function testTheParamKeyATableWithoutSlashAndTheUuidAsTaskName(): void {
 		$seen = [];
-		$idempotency = $this->createMock(originalClassName: IntegrationCreateIdempotency::class);
+		$idempotency = $this->createMock(IntegrationCreateIdempotency::class);
 		$idempotency->method('run')->willReturnCallback(
 			function (string $key, string $integrationId, ObjectRef $object, array $payload, callable $create) use (&$seen): array {
 				$seen = ['key' => $key, 'object' => $object];
@@ -159,20 +159,20 @@ class TimeCaptureEndpointTest extends TestCase {
 		);
 		$link = new TimeTrackerLink();
 		$link->setId(9);
-		$capture = $this->createMock(originalClassName: TimeEntryCaptureService::class);
+		$capture = $this->createMock(TimeEntryCaptureService::class);
 		$capture->expects($this->once())->method('capture')->with(
-			$this->isInstanceOf(className: LinkTarget::class),
-			$this->callback(callback: fn (CapturedTime $time): bool => ($time->taskName === '9b1c-uuid' && $time->durationMinutes === 45))
+			$this->isInstanceOf(LinkTarget::class),
+			$this->callback(fn (CapturedTime $time): bool => ($time->taskName === '9b1c-uuid' && $time->durationMinutes === 45))
 		)->willReturn($link);
 		$endpoint = new TimeCaptureEndpoint(request: $this->request(header: '  ', param: ' param-key '), capture: $capture, idempotency: $idempotency);
 
 		$response = $endpoint->answer(object: $this->object(name: null), target: new LinkTarget(objectUuid: '9b1c-uuid', registerId: 1), table: 'crm');
 
-		$this->assertSame(expected: 'param-key', actual: $seen['key']);
-		$this->assertSame(expected: ['crm', ''], actual: [$seen['object']->register, $seen['object']->schema]);
-		$this->assertSame(expected: $link->jsonSerialize(), actual: $response->getData());
-		$this->assertSame(expected: 9, actual: $response->getData()['id']);
-		$this->assertSame(expected: 'false', actual: $this->headerOf(response: $response, name: 'Idempotent-Replayed'));
+		$this->assertSame('param-key', $seen['key']);
+		$this->assertSame(['crm', ''], [$seen['object']->register, $seen['object']->schema]);
+		$this->assertSame($link->jsonSerialize(), $response->getData());
+		$this->assertSame(9, $response->getData()['id']);
+		$this->assertSame('false', $this->headerOf(response: $response, name: 'Idempotent-Replayed'));
 	}//end testTheParamKeyATableWithoutSlashAndTheUuidAsTaskName()
 
 	/**
@@ -181,18 +181,18 @@ class TimeCaptureEndpointTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunningDuplicateIsAConflict(): void {
-		$idempotency = $this->createMock(originalClassName: IntegrationCreateIdempotency::class);
+		$idempotency = $this->createMock(IntegrationCreateIdempotency::class);
 		$idempotency->method('run')->willThrowException(new IdempotencyConflictException(message: 'A create with this Idempotency-Key is still running.'));
 		$endpoint = new TimeCaptureEndpoint(
 			request: $this->request(header: 'k', param: ''),
-			capture: $this->createMock(originalClassName: TimeEntryCaptureService::class),
+			capture: $this->createMock(TimeEntryCaptureService::class),
 			idempotency: $idempotency
 		);
 
 		$target   = new LinkTarget(objectUuid: '9b1c-uuid', registerId: 1);
 		$response = $endpoint->answer(object: $this->object(name: 'Lead'), target: $target, table: 'crm/lead');
 
-		$this->assertSame(expected: 409, actual: $response->getStatus());
-		$this->assertSame(expected: ['error' => 'A create with this Idempotency-Key is still running.'], actual: $response->getData());
+		$this->assertSame(409, $response->getStatus());
+		$this->assertSame(['error' => 'A create with this Idempotency-Key is still running.'], $response->getData());
 	}//end testARunningDuplicateIsAConflict()
 }//end class

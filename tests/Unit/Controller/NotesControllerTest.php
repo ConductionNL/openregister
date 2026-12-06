@@ -23,7 +23,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
-use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Notifications\Service\NoteVisibilityMove;
@@ -474,14 +474,25 @@ class NotesControllerTest extends TestCase {
 	}
 
 	/**
+	 * Both answers the visibility service may give.
+	 *
+	 * @return array<string, array{0: bool}>
+	 */
+	public static function manageAnswers(): array {
+		return [
+			'may manage'     => [true],
+			'may not manage' => [false],
+		];
+	}
+
+	/**
 	 * The manage answer reaches the note service as the visibility service gave it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	#[TestWith([true])]
-	#[TestWith([false])]
+	#[DataProvider('manageAnswers')]
 	public function testAnEditCarriesTheManageAnswer(bool $mayManage): void {
 		$object = $this->createRealObjectEntity();
 		$this->objectService->method('getObject')->willReturn($object);

@@ -49,20 +49,20 @@ class HardeningBarControllerTest extends TestCase {
 	 * @return HardeningBarController The controller.
 	 */
 	private function controller(PrincipalBars $bars, bool $elevated = true, ?string $reason = 'r'): HardeningBarController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap([['reason', null, $reason]]);
 
-		$elevation = $this->createMock(originalClassName: ElevationServiceInterface::class);
+		$elevation = $this->createMock(ElevationServiceInterface::class);
 		if ($elevated === false) {
 			$elevation->method('requireElevated')->willThrowException(new ElevationRequiredException(periodSeconds: 900));
 		}
 
-		$admin = $this->createMock(originalClassName: IUser::class);
+		$admin = $this->createMock(IUser::class);
 		$admin->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($admin);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(static fn (string $uid): bool => $uid !== 'ghost');
 
 		return new HardeningBarController(request: $request, bars: $bars, elevation: $elevation, userSession: $session, users: $users);
@@ -74,13 +74,13 @@ class HardeningBarControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testABarIsMadeWithTheReason(): void {
-		$bars = $this->createMock(originalClassName: PrincipalBars::class);
+		$bars = $this->createMock(PrincipalBars::class);
 		$bars->expects($this->once())->method('bar')->with('piet', 'Onredelijke verzoeken', 'admin')
 			->willReturn(['reason' => 'Onredelijke verzoeken', 'barredBy' => 'admin', 'barredAt' => 't']);
 
 		$response = $this->controller(bars: $bars, reason: 'Onredelijke verzoeken')->bar(userId: 'piet');
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: 'piet', actual: $response->getData()['userId']);
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('piet', $response->getData()['userId']);
 	}//end testABarIsMadeWithTheReason()
 
 	/**
@@ -90,15 +90,15 @@ class HardeningBarControllerTest extends TestCase {
 	 */
 	public function testRefusals(): void {
 		$bars = new PrincipalBars(
-			appConfig: $this->createMock(originalClassName: \OCP\IAppConfig::class),
-			audit: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Hardening\HardeningAuditWriter::class)
+			appConfig: $this->createMock(\OCP\IAppConfig::class),
+			audit: $this->createMock(\OCA\OpenRegister\Service\Hardening\HardeningAuditWriter::class)
 		);
 
-		$this->assertSame(expected: 403, actual: $this->controller(bars: $bars, elevated: false)->bar(userId: 'piet')->getStatus());
-		$this->assertSame(expected: 403, actual: $this->controller(bars: $bars, elevated: false)->lift(userId: 'piet')->getStatus());
-		$this->assertSame(expected: 404, actual: $this->controller(bars: $bars)->bar(userId: 'ghost')->getStatus());
-		$this->assertSame(expected: 400, actual: $this->controller(bars: $bars, reason: null)->bar(userId: 'piet')->getStatus());
-		$this->assertSame(expected: 404, actual: $this->controller(bars: $bars)->lift(userId: 'piet')->getStatus());
+		$this->assertSame(403, $this->controller(bars: $bars, elevated: false)->bar(userId: 'piet')->getStatus());
+		$this->assertSame(403, $this->controller(bars: $bars, elevated: false)->lift(userId: 'piet')->getStatus());
+		$this->assertSame(404, $this->controller(bars: $bars)->bar(userId: 'ghost')->getStatus());
+		$this->assertSame(400, $this->controller(bars: $bars, reason: null)->bar(userId: 'piet')->getStatus());
+		$this->assertSame(404, $this->controller(bars: $bars)->lift(userId: 'piet')->getStatus());
 	}//end testRefusals()
 
 	/**
@@ -107,14 +107,14 @@ class HardeningBarControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBarsAreListedAsAnObject(): void {
-		$bars = $this->createMock(originalClassName: PrincipalBars::class);
+		$bars = $this->createMock(PrincipalBars::class);
 		$bars->method('all')->willReturn(['piet' => ['reason' => 'Onredelijke verzoeken']]);
 		$response = $this->controller(bars: $bars)->index();
-		$this->assertSame(expected: 200, actual: $response->getStatus());
-		$this->assertSame(expected: '{"bars":{"piet":{"reason":"Onredelijke verzoeken"}}}', actual: $response->render());
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('{"bars":{"piet":{"reason":"Onredelijke verzoeken"}}}', $response->render());
 
-		$none = $this->createMock(originalClassName: PrincipalBars::class);
+		$none = $this->createMock(PrincipalBars::class);
 		$none->method('all')->willReturn([]);
-		$this->assertSame(expected: '{"bars":{}}', actual: $this->controller(bars: $none)->index()->render());
+		$this->assertSame('{"bars":{}}', $this->controller(bars: $none)->index()->render());
 	}//end testTheBarsAreListedAsAnObject()
 }//end class

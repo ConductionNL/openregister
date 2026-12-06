@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetWatchers
@@ -158,27 +159,27 @@ class ExampleSetWatchersTest extends ExampleSetTestCase {
 		]);
 		$plan = $this->catalogue->gather(set: 'demo');
 
-		$this->assertSame(expected: [], actual: $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
-		$this->assertSame(expected: [], actual: $this->follows, message: 'the check writes no follow');
+		$this->assertSame([], $this->installer->check(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()))['refusals']);
+		$this->assertSame([], $this->follows, 'the check writes no follow');
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertTrue(condition: $report['ok'], message: (string) json_encode($report));
-		$this->assertSame(expected: ['alpha/esra-volgt' => 'created'], actual: $report['watchers']);
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		$this->assertSame(['alpha/esra-volgt' => 'created'], $report['watchers']);
 
 		$caseId = $this->store->ids(register: 'cases', schema: 'case')[0];
 		$follow = ($this->follows['esra.demir '.$caseId] ?? null);
-		$this->assertNotNull(actual: $follow);
-		$this->assertFalse(condition: $follow->notifies());
-		$this->assertSame(expected: 'cases', actual: $follow->getRegister());
+		$this->assertNotNull($follow);
+		$this->assertFalse($follow->notifies());
+		$this->assertSame('cases', $follow->getRegister());
 
 		$again = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
-		$this->assertSame(expected: ['alpha/esra-volgt' => 'kept'], actual: $again['watchers']);
-		$this->assertCount(expectedCount: 1, haystack: $this->follows);
+		$this->assertSame(['alpha/esra-volgt' => 'kept'], $again['watchers']);
+		$this->assertCount(1, $this->follows);
 
 		$removed = $this->remover->remove(set: 'demo');
-		$this->assertSame(expected: [], actual: $removed['failed']);
-		$this->assertSame(expected: 1, actual: $removed['removed']['watchers']);
-		$this->assertSame(expected: [], actual: $this->follows);
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(1, $removed['removed']['watchers']);
+		$this->assertSame([], $this->follows);
 	}//end testAColleagueFollowsTheCaseOnceAndStopsOnRemove()
 
 	/**
@@ -194,8 +195,8 @@ class ExampleSetWatchersTest extends ExampleSetTestCase {
 		$this->follows = [];
 		$report        = $this->installer->install(input: new ExampleSetInstallInput(plan: $plan, today: $this->today()));
 
-		$this->assertContains(needle: 'watcher alpha/w', haystack: $report['missing']);
-		$this->assertFalse(condition: $report['ok']);
+		$this->assertContains('watcher alpha/w', $report['missing']);
+		$this->assertFalse($report['ok']);
 	}//end testAFollowThatDisappearedIsReportedMissing()
 
 	/**
@@ -205,18 +206,17 @@ class ExampleSetWatchersTest extends ExampleSetTestCase {
 	 * @param string               $reason A part of the refusal.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider refusedWatchers
 	 */
+	#[DataProvider('refusedWatchers')]
 	public function testACheckRefusesAFaultyFollowAndWritesNothing(array $data, string $reason): void {
 		$this->caseWithWatchers(watchers: [['key' => 'bad', 'data' => $data]]);
 
 		$refusals = $this->installer->check(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()))['refusals'];
 
-		$this->assertCount(expectedCount: 1, haystack: $refusals);
-		$this->assertStringContainsString(needle: 'watcher "bad"', haystack: $refusals[0]);
-		$this->assertStringContainsString(needle: $reason, haystack: $refusals[0]);
-		$this->assertSame(expected: [], actual: $this->follows);
+		$this->assertCount(1, $refusals);
+		$this->assertStringContainsString('watcher "bad"', $refusals[0]);
+		$this->assertStringContainsString($reason, $refusals[0]);
+		$this->assertSame([], $this->follows);
 	}//end testACheckRefusesAFaultyFollowAndWritesNothing()
 
 	/**

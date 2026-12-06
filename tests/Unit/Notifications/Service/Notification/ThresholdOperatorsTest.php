@@ -40,7 +40,7 @@ class ThresholdOperatorsTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testTheOperatorHolds(mixed $value, array $operators, bool $holds): void {
-		$this->assertSame(expected: $holds, actual: (new ThresholdOperators())->allHold(value: $value, operators: $operators));
+		$this->assertSame($holds, (new ThresholdOperators())->allHold(value: $value, operators: $operators));
 	}//end testTheOperatorHolds()
 
 	/**

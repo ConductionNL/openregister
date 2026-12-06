@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -157,9 +158,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * The enable switch reads as a boolean: anything that is not true stops the retention pass.
-	 *
-	 * @dataProvider offValues
 	 */
+	#[DataProvider('offValues')]
 	public function testTheRetentionPassCanBeSwitchedOff(string $value): void {
 		$this->config['avg_retention_enabled'] = $value;
 		$this->retention->expects($this->never())->method('runRetentionPass');
@@ -174,9 +174,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * The same switch holds for the sweep, under its own key.
-	 *
-	 * @dataProvider offValues
 	 */
+	#[DataProvider('offValues')]
 	public function testTheSweepCanBeSwitchedOff(string $value): void {
 		$this->config['dsar_retention_sweep_enabled'] = $value;
 		$this->sweep->expects($this->never())->method('runSweep');
@@ -198,9 +197,8 @@ class RetentionJobsGoldenTest extends TestCase {
 
 	/**
 	 * Truthy spellings keep the job on, and the dry-run flag reaches the service and the log.
-	 *
-	 * @dataProvider onValues
 	 */
+	#[DataProvider('onValues')]
 	public function testDryRunReachesTheService(string $value): void {
 		$this->config = [
 			'avg_retention_enabled' => $value,

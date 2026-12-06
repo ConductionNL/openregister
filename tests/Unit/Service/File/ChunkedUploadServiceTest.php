@@ -398,7 +398,7 @@ class ChunkedUploadServiceTest extends TestCase {
 		);
 		$this->sessions->expects($this->once())->method('delete')->with($session);
 
-		$this->assertSame(expected: $created, actual: $service->complete(session: $session, object: $this->object()));
+		$this->assertSame($created, $service->complete(session: $session, object: $this->object()));
 	}//end testCompletionSurvivesAWriteThatClosesTheStream()
 
 	/**

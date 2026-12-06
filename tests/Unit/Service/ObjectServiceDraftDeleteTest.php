@@ -76,6 +76,7 @@ use OCP\AppFramework\IAppContainer;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -100,22 +101,22 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 	private ReflectionClass $reflection;
 
 	/** @var MockObject&SaveObject */
-	private MockObject $saveHandler;
+	private SaveObject&MockObject $saveHandler;
 
 	/** @var MockObject&RenderObject */
-	private MockObject $renderHandler;
+	private RenderObject&MockObject $renderHandler;
 
 	/** @var MockObject&DeleteObject */
-	private MockObject $deleteHandler;
+	private DeleteObject&MockObject $deleteHandler;
 
 	/** @var MockObject&MagicMapper */
-	private MockObject $objectMapper;
+	private MagicMapper&MockObject $objectMapper;
 
 	/** @var MockObject&CascadingHandler */
-	private MockObject $cascadingHandler;
+	private CascadingHandler&MockObject $cascadingHandler;
 
 	/** @var MockObject&DateTimeNormalizer */
-	private MockObject $dateTimeNormalizer;
+	private DateTimeNormalizer&MockObject $dateTimeNormalizer;
 
 	private IUserSession&\PHPUnit\Framework\MockObject\MockObject $userSession;
 
@@ -291,12 +292,12 @@ class ObjectServiceDraftDeleteTest extends TestCase {
 	/**
 	 * Control: on the same schema an object that is not a draft is refused, whatever its status.
 	 *
-	 * @dataProvider notADraft
 	 *
 	 * @param string|null $status The stored status.
 	 *
 	 * @return void
 	 */
+	#[DataProvider('notADraft')]
 	public function testARecordOnAnArchivalSchemaIsStillRefused(?string $status): void {
 		[$register, $schema] = $this->scope(archival: true);
 		$this->stored(status: $status);

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\FederationControllerFactory;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -57,9 +58,8 @@ class FederationControllerRenewShareTest extends TestCase {
 	 * @param int            $status  The status the endpoint answers.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider outcomes
 	 */
+	#[DataProvider('outcomes')]
 	public function testTheRenewalAnswersTheServicesOutcome(?Throwable $failure, int $status): void {
 		$service = $this->createMock(FederationShareService::class);
 		$renew   = $service->expects($this->once())->method('renewShare')->with(7);

@@ -22,6 +22,7 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -61,7 +62,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
-		$this->usageService = $this->createMock(originalClassName: OrganisationUsageService::class);
+		$this->usageService = $this->createMock(OrganisationUsageService::class);
 
 		$this->controller = OrganisationControllerFactory::create(
 			'openregister',
@@ -517,7 +518,7 @@ class OrganisationControllerTest extends TestCase {
 
 		$data = $this->controller->show('uuid-1')->getData();
 
-		$this->assertSame(expected: $measured, actual: $data['organisation']['usage']);
+		$this->assertSame($measured, $data['organisation']['usage']);
 	}
 
 	/**
@@ -531,7 +532,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(false);
 		$this->usageService->expects($this->never())->method('measure');
 
-		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $this->controller->show('uuid-1')->getStatus());
+		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller->show('uuid-1')->getStatus());
 	}
 
 	public function testShowReturnsForbiddenWhenNoAccess(): void {
@@ -2239,7 +2240,7 @@ class OrganisationControllerTest extends TestCase {
 			$this->createMock(TenantUsageMapper::class),
 			$this->userSession,
 			$this->groupManager,
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\OrganisationUsageService::class)
+			$this->createMock(\OCA\OpenRegister\Service\OrganisationUsageService::class)
 		);
 	}
 
@@ -2300,9 +2301,7 @@ class OrganisationControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider lifecycleFailures
-	 */
+	#[DataProvider('lifecycleFailures')]
 	public function testLifecycleFailureAnswersTheErrorWithItsStatus(string $action, int $code, int $status): void {
 		$this->organisationMapper->method('findByUuid')->willThrowException(new \Exception('no such organisation', $code));
 

@@ -69,8 +69,8 @@ class BaseExportDocumentsTest extends TestCase {
 		$zip->close();
 
 		$this->assertSame(
-			expected: [['zaken' => [1, 2]], [['id' => 'b1']]],
-			actual: BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem')
+			[['zaken' => [1, 2]], [['id' => 'b1']]],
+			BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem')
 		);
 	}//end testAZipsJsonEntriesAreRead()
 
@@ -82,7 +82,7 @@ class BaseExportDocumentsTest extends TestCase {
 	public function testAPlainFileIsOneDocument(): void {
 		$path = $this->file(contents: '{"zaaktypen": ["bezwaar"]}');
 
-		$this->assertSame(expected: [['zaaktypen' => ['bezwaar']]], actual: BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem'));
+		$this->assertSame([['zaaktypen' => ['bezwaar']]], BaseExportDocuments::read(filePath: $path, product: 'Zaaksysteem'));
 	}//end testAPlainFileIsOneDocument()
 
 	/**
@@ -91,7 +91,7 @@ class BaseExportDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlainFileThatIsNotJsonGivesNothing(): void {
-		$this->assertSame(expected: [], actual: BaseExportDocuments::read(filePath: $this->file(contents: 'geen json'), product: 'Zaaksysteem'));
+		$this->assertSame([], BaseExportDocuments::read(filePath: $this->file(contents: 'geen json'), product: 'Zaaksysteem'));
 	}//end testAPlainFileThatIsNotJsonGivesNothing()
 
 	/**
@@ -100,8 +100,8 @@ class BaseExportDocumentsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFileIsRefused(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
-		$this->expectExceptionMessage(message: 'The Zaaksysteem export "bestaat-niet.zip" cannot be read.');
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The Zaaksysteem export "bestaat-niet.zip" cannot be read.');
 
 		BaseExportDocuments::read(filePath: sys_get_temp_dir().'/bestaat-niet.zip', product: 'Zaaksysteem');
 	}//end testAMissingFileIsRefused()

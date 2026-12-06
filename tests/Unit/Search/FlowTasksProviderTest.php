@@ -271,4 +271,10 @@ class FlowTasksProviderTest extends TestCase {
 			array_map(static fn ($e): string => $e->jsonSerialize()['resourceUrl'], $entries)
 		);
 	}//end testTheTaskPageIsTheFallbackLink()
+
+	public function testTheProviderIsTranslatedTasksRightAfterTheObjects(): void {
+		$provider = $this->provider([], 0);
+		$this->assertSame('Tasks', $provider->getName());
+		$this->assertSame(11, $provider->getOrder('files.view.index', []));
+	}//end testTheProviderIsTranslatedTasksRightAfterTheObjects()
 }//end class

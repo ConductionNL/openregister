@@ -88,7 +88,7 @@ class ExampleSetInstanceTest extends TestCase {
 
 		$this->instance()->ensure(declared: ['name' => 'Omgevingsdienst', 'slug' => 'odzhz', 'description' => '', 'type' => 'partner', 'contactEmail' => 'info@odzhz.example']);
 
-		$this->assertSame(expected: ['partner', 'info@odzhz.example'], actual: [$written->getType(), $written->getContactEmail()]);
+		$this->assertSame(['partner', 'info@odzhz.example'], [$written->getType(), $written->getContactEmail()]);
 	}
 
 	/**
@@ -117,8 +117,8 @@ class ExampleSetInstanceTest extends TestCase {
 		];
 		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
 
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => ''], actual: $result);
-		$this->assertSame(expected: [80, 5000, 'case'], actual: [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => ''], $result);
+		$this->assertSame([80, 5000, 'case'], [$written->getUserQuota(), $written->getObjectQuota(), $written->getObjectQuotaSchema()]);
 	}
 
 	/**
@@ -135,7 +135,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$declared = ['name' => 'Gemeente Waterland', 'slug' => 'waterland', 'description' => '', 'quota' => ['users' => 50]];
 		$result   = $this->instance()->ensure(declared: $declared, made: ['org-other']);
 
-		$this->assertSame(expected: ['uuid' => 'org-tenant', 'created' => false, 'error' => ''], actual: $result);
+		$this->assertSame(['uuid' => 'org-tenant', 'created' => false, 'error' => ''], $result);
 	}
 
 	/**
@@ -153,7 +153,7 @@ class ExampleSetInstanceTest extends TestCase {
 		$result   = $this->instance()->ensure(declared: $declared, made: ['org-waterland']);
 
 		$error = 'its quota could not be written: database is gone';
-		$this->assertSame(expected: ['uuid' => 'org-waterland', 'created' => false, 'error' => $error], actual: $result);
+		$this->assertSame(['uuid' => 'org-waterland', 'created' => false, 'error' => $error], $result);
 	}
 
 	public function testALookupThatFailsIsNotReadAsGoneAndNothingIsForgotten(): void {

@@ -54,7 +54,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return IAppConfig The configuration.
 	 */
 	private function emptyConfig(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$config->expects($this->never())->method('setValueString');
 
@@ -69,8 +69,8 @@ class InstanceDeclaringNothingTest extends TestCase {
 	public function testNoSurfaceIsBoundToAddresses(): void {
 		$policy = new HardeningPolicy(appConfig: $this->emptyConfig());
 		foreach (['admin', 'api'] as $surface) {
-			$this->assertSame(expected: [], actual: $policy->addressAllowlist(surface: $surface));
-			$this->assertTrue(condition: $policy->allowsAddress(surface: $surface, address: '203.0.113.7'));
+			$this->assertSame([], $policy->addressAllowlist(surface: $surface));
+			$this->assertTrue($policy->allowsAddress(surface: $surface, address: '203.0.113.7'));
 		}
 	}//end testNoSurfaceIsBoundToAddresses()
 
@@ -80,27 +80,27 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNobodyIsBarred(): void {
-		$bars = new PrincipalBars(appConfig: $this->emptyConfig(), audit: $this->createMock(originalClassName: HardeningAuditWriter::class));
-		$this->assertSame(expected: [], actual: $bars->all());
+		$bars = new PrincipalBars(appConfig: $this->emptyConfig(), audit: $this->createMock(HardeningAuditWriter::class));
+		$this->assertSame([], $bars->all());
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn('POST');
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$middleware = new PrincipalBarMiddleware(
 			call: new InboundCall(
 				request: $request,
 				userSession: $session,
-				reflector: $this->createMock(originalClassName: IControllerMethodReflector::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				reflector: $this->createMock(IControllerMethodReflector::class),
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			bars: $bars
 		);
 		$middleware->beforeController(controller: 'C', methodName: 'create');
-		$this->addToAssertionCount(count: 1);
+		$this->addToAssertionCount(1);
 	}//end testNobodyIsBarred()
 
 	/**
@@ -109,27 +109,27 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSecondFactorIsRequired(): void {
-		$registry = $this->createMock(originalClassName: IRegistry::class);
+		$registry = $this->createMock(IRegistry::class);
 		$registry->method('getProviderStates')->willReturn([]);
 		$register = new Register();
 		$register->setTitle('Zaken');
-		$registers = $this->createMock(originalClassName: RegisterMapperInterface::class);
+		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('getAllRegisterIdsWithSchema')->willReturn([1]);
 		$registers->method('find')->willReturn($register);
 
 		$gate = new SecondFactorReadGate(
 			registry: $registry,
-			users: $this->createMock(originalClassName: IUserManager::class),
-			session: $this->createMock(originalClassName: ISession::class),
+			users: $this->createMock(IUserManager::class),
+			session: $this->createMock(ISession::class),
 			registers: $registers,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$schema = new Schema();
 		$schema->setId(7);
 		$schema->setTitle('Zaak');
 
-		$this->assertNull(actual: $gate->readRefusal(schema: $schema, userId: 'jan'));
-		$this->assertNull(actual: $gate->readRefusal(schema: $schema, userId: null));
+		$this->assertNull($gate->readRefusal(schema: $schema, userId: 'jan'));
+		$this->assertNull($gate->readRefusal(schema: $schema, userId: null));
 	}//end testNoSecondFactorIsRequired()
 
 	/**
@@ -138,7 +138,7 @@ class InstanceDeclaringNothingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoManageRuleGuardsNothing(): void {
-		$this->assertNull(actual: LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: null, document: ['authorization' => []]));
-		$this->assertNull(actual: LastAdministratorGuard::refusal(kind: 'register', name: 'Zaken', stored: [], document: ['authorization' => null]));
+		$this->assertNull(LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: null, document: ['authorization' => []]));
+		$this->assertNull(LastAdministratorGuard::refusal(kind: 'register', name: 'Zaken', stored: [], document: ['authorization' => null]));
 	}//end testNoManageRuleGuardsNothing()
 }//end class

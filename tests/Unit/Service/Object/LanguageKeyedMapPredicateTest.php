@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -53,9 +54,7 @@ class LanguageKeyedMapPredicateTest extends TestCase {
 		];
 	}//end maps()
 
-	/**
-	 * @dataProvider maps
-	 */
+	#[DataProvider('maps')]
 	public function testBothPathsAgree(array $value, bool $expected): void {
 		$this->assertSame([$expected, $expected], [
 			$this->call(TranslationHandler::class, $value),

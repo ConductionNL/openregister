@@ -29,6 +29,7 @@ use OCP\IAppConfig;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
 use Opis\JsonSchema\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -155,9 +156,8 @@ class SchemaJsonSchemaDocumentTest extends TestCase {
 	 * @param bool                 $accepted Whether the API accepts it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider records
 	 */
+	#[DataProvider('records')]
 	public function testAStandardValidatorAgreesWithTheSavePath(array $record, bool $accepted): void {
 		$this->assertSame($accepted, $this->savePathAccepts(record: $record), 'save path');
 		$this->assertSame($accepted, $this->standardAccepts(record: $record), 'standard validator with the downloaded document');

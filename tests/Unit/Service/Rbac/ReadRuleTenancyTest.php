@@ -61,7 +61,7 @@ class ReadRuleTenancyTest extends TestCase {
 	 */
 	#[DataProvider('markerCases')]
 	public function testOnlyBooleanTrueIsAMarker(mixed $rule, bool $expected): void {
-		$this->assertSame(expected: $expected, actual: (new ReadRuleTenancy())->isMarked(rule: $rule));
+		$this->assertSame($expected, (new ReadRuleTenancy())->isMarked(rule: $rule));
 
 	}//end testOnlyBooleanTrueIsAMarker()
 
@@ -95,7 +95,7 @@ class ReadRuleTenancyTest extends TestCase {
 	 */
 	#[DataProvider('publicCases')]
 	public function testReadsPublicUnconditionally(mixed $rules, bool $expected): void {
-		$this->assertSame(expected: $expected, actual: (new ReadRuleTenancy())->readsPublicUnconditionally(readRules: $rules));
+		$this->assertSame($expected, (new ReadRuleTenancy())->readsPublicUnconditionally(readRules: $rules));
 
 	}//end testReadsPublicUnconditionally()
 
@@ -133,7 +133,7 @@ class ReadRuleTenancyTest extends TestCase {
 	 */
 	#[DataProvider('bindCases')]
 	public function testBindsFieldToCallerTenancy(array $rule, bool $expected): void {
-		$this->assertSame(expected: $expected, actual: (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: $rule));
+		$this->assertSame($expected, (new ReadRuleTenancy())->bindsFieldToCallerTenancy(rule: $rule));
 
 	}//end testBindsFieldToCallerTenancy()
 }//end class

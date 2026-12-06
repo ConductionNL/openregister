@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
 use OCP\Constants;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -76,9 +77,7 @@ final class PlatformShareGateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider declarations
-	 */
+	#[DataProvider('declarations')]
 	public function testOnlyASchemaDeclaringItOffersPlatformSharing(array $configuration, bool $offered): void {
 		$gate = new PlatformShareGate(sharing: $this->createMock(ObjectSharingServiceInterface::class));
 

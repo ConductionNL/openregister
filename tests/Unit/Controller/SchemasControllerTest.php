@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DBException;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -232,8 +233,9 @@ class SchemasControllerTest extends TestCase {
 	 * @spec openspec/specs/runtime-schema-api/spec.md#requirement-the-parameterless-schema-list-is-served-from-a-stamp-keyed-cache
 	 */
 	public function testIndexServesTheParameterlessListOfASignedInReaderFromTheAnswerCache(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Zaak']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Zaak');
 		$stored = [];
 		$this->request->method('getParams')->willReturn(['_route' => 'openregister.schemas.index']);
 		$this->request->method('getHeader')->willReturnCallback(fn (string $name) => $name === 'Accept-Encoding' ? 'gzip, deflate, br' : '');
@@ -245,7 +247,7 @@ class SchemasControllerTest extends TestCase {
 		$first  = $this->controller->index();
 		$second = $this->controller->index();
 
-		$built = \OCA\OpenRegister\Controller\Support\RevalidatedJson::response(data: ['results' => [['id' => 1, 'title' => 'Zaak', '@self' => ['extendedBy' => []]]]]);
+		$built = \OCA\OpenRegister\Controller\Support\RevalidatedJson::response(data: ['results' => [array_merge($schema->jsonSerialize(), ['@self' => ['extendedBy' => []]])]]);
 		foreach ([$first, $second] as $response) {
 			$this->assertNotInstanceOf(JSONResponse::class, $response);
 			$this->assertSame(200, $response->getStatus());
@@ -1078,10 +1080,10 @@ class SchemasControllerTest extends TestCase {
 	}//end orphanCleanupBodies()
 
 	/**
-	 * @dataProvider orphanCleanupBodies
 	 *
 	 * @param mixed $configuration The body's configuration.
 	 */
+	#[DataProvider('orphanCleanupBodies')]
 	public function testANonAdminManagerMayNotSetOrphanCleanupOnUpdate(mixed $configuration): void {
 		$this->asNonAdminManager();
 		$this->request->method('getParams')->willReturn(['configuration' => $configuration]);
@@ -1422,8 +1424,9 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithPageBasedPagination()
 
 	public function testIndexWithExtendStats(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Test');
 
 		$this->request->method('getParams')->willReturn(
 			[
@@ -1490,8 +1493,9 @@ class SchemasControllerTest extends TestCase {
 	}//end testIndexWithFilters()
 
 	public function testIndexExtendedByPopulated(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Base']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Base');
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);
@@ -2355,8 +2359,9 @@ class SchemasControllerTest extends TestCase {
 	 * @return array The response body.
 	 */
 	private function indexWithLogStats(): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 1, 'title' => 'Test']);
+		$schema = new Schema();
+		$schema->setId(1);
+		$schema->setTitle('Test');
 
 		$this->request->method('getParams')->willReturn(['_extend' => '@self.stats']);
 		$this->schemaMapper->method('findAll')->willReturn([$schema]);

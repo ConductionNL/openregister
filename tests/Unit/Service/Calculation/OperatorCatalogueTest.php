@@ -42,11 +42,11 @@ class OperatorCatalogueTest extends TestCase {
 	 */
 	private function dispatchedOperators(): array {
 		$file = (new ReflectionClass(CalculationEvaluator::class))->getFileName();
-		$this->assertIsString(actual: $file);
+		$this->assertIsString($file);
 		$source = (string)file_get_contents($file);
 
 		preg_match_all('/return match \(\$op\) \{(.*?)\};\/\/end match/s', $source, $blocks);
-		$this->assertNotEmpty(actual: $blocks[1], message: 'the evaluator no longer has its match dispatch');
+		$this->assertNotEmpty($blocks[1], 'the evaluator no longer has its match dispatch');
 
 		$operators = [];
 		foreach ($blocks[1] as $block) {
@@ -72,8 +72,8 @@ class OperatorCatalogueTest extends TestCase {
 		$published = $this->catalogue->operators();
 		sort($published);
 
-		$this->assertNotEmpty(actual: $dispatched, message: 'no match arms were parsed out of the evaluator');
-		$this->assertSame(expected: $dispatched, actual: $published, message: 'the published catalogue and the evaluator dispatch have drifted apart');
+		$this->assertNotEmpty($dispatched, 'no match arms were parsed out of the evaluator');
+		$this->assertSame($dispatched, $published, 'the published catalogue and the evaluator dispatch have drifted apart');
 	}
 
 	/**
@@ -83,12 +83,12 @@ class OperatorCatalogueTest extends TestCase {
 	 */
 	public function testEveryRowCarriesArityOperandsResultAndASentence(): void {
 		foreach ($this->catalogue->all() as $row) {
-			$this->assertNotSame(expected: '', actual: $row['op']);
-			$this->assertNotSame(expected: '', actual: $row['arity'], message: $row['op'] . ' has no arity');
-			$this->assertIsArray(actual: $row['operands'], message: $row['op'] . ' has no operand list');
-			$this->assertNotSame(expected: '', actual: $row['result'], message: $row['op'] . ' has no result type');
-			$this->assertNotSame(expected: '', actual: $row['description'], message: $row['op'] . ' has no description');
-			$this->assertNotSame(expected: '', actual: $row['category'], message: $row['op'] . ' has no category');
+			$this->assertNotSame('', $row['op']);
+			$this->assertNotSame('', $row['arity'], $row['op'] . ' has no arity');
+			$this->assertIsArray($row['operands'], $row['op'] . ' has no operand list');
+			$this->assertNotSame('', $row['result'], $row['op'] . ' has no result type');
+			$this->assertNotSame('', $row['description'], $row['op'] . ' has no description');
+			$this->assertNotSame('', $row['category'], $row['op'] . ' has no category');
 		}
 	}
 
@@ -98,8 +98,8 @@ class OperatorCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testCatalogueAnswersForAKnownAndAnUnknownOperator(): void {
-		$this->assertTrue(condition: $this->catalogue->has('dateAdd'));
-		$this->assertFalse(condition: $this->catalogue->has('frobnicate'));
+		$this->assertTrue($this->catalogue->has('dateAdd'));
+		$this->assertFalse($this->catalogue->has('frobnicate'));
 	}
 
 	/**
@@ -109,8 +109,8 @@ class OperatorCatalogueTest extends TestCase {
 	 */
 	public function testCategoriesAreTheDistinctCategoriesOfTheRows(): void {
 		$categories = $this->catalogue->categories();
-		$this->assertContains(needle: 'date', haystack: $categories);
-		$this->assertContains(needle: 'arithmetic', haystack: $categories);
-		$this->assertSame(expected: array_values(array_unique($categories)), actual: $categories);
+		$this->assertContains('date', $categories);
+		$this->assertContains('arithmetic', $categories);
+		$this->assertSame(array_values(array_unique($categories)), $categories);
 	}
 }

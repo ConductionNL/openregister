@@ -50,6 +50,7 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
 use OCP\IDateTimeZone;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -80,9 +81,7 @@ class NotificationSmallUnitsCharacterizationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider coalesceValueProvider
-	 */
+	#[DataProvider('coalesceValueProvider')]
 	public function testCoalesceSettingsReadOnlyPositiveIntegers(mixed $value, int $window, ?int $max): void {
 		$rule = new CoalesceRule(['windowSeconds' => $value, 'maxEvents' => $value]);
 
@@ -109,9 +108,7 @@ class NotificationSmallUnitsCharacterizationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider holdReasonProvider
-	 */
+	#[DataProvider('holdReasonProvider')]
 	public function testTheHoldReasonFollowsQuietHoursAndTheDigest(bool $inside, bool $digest, ?string $reason): void {
 		$window = $this->createMock(NotificationDeliveryWindowService::class);
 		$window->method('getForUser')->willReturn(['start' => '22:00', 'end' => '07:00']);
@@ -142,9 +139,7 @@ class NotificationSmallUnitsCharacterizationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider timezoneProvider
-	 */
+	#[DataProvider('timezoneProvider')]
 	public function testTheDeclaredZoneWinsOnlyWhenItIsAValidName(?string $declared, string $expected): void {
 		$server = $this->createMock(IDateTimeZone::class);
 		$server->method('getTimeZone')->willReturn(new DateTimeZone('America/Chicago'));
@@ -251,9 +246,7 @@ class NotificationSmallUnitsCharacterizationTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider namelessProvider
-	 */
+	#[DataProvider('namelessProvider')]
 	public function testANamelessResultStaysRawAndIsCached(?ObjectEntity $related): void {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->willReturn($related);

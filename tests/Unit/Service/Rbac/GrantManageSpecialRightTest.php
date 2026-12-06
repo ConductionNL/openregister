@@ -84,6 +84,7 @@ use OCP\IUserSession;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Share\IManager;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -463,11 +464,11 @@ class GrantManageSpecialRightTest extends TestCase {
 	}//end testAHolderIsAnsweredCreatedThroughTheController()
 
 	/**
-	 * @dataProvider selfGrants
 	 *
 	 * @param string $type The principal type.
 	 * @param string $grantee The principal.
 	 */
+	#[DataProvider('selfGrants')]
 	public function testAHolderMayNotGrantToItself(string $type, string $grantee): void {
 		$this->signIn('service-account', [self::SERVICE_GROUP, 'jobs']);
 		$this->shareManager->expects($this->never())->method('createShare');
