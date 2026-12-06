@@ -122,3 +122,4 @@
 - 2026-12-06T06:06:01Z run 16 start (overflow); nc-vue #3050 merged, #3069 #3070 #3081 #3082 #3086 #3088 still open (MERGE PLEASE queued)
 - 2026-12-06T06:06:01Z START OVERFLOW nextcloud-vue archive of the five #3050 dossiq live-check changes branch app-lane/or-x2/dossiq-live-archive
 - 2026-12-06T06:07:05Z PR nextcloud-vue#3091 (MERGE PLEASE queued): ARCHIVED board-checklist-rows, board-task-cards-rows, events-card-board-row, board-notice-slotted-icon, header-actions-read-page-context
+- 2026-12-06T06:10:10Z PR nextcloud-vue#3094 (MERGE PLEASE queued): ARCHIVED nc-widget-initials-icons (code #3089; jest CnNcWidgetWidget 11 suites/50 green)
