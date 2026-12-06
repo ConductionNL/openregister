@@ -24,3 +24,4 @@ PHASE 1 BUILD
 PHASE 1 BUILD
 - 2026-12-06T17:25:16Z MERGED by coordinator: dossiq#8566. Open: portaliq#3869 (mergeable, no reviews, no CI by design), MERGE PLEASE queued.
 - 2026-12-06T17:53:28Z MERGED by coordinator: portaliq#3869. Nothing of this run left open.
+- 2026-12-06T17:58:28Z run start (app-dossiq-5-20261206T175817). PHASE 1 BUILD
