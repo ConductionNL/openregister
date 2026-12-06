@@ -60,6 +60,8 @@ jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	CnAppNav: { name: 'CnAppNav', render: () => null },
 	CnDataTable: jest.requireActual('../../../tests/unit/support/tableGolden.js').CnDataTableStub,
+	// The dialogs mount the dialog shell; serve it the same slot-rendering stand-in as an Nc* component.
+	CnDialog: jest.requireMock('@nextcloud/vue').CnDialog,
 }))
 jest.mock('vue-codemirror6', () => ({
 	__esModule: true,

@@ -50,9 +50,8 @@ class MagicMapperRowToEntityTest extends TestCase {
 	private MagicMapper $mapper;
 
 	protected function setUp(): void {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn(self::PROPERTIES);
-		$schema->method('getLinkedTypes')->willReturn([]);
+		$schema = new Schema();
+		$schema->setProperties(self::PROPERTIES);
 
 		$this->schemas = $this->createMock(SchemaMapperInterface::class);
 		$this->schemas->method('find')->willReturnCallback(

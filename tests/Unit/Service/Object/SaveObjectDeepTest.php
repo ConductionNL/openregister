@@ -239,14 +239,11 @@ class SaveObjectDeepTest extends TestCase {
 		array $configuration = [],
 		array $properties = [],
 	): Schema {
-		$schema = $this->getMockBuilder(Schema::class)
-			->onlyMethods(['getConfiguration', 'getProperties', 'getSchemaObject', 'hasPropertyAuthorization'])
-			->getMock();
+		$schema = new Schema();
 		$schema->setId($id);
 		$schema->setSlug($slug);
-		$schema->method('getConfiguration')->willReturn($configuration);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('hasPropertyAuthorization')->willReturn(false);
+		$schema->setConfiguration($configuration);
+		$schema->setProperties($properties);
 		return $schema;
 	}
 
@@ -254,9 +251,7 @@ class SaveObjectDeepTest extends TestCase {
 	 * Creates a mock Register using getMockBuilder for __call magic methods.
 	 */
 	private function createMockRegister(int $id = 1, string $slug = 'test-register'): Register {
-		$register = $this->getMockBuilder(Register::class)
-			->onlyMethods([])
-			->getMock();
+		$register = new Register();
 		$register->setId($id);
 		$register->setSlug($slug);
 		return $register;

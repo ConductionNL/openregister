@@ -143,7 +143,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 
 	#[DataProvider('unreadCases')]
 	public function testUnreadCountsMatchTheRecording(?string $caller, ?array $counts): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$readState = $this->createMock(ReadStateService::class);
 		$readState->method('callerUid')->willReturn($caller);
 		if ($counts === null) {
@@ -168,7 +168,7 @@ class ObjectsControllerSmallUnitsGoldenTest extends TestCase {
 		$controller = $this->controller();
 		$this->set($controller, 'container', $container);
 
-		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], $this->createMock(ObjectEntity::class)]);
+		$answer = $this->invoke($controller, 'withUnreadCounts', [['id' => 1], new ObjectEntity()]);
 
 		$this->compare('unread container fails', ['answer' => $answer, 'logged' => $this->logged]);
 	}

@@ -256,7 +256,7 @@ class EntityRelationsControllerTest extends TestCase {
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
 		$object->setOwner('bob');
 		$object->setSchema('12');
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 		$this->permissionHandler->expects($this->once())->method('hasPermission')->willReturn(true);
 
@@ -419,10 +419,10 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->mapper->method('find')->willReturn($relation);
 
 		// Lookup object + schema succeed.
-		$register = $this->createMock(\OCA\OpenRegister\Db\Register::class);
+		$register = new \OCA\OpenRegister\Db\Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();
@@ -455,10 +455,10 @@ class EntityRelationsControllerTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->user);
 		$this->mapper->method('find')->willReturn($relation);
 
-		$register = $this->createMock(\OCA\OpenRegister\Db\Register::class);
+		$register = new \OCA\OpenRegister\Db\Register();
 		$this->registerMapper->method('find')->willReturn($register);
 
-		$schema = $this->createMock(\OCA\OpenRegister\Db\Schema::class);
+		$schema = new \OCA\OpenRegister\Db\Schema();
 		$this->schemaMapper->method('find')->willReturn($schema);
 
 		$object = new \OCA\OpenRegister\Db\ObjectEntity();

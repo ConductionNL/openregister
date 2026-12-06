@@ -1152,12 +1152,9 @@ class RelationHandlerTest extends TestCase {
 	 */
 	public function testGetUsesHandlesNullRelations(): void {
 		// getRelations/getUuid are magic methods on ObjectEntity -- use addMethods.
-		$entity = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getUuid'])
-			->addMethods(['getRelations'])
-			->getMock();
-		$entity->method('getRelations')->willReturn(null);
-		$entity->method('getUuid')->willReturn('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+		$entity = new ObjectEntity();
+		$entity->setRelations(null);
+		$entity->setUuid('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
 
 		$this->objectMapper->method('find')->willReturn($entity);
 

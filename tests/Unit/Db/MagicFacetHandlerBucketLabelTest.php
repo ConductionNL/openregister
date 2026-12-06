@@ -118,7 +118,7 @@ class MagicFacetHandlerBucketLabelTest extends TestCase {
 			(new TermsFacetTable(
 				'openregister_table_1_2',
 				[],
-				$this->createMock(Register::class),
+				new Register(),
 				$schema
 			))->forPropertyField($column)
 		);

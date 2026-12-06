@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`dialog application asks 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone." noclose="false">
+"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -17,6 +17,18 @@ exports[`dialog application asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-7" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -34,7 +46,7 @@ exports[`dialog application cancels 1`] = `
 `;
 
 exports[`dialog application confirms 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone." noclose="false">
+"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -50,6 +62,18 @@ exports[`dialog application confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-10" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
   </slot-default>
 </x-ncdialog>"
 `;
@@ -86,7 +110,7 @@ exports[`dialog application dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog application reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone." noclose="false">
+"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -102,12 +126,24 @@ exports[`dialog application reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-11" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog application shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Application" size="small" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone." noclose="false">
+"<x-ncdialog name="t:Delete Application" size="small" noclose="false" class="cn-dialog cn-dialog--shell" message="t:Are you sure you want to delete the application &quot;{name}&quot;? This action cannot be undone.">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -123,13 +159,37 @@ exports[`dialog application shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-12" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Application</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog clearCacheDialog asks 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-50" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -181,8 +241,20 @@ exports[`dialog clearCacheDialog cancels 1`] = `
 `;
 
 exports[`dialog clearCacheDialog confirms 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-53" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -246,8 +318,20 @@ exports[`dialog clearCacheDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Clear cache" noclose="true">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-54" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="clear-cache-dialog">
       <div class="clear-cache-options">
         <h3>🗑️ t:Clear cache</h3>
@@ -288,7 +372,7 @@ exports[`dialog clearCacheDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog clearCacheModal asks 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -304,6 +388,18 @@ exports[`dialog clearCacheModal asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-40" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="dialog-content">
       <h3>🗑️ t:Clear cache</h3>
       <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
@@ -348,7 +444,7 @@ exports[`dialog clearCacheModal cancels 1`] = `
 `;
 
 exports[`dialog clearCacheModal confirms 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="false">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -364,6 +460,18 @@ exports[`dialog clearCacheModal confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-43" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="dialog-content">
       <h3>🗑️ t:Clear cache</h3>
       <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
@@ -422,7 +530,7 @@ exports[`dialog clearCacheModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog clearCacheModal shows the busy state 1`] = `
-"<x-ncdialog name="t:Clear cache" size="small" noclose="true">
+"<x-ncdialog name="t:Clear cache" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> Cancel</slot-default>
@@ -438,6 +546,18 @@ exports[`dialog clearCacheModal shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-44" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Clear cache</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="dialog-content">
       <h3>🗑️ t:Clear cache</h3>
       <p class="warning-text">t:Select the type of cache to clear. This action cannot be undone and may temporarily impact performance.</p>
@@ -476,7 +596,7 @@ exports[`dialog clearTableDialog asks 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-55" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -524,7 +644,7 @@ exports[`dialog clearTableDialog confirms 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-4" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-58" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -584,7 +704,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
     <div class="cn-dialog__head" data-testid="cn-dialog-head">
       <div class="cn-dialog-header" data-testid="cn-dialog-header">
         <div class="cn-dialog-header__text">
-          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
+          <h2 id="cn-dialog-title-59" class="cn-dialog-header__title" data-testid="cn-dialog-title">N</h2>
         </div>
         <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
           <slot-icon>
@@ -616,7 +736,7 @@ exports[`dialog clearTableDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog configuration asks 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -632,6 +752,18 @@ exports[`dialog configuration asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-13" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="formContainer">
       <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
@@ -681,7 +813,7 @@ exports[`dialog configuration dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog configuration reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -697,6 +829,18 @@ exports[`dialog configuration reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-17" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="formContainer">
       <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
@@ -711,7 +855,7 @@ exports[`dialog configuration reports a refusal 1`] = `
 `;
 
 exports[`dialog configuration shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true">
+"<x-ncdialog name="t:Delete Configuration" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -727,6 +871,18 @@ exports[`dialog configuration shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-18" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Configuration</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="formContainer">
       <p>t:Are you sure you want to delete the configuration "{title}"?</p>
       <p>t:This action cannot be undone.</p>
@@ -736,7 +892,7 @@ exports[`dialog configuration shows the busy state 1`] = `
 `;
 
 exports[`dialog endpoint asks 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -752,6 +908,18 @@ exports[`dialog endpoint asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-1" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete endpoint</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="modal">
       <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
@@ -806,7 +974,7 @@ exports[`dialog endpoint dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog endpoint reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -822,6 +990,18 @@ exports[`dialog endpoint reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-5" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete endpoint</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="modal">
       <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
@@ -831,7 +1011,7 @@ exports[`dialog endpoint reports a refusal 1`] = `
 `;
 
 exports[`dialog endpoint shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false">
+"<x-ncdialog name="t:Delete endpoint" size="small" noclose="false" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -847,6 +1027,18 @@ exports[`dialog endpoint shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-6" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete endpoint</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="modal">
       <p>t:Are you sure you want to delete the endpoint {name}?</p>
       <p>t:This action cannot be undone.</p>
@@ -856,8 +1048,20 @@ exports[`dialog endpoint shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseDialog asks 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-45" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -890,8 +1094,20 @@ exports[`dialog rebaseDialog cancels 1`] = `
 `;
 
 exports[`dialog rebaseDialog confirms 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-48" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -936,8 +1152,20 @@ exports[`dialog rebaseDialog dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseDialog shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-49" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -959,8 +1187,20 @@ exports[`dialog rebaseDialog shows the busy state 1`] = `
 `;
 
 exports[`dialog rebaseModal asks 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-35" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -993,8 +1233,20 @@ exports[`dialog rebaseModal cancels 1`] = `
 `;
 
 exports[`dialog rebaseModal confirms 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-38" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -1039,8 +1291,20 @@ exports[`dialog rebaseModal dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog rebaseModal shows the busy state 1`] = `
-"<x-ncdialog open="true" name="t:Confirm rebase">
+"<x-ncdialog name="t:Confirm rebase" size="small" noclose="false" class="cn-dialog cn-dialog--shell" open="true">
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-39" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Confirm rebase</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="rebase-dialog-content">
       <h3>⚠️ t:Confirm rebase</h3>
       <p>t:This operation recalculates deletion times for all objects and logs from the current retention settings. It also assigns default owners and organisations to objects that have none.</p>
@@ -1062,7 +1326,7 @@ exports[`dialog rebaseModal shows the busy state 1`] = `
 `;
 
 exports[`dialog removeConnection asks 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1078,6 +1342,18 @@ exports[`dialog removeConnection asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-30" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove connection</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove the connection between this email and {name}?</p>
     <p class="or-remove-connection-dialog__warning">
       <x-alertoutline size="18" class="or-remove-connection-dialog__warning-icon"></x-alertoutline><span>t:This cannot be undone.</span>
@@ -1098,7 +1374,7 @@ exports[`dialog removeConnection cancels 1`] = `
 `;
 
 exports[`dialog removeConnection confirms 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="false" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1114,6 +1390,18 @@ exports[`dialog removeConnection confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-33" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove connection</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove the connection between this email and {name}?</p>
     <p class="or-remove-connection-dialog__warning">
       <x-alertoutline size="18" class="or-remove-connection-dialog__warning-icon"></x-alertoutline><span>t:This cannot be undone.</span>
@@ -1146,7 +1434,7 @@ exports[`dialog removeConnection dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog removeConnection shows the busy state 1`] = `
-"<x-ncdialog name="t:Remove connection" size="small" noclose="true" class="or-remove-connection-dialog">
+"<x-ncdialog name="t:Remove connection" size="small" noclose="true" class="cn-dialog cn-dialog--shell or-remove-connection-dialog">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> t:Cancel</slot-default>
@@ -1162,6 +1450,18 @@ exports[`dialog removeConnection shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-34" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove connection</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove the connection between this email and {name}?</p>
     <p class="or-remove-connection-dialog__warning">
       <x-alertoutline size="18" class="or-remove-connection-dialog__warning-icon"></x-alertoutline><span>t:This cannot be undone.</span>
@@ -1171,7 +1471,7 @@ exports[`dialog removeConnection shows the busy state 1`] = `
 `;
 
 exports[`dialog removeUser asks 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1187,6 +1487,18 @@ exports[`dialog removeUser asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-25" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove user</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
@@ -1204,7 +1516,7 @@ exports[`dialog removeUser cancels 1`] = `
 `;
 
 exports[`dialog removeUser confirms 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="false" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1220,6 +1532,18 @@ exports[`dialog removeUser confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-28" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove user</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="false" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
@@ -1249,7 +1573,7 @@ exports[`dialog removeUser dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog removeUser shows the busy state 1`] = `
-"<x-ncdialog name="t:Remove user" size="small" noclose="true" class="remove-user-dialog">
+"<x-ncdialog name="t:Remove user" size="small" noclose="true" class="cn-dialog cn-dialog--shell remove-user-dialog">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> Cancel</slot-default>
@@ -1265,13 +1589,25 @@ exports[`dialog removeUser shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-29" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Remove user</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Remove {userId} from this organisation?</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog schemaObjects asks 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1287,6 +1623,18 @@ exports[`dialog schemaObjects asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-66" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div>
       <p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
       <div class="deletion-warning-section">
@@ -1323,7 +1671,7 @@ exports[`dialog schemaObjects cancels 1`] = `
 `;
 
 exports[`dialog schemaObjects confirms 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Close</slot-default>
@@ -1333,6 +1681,18 @@ exports[`dialog schemaObjects confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-69" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="success-container">
       <x-ncnotecard type="success">
         <slot-default>
@@ -1370,7 +1730,7 @@ exports[`dialog schemaObjects dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaObjects shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1380,6 +1740,18 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-70" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div class="loading-container">
       <x-ncloadingicon size="40"></x-ncloadingicon>
       <p>t:Deleting objects from schema {schema}…</p>
@@ -1390,7 +1762,7 @@ exports[`dialog schemaObjects shows the busy state 1`] = `
 `;
 
 exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
-"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete Objects" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> Cancel</slot-default>
@@ -1400,6 +1772,18 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-71" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete Objects</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div>
       <p>t:Are you sure you want to delete all objects in the schema {schema}?</p>
       <div class="deletion-warning-section">
@@ -1430,7 +1814,7 @@ exports[`dialog schemaObjects with a failing request reports the refusal 1`] = `
 `;
 
 exports[`dialog schemaProperty asks 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1446,13 +1830,25 @@ exports[`dialog schemaProperty asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-60" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete schema property</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog schemaProperty blocked by objects that use it disables the confirm button 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1468,6 +1864,18 @@ exports[`dialog schemaProperty blocked by objects that use it disables the confi
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-72" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete schema property</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="warning">
       <slot-default>
@@ -1495,7 +1903,7 @@ exports[`dialog schemaProperty cancels 1`] = `
 `;
 
 exports[`dialog schemaProperty confirms 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Close</slot-default>
@@ -1505,6 +1913,18 @@ exports[`dialog schemaProperty confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-63" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete schema property</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div>
       <x-ncnotecard type="success">
         <slot-default>
@@ -1559,7 +1979,7 @@ exports[`dialog schemaProperty dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog schemaProperty reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1575,6 +1995,18 @@ exports[`dialog schemaProperty reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-64" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete schema property</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <div>
       <x-ncnotecard type="error">
         <slot-default>
@@ -1593,7 +2025,7 @@ exports[`dialog schemaProperty reports a refusal 1`] = `
 `;
 
 exports[`dialog schemaProperty shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete schema property" size="small" noclose="true">
+"<x-ncdialog name="t:Delete schema property" size="small" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton disabled="true">
       <slot-default> t:Cancel</slot-default>
@@ -1609,13 +2041,25 @@ exports[`dialog schemaProperty shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-65" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete schema property</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>ISBN</b>? t:This action cannot be undone.</p>
   </slot-default>
 </x-ncdialog>"
 `;
 
 exports[`dialog view asks 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1631,6 +2075,18 @@ exports[`dialog view asks 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-19" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>V</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="warning">
       <slot-default>
@@ -1657,7 +2113,7 @@ exports[`dialog view cancels 1`] = `
 `;
 
 exports[`dialog view confirms 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Close</slot-default>
@@ -1667,6 +2123,18 @@ exports[`dialog view confirms 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-22" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <x-ncnotecard type="success">
       <slot-default>
         <p>t:View successfully deleted</p>
@@ -1701,7 +2169,7 @@ exports[`dialog view dismisses through the dialog itself 1`] = `
 `;
 
 exports[`dialog view reports a refusal 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1717,6 +2185,18 @@ exports[`dialog view reports a refusal 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-23" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>V</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="warning">
       <slot-default>
@@ -1737,7 +2217,7 @@ exports[`dialog view reports a refusal 1`] = `
 `;
 
 exports[`dialog view shows the busy state 1`] = `
-"<x-ncdialog name="t:Delete View" size="normal" noclose="true">
+"<x-ncdialog name="t:Delete View" size="normal" noclose="true" class="cn-dialog cn-dialog--shell">
   <slot-actions>
     <x-ncbutton>
       <slot-default> t:Cancel</slot-default>
@@ -1753,6 +2233,18 @@ exports[`dialog view shows the busy state 1`] = `
     </x-ncbutton>
   </slot-actions>
   <slot-default>
+    <div class="cn-dialog__head" data-testid="cn-dialog-head">
+      <div class="cn-dialog-header" data-testid="cn-dialog-header">
+        <div class="cn-dialog-header__text">
+          <h2 id="cn-dialog-title-24" class="cn-dialog-header__title" data-testid="cn-dialog-title">t:Delete View</h2>
+        </div>
+        <x-ncbutton class="cn-dialog-header__close" variant="tertiary" aria-label="t:Close" disabled="true" data-testid="cn-dialog-close">
+          <slot-icon>
+            <x-close size="20"></x-close>
+          </slot-icon>
+        </x-ncbutton>
+      </div>
+    </div>
     <p>t:Are you sure you want to permanently delete <b>V</b>? t:This action cannot be undone.</p>
     <x-ncnotecard type="warning">
       <slot-default>

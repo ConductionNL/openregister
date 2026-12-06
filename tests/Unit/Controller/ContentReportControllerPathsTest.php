@@ -156,7 +156,7 @@ final class ContentReportControllerPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedWriteIs422WithTheMessage(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->objects->method('find')->willReturn($object);
 		$this->service->expects($this->once())
 			->method('file')

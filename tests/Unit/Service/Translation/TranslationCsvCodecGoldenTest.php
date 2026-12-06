@@ -116,7 +116,7 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 */
 	#[DataProvider('flattenCases')]
 	public function testFlattenForCsv(array $translatable, array $data, array $expected): void {
-		$schema = $this->createStub(Schema::class);
+		$schema = new Schema();
 		$this->assertSame($expected, $this->codec($translatable)->flattenForCsv($data, $schema));
 	}//end testFlattenForCsv()
 
@@ -187,7 +187,7 @@ class TranslationCsvCodecGoldenTest extends TestCase {
 	 */
 	#[DataProvider('unflattenCases')]
 	public function testUnflattenFromCsv(array $translatable, array $row, array $expected): void {
-		$schema = $this->createStub(Schema::class);
+		$schema = new Schema();
 		$this->assertSame($expected, $this->codec($translatable)->unflattenFromCsv($row, $schema));
 	}//end testUnflattenFromCsv()
 }//end class

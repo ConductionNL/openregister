@@ -145,9 +145,8 @@ final class SearchQueryHandlerRegisterScopedSlugTest extends TestCase {
 			$properties['filter'] = ['type' => 'object'];
 		}
 
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getObjectSource')->willReturn(null);
+		$schema = new Schema();
+		$schema->setProperties($properties);
 		return $schema;
 	}//end schema()
 

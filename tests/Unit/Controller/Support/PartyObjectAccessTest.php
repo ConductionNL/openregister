@@ -146,7 +146,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	public function testWriteAsksTheUpdateRightWithTheObjectOwnerBeforeRunningTheHandler(): void {
 		$object = $this->objectOwnedBy('bob');
-		$schema = $this->createMock(Schema::class);
+		$schema = new Schema();
 		$this->objects->method('getObject')->willReturn($object);
 		$this->objects->method('getCurrentSchemaEntity')->willReturn($schema);
 
@@ -178,7 +178,7 @@ class PartyObjectAccessTest extends TestCase {
 
 	public function testWriteIsA403AndSkipsTheHandlerWhenTheRightIsRefused(): void {
 		$this->objects->method('getObject')->willReturn($this->objectOwnedBy('bob'));
-		$this->objects->method('getCurrentSchemaEntity')->willReturn($this->createMock(Schema::class));
+		$this->objects->method('getCurrentSchemaEntity')->willReturn(new Schema());
 		$this->permissions->method('checkPermission')->willThrowException(new NotAuthorizedException('no'));
 
 		$response = $this->access->write(['r', 's', 'o'], fn (): JSONResponse => $this->fail('handler must not run'));

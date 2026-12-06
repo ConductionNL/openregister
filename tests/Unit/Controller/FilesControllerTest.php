@@ -275,7 +275,7 @@ class FilesControllerTest extends TestCase {
 			});
 
 		$this->objectService->method('setObject')->willReturnSelf();
-		$this->objectService->method('getObject')->willReturn($this->createMock(ObjectEntity::class));
+		$this->objectService->method('getObject')->willReturn(new ObjectEntity());
 	}//end setupSlugResolvingObjectService()
 
 	public function testSetObjectContextSetsRegisterBeforeSchema(): void {
@@ -441,7 +441,7 @@ class FilesControllerTest extends TestCase {
 	// ==================== show() Tests ====================
 
 	public function testShowSuccessReturnsStreamResponse(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -476,10 +476,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundReturns404(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn(null);
+		$object = new ObjectEntity();
+		$object->setOwner(null);
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -494,11 +492,9 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundFallbackViaOwner(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
-		$object->method('getUuid')->willReturn('object-uuid-1');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
+		$object->setUuid('object-uuid-1');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -553,11 +549,9 @@ class FilesControllerTest extends TestCase {
 	 * the guard must reject it and return 404.
 	 */
 	public function testShowFallbackRejectsSiblingObjectFile(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
-		$object->method('getUuid')->willReturn('object-uuid-A');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
+		$object->setUuid('object-uuid-A');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -585,11 +579,9 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFileNotFoundFallbackViaSystemUser(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner', 'getUuid'])
-			->getMock();
-		$object->method('getOwner')->willReturn(null);
-		$object->method('getUuid')->willReturn('sysobj-uuid');
+		$object = new ObjectEntity();
+		$object->setOwner(null);
+		$object->setUuid('sysobj-uuid');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -634,10 +626,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackUserFolderThrowsException(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('baduser');
+		$object = new ObjectEntity();
+		$object->setOwner('baduser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -664,10 +654,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackEmptyNodesReturnsNotFound(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -706,10 +694,8 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testShowFallbackNodeNotFileInstance(): void {
-		$object = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['getOwner'])
-			->getMock();
-		$object->method('getOwner')->willReturn('testuser');
+		$object = new ObjectEntity();
+		$object->setOwner('testuser');
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('getFile')->willReturn(null);
@@ -739,7 +725,7 @@ class FilesControllerTest extends TestCase {
 	// ==================== create() Tests ====================
 
 	public function testCreateSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -760,7 +746,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithFilenameKey(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -780,7 +766,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateMissingFileName(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -791,7 +777,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateMissingContent(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getParams')->willReturn([
 			'name' => 'test.txt',
@@ -815,7 +801,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateGeneralException(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('addFile')
@@ -835,7 +821,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithStringShareTrue(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -855,7 +841,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithStringShareYes(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -875,7 +861,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithNumericShare(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -895,7 +881,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithNullShare(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -914,7 +900,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateWithNullTags(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -946,7 +932,7 @@ class FilesControllerTest extends TestCase {
 	// ==================== save() Tests ====================
 
 	public function testSaveSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -966,7 +952,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveMissingName(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getParams')->willReturn([]);
 
@@ -977,7 +963,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveMissingContent(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getParams')->willReturn([
 			'name' => 'test.txt',
@@ -990,7 +976,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveEmptyContent(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getParams')->willReturn([
 			'name' => 'test.txt',
@@ -1028,7 +1014,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveGeneralException(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('saveFile')
@@ -1048,7 +1034,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveWithStringTags(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -1068,7 +1054,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testSaveWithShareTrue(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -1090,7 +1076,7 @@ class FilesControllerTest extends TestCase {
 	// ==================== createMultipart() Tests ====================
 
 	public function testCreateMultipartMissingFile(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 		$this->request->method('getUploadedFile')->willReturn(null);
 		$this->request->method('getParams')->willReturn([]);
@@ -1111,7 +1097,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateMultipartSingleFileUpload(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		// Create a real temp file for validation
@@ -1152,7 +1138,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testCreateMultipartMultipleFilesUpload(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$tmpFile1 = tempnam(sys_get_temp_dir(), 'test1_');
@@ -1227,7 +1213,7 @@ class FilesControllerTest extends TestCase {
 	}//end makeUpload()
 
 	public function testCreateMultipartOneRejectionDoesNotAbortTheBatch(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$good1 = $this->makeUpload('keep-1.txt', 'one');
@@ -1282,7 +1268,7 @@ class FilesControllerTest extends TestCase {
 	}//end testCreateMultipartOneRejectionDoesNotAbortTheBatch()
 
 	public function testCreateMultipartAllFilesRejectedStillReturns400(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$bad = $this->makeUpload('shell.php', '<?php echo 1;');
@@ -1306,7 +1292,7 @@ class FilesControllerTest extends TestCase {
 	}//end testCreateMultipartAllFilesRejectedStillReturns400()
 
 	public function testCreateMultipartFullSuccessKeepsTheHistoricalBareListShape(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$good = $this->makeUpload('ok.txt', 'fine');
@@ -1327,7 +1313,7 @@ class FilesControllerTest extends TestCase {
 	}//end testCreateMultipartFullSuccessKeepsTheHistoricalBareListShape()
 
 	public function testCreateMultipartUnreadableTempFileIsReportedNotThrown(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$good = $this->makeUpload('ok.txt', 'fine');
@@ -1372,7 +1358,7 @@ class FilesControllerTest extends TestCase {
 
 	public function testUpdateSuccess(): void {
 		$this->fileService->method('getFile')->willReturn($this->createMock(File::class));
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -1391,7 +1377,7 @@ class FilesControllerTest extends TestCase {
 
 	public function testUpdateMetadataOnly(): void {
 		$this->fileService->method('getFile')->willReturn($this->createMock(File::class));
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -1420,7 +1406,7 @@ class FilesControllerTest extends TestCase {
 
 	public function testUpdateGeneralException(): void {
 		$this->fileService->method('getFile')->willReturn($this->createMock(File::class));
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$this->fileService->method('overwriteFile')
@@ -1439,7 +1425,7 @@ class FilesControllerTest extends TestCase {
 
 	public function testUpdateNoTagsProvided(): void {
 		$this->fileService->method('getFile')->willReturn($this->createMock(File::class));
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$this->setupObjectServiceMocks($object);
 
 		$file = $this->createMock(File::class);
@@ -1456,7 +1442,7 @@ class FilesControllerTest extends TestCase {
 	// ==================== delete() Tests ====================
 
 	public function testDeleteSuccess(): void {
-		$this->setupObjectServiceMocks($this->createMock(ObjectEntity::class));
+		$this->setupObjectServiceMocks(new ObjectEntity());
 		$this->fileService->method('deleteFile')->willReturn(true);
 
 		$result = $this->controller->delete('reg1', 'schema1', 'obj1', 1);
@@ -1478,7 +1464,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testDeleteGeneralException(): void {
-		$this->setupObjectServiceMocks($this->createMock(ObjectEntity::class));
+		$this->setupObjectServiceMocks(new ObjectEntity());
 		$this->fileService->method('deleteFile')
 			->willThrowException(new Exception('Delete error'));
 
@@ -1489,7 +1475,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testDeleteReturnsFalse(): void {
-		$this->setupObjectServiceMocks($this->createMock(ObjectEntity::class));
+		$this->setupObjectServiceMocks(new ObjectEntity());
 		$this->fileService->method('deleteFile')->willReturn(false);
 
 		$result = $this->controller->delete('reg1', 'schema1', 'obj1', 1);
@@ -2038,7 +2024,7 @@ class FilesControllerTest extends TestCase {
 	// -- processUploadedFiles --
 
 	public function testProcessUploadedFilesEmpty(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		$result = $this->invokePrivateMethod('processUploadedFiles', [$object, []]);
 		$this->assertIsArray($result);
@@ -2047,7 +2033,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testProcessUploadedFilesSuccess(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		$tmpFile = tempnam(sys_get_temp_dir(), 'test_');
 		file_put_contents($tmpFile, 'file content');
@@ -2075,7 +2061,7 @@ class FilesControllerTest extends TestCase {
 	}
 
 	public function testProcessUploadedFilesFailedRead(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 
 		// Create a file then delete it so file_exists passes but file_get_contents would fail
 		// Actually, validateUploadedFile checks first, so we need a file that passes validation

@@ -10,7 +10,7 @@
   SPDX-FileCopyrightText: 2026 Conduction B.V.
 -->
 <template>
-	<NcDialog
+	<CnDialog
 		:open="open"
 		:name="t('openregister', 'Delete migration pack')"
 		size="small"
@@ -40,16 +40,17 @@
 				{{ t('openregister', 'Delete') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { CnDialog } from '@conduction/nextcloud-vue'
+import { NcButton } from '@nextcloud/vue'
 import { t } from '../../views/migrationPack/l10n.js'
 
 export default {
 	name: 'DeleteMigrationPackDialog',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		open: { type: Boolean, required: true },

@@ -16,6 +16,8 @@ jest.mock('@nextcloud/l10n', () => ({ __esModule: true, translate: (app, text) =
 jest.mock('@conduction/nextcloud-vue', () => ({
 	__esModule: true,
 	CnBulkJobProgress: { name: 'CnBulkJobProgress', props: ['job'], template: '<div data-stub="job">{{ job.id }}</div>' },
+	// The dialog shell hands everything to the NcDialog stand-in below.
+	CnDialog: { name: 'CnDialog', inheritAttrs: false, render() { return require('vue').h(require('@nextcloud/vue').NcDialog, this.$attrs, this.$slots) } },
 }))
 jest.mock('@nextcloud/vue', () => {
 	const { h } = require('vue')
