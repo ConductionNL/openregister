@@ -17,7 +17,7 @@ import type { APIRequestContext } from '@playwright/test'
  *
  * Run: npx playwright test --config playwright.flow.config.ts object-access-contract
  *
- * @spec openspec/changes/an-app-declares-object-access-rather-than-guarding-it/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/object-access-contract/spec.md#requirement-additional-object-access-control-is-declared-on-the-schema-not-guarded-in-an-app
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { resolveBaseUrl } from '../base-url.ts'

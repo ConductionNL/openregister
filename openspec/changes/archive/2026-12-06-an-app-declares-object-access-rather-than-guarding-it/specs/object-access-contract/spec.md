@@ -23,7 +23,7 @@ tried and why it failed.
 - **GIVEN** a `case` schema whose `authorization.read` holds `{ "group": "authenticated", "match": { "assignee": "$userId" } }`
 - **WHEN** a user who is the assignee of one case lists cases
 - **THEN** the list holds that case only, and a find on any other case is refused
-- @e2e exclude {specs only in this change; task 5.2 adds tests/e2e/api-direct/object-access-contract.spec.ts when the contract ships}
+- @e2e tests/e2e/api-direct/object-access-contract.spec.ts — the assignee reads on the single read and in the list
 
 #### Scenario: a member of the assignees array is admitted on both layers
 
@@ -37,7 +37,7 @@ tried and why it failed.
 - **GIVEN** the same schema and a case naming neither
 - **WHEN** an ordinary authenticated user who is in no relevant group requests it
 - **THEN** the request is refused, and the refusal is recorded with the principal and the rule that did not match
-- @e2e exclude {specs only in this change; task 5.2 adds the probe}
+- @e2e tests/e2e/api-direct/object-access-contract.spec.ts — an ordinary authenticated stranger is refused on both layers (the recorded refusal is unit-tested)
 
 ### Requirement: A schema declares what an undecidable access question means
 
@@ -80,7 +80,7 @@ Access SHALL NOT be inferred from any other property of any other object. A
 - **GIVEN** a user who issued a read grant on an object they could reach
 - **WHEN** the schema rule that once admitted them stops matching
 - **THEN** they still read that object, because their own grant stands
-- @e2e exclude {specs only in this change; task 5.2 covers issue and revoke}
+- @e2e exclude {issuer derive and revoke are unit-tested in ObjectGrantIssuerTest; the e2e probe covers the declared rule only}
 
 #### Scenario: revoking the grant revokes the issuer's derived access
 
