@@ -107,13 +107,16 @@ final class LifecycleEdgeResolver {
 	 */
 	public function transitionsFor(ObjectEntity $object, array $edges): array {
 		$wanted = $this->wantedValues(edges: $edges, data: $object->getObject());
+		$pin = $this->pinOf(edges: $edges, data: $object->getObject());
 		$register = (string)$object->getRegister();
-		$key = json_encode([(string)($edges['schema'] ?? ''), $register, $wanted, ($edges['list'] ?? ''), ($edges['keys'] ?? [])]);
+		$key = json_encode(
+			[(string)($edges['schema'] ?? ''), $register, $wanted, $pin, ($edges['list'] ?? ''), ($edges['keys'] ?? []), ($edges['defaults'] ?? [])]
+		);
 		if (isset($this->memo[$key]) === true) {
 			return $this->memo[$key];
 		}
 
-		$this->memo[$key] = $this->resolve(edges: $edges, register: $register, wanted: $wanted);
+		$this->memo[$key] = $this->resolve(edges: $edges, register: $register, wanted: $wanted, pin: $pin);
 
 		return $this->memo[$key];
 	}//end transitionsFor()
@@ -124,11 +127,13 @@ final class LifecycleEdgeResolver {
 	 * @param array<string, mixed>  $edges    The `edges` block.
 	 * @param string                $register The object's register.
 	 * @param array<string, scalar> $wanted   Definition property to the value it must hold.
+	 * @param string                $pin      The definition id the object pins, or ''.
 	 *
 	 * @return array{transitions: array<string, array<string, mixed>>, refusal: string|null}
 	 */
-	private function resolve(array $edges, string $register, array $wanted): array {
-		$matches = $this->definitions(schema: (string)($edges['schema'] ?? ''), register: $register, wanted: $wanted);
+	private function resolve(array $edges, string $register, array $wanted, string $pin): array {
+		$schema = (string)($edges['schema'] ?? '');
+		$matches = $this->definitionsFor(schema: $schema, register: $register, wanted: $wanted, pin: $pin);
 		if (count($matches) !== 1) {
 			$refusal = self::NO_DEFINITION;
 			if (count($matches) > 1) {
@@ -211,6 +216,84 @@ final class LifecycleEdgeResolver {
 
 		return $matches;
 	}//end definitions()
+
+	/**
+	 * The candidate definitions: the pinned one when the object pins one, else those `match` and `where` select.
+	 *
+	 * @param string                $schema   The definition schema.
+	 * @param string                $register The object's register.
+	 * @param array<string, scalar> $wanted   Definition property to value.
+	 * @param string                $pin      The pinned definition id, or ''.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function definitionsFor(string $schema, string $register, array $wanted, string $pin): array {
+		if ($pin !== '') {
+			return $this->pinned(schema: $schema, register: $register, pin: $pin);
+		}
+
+		return $this->definitions(schema: $schema, register: $register, wanted: $wanted);
+	}//end definitionsFor()
+
+	/**
+	 * The definition id the object pins through `edges.pin`, or '' when it pins none.
+	 *
+	 * @param array<string, mixed> $edges The `edges` block.
+	 * @param array<string, mixed> $data  The object's data.
+	 *
+	 * @return string
+	 */
+	private function pinOf(array $edges, array $data): string {
+		$property = ($edges['pin'] ?? '');
+		if (is_string($property) === false || $property === '') {
+			return '';
+		}
+
+		$value = ($data[$property] ?? '');
+		if (is_array($value) === true) {
+			$value = ($value['id'] ?? ($value['uuid'] ?? ''));
+		}
+
+		if (is_string($value) === false && is_int($value) === false) {
+			return '';
+		}
+
+		return (string)$value;
+	}//end pinOf()
+
+	/**
+	 * The pinned definition: the definition of the edges schema whose id or uuid is the pin.
+	 *
+	 * A pin that names nothing readable yields no match, so the caller refuses rather
+	 * than falling back to `match`: an object pinned to one version must not move
+	 * along another version's edges.
+	 *
+	 * @param string $schema   The definition schema.
+	 * @param string $register The object's register.
+	 * @param string $pin      The pinned definition id or uuid.
+	 *
+	 * @return list<ObjectEntity>
+	 */
+	private function pinned(string $schema, string $register, string $pin): array {
+		if ($schema === '') {
+			return [];
+		}
+
+		$filters = ['schema' => $schema];
+		if ($register !== '') {
+			$filters['register'] = $register;
+		}
+
+		$found = $this->objects()->findAll(config: ['filters' => $filters, 'ids' => [$pin]], _rbac: false, _multitenancy: false);
+		$matches = [];
+		foreach ($found as $candidate) {
+			if ($candidate instanceof ObjectEntity && ((string)$candidate->getUuid() === $pin || (string)$candidate->getId() === $pin)) {
+				$matches[] = $candidate;
+			}
+		}
+
+		return $matches;
+	}//end pinned()
 
 	/**
 	 * The store filters that narrow the read: schema, register and every non-empty string value.

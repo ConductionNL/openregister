@@ -1968,6 +1968,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleDeclarationForms[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeList[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgeResolver[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleEdgesOptionsCheck[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleEdgesValidator[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleErrorBuilding[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleFieldCheck[.]php"

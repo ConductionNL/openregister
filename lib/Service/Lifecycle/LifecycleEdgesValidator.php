@@ -71,7 +71,8 @@ final class LifecycleEdgesValidator {
 			$this->modeConflicts(annotation: $annotation),
 			$this->missingKeys(edges: $edges),
 			$this->malformedMaps(edges: $edges),
-			$this->malformedKeys(keys: ($edges['keys'] ?? []))
+			$this->malformedKeys(keys: ($edges['keys'] ?? [])),
+			(new LifecycleEdgesOptionsCheck())->errors(edges: $edges)
 		);
 	}//end validate()
 

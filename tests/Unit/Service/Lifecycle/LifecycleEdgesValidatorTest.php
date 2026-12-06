@@ -147,7 +147,22 @@ class LifecycleEdgesValidatorTest extends TestCase {
 			'list as array' => ['list', ['transitions']],
 			'keys with an unknown key' => ['keys', ['from' => 'fromStatus', 'colour' => 'c']],
 			'keys with an empty name' => ['keys', ['from' => '']],
+			'pin as number' => ['pin', 3],
+			'pin empty' => ['pin', ''],
+			'defaults as list' => ['defaults', ['dossiq.guard']],
+			'defaults for an unknown key' => ['defaults', ['from' => 'a']],
+			'defaults requires empty' => ['defaults', ['requires' => '']],
+			'defaults actions as object' => ['defaults', ['actions' => ['action' => 'notify']]],
 		];
+	}
+
+	/**
+	 * A pin and defaults that fill known keys are accepted.
+	 */
+	public function testPinAndDefaultsAreAccepted(): void {
+		$edges = self::EDGES + ['pin' => 'workflowTemplate', 'defaults' => ['requires' => 'app.guard', 'actions' => [['action' => 'app.effects']], 'authorization' => ['staff']]];
+
+		$this->assertSame([], $this->codes(annotation: ['field' => 'status', 'edges' => $edges]));
 	}
 
 	/**

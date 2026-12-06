@@ -270,6 +270,8 @@ of a case type lists `transitions[]` from status to status.
 | `where` | Optional definition property to a constant (for example only the published definition) |
 | `list` | The definition property holding the edges, an array or a JSON-encoded array |
 | `keys` | Optional names inside one edge for `id`, `from`, `to`, `label`, `authorization`, `requires` and `actions`; the defaults are those names |
+| `pin` | Optional object property holding a definition id. When the object carries a value there, that definition is read and `match` and `where` are not; a pin that names no readable definition refuses every move |
+| `defaults` | Optional values for `label`, `authorization`, `requires` and `actions`, used for every edge that does not set that key itself (for example one app guard on every edge) |
 
 Each edge becomes a transition keyed by its `id` (or `edge-<position>` when it
 has none), with the same shape as an entry of the static `transitions` map. So
