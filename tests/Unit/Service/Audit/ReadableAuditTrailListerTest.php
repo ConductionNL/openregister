@@ -288,7 +288,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		}
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access->method('readableUnlogged')->willReturnCallback(
 			function (string $register, string $schema, string $id) use ($byUuid, $readable): ?ObjectEntity {
 				$this->readChecks[] = ['register' => $register, 'schema' => $schema, 'id' => $id];
 				$object = ($byUuid[$id] ?? null);
@@ -495,7 +495,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 	 */
 	public function testTheReaderPathAnswersNullForAnUnknown(): void {
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->expects($this->once())->method('readable')->willReturn($this->object(uuid: self::READABLE));
+		$access->expects($this->once())->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 		$redactor = $this->createMock(HistoryEntryRedactor::class);
 		$redactor->expects($this->never())->method('redact');
@@ -533,7 +533,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($other);
+		$access->method('readableUnlogged')->willReturn($other);
 		$access->method('schemaOf')->willReturn($this->schema(schemaId: 7));
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
@@ -757,7 +757,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$objectMapper->method('findMultipleAcrossAllMagicTables')->willReturn([$this->object(uuid: self::READABLE)]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturn($this->object(uuid: self::READABLE));
+		$access->method('readableUnlogged')->willReturn($this->object(uuid: self::READABLE));
 		$access->method('schemaOf')->willReturn(null);
 
 		$reader = new ObjectHistoryForReaders(
@@ -1189,7 +1189,7 @@ class ReadableAuditTrailListerTest extends TestCase {
 		$bound->setConfiguration([PurposeGuard::ANNOTATION => true]);
 
 		$access = $this->createMock(ObjectReadAccess::class);
-		$access->method('readable')->willReturnCallback(
+		$access->method('readableUnlogged')->willReturnCallback(
 			static fn (string $register, string $schema, string $id): ?ObjectEntity => ($byUuid[$id] ?? null)
 		);
 		$access->method('schemaOf')->willReturnCallback(
