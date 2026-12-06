@@ -125,6 +125,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       and the exception are 32-34 without the suffix; the five *ControllerServices bundles carry their controller's name). Reason in
       the file; no class renamed. PHPMD over lib/Notifications, lib/Controller/Support, lib/Db and lib/Service/BulkJob drops exactly
       the 7 LongClassName findings there and nothing else; a 53-character probe class still fires.
+      ExcessiveParameterList outside the baseline 5 -> 0 (or-x8, 6 Dec run 12; #13037 #13046 #13048 #13052 and this one): each
+      constructor takes the two or three collaborators that belong together as one autowired bundle, method bodies unchanged:
+      OpenRegisterMetricsProvider (WebhookMetricSources, RequestMetricSources; sample order kept), BaseImportRun (BaseImportExtras),
+      SchemaChangeNoticeService (SchemaNoticeLookup), FlowWebhookController (Controller/Support/FlowWebhookCallReaders),
+      RecordImportController (Controller/Support/RecordImportTargets). Component-map rows added; the unit tests of each class and
+      ControllerServicesWiringTest green; ComponentDependencyRulesTest only main's existing red, no edge from these.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
