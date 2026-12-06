@@ -4,9 +4,10 @@
 
 `LifecycleActionContext` already carries a per-object stack of "running as the
 system for app X" marks (`enterSystem()` / `leaveSystem()`), read by the audit
-trail. This change adds a second stack, `enterOffEdge(uuid, app, reason)` /
-`leaveOffEdge(uuid)`, released in a `finally` like the others so a refused write
-never leaves it behind. `LifecycleValidationListener::transitionRefusal()`
+trail. This change adds a second stack in its own class, `LifecycleOffEdgeMarks`
+(`enter(uuid, app)` / `leave(uuid)` / `appFor(uuid)`; the context is at its
+public-method limit), released in a `finally` like the others so a refused write
+never leaves it behind. `LifecycleTransitionResolver::movesOffTheEdges()` reads it. `LifecycleValidationListener::transitionRefusal()`
 returns no refusal while the mark is set for the object being saved. Nothing
 else reads it.
 

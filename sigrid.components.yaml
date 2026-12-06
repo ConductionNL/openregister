@@ -1984,6 +1984,7 @@ components:
       - ".*/lib/Service/Lifecycle/LifecycleGuardRegistry[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleGuardRegistryInterface[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleMessageValidator[.]php"
+      - ".*/lib/Service/Lifecycle/LifecycleOffEdgeMarks[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCaller[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleRuleCheck[.]php"
       - ".*/lib/Service/Lifecycle/LifecycleStateValidator[.]php"
