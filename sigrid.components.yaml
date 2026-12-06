@@ -2394,6 +2394,7 @@ components:
       - ".*/lib/Service/Reference/ObjectPreviewFormatter[.]php"
       - ".*/lib/Service/Reference/ObjectPreviewFormatterInterface[.]php"
       - ".*/lib/Service/Reference/ObjectPreviewSources[.]php"
+      - ".*/lib/Service/Settings/AnonymisationSettingsNormaliser[.]php"
       - ".*/lib/Service/Settings/CacheSettingsHandler[.]php"
       - ".*/lib/Service/Settings/ConfigurationSettingsHandler[.]php"
       - ".*/lib/Service/Settings/ConfigurationSettingsSupport[.]php"
