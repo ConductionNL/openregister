@@ -2130,3 +2130,21 @@ opencatalogi#3591 coordinator merged cloud 2026-12-06T14:39:56Z
 buildiq#2114 coordinator merged cloud 2026-12-06T14:39:56Z
 buildiq#2115 coordinator merged cloud 2026-12-06T14:39:56Z
 buildiq#2116 coordinator merged cloud 2026-12-06T14:39:56Z
+openregister#13290 coordinator merged cloud 2026-12-06T15:10:22Z
+buildiq#2118 coordinator merged cloud 2026-12-06T15:10:22Z
+buildiq#2117 coordinator merged cloud 2026-12-06T15:10:22Z
+launchpad#3649 coordinator merged cloud 2026-12-06T15:10:22Z
+nextcloud-vue#3110 coordinator merged cloud 2026-12-06T15:10:22Z
+filinq#1079 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+filinq#1793 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+filinq#2204 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#858 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#865 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#866 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#1146 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#1186 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#1300 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+hermiq#2189 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+openregister#11568 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+openregister#5968 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z
+openregister#11917 not a merge target (mention only / base beta-main / release / draft) cloud 2026-12-06T15:10:22Z

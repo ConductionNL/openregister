@@ -94,9 +94,12 @@ Cloud sandboxes cannot reach the shared demo and release instances; a sandbox's 
 | opencatalogi | woo-request-intake-hands-over-to-dossiq | 6.2 read woo_requests_unmigrated on the organisation's instances before group 6 opens (live-4 11:11Z) | same |
 | thematiq | pin-link-tiles | measure frankendesk Header and AppMenu: needs the frankendesk seed, no longer a workspace-demo setup (live-1 11:27Z) | a frankendesk demo instance or seed (Ruben / laptop) |
 | thematiq | external-app-line-icons | seed and measure frankendesk AppMenu external systems (live-1 11:27Z) | same |
+| launchpad | seed-work-packages-project | measure LpDepartment on zuiddrecht-baarn: the Team work packages card reads the demo's OpenProject (workspace-demo demos/zuiddrecht/snapshot/openproject), not run in lane sandboxes (live-launchpad-2 14:45Z) | a demo instance with OpenProject (laptop lane or Ruben) |
+| decidiq | platform-accessibility-audit-report | 5/6 wcag-audit-report: Code Quality's wcag step runs only on a tag ref or main, unstable tags never produce it (decidiq lane 14:47Z) | the next beta->main promotion or a Code Quality dispatch on main (Ruben) |
 
 ## Sandbox image (cloud coordinator, 2026-12-06T11:20Z)
 
 | repo | what | unblocks it |
 |---|---|---|
 | openregister | check:strict psalm cannot run in cloud lanes (Ubuntu PHP 8.3.6; Psalm 7.16 needs 8.3.16+), or-x9 11:04Z | an environment setup script with PHP 8.3.16+/8.4 (Ruben / environment owner); until then psalm is measured by CI and the laptop |
+| integriq (and any composer app) | GitHub archive downloads (api.github.com zipball, codeload) answer 403 in cloud sandboxes, so composer cannot fetch dists; lanes work around with source installs (integriq-3 15:00Z) | allow codeload.github.com in the environment network policy (environment owner) |
