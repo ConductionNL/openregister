@@ -93,3 +93,5 @@ DONE
 - 2026-12-06T20:39:56Z PR OVERFLOW decidiq#2749 (local green; MERGE PLEASE queued). Left in decidiq: '{count} attendees × {rate}/h', '{decided} of {total} stages decided', '{filled} seats filled', '{count} findings', '{count} pages, {date}', '{states} states, {transitions} transitions'. stackiq candidates seen: ReviewsPanel '{count} reviews', SyncStatusView 'Every {hours} hours' / '{processed} of {total} items', IntegrationsOverview 'Checked {count} integrations.'.
 - 2026-12-06T20:41:37Z START OVERFLOW stackiq/count-nouns-word-forms pass 2 (integrations check, sync items) branch app-lane/integriq-4/count-nouns-word-forms-stackiq-2 (lease overflow-stackiq-count-nouns-word-forms-2)
 - 2026-12-06T20:41:37Z PR OVERFLOW stackiq#2446 (local green; MERGE PLEASE queued). stackiq sync interval and reviews were already guarded.
+- 2026-12-06T20:42:56Z START OVERFLOW decidiq/count-nouns-word-forms pass 3 (route stages, accessibility findings) branch app-lane/integriq-4/count-nouns-word-forms-decidiq-3 (lease overflow-decidiq-count-nouns-word-forms-3)
+- 2026-12-06T20:42:56Z PR OVERFLOW decidiq#2750 (local green; MERGE PLEASE queued).
