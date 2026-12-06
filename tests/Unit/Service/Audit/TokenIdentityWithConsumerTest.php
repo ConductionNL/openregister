@@ -97,7 +97,15 @@ final class TokenIdentityWithConsumerTest extends TestCase {
 		$this->assertNull($identity->name());
 		$this->assertNull($identity->ownerName());
 		$this->assertSame(
-			['mechanism' => 'session', 'reference' => null, 'name' => null, 'ownerUid' => null, 'ownerName' => null, 'consumerUuid' => null, 'consumer' => null],
+			[
+				'mechanism'    => 'session',
+				'reference'    => null,
+				'name'         => null,
+				'ownerUid'     => null,
+				'ownerName'    => null,
+				'consumerUuid' => null,
+				'consumer'     => null,
+			],
 			$identity->toArray()
 		);
 	}//end testABareIdentity()
