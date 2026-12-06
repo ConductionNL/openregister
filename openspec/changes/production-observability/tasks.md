@@ -41,7 +41,8 @@ It is registered on OpenRegister's own route table.
     `AppHost\Controller\GenericReadinessController`, which nothing bound (health and metrics are bound under
     their keys in `ObservabilityWiring`), so Nextcloud answered "App controller is not enabled". #13010 binds it,
     and `ApplicationFactoriesBuildTest::testEveryRouteReachesAPublicControllerMethod` now checks every route.
-    Not yet re-checked on a live Nextcloud. Offering it to leaf apps
+    Live 6 Dec 2026 (or-x2, Nextcloud 34 + PostgreSQL 16, OpenRegister main 49a311a3, php -S): `GET /api/ready`
+    answers 200 `{"ready":true}`; with the wiring from before #13010 the same request answered 503 "App controller is not enabled". Offering it to leaf apps
 through `AppHost\Routes::standard()` also needs a leaf controller alias in
 `Bootstrap` (see the store-route note there for what a route without its alias
 does), so that is a follow-up.
