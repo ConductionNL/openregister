@@ -2,3 +2,5 @@
 - 2026-12-06T10:28:03Z LIVE stack up: NC 34.0.6 + PostgreSQL 16.15 (system pg as pgu, :54329), OpenRegister main, filinq development, Euro-Office DS 9.3.8 + eurooffice 11.0.7 (docker, ALLOW_PRIVATE_IP_ADDRESS allowed this run), ONLYOFFICE DS 10.0.0 for comparison
 - 2026-12-06T10:28:03Z LIVE filinq edit-through-the-open-editor 3.x + 5.1: Euro-Office/ONLYOFFICE community api.js has no createConnector, so connector delivery cannot exist; declared adapter null, refusal by name verified live (file byte-identical)
 - 2026-12-06T10:28:03Z MERGED filinq#2689 (be122aae): connectorless suites named without a delivery; edit-through-the-open-editor archived
+- 2026-12-06T10:40:39Z LIVE integriq connectors-webshop-orders Task 3 real-shop run: WooCommerce 11.3.1 in docker; first run sent modified_after= (empty cursor) -> 400 Invalid date, found 0 reported as Success; template defaults the cursor (sync 1.0.1). Then run 1 created paid 20.51/2.34/22.85, refund run 2 updated the same WebshopOrder to refunded, run 3 found 0
+- 2026-12-06T10:40:39Z MERGED integriq#4384 (6a49f7ae): woocommerce first-run cursor default; connectors-webshop-orders archived
