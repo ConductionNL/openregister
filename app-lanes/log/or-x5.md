@@ -94,3 +94,4 @@
 - 2026-12-06T07:04:23Z MERGED openregister-legacy-quality-cleanup 4.2 openregister#12843 (388b025f): phpstan baseline 22 -> 21 (UserController never-read IL10N); PHPMD scan of main saved to cache/or-phpmd-outside-baseline-2026-12-06T07.txt (1,863 outside the baseline; complexity rules 0)
 - 2026-12-06T07:06:13Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12846 (626ed8b0): UnusedFormalParameter outside the baseline 49 -> 15 (34 parent-fixed signatures, reasoned per-method suppressions)
 - 2026-12-06T07:08:48Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12850 (8155b466): UnusedFormalParameter outside the baseline 15 -> 1 (4 private params removed, trait hooks + caller-fixed closures suppressed with reason; 62 unit test files green on NC 34.0.6)
+- 2026-12-06T07:09:51Z MERGED openregister-legacy-quality-cleanup 3.2 openregister#12854 (5bd4b18f): Superglobals outside the baseline 5 -> 0 (reasoned suppressions)
