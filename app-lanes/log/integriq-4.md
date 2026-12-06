@@ -42,3 +42,4 @@ DONE
 - 2026-12-06T18:24:25Z PR OVERFLOW pipelinq#4692 (count-nouns-word-forms, local green vs development baseline; MERGE PLEASE queued)
 - 2026-12-06T18:24:36Z START OVERFLOW dossiq/time-word-forms ('1 hours ago', 'deadline 1 days ago', 'Expires in 1 days', deadline definition '1 weeks') branch app-lane/integriq-4/time-word-forms (lease overflow-dossiq-time-word-forms)
 - 2026-12-06T18:25:59Z PR OVERFLOW dossiq#8572 (time-word-forms, local green; MERGE PLEASE queued)
+- 2026-12-06T18:26:43Z MERGED (coordinator) integriq#4400, portaliq#3874, dossiq#8570. dossiq#8572 went dirty after #8570 (language-neutral-keys.json both lines kept), development merged in, l10n gates + 130/130 green, pushed; MERGE PLEASE stands.
