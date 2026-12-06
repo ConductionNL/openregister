@@ -148,3 +148,4 @@
 - 2026-12-06T10:38:52Z MERGED (by the coordinator) nextcloud-vue #3048 #3051 #3052: seven nc-vue changes archived on development (condition-reads-shared-with-endpoint-sources, object-types-register-in-place, workspace-defaults-before-widgets, visible-when-reads-shared-in-flight, detail-page-record-read-once, ref-labels-batched-per-tick, remote-conditions-read-once-per-record).
 - 2026-12-06T10:38:48Z MERGED OVERFLOW nextcloud-vue#3102 (by the coordinator): flow-canvas-run-animation archived on development.
 - 2026-12-06T10:59:35Z OVERFLOW run start
+- 2026-12-06T11:02:21Z START OVERFLOW nextcloud-vue/display-names-remembered-per-tab archive (all tasks ticked; #3051 merged) branch app-lane/pipelinq/ncvue-archive-display-names
