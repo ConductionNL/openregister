@@ -96,7 +96,6 @@ class EmailProviderTest extends TestCase {
 		$this->provider = new EmailProvider(
 			emailService: $this->emailService,
 			emailLinkService: $this->emailLinkService,
-			appManager: $this->appManager,
 			l10n: $this->l10n,
 		);
 	}//end setUp()

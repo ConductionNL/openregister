@@ -377,16 +377,6 @@ parameters:
 			path: lib/Files/Service/FileSidebarService.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Integration\\\\Providers\\\\DeckProvider\\:\\:\\$appManager is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Integration/Providers/DeckProvider.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Integration\\\\Providers\\\\EmailProvider\\:\\:\\$appManager is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Integration/Providers/EmailProvider.php
-
-		-
 			message: "#^Empty array passed to foreach\\.$#"
 			count: 1
 			path: lib/Service/OasService.php
