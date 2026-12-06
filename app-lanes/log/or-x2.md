@@ -137,3 +137,4 @@
 - 2026-12-06T07:24:14Z MERGED openregister#12886 (8c791e22): unit-test-coverage indirect-only 6: DeclaredActionCheck direct (5 tests)
 - 2026-12-06T07:25:20Z MERGED openregister#12887 (650dca37): unit-test-coverage indirect-only 7: ObjectImage, PartyPropertyFields direct (15 tests)
 - 2026-12-06T07:26:28Z MERGED openregister#12889 (93c62838): unit-test-coverage indirect-only 8: UniqueUuidIndex against a real Doctrine schema (6 tests)
+- 2026-12-06T07:28:10Z MERGED openregister#12891 (c2c8ff19): unit-test-coverage indirect-only 9: OoxmlFormatFilter, ObjectTextPath, PresentationRead (14 tests)
