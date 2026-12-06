@@ -268,6 +268,8 @@
 		"Manage and restore soft deleted items from your registers": "REGISTER (bare imperative Gestiona i restaura mixed with the formal possessive vostres inside one value)",
 		"notify_push is installed but OpenRegister has not yet confirmed a successful push. Trigger an object save to activate, or check your notify_push configuration.": "IDIOM (you do not 'activate a save', and activar then repeated as the purpose clause)",
 		"Request account deactivation. This will notify administrators for review.": "PLEONASM (the clitic ho had no antecedent distinct from the subject Això)",
-		"View and manage authorization across registers and schemas": "CONSISTENCY-VIEW + SENSE (entre = between, where the sense is across all)"
+		"View and manage authorization across registers and schemas": "CONSISTENCY-VIEW + SENSE (entre = between, where the sense is across all)",
+		"Operators you can use": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register",
+		"Runs the rules above without saving, so you can read the dates before you commit to them.": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register"
 	}
 }
