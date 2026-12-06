@@ -48,3 +48,28 @@ that provider only.
 - **GIVEN** a schema implementing `ns#Requester` whose BSN property carries no `x-openregister-identifier`
 - **WHEN** pipelinq calls `findByIdentifier('bsn', …)`
 - **THEN** that schema's rows are not read and no entry is answered for it
+
+### Requirement: A match on a reveal-only identifier is logged as a reveal
+
+When the annotated property is reveal-only (`authorization.reveal: explicit`,
+dossiq's BSN), OpenRegister SHALL read it as trusted server code, so the
+filter is not refused, and SHALL write every such match to the audit trail
+as a reveal (`property.revealed`), naming who asked, the calling app (the
+optional fourth argument `callingApp` of `findByIdentifier`), the register,
+the schema, the first matching row and how many rows matched; a match of
+nobody is logged as matched 0. The row SHALL NOT hold the number. When the
+row cannot be written, or no audit is available, the property SHALL answer
+no match. (Ruben, 5 Dec 2026: yes, but logged.)
+
+#### Scenario: A caller's BSN is matched and logged
+
+- **GIVEN** dossiq's `brpPerson.citizenServiceNumber` carries `x-openregister-identifier: bsn` and `authorization.reveal: explicit`
+- **WHEN** pipelinq calls `findByIdentifier('bsn', '999993653', ['https://openregister.app/ns#Requester'], 'pipelinq')` as user `kcc-agent`
+- **THEN** it receives the matching row's entry, without the BSN
+- **AND** the audit trail holds one `property.revealed` row for `kcc-agent`, register and schema of `brpPerson`, the row's uuid, with changed `{property: citizenServiceNumber, identifierMatch: bsn, callingApp: pipelinq, matched: 1}` and no BSN
+
+#### Scenario: A match that cannot be logged is not answered
+
+- **GIVEN** the audit trail refuses the write
+- **WHEN** pipelinq asks for the same BSN
+- **THEN** it receives no entry

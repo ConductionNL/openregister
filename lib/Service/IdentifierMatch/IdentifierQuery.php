@@ -36,10 +36,12 @@ final class IdentifierQuery {
 	 *
 	 * @param string $identifier The identifier kind (bsn, kvk or phone).
 	 * @param string $value      The number, exactly as stored.
+	 * @param string $callingApp The app that asked, for the reveal entry of a reveal-only identifier.
 	 */
 	public function __construct(
 		public readonly string $identifier,
 		public readonly string $value,
+		public readonly string $callingApp='',
 	) {
 	}//end __construct()
 }//end class
