@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -376,13 +377,12 @@ class SaveObjectAccessPathsGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$handler    = $reflection->newInstanceWithoutConstructor();
 		$values     = [
-			'organisationService' => $organisations,
+			'tenancy' => new SaveObjectTenancy(organisationService: $organisations),
 			'container' => $container,
 			'auditTrailMapper' => $audit,
 			'logger' => $logger,
 			'objectEntityMapper' => $mapper,
 			'userSession' => $session,
-			'appConfig' => null,
 			'objectSourceRegistry' => null,
 			'runContext' => null,
 		];
