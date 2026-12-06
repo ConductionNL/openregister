@@ -346,8 +346,8 @@ class ExampleSetStoreBehaviourTest extends TestCase {
 	}
 
 	public function testOwnerOfReadsTheStoredOwnerOrNull(): void {
-		$owned = $this->createMock(ObjectEntity::class);
-		$owned->method('getOwner')->willReturn('esra');
+		$owned = new ObjectEntity();
+		$owned->setOwner('esra');
 		$this->objects->method('find')->willReturnCallback(static fn (string|int $id): ?ObjectEntity => match ($id) {
 			'owned' => $owned,
 			'gone' => null,

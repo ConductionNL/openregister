@@ -75,7 +75,7 @@ class LinkedSourceActionsTest extends TestCase {
 	}
 
 	public function testLinkByIdPassesTheObjectAndTheIntegerId(): void {
-		$object = $this->createMock(ObjectEntity::class);
+		$object = new ObjectEntity();
 		$seen   = [];
 		$action = (new LinkedSourceActions($this->request(['cardId' => '42'])))->linkById(
 			'cardId',
@@ -142,8 +142,8 @@ class LinkedSourceActionsTest extends TestCase {
 	}
 
 	public function testUnlinkPassesTheObjectUuid(): void {
-		$object = $this->createMock(ObjectEntity::class);
-		$object->method('getUuid')->willReturn('uuid-1');
+		$object = new ObjectEntity();
+		$object->setUuid('uuid-1');
 		$seen = null;
 
 		$response = LinkedSourceActions::unlink(static function (string $uuid) use (&$seen): void {
