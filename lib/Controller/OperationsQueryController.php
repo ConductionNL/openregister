@@ -135,7 +135,6 @@ class OperationsQueryController extends Controller {
 				query: $query,
 				variables: $variables,
 				operation: $operationName,
-				format: $format,
 				outcome: $this->refusedOutcome(format: $format, outcome: 'read-only-refused')
 			);
 
@@ -145,7 +144,6 @@ class OperationsQueryController extends Controller {
 				query: $query,
 				variables: $variables,
 				operation: $operationName,
-				format: $format,
 				outcome: $this->refusedOutcome(format: $format, outcome: 'no-list')
 			);
 
@@ -154,7 +152,7 @@ class OperationsQueryController extends Controller {
 
 		$outcome = $this->outcomeOf(result: $result);
 		$outcome['format'] = $format;
-		$this->auditExport(query: $query, variables: $variables, operation: $operationName, format: $format, outcome: $outcome);
+		$this->auditExport(query: $query, variables: $variables, operation: $operationName, outcome: $outcome);
 
 		$stamp = (new DateTime())->format('Ymd-Hi');
 		if ($format === 'json') {
@@ -250,12 +248,11 @@ class OperationsQueryController extends Controller {
 	 * @param string               $query     The query text.
 	 * @param array<string, mixed> $variables The variables, named only.
 	 * @param string|null          $operation The operation name.
-	 * @param string               $format    The requested format.
-	 * @param array<string, mixed> $outcome   The run outcome.
+	 * @param array<string, mixed> $outcome   The run outcome, including the requested format.
 	 *
 	 * @return void
 	 */
-	private function auditExport(string $query, array $variables, ?string $operation, string $format, array $outcome): void {
+	private function auditExport(string $query, array $variables, ?string $operation, array $outcome): void {
 		$this->audit->record(
 			action: AdminQueryAudit::ACTION_EXPORT,
 			query: $query,
