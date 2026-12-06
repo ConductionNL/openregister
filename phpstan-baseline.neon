@@ -46,17 +46,6 @@ parameters:
 			path: lib/Controller/OrganisationController.php
 
 		-
-			message: "#^Strict comparison using \\=\\=\\= between OCA\\\\OpenRegister\\\\Db\\\\ObjectEntity and null will always evaluate to false\\.$#"
-			count: 2
-			path: lib/Controller/RetentionController.php
-
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between OCA\\\\OpenRegister\\\\Db\\\\Schema and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Controller/SchemasController.php
-
-		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Controller\\\\UserController\\:\\:\\$l10n is never read, only written\\.$#"
 			count: 1
 			path: lib/Controller/UserController.php
