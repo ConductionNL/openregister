@@ -52,6 +52,7 @@ behavioural change that is no longer being made.
       the production Access lock read `version.uuid` (the endpoint serves `id`), `useRole` ignored
       `group:<gid>` entries, and a typed group was dropped by the Access editor. Tick on merge.
 - [ ] 2.2 Full openbuild e2e suite green. (live pass, decision 139)
+      6 Dec 2026 (or-x5): buildiq#2100 (or-07's fixture + three app fixes, refused merge since 5 Dec 19:52Z) merged into buildiq development as dffc06ad after merging development in: vitest 5618 passed, the 2 reds (runtimeEdgeStates 'My approvals: a refused decision') fail on plain development too; eslint clean on the changed files. What is left for 2.1/2.2 is one live run of buildiq development's e2e (the four specs, then the full suite) on NC 34 + PostgreSQL 16; this run had no stack left in its hour.
       Open (or-08, 5 Dec): runs after 2.1's fixture; not run in this pass.
       Open (or-07, 5 Dec): not run in full (109 specs). Run with #2100's specs: `versionRouting`,
       `non-admin-access`, `schema-access-scopes-rbac`, `save-as-template` 13 passed; one existing red,
