@@ -54,16 +54,16 @@ class DocumentProcessingHandlerTest extends TestCase {
 	private function makeHandler(): DocumentProcessingHandler {
 		return new DocumentProcessingHandler(
 			platform: new DocumentProcessingPlatform(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				rootFolder: $this->createMock(IRootFolder::class),
+				userSession: $this->createMock(IUserSession::class),
 				l10n: null
 			),
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(originalClassName: EntityRelationMapper::class),
-				sanitizer: $this->createMock(originalClassName: OfficeDocumentSanitizer::class),
-				anonymisationLogMapper: $this->createMock(originalClassName: AnonymisationLogMapper::class)
+				entityRelationMapper: $this->createMock(EntityRelationMapper::class),
+				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
+				anonymisationLogMapper: $this->createMock(AnonymisationLogMapper::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end makeHandler()
 
@@ -88,14 +88,14 @@ class DocumentProcessingHandlerTest extends TestCase {
 	public function testNonPdfHasNoStructureBlock(): void {
 		$handler = $this->makeHandler();
 
-		$outputFile = $this->createMock(originalClassName: File::class);
+		$outputFile = $this->createMock(File::class);
 		$outputFile->method('getPath')->willReturn('/note_replaced.txt');
 
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturn(false);
 		$folder->method('newFile')->willReturn($outputFile);
 
-		$textFile = $this->createMock(originalClassName: File::class);
+		$textFile = $this->createMock(File::class);
 		$textFile->method('getName')->willReturn('note.txt');
 		$textFile->method('getPath')->willReturn('/note.txt');
 		$textFile->method('getContent')->willReturn('Aanvraag van Jan Jansen.');

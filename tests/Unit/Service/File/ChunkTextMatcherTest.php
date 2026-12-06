@@ -106,11 +106,11 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertCount(expectedCount: 1, haystack: $matches);
-		$this->assertSame(expected: 10, actual: $matches[0]['chunkId']);
-		$this->assertSame(expected: 13, actual: $matches[0]['positionStart']);
-		$this->assertSame(expected: 23, actual: $matches[0]['positionEnd']);
-		$this->assertStringContainsString(needle: 'Jan Jansen', haystack: $matches[0]['context']);
+		$this->assertCount(1, $matches);
+		$this->assertSame(10, $matches[0]['chunkId']);
+		$this->assertSame(13, $matches[0]['positionStart']);
+		$this->assertSame(23, $matches[0]['positionEnd']);
+		$this->assertStringContainsString('Jan Jansen', $matches[0]['context']);
 
 	}//end testSingleChunkMatch()
 
@@ -133,10 +133,10 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertCount(expectedCount: 3, haystack: $matches);
-		$this->assertSame(expected: 0, actual: $matches[0]['positionStart']);
-		$this->assertSame(expected: 11, actual: $matches[1]['positionStart']);
-		$this->assertSame(expected: 28, actual: $matches[2]['positionStart']);
+		$this->assertCount(3, $matches);
+		$this->assertSame(0, $matches[0]['positionStart']);
+		$this->assertSame(11, $matches[1]['positionStart']);
+		$this->assertSame(28, $matches[2]['positionStart']);
 
 	}//end testSingleChunkMultipleMatches()
 
@@ -173,9 +173,9 @@ class ChunkTextMatcherTest extends TestCase {
 
 		// Exactly one match: the dedup kept chunk 0 (lowest chunkIndex)
 		// and dropped chunk 1's copy at the same absolute position.
-		$this->assertCount(expectedCount: 1, haystack: $matches);
-		$this->assertSame(expected: 20, actual: $matches[0]['chunkId']);
-		$this->assertSame(expected: 85, actual: $matches[0]['positionStart']);
+		$this->assertCount(1, $matches);
+		$this->assertSame(20, $matches[0]['chunkId']);
+		$this->assertSame(85, $matches[0]['positionStart']);
 
 	}//end testOverlapRegionDedup()
 
@@ -205,9 +205,9 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertCount(expectedCount: 2, haystack: $matches);
-		$this->assertSame(expected: 30, actual: $matches[0]['chunkId']);
-		$this->assertSame(expected: 31, actual: $matches[1]['chunkId']);
+		$this->assertCount(2, $matches);
+		$this->assertSame(30, $matches[0]['chunkId']);
+		$this->assertSame(31, $matches[1]['chunkId']);
 
 	}//end testDistinctMatchesAcrossChunks()
 
@@ -244,7 +244,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: $first, actual: $second);
+		$this->assertSame($first, $second);
 
 	}//end testDeterministicOnRerun()
 
@@ -267,7 +267,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 
 	}//end testWholeWordRejectsSubstring()
 
@@ -290,7 +290,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertCount(expectedCount: 2, haystack: $matches);
+		$this->assertCount(2, $matches);
 
 	}//end testWholeWordFalseFindsSubstring()
 
@@ -313,7 +313,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 
 	}//end testCaseSensitiveRejectsMismatchedCase()
 
@@ -336,7 +336,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertCount(expectedCount: 1, haystack: $matches);
+		$this->assertCount(1, $matches);
 
 	}//end testCaseInsensitiveFindsMismatchedCase()
 
@@ -359,7 +359,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 
 	}//end testZeroMatches()
 
@@ -375,7 +375,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 
 	}//end testEmptyChunkList()
 
@@ -395,13 +395,13 @@ class ChunkTextMatcherTest extends TestCase {
 				request: $this->request(needle: $longNeedle, wholeWord: true, caseSensitive: true),
 				chunkOverlap: self::CHUNK_OVERLAP
 			));
-			$this->fail(message: 'Expected ChunkMatcherException');
+			$this->fail('Expected ChunkMatcherException');
 		} catch (ChunkMatcherException $e) {
 			$this->assertSame(
-				expected: ChunkMatcherException::REASON_VALUE_TOO_LONG,
-				actual: $e->getReason()
+				ChunkMatcherException::REASON_VALUE_TOO_LONG,
+				$e->getReason()
 			);
-			$this->assertStringNotContainsString(needle: $longNeedle, haystack: $e->getMessage());
+			$this->assertStringNotContainsString($longNeedle, $e->getMessage());
 		}
 
 	}//end testNeedleExceedingOverlapThrows()
@@ -427,7 +427,7 @@ class ChunkTextMatcherTest extends TestCase {
 			chunkOverlap: self::CHUNK_OVERLAP
 		));
 
-		$this->assertSame(expected: [], actual: $matches);
+		$this->assertSame([], $matches);
 
 	}//end testEmptyNeedleReturnsEmpty()
 }//end class

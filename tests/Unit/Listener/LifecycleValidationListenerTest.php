@@ -79,7 +79,7 @@ class LifecycleValidationListenerTest extends TestCase {
 		return new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 			ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 				placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-					userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+					userSession: $this->createMock(\OCP\IUserSession::class)
 				)
 			)
 		);
@@ -140,7 +140,7 @@ class LifecycleValidationListenerTest extends TestCase {
 				dialect: new \OCA\OpenRegister\Service\Rules\ConditionDialect(
 					ast: new \OCA\OpenRegister\Service\Calculation\CalculationEvaluator(
 						placeholders: new \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver(
-							userSession: $this->createMock(originalClassName: \OCP\IUserSession::class)
+							userSession: $this->createMock(\OCP\IUserSession::class)
 						)
 					)
 				)

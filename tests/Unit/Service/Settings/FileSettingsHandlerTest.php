@@ -424,18 +424,18 @@ class FileSettingsHandlerTest extends TestCase {
 		$this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => true, 'entityRecognitionMethod' => 'regex', 'chunkSize' => 500]);
 
 		$result = $this->handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.6]]);
-		$this->assertTrue(condition: $result['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'regex', actual: $result['entityRecognitionMethod']);
-		$this->assertSame(expected: 500, actual: $result['chunkSize']);
-		$this->assertSame(expected: 0.6, actual: $result['anonymisation']['confidenceThreshold']);
+		$this->assertTrue($result['entityRecognitionEnabled']);
+		$this->assertSame('regex', $result['entityRecognitionMethod']);
+		$this->assertSame(500, $result['chunkSize']);
+		$this->assertSame(0.6, $result['anonymisation']['confidenceThreshold']);
 
 		$read = $this->handler->getFileSettingsOnly();
-		$this->assertTrue(condition: $read['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'regex', actual: $read['entityRecognitionMethod']);
+		$this->assertTrue($read['entityRecognitionEnabled']);
+		$this->assertSame('regex', $read['entityRecognitionMethod']);
 
 		// A key the save names is taken as sent; null still means the default.
-		$this->assertFalse(condition: $this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
-		$this->assertSame(expected: 'auto', actual: $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
-		$this->assertSame(expected: 500, actual: $this->handler->getFileSettingsOnly()['chunkSize']);
+		$this->assertFalse($this->handler->updateFileSettingsOnly(['entityRecognitionEnabled' => false])['entityRecognitionEnabled']);
+		$this->assertSame('auto', $this->handler->updateFileSettingsOnly(['entityRecognitionMethod' => null])['entityRecognitionMethod']);
+		$this->assertSame(500, $this->handler->getFileSettingsOnly()['chunkSize']);
 	}
 }

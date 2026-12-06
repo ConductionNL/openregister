@@ -118,7 +118,7 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 		if ($reflection->hasProperty('eventDispatcher') === true) {
 			$property = $reflection->getProperty('eventDispatcher');
 			$property->setAccessible(true);
-			$property->setValue($mapper, $this->createMock(originalClassName: IEventDispatcher::class));
+			$property->setValue($mapper, $this->createMock(IEventDispatcher::class));
 		}
 
 		$method = $reflection->getMethod('validateAuthorizationDeny');
@@ -154,7 +154,7 @@ class SaveTimeRefusalsInEveryModeTest extends TestCase {
 	 * @return DenyEnforcementMode The reader.
 	 */
 	private function modeReading(string $stored): DenyEnforcementMode {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn($stored);
 
 		return new DenyEnforcementMode(appConfig: $appConfig, logger: new NullLogger());

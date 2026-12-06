@@ -1160,7 +1160,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @return EmailLinkMapper
 	 */
 	private function emailLinkMapper(): EmailLinkMapper {
-		$mapper = $this->createMock(originalClassName: EmailLinkMapper::class);
+		$mapper = $this->createMock(EmailLinkMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (EmailLink $link): EmailLink {
 			$link->setId(count($this->emailLinks) + 1);
 			$this->emailLinks[$link->getId()] = $link;
@@ -1631,7 +1631,7 @@ abstract class ExampleSetTestCase extends TestCase {
 	 * @return \OCP\EventDispatcher\IEventDispatcher
 	 */
 	protected function eventsOfTheInstall(): \OCP\EventDispatcher\IEventDispatcher {
-		$events = $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class);
+		$events = $this->createMock(\OCP\EventDispatcher\IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->dispatched[] = $event;
 		});

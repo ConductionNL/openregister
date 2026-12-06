@@ -95,7 +95,7 @@ class ObjectsControllerTest extends TestCase {
 		$this->adminFollowsGroups(groupManager: $this->groupManager);
 		$this->exportService = $this->createMock(ExportService::class);
 		$this->importService = $this->createMock(ImportService::class);
-		$this->writeRequestDispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->writeRequestDispatcher = $this->createMock(IEventDispatcher::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		// resolveRegisterSchemaRef() reuses the entities resolved by
@@ -1225,8 +1225,8 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
-		$this->assertSame(expected: ['error' => 'Not Found'], actual: $result->getData());
+		$this->assertSame(404, $result->getStatus());
+		$this->assertSame(['error' => 'Not Found'], $result->getData());
 	}//end testShowAnswers404ForAnObjectOfAnotherSchema()
 
 	/**
@@ -1241,7 +1241,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 404, actual: $result->getStatus());
+		$this->assertSame(404, $result->getStatus());
 	}//end testShowAnswers404ForAnObjectOfAnotherRegister()
 
 	/**
@@ -1256,7 +1256,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowAnswersAnObjectOfTheAskedSchema()
 
 	/**
@@ -1269,7 +1269,7 @@ class ObjectsControllerTest extends TestCase {
 
 		$result = $this->controller->show(id: 'uuid-123', register: '1', schema: '2', objectService: $this->objectService);
 
-		$this->assertSame(expected: 200, actual: $result->getStatus());
+		$this->assertSame(200, $result->getStatus());
 	}//end testShowKeepsAnObjectWithoutARecordedSchema()
 
 	public function testShowReturns404WhenObjectNotFound(): void {

@@ -42,7 +42,7 @@ class TagStepConfigTest extends TestCase {
 		$config->validate(config: ['operation' => 'add', 'tag' => 'Spoed', 'uuid' => '{{uuid}}', 'color' => '#D94C3D']);
 		$config->validate(config: ['operation' => 'remove', 'tag' => 'Spoed']);
 
-		$this->addToAssertionCount(count: 2);
+		$this->addToAssertionCount(2);
 	}//end testAWellFormedStepPasses()
 
 	/**
@@ -55,8 +55,8 @@ class TagStepConfigTest extends TestCase {
 	 */
 	#[DataProvider('malformed')]
 	public function testAMalformedStepIsRefused(array $step, string $message): void {
-		$this->expectException(exception: UnexpectedValueException::class);
-		$this->expectExceptionMessage(message: $message);
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage($message);
 
 		$this->config()->validate(config: $step);
 	}//end testAMalformedStepIsRefused()
@@ -90,17 +90,17 @@ class TagStepConfigTest extends TestCase {
 	public function testTheColourIsNormalised(): void {
 		$config = $this->config();
 
-		$this->assertSame(expected: 'd94c3d', actual: $config->colour(config: ['color' => '#D94C3D']));
-		$this->assertSame(expected: 'a1b2c3', actual: $config->colour(config: ['color' => 'a1b2c3']));
-		$this->assertNull(actual: $config->colour(config: []));
-		$this->assertNull(actual: $config->colour(config: ['color' => '']));
+		$this->assertSame('d94c3d', $config->colour(config: ['color' => '#D94C3D']));
+		$this->assertSame('a1b2c3', $config->colour(config: ['color' => 'a1b2c3']));
+		$this->assertNull($config->colour(config: []));
+		$this->assertNull($config->colour(config: ['color' => '']));
 
 		foreach (['#abc', 'abcdefa', 'ggg000', 123456, "d94c3d\n", '##d94c3d'] as $colour) {
 			try {
 				$config->colour(config: ['color' => $colour]);
-				$this->fail(message: 'Accepted colour ' . var_export($colour, true));
+				$this->fail('Accepted colour ' . var_export($colour, true));
 			} catch (UnexpectedValueException $refused) {
-				$this->addToAssertionCount(count: 1);
+				$this->addToAssertionCount(1);
 			}
 		}
 	}//end testTheColourIsNormalised()
@@ -113,11 +113,11 @@ class TagStepConfigTest extends TestCase {
 	public function testAStepMayCreateUnlessSwitchedOff(): void {
 		$config = $this->config();
 
-		$this->assertTrue(condition: $config->mayCreate(config: []));
-		$this->assertTrue(condition: $config->mayCreate(config: ['createIfMissing' => true]));
-		$this->assertTrue(condition: $config->mayCreate(config: ['createIfMissing' => 'ja']));
+		$this->assertTrue($config->mayCreate(config: []));
+		$this->assertTrue($config->mayCreate(config: ['createIfMissing' => true]));
+		$this->assertTrue($config->mayCreate(config: ['createIfMissing' => 'ja']));
 		foreach ([false, 0, '0', 'false'] as $off) {
-			$this->assertFalse(condition: $config->mayCreate(config: ['createIfMissing' => $off]), message: var_export($off, true));
+			$this->assertFalse($config->mayCreate(config: ['createIfMissing' => $off]), var_export($off, true));
 		}
 	}//end testAStepMayCreateUnlessSwitchedOff()
 
@@ -127,7 +127,7 @@ class TagStepConfigTest extends TestCase {
 	 * @return TagStepConfig
 	 */
 	private function config(): TagStepConfig {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new TagStepConfig(l10n: $l10n);

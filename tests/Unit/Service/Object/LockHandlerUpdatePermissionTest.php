@@ -93,8 +93,8 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->magic = $this->createMock(originalClassName: MagicMapper::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionHandler::class);
+		$this->magic = $this->createMock(MagicMapper::class);
+		$this->permissions = $this->createMock(PermissionHandler::class);
 		$this->schema = new Schema();
 
 		$this->object = new ObjectEntity();
@@ -119,15 +119,15 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		return new LockHandler(
 			stores: new LockStores(
 				magicMapper: $this->magic,
-				auditTrailMapper: $this->createMock(originalClassName: AuditTrailMapper::class),
-				advisory: $this->createMock(originalClassName: AdvisoryLockStore::class),
+				auditTrailMapper: $this->createMock(AuditTrailMapper::class),
+				advisory: $this->createMock(AdvisoryLockStore::class),
 				runLocks: null
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			authorization: new LockAuthorization(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				schemaMapper: $this->createMock(originalClassName: SchemaMapper::class),
+				userSession: $this->createMock(IUserSession::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				schemaMapper: $this->createMock(SchemaMapper::class),
 				permissionHandler: $this->permissions
 			)
 		);
@@ -150,7 +150,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
 		$this->magic->expects($this->never())->method('lockObjectEntity');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
@@ -171,7 +171,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
 
-		$this->assertSame(expected: self::OBJ, actual: $result['uuid']);
+		$this->assertSame(self::OBJ, $result['uuid']);
 	}//end testAWriterTakesTheLock()
 
 	/**
@@ -185,8 +185,8 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 		$this->magic->method('readsOnlyAsShippedConfiguration')->with($this->object)->willReturn(true);
 		$this->magic->expects($this->never())->method('lockObjectEntity');
 
-		$this->expectException(exception: NotAuthorizedException::class);
-		$this->expectExceptionMessage(message: 'You may not lock this object.');
+		$this->expectException(NotAuthorizedException::class);
+		$this->expectExceptionMessage('You may not lock this object.');
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: null, nodeId: null))
 		);
@@ -209,7 +209,7 @@ final class LockHandlerUpdatePermissionTest extends TestCase {
 			->willThrowException(new NotAuthorizedException(message: 'No update permission'));
 		$this->magic->expects($this->never())->method('lockObjectEntity');
 
-		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectException(NotAuthorizedException::class);
 		$this->handler()->lock(
 			request: new LockRequest(identifier: self::OBJ, process: null, duration: null, runStep: new LockRunStep(runUuid: 'run-1', nodeId: null))
 		);

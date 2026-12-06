@@ -281,12 +281,12 @@ class PartyNotificationServiceTest extends TestCase {
 
 		$this->service->notifyParties(message: new PartyMessage(objectUuid: 'case-1', subject: 'Uw bezwaar Z-2026-17', body: 'Jan Jansen, uw bezwaar is ongegrond.'));
 
-		$this->assertCount(expectedCount: 1, haystack: $this->sent);
-		$this->assertSame(expected: PartyNotificationService::POINTER_SUBJECT, actual: $this->sent[0]['subject']);
-		$this->assertStringStartsWith(prefix: PartyNotificationService::POINTER_BODY, string: $this->sent[0]['body']);
-		$this->assertStringNotContainsString(needle: 'Z-2026-17', haystack: $this->sent[0]['subject'].$this->sent[0]['body']);
-		$this->assertStringNotContainsString(needle: 'ongegrond', haystack: $this->sent[0]['body']);
-		$this->assertFalse(condition: $this->service->recipientsForObject(objectUuid: 'case-1')[0]['addressVerified']);
+		$this->assertCount(1, $this->sent);
+		$this->assertSame(PartyNotificationService::POINTER_SUBJECT, $this->sent[0]['subject']);
+		$this->assertStringStartsWith(PartyNotificationService::POINTER_BODY, $this->sent[0]['body']);
+		$this->assertStringNotContainsString('Z-2026-17', $this->sent[0]['subject'].$this->sent[0]['body']);
+		$this->assertStringNotContainsString('ongegrond', $this->sent[0]['body']);
+		$this->assertFalse($this->service->recipientsForObject(objectUuid: 'case-1')[0]['addressVerified']);
 	}//end testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead()
 
 	/**
@@ -296,8 +296,8 @@ class PartyNotificationServiceTest extends TestCase {
 	 */
 	public function testAVerifiedAddressGetsTheMessage(): void {
 		$message = ['subject' => 'Uw bezwaar', 'body' => 'Tekst'];
-		$this->assertSame(expected: $message, actual: PartyNotificationService::contentFor(recipient: ['addressVerified' => true], message: $message));
-		$this->assertSame(expected: $message, actual: PartyNotificationService::contentFor(recipient: [], message: $message));
+		$this->assertSame($message, PartyNotificationService::contentFor(recipient: ['addressVerified' => true], message: $message));
+		$this->assertSame($message, PartyNotificationService::contentFor(recipient: [], message: $message));
 	}//end testAVerifiedAddressGetsTheMessage()
 
 	/**

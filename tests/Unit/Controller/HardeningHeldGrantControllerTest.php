@@ -64,7 +64,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 	 * @return array{0: GrantHold, 1: string} The hold and the held grant's id.
 	 */
 	private function heldByAnna(): array {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->config[$key] ?? $default)
 		);
@@ -74,10 +74,10 @@ class HardeningHeldGrantControllerTest extends TestCase {
 				return true;
 			}
 		);
-		$share = $this->createMock(originalClassName: GrantShare::class);
+		$share = $this->createMock(GrantShare::class);
 		$share->method('ofRegister')->willReturn(100.0);
 
-		$hold = new GrantHold(appConfig: $appConfig, share: $share, audit: $this->createMock(originalClassName: HardeningAuditWriter::class));
+		$hold = new GrantHold(appConfig: $appConfig, share: $share, audit: $this->createMock(HardeningAuditWriter::class));
 		$this->config[GrantHold::THRESHOLD_KEY] = '10';
 		$held = $hold->hold(target: $this->register(), document: ['authorization' => ['read' => ['iedereen'], 'manage' => ['beheer']]], requestedBy: 'anna');
 
@@ -108,17 +108,17 @@ class HardeningHeldGrantControllerTest extends TestCase {
 	 * @return HardeningHeldGrantController The controller.
 	 */
 	private function controller(GrantHold $hold, string $userId, bool $elevated=true): HardeningHeldGrantController {
-		$elevation = $this->createMock(originalClassName: ElevationServiceInterface::class);
+		$elevation = $this->createMock(ElevationServiceInterface::class);
 		if ($elevated === false) {
 			$elevation->method('requireElevated')->willThrowException(new ElevationRequiredException(periodSeconds: 900));
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$registers = $this->createMock(originalClassName: RegisterServiceInterface::class);
+		$registers = $this->createMock(RegisterServiceInterface::class);
 		$registers->method('find')->willReturnCallback(fn (): Register => $this->register());
 		$registers->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $data): Register {
@@ -129,7 +129,7 @@ class HardeningHeldGrantControllerTest extends TestCase {
 			}
 		);
 
-		$registerLog = $this->createMock(originalClassName: RegisterAccessChangeLogInterface::class);
+		$registerLog = $this->createMock(RegisterAccessChangeLogInterface::class);
 		$registerLog->method('recordRegisterChange')->willReturnCallback(
 			function (): void {
 				$this->logged++;
@@ -137,16 +137,16 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		);
 
 		return new HardeningHeldGrantController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			holds: $hold,
 			elevation: $elevation,
 			userSession: $session,
 			registers: $registers,
-			schemas: $this->createMock(originalClassName: SchemaMapperInterface::class),
-			registerCache: $this->createMock(originalClassName: RegisterCacheHandlerInterface::class),
+			schemas: $this->createMock(SchemaMapperInterface::class),
+			registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
 			registerLog: $registerLog,
-			schemaLog: $this->createMock(originalClassName: SchemaAccessChangeLogInterface::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			schemaLog: $this->createMock(SchemaAccessChangeLogInterface::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 

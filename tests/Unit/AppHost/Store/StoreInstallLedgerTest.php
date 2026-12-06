@@ -48,7 +48,7 @@ class StoreInstallLedgerTest extends TestCase {
 	 * @return StoreInstallLedger
 	 */
 	private function ledger(): StoreInstallLedger {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => ($this->values[$app][$key] ?? $default)
 		);
@@ -59,7 +59,7 @@ class StoreInstallLedgerTest extends TestCase {
 			}
 		);
 
-		return new StoreInstallLedger(appConfig: $config, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new StoreInstallLedger(appConfig: $config, logger: $this->createMock(LoggerInterface::class));
 	}//end ledger()
 
 	/**
@@ -73,7 +73,7 @@ class StoreInstallLedgerTest extends TestCase {
 		$ledger->record(appId: 'larpinq', slug: 'fantasy-skills', target: 'world-2');
 		$ledger->record(appId: 'larpinq', slug: 'fantasy-skills', target: 'world-1');
 
-		$this->assertSame(expected: ['fantasy-skills' => ['world-1', 'world-2']], actual: $ledger->installedIn(appId: 'larpinq'));
+		$this->assertSame(['fantasy-skills' => ['world-1', 'world-2']], $ledger->installedIn(appId: 'larpinq'));
 	}//end testAnItemInstalledIntoTwoTargetsIsReportedInBoth()
 
 	/**
@@ -85,7 +85,7 @@ class StoreInstallLedgerTest extends TestCase {
 		$ledger = $this->ledger();
 		$ledger->record(appId: 'larpinq', slug: 'sheet-templates');
 
-		$this->assertSame(expected: ['sheet-templates' => ['']], actual: $ledger->installedIn(appId: 'larpinq'));
+		$this->assertSame(['sheet-templates' => ['']], $ledger->installedIn(appId: 'larpinq'));
 	}//end testAnInstallWithoutTargetIsTheEmptyTarget()
 
 	/**
@@ -97,8 +97,8 @@ class StoreInstallLedgerTest extends TestCase {
 		$ledger = $this->ledger();
 		$ledger->record(appId: 'larpinq', slug: 'a-set', target: 'world-1');
 
-		$this->assertSame(expected: [], actual: $ledger->installedIn(appId: 'dossiq'));
-		$this->assertArrayHasKey(key: StoreInstallLedger::CONFIG_KEY, array: $this->values['larpinq']);
+		$this->assertSame([], $ledger->installedIn(appId: 'dossiq'));
+		$this->assertArrayHasKey(StoreInstallLedger::CONFIG_KEY, $this->values['larpinq']);
 	}//end testEachAppKeepsItsOwnLedger()
 
 	/**
@@ -113,7 +113,7 @@ class StoreInstallLedgerTest extends TestCase {
 		$ledger->record(appId: 'larpinq', slug: "a-set\n", target: 'world-1');
 		$ledger->record(appId: 'larpinq', slug: 'a-set', target: "world-1\n");
 
-		$this->assertSame(expected: [], actual: $ledger->installedIn(appId: 'larpinq'));
+		$this->assertSame([], $ledger->installedIn(appId: 'larpinq'));
 	}//end testIdsThatAreNotIdsAreNotRecorded()
 
 	/**
@@ -124,12 +124,12 @@ class StoreInstallLedgerTest extends TestCase {
 	public function testAMangledValueReadsAsEmptyRowByRow(): void {
 		$ledger = $this->ledger();
 		$this->values['larpinq'][StoreInstallLedger::CONFIG_KEY] = 'not json';
-		$this->assertSame(expected: [], actual: $ledger->installedIn(appId: 'larpinq'));
+		$this->assertSame([], $ledger->installedIn(appId: 'larpinq'));
 
 		$this->values['larpinq'][StoreInstallLedger::CONFIG_KEY] = (string)json_encode(
 			['good' => ['world-1', 7, '../x'], '../bad' => ['world-1'], 'flat' => 'world-1']
 		);
-		$this->assertSame(expected: ['good' => ['world-1']], actual: $ledger->installedIn(appId: 'larpinq'));
+		$this->assertSame(['good' => ['world-1']], $ledger->installedIn(appId: 'larpinq'));
 	}//end testAMangledValueReadsAsEmptyRowByRow()
 
 	/**
@@ -144,9 +144,9 @@ class StoreInstallLedgerTest extends TestCase {
 		}
 
 		$installed = $ledger->installedIn(appId: 'larpinq');
-		$this->assertCount(expectedCount: StoreInstallLedger::MAX_ITEMS, haystack: $installed);
-		$this->assertArrayNotHasKey(key: 'item-0', array: $installed);
-		$this->assertArrayHasKey(key: 'item-'.StoreInstallLedger::MAX_ITEMS, array: $installed);
+		$this->assertCount(StoreInstallLedger::MAX_ITEMS, $installed);
+		$this->assertArrayNotHasKey('item-0', $installed);
+		$this->assertArrayHasKey('item-'.StoreInstallLedger::MAX_ITEMS, $installed);
 	}//end testTheLeastRecentItemGoesFirstPastTheCap()
 
 	/**
@@ -155,10 +155,10 @@ class StoreInstallLedgerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingWriteIsLoggedNotThrown(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
-		$config->method('setValueString')->willThrowException(exception: new RuntimeException(message: 'db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$config->method('setValueString')->willThrowException(new RuntimeException(message: 'db down'));
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		(new StoreInstallLedger(appConfig: $config, logger: $logger))->record(appId: 'larpinq', slug: 'a-set', target: 'world-1');

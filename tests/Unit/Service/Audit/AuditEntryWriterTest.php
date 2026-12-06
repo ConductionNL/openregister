@@ -43,7 +43,7 @@ class AuditEntryWriterTest extends TestCase {
 	 */
 	public function testEachEntryBecomesARow(): void {
 		$rows   = [];
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->expects($this->once())->method('insertAuditTrails')->willReturnCallback(
 			function (array $entries) use (&$rows): array {
 				$rows = $entries;
@@ -67,17 +67,17 @@ class AuditEntryWriterTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(expectedCount: 2, haystack: $rows);
-		$this->assertInstanceOf(expected: AuditTrail::class, actual: $rows[0]);
-		$this->assertSame(expected: 'u-1', actual: $rows[0]->getUuid());
-		$this->assertSame(expected: 'organisation.status', actual: $rows[0]->getAction());
-		$this->assertSame(expected: 'admin', actual: $rows[0]->getUser());
-		$this->assertSame(expected: 'Admin', actual: $rows[0]->getUserName());
-		$this->assertSame(expected: ['status' => ['old' => 'a', 'new' => 'b']], actual: $rows[0]->getChanged());
-		$this->assertSame(expected: '2026-11-18 10:00:00', actual: $rows[0]->getCreated()->format('Y-m-d H:i:s'));
-		$this->assertSame(expected: 'org-1', actual: $rows[0]->getObjectUuid());
-		$this->assertSame(expected: 'u-2', actual: $rows[1]->getUuid());
-		$this->assertNull(actual: $rows[1]->getObjectUuid());
+		$this->assertCount(2, $rows);
+		$this->assertInstanceOf(AuditTrail::class, $rows[0]);
+		$this->assertSame('u-1', $rows[0]->getUuid());
+		$this->assertSame('organisation.status', $rows[0]->getAction());
+		$this->assertSame('admin', $rows[0]->getUser());
+		$this->assertSame('Admin', $rows[0]->getUserName());
+		$this->assertSame(['status' => ['old' => 'a', 'new' => 'b']], $rows[0]->getChanged());
+		$this->assertSame('2026-11-18 10:00:00', $rows[0]->getCreated()->format('Y-m-d H:i:s'));
+		$this->assertSame('org-1', $rows[0]->getObjectUuid());
+		$this->assertSame('u-2', $rows[1]->getUuid());
+		$this->assertNull($rows[1]->getObjectUuid());
 	}//end testEachEntryBecomesARow()
 
 	/**
@@ -87,7 +87,7 @@ class AuditEntryWriterTest extends TestCase {
 	 */
 	public function testAnOrganisationIsStampedOnlyWhenGiven(): void {
 		$rows   = [];
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->method('insertAuditTrails')->willReturnCallback(
 			static function (array $entries) use (&$rows): array {
 				$rows = $entries;
@@ -107,10 +107,10 @@ class AuditEntryWriterTest extends TestCase {
 	}//end testAnOrganisationIsStampedOnlyWhenGiven()
 
 	public function testAFailedWriteIsThrown(): void {
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->method('insertAuditTrails')->willThrowException(new DBException('down'));
 
-		$this->expectException(exception: DBException::class);
+		$this->expectException(DBException::class);
 		(new AuditEntryWriter(mapper: $mapper))->writeAuditEntries(
 			entries: [new AuditEntry(uuid: 'u-1', action: 'a', user: 'system', userName: 'System', changed: [], created: new DateTimeImmutable())]
 		);
@@ -123,7 +123,7 @@ class AuditEntryWriterTest extends TestCase {
 	 */
 	public function testASystemLineIsOneSystemRow(): void {
 		$rows   = [];
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->expects($this->once())->method('insertAuditTrails')->willReturnCallback(
 			function (array $entries) use (&$rows): array {
 				$rows = $entries;
@@ -134,14 +134,14 @@ class AuditEntryWriterTest extends TestCase {
 
 		(new AuditEntryWriter(mapper: $mapper))->recordSystemLine(action: 'bag.load', userName: 'BAG load', changed: ['created' => 3]);
 
-		$this->assertCount(expectedCount: 1, haystack: $rows);
-		$this->assertSame(expected: 'bag.load', actual: $rows[0]->getAction());
-		$this->assertSame(expected: 'system', actual: $rows[0]->getUser());
-		$this->assertSame(expected: 'BAG load', actual: $rows[0]->getUserName());
-		$this->assertSame(expected: ['created' => 3], actual: $rows[0]->getChanged());
-		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-/', string: (string) $rows[0]->getUuid());
-		$this->assertGreaterThanOrEqual(expected: $before->getTimestamp(), actual: $rows[0]->getCreated()->getTimestamp());
-		$this->assertNull(actual: $rows[0]->getObjectUuid());
+		$this->assertCount(1, $rows);
+		$this->assertSame('bag.load', $rows[0]->getAction());
+		$this->assertSame('system', $rows[0]->getUser());
+		$this->assertSame('BAG load', $rows[0]->getUserName());
+		$this->assertSame(['created' => 3], $rows[0]->getChanged());
+		$this->assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-/', (string) $rows[0]->getUuid());
+		$this->assertGreaterThanOrEqual($before->getTimestamp(), $rows[0]->getCreated()->getTimestamp());
+		$this->assertNull($rows[0]->getObjectUuid());
 	}//end testASystemLineIsOneSystemRow()
 	/**
 	 * A placed entry is filed under its register and schema; a missing one stays empty.
@@ -150,7 +150,7 @@ class AuditEntryWriterTest extends TestCase {
 	 */
 	public function testAPlacedEntryIsFiledUnderItsRegisterAndSchema(): void {
 		$rows   = [];
-		$mapper = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$mapper = $this->createMock(AuditTrailMapperInterface::class);
 		$mapper->expects($this->once())->method('insertAuditTrails')->willReturnCallback(
 			function (array $entries) use (&$rows): array {
 				$rows = $entries;
@@ -163,11 +163,11 @@ class AuditEntryWriterTest extends TestCase {
 			entries: [new PlacedAuditEntry(entry: $entry, register: 14, schema: 24), new PlacedAuditEntry(entry: $entry, schema: 24)]
 		);
 
-		$this->assertSame(expected: 14, actual: $rows[0]->getRegister());
-		$this->assertSame(expected: 24, actual: $rows[0]->getSchema());
-		$this->assertSame(expected: 'o-1', actual: $rows[0]->getObjectUuid());
-		$this->assertSame(expected: ['property' => 'bsn'], actual: $rows[0]->getChanged());
-		$this->assertNull(actual: $rows[1]->getRegister());
-		$this->assertSame(expected: 24, actual: $rows[1]->getSchema());
+		$this->assertSame(14, $rows[0]->getRegister());
+		$this->assertSame(24, $rows[0]->getSchema());
+		$this->assertSame('o-1', $rows[0]->getObjectUuid());
+		$this->assertSame(['property' => 'bsn'], $rows[0]->getChanged());
+		$this->assertNull($rows[1]->getRegister());
+		$this->assertSame(24, $rows[1]->getSchema());
 	}//end testAPlacedEntryIsFiledUnderItsRegisterAndSchema()
 }//end class

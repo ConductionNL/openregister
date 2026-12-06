@@ -297,14 +297,14 @@ class ObjectServiceCascadeScopeTest extends TestCase {
 		$this->cascade();
 		$this->createTicket(rbac: true);
 
-		$this->assertSame(expected: ['enter:true', 'cascade', 'leave', 'save'], actual: $this->calls);
+		$this->assertSame(['enter:true', 'cascade', 'leave', 'save'], $this->calls);
 	}
 
 	public function testTheCascadeRunsInAScopeWithTheSavesRbacOff(): void {
 		$this->cascade();
 		$this->createTicket(rbac: false);
 
-		$this->assertSame(expected: ['enter:false', 'cascade', 'leave', 'save'], actual: $this->calls);
+		$this->assertSame(['enter:false', 'cascade', 'leave', 'save'], $this->calls);
 	}
 
 	/**
@@ -340,9 +340,9 @@ class ObjectServiceCascadeScopeTest extends TestCase {
 			$this->createTicket(rbac: true);
 			$this->fail('The refused cascade was saved.');
 		} catch (NotAuthorizedException $e) {
-			$this->assertSame(expected: 'no create rights for note', actual: $e->getMessage());
+			$this->assertSame('no create rights for note', $e->getMessage());
 		}
 
-		$this->assertSame(expected: ['enter:true', 'cascade', 'leave'], actual: $this->calls);
+		$this->assertSame(['enter:true', 'cascade', 'leave'], $this->calls);
 	}
 }//end class

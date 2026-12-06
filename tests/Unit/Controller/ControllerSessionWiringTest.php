@@ -118,7 +118,7 @@ class ControllerSessionWiringTest extends TestCase {
 	private function standIn(string $type): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];

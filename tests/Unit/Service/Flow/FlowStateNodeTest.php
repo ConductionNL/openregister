@@ -37,10 +37,10 @@ final class FlowStateNodeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		$this->node = new FlowStateNode($l10n, $this->createMock(originalClassName: IURLGenerator::class));
+		$this->node = new FlowStateNode($l10n, $this->createMock(IURLGenerator::class));
 
 	}//end setUp()
 
@@ -80,17 +80,17 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertTrue(condition: $out[0]['json']['claimed']);
-		self::assertSame(expected: 1, actual: $out[0]['json']['slot']);
+		self::assertTrue($out[0]['json']['claimed']);
+		self::assertSame(1, $out[0]['json']['slot']);
 
 		// Every slot up to capacity is present, so a reader can say "1 of 3
 		// taken" without being told the capacity separately.
 		$slots = $state->get(key: 'slots');
-		self::assertSame(expected: [1, 2, 3], actual: array_keys($slots));
-		self::assertSame(expected: 'issue-42', actual: $slots['1']['holder']);
-		self::assertNotEmpty(actual: $slots['1']['since']);
-		self::assertNull(actual: $slots['2']);
-		self::assertNull(actual: $slots['3']);
+		self::assertSame([1, 2, 3], array_keys($slots));
+		self::assertSame('issue-42', $slots['1']['holder']);
+		self::assertNotEmpty($slots['1']['since']);
+		self::assertNull($slots['2']);
+		self::assertNull($slots['3']);
 
 	}//end testClaimTakesTheFirstFreeSlot()
 
@@ -119,10 +119,10 @@ final class FlowStateNodeTest extends TestCase {
 
 		$slot = $state->get(key: 'slots')['1'];
 
-		self::assertSame(expected: 'builder', actual: $slot['stage']);
-		self::assertSame(expected: 'ConductionNL/hydra', actual: $slot['repo']);
-		self::assertArrayHasKey(key: 'absent', array: $slot);
-		self::assertNull(actual: $slot['absent']);
+		self::assertSame('builder', $slot['stage']);
+		self::assertSame('ConductionNL/hydra', $slot['repo']);
+		self::assertArrayHasKey('absent', $slot);
+		self::assertNull($slot['absent']);
 
 	}//end testClaimRecordsTheNamedItemFields()
 
@@ -140,17 +140,17 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertSame(expected: 2, actual: $out[0]['json']['slot']);
+		self::assertSame(2, $out[0]['json']['slot']);
 
 		// Slot 1 was written by an older revision as a bare holder string. It
 		// is carried forward into the record shape rather than dropped, so a
 		// flow mid-run when this changed does not lose what it was holding —
 		// with a null `since`, because that moment was never recorded.
 		$slots = $state->get(key: 'slots');
-		self::assertSame(expected: 'issue-1', actual: $slots['1']['holder']);
-		self::assertNull(actual: $slots['1']['since']);
-		self::assertSame(expected: 'issue-2', actual: $slots['2']['holder']);
-		self::assertNull(actual: $slots['3']);
+		self::assertSame('issue-1', $slots['1']['holder']);
+		self::assertNull($slots['1']['since']);
+		self::assertSame('issue-2', $slots['2']['holder']);
+		self::assertNull($slots['3']);
 
 	}//end testASecondClaimTakesTheNextSlot()
 
@@ -172,15 +172,15 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertFalse(condition: $out[0]['json']['claimed']);
-		self::assertNull(actual: $out[0]['json']['slot']);
+		self::assertFalse($out[0]['json']['claimed']);
+		self::assertNull($out[0]['json']['slot']);
 
 		// Nobody was evicted. Both slots still name their holder — normalised
 		// into the record shape, which is the only change a refused claim makes.
 		$slots = $state->get(key: 'slots');
-		self::assertSame(expected: [1, 2], actual: array_keys($slots));
-		self::assertSame(expected: 'a', actual: $slots['1']['holder']);
-		self::assertSame(expected: 'b', actual: $slots['2']['holder']);
+		self::assertSame([1, 2], array_keys($slots));
+		self::assertSame('a', $slots['1']['holder']);
+		self::assertSame('b', $slots['2']['holder']);
 
 	}//end testAtCapacityTheClaimIsRefused()
 
@@ -202,11 +202,11 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertFalse(condition: $out[0]['json']['claimed']);
+		self::assertFalse($out[0]['json']['claimed']);
 
 		$slots = $state->get(key: 'slots');
-		self::assertArrayHasKey(key: '3', array: $slots);
-		self::assertSame(expected: 'c', actual: $slots['3']['holder']);
+		self::assertArrayHasKey('3', $slots);
+		self::assertSame('c', $slots['3']['holder']);
 
 	}//end testASlotAboveALoweredCapacityIsKeptUntilReleased()
 
@@ -224,7 +224,7 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertSame(expected: ['1' => null, '2' => 'b'], actual: $state->get(key: 'slots'));
+		self::assertSame(['1' => null, '2' => 'b'], $state->get(key: 'slots'));
 
 		$out = $this->node->execute(new FlowNodeCall(
 			items: $this->items(json: ['holder' => 'c']),
@@ -232,7 +232,7 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertSame(expected: 1, actual: $out[0]['json']['slot']);
+		self::assertSame(1, $out[0]['json']['slot']);
 
 	}//end testReleaseFreesTheSlotForTheNextClaim()
 
@@ -252,8 +252,8 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertTrue(condition: $out[0]['json']['released']);
-		self::assertSame(expected: ['1' => 'a', '2' => null], actual: $state->get(key: 'slots'));
+		self::assertTrue($out[0]['json']['released']);
+		self::assertSame(['1' => 'a', '2' => null], $state->get(key: 'slots'));
 
 	}//end testReleaseByHolderWhenTheSlotNumberIsUnknown()
 
@@ -271,8 +271,8 @@ final class FlowStateNodeTest extends TestCase {
 			context: $this->ctx(handle: $state)
 		));
 
-		self::assertFalse(condition: $out[0]['json']['released']);
-		self::assertFalse(condition: $state->isDirty());
+		self::assertFalse($out[0]['json']['released']);
+		self::assertFalse($state->isDirty());
 
 	}//end testReleasingAnUnheldSlotReportsFalse()
 
@@ -289,14 +289,14 @@ final class FlowStateNodeTest extends TestCase {
 			config: ['operation' => 'get', 'key' => 'cursor'],
 			context: $this->ctx(handle: $state)
 		));
-		self::assertSame(expected: 7, actual: $out[0]['json']['cursor']);
+		self::assertSame(7, $out[0]['json']['cursor']);
 
 		$fresh = $this->node->execute(new FlowNodeCall(
 			items: $this->items(json: []),
 			config: ['operation' => 'get', 'key' => 'cursor', 'default' => 0],
 			context: $this->ctx(handle: new FlowStateHandle())
 		));
-		self::assertSame(expected: 0, actual: $fresh[0]['json']['cursor']);
+		self::assertSame(0, $fresh[0]['json']['cursor']);
 
 	}//end testGetReadsAKeyWithADefault()
 
@@ -313,14 +313,14 @@ final class FlowStateNodeTest extends TestCase {
 			config: ['operation' => 'set', 'key' => 'cursor', 'value' => 3],
 			context: $this->ctx(handle: $state)
 		));
-		self::assertSame(expected: 3, actual: $state->get(key: 'cursor'));
+		self::assertSame(3, $state->get(key: 'cursor'));
 
 		$this->node->execute(new FlowNodeCall(
 			items: $this->items(json: ['lastId' => 99]),
 			config: ['operation' => 'set', 'key' => 'cursor', 'from' => 'lastId'],
 			context: $this->ctx(handle: $state)
 		));
-		self::assertSame(expected: 99, actual: $state->get(key: 'cursor'));
+		self::assertSame(99, $state->get(key: 'cursor'));
 
 	}//end testSetStoresALiteralOrAValueFromTheItem()
 
@@ -333,7 +333,7 @@ final class FlowStateNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testARunWithoutFlowStateRefuses(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->node->execute(new FlowNodeCall(
 			items: $this->items(json: []),
@@ -349,7 +349,7 @@ final class FlowStateNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidConfigurationIsRejected(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->node->validateConfig(config: ['operation' => 'nonsense']);
 
 	}//end testInvalidConfigurationIsRejected()
@@ -360,7 +360,7 @@ final class FlowStateNodeTest extends TestCase {
 	 * @return void
 	 */
 	public function testClaimWithoutCapacityIsRejected(): void {
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 		$this->node->validateConfig(config: ['operation' => 'claim', 'slots' => 'slots']);
 
 	}//end testClaimWithoutCapacityIsRejected()

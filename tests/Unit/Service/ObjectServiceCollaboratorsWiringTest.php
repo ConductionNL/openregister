@@ -46,10 +46,10 @@ class ObjectServiceCollaboratorsWiringTest extends TestCase {
 		$service    = new ObjectService(...$args);
 		$reflection = new ReflectionClass(ObjectService::class);
 
-		$this->assertCount(expectedCount: 32, haystack: $leaves);
+		$this->assertCount(32, $leaves);
 		foreach ($leaves as $name => $leaf) {
-			$this->assertTrue(condition: $reflection->hasProperty($name), message: 'ObjectService has no property ' . $name);
-			$this->assertSame(expected: $leaf, actual: $reflection->getProperty($name)->getValue($service), message: 'ObjectService loses ' . $name);
+			$this->assertTrue($reflection->hasProperty($name), 'ObjectService has no property ' . $name);
+			$this->assertSame($leaf, $reflection->getProperty($name)->getValue($service), 'ObjectService loses ' . $name);
 		}
 	}//end testEveryBundledServiceReachesObjectService()
 
@@ -64,7 +64,7 @@ class ObjectServiceCollaboratorsWiringTest extends TestCase {
 	private function standIn(string $type, array &$leaves): object {
 		$reflection = new ReflectionClass($type);
 		if ($reflection->isFinal() === false) {
-			return $this->createMock(originalClassName: $type);
+			return $this->createMock($type);
 		}
 
 		$args = [];

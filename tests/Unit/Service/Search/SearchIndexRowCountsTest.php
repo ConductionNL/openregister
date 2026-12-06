@@ -65,7 +65,7 @@ class SearchIndexRowCountsTest extends TestCase {
 	 * @return SearchIndexMaintenance
 	 */
 	private function service(array $rows, array $missing = []): SearchIndexMaintenance {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$db->method('executeQuery')->willReturnCallback(
 			function (string $sql) use ($rows, $missing): IResult {
@@ -80,7 +80,7 @@ class SearchIndexRowCountsTest extends TestCase {
 					$answer[] = ['t' => $parts[1], 'n' => (string) $rows[$parts[2]]];
 				}
 
-				$result = $this->createMock(originalClassName: IResult::class);
+				$result = $this->createMock(IResult::class);
 				$result->method('fetchAll')->willReturn($answer);
 				return $result;
 			}
@@ -88,21 +88,21 @@ class SearchIndexRowCountsTest extends TestCase {
 
 		$registers = [$this->register(id: 1), $this->register(id: 2)];
 		$schemas   = [1 => [$this->schema(id: 10, slug: 'cases'), $this->schema(id: 11, slug: 'documents')], 2 => [$this->schema(id: 20, slug: 'cases')]];
-		$mapper    = $this->createMock(originalClassName: RegisterMapper::class);
+		$mapper    = $this->createMock(RegisterMapper::class);
 		$mapper->method('findAll')->willReturn($registers);
 		$mapper->method('getSchemasByRegisterId')->willReturnCallback(static fn (int $registerId): array => $schemas[$registerId]);
-		$magic = $this->createMock(originalClassName: MagicMapper::class);
+		$magic = $this->createMock(MagicMapper::class);
 		$magic->method('getTableNameForRegisterSchema')->willReturnCallback(
 			static fn (Register $register, Schema $schema): string => 'openregister_table_'.$register->getId().'_'.$schema->getId()
 		);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValue')->willReturn('oc_');
 
 		return new SearchIndexMaintenance(
 			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $mapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $magic)),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			config: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -144,8 +144,8 @@ class SearchIndexRowCountsTest extends TestCase {
 			rows: ['oc_openregister_table_1_10' => 12000, 'oc_openregister_table_1_11' => 31902, 'oc_openregister_table_2_20' => 418]
 		)->rowCounts();
 
-		$this->assertSame(expected: ['rowsInTables' => 44320, 'indexed' => ['cases' => 12418, 'documents' => 31902]], actual: $counts);
-		$this->assertCount(expectedCount: 1, haystack: $this->queries);
+		$this->assertSame(['rowsInTables' => 44320, 'indexed' => ['cases' => 12418, 'documents' => 31902]], $counts);
+		$this->assertCount(1, $this->queries);
 	}//end testRowsAreCountedInOneQueryAndSummedPerSlug()
 
 	/**
@@ -159,8 +159,8 @@ class SearchIndexRowCountsTest extends TestCase {
 			missing: ['oc_openregister_table_1_11']
 		)->rowCounts();
 
-		$this->assertSame(expected: ['indexed' => ['cases' => 12418]], actual: $counts);
-		$this->assertCount(expectedCount: 4, haystack: $this->queries, message: 'the lot, then one query per table');
+		$this->assertSame(['indexed' => ['cases' => 12418]], $counts);
+		$this->assertCount(4, $this->queries, 'the lot, then one query per table');
 	}//end testATableThatCannotBeCountedLeavesItsSlugAndTheTotalOut()
 
 	/**
@@ -169,18 +169,18 @@ class SearchIndexRowCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTablesCountsNothing(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('executeQuery');
-		$mapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$mapper = $this->createMock(RegisterMapper::class);
 		$mapper->method('findAll')->willReturn([]);
 
 		$service = new SearchIndexMaintenance(
-			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $mapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $this->createMock(originalClassName: MagicMapper::class))),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			config: $this->createMock(originalClassName: IConfig::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			stores: new \OCA\OpenRegister\Search\Service\Search\SearchIndexStores($db, new \OCA\OpenRegister\Db\SchemaCatalog(registers: $mapper, schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapperInterface::class), tables: $this->createMock(MagicMapper::class))),
+			appConfig: $this->createMock(IAppConfig::class),
+			config: $this->createMock(IConfig::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$this->assertSame(expected: ['rowsInTables' => 0, 'indexed' => []], actual: $service->rowCounts());
+		$this->assertSame(['rowsInTables' => 0, 'indexed' => []], $service->rowCounts());
 	}//end testNoTablesCountsNothing()
 }//end class

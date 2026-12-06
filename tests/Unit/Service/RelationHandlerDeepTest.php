@@ -205,7 +205,7 @@ class RelationHandlerDeepTest extends TestCase {
 
 		$result = $this->handler->loadRelationshipChunkOptimized(['uuid-1']);
 		$this->assertCount(1, $result);
-		$this->assertSame(expected: $obj, actual: $result[0]);
+		$this->assertSame($obj, $result[0]);
 
 	}//end testLoadRelationshipChunkOptimizedReturns()
 

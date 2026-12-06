@@ -105,24 +105,24 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	public function testTheSipCarriesTheFactsTheSchemaDeclares(): void {
 		$xml = $this->mdtoInPackage();
 
-		$this->assertStringContainsString(needle: '<mdto:aggregatieniveau>', haystack: $xml);
-		$this->assertStringContainsString(needle: '<mdto:begripLabel>Dossier</mdto:begripLabel>', haystack: $xml);
+		$this->assertStringContainsString('<mdto:aggregatieniveau>', $xml);
+		$this->assertStringContainsString('<mdto:begripLabel>Dossier</mdto:begripLabel>', $xml);
 
-		$this->assertStringContainsString(needle: '<mdto:dekkingInTijd>', haystack: $xml);
+		$this->assertStringContainsString('<mdto:dekkingInTijd>', $xml);
 		$this->assertStringContainsString(
-			needle: '<mdto:dekkingInTijdBegindatum>2021-01-01</mdto:dekkingInTijdBegindatum>',
-			haystack: $xml
+			'<mdto:dekkingInTijdBegindatum>2021-01-01</mdto:dekkingInTijdBegindatum>',
+			$xml
 		);
 		$this->assertStringContainsString(
-			needle: '<mdto:dekkingInTijdEinddatum>2021-12-31</mdto:dekkingInTijdEinddatum>',
-			haystack: $xml
+			'<mdto:dekkingInTijdEinddatum>2021-12-31</mdto:dekkingInTijdEinddatum>',
+			$xml
 		);
 
 		// The schema RECORDED a restriction, so the document must not fall back
 		// to the term that means nobody recorded one.
-		$this->assertStringContainsString(needle: '<mdto:begripLabel>Geen beperking</mdto:begripLabel>', haystack: $xml);
-		$this->assertStringNotContainsString(needle: '<mdto:begripLabel>Nader te bepalen</mdto:begripLabel>', haystack: $xml);
-		$this->assertStringContainsString(needle: 'Openbaar na toetsing', haystack: $xml);
+		$this->assertStringContainsString('<mdto:begripLabel>Geen beperking</mdto:begripLabel>', $xml);
+		$this->assertStringNotContainsString('<mdto:begripLabel>Nader te bepalen</mdto:begripLabel>', $xml);
+		$this->assertStringContainsString('Openbaar na toetsing', $xml);
 	}//end testTheSipCarriesTheFactsTheSchemaDeclares()
 
 	/**
@@ -132,7 +132,7 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	 */
 	public function testThatDocumentStillValidates(): void {
 		$dom = new DOMDocument();
-		$this->assertTrue(condition: $dom->loadXML($this->mdtoInPackage()));
+		$this->assertTrue($dom->loadXML($this->mdtoInPackage()));
 
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
@@ -145,7 +145,7 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 		libxml_clear_errors();
 		libxml_use_internal_errors($previous);
 
-		$this->assertTrue(condition: $valid, message: "The packaged document does not validate:\n  " . implode("\n  ", $errors));
+		$this->assertTrue($valid, "The packaged document does not validate:\n  " . implode("\n  ", $errors));
 	}//end testThatDocumentStillValidates()
 
 	/**
@@ -156,10 +156,10 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	private function mdtoInPackage(): string {
 		$this->tempFile = (string)tempnam(sys_get_temp_dir(), 'sipfacts') . '.zip';
 
-		$tempManager = $this->createMock(originalClassName: ITempManager::class);
+		$tempManager = $this->createMock(ITempManager::class);
 		$tempManager->method('getTemporaryFile')->willReturn($this->tempFile);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $default
 		);
@@ -174,12 +174,12 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 		$result = $builder->package(new TransferPackageRequest('transfer-facts', [['object' => $this->object(), 'files' => []]], 0, 'zip'));
 
 		$zip = new ZipArchive();
-		$this->assertTrue(condition: $zip->open($result[0]) === true, message: 'The SIP could not be opened');
+		$this->assertTrue($zip->open($result[0]) === true, 'The SIP could not be opened');
 		$xml = (string)$zip->getFromName('objects/decl-uuid/mdto.xml');
 		$zip->close();
 		@unlink($result[0]);
 
-		$this->assertNotSame(expected: '', actual: $xml, message: 'The SIP carries no MDTO document for the object');
+		$this->assertNotSame('', $xml, 'The SIP carries no MDTO document for the object');
 
 		return $xml;
 	}//end mdtoInPackage()
@@ -190,7 +190,7 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	 * @return MdtoXmlGenerator The generator.
 	 */
 	private function generator(): MdtoXmlGenerator {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnMap(
 			[
 				['openregister', 'organisation_identifier', '', 'ORG-001'],
@@ -217,12 +217,12 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 		);
 
 
-		$schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemaMapper = $this->createMock(SchemaMapper::class);
 		$schemaMapper->method('find')->willReturn($schema);
 
 		$annotations = new ObjectArchivalAnnotation(lookup: new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup(schemaMapper: $schemaMapper, logger: new NullLogger()), evaluator: new RetentionEvaluator(logger: new NullLogger()));
 
-		$eventMapper = $this->createMock(originalClassName: MdtoEventMapper::class);
+		$eventMapper = $this->createMock(MdtoEventMapper::class);
 		$eventMapper->method('forObject')->willReturn([]);
 
 		$writer = new MdtoDocumentWriter();
@@ -244,7 +244,7 @@ class SipSchemaDeclaredFactsTest extends TestCase {
 	 * @return ObjectEntity The object.
 	 */
 	private function object(): ObjectEntity {
-		$object = $this->getMockBuilder(className: ObjectEntity::class)
+		$object = $this->getMockBuilder(ObjectEntity::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['jsonSerialize', 'getUuid', 'getObject', 'getSchema'])
 			->addMethods(['getRetention', 'getTmlo', 'getCreated'])

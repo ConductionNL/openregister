@@ -960,18 +960,18 @@ class ObjectWriteNodeTest extends TestCase {
 		));
 
 		$this->assertFalse(
-			condition: $out[0]['json']['deleted'],
-			message: 'the output item must not claim a removal that failed'
+			$out[0]['json']['deleted'],
+			'the output item must not claim a removal that failed'
 		);
 		$this->assertSame(
-			expected: [
+			[
 				'write' => [
 					'created' => ['count' => 0],
 					'updated' => ['count' => 0],
 					'deleted' => ['count' => 0],
 				],
 			],
-			actual: $report->take()
+			$report->take()
 		);
 
 	}//end testADeleteTheServiceReportsAsFailedIsNotCountedAsDeleted()
@@ -1298,7 +1298,7 @@ class ObjectWriteNodeTest extends TestCase {
 
 		$records = array_fill(start_index: 0, count: 20, value: ['retiredId' => 'r1']);
 
-		$this->expectException(exception: RuntimeException::class);
+		$this->expectException(RuntimeException::class);
 		try {
 			$this->node->execute(new FlowNodeCall(
 				items: $this->items(records: $records),
@@ -1306,7 +1306,7 @@ class ObjectWriteNodeTest extends TestCase {
 				context: $this->registerContext
 			));
 		} finally {
-			$this->assertSame(expected: 5, actual: $attempts, message: 'the sixth attempt is refused, failed or not');
+			$this->assertSame(5, $attempts, 'the sixth attempt is refused, failed or not');
 		}
 
 	}//end testFailedDeletesStillCountAgainstTheCap()

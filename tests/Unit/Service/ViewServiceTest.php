@@ -81,9 +81,9 @@ class ViewServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->viewMapper = $this->createMock(originalClassName: ViewMapper::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
+		$this->viewMapper = $this->createMock(ViewMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 
 		$this->service = new ViewService(
 			viewMapper: $this->viewMapper,
@@ -147,10 +147,10 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testFindReturnsOwnedView(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 
 		$result = $this->service->find(id: 1, owner: 'user1');
-		$this->assertSame(expected: $view, actual: $result);
+		$this->assertSame($view, $result);
 	}//end testFindReturnsOwnedView()
 
 	/**
@@ -160,10 +160,10 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testFindReturnsPublicViewForOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: true);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 
 		$result = $this->service->find(id: 1, owner: 'user2');
-		$this->assertSame(expected: $view, actual: $result);
+		$this->assertSame($view, $result);
 	}//end testFindReturnsPublicViewForOtherUser()
 
 	/**
@@ -173,9 +173,9 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testFindThrowsForPrivateViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->service->find(id: 1, owner: 'user2');
 	}//end testFindThrowsForPrivateViewOfOtherUser()
@@ -189,10 +189,10 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testFindAllDelegatesToMapper(): void {
 		$views = [$this->createView(id: 1, owner: 'user1'), $this->createView(id: 2, owner: 'user1')];
-		$this->viewMapper->method('findAll')->willReturn(value: $views);
+		$this->viewMapper->method('findAll')->willReturn($views);
 
 		$result = $this->service->findAll(owner: 'user1');
-		$this->assertCount(expectedCount: 2, haystack: $result);
+		$this->assertCount(2, $result);
 	}//end testFindAllDelegatesToMapper()
 
 	// ── create ──
@@ -228,9 +228,9 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertInstanceOf(expected: View::class, actual: $result);
-		$this->assertSame(expected: 'My View', actual: $result->getName());
-		$this->assertSame(expected: 'user1', actual: $result->getOwner());
+		$this->assertInstanceOf(View::class, $result);
+		$this->assertSame('My View', $result->getName());
+		$this->assertSame('user1', $result->getOwner());
 	}//end testCreateReturnsInsertedView()
 
 	/**
@@ -282,11 +282,11 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertInstanceOf(expected: View::class, actual: $result);
+		$this->assertInstanceOf(View::class, $result);
 		$this->assertSame(
-			expected: $expectedOrg,
-			actual: $result->getOrganisation(),
-			message: 'ViewService::create() must return the view with the organisation set by ViewMapper::insert() — '
+			$expectedOrg,
+			$result->getOrganisation(),
+			'ViewService::create() must return the view with the organisation set by ViewMapper::insert() — '
 				. 'failing this means views will be invisible on reload (organisation-filter returns them as null/missing). '
 				. 'Root cause fix: ViewMapper must inject OrganisationMapper + IAppConfig so setOrganisationOnCreate() works.'
 		);
@@ -300,7 +300,7 @@ class ViewServiceTest extends TestCase {
 	public function testCreateClearsDefaultWhenSettingDefault(): void {
 		// Existing default view.
 		$existingDefault = $this->createView(id: 1, owner: 'user1', isPublic: false, isDefault: true);
-		$this->viewMapper->method('findAll')->willReturn(value: [$existingDefault]);
+		$this->viewMapper->method('findAll')->willReturn([$existingDefault]);
 		$this->viewMapper->expects($this->atLeastOnce())->method('update');
 		$this->viewMapper->method('insert')->willReturnCallback(
 			function (View $view) {
@@ -334,7 +334,7 @@ class ViewServiceTest extends TestCase {
 			->willThrowException(new Exception('DB error'));
 		$this->logger->expects($this->once())->method('error');
 
-		$this->expectException(exception: Exception::class);
+		$this->expectException(Exception::class);
 
 		$this->service->create(
 			new ViewEdit(
@@ -361,7 +361,7 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testUpdateReturnsUpdatedView(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->method('update')->willReturnCallback(
 			function (View $view) {
 				return $view;
@@ -376,7 +376,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: 'Updated', actual: $result->getName());
+		$this->assertSame('Updated', $result->getName());
 	}//end testUpdateReturnsUpdatedView()
 
 	/**
@@ -386,7 +386,7 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testUpdateWithFavoredBy(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->method('update')->willReturnCallback(
 			function (View $view) {
 				return $view;
@@ -402,7 +402,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: ['user1', 'user2'], actual: $result->getFavoredBy());
+		$this->assertSame(['user1', 'user2'], $result->getFavoredBy());
 	}//end testUpdateWithFavoredBy()
 
 	/**
@@ -414,8 +414,8 @@ class ViewServiceTest extends TestCase {
 		$existingDefault = $this->createView(id: 2, owner: 'user1', isPublic: false, isDefault: true);
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false, isDefault: false);
 
-		$this->viewMapper->method('find')->willReturn(value: $view);
-		$this->viewMapper->method('findAll')->willReturn(value: [$existingDefault, $view]);
+		$this->viewMapper->method('find')->willReturn($view);
+		$this->viewMapper->method('findAll')->willReturn([$existingDefault, $view]);
 
 		$updatedViews = [];
 		$this->viewMapper->method('update')->willReturnCallback(
@@ -434,8 +434,8 @@ class ViewServiceTest extends TestCase {
 		);
 
 		// The existing default should have been cleared (updated to isDefault=false).
-		$this->assertTrue(condition: $result->getIsDefault());
-		$this->assertGreaterThanOrEqual(expected: 2, actual: count($updatedViews));
+		$this->assertTrue($result->getIsDefault());
+		$this->assertGreaterThanOrEqual(2, count($updatedViews));
 	}//end testUpdateClearsDefaultWhenSwitchingToDefault()
 
 	/**
@@ -445,9 +445,9 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testUpdateThrowsForPrivateViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->service->revise(
 			id: 1,
@@ -467,7 +467,7 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testDeleteRemovesView(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->expects($this->once())->method('delete');
 
 		$this->service->delete(id: 1, reach: new ViewerReach(userId: 'user1', groups: [], isAdmin: false));
@@ -480,9 +480,9 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testDeleteThrowsForPrivateViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->service->delete(id: 1, reach: new ViewerReach(userId: 'user2', groups: [], isAdmin: false));
 	}//end testDeleteThrowsForPrivateViewOfOtherUser()
@@ -496,10 +496,10 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testDeleteThrowsForPublicViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: true);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->expects($this->never())->method('delete');
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->service->delete(id: 1, reach: new ViewerReach(userId: 'user2', groups: [], isAdmin: false));
 	}//end testDeleteThrowsForPublicViewOfOtherUser()
@@ -514,10 +514,10 @@ class ViewServiceTest extends TestCase {
 	public function testDeleteThrowsForWriteMemberOfSharedView(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
 		$view->setSharedWith([['group' => 'desk', 'mode' => 'write']]);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->expects($this->never())->method('delete');
 
-		$this->expectException(exception: DoesNotExistException::class);
+		$this->expectException(DoesNotExistException::class);
 
 		$this->service->delete(id: 1, reach: new ViewerReach(userId: 'user2', groups: ['desk'], isAdmin: false));
 	}//end testDeleteThrowsForWriteMemberOfSharedView()
@@ -531,7 +531,7 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testDeleteByAdministratorRemovesViewOfOtherUser(): void {
 		$view = $this->createView(id: 1, owner: 'user1', isPublic: false);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->expects($this->once())->method('delete');
 
 		$this->service->delete(id: 1, reach: new ViewerReach(userId: 'admin', groups: [], isAdmin: true));
@@ -547,7 +547,7 @@ class ViewServiceTest extends TestCase {
 			->willThrowException(new Exception('Not found'));
 		$this->logger->expects($this->once())->method('error');
 
-		$this->expectException(exception: Exception::class);
+		$this->expectException(Exception::class);
 
 		$this->service->delete(id: 999, reach: new ViewerReach(userId: 'user1', groups: [], isAdmin: false));
 	}//end testDeleteThrowsAndLogsOnFailure()
@@ -587,7 +587,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: $presentation, actual: $result->getPresentation());
+		$this->assertSame($presentation, $result->getPresentation());
 	}//end testCreatePersistsValidKanbanPresentation()
 
 	/**
@@ -602,7 +602,7 @@ class ViewServiceTest extends TestCase {
 		);
 		$this->viewMapper->expects($this->never())->method('insert');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->create(
 			new ViewEdit(
@@ -633,7 +633,7 @@ class ViewServiceTest extends TestCase {
 		);
 		$this->viewMapper->expects($this->never())->method('insert');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->create(
 			new ViewEdit(
@@ -693,7 +693,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: $presentation, actual: $result->getPresentation());
+		$this->assertSame($presentation, $result->getPresentation());
 	}//end testCreatePersistsValidCalendarPresentationWithEndDateField()
 
 	/**
@@ -708,7 +708,7 @@ class ViewServiceTest extends TestCase {
 		);
 		$this->viewMapper->expects($this->never())->method('insert');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->create(
 			new ViewEdit(
@@ -735,7 +735,7 @@ class ViewServiceTest extends TestCase {
 	public function testCreateRejectsPresentationWithNoSchemaConfigured(): void {
 		$this->viewMapper->expects($this->never())->method('insert');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->create(
 			new ViewEdit(
@@ -783,7 +783,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertNull(actual: $result->getPresentation());
+		$this->assertNull($result->getPresentation());
 	}//end testCreateAcceptsNullPresentation()
 
 	/**
@@ -794,7 +794,7 @@ class ViewServiceTest extends TestCase {
 	public function testUpdatePersistsValidPresentation(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
 		$view->setQuery(['schemas' => ['status-schema']]);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->schemaMapper->method('find')->willReturn(
 			value: $this->createSchema(['status' => ['type' => 'string', 'enum' => ['todo', 'done']]])
 		);
@@ -819,7 +819,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: $presentation, actual: $result->getPresentation());
+		$this->assertSame($presentation, $result->getPresentation());
 	}//end testUpdatePersistsValidPresentation()
 
 	/**
@@ -829,13 +829,13 @@ class ViewServiceTest extends TestCase {
 	 */
 	public function testUpdateRejectsInvalidPresentation(): void {
 		$view = $this->createView(id: 1, owner: 'user1');
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->schemaMapper->method('find')->willReturn(
 			value: $this->createSchema(['title' => ['type' => 'string']])
 		);
 		$this->viewMapper->expects($this->never())->method('update');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->revise(
 			id: 1,
@@ -861,7 +861,7 @@ class ViewServiceTest extends TestCase {
 		$existingPresentation = ['viewType' => 'kanban', 'kanban' => ['groupByField' => 'status']];
 		$view = $this->createView(id: 1, owner: 'user1');
 		$view->setPresentation($existingPresentation);
-		$this->viewMapper->method('find')->willReturn(value: $view);
+		$this->viewMapper->method('find')->willReturn($view);
 		$this->viewMapper->method('update')->willReturnCallback(
 			function (View $v) {
 				return $v;
@@ -876,7 +876,7 @@ class ViewServiceTest extends TestCase {
 			)
 		);
 
-		$this->assertSame(expected: $existingPresentation, actual: $result->getPresentation());
+		$this->assertSame($existingPresentation, $result->getPresentation());
 	}//end testUpdateWithNullPresentationPreservesExisting()
 
 	/**
@@ -887,7 +887,7 @@ class ViewServiceTest extends TestCase {
 	public function testCreateRejectsUnknownViewType(): void {
 		$this->viewMapper->expects($this->never())->method('insert');
 
-		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectException(InvalidArgumentException::class);
 
 		$this->service->create(
 			new ViewEdit(

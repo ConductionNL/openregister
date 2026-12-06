@@ -48,7 +48,7 @@ class FavouriteServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->watchers = $this->createMock(originalClassName: WatcherService::class);
+		$this->watchers = $this->createMock(WatcherService::class);
 
 	}//end setUp()
 
@@ -77,7 +77,7 @@ class FavouriteServiceTest extends TestCase {
 		$object = new ObjectEntity();
 		$this->watchers->expects($this->once())->method('unwatch')->with($object)->willReturn(true);
 
-		$this->assertTrue(condition: (new FavouriteService($this->watchers))->unstar(object: $object));
+		$this->assertTrue((new FavouriteService($this->watchers))->unstar(object: $object));
 
 	}//end testUnstarIsAnUnfollow()
 }//end class

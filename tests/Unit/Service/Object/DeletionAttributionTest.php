@@ -60,23 +60,23 @@ final class DeletionAttributionTest extends TestCase {
 	 * @return DeletionAttribution
 	 */
 	private function attribution(?string $uid, string|\Throwable|null $org, ?DeletionWindowService $windows = null): DeletionAttribution {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$organisations = $this->createMock(originalClassName: OrganisationMapperInterface::class);
+		$organisations = $this->createMock(OrganisationMapperInterface::class);
 		if ($org instanceof \Throwable) {
 			$organisations->method('getActiveOrganisationWithFallback')->willThrowException($org);
 		} else {
 			$organisations->method('getActiveOrganisationWithFallback')->with($uid)->willReturn($org);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message): void {
 				$this->warnings[] = $message;
@@ -110,11 +110,11 @@ final class DeletionAttributionTest extends TestCase {
 		$data   = $this->attribution(uid: 'alice', org: 'org-1')->deletedMetadata(target: self::target());
 		$after  = new DateTimeImmutable('+1 second');
 
-		$this->assertSame(expected: ['deletedBy', 'deletedAt', 'objectId', 'organisation'], actual: array_keys($data));
-		$this->assertSame(expected: ['alice', 'obj-1', 'org-1'], actual: [$data['deletedBy'], $data['objectId'], $data['organisation']]);
+		$this->assertSame(['deletedBy', 'deletedAt', 'objectId', 'organisation'], array_keys($data));
+		$this->assertSame(['alice', 'obj-1', 'org-1'], [$data['deletedBy'], $data['objectId'], $data['organisation']]);
 		$stamped = DateTimeImmutable::createFromFormat(DateTime::ATOM, $data['deletedAt']);
-		$this->assertNotFalse(condition: $stamped);
-		$this->assertTrue(condition: $stamped >= $before && $stamped <= $after);
+		$this->assertNotFalse($stamped);
+		$this->assertTrue($stamped >= $before && $stamped <= $after);
 	}//end testTheMetadataNamesUserObjectAndOrganisation()
 
 	/**
@@ -125,8 +125,8 @@ final class DeletionAttributionTest extends TestCase {
 	public function testWithoutAUserTheDeleterIsSystem(): void {
 		$data = $this->attribution(uid: null, org: new RuntimeException('must not be asked'))->deletedMetadata(target: self::target());
 
-		$this->assertSame(expected: ['system', null], actual: [$data['deletedBy'], $data['organisation']]);
-		$this->assertSame(expected: [], actual: $this->warnings);
+		$this->assertSame(['system', null], [$data['deletedBy'], $data['organisation']]);
+		$this->assertSame([], $this->warnings);
 	}//end testWithoutAUserTheDeleterIsSystem()
 
 	/**
@@ -137,8 +137,8 @@ final class DeletionAttributionTest extends TestCase {
 	public function testAFailingOrganisationLookupIsLogged(): void {
 		$data = $this->attribution(uid: 'alice', org: new \Error('no database'))->deletedMetadata(target: self::target());
 
-		$this->assertSame(expected: ['alice', null], actual: [$data['deletedBy'], $data['organisation']]);
-		$this->assertSame(expected: ['[DeleteObject] Failed to get active organisation during delete'], actual: $this->warnings);
+		$this->assertSame(['alice', null], [$data['deletedBy'], $data['organisation']]);
+		$this->assertSame(['[DeleteObject] Failed to get active organisation during delete'], $this->warnings);
 	}//end testAFailingOrganisationLookupIsLogged()
 
 	/**
@@ -148,7 +148,7 @@ final class DeletionAttributionTest extends TestCase {
 	 */
 	public function testAWindowServiceAddsTheRecoveryWindow(): void {
 		$schema  = new Schema();
-		$windows = $this->createMock(originalClassName: DeletionWindowService::class);
+		$windows = $this->createMock(DeletionWindowService::class);
 		$seen    = [];
 		$windows->expects($this->once())->method('openWindow')->willReturnCallback(
 			function (?Schema $schema, ?DateTimeImmutable $deletedAt) use (&$seen): array {
@@ -159,9 +159,9 @@ final class DeletionAttributionTest extends TestCase {
 
 		$data = $this->attribution(uid: 'alice', org: 'org-1', windows: $windows)->deletedMetadata(target: self::target(schema: $schema));
 
-		$this->assertSame(expected: $schema, actual: $seen[0]);
-		$this->assertSame(expected: $data['deletedAt'], actual: $seen[1]->format(DateTime::ATOM));
-		$this->assertSame(expected: ['later', 30, 'org-1'], actual: [$data['destroyableFrom'], $data['retentionDays'], $data['organisation']]);
+		$this->assertSame($schema, $seen[0]);
+		$this->assertSame($data['deletedAt'], $seen[1]->format(DateTime::ATOM));
+		$this->assertSame(['later', 30, 'org-1'], [$data['destroyableFrom'], $data['retentionDays'], $data['organisation']]);
 	}//end testAWindowServiceAddsTheRecoveryWindow()
 
 	/**
@@ -170,9 +170,9 @@ final class DeletionAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheActingUser(): void {
-		$this->assertSame(expected: ['alice', 'org-1'], actual: $this->attribution(uid: 'alice', org: 'org-1')->actingUser());
-		$this->assertSame(expected: ['system', null], actual: $this->attribution(uid: null, org: null)->actingUser());
-		$this->assertSame(expected: ['alice', null], actual: $this->attribution(uid: 'alice', org: new RuntimeException('down'))->actingUser());
+		$this->assertSame(['alice', 'org-1'], $this->attribution(uid: 'alice', org: 'org-1')->actingUser());
+		$this->assertSame(['system', null], $this->attribution(uid: null, org: null)->actingUser());
+		$this->assertSame(['alice', null], $this->attribution(uid: 'alice', org: new RuntimeException('down'))->actingUser());
 	}//end testTheActingUser()
 
 	/**
@@ -181,7 +181,7 @@ final class DeletionAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutAWindowServiceThereIsNoRecoveryWindowEnd(): void {
-		$this->assertNull(actual: $this->attribution(uid: 'alice', org: null)->recoveryWindowEnd(schema: new Schema()));
+		$this->assertNull($this->attribution(uid: 'alice', org: null)->recoveryWindowEnd(schema: new Schema()));
 	}//end testWithoutAWindowServiceThereIsNoRecoveryWindowEnd()
 
 	/**
@@ -191,14 +191,14 @@ final class DeletionAttributionTest extends TestCase {
 	 */
 	public function testTheRecoveryWindowEndsWhereTheSchemasWindowSaysItIsDestroyable(): void {
 		$schema  = new Schema();
-		$windows = $this->createMock(originalClassName: DeletionWindowService::class);
+		$windows = $this->createMock(DeletionWindowService::class);
 		$windows->expects($this->once())->method('openWindow')
-			->with($schema, $this->isInstanceOf(className: DateTimeImmutable::class))
+			->with($schema, $this->isInstanceOf(DateTimeImmutable::class))
 			->willReturn(['destroyableFrom' => '2027-01-31T10:00:00+01:00']);
 
 		$end = $this->attribution(uid: 'alice', org: null, windows: $windows)->recoveryWindowEnd(schema: $schema);
 
-		$this->assertSame(expected: '2027-01-31T10:00:00+01:00', actual: $end?->format(DATE_ATOM));
+		$this->assertSame('2027-01-31T10:00:00+01:00', $end?->format(DATE_ATOM));
 	}//end testTheRecoveryWindowEndsWhereTheSchemasWindowSaysItIsDestroyable()
 
 	/**
@@ -208,10 +208,10 @@ final class DeletionAttributionTest extends TestCase {
 	 */
 	public function testAWindowWithoutAReadableEndHasNoRecoveryWindowEnd(): void {
 		foreach ([[], ['destroyableFrom' => 'next week'], ['destroyableFrom' => null]] as $window) {
-			$windows = $this->createMock(originalClassName: DeletionWindowService::class);
+			$windows = $this->createMock(DeletionWindowService::class);
 			$windows->method('openWindow')->willReturn($window);
 
-			$this->assertNull(actual: $this->attribution(uid: 'alice', org: null, windows: $windows)->recoveryWindowEnd(schema: null));
+			$this->assertNull($this->attribution(uid: 'alice', org: null, windows: $windows)->recoveryWindowEnd(schema: null));
 		}
 	}//end testAWindowWithoutAReadableEndHasNoRecoveryWindowEnd()
 }//end class

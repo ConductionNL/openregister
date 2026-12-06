@@ -157,14 +157,14 @@ class DocumentStoreTest extends TestCase {
 	 */
 	public function testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo(): void {
 		foreach ([true, false] as $done) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(IAppConfig::class);
 			$config->expects($this->once())->method('getValueBool')
 				->with('openregister', DocumentStore::MOVE_DONE_KEY, false)
 				->willReturn($done);
 
-			$store = new DocumentStore(appConfig: $config, rootFolder: $this->createMock(originalClassName: IRootFolder::class));
+			$store = new DocumentStore(appConfig: $config, rootFolder: $this->createMock(IRootFolder::class));
 
-			$this->assertSame(expected: $done, actual: $store->movedIntoTheAccount());
+			$this->assertSame($done, $store->movedIntoTheAccount());
 		}
 	}//end testTheMoveIntoTheAccountIsDoneOnlyWhenItsFlagSaysSo()
 }//end class

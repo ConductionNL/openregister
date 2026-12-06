@@ -129,8 +129,8 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testTheClassImplementsItsInterface(string $class): void {
 		$contract = self::CLASSES[$class][0];
-		$this->assertTrue(condition: (interface_exists($contract) || class_exists($contract)), message: $contract . ' exists');
-		$this->assertTrue(condition: is_a($class, $contract, true), message: $class . ' is a ' . $contract);
+		$this->assertTrue((interface_exists($contract) || class_exists($contract)), $contract . ' exists');
+		$this->assertTrue(is_a($class, $contract, true), $class . ' is a ' . $contract);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -144,12 +144,12 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		[$contract, $registrar] = self::CLASSES[$class];
 		if (isset(self::BOUND_BY_ITS_AREA[$class]) === false) {
-			$this->assertSame(expected: explode('\\', $class)[2], actual: explode('\\', (string) $registrar)[2], message: 'Bound in its own component');
+			$this->assertSame(explode('\\', $class)[2], explode('\\', (string) $registrar)[2], 'Bound in its own component');
 		}
 
 		$bindings = constant($registrar . '::BINDINGS');
-		$this->assertArrayHasKey(key: $contract, array: $bindings);
-		$this->assertSame(expected: $class, actual: $bindings[$contract]);
+		$this->assertArrayHasKey($contract, $bindings);
+		$this->assertSame($class, $bindings[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**
@@ -168,7 +168,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: (self::KEPT_CALLERS[$class] ?? []), actual: $naming, message: 'Type against ' . self::CLASSES[$class][0] . ' instead.');
+		$this->assertSame((self::KEPT_CALLERS[$class] ?? []), $naming, 'Type against ' . self::CLASSES[$class][0] . ' instead.');
 	}//end testNoOutsideFileNamesTheClass()
 
 	/**
@@ -193,7 +193,7 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('factories')]
 	public function testTheFactoryBuildsTheClass(callable $build, string $class): void {
-		$this->assertInstanceOf(expected: $class, actual: $build($this));
+		$this->assertInstanceOf($class, $build($this));
 	}//end testTheFactoryBuildsTheClass()
 
 	/**

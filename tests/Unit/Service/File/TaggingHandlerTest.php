@@ -67,9 +67,9 @@ class TaggingHandlerTest extends TestCase {
 			systemTagMapper: $this->tagMapper,
 			logger: $this->logger,
 			caller: new TagCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				systemTagManager: $this->tagManager,
-				fileAccount: $this->createMock(originalClassName: FileOwnershipHandlerInterface::class)
+				fileAccount: $this->createMock(FileOwnershipHandlerInterface::class)
 			)
 		);
 	}//end setUp()

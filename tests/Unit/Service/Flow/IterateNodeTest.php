@@ -69,13 +69,13 @@ final class IterateNodeTest extends TestCase {
 			static fn (array $step, array $items, array $context): array => $dispatch($step, $items, $context)
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($dispatcher);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new IterateNode(new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(originalClassName: IURLGenerator::class)), $container);
+		return new IterateNode(new FlowNodePresentation(l10n: $l10n, urls: $this->createMock(IURLGenerator::class)), $container);
 	}
 
 	/**
@@ -107,9 +107,9 @@ final class IterateNodeTest extends TestCase {
 			context: []
 		));
 
-		$this->assertSame(expected: 4, actual: $sourceCalls, message: 'the source is asked once more than it produced, and the empty answer ends it');
-		$this->assertSame(expected: 3, actual: $bodyCalls, message: 'the body runs once per productive iteration and not on the empty one');
-		$this->assertCount(expectedCount: 3, haystack: $out, message: 'every iteration contributes its items to the result');
+		$this->assertSame(4, $sourceCalls, 'the source is asked once more than it produced, and the empty answer ends it');
+		$this->assertSame(3, $bodyCalls, 'the body runs once per productive iteration and not on the empty one');
+		$this->assertCount(3, $out, 'every iteration contributes its items to the result');
 	}
 
 	/**
@@ -135,7 +135,7 @@ final class IterateNodeTest extends TestCase {
 			context: []
 		));
 
-		$this->assertSame(expected: [[0, true], [1, false], [2, false]], actual: $seen);
+		$this->assertSame([[0, true], [1, false], [2, false]], $seen);
 	}
 
 	/**
@@ -149,8 +149,8 @@ final class IterateNodeTest extends TestCase {
 			static fn (array $step, array $items, array $context): array => [FlowItems::item(json: [])]
 		);
 
-		$this->expectException(exception: RuntimeException::class);
-		$this->expectExceptionMessageMatches(regularExpression: '/did not finish within 3 iterations/');
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessageMatches('/did not finish within 3 iterations/');
 
 		$node->execute(new FlowNodeCall(
 			items: [],
@@ -176,7 +176,7 @@ final class IterateNodeTest extends TestCase {
 			context: []
 		));
 
-		$this->assertCount(expectedCount: 4, haystack: $out, message: 'exactly maxIterations iterations ran, and none of them failed the run');
+		$this->assertCount(4, $out, 'exactly maxIterations iterations ran, and none of them failed the run');
 	}
 
 	/**
@@ -206,7 +206,7 @@ final class IterateNodeTest extends TestCase {
 			context: []
 		));
 
-		$this->assertSame(expected: ['first', 'second', 'third'], actual: $order);
+		$this->assertSame(['first', 'second', 'third'], $order);
 	}
 
 }//end class

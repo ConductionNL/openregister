@@ -428,10 +428,10 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 			]
 		);
 
-		$this->assertSame(expected: 110 + 111 + 210 + 312, actual: $answers[0]['total']);
-		$this->assertSame(expected: 110 + 111, actual: $answers[1]['total']);
-		$this->assertSame(expected: 110, actual: $answers[2]['total']);
-		$this->assertSame(expected: ['1_10', '1_11', '2_10', '3_12'], actual: $this->countedPairs());
+		$this->assertSame(110 + 111 + 210 + 312, $answers[0]['total']);
+		$this->assertSame(110 + 111, $answers[1]['total']);
+		$this->assertSame(110, $answers[2]['total']);
+		$this->assertSame(['1_10', '1_11', '2_10', '3_12'], $this->countedPairs());
 	}//end testAPairIsCountedOnceInsideTheWindow()
 
 	/**
@@ -446,7 +446,7 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 		$handler->getStatistics(scope: new StatisticsScope(registerId: 2));
 		$handler->getStatistics(scope: new StatisticsScope(registerId: 2));
 
-		$this->assertSame(expected: ['2_10', '2_10', '2_10'], actual: $this->countedPairs());
+		$this->assertSame(['2_10', '2_10', '2_10'], $this->countedPairs());
 	}//end testCountsDoNotOutliveTheWindow()
 
 	/**
@@ -464,7 +464,7 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 				$handler->getStatistics(scope: new StatisticsScope(registerId: 3));
 			}
 		);
-		$this->assertSame(expected: ['3_12'], actual: $this->countedPairs());
+		$this->assertSame(['3_12'], $this->countedPairs());
 
 		try {
 			$handler->rememberPairCounts(
@@ -472,12 +472,12 @@ class MagicStatisticsHandlerGoldenTest extends TestCase {
 					throw new Exception('boom');
 				}
 			);
-			$this->fail(message: 'the work\'s exception must reach the caller.');
+			$this->fail('the work\'s exception must reach the caller.');
 		} catch (Exception $e) {
-			$this->assertSame(expected: 'boom', actual: $e->getMessage());
+			$this->assertSame('boom', $e->getMessage());
 		}
 
 		$handler->getStatistics(scope: new StatisticsScope(registerId: 3));
-		$this->assertSame(expected: ['3_12', '3_12'], actual: $this->countedPairs(), message: 'the window closed with the throw.');
+		$this->assertSame(['3_12', '3_12'], $this->countedPairs(), 'the window closed with the throw.');
 	}//end testANestedWindowSharesTheOuterOneAndAThrowCloses()
 }//end class

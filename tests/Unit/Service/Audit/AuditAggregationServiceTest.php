@@ -38,7 +38,7 @@ final class AuditAggregationServiceTest extends TestCase {
 	 * @return AuditAggregationService The service.
 	 */
 	private function service(int $stored = 0): AuditAggregationService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturn($stored);
 
 		return new AuditAggregationService($config);

@@ -110,15 +110,15 @@ class EmailServiceTest extends TestCase {
 		$this->emailLinkMapper->method('findByObjectAndMessage')->willReturn(null);
 		$this->userSession->method('getUser')->willReturn($this->createUser(uid: 'pieter'));
 
-		$expr = $this->createMock(originalClassName: \OCP\DB\QueryBuilder\IExpressionBuilder::class);
-		$qb = $this->createMock(originalClassName: \OCP\DB\QueryBuilder\IQueryBuilder::class);
+		$expr = $this->createMock(\OCP\DB\QueryBuilder\IExpressionBuilder::class);
+		$qb = $this->createMock(\OCP\DB\QueryBuilder\IQueryBuilder::class);
 		foreach (['select', 'addSelect', 'from', 'leftJoin', 'where', 'andWhere', 'setMaxResults'] as $fluent) {
 			$qb->method($fluent)->willReturnSelf();
 		}
 		$qb->method('expr')->willReturn($expr);
-		$qb->method('createFunction')->willReturn($this->createMock(originalClassName: \OCP\DB\QueryBuilder\IQueryFunction::class));
+		$qb->method('createFunction')->willReturn($this->createMock(\OCP\DB\QueryBuilder\IQueryFunction::class));
 		$qb->method('getSQL')->willReturn('');
-		$result = $this->createMock(originalClassName: \OCP\DB\IResult::class);
+		$result = $this->createMock(\OCP\DB\IResult::class);
 		$result->method('fetch')->willReturn([
 			'uid' => '44', 'subject' => 'Aanvulling op Woo-verzoek', 'sent_at' => 1760512500,
 			'sender_email' => 'sanne.devries@zuiddrecht.example', 'sender_label' => 'Sanne de Vries',
@@ -130,9 +130,9 @@ class EmailServiceTest extends TestCase {
 
 		$link = $this->service->linkEmail(new EmailLinkRequest(objectUuid: 'abc-123', registerId: 5, mailAccountId: 4, mailMessageId: 44));
 
-		$this->assertSame(expected: 'sanne.devries@zuiddrecht.example', actual: $link->getSender());
-		$this->assertSame(expected: 'Sanne de Vries', actual: $link->getSenderName());
-		$this->assertSame(expected: '<a1@zuiddrecht.example>', actual: $link->getRfcMessageId());
+		$this->assertSame('sanne.devries@zuiddrecht.example', $link->getSender());
+		$this->assertSame('Sanne de Vries', $link->getSenderName());
+		$this->assertSame('<a1@zuiddrecht.example>', $link->getRfcMessageId());
 	}
 
 	/**

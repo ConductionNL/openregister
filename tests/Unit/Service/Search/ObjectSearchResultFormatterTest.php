@@ -586,10 +586,10 @@ class ObjectSearchResultFormatterTest extends TestCase {
 
 		$url = $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]], fileId: 70);
 
-		$this->assertSame(expected: '/apps/filinq/my-documents?file=70', actual: $url);
+		$this->assertSame('/apps/filinq/my-documents?file=70', $url);
 		$this->assertSame(
-			expected: [[3, 12, ['fileId' => 70, 'objectUuid' => 'dos-1', 'register' => 3, 'schema' => 12]]],
-			actual: $asked
+			[[3, 12, ['fileId' => 70, 'objectUuid' => 'dos-1', 'register' => 3, 'schema' => 12]]],
+			$asked
 		);
 	}//end testFileUrlIsTheOwningAppsFileRoute()
 
@@ -614,10 +614,10 @@ class ObjectSearchResultFormatterTest extends TestCase {
 		);
 		$owner = ['@self' => ['id' => 'dos-1', 'register' => 3, 'schema' => 12]];
 
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 7));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 8));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 9));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: $owner, fileId: 0));
-		$this->assertNull(actual: $this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1']], fileId: 7));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 7));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 8));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 9));
+		$this->assertNull($this->formatter->fileUrl(owner: $owner, fileId: 0));
+		$this->assertNull($this->formatter->fileUrl(owner: ['@self' => ['id' => 'dos-1']], fileId: 7));
 	}//end testFileUrlIsNullWhenNoUsableRouteExists()
 }//end class

@@ -63,6 +63,7 @@ class DataProvidersAreAttributesTest extends TestCase {
 		}
 
 		sort($found);
-		$this->assertSame(expected: [], actual: $found, message: 'Use #[DataProvider(...)] instead of a docblock tag in: '.implode('; ', $found));
+		// Positional: PHPUnit's API is @no-named-arguments.
+		$this->assertSame([], $found, 'Use #[DataProvider(...)] instead of a docblock tag in: '.implode('; ', $found));
 	}//end testNoUnitTestDeclaresDataInItsDocblock()
 }//end class

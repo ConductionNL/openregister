@@ -53,7 +53,7 @@ final class EmlThreadHeadersTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->parser = new EmlParser(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->parser = new EmlParser(logger: $this->createMock(LoggerInterface::class));
 	}//end setUp()
 
 	/**
@@ -82,8 +82,8 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: 'a1@gemeente.nl', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: ['a0@gemeente.nl', 'a1@gemeente.nl'], actual: $structure->headers['references']);
+		$this->assertSame('a1@gemeente.nl', $structure->headers['inReplyTo']);
+		$this->assertSame(['a0@gemeente.nl', 'a1@gemeente.nl'], $structure->headers['references']);
 	}//end testInReplyToAndReferencesAreRead()
 
 	/**
@@ -100,8 +100,8 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: 'a1@gemeente.nl', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: ['a1@gemeente.nl'], actual: $structure->headers['references']);
+		$this->assertSame('a1@gemeente.nl', $structure->headers['inReplyTo']);
+		$this->assertSame(['a1@gemeente.nl'], $structure->headers['references']);
 	}//end testHeaderNamesAreCaseInsensitive()
 
 	/**
@@ -117,7 +117,7 @@ final class EmlThreadHeadersTest extends TestCase {
 
 		$structure = $this->structureFrom(eml: $eml);
 
-		$this->assertSame(expected: '', actual: $structure->headers['inReplyTo']);
-		$this->assertSame(expected: [], actual: $structure->headers['references']);
+		$this->assertSame('', $structure->headers['inReplyTo']);
+		$this->assertSame([], $structure->headers['references']);
 	}//end testAFirstMessageHasNoThreadHeaders()
 }//end class

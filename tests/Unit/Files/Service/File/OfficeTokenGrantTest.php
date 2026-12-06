@@ -43,7 +43,7 @@ class OfficeTokenGrantTest extends TestCase {
 	 * @return OfficeTokenGrant
 	 */
 	private function grant(string $displayName, bool $writable = true): OfficeTokenGrant {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(File::class);
 		$file->method('getId')->willReturn(4711);
 
 		return new OfficeTokenGrant(
@@ -58,7 +58,7 @@ class OfficeTokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFileIdIsStoredAsAString(): void {
-		$this->assertSame(expected: '4711', actual: $this->grant(displayName: 'Jan de Vries')->fileId());
+		$this->assertSame('4711', $this->grant(displayName: 'Jan de Vries')->fileId());
 	}//end testTheFileIdIsStoredAsAString()
 
 	/**
@@ -67,7 +67,7 @@ class OfficeTokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEditorIsShownUnderTheirDisplayName(): void {
-		$this->assertSame(expected: 'Jan de Vries', actual: $this->grant(displayName: 'Jan de Vries')->guestName());
+		$this->assertSame('Jan de Vries', $this->grant(displayName: 'Jan de Vries')->guestName());
 	}//end testTheEditorIsShownUnderTheirDisplayName()
 
 	/**
@@ -76,7 +76,7 @@ class OfficeTokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutADisplayNameTheUidIsShown(): void {
-		$this->assertSame(expected: 'j.devries', actual: $this->grant(displayName: '')->guestName());
+		$this->assertSame('j.devries', $this->grant(displayName: '')->guestName());
 	}//end testWithoutADisplayNameTheUidIsShown()
 
 	/**
@@ -85,7 +85,7 @@ class OfficeTokenGrantTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWriteRightIsTheGrantsOwn(): void {
-		$this->assertFalse(condition: $this->grant(displayName: 'Jan de Vries', writable: false)->writable);
-		$this->assertTrue(condition: $this->grant(displayName: 'Jan de Vries', writable: false)->request->canWrite);
+		$this->assertFalse($this->grant(displayName: 'Jan de Vries', writable: false)->writable);
+		$this->assertTrue($this->grant(displayName: 'Jan de Vries', writable: false)->request->canWrite);
 	}//end testTheWriteRightIsTheGrantsOwn()
 }//end class

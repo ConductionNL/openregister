@@ -72,7 +72,7 @@ class PdfMetadataSanitizerTest extends TestCase {
 			$this->markTestSkipped('ddn/sapp (PDFDoc) is not installed in this environment.');
 		}
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->sanitizer = new PdfMetadataSanitizer(logger: $this->logger);
 	}//end setUp()
 
@@ -200,39 +200,39 @@ class PdfMetadataSanitizerTest extends TestCase {
 		);
 
 		$doc = PDFDoc::from_string(buffer: $pdf);
-		$this->assertNotFalse(condition: $doc, message: 'SAPP failed to load synthesised fixture');
+		$this->assertNotFalse($doc, 'SAPP failed to load synthesised fixture');
 
 		$diagnostic = $this->sanitizer->sanitize(doc: $doc);
 
-		$this->assertSame(expected: 5, actual: $diagnostic['info_fields_stripped']);
+		$this->assertSame(5, $diagnostic['info_fields_stripped']);
 
 		// Re-serialise and inspect the bytes. `to_pdf_file_s()` returns
 		// the raw byte string; `to_pdf_file_b()` returns a Buffer whose
 		// __toString() emits a debug-dump (NOT the raw bytes), so the
 		// string sibling is the safe choice.
 		$output = $doc->to_pdf_file_s(rebuild: true);
-		$this->assertNotFalse(condition: $output, message: 'SAPP returned false on serialise');
-		$this->assertNotSame(expected: '', actual: $output, message: 'SAPP returned empty output');
+		$this->assertNotFalse($output, 'SAPP returned false on serialise');
+		$this->assertNotSame('', $output, 'SAPP returned empty output');
 
 		foreach (['Title', 'Author', 'Subject', 'Keywords', 'Creator'] as $stripField) {
 			$value = self::readInfoField(pdfBytes: $output, field: $stripField);
 			$this->assertSame(
-				expected: '[REDACTED]',
-				actual: $value,
-				message: "Field /$stripField not stripped"
+				'[REDACTED]',
+				$value,
+				"Field /$stripField not stripped"
 			);
 		}
 
 		foreach (['Producer', 'CreationDate', 'ModDate'] as $preservedField) {
 			$value = self::readInfoField(pdfBytes: $output, field: $preservedField);
 			$this->assertNotSame(
-				expected: '[REDACTED]',
-				actual: $value,
-				message: "Provenance field /$preservedField was incorrectly stripped"
+				'[REDACTED]',
+				$value,
+				"Provenance field /$preservedField was incorrectly stripped"
 			);
 			$this->assertNotNull(
-				actual: $value,
-				message: "Provenance field /$preservedField went missing"
+				$value,
+				"Provenance field /$preservedField went missing"
 			);
 		}
 	}//end testSanitizeStripsPiiInfoFields()
@@ -251,8 +251,8 @@ class PdfMetadataSanitizerTest extends TestCase {
 		$doc = PDFDoc::from_string(buffer: $pdf);
 		$diagnostic = $this->sanitizer->sanitize(doc: $doc);
 
-		$this->assertSame(expected: 0, actual: $diagnostic['info_fields_stripped']);
-		$this->assertFalse(condition: $diagnostic['xmp_stripped']);
+		$this->assertSame(0, $diagnostic['info_fields_stripped']);
+		$this->assertFalse($diagnostic['xmp_stripped']);
 	}//end testSanitizeHandlesMissingInfoGracefully()
 
 	/**
@@ -284,34 +284,34 @@ class PdfMetadataSanitizerTest extends TestCase {
 		$doc = PDFDoc::from_string(buffer: $pdf);
 		$diagnostic = $this->sanitizer->sanitize(doc: $doc);
 
-		$this->assertTrue(condition: $diagnostic['xmp_stripped'], message: 'XMP was not mutated');
+		$this->assertTrue($diagnostic['xmp_stripped'], 'XMP was not mutated');
 
 		$output = $doc->to_pdf_file_s(rebuild: true);
-		$this->assertNotFalse(condition: $output, message: 'SAPP returned false on serialise');
+		$this->assertNotFalse($output, 'SAPP returned false on serialise');
 
 		// Stripped namespaces' elements MUST contain the sentinel body
 		// (dc:, xmp:, and pdf: per INFO_FIELDS_TO_STRIP / XMP_NAMESPACES_TO_STRIP).
 		$this->assertMatchesRegularExpression(
-			pattern: '#<dc:title[^>]*>\[REDACTED\]</dc:title>#',
-			string: $output,
-			message: 'dc:title body not stripped'
+			'#<dc:title[^>]*>\[REDACTED\]</dc:title>#',
+			$output,
+			'dc:title body not stripped'
 		);
 		$this->assertMatchesRegularExpression(
-			pattern: '#<xmp:CreatorTool[^>]*>\[REDACTED\]</xmp:CreatorTool>#',
-			string: $output,
-			message: 'xmp:CreatorTool body not stripped'
+			'#<xmp:CreatorTool[^>]*>\[REDACTED\]</xmp:CreatorTool>#',
+			$output,
+			'xmp:CreatorTool body not stripped'
 		);
 		$this->assertMatchesRegularExpression(
-			pattern: '#<pdf:Producer[^>]*>\[REDACTED\]</pdf:Producer>#',
-			string: $output,
-			message: 'pdf:Producer body not stripped'
+			'#<pdf:Producer[^>]*>\[REDACTED\]</pdf:Producer>#',
+			$output,
+			'pdf:Producer body not stripped'
 		);
 
 		// Custom namespace MUST be preserved.
 		$this->assertStringContainsString(
-			needle: '<wcm:caseId>WCM-2026-12345</wcm:caseId>',
-			haystack: $output,
-			message: 'Custom namespace element was incorrectly stripped'
+			'<wcm:caseId>WCM-2026-12345</wcm:caseId>',
+			$output,
+			'Custom namespace element was incorrectly stripped'
 		);
 	}//end testSanitizeXmpStripsKnownNamespacesAndPreservesCustom()
 }//end class

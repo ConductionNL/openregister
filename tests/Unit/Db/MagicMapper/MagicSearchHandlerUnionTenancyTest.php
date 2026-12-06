@@ -86,7 +86,7 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 		bool $conditionalBypass = false,
 		bool $holdsGrants = false,
 	): MagicSearchHandler {
-		$connection = $this->createMock(originalClassName: IDBConnection::class);
+		$connection = $this->createMock(IDBConnection::class);
 		// Quoting is the database's job; here it only has to be visible, so the
 		// assertions can read the uuid that reached the SQL rather than the one
 		// the test handed in.
@@ -94,30 +94,30 @@ final class MagicSearchHandlerUnionTenancyTest extends TestCase {
 			static fn ($value): string => "'" . (string)$value . "'"
 		);
 
-		$queryBuilder = $this->createMock(originalClassName: IQueryBuilder::class);
+		$queryBuilder = $this->createMock(IQueryBuilder::class);
 		$queryBuilder->method('getConnection')->willReturn($connection);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($queryBuilder);
 		$db->method('getDatabasePlatform')->willReturn(new MySQLPlatform());
 
-		$rbac = $this->createMock(originalClassName: MagicRbacHandler::class);
+		$rbac = $this->createMock(MagicRbacHandler::class);
 		$rbac->method('buildRbacConditionsSql')->willReturn(['bypass' => true, 'conditions' => []]);
 		$rbac->method('hasConditionalRulesBypassingMultitenancy')->willReturn($conditionalBypass);
 		$rbac->method('currentCallerHoldsObjectGrants')->willReturn($holdsGrants);
 		$rbac->method('publicReadLiftsOrganisationFilter')->willReturn(true);
 
-		$organisation = $this->createMock(originalClassName: MagicOrganizationHandler::class);
+		$organisation = $this->createMock(MagicOrganizationHandler::class);
 		$organisation->method('resolveOrganizationScope')->willReturn($scope);
 		$organisation->method('isAdminOverrideEnabled')->willReturn(false);
 
 		return new MagicSearchHandler(
 			$db,
-			$this->createMock(originalClassName: LoggerInterface::class),
+			$this->createMock(LoggerInterface::class),
 			$rbac,
 			$organisation,
-			$this->createMock(originalClassName: SchemaTypeConverter::class),
-			$this->createMock(originalClassName: DateTimeNormalizer::class),
+			$this->createMock(SchemaTypeConverter::class),
+			$this->createMock(DateTimeNormalizer::class),
 			relatedRows: $this->createMock(RelatedRowQueryApplier::class)
 		);
 	}//end handler()

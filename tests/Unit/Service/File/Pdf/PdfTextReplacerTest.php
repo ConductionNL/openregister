@@ -77,7 +77,7 @@ class PdfTextReplacerTest extends TestCase {
 			$this->markTestSkipped('ddn/sapp (PDFDoc) is not installed in this environment.');
 		}
 
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->replacer = new PdfTextReplacer(logger: $this->logger);
 	}//end setUp()
 
@@ -228,15 +228,15 @@ class PdfTextReplacerTest extends TestCase {
 		)->bytes;
 
 		// Output MUST be a valid PDF (starts with %PDF-, ends with %%EOF).
-		$this->assertStringStartsWith(prefix: '%PDF-', string: $output);
-		$this->assertStringEndsWith(suffix: "%%EOF\n", string: $output);
+		$this->assertStringStartsWith('%PDF-', $output);
+		$this->assertStringEndsWith("%%EOF\n", $output);
 
 		// Re-extract and assert the placeholder is present and the original
 		// entity text is gone.
 		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $output);
 
-		$this->assertStringContainsString(needle: '[PERSON: 1]', haystack: $extracted);
-		$this->assertStringNotContainsString(needle: 'Jan Jansen', haystack: $extracted);
+		$this->assertStringContainsString('[PERSON: 1]', $extracted);
+		$this->assertStringNotContainsString('Jan Jansen', $extracted);
 	}//end testReplaceInPdfHappyPath()
 
 	/**
@@ -248,7 +248,7 @@ class PdfTextReplacerTest extends TestCase {
 		$pdf = self::buildFixture(bodyText: 'Aanvraag van Jan Jansen voor het loket.');
 		$output = $this->replacer->replaceInPdf(pdfBytes: $pdf, plan: new RedactionPlan(substitutions: [], strict: false))->bytes;
 
-		$this->assertSame(expected: $pdf, actual: $output);
+		$this->assertSame($pdf, $output);
 	}//end testReplaceInPdfEmptySubstitutionsIsNoOp()
 
 	/**
@@ -263,10 +263,10 @@ class PdfTextReplacerTest extends TestCase {
 
 		$this->logger
 			->expects(matcher: self::once())
-			->method(constraint: 'warning')
+			->method('warning')
 			->with(
 				self::matchesRegularExpression('/Partial anonymisation/i'),
-				self::callback(callback: function (array $context): bool {
+				self::callback(function (array $context): bool {
 					// PII redaction: context MUST NOT contain the actual entity text.
 					if (strpos((string)json_encode($context), 'Jansen') !== false) {
 						return false;
@@ -301,7 +301,7 @@ class PdfTextReplacerTest extends TestCase {
 		);
 
 		// The unredacted needle is reported back (no exception thrown).
-		self::assertContains(needle: 'Jansen', haystack: $residuals);
+		self::assertContains('Jansen', $residuals);
 	}//end testValidateOutputReturnsResidualsWhenStrict()
 
 	/**
@@ -319,14 +319,14 @@ class PdfTextReplacerTest extends TestCase {
 				output: new SerialisedPdf(bytes: $unreadable),
 				plan: new RedactionPlan(substitutions: ['Jan Jansen' => '[PERSON: 1]'], strict: true)
 			);
-			self::fail(message: 'A strict run must refuse an output it cannot re-read.');
+			self::fail('A strict run must refuse an output it cannot re-read.');
 		} catch (PdfAnonymisationException $e) {
-			self::assertSame(expected: PdfAnonymisationException::REASON_VALIDATION_FAILED, actual: $e->getReason());
+			self::assertSame(PdfAnonymisationException::REASON_VALIDATION_FAILED, $e->getReason());
 			self::assertSame(
-				expected: ['stage' => 'validate.extract', 'output_bytes' => strlen($unreadable)],
-				actual: $e->getDiagnostic()
+				['stage' => 'validate.extract', 'output_bytes' => strlen($unreadable)],
+				$e->getDiagnostic()
 			);
-			self::assertStringNotContainsString(needle: 'Jansen', haystack: $e->getMessage());
+			self::assertStringNotContainsString('Jansen', $e->getMessage());
 		}
 	}//end testValidateOutputRefusesUnreadableOutputWhenStrict()
 
@@ -338,10 +338,10 @@ class PdfTextReplacerTest extends TestCase {
 	public function testValidateOutputSkipsUnreadableOutputWhenLenient(): void {
 		$this->logger
 			->expects(matcher: self::once())
-			->method(constraint: 'warning')
+			->method('warning')
 			->with(
-				self::matchesRegularExpression(pattern: '/re-extraction skipped/i'),
-				self::callback(callback: static function (array $context): bool {
+				self::matchesRegularExpression('/re-extraction skipped/i'),
+				self::callback(static function (array $context): bool {
 					return strpos((string)json_encode($context), 'Jansen') === false
 						&& ($context['stage'] ?? null) === 'validate.extract';
 				})
@@ -352,7 +352,7 @@ class PdfTextReplacerTest extends TestCase {
 			plan: new RedactionPlan(substitutions: ['Jan Jansen' => '[PERSON: 1]'], strict: false)
 		);
 
-		self::assertSame(expected: [], actual: $residuals);
+		self::assertSame([], $residuals);
 	}//end testValidateOutputSkipsUnreadableOutputWhenLenient()
 
 	/**
@@ -370,7 +370,7 @@ class PdfTextReplacerTest extends TestCase {
 			plan: new RedactionPlan(substitutions: ['Jan Jansen' => '[PERSON: 1]'], strict: false)
 		);
 
-		self::assertSame(expected: [], actual: $residuals);
+		self::assertSame([], $residuals);
 	}//end testValidateOutputPassesWhenClean()
 
 	/**
@@ -384,8 +384,8 @@ class PdfTextReplacerTest extends TestCase {
 		$expected = 'Aanvraag van [PERSON: 1] voor het loket.';
 
 		$this->assertSame(
-			expected: $expected,
-			actual: PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
+			$expected,
+			PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
 		);
 	}//end testCollapseAdjacentDuplicates()
 
@@ -404,8 +404,8 @@ class PdfTextReplacerTest extends TestCase {
 		$expected = 'Mr [PERSON: 1] said hi.';
 
 		$this->assertSame(
-			expected: $expected,
-			actual: PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
+			$expected,
+			PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
 		);
 	}//end testCollapseAdjacentDuplicatesHandlesVariedSeparators()
 
@@ -417,8 +417,8 @@ class PdfTextReplacerTest extends TestCase {
 	public function testCollapseAdjacentDuplicatesLeavesDifferentPlaceholdersAlone(): void {
 		$input = 'Both [PERSON: 1] [PERSON: 2] attended.';
 		$this->assertSame(
-			expected: $input,
-			actual: PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
+			$input,
+			PdfTextReplacer::collapseAdjacentDuplicatePlaceholders(text: $input)
 		);
 	}//end testCollapseAdjacentDuplicatesLeavesDifferentPlaceholdersAlone()
 
@@ -487,7 +487,7 @@ class PdfTextReplacerTest extends TestCase {
 		// via the isTagged()-after signal alone — pinning the "StructTreeRoot
 		// survived" leg of the conservative rule independently of the count
 		// leg (design.md D1's third gate condition).
-		$inspector = $this->createMock(originalClassName: PdfStructureInspector::class);
+		$inspector = $this->createMock(PdfStructureInspector::class);
 		$inspector->expects(self::exactly(2))
 			->method('countStructElements')
 			->willReturn(3);
@@ -616,9 +616,9 @@ class PdfTextReplacerTest extends TestCase {
 			plan: new RedactionPlan(substitutions: ['SAPP' => '[PERSON: 1]'], strict: true)
 		);
 
-		self::assertSame(expected: [], actual: $result->residualEntities);
+		self::assertSame([], $result->residualEntities);
 		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $result->bytes);
-		self::assertStringNotContainsString(needle: 'SAPP', haystack: $extracted);
+		self::assertStringNotContainsString('SAPP', $extracted);
 	}//end testReplaceInWordStyleFixture()
 
 	/**
@@ -644,9 +644,9 @@ class PdfTextReplacerTest extends TestCase {
 			)
 		);
 
-		self::assertSame(expected: [], actual: $result->residualEntities);
+		self::assertSame([], $result->residualEntities);
 		$extracted = (new PdfExtractor(logger: $this->logger))->extractText(pdfBytes: $result->bytes);
-		self::assertStringNotContainsString(needle: 'woo.contact@zuiddrecht.example', haystack: $extracted);
-		self::assertStringNotContainsString(needle: '06-12345678', haystack: $extracted);
+		self::assertStringNotContainsString('woo.contact@zuiddrecht.example', $extracted);
+		self::assertStringNotContainsString('06-12345678', $extracted);
 	}//end testReplaceInLibreOfficeFixture()
 }//end class

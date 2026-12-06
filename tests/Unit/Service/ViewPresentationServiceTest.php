@@ -54,9 +54,9 @@ class ViewPresentationServiceTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(originalClassName: SchemaMapper::class);
-		$this->objectService = $this->createMock(originalClassName: ObjectService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->schemaMapper = $this->createMock(SchemaMapper::class);
+		$this->objectService = $this->createMock(ObjectService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,
@@ -117,7 +117,7 @@ class ViewPresentationServiceTest extends TestCase {
 			['viewType' => 'kanban', 'kanban' => ['groupByField' => 'citizenServiceNumber']],
 			['registers' => [1], 'schemas' => [2]]
 		);
-		$propertyRbac = $this->createMock(originalClassName: PropertyRbacHandler::class);
+		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 		$service = new ViewPresentationService(
 			schemaMapper: $this->schemaMapper,

@@ -78,25 +78,25 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 	 * @return CommentNoteObjectSourceProvider The provider under test.
 	 */
 	private function provider(array $comments, array $objects = [], bool $loggedIn = true, bool $dbFails = false): CommentNoteObjectSourceProvider {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isInstalled')->willReturnCallback(fn (string $app): bool => $app === 'comments');
 
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$user = null;
 		if ($loggedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('wouter.dijkstra');
 		}
 
 		$userSession->method('getUser')->willReturn($user);
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('eq')->willReturn('1 = 1');
 
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn($comments);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		foreach (['select', 'from', 'where', 'andWhere', 'orderBy', 'addOrderBy', 'setMaxResults'] as $method) {
 			$qb->method($method)->willReturnSelf();
 		}
@@ -115,10 +115,10 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 			});
 		}
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$reader = $this->createMock(originalClassName: MagicCrossTableReaderInterface::class);
+		$reader = $this->createMock(MagicCrossTableReaderInterface::class);
 		$reader->method('findMultipleAcrossAllMagicTables')->willReturnCallback(function (array $uuids) use ($objects): array {
 			$this->lookedUp[] = $uuids;
 			return array_values(array_filter($objects, fn (ObjectEntity $o): bool => in_array($o->getUuid(), $uuids, true)));
@@ -181,15 +181,15 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 
 		$rows = array_map(fn (ObjectEntity $o): array => $o->getObject(), $provider->findAll($this->source()));
 
-		$this->assertCount(expectedCount: 2, haystack: $rows);
-		$this->assertSame(expected: '42', actual: $rows[0]['id']);
-		$this->assertSame(expected: 'Koepel vraagt om eerdere invoering', actual: $rows[0]['message']);
-		$this->assertSame(expected: 'MVZ-2026-4021 Wet digitale toegang overheid', actual: $rows[0]['objectTitle']);
-		$this->assertSame(expected: 3, actual: $rows[0]['registerId']);
-		$this->assertSame(expected: 12, actual: $rows[0]['schemaId']);
-		$this->assertSame(expected: '2026-12-03T09:15:00+00:00', actual: $rows[0]['created']);
-		$this->assertSame(expected: '', actual: $rows[1]['objectTitle']);
-		$this->assertNull(actual: $rows[1]['registerId']);
+		$this->assertCount(2, $rows);
+		$this->assertSame('42', $rows[0]['id']);
+		$this->assertSame('Koepel vraagt om eerdere invoering', $rows[0]['message']);
+		$this->assertSame('MVZ-2026-4021 Wet digitale toegang overheid', $rows[0]['objectTitle']);
+		$this->assertSame(3, $rows[0]['registerId']);
+		$this->assertSame(12, $rows[0]['schemaId']);
+		$this->assertSame('2026-12-03T09:15:00+00:00', $rows[0]['created']);
+		$this->assertSame('', $rows[1]['objectTitle']);
+		$this->assertNull($rows[1]['registerId']);
 	}//end testNotesCarryTheirObjectTitle()
 
 	/**
@@ -201,7 +201,7 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		$provider = $this->provider(comments: []);
 		$provider->findAll($this->source());
 
-		$this->assertSame(expected: ['openregister', 'users', 'wouter.dijkstra', 'comment'], actual: $this->bound);
+		$this->assertSame(['openregister', 'users', 'wouter.dijkstra', 'comment'], $this->bound);
 	}//end testReadsOnlyTheActingUsersOwnNotes()
 
 	/**
@@ -215,9 +215,9 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 			['id' => 6, 'message' => 'b', 'object_id' => 'y', 'creation_timestamp' => '2026-12-01 11:00:00'],
 		]);
 
-		$this->assertSame(expected: 'b', actual: $provider->find($this->source(), '6')?->getObject()['message']);
-		$this->assertNull(actual: $provider->find($this->source(), '99'));
-		$this->assertSame(expected: 2, actual: $provider->count($this->source()));
+		$this->assertSame('b', $provider->find($this->source(), '6')?->getObject()['message']);
+		$this->assertNull($provider->find($this->source(), '99'));
+		$this->assertSame(2, $provider->count($this->source()));
 	}//end testFindAndCount()
 
 	/**
@@ -237,17 +237,17 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 		$provider = $this->provider(comments: $comments, objects: $objects);
 
 		$page = $provider->findAll($this->source(), ['limit' => 1]);
-		$this->assertCount(expectedCount: 1, haystack: $page);
-		$this->assertSame(expected: 'Case 60', actual: $page[0]->getObject()['objectTitle']);
-		$this->assertSame(expected: [['case-60']], actual: $this->lookedUp);
+		$this->assertCount(1, $page);
+		$this->assertSame('Case 60', $page[0]->getObject()['objectTitle']);
+		$this->assertSame([['case-60']], $this->lookedUp);
 
-		$this->assertSame(expected: 60, actual: $provider->count($this->source(), ['limit' => 1]));
-		$this->assertSame(expected: [['case-60']], actual: $this->lookedUp, message: 'count reads no titles');
+		$this->assertSame(60, $provider->count($this->source(), ['limit' => 1]));
+		$this->assertSame([['case-60']], $this->lookedUp, 'count reads no titles');
 
-		$this->assertSame(expected: 'Case 2', actual: $provider->findAll($this->source(), ['limit' => 1, 'offset' => 58])[0]->getObject()['objectTitle']);
-		$this->assertSame(expected: 'n7', actual: $provider->find($this->source(), '7')?->getObject()['message']);
-		$this->assertSame(expected: [['case-60'], ['case-2'], ['case-7']], actual: $this->lookedUp);
-		$this->assertSame(expected: 1, actual: $this->queries, message: 'the comments are read once per request');
+		$this->assertSame('Case 2', $provider->findAll($this->source(), ['limit' => 1, 'offset' => 58])[0]->getObject()['objectTitle']);
+		$this->assertSame('n7', $provider->find($this->source(), '7')?->getObject()['message']);
+		$this->assertSame([['case-60'], ['case-2'], ['case-7']], $this->lookedUp);
+		$this->assertSame(1, $this->queries, 'the comments are read once per request');
 	}//end testAPageLooksUpOnlyItsOwnObjects()
 
 	/**
@@ -256,8 +256,8 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailsClosedToEmpty(): void {
-		$this->assertSame(expected: [], actual: $this->provider(comments: [['id' => 1]], loggedIn: false)->findAll($this->source()));
-		$this->assertSame(expected: [], actual: $this->provider(comments: [], dbFails: true)->findAll($this->source()));
+		$this->assertSame([], $this->provider(comments: [['id' => 1]], loggedIn: false)->findAll($this->source()));
+		$this->assertSame([], $this->provider(comments: [], dbFails: true)->findAll($this->source()));
 	}//end testFailsClosedToEmpty()
 
 	/**
@@ -268,7 +268,7 @@ class CommentNoteObjectSourceProviderTest extends TestCase {
 	public function testIdAndGate(): void {
 		$provider = $this->provider(comments: []);
 
-		$this->assertSame(expected: 'notes-source', actual: $provider->getId());
-		$this->assertTrue(condition: $provider->isEnabled());
+		$this->assertSame('notes-source', $provider->getId());
+		$this->assertTrue($provider->isEnabled());
 	}//end testIdAndGate()
 }//end class

@@ -53,7 +53,7 @@ class NotificationClearingServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper = $this->createMock(originalClassName: NotificationHistoryMapper::class);
+		$this->mapper = $this->createMock(NotificationHistoryMapper::class);
 
 	}//end setUp()
 
@@ -65,11 +65,11 @@ class NotificationClearingServiceTest extends TestCase {
 	 * @return NotificationClearingService
 	 */
 	private function serviceAs(?string $uid): NotificationClearingService {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($uid === null) {
 			$session->method('getUser')->willReturn(null);
 		} else {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$session->method('getUser')->willReturn($user);
 		}
@@ -77,7 +77,7 @@ class NotificationClearingServiceTest extends TestCase {
 		return new NotificationClearingService(
 			mapper: $this->mapper,
 			principals: new PrincipalDirectory($this->createMock(IUserManager::class), $this->createMock(IGroupManager::class), $session),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 	}//end serviceAs()

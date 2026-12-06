@@ -145,8 +145,8 @@ class ExampleSetRequirementsTest extends ExampleSetTestCase {
 
 		$report = $this->installer->install(input: new ExampleSetInstallInput(plan: $this->catalogue->gather(set: 'demo'), today: $this->today()));
 
-		$this->assertSame(expected: ['brp' => 'imported'], actual: $report['registers']);
-		$this->assertSame(expected: 1, actual: $this->registers->imports);
+		$this->assertSame(['brp' => 'imported'], $report['registers']);
+		$this->assertSame(1, $this->registers->imports);
 	}//end testARegisterBehindItsDescriptorIsImportedAgain()
 
 	/**

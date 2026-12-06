@@ -43,10 +43,10 @@ class LastAdministratorGuardTest extends TestCase {
 			document: ['authorization' => ['read' => ['medewerkers']]]
 		);
 
-		$this->assertNotNull(actual: $refusal);
-		$this->assertSame(expected: 'last_administrator', actual: $refusal['reason']);
-		$this->assertSame(expected: 'register', actual: $refusal['kind']);
-		$this->assertStringContainsString(needle: "register 'Vergunningen'", haystack: $refusal['error']);
+		$this->assertNotNull($refusal);
+		$this->assertSame('last_administrator', $refusal['reason']);
+		$this->assertSame('register', $refusal['kind']);
+		$this->assertStringContainsString("register 'Vergunningen'", $refusal['error']);
 	}//end testRemovingTheOnlyAdministratorIsRefusedNamingTheRegister()
 
 	/**
@@ -58,8 +58,8 @@ class LastAdministratorGuardTest extends TestCase {
 		$stored = ['manage' => [['group' => 'beheerders']]];
 		foreach ([['manage' => []], null, [], ['manage' => [['group' => '']]], ['manage' => ['  ']]] as $incoming) {
 			$this->assertNotNull(
-				actual: LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming]),
-				message: 'Refused for '.json_encode($incoming)
+				LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming]),
+				'Refused for '.json_encode($incoming)
 			);
 		}
 	}//end testEveryWayOfLeavingNoneIsRefused()
@@ -73,7 +73,7 @@ class LastAdministratorGuardTest extends TestCase {
 		$stored = ['manage' => ['beheerders', 'functioneel-beheer']];
 		foreach ([['manage' => ['functioneel-beheer']], ['manage' => ['nieuw']], ['manage' => [['group' => 'x']]]] as $incoming) {
 			$this->assertNull(
-				actual: LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming])
+				LastAdministratorGuard::refusal(kind: 'schema', name: 'Zaak', stored: $stored, document: ['authorization' => $incoming])
 			);
 		}
 	}//end testAnEditThatKeepsAnAdministratorPasses()
@@ -90,7 +90,7 @@ class LastAdministratorGuardTest extends TestCase {
 			[['manage' => ['a']], ['title' => 'Nieuw']],
 		];
 		foreach ($cases as [$stored, $document]) {
-			$this->assertNull(actual: LastAdministratorGuard::refusal(kind: 'register', name: 'R', stored: $stored, document: $document));
+			$this->assertNull(LastAdministratorGuard::refusal(kind: 'register', name: 'R', stored: $stored, document: $document));
 		}
 	}//end testNothingDeclaredBehavesAsBefore()
 }//end class

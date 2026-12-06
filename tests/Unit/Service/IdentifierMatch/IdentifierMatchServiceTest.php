@@ -88,10 +88,10 @@ class IdentifierMatchServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->providers = $this->createMock(originalClassName: SemanticProvidersInterface::class);
-		$this->schemas   = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->objects   = $this->createMock(originalClassName: ObjectOperationsInterface::class);
-		$catalog         = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$this->providers = $this->createMock(SemanticProvidersInterface::class);
+		$this->schemas   = $this->createMock(SchemaMapperInterface::class);
+		$this->objects   = $this->createMock(ObjectOperationsInterface::class);
+		$catalog         = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 
 		$this->service = new IdentifierMatchService(
@@ -163,7 +163,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema());
 		$this->objects->expects($this->once())->method('findAll')
 			->with(
-				$this->callback(callback: 
+				$this->callback(
 					static fn (array $config): bool => $config['filters'] === ['register' => 3, 'schema' => 7, 'citizenServiceNumber' => self::BSN]
 				),
 				false,
@@ -180,8 +180,8 @@ class IdentifierMatchServiceTest extends TestCase {
 			'id' => self::UUID,
 			'displayName' => 'Anna de Vries',
 		]];
-		$this->assertSame(expected: $expected, actual: $matches);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
+		$this->assertSame($expected, $matches);
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode($matches));
 	}//end testAMatchingRowAnswersOnlyWhereItLives()
 
 	/**
@@ -194,15 +194,15 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema());
 		$this->objects->method('findAll')->willReturn([self::row()]);
 
-		$deepLinks = $this->createMock(originalClassName: DeepLinkResolverInterface::class);
+		$deepLinks = $this->createMock(DeepLinkResolverInterface::class);
 		$deepLinks->expects($this->once())->method('resolveUrl')
 			->with(3, 7, ['uuid' => self::UUID, 'id' => self::UUID, 'register' => '3', 'schema' => '7'])
 			->willReturn('/apps/dossiq/contacts/' . self::UUID);
 
 		$matches = $this->serviceWith(deepLinks: $deepLinks)->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]);
 
-		$this->assertSame(expected: '/apps/dossiq/contacts/' . self::UUID, actual: $matches[0]['url']);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
+		$this->assertSame('/apps/dossiq/contacts/' . self::UUID, $matches[0]['url']);
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode($matches));
 	}//end testAMatchCarriesTheOwningAppsPage()
 
 	/**
@@ -215,12 +215,12 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema());
 		$this->objects->method('findAll')->willReturn([self::row()]);
 
-		$deepLinks = $this->createMock(originalClassName: DeepLinkResolverInterface::class);
+		$deepLinks = $this->createMock(DeepLinkResolverInterface::class);
 		$deepLinks->method('resolveUrl')->willReturnOnConsecutiveCalls(null, '/apps/dossiq/people/{citizenServiceNumber}');
 
 		$service = $this->serviceWith(deepLinks: $deepLinks);
-		$this->assertArrayNotHasKey(key: 'url', array: $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
-		$this->assertArrayNotHasKey(key: 'url', array: $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
+		$this->assertArrayNotHasKey('url', $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
+		$this->assertArrayNotHasKey('url', $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER])[0]);
 	}//end testAMatchWithoutAPageCarriesNoUrl()
 
 	/**
@@ -231,7 +231,7 @@ class IdentifierMatchServiceTest extends TestCase {
 	 * @return IdentifierMatchService
 	 */
 	private function serviceWith(DeepLinkResolverInterface $deepLinks): IdentifierMatchService {
-		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 
 		return new IdentifierMatchService(
@@ -252,10 +252,10 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->providers->expects($this->never())->method('list');
 		$this->objects->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'iban', value: self::BSN, kindUris: [self::REQUESTER]));
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'bsn', value: '  ', kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'iban', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'bsn', value: '  ', kindUris: [self::REQUESTER]));
 		$overlong = str_repeat('9', 65);
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'bsn', value: $overlong, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'bsn', value: $overlong, kindUris: [self::REQUESTER]));
 	}//end testAnUnknownKindOrUnusableValueReadsNothing()
 
 	/**
@@ -274,7 +274,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->expects($this->never())->method('find');
 		$this->objects->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
 	}//end testUnavailableOtherKindAndUnplacedProvidersAreSkipped()
 
 	/**
@@ -287,7 +287,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema(bsnDefinition: ['type' => 'string']));
 		$this->objects->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
 	}//end testAPropertyWithoutTheAnnotationIsNotSearched()
 
 	/**
@@ -300,7 +300,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema());
 		$this->objects->expects($this->never())->method('findAll');
 
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'kvk', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'kvk', value: self::BSN, kindUris: [self::REQUESTER]));
 	}//end testAnotherKindOfIdentifierIsNotSearched()
 
 	/**
@@ -313,7 +313,7 @@ class IdentifierMatchServiceTest extends TestCase {
 		$this->schemas->method('find')->willReturn(self::schema());
 		$this->objects->method('findAll')->willReturn([self::row(bsn: '0' . self::BSN), ['not' => 'an entity']]);
 
-		$this->assertSame(expected: [], actual: $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
+		$this->assertSame([], $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]));
 	}//end testARowWhoseValueIsNotExactlyTheNumberIsLeftOut()
 
 	/**
@@ -338,8 +338,8 @@ class IdentifierMatchServiceTest extends TestCase {
 
 		$matches = $this->service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER]);
 
-		$this->assertCount(expectedCount: 1, haystack: $matches);
-		$this->assertSame(expected: 'shillinq', actual: $matches[0]['app']);
+		$this->assertCount(1, $matches);
+		$this->assertSame('shillinq', $matches[0]['app']);
 	}//end testAFailingProviderAnswersNoMatchForItOnly()
 
 	/**
@@ -362,7 +362,7 @@ class IdentifierMatchServiceTest extends TestCase {
 			)
 		);
 		$trusted = false;
-		$reveal  = $this->createMock(originalClassName: ExplicitRevealInterface::class);
+		$reveal  = $this->createMock(ExplicitRevealInterface::class);
 		$reveal->expects($this->once())->method('trustedDuring')->willReturnCallback(
 			static function (callable $operation) use (&$trusted): mixed {
 				$trusted = true;
@@ -382,9 +382,9 @@ class IdentifierMatchServiceTest extends TestCase {
 				return [self::row()];
 			}
 		);
-		$audit = $this->createMock(originalClassName: IdentifierMatchAudit::class);
+		$audit = $this->createMock(IdentifierMatchAudit::class);
 		$audit->expects($this->once())->method('record')->willReturn(true);
-		$catalog = $this->createMock(originalClassName: SchemaCatalogInterface::class);
+		$catalog = $this->createMock(SchemaCatalogInterface::class);
 		$catalog->method('schemas')->willReturn($this->schemas);
 		$service = new IdentifierMatchService(
 			providers: $this->providers,
@@ -397,8 +397,8 @@ class IdentifierMatchServiceTest extends TestCase {
 
 		$matches = $service->findByIdentifier(identifier: 'bsn', value: self::BSN, kindUris: [self::REQUESTER], callingApp: 'pipelinq');
 
-		$this->assertCount(expectedCount: 1, haystack: $matches);
-		$this->assertSame(expected: self::UUID, actual: $matches[0]['id']);
-		$this->assertStringNotContainsString(needle: self::BSN, haystack: (string) json_encode($matches));
+		$this->assertCount(1, $matches);
+		$this->assertSame(self::UUID, $matches[0]['id']);
+		$this->assertStringNotContainsString(self::BSN, (string) json_encode($matches));
 	}//end testARevealOnlyIdentifierIsReadAsTrustedServerCode()
 }//end class
