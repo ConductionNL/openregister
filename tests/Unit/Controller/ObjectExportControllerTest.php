@@ -508,15 +508,11 @@ class ObjectExportControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function primeExportEntities(): void {
-		$registerEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Register::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$registerEntity->method('getSlug')->willReturn('my-register');
+		$registerEntity = new \OCA\OpenRegister\Db\Register();
+		$registerEntity->setSlug('my-register');
 
-		$schemaEntity = $this->getMockBuilder(\OCA\OpenRegister\Db\Schema::class)
-			->addMethods(['getSlug'])
-			->getMock();
-		$schemaEntity->method('getSlug')->willReturn('my-schema');
+		$schemaEntity = new \OCA\OpenRegister\Db\Schema();
+		$schemaEntity->setSlug('my-schema');
 
 		$this->request->method('getParams')->willReturn(['format' => 'csv']);
 		$this->request->method('getParam')->willReturnCallback(
