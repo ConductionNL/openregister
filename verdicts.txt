@@ -6748,3 +6748,4 @@
 12003 50d448c40fc0eb89e379e1a52ff12d27d961eefe OBSOLETE helper-dossiq-1: W.1 on main as tests/integration/openregister-token-row-condition (run-all token-row-condition); commented, left open
 12198 47b41504f28ebd00ee6824697d56d7e08d62377e OBSOLETE helper-dossiq-1: 4.2 e2e on main as #12384/#12395; commented, left open
 12283 15f581753061df906f074018621ae23e7ea22ea1 OBSOLETE helper-dossiq-1: archived on main as #13032; commented, left open
+11568 06f1a1e21c10e1ad1ddeca20f20671f6ce93dd89 OBSOLETE helper-dossiq-1: main is on nextcloud-vue ^2.312.0-dev.23; commented, left open
