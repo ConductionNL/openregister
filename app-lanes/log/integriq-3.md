@@ -34,3 +34,4 @@ DONE
 - 2026-12-06T00:57:10Z after run end: checked unleased nextcloud-vue changes with open tasks (agenda-empty-one-day-text, avatar-cell-group-fallback, board-* r25/r30/r31 measurements): each needs a dossiq/launchpad live stack after a lock bump or a release; not startable in the time left. Run over, no leases held.
 - 2026-12-06T01:35:31Z OVERFLOW run start
 - 2026-12-06T01:37:16Z START OVERFLOW launchpad/work-packages-open-count-note + work-packages-status-variants (archive: every task ticked, no lease, no PR) branch app-lane/integriq-3/work-packages-archive (lease overflow-launchpad-work-packages-archive). Survey: integriq 31 changes, dossiq, pipelinq, portaliq tails all blocked (drains, external, releases, runners) or leased
+- 2026-12-06T01:38:43Z PR OVERFLOW launchpad#3592: work-packages-status-variants + work-packages-open-count-note archived (specs synced, @spec repointed, vitest 10/10); own merge refused, MERGE PLEASE queued.
