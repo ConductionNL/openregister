@@ -43,3 +43,4 @@
 - 2026-12-06T03:25:22Z MERGED (by coordinator) learniq#3152, planninq#1471, integriq#4377, dossiq#8480. Still queued: portaliq#3805, nextcloud-vue#3083.
 - 2026-12-06T03:25:37Z MERGED portaliq#3805 (by coordinator). Still queued: nextcloud-vue#3083 (docs).
 - 2026-12-06T04:23:36Z run start (or-x8 run 7, session-20261206T042321-56fc82b8): run 6 silent since 03:25Z. All run-5 PRs merged; nextcloud-vue#3083 queued. START OVERFLOW integriq/dialog-shell 4.2 slice 2 (26 left) branch app-lane/or-x8/dialog-shell-integriq-2 (lease xrepo-integriq-dialog-shell)
+- 2026-12-06T04:30:41Z MERGED integriq#4378 (dialog-shell 4.2 slice 2: the last 6 NcDialog dialogs onto CnDialog; vitest 2684/2684, build ok). START slice 3 branch app-lane/or-x8/dialog-shell-integriq-3: 19 NcModal dialogs.
