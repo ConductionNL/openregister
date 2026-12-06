@@ -3358,10 +3358,6 @@ class SchemasController extends Controller implements EnvelopedDefinitionControl
 			// statistics remain tenant-scoped via MultiTenancyTrait.
 			$schema = $this->schemaMapper->find($id, _multitenancy: false);
 
-			if ($schema === null) {
-				return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: 404);
-			}
-
 			// Get detailed object statistics for this schema using the existing method.
 			// Default every key: mapper variants (and mocked test doubles) may
 			// return partial maps, which otherwise emits "Undefined array key"

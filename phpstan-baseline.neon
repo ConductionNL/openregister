@@ -46,27 +46,6 @@ parameters:
 			path: lib/Controller/OrganisationController.php
 
 		-
-			message: "#^Strict comparison using \\=\\=\\= between OCA\\\\OpenRegister\\\\Db\\\\ObjectEntity and null will always evaluate to false\\.$#"
-			count: 2
-			path: lib/Controller/RetentionController.php
-
-
-		-
-			message: "#^Strict comparison using \\=\\=\\= between OCA\\\\OpenRegister\\\\Db\\\\Schema and null will always evaluate to false\\.$#"
-			count: 1
-			path: lib/Controller/SchemasController.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Controller\\\\Settings\\\\ApiTokenSettingsController\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/Settings/ApiTokenSettingsController.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Controller\\\\Settings\\\\ConfigurationSettingsController\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Controller/Settings/ConfigurationSettingsController.php
-
-		-
 			message: "#^Property OCA\\\\OpenRegister\\\\Controller\\\\UserController\\:\\:\\$l10n is never read, only written\\.$#"
 			count: 1
 			path: lib/Controller/UserController.php
@@ -327,11 +306,6 @@ parameters:
 			path: lib/Service/Configuration/ImportHandler.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Configuration\\\\UploadHandler\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Configuration/UploadHandler.php
-
-		-
 			message: "#^Parameter \\#1 \\$register of method OCA\\\\OpenRegister\\\\Db\\\\AuditTrail\\:\\:setRegister\\(\\) expects int\\|null, string\\|null given\\.$#"
 			count: 1
 			path: lib/Files/Service/File/FileAuditHandler.php
@@ -442,19 +416,9 @@ parameters:
 			path: lib/Service/Settings/ObjectRetentionHandler.php
 
 		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Settings\\\\ValidationOperationsHandler\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Settings/ValidationOperationsHandler.php
-
-		-
 			message: "#^Method OCA\\\\OpenRegister\\\\Service\\\\SettingsService\\:\\:getStats\\(\\) should return array\\{timestamp\\: int, date\\: string, warnings\\: array\\{objectsWithoutOwner\\: int, objectsWithoutOrganisation\\: int, auditTrailsWithoutExpiry\\: int, searchTrailsWithoutExpiry\\: int, expiredAuditTrails\\: int, expiredSearchTrails\\: int, expiredObjects\\: int\\}, totals\\: array\\{totalObjects\\: int, totalAuditTrails\\: int, totalSearchTrails\\: int, totalConfigurations\\: int, totalOrganisations\\: int, totalRegisters\\: int, totalSchemas\\: int, totalSources\\: int, \\.\\.\\.\\}, cache\\?\\: array\\<string, mixed\\>, system\\: array\\{php_version\\: string, memory_limit\\: string, max_execution_time\\: string\\}\\} but returns array\\{error\\: 'Failed to retrieve…', message\\: string\\}\\.$#"
 			count: 1
 			path: lib/Service/SettingsService.php
-
-		-
-			message: "#^Property OCA\\\\OpenRegister\\\\Service\\\\Sync\\\\RestApiSourceFetcher\\:\\:\\$logger is never read, only written\\.$#"
-			count: 1
-			path: lib/Service/Sync/RestApiSourceFetcher.php
 
 		-
 			message: "#^Access to an undefined property Sabre\\\\VObject\\\\Document\\:\\:\\$VTODO\\.$#"
