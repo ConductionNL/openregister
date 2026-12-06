@@ -134,6 +134,10 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       UserController's untranslated API messages, AuditTrail's string register/schema casts, Register/Schema `__toString`, Sabre VObject
       magic reads, the private OC SecurityException, AttributeToolScanner's defensive reflection catch, OasService's empty whitelist,
       ObjectService::$userManager, McpProviderBridge::$agent, FlowTriggerListener's getObject().
+      Slice (or-x5, 6 Dec run 16): 22 -> 21. UserController's never-read IL10N removed (its API messages stay English; a translation
+      pass re-adds it). Tried and kept: Register/Schema `$this->id ??` (OCP types Entity::$id int, it is null before insert; an
+      inline @var is refused by phpcs, isset() by phpstan), ObjectService::$userManager (ObjectServiceCollaboratorsWiringTest pins
+      every bundle leaf to a property), the vectorization stubs (`never` comes from the Kernel ObjectOperationsInterface).
 - [ ] 4.3 Once `phpstan-baseline.neon` reaches 0 lines: delete the file. **Gated on 4.2 reaching zero.** Tracked alongside 4.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
