@@ -89,16 +89,19 @@ final class PromotionPackageReaderTest extends TestCase {
 		return $entity;
 	}
 
-	private function register(string $uuid, string $slug): Register&MockObject {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['uuid' => $uuid, 'slug' => $slug, 'organisation' => self::ORG]);
+	private function register(string $uuid, string $slug): Register {
+		$register = new Register();
+		$register->setUuid($uuid);
+		$register->setSlug($slug);
+		$register->setOrganisation(self::ORG);
 
 		return $register;
 	}
 
-	private function schema(string $uuid, string $slug): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['uuid' => $uuid, 'slug' => $slug]);
+	private function schema(string $uuid, string $slug): Schema {
+		$schema = new Schema();
+		$schema->setUuid($uuid);
+		$schema->setSlug($slug);
 
 		return $schema;
 	}

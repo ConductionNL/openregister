@@ -55,14 +55,18 @@ class ShownEntityExtrasTest extends TestCase {
 	}
 
 	private function register(): Register {
-		$register = $this->createMock(Register::class);
-		$register->method('jsonSerialize')->willReturn(['id' => 3, 'title' => 'Zaken']);
+		$register = new Register();
+		$register->setId(3);
+		$register->setTitle('Zaken');
+
 		return $register;
 	}
 
 	private function schema(): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('jsonSerialize')->willReturn(['id' => 8, 'title' => 'Zaak']);
+		$schema = new Schema();
+		$schema->setId(8);
+		$schema->setTitle('Zaak');
+
 		return $schema;
 	}
 
@@ -77,8 +81,8 @@ class ShownEntityExtrasTest extends TestCase {
 		$extras = $this->shown(['_register', '_schemas'], $this->register(), $this->schema(), 1)->resolvedExtras();
 		$this->assertSame(
 			[
-				'registers' => [3 => ['id' => 3, 'title' => 'Zaken']],
-				'schemas'   => [8 => ['id' => 8, 'title' => 'Zaak']],
+				'registers' => [3 => $this->register()->jsonSerialize()],
+				'schemas'   => [8 => $this->schema()->jsonSerialize()],
 				'objects'   => ['u-2' => ['name' => 'Linked']],
 			],
 			$extras
