@@ -53,13 +53,17 @@ class LeafRegistrationDirectTest extends TestCase
      */
     public function testRegisterControllersKeepsTheLeafsOwnControllers(): void
     {
-        // OpenRegister's own Controller namespace defines PreferencesController and SettingsController.
-        $context = $this->register('registerControllers', 'OCA\\OpenRegister\\Controller');
+        // A leaf namespace that defines its own Preferences and Settings controllers, independent of test order.
+        $leaf = 'OCA\\PetStoreOwnControllersFixture\\Controller';
+        foreach (['PreferencesController', 'SettingsController'] as $own) {
+            if (class_exists($leaf.'\\'.$own) === false) {
+                class_alias(\stdClass::class, $leaf.'\\'.$own);
+            }
+        }
 
-        self::assertSame(
-            ['OCA\\OpenRegister\\Controller\\DashboardController', 'OCA\\OpenRegister\\Controller\\StoreController'],
-            $context->services
-        );
+        $context = $this->register('registerControllers', $leaf);
+
+        self::assertSame([$leaf.'\\DashboardController', $leaf.'\\StoreController'], $context->services);
     }//end testRegisterControllersKeepsTheLeafsOwnControllers()
 
     /**
