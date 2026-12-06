@@ -366,9 +366,9 @@ import { settingsSectionState } from './settingsSectionState.js'
  * and the card title.
  */
 const CACHE_SERVICES = [
-	{ key: 'object', name: 'Object Cache' },
-	{ key: 'schema', name: 'Schema Cache' },
-	{ key: 'facet', name: 'Facet Cache' },
+	{ key: 'object', name: 'Object cache' },
+	{ key: 'schema', name: 'Schema cache' },
+	{ key: 'facet', name: 'Facet cache' },
 ]
 
 export default {
