@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Authorization\ActingHumanGuardInterface;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectRuntime;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
@@ -110,7 +111,7 @@ final class SaveObjectResolvedSaveGuardsTest extends TestCase {
 				return new \stdClass();
 			}
 		);
-		$reflection->getProperty('container')->setValue($handler, $container);
+		$reflection->getProperty('runtime')->setValue($handler, new SaveObjectRuntime(cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class), container: $container));
 
 		$schema = new Schema();
 		$call = new ObjectSaveCall();
