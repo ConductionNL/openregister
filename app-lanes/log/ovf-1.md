@@ -46,3 +46,4 @@ DONE (overflow lane: no own scope)
 - 2026-12-06T21:15:55Z MERGED (coordinator) openregister#13512 (names-cache sizes + the l10n import sort; main's 2 eslint import-order errors gone). Open: openregister#13516, keepiq#2043, #2044.
 - 2026-12-06T21:16:42Z MERGED (coordinator) openregister#13516. Every OpenRegister count-nouns PR of this run is merged; lease overflow-openregister-count-nouns-word-forms released. Open: keepiq#2043, #2044 (lease overflow-keepiq-count-nouns-word-forms-2 held until they land).
 - 2026-12-06T21:26:07Z MERGED (coordinator) keepiq#2043. keepiq#2044 went dirty after the squash; development merged in (ours kept: development only gained #2043), l10n:build check + parity green, vitest touched 24/24; MERGE PLEASE line stands.
+- 2026-12-06T21:34:24Z OVERFLOW run start (ovf-1)
