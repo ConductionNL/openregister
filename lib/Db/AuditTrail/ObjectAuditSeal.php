@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\AuditTrail;
 
+use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -48,16 +50,22 @@ class ObjectAuditSeal implements ObjectAuditSealInterface {
 	/**
 	 * Write one line about an object into the hash chain, under a uuid the caller chose.
 	 *
-	 * @param ObjectEntity         $object The object the line is about.
-	 * @param string               $action The audit action.
-	 * @param array<string, mixed> $fields Merged into the line's changes.
-	 * @param string               $uuid   The uuid the line carries.
+	 * @param ObjectEntityInterface $object The object the line is about.
+	 * @param string                $action The audit action.
+	 * @param array<string, mixed>  $fields Merged into the line's changes.
+	 * @param string                $uuid   The uuid the line carries.
 	 *
 	 * @return void
 	 *
+	 * @throws InvalidArgumentException When the object is not a stored object entity.
+	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
-	public function sealObjectLine(ObjectEntity $object, string $action, array $fields, string $uuid): void {
+	public function sealObjectLine(ObjectEntityInterface $object, string $action, array $fields, string $uuid): void {
+		if ($object instanceof ObjectEntity === false) {
+			throw new InvalidArgumentException('Only a stored object entity can be sealed into the audit trail.');
+		}
+
 		$row = $this->auditTrails->buildEntry(change: new AuditedChange(old: $object, new: $object, action: $action));
 		$row->setChanged(array_merge(($row->getChanged() ?? []), $fields));
 		$row->setUuid($uuid);

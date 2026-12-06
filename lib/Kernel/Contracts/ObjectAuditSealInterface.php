@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts;
 
-use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
 
 /**
  * Lets Files seal a publication without naming the audit trail's Db classes (ADR-013 Rule 1).
@@ -37,10 +37,10 @@ interface ObjectAuditSealInterface {
 	 * The caller picks the uuid first so it can store it beside its own record
 	 * inside the same transaction.
 	 *
-	 * @param ObjectEntity         $object The object the line is about.
-	 * @param string               $action The audit action.
-	 * @param array<string, mixed> $fields Merged into the line's changes.
-	 * @param string               $uuid   The uuid the line carries.
+	 * @param ObjectEntityInterface $object The object the line is about.
+	 * @param string                $action The audit action.
+	 * @param array<string, mixed>  $fields Merged into the line's changes.
+	 * @param string                $uuid   The uuid the line carries.
 	 *
 	 * @return void
 	 *
@@ -48,7 +48,7 @@ interface ObjectAuditSealInterface {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
-	public function sealObjectLine(ObjectEntity $object, string $action, array $fields, string $uuid): void;
+	public function sealObjectLine(ObjectEntityInterface $object, string $action, array $fields, string $uuid): void;
 
 	/**
 	 * The chain hashes of a sealed line.
