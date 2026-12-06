@@ -116,3 +116,4 @@
 - 2026-12-06T05:20:23Z MERGED openregister#12757 (7c24bb7a): born-digital-pdf-images-reach-the-detectors verified (#12714 File suite 1519 OK, phpcs/phpstan clean on lib; filinq#2687 Review 152 OK) and ARCHIVED. Lease released.
 - 2026-12-06T05:21:29Z PR nextcloud-vue#3088 (MERGE PLEASE queued): stat-label-parts-spans archived
 - 2026-12-06T05:22:51Z START OVERFLOW openregister/macro-flows-with-next-item 4.1 (dossiq now hosts listNavigation on CaseDetail, locks nc-vue dev.23 > #2839, declares macros finish-woo-request / suspend-for-supplement) branch app-lane/or-x2/macro-flows-with-next-item
+- 2026-12-06T05:24:05Z MERGED openregister#12760 (d6740644): macro-flows-with-next-item 4.1 re-checked, still open: nc-vue #2839 is in @dev and dossiq has listNavigation, but dossiq's two macros end next:stay on the case's Macro's card and no dossiq page renders actionsFrom on a list (host app's product call). Lease released.
