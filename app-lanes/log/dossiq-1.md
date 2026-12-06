@@ -115,3 +115,4 @@ DONE
 - 2026-12-06T06:25:12Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object build branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object
 - 2026-12-06T06:25:34Z MERGED OVERFLOW openregister#12805 (fe33418a): LifecycleEdgesValidator + LifecycleEdgeList with 21 unit tests (unwired on purpose); lifecycle Unit 678 OK, phpcs/phpstan clean
 - 2026-12-06T06:27:36Z START OVERFLOW openregister/lifecycle-edges-read-from-a-definition-object part 2 (resolver) branch app-lane/dossiq-1/lifecycle-edges-read-from-a-definition-object-2
+- 2026-12-06T06:27:54Z MERGED OVERFLOW openregister#12806 (732cb07d): LifecycleEdgeResolver (one definition, as system, memo, fail closed) + 5 tests; lifecycle Unit 683 OK
