@@ -304,7 +304,7 @@ export default {
 			if (this.status === null) {
 				return ''
 			}
-			return this.t('openregister', '{sealed} of {total} entries sealed', {
+			return this.n('openregister', '{sealed} of {total} entry sealed', '{sealed} of {total} entries sealed', this.status.total, {
 				sealed: this.formatNumber(this.status.sealed),
 				total: this.formatNumber(this.status.total),
 			})
