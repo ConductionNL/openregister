@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use Closure;
+
 /**
  * GD has no TIFF codec, and scans arrive as TIFF. This codec decodes the
  * baseline subset scanners write (strips, uncompressed, PackBits, LZW or
@@ -331,6 +333,56 @@ class TiffCodec {
 		$predictor = (int)($tags[self::TAG_PREDICTOR][0] ?? 1);
 		$refuse = static fn (string $why): ImageRegionNotBurnableException => new ImageRegionNotBurnableException(fileName: $fileName, reason: $why);
 
+		self::refuseLayout(tags: $tags, width: $width, height: $height, bits: $bits, refuse: $refuse);
+
+		$colour = $this->colourModel(photometric: $photometric, samples: $samples, bits: $bits, tags: $tags);
+		if ($colour === null) {
+			throw $refuse(sprintf('TIFF photometric %d with %d samples of %d bits cannot be burned on this instance.', $photometric, $samples, $bits));
+		}
+
+		self::refuseEncoding(compression: $compression, predictor: $predictor, bits: $bits, refuse: $refuse);
+
+		$rowBytes = intdiv((($width * $samples * $bits) + 7), 8);
+		$rowsPerStrip = min($height, max(1, (int)($tags[self::TAG_ROWS_PER_STRIP][0] ?? $height)));
+		$offsets = ($tags[self::TAG_STRIP_OFFSETS] ?? []);
+		$counts = ($tags[self::TAG_STRIP_BYTES] ?? []);
+		if ($offsets === [] || count($offsets) !== count($counts) || count($offsets) < (int)ceil($height / $rowsPerStrip)) {
+			throw $refuse('the TIFF strips are missing or do not cover the page.');
+		}
+
+		$raw = $this->stripRows(
+			bytes: $bytes,
+			strips: ['offsets' => $offsets, 'counts' => $counts, 'rowsPerStrip' => $rowsPerStrip],
+			page: ['height' => $height, 'rowBytes' => $rowBytes, 'samples' => $samples],
+			encoding: ['compression' => $compression, 'predictor' => $predictor],
+			refuse: $refuse
+		);
+
+		$resolution = self::resolutionOf(tags: $tags);
+
+		return [
+			'width' => $width,
+			'height' => $height,
+			'channels' => $colour['channels'],
+			'pixels' => $this->normalise(raw: $raw, width: $width, height: $height, rowBytes: $rowBytes, colour: $colour),
+			'resolution' => $resolution,
+		];
+	}//end decodePage()
+
+	/**
+	 * Refuse a page whose size, tiling, plane layout, fill order or sample depths cannot be burned.
+	 *
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags   The directory.
+	 * @param int                                         $width  Page width.
+	 * @param int                                         $height Page height.
+	 * @param int                                         $bits   Bits per sample.
+	 * @param Closure                                     $refuse Builds the refusal from its reason.
+	 *
+	 * @return void
+	 *
+	 * @throws ImageRegionNotBurnableException When the layout cannot be burned.
+	 */
+	private static function refuseLayout(array $tags, int $width, int $height, int $bits, Closure $refuse): void {
 		if ($width < 1 || $height < 1 || ($width * $height) > self::MAX_PIXELS) {
 			throw $refuse(sprintf('the TIFF page is %dx%d pixels, outside what can be burned.', $width, $height));
 		}
@@ -348,12 +400,21 @@ class TiffCodec {
 				throw $refuse('TIFF samples of mixed bit depth cannot be burned on this instance.');
 			}
 		}
+	}//end refuseLayout()
 
-		$colour = $this->colourModel(photometric: $photometric, samples: $samples, bits: $bits, tags: $tags);
-		if ($colour === null) {
-			throw $refuse(sprintf('TIFF photometric %d with %d samples of %d bits cannot be burned on this instance.', $photometric, $samples, $bits));
-		}
-
+	/**
+	 * Refuse a compression this codec does not decode, or a predictor other than none or 8-bit horizontal.
+	 *
+	 * @param int     $compression The compression.
+	 * @param int     $predictor   The predictor.
+	 * @param int     $bits        Bits per sample.
+	 * @param Closure $refuse      Builds the refusal from its reason.
+	 *
+	 * @return void
+	 *
+	 * @throws ImageRegionNotBurnableException When the encoding cannot be burned.
+	 */
+	private static function refuseEncoding(int $compression, int $predictor, int $bits, Closure $refuse): void {
 		if (in_array($compression, self::DECODABLE, true) === false) {
 			throw $refuse(sprintf('TIFF compression %d cannot be burned on this instance.', $compression));
 		}
@@ -361,41 +422,59 @@ class TiffCodec {
 		if ($predictor !== 1 && ($predictor !== 2 || $bits !== 8)) {
 			throw $refuse(sprintf('TIFF predictor %d cannot be burned on this instance.', $predictor));
 		}
+	}//end refuseEncoding()
 
-		$rowBytes = intdiv((($width * $samples * $bits) + 7), 8);
-		$rowsPerStrip = min($height, max(1, (int)($tags[self::TAG_ROWS_PER_STRIP][0] ?? $height)));
-		$offsets = ($tags[self::TAG_STRIP_OFFSETS] ?? []);
-		$counts = ($tags[self::TAG_STRIP_BYTES] ?? []);
-		if ($offsets === [] || count($offsets) !== count($counts) || count($offsets) < (int)ceil($height / $rowsPerStrip)) {
-			throw $refuse('the TIFF strips are missing or do not cover the page.');
-		}
-
+	/**
+	 * The page's stored rows, strip by strip, decompressed and with the predictor undone.
+	 *
+	 * @param string               $bytes    The file.
+	 * @param array<string, mixed> $strips   The strip offsets and byte counts (lists) and the rows per strip.
+	 * @param array<string, int>   $page     Page height, bytes per row and samples per pixel.
+	 * @param array<string, int>   $encoding The compression and predictor.
+	 * @param Closure              $refuse   Builds the refusal from its reason.
+	 *
+	 * @return string The rows.
+	 *
+	 * @throws ImageRegionNotBurnableException When a strip runs past the file or is corrupt.
+	 */
+	private function stripRows(string $bytes, array $strips, array $page, array $encoding, Closure $refuse): string {
 		$raw = '';
-		foreach ($offsets as $index => $stripOffset) {
-			$stripRows = min($rowsPerStrip, ($height - ($index * $rowsPerStrip)));
+		foreach ($strips['offsets'] as $index => $stripOffset) {
+			$stripRows = min($strips['rowsPerStrip'], ($page['height'] - ($index * $strips['rowsPerStrip'])));
 			if ($stripRows <= 0) {
 				break;
 			}
 
-			$data = substr($bytes, (int)$stripOffset, (int)$counts[$index]);
-			if (strlen($data) !== (int)$counts[$index]) {
+			$data = substr($bytes, (int)$stripOffset, (int)$strips['counts'][$index]);
+			if (strlen($data) !== (int)$strips['counts'][$index]) {
 				throw $refuse('a TIFF strip runs past the end of the file.');
 			}
 
-			$expected = ($stripRows * $rowBytes);
-			$strip = $this->decompress(data: $data, compression: $compression, expected: $expected);
+			$expected = ($stripRows * $page['rowBytes']);
+			$strip = $this->decompress(data: $data, compression: $encoding['compression'], expected: $expected);
 			if ($strip === null || strlen($strip) < $expected) {
 				throw $refuse('a TIFF strip is corrupt.');
 			}
 
 			$strip = substr($strip, 0, $expected);
-			if ($predictor === 2) {
-				$strip = $this->undoPredictor(data: $strip, rowBytes: $rowBytes, samples: $samples);
+			if ($encoding['predictor'] === 2) {
+				$strip = $this->undoPredictor(data: $strip, rowBytes: $page['rowBytes'], samples: $page['samples']);
 			}
 
 			$raw .= $strip;
 		}//end foreach
 
+		return $raw;
+	}//end stripRows()
+
+	/**
+	 * The page's resolution tags: X and Y as non-zero rationals, and the unit when given.
+	 *
+	 * @param array<int, list<int|array{0: int, 1: int}>> $tags The directory.
+	 *
+	 * @return array<int, int|array{0: int, 1: int}>
+	 */
+	private static function resolutionOf(array $tags): array {
 		$resolution = [];
 		foreach ([self::TAG_X_RESOLUTION, self::TAG_Y_RESOLUTION] as $tag) {
 			$value = ($tags[$tag][0] ?? null);
@@ -408,14 +487,8 @@ class TiffCodec {
 			$resolution[self::TAG_RESOLUTION_UNIT] = (int)$tags[self::TAG_RESOLUTION_UNIT][0];
 		}
 
-		return [
-			'width' => $width,
-			'height' => $height,
-			'channels' => $colour['channels'],
-			'pixels' => $this->normalise(raw: $raw, width: $width, height: $height, rowBytes: $rowBytes, colour: $colour),
-			'resolution' => $resolution,
-		];
-	}//end decodePage()
+		return $resolution;
+	}//end resolutionOf()
 
 	/**
 	 * How the stored samples map to the decoded channels, or null when unsupported.
