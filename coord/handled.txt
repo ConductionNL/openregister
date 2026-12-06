@@ -2176,3 +2176,20 @@ nextcloud-vue#3117 coordinator merged cloud 2026-12-06T16:24:04Z
 learniq#3157 coordinator merged cloud 2026-12-06T16:24:04Z
 integriq#4397 coordinator merged cloud 2026-12-06T16:24:04Z
 pipelinq#4687 coordinator merged cloud 2026-12-06T16:24:04Z
+dossiq#8556
+dossiq#8557
+dossiq#8559
+portaliq#3861
+portaliq#3862
+portaliq#3865
+portaliq#3866
+shillinq#3636
+shillinq#3637
+nextcloud-vue#3119
+nextcloud-vue#3120
+nextcloud-vue#3121
+learniq#3159
+openregister#13391
+openregister#13395
+openregister#13390
+openregister#13393

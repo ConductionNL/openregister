@@ -22,3 +22,5 @@ nextcloud-vue#2679 not rebuilt for development (perf-K1 3 Dec 21:49Z: conflicts 
 nextcloud-vue#2530 base development but carries 47 main commits / 317 files (main merged in before the 3 Dec retarget); merging would move nc-vue main into development; needs a development rebuild by perf-K2; left open - 2026-12-05T09:15Z coordinator (cloud)
 thematiq#2943 held 2026-12-05T11:10Z: moves Zuiddrecht nav rows to 42px against Ruben's decision 2 (34px every app); see FINISH-ORDER DECISIONS 2026-12-05T11:10Z
 thematiq#2944 held 2026-12-05T11:10Z: moves the shell canon to 42px against Ruben's decision 2; see FINISH-ORDER DECISIONS 2026-12-05T11:10Z
+humaniq#1439 held 2026-12-06T16:54:33Z: dialogs 8 fleet move (Ruben nextcloud-vue#2654); merge with the nextcloud-vue peer raise - cloud coordinator
+decidiq#2745 held 2026-12-06T16:54:33Z: dialogs 8 fleet move (Ruben nextcloud-vue#2654); merge with the nextcloud-vue peer raise - cloud coordinator
