@@ -560,6 +560,11 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(901, $stored->getChunkId(), 'The region is stored on the file\'s first chunk.');
 	}//end testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage()
 
+	public function testItSaysWhetherPdfPageImagesReachTheDetectors(): void {
+		$this->assertTrue($this->pdfService()->detectsPdfPageImages());
+		$this->assertFalse($this->service()->detectsPdfPageImages());
+	}//end testItSaysWhetherPdfPageImagesReachTheDetectors()
+
 	public function testABornDigitalPdfWithoutAnImageIsStillNotDetected(): void {
 		$this->textChunksOnly();
 		$this->anonymiq->method('isInstalled')->willReturn(true);

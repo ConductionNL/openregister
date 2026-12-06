@@ -135,6 +135,21 @@ class ImageRedactionService {
 	}//end detectImage()
 
 	/**
+	 * Whether detection hands a PDF's page images to the detectors.
+	 *
+	 * A consuming app asks this before it sends a born-digital PDF (no OCR
+	 * words) to detection; on an OpenRegister without it such a PDF is never
+	 * looked at, and the app should say so instead.
+	 *
+	 * @return bool True when a PDF's page images reach the detectors.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-005
+	 */
+	public function detectsPdfPageImages(): bool {
+		return $this->pdfImages !== null;
+	}//end detectsPdfPageImages()
+
+	/**
 	 * Put page and box on every text finding of a file that its OCR words locate.
 	 *
 	 * A finding stored after the OCR words (a detection, or a finding an officer
