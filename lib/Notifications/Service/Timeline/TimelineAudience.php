@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Timeline;
 
+use OCA\OpenRegister\Kernel\Contracts\AudienceGroupCheckInterface;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IGroupManager;
@@ -37,7 +38,7 @@ use OCP\IUserSession;
  *
  * @spec openspec/specs/object-interactions/spec.md
  */
-class TimelineAudience {
+class TimelineAudience implements AudienceGroupCheckInterface {
 
 	/**
 	 * The longest group id Nextcloud stores.

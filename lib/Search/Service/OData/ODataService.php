@@ -41,7 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
+use OCA\OpenRegister\Kernel\Contracts\ReadPurposeRefusalReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
@@ -468,7 +468,7 @@ class ODataService {
 		if ($this->purposeGuard !== null) {
 			try {
 				$this->purposeGuard->enforce(register: $register, schema: $schema);
-			} catch (ReadPurposeRefusalInterface $refusal) {
+			} catch (ReadPurposeRefusalReaderInterface $refusal) {
 				throw ODataRefusal::purpose(refusal: $refusal);
 			}
 		}
