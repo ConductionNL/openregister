@@ -270,7 +270,7 @@ class ObjectServiceTest extends TestCase {
 	 */
 	private function getProperty(string $name): mixed {
 		if ($this->reflection->hasProperty($name) === false) {
-			return $this->getProperty('removal')->$name;
+			return $this->getProperty(name: 'removal')->$name;
 		}
 
 		$property = $this->reflection->getProperty($name);
