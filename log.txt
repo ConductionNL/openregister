@@ -8743,3 +8743,4 @@ remote: Review all repository rules at https://github.com/ConductionNL/openr; pe
 2026-12-06T02:37:57Z or-fix-6 run end (main 5bfd7bffd2): share #12356 #11916 (#10466 never land); both APPROVE at head, merge clean, no file overlap with main since last green check; nothing pushed [skip ci]
 2026-12-06T02:46:01Z or-fix-3 run end (main 55f6aa4fcb): share #12003 #12023 #12123 #12153 #12283; nothing red, nothing pushed, no new pattern. [skip ci]
 2026-12-06T02:50:29Z precheck-20261206T024611-2b04bd43 NORESULT tree d20bcb9bd2: deps failed
+2026-12-06T02:55:12Z precheck-20261206T024611-2b04bd43 RED tree 51cab1ec09 prs 1 front=skip: Tests: 72751, Assertions: 263873, Failures: 4, Warnings: 3, Deprecations: 4, PHPUnit Depre; first failures: OCA\OpenRegister\Tests\Unit\AppInfo\BuiltinIntegrationProviderRegistrationTest::testEveryFactoryBuildsItsServi;OCA\OpenRegister\Tests\Unit\Controller\ControllerServicesWiringTest::testEveryBundledServiceReachesTheControll
