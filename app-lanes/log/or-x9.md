@@ -167,3 +167,4 @@
 - 2026-12-06T15:02:04Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13300 (ef13631c; RelativeTimeEvaluationDirectTest 4 tests: isRelativeTime, comparisonFor, refusalAtSave; 3 mutations caught).
 - 2026-12-06T15:03:01Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13304 (d1ded429; SettingsChangeRecordDirectTest 4 tests: SettingsChangeAuditor recordChange, LifecycleRuleCaller describe; 4 mutations caught).
 - 2026-12-06T15:04:04Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13306 (751fccea; ActivityCsvAndRelationshipGrantsDirectTest 5 tests: ActivityFeedReader csv, PartyRelationshipGrantResolver grantsFor/declaresAny; 4 mutations caught).
+- 2026-12-06T15:04:46Z MERGED OVERFLOW openregister/unit-test-coverage openregister#13309 (04a2f6d3; SaveLookupsRegisterWithIdDirectTest 3 tests; 2 mutations caught).
