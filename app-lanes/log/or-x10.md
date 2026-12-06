@@ -148,3 +148,4 @@
 - 2026-12-06T07:55:41Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12929 (a1419259; branch app-lane/or-x10/utc-odata-orderby-metadata, same sub-lease): ODataOrderByAndMetadataDirectTest (10); 8/9 mutations, 1 equivalent (one survivor found the trimmed quote, case added).
 - 2026-12-06T07:56:40Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12932 (cae18f95; branch app-lane/or-x10/utc-example-set-views-engine, same sub-lease): ExampleSetViewsEngineAnswersTest (5); 7/7 mutations.
 - 2026-12-06T07:57:33Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12934 (fecc5297; branch app-lane/or-x10/utc-register-schema-lookup, same sub-lease): RegisterSchemaLookupTest (8); 8/8 mutations.
+- 2026-12-06T07:58:34Z START+MERGED OVERFLOW openregister/unit-test-coverage openregister#12938 (ee45c020; branch app-lane/or-x10/utc-report-failures-scalars, same sub-lease): ReportFailuresAndScalarsDirectTest (7); 7/7 mutations.
