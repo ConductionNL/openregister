@@ -31,9 +31,9 @@ use Psr\Log\LoggerInterface;
  */
 class MagicSchemaColumnsMetadataNamedPropertyTest extends TestCase {
 	private function plan(array $properties, array $linkedTypes = []): array {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getProperties')->willReturn($properties);
-		$schema->method('getLinkedTypes')->willReturn($linkedTypes);
+		$schema = new Schema();
+		$schema->setProperties($properties);
+		$schema->setConfiguration(['linkedTypes' => $linkedTypes]);
 
 		return (new MagicSchemaColumns(logger: $this->createMock(LoggerInterface::class)))->forSchema(schema: $schema);
 	}//end plan()

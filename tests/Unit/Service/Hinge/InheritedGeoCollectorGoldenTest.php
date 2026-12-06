@@ -58,8 +58,8 @@ final class InheritedGeoCollectorGoldenTest extends TestCase {
 	}
 
 	private function schema(array $sources): Schema {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getGeoInheritance')->willReturn($sources);
+		$schema = new Schema();
+		$schema->setConfiguration([Schema::GEO_INHERITANCE_ANNOTATION => ['from' => $sources]]);
 		return $schema;
 	}
 
