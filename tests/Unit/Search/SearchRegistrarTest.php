@@ -93,6 +93,7 @@ final class SearchRegistrarTest extends TestCase {
 		$this->assertSame(\OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Service\GraphQL\AdminQueryRunner::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\AdminQueryRunnerInterface::class]);
 		$this->assertSame(ViewMapper::class, SearchRegistrar::BINDINGS[ViewFinderInterface::class]);
+		$this->assertSame(\OCA\OpenRegister\Search\Service\ObjectVectorizer::class, SearchRegistrar::BINDINGS[\OCA\OpenRegister\Kernel\Contracts\ObjectVectorizerInterface::class]);
 		$this->assertSame(ViewNamingDocuments::class, SearchRegistrar::BINDINGS[ViewNamingDocumentsInterface::class]);
 		$this->assertSame($expected, $context->aliases);
 	}//end testEveryInterfaceIsBoundToItsImplementation()
