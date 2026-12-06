@@ -120,3 +120,4 @@
 - 2026-12-06T03:26:05Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12692 (85ee9fd0): DeclaredRuleDescriptorsTest (3 tests, 11/14 mutations, 3 equivalent).
 - 2026-12-06T03:27:58Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12693 (641f1dff): InverseRelationCacheTest (4 tests, 10/10 mutations). Note: run-6 mutation helper first applied only the last line of multi-line mutations; fixed (\n escapes) and every multi-line mutation of #12680-#12691 re-run properly, all killed.
 - 2026-12-06T03:29:22Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12694 (77dd4ee1): OutboundUrlGuardRangeBoundaryTest IPv4 block edges + IPv6 prefix neighbours (24 tests, 10/10 mutations; existing test missed a /12->/16 narrowing).
+- 2026-12-06T03:30:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12695 (cb46abcd): FlowSendAndLifecycleFormsTest FlowSend/LifecycleDeclarationForms (7 tests, 20/20 mutations).
