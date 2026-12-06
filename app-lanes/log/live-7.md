@@ -12,3 +12,4 @@
 - 2026-12-06T17:20:02Z LIVE buildiq dependabot #2077 (pinia 2 -> 4) on NC 34.0.6 + PG16, nl: build broke (directory alias, exports-only pinia) -> fixed; 7 pages render without JS errors; App toevoegen wizard created Fietsenstalling (201) and its detail page; vitest 27 failures pre-existing (same on pinia 2.3.1)
 - 2026-12-06T17:20:02Z PR buildiq#2120 -> MERGE PLEASE in COORDINATOR-QUEUE
 - 2026-12-06T17:20:02Z RUN END live-7 run 1 (final): merged hermiq#2233; for the coordinator humaniq#1439, decidiq#2745, buildiq#2120; dialogs-8 toast position NOTE in COORDINATOR-QUEUE. Own-scope live tasks all blocked (see 16:40Z). Leases released.
+- 2026-12-06T17:20:43Z START live-7 run 2 (live-7-20261206T172030-a8628843): coordinator DECISION 16:54:33Z task: nextcloud-vue @nextcloud/dialogs peer ^8 + drop 3 style.css imports, branch app-lane/live-7/dialogs-8-nextcloud-vue
