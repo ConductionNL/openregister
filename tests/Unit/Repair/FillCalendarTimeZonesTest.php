@@ -93,7 +93,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 		$this->objects->method('saveObject')->willReturnCallback(
 			function (array|ObjectEntity $object, ObjectSaveOptions $options, bool $_rbac, bool $_multitenancy): ObjectEntity {
 				$this->saved[] = [$object, $options, $_rbac, $_multitenancy];
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 	}//end recordSaves()
@@ -180,7 +180,7 @@ class FillCalendarTimeZonesTest extends TestCase {
 					throw new RuntimeException('validation failed');
 				}
 
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 		$this->logger->expects($this->once())->method('warning')->with(

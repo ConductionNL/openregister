@@ -101,7 +101,7 @@ class FederationControllerWriteScopeTest extends TestCase {
 		$this->objectService->method('saveObject')->willReturnCallback(
 			function (): ObjectEntity {
 				$this->saved = true;
-				return $this->createMock(ObjectEntity::class);
+				return new ObjectEntity();
 			}
 		);
 

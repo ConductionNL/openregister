@@ -135,8 +135,9 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testSetActiveReturnsSuccess(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('Org');
 
 		$this->organisationService->method('setActiveOrganisation')->willReturn(true);
 		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
@@ -146,7 +147,8 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
 		$data = $result->getData();
 		$this->assertSame('Active organisation set successfully', $data['message']);
-		$this->assertSame(['uuid' => 'uuid-1', 'name' => 'Org'], $data['activeOrganisation']);
+		$this->assertSame('uuid-1', $data['activeOrganisation']['uuid']);
+		$this->assertSame('Org', $data['activeOrganisation']['name']);
 	}
 
 	public function testSetActiveSuccessWithNullActiveOrg(): void {
@@ -187,8 +189,8 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testGetActiveReturnsOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 
 		$this->organisationService->method('getActiveOrganisation')->willReturn($org);
 
@@ -197,7 +199,7 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
 		$data = $result->getData();
 		$this->assertArrayHasKey('activeOrganisation', $data);
-		$this->assertSame(['uuid' => 'uuid-1'], $data['activeOrganisation']);
+		$this->assertSame('uuid-1', $data['activeOrganisation']['uuid']);
 	}
 
 	public function testGetActiveReturnsNullWhenNoActive(): void {
@@ -226,8 +228,9 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testCreateReturnsCreatedOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'New Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('New Org');
 
 		$this->organisationService->method('createOrganisation')->willReturn($org);
 		$this->request->method('getParams')->willReturn([]);
@@ -237,7 +240,8 @@ class OrganisationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CREATED, $result->getStatus());
 		$data = $result->getData();
 		$this->assertSame('Organisation created successfully', $data['message']);
-		$this->assertSame(['uuid' => 'uuid-1', 'name' => 'New Org'], $data['organisation']);
+		$this->assertSame('uuid-1', $data['organisation']['uuid']);
+		$this->assertSame('New Org', $data['organisation']['name']);
 	}
 
 	public function testCreateWithUuidFromRequestBody(): void {
@@ -502,8 +506,8 @@ class OrganisationControllerTest extends TestCase {
 	 * @spec openspec/specs/organisation-usage-measured/spec.md
 	 */
 	public function testShowReturnsMeasuredUsage(): void {
-		$org = $this->createMock(originalClassName: Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'usage' => ['storage' => null, 'requests' => null, 'users' => 2]]);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 		$measured = ['storage' => 4096, 'bandwidth' => null, 'requests' => null, 'users' => 2, 'groups' => 0];
 		$this->usageService->expects($this->once())->method('measure')->with($org)->willReturn($measured);
 
@@ -541,8 +545,9 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsOrganisation(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Test Org']);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
+		$org->setName('Test Org');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -557,9 +562,8 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testShowReturnsOrganisationWithChildren(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'children' => ['child-1']]);
-		$org->expects($this->once())->method('setChildren')->with([['uuid' => 'child-1']]);
+		$org = new Organisation();
+		$org->setUuid('uuid-1');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
@@ -568,6 +572,7 @@ class OrganisationControllerTest extends TestCase {
 		$result = $this->controller->show('uuid-1');
 
 		$this->assertSame(Http::STATUS_OK, $result->getStatus());
+		$this->assertSame([['uuid' => 'child-1']], $org->getChildren());
 	}
 
 	public function testShowReturns404OnException(): void {
@@ -2161,11 +2166,9 @@ class OrganisationControllerTest extends TestCase {
 	public function testUpdateReturnsSavedOrganisationData(): void {
 		$org = $this->createRealOrganisation();
 
-		$savedOrg = $this->createMock(Organisation::class);
-		$savedOrg->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Saved Name',
-		]);
+		$savedOrg = new Organisation();
+		$savedOrg->setUuid('uuid-1');
+		$savedOrg->setName('Saved Name');
 
 		$this->organisationService->method('hasAccessToOrganisation')->willReturn(true);
 		$this->organisationMapper->method('findByUuid')->willReturn($org);
