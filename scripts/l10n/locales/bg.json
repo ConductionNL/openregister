@@ -52,6 +52,8 @@
 	"corrections": {
 		"Run oversight checks before each step": "Informal 2nd-person-singular imperative replaced with the formal plural form. bg's measured register in this bundle is FORMAL and detectors/bg.js flags the singular imperative; the rest of the bundle already uses the -йте form.",
 		"Write an audit-trail entry for every step": "Informal 2nd-person-singular imperative replaced with the formal plural form. bg's measured register in this bundle is FORMAL and detectors/bg.js flags the singular imperative; the rest of the bundle already uses the -йте form.",
-		"Re-import": "Informal 2nd-person-singular imperative replaced with the formal plural form. bg's measured register in this bundle is FORMAL and detectors/bg.js flags the singular imperative; the rest of the bundle already uses the -йте form."
+		"Re-import": "Informal 2nd-person-singular imperative replaced with the formal plural form. bg's measured register in this bundle is FORMAL and detectors/bg.js flags the singular imperative; the rest of the bundle already uses the -йте form.",
+		"Filter runs by status": "register: bg prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register",
+		"Still accept withdrawn values": "register: bg prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register"
 	}
 }
