@@ -210,7 +210,10 @@ class LifecycleOffEdgeSubjectDirectTest extends TestCase
 
         $this->assertSame('tl-1', $list['id']);
         $this->assertCount(2, $list['attempts']);
-        $this->assertSame(['attempt' => 2, 'transport' => 'sftp', 'outcome' => 'failed', 'error' => 'timeout'], array_diff_key($list['attempts'][0], ['timestamp' => 1]));
+        $this->assertSame(
+            ['attempt' => 2, 'transport' => 'sftp', 'outcome' => 'failed', 'error' => 'timeout'],
+            array_diff_key($list['attempts'][0], ['timestamp' => 1])
+        );
         $this->assertSame(['attempt' => 2, 'transport' => 'sftp', 'outcome' => 'sent'], array_diff_key($list['attempts'][1], ['timestamp' => 1]));
         $this->assertMatchesRegularExpression('/^\d{4}-\d\d-\d\dT/', $list['attempts'][1]['timestamp']);
     }
