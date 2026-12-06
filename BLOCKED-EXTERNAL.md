@@ -14,6 +14,12 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | hermiq | exapp-stage-workload | 11 egress fence deployment | an infra host to deploy the decided control on |
 | keepiq | clients-mobile-apps | 6.6 store listings | Conduction Apple/Google developer accounts (product owner) |
 | keepiq | clients-extension-firefox-and-safari-builds | 1.2 Safari build | a macOS runner and an Apple identity |
+| hermiq | models-prompt-and-answer-cache | live Anthropic check (cache read tokens on turn 2) | an Anthropic API account |
+| hermiq | models-provider-connections | live OpenAI check; Claude sign-in walk-through | an OpenAI API account; a test Claude subscription |
+| hermiq | llm-cli-runner-exapp, cli-runner-text-turn-dispatch, persistent-llm-process | live CLI-mode turn, canary, MCP-gap measurement | a Claude Max token (repo owner) |
+| hermiq | tools-browser-and-computer-use | approved click on a test Windows machine | a test Windows machine behind an integriq source |
+| hermiq | tools-code-sandbox, tools-deep-research-report, tools-agent-workspace-and-installed-tools, chat-translate-a-recording | live chat turn / research run / successful publish / translated clip | a model provider account (every one needs a real agent turn) |
+| keepiq | clients-mobile-apps, extension-passkey-enrolment | manual phone, store and browser-listing checks | real iPhone/Android devices, signed builds, published store listings |
 | stackiq | sharing-itsm-exchange | live run | Ruben's ServiceNow developer instance |
 | openregister | api-client-libraries | 2.1 / 3.1 new repos openregister-client-ts / -python | repository creation in ConductionNL (Ruben / org owner) |
 | opencatalogi | council-documents-from-notubiz-and-ibabs | 4.2 live harvest from a public Notubiz feed | api.notubiz.nl allowed by the cloud environment network policy (refused by the proxy, 25 Nov and 6 Dec) |
