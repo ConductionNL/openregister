@@ -164,3 +164,4 @@
 - 2026-12-06T10:10:09Z MERGED openregister#13075 (5b0e0de8): unit-test-coverage indirect-only 17: LinkPageWindow, FlowFieldPath, VisibleText (DOM-built script/style nodes), ContactLinkJson, EmptyJsonHydration on a real Source (21 tests, mutations caught)
 - 2026-12-06T10:10:34Z MERGED nextcloud-vue#3094 (by coordinator): nc-widget-initials-icons archived
 - 2026-12-06T10:10:37Z MERGED nextcloud-vue#3098 (coordinator): board-look-sheet-on-demand + board-look-sheet-in-app-bundles archived
+- 2026-12-06T10:11:28Z MERGED openregister#13079 (96b1327d): unit-test-coverage indirect-only 18: FormFinding, RenderRequest, LifecycleGuardContext, MigrationSide, GivenDecision direct (11 tests, mutations caught)
