@@ -198,6 +198,18 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       The Kernel ports and their implementations (`TablePdfRendererInterface`/ExportService `$wholeCells`,
       `PortalPropertyPolicyInterface`/PortalPropertyPolicy `$replace`, StoredFileReader `$sharedFilesOnly`, ObjectFileWriter `$share`,
       UrlFileFetch `$strict`) keep their defaults with a reasoned suppression: other components call them without the flag.
+      Then 29 -> 25, the same way: `SyncRecordResolver::resolve($bulk)` (recorded on the resolution row; the controller always
+      says), `MigrationService(Interface)::migrateToMagicTable`/`migrateToBlobStorage($batchSize, $dryRun)` (controller and
+      command always pass both) and `TimeTrackerLinkService(Interface)::reconcileAllLinks($objectUuid, $dryRun)` (the command
+      always passes both) take them as required arguments. Left (25): the MagicMapper storage interfaces' mode flags
+      (`$hardDelete`, `$dispatchEvents`, `$failIfExists`, `$break`, `$force`, `$_partialMatch`, `$needsPreUpdateState`; 12, each
+      wants a split method across its implementations and callers), configuration import/export `$force`/`$includeObjects` (4),
+      `FlowService::run($sync)`, `HandoffService::execute($deferred)`, `OasService::createOas($strict)`, unique-constraint
+      `$includeLegacy`, `FileFolderService::getFilesForEntity($sharedFilesOnly)`, `TranslationMapper::search($isOutOfDate)`, BRP
+      `lookupFamily($sameAddressOnly)` (2), `ExampleSetInstance::ensure($active)`.
+      Then 25 -> 24: `FileService`/`FileFolderServiceInterface::getFilesForEntity($sharedFilesOnly)` is required (FilesProvider now
+      says `false`). Tried and left for its own PR: splitting `OasService::createOas($strict)` into a lenient and a strict entry
+      point moves the OasController golden and strict-rejection mocks with it.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 
