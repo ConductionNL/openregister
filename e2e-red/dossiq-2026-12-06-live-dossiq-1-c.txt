@@ -1,1 +1,2 @@
 - 2026-12-06T22:01:36Z START live-dossiq-1 run (NC34.0.6+PG16 :8095, OR main, dossiq development ef5fa6f3, ci-seed). document-access-exception 8/8 green on current development (was 'not diagnosed' red in the 17:45Z run): no change needed.
+- 2026-12-06T22:09:35Z green on development 0bf65afc: task-form-draft 2/2, tenant-follows-the-active-organisation + tenant-quota (1 skip by design), woo-requester-notices 1 pass 1 skip. MERGE PLEASE dossiq#8625 social-domain-consent teardown (team-only case invisible to admin sweep): 4/5 -> 5/5.
