@@ -35,3 +35,4 @@
 - 2026-12-06T20:00:03Z MERGED shillinq#3642 (5b70c3c2)
 - 2026-12-06T20:02:09Z LIVE shillinq/mcp-action-tool-surface chat scenario 2 tried: agent with receipt.book among its tools made 0 tool calls (hermiq defers tools behind hermiq_searchTools; the 7B model never searched); left open, NOTE in COORDINATOR-QUEUE
 - 2026-12-06T20:02:09Z RUN END live-7 run 4: own scope unchanged since run 3, all open live tasks still blocked. Overflow (live-5 silent): shillinq#3639 (helper finds the period close guide; seeder reads manifest.d; spec on hermiq's template routes; 3.2 ticked), #3640 (platform-help-agent archived), #3642 (mcp-action-tool-surface Negative ticked, both surfaces). Leases released.
+- 2026-12-06T20:20:26Z START live-7 run 5 (session-20261206T202020-6eaf3dca): rescan own scope (opencatalogi keepiq hermiq integriq), archive fully ticked, live tasks, then overflow
