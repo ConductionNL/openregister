@@ -241,8 +241,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testCreateWithUuidFromRequestBody(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'custom-uuid', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn(['uuid' => 'custom-uuid']);
 		$this->organisationService->expects($this->once())
@@ -1227,13 +1226,7 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testSearchReturnsOrganisations(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Org',
-			'users' => ['user1'],
-			'owner' => 'user1',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->method('findAll')->willReturn([$org]);
 		$this->request->method('getParam')
@@ -1256,13 +1249,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchWithQueryUsesFindByName(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Search Result',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')
@@ -1479,8 +1466,7 @@ class OrganisationControllerTest extends TestCase {
 	// ──────────────────────────────────────────────
 
 	public function testCreateWithDefaultDescription(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'uuid-1', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn([]);
 		$this->organisationService->expects($this->once())
@@ -1814,20 +1800,8 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchWithMultipleResults(): void {
-		$org1 = $this->createMock(Organisation::class);
-		$org1->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Org One',
-			'users' => ['user1'],
-			'owner' => 'user1',
-		]);
-		$org2 = $this->createMock(Organisation::class);
-		$org2->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-2',
-			'name' => 'Org Two',
-			'users' => ['user2'],
-			'owner' => 'user2',
-		]);
+		$org1 = new Organisation();
+		$org2 = new Organisation();
 
 		$this->organisationMapper->method('findAll')->willReturn([$org1, $org2]);
 		$this->request->method('getParam')
@@ -1850,13 +1824,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchByNameWithCustomPagination(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Found',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')
@@ -2215,8 +2183,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testCreateWithUuidNotInParams(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn(['uuid' => 'auto-gen', 'name' => 'Org']);
+		$org = new Organisation();
 
 		$this->request->method('getParams')->willReturn(['someOtherKey' => 'value']);
 		$this->organisationService->expects($this->once())
@@ -2230,13 +2197,7 @@ class OrganisationControllerTest extends TestCase {
 	}
 
 	public function testSearchQueryTrimsWhitespace(): void {
-		$org = $this->createMock(Organisation::class);
-		$org->method('jsonSerialize')->willReturn([
-			'uuid' => 'uuid-1',
-			'name' => 'Trimmed',
-			'users' => [],
-			'owner' => 'admin',
-		]);
+		$org = new Organisation();
 
 		$this->organisationMapper->expects($this->once())
 			->method('findListByName')

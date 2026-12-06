@@ -108,8 +108,7 @@ final class ConfigurationBundleControllerTest extends TestCase {
 	}//end testABindingIsCreatedForASchemaByDefault()
 
 	public function testABindingNamesItsSubjectType(): void {
-		$binding = $this->createMock(ConfigurationBinding::class);
-		$binding->method('jsonSerialize')->willReturn([]);
+		$binding = new ConfigurationBinding();
 		$this->bundles->expects($this->once())->method('bind')->with('gemeente', '', 'register')->willReturn($binding);
 
 		$this->controller(params: ['subjectType' => ' register '])->bind(id: 'gemeente');

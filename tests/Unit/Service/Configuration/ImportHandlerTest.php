@@ -1598,11 +1598,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object reports version 2.0.0 — imported is 1.0.0.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '2.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2642,11 +2638,7 @@ class ImportHandlerTest extends TestCase {
 		$this->registerMapper->method('update')->willReturn($register);
 
 		// Existing object has version 1.0.0; we import version 2.0.0 → update.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '1.0.0', 'id' => 'existing-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 99);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
@@ -2717,11 +2709,7 @@ class ImportHandlerTest extends TestCase {
 
 		// searchObjects returns a plain array result (not ObjectEntity).
 		// The handler falls back to using the array directly.
-		$existingObjectMock = $this->getMockBuilder(ObjectEntity::class)
-			->onlyMethods(['jsonSerialize'])
-			->getMock();
-		$existingObjectMock->method('jsonSerialize')
-			->willReturn(['@self' => ['version' => '5.0.0', 'id' => 'some-uuid']]);
+		$existingObjectMock = new ObjectEntity();
 		$this->setEntityId($existingObjectMock, 77);
 
 		$this->objectService->method('searchObjects')->willReturn([$existingObjectMock]);
