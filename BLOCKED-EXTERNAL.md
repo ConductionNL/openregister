@@ -41,6 +41,8 @@ Kept current by the cloud coordinator (CLOUD-COORDINATOR.md section 4). Source: 
 | dossiq | case-mail-through-the-mail-account-with-rfc-8058 | 1.1 upstream issue number; 1.3b/1.4 follow 1.2 | Ruben posts the Nextcloud Mail upstream issue; Mail ships RFC 8058 headers |
 | integriq | (hold) integriq#3834 guzzle 8 | merge | Nextcloud server ships guzzle 8 |
 | shillinq | leges-at-intake | 2.2 payment step kind | ADR-085 amendment (hydra, see decisions) and portaliq#617 |
+| humaniq | education-staff-deployment-and-count | 3.1-3.3 IPTO file layout (3.2/3.3 code built, left open on 3.1) | the IPTO field specification from OCW/DUO (not public; searched 14 Nov) |
+| humaniq | filings-pension-upa-message | 2.1 UPA/APG 2026 schemas, then 2.3/2.4 builders + guard, 3.1 live ABP filing | SIVI's UPA XSD and APG's ABP delivery format with licence terms (third-party files) |
 
 ## Ruben (only he can act)
 
