@@ -16,3 +16,4 @@ PHASE 1 BUILD
 - 2026-12-06T16:34:15Z run end (dossiq-5). dossiq itself: nothing startable (drains, releases, external systems; advice 4.7 bug already fixed by #8506; case-status edges with dossiq-1). Opened, MERGE PLEASE queued (own merges refused by this session's permission check): dossiq#8555, pipelinq#4687, shillinq#3636 (dialog-shell 4.3 e2e, each green on NC 34.0.6 + PG 16.16), nextcloud-vue#3118 (4.3 notes for the three), shillinq#3637 (scoped list Add form gets the active administration; found by the e2e). DECISION queued: KVK case header keeps Meer. No leases held but app-dossiq-5 (released now).
 PHASE 1 BUILD
 - 2026-12-06T16:35:00Z MERGED by coordinator: dossiq#8555, nextcloud-vue#3118, pipelinq#4687. Open: shillinq#3636, #3637, nextcloud-vue#3119 (shillinq note missed #3118), MERGE PLEASE queued.
+- 2026-12-06T16:53:33Z MERGED by coordinator: shillinq#3636, shillinq#3637, nextcloud-vue#3119. Nothing of this run left open.
