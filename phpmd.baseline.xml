@@ -90,7 +90,6 @@
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Search/Controller/ViewsController.php" method="update"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Search/Controller/ViewsController.php" method="patch"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Controller/WebhooksController.php" method="test"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/BackgroundJob/FlowScheduleWorker.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/BackgroundJob/SyncDataJob.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/ConfigurationMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/ConfigurationMapperInterface.php"/>
@@ -205,7 +204,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowTokenRouter.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Controller/SchemasController.php" method="resolveSchema"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Db/FlowRunMapper.php"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/Flow/FlowRunMarkingStore.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Flow/FlowRunService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Flow/FlowScheduleService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Flow/FlowStop.php"/>
@@ -374,9 +372,7 @@
   <violation rule="PHPMD\Rule\Controversial\Superglobals" file="lib/Service/WritePhaseProbe.php" method="elapsedMs"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Service/WritePhaseProbe.php" method="flush"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Service/WritePhaseProbe.php" method="opcacheSegment"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/WorkflowEngine/RegisterObjectEntity.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/WorkflowEngine/RunFlowOperation.php"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/WorkflowEngine/RunFlowOperation.php"/>
   <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/Vocabulary/ConceptLifecycle.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Vocabulary/CodedPropertyDeclaration.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Vocabulary/ConceptLifecycle.php"/>

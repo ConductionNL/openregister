@@ -108,6 +108,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return void
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
 	public function prepareRuleMatcher(IRuleMatcher $ruleMatcher, string $eventName, Event $event): void {
 		$object = (new LifecycleEventObject())->of(event: $event);
@@ -127,6 +128,7 @@ class RegisterObjectEntity implements RegisterObjectEntityInterface {
 	 * @param string $userId The rule owner's user id.
 	 *
 	 * @return bool
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IEntity fixes the signature.
 	 */
 	public function isLegitimatedForUserId(string $userId): bool {
 		return true;
