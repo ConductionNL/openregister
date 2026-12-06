@@ -85,3 +85,4 @@ PHASE 4 ARCHIVE
 - 2026-12-06T07:13:23Z MERGED decidiq#2700 (e7593e24): MandateSubstitutionService (10) + VotingGroupResolver (4) English refusals now through IL10N, 14 backend keys in 38 catalogues; full PHPUnit 5965 OK, phpcs clean, l10n gates OK. [skip ci]
 - 2026-12-06T07:16:34Z MERGED decidiq#2701 (d61cbb9f): CitizenAdviceService (6), BudgetVotingService (5), ParticipationLifecycleService (1) resident-facing refusals through IL10N, 12 keys in 38 catalogues; full PHPUnit 5965 OK, phpcs clean, l10n gates OK. [skip ci]
 - 2026-12-06T07:19:31Z MERGED decidiq#2702 (09513436): SpeakingRequestService 11 refusals through IL10N, 10 new keys in 38 catalogues; full PHPUnit 5965 OK, l10n gates OK. [skip ci]
+- 2026-12-06T07:22:15Z MERGED decidiq#2703 (961632fb): AgendaService/CurrentAgendaItemService/PaperText/CaseDocumentService 11 refusals through IL10N, 10 keys in 38 catalogues; full PHPUnit 5965 OK, l10n gates OK. [skip ci]
