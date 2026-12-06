@@ -137,7 +137,7 @@ class MigrationServiceGoldenTest extends TestCase {
 				'errors' => [],
 				'message' => 'Blob storage mapper has been removed. Reverse migration is no longer supported.',
 			],
-			$this->service->migrateToBlobStorage($register, $schema)
+			$this->service->migrateToBlobStorage($register, $schema, 100, false)
 		);
 	}
 }
