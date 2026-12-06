@@ -37,3 +37,4 @@
 - 2026-12-06T02:55:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12667 (4ca60704; RepairRunCarriersTest 6 tests: VirtualRegisterSeed + MagicTableSweepRun; 4/4 mutations).
 - 2026-12-06T02:57:18Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12669 (f7ff5a04; EntityLifecycleEventsTest 6 tests: six abstract event bases via twelve concrete events; 2/2 mutations).
 - 2026-12-06T02:58:56Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12670 (b6a5ab24; LinkControllerTraitsTest 15 tests: RequiresJsonBodyTrait + ObjectLinkActionsTrait of the sixteen link controllers; 5/5 mutations).
+- 2026-12-06T03:00:34Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12671 (c48cc5d6; SharedMapperTraitsTest 14 tests: nine shared Db traits no test named; 5/6 mutations, sixth equivalent).
