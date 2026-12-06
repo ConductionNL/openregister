@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Aggregation;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaPairsInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
@@ -70,11 +71,12 @@ class CrossRegisterReportTest extends TestCase {
 		);
 	}//end setUp()
 
-	private function report(): CrossRegisterReport {
+	private function report(?SchemaMapperInterface $schemas = null): CrossRegisterReport {
 		return new CrossRegisterReport(
 			new AggregationControllerServices(runner: $this->runner, validator: $this->createMock(TimeseriesRequestValidator::class)),
 			$this->locator,
-			$this->registers
+			$this->registers,
+			$schemas
 		);
 	}//end report()
 
@@ -201,4 +203,43 @@ class CrossRegisterReportTest extends TestCase {
 			$series['series']
 		);
 	}//end testTheSeriesHasOneLineUpPerRegisterWithEveryMonth()
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 */
+	public function testThePairsSchemasAreLoadedInOneQueryBeforeAnyPairRuns(): void {
+		$order = [];
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->once())->method('preloadUnfiltered')->willReturnCallback(
+			static function (array $ids) use (&$order): void {
+				$order[] = 'preload:'.implode(',', $ids);
+			}
+		);
+		$this->runner->method('runAdhocByRef')->willReturnCallback(
+			static function (string $registerRef, string $schemaRef) use (&$order): array {
+				$order[] = $registerRef.'/'.$schemaRef;
+				return ['value' => 1];
+			}
+		);
+
+		$totals = $this->report(schemas: $schemas)->totals(metric: 'count', field: null);
+
+		$this->assertSame(['preload:10,11,20,30', '1/10', '1/11', '2/20', '3/30'], $order);
+		$this->assertSame(4, $totals['total']);
+	}//end testThePairsSchemasAreLoadedInOneQueryBeforeAnyPairRuns()
+
+	/**
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-cross-register-reporting
+	 */
+	public function testANarrowedReportLoadsOnlyTheSchemasOfTheRegistersAsked(): void {
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->once())->method('preloadUnfiltered')->with([20, 30]);
+		$this->runner->method('runAdhocByRef')->willReturn(['groups' => []]);
+
+		$this->report(schemas: $schemas)->series(
+			registerRefs: ['klanten', '3'],
+			gap: 'month',
+			range: ['from' => '2026-01-01T00:00:00Z', 'to' => '2026-02-01T00:00:00Z'],
+			queryFor: static fn (): AggregationQuery => AggregationQuery::create(metric: 'count')
+		);
+	}//end testANarrowedReportLoadsOnlyTheSchemasOfTheRegistersAsked()
 }//end class
