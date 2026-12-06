@@ -74,6 +74,7 @@ class ImageRedactionService {
 	 * @param AnonymisationLogMapper|null $runs      Where detection runs are recorded; none records nothing.
 	 * @param OfficeMediaBurner|null      $media     Burns regions into the images of DOCX and ODT files.
 	 * @param EntityOrganisationResolver|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param PdfImageBurner|null         $pdfImages Reads the page images of a PDF for the detectors; none hands them no PDF.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
 	 */
@@ -87,6 +88,7 @@ class ImageRedactionService {
 		private readonly ?AnonymisationLogMapper $runs = null,
 		private readonly ?OfficeMediaBurner $media = null,
 		private readonly ?EntityOrganisationResolver $entityOrganisation = null,
+		private readonly ?PdfImageBurner $pdfImages = null,
 	) {
 	}//end __construct()
 
@@ -103,15 +105,21 @@ class ImageRedactionService {
 		$fileId = (int)$file->getId();
 		$ocr = $this->ocrWordsOf(fileId: $fileId);
 		$words = $ocr['words'];
+		$mimeType = (string)$file->getMimeType();
+		$pages = $this->pagesOf(file: $file, mimeType: $mimeType);
 		if ($ocr['chunkId'] === null || $words === []) {
-			return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
+			// A born-digital PDF has no OCR words, but its embedded images can still be looked at.
+			if ($ocr['anchorChunkId'] === null || $mimeType !== PdfImageBurner::MIME_TYPE || ($pages['images'] ?? []) === []) {
+				return $this->recordRun(file: $file, detection: ImageDetection::notDetected(reason: self::NO_OCR));
+			}
+
+			$ocr['chunkId'] = $ocr['anchorChunkId'];
 		}
 
 		$regions = $this->textRegions(fileId: $fileId, words: $words);
 		$statuses = [];
-		$mimeType = (string)$file->getMimeType();
 		foreach ($this->detectors->all() as $name => $detector) {
-			$run = $this->runDetector(detector: $detector, file: $file, mimeType: $mimeType);
+			$run = $this->runDetector(detector: $detector, pages: $pages);
 			$statuses[$name] = ['status' => $run['status'], 'reason' => $run['reason']];
 			foreach ($run['regions'] as $region) {
 				$regions[] = $this->storeDetectorRegion(
@@ -400,33 +408,81 @@ class ImageRedactionService {
 	}//end textRegions()
 
 	/**
-	 * Run one detector over the file.
+	 * The images a detector looks at: a standalone image as itself, a PDF's page images by page.
 	 *
-	 * @param IImageRegionDetector $detector The detector.
-	 * @param File                 $file     The file.
-	 * @param string               $mimeType Its MIME type.
+	 * @param File   $file     The file.
+	 * @param string $mimeType Its MIME type.
+	 *
+	 * @return array{images?: array<int, string>, standalone?: string, reason?: string} The images, or why there are none.
+	 */
+	private function pagesOf(File $file, string $mimeType): array {
+		if (in_array($mimeType, self::STANDALONE_TYPES, true) === true) {
+			return ['standalone' => (string)$file->getContent()];
+		}
+
+		if ($mimeType !== PdfImageBurner::MIME_TYPE || $this->pdfImages === null) {
+			return ['reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType)];
+		}
+
+		try {
+			$pages = $this->pdfImages->pageImages(bytes: (string)$file->getContent(), fileName: (string)$file->getName());
+		} catch (Throwable $e) {
+			return ['reason' => $e->getMessage()];
+		}
+
+		if ($pages['images'] === []) {
+			return ['images' => [], 'reason' => 'no page of the PDF holds a single image a detector can read'];
+		}
+
+		return ['images' => $pages['images']];
+	}//end pagesOf()
+
+	/**
+	 * Run one detector over the file's images.
+	 *
+	 * A PDF's page image is handed with its page number, and every region it
+	 * answers is stored on that page, so its box is relative to the image the
+	 * burn replaces.
+	 *
+	 * @param IImageRegionDetector                                                $detector The detector.
+	 * @param array{images?: array<int, string>, standalone?: string, reason?: string} $pages    The images, from pagesOf().
 	 *
 	 * @return array{status: string, reason: ?string, regions: list<ImageRegion>} The run.
+	 *
+	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-a-born-digital-pdfs-embedded-images-reach-the-detectors-req-ais-009
 	 */
-	private function runDetector(IImageRegionDetector $detector, File $file, string $mimeType): array {
+	private function runDetector(IImageRegionDetector $detector, array $pages): array {
 		if ($detector->isInstalled() === false) {
 			return ['status' => ImageDetection::DETECTOR_NOT_INSTALLED, 'reason' => 'not-installed', 'regions' => []];
 		}
 
-		if (in_array($mimeType, self::STANDALONE_TYPES, true) === false) {
-			return [
-				'status' => ImageDetection::DETECTOR_FAILED,
-				'reason' => sprintf('page images of %s files are not handed to detectors yet', $mimeType),
-				'regions' => [],
-			];
+		$images = ($pages['images'] ?? []);
+		if (isset($pages['standalone']) === true) {
+			$images = [0 => $pages['standalone']];
 		}
 
+		if ($images === []) {
+			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => ($pages['reason'] ?? 'nothing to detect'), 'regions' => []];
+		}
+
+		$regions = [];
 		try {
-			$answer = $detector->detect(imageBytes: (string)$file->getContent(), page: null);
-			$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
-			$regions = [];
-			foreach ($answer['regions'] as $region) {
-				$regions[] = ImageRegion::fromDetector(region: $region, source: $source);
+			foreach ($images as $page => $bytes) {
+				$onPage = null;
+				if ($page > 0) {
+					$onPage = $page;
+				}
+
+				$answer = $detector->detect(imageBytes: $bytes, page: $onPage);
+				$source = $answer['detector']['name'] . ' ' . $answer['detector']['version'];
+				foreach ($answer['regions'] as $region) {
+					$found = ImageRegion::fromDetector(region: $region, source: $source);
+					if ($onPage !== null) {
+						$found = new ImageRegion(page: $onPage, box: $found->box, entityType: $found->entityType, confidence: $found->confidence, source: $found->source);
+					}
+
+					$regions[] = $found;
+				}
 			}
 		} catch (Throwable $e) {
 			return ['status' => ImageDetection::DETECTOR_FAILED, 'reason' => $e->getMessage(), 'regions' => []];
@@ -522,14 +578,20 @@ class ImageRedactionService {
 	/**
 	 * The file's metadata chunk id and the OCR words it carries.
 	 *
+	 * `anchorChunkId` is the metadata chunk, or else the file's first chunk: a
+	 * born-digital PDF has text chunks but no OCR metadata chunk, and a region
+	 * found in its images is stored on that chunk.
+	 *
 	 * @param int $fileId The file.
 	 *
-	 * @return array{chunkId: int|null, organisation: string|null, words: list<array{text: string, page: int|null,
+	 * @return array{chunkId: int|null, anchorChunkId: int|null, organisation: string|null, words: list<array{text: string, page: int|null,
 	 *     box: array{x: float, y: float, w: float, h: float}}>} The chunk and words.
 	 */
 	private function ocrWordsOf(int $fileId): array {
+		$anchor = null;
 		foreach ($this->chunks->findBySource(sourceType: 'file', sourceId: $fileId) as $chunk) {
 			if ($chunk->getChunkIndex() !== -1) {
+				$anchor ??= ['chunkId' => (int)$chunk->getId(), 'organisation' => $chunk->getOrganisation()];
 				continue;
 			}
 
@@ -540,12 +602,18 @@ class ImageRedactionService {
 
 			return [
 				'chunkId' => (int)$chunk->getId(),
+				'anchorChunkId' => (int)$chunk->getId(),
 				'organisation' => $chunk->getOrganisation(),
 				'words' => OcrWords::normalise(words: $words),
 			];
 		}
 
-		return ['chunkId' => null, 'organisation' => null, 'words' => []];
+		return [
+			'chunkId' => null,
+			'anchorChunkId' => ($anchor['chunkId'] ?? null),
+			'organisation' => ($anchor['organisation'] ?? null),
+			'words' => [],
+		];
 	}//end ocrWordsOf()
 
 	/**
