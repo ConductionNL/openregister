@@ -34,3 +34,4 @@
 - 2026-12-06T02:33:54Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12647 (3438d5d0; MagicMapperCarriersTest 5 tests over six carriers no test named, mutation caught; EntityFieldTypesTest reverse check: every own protected property has a field-type row, 37 entities, mutation caught).
 - 2026-12-06T02:37:47Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12650 (5bfd7bff; AreaCarriersTest 7 tests: the fifteen classes outside Service/Db/Support/Migration no test named; 2/2 mutations).
 - 2026-12-06T02:54:29Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12665 (b41c1576; QualityAuditMappersTest 12 tests over QualityAuditMapper + QualityAuditRunMapper, no test named before; 5/5 mutations).
+- 2026-12-06T02:55:38Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12667 (4ca60704; RepairRunCarriersTest 6 tests: VirtualRegisterSeed + MagicTableSweepRun; 4/4 mutations).
