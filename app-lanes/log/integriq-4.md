@@ -70,3 +70,5 @@ DONE
 - 2026-12-06T20:15:13Z PR OVERFLOW versioniq#963 (count-nouns-word-forms, local green; MERGE PLEASE queued). humaniq candidates seen, not taken: '{hours} hours will be booked' (HoursBookingDialog), '{type}: {left} of {entitled} hours left' (EmployeeHistoryWidget).
 - 2026-12-06T20:17:20Z START OVERFLOW humaniq/count-nouns-word-forms ('{hours} hours will be booked') branch app-lane/integriq-4/count-nouns-word-forms-humaniq (lease overflow-humaniq-count-nouns-word-forms)
 - 2026-12-06T20:17:20Z PR OVERFLOW humaniq#1440 (count-nouns-word-forms, local green; MERGE PLEASE queued). First plural key in humaniq: tests/validate-l10n-parity.js now accepts _singular_::_plural_ entries.
+- 2026-12-06T20:20:06Z START OVERFLOW larpinq/count-nouns-word-forms ('{filled} of {places} places filled') branch app-lane/integriq-4/count-nouns-word-forms-larpinq (lease overflow-larpinq-count-nouns-word-forms)
+- 2026-12-06T20:20:06Z PR OVERFLOW larpinq#1237 (count-nouns-word-forms, local green; MERGE PLEASE queued). larpinq's check-l10n.js used to demand the two bare n() source strings as keys (the bare-singular trap); now records the _singular_::_plural_ key.
