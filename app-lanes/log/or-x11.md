@@ -3,3 +3,4 @@
 - 2026-12-06T16:31:11Z START OVERFLOW openregister/unit-test-coverage (Db entities and mappers: uncalled lib/Db public methods) branch app-lane/or-x11/unit-test-coverage-db-uncalled (lease overflow-openregister-unit-test-coverage-db-uncalled-or-x11)
 PHASE 1 BUILD
 - 2026-12-06T16:36:19Z PR openregister#13393 (1df8e174) MagicMapperCarrierEntriesDirectTest 8 tests, 3/3 mutations; merge refused, MERGE PLEASE queued. Next: second batch of carrier entry points on branch app-lane/or-x11/unit-test-coverage-db-uncalled-2
+- 2026-12-06T16:37:40Z PR openregister#13394 (contains #13393) second file 6 tests, 3/3 mutations; merge refused, MERGE PLEASE queued
