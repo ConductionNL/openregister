@@ -6,12 +6,13 @@ compdiff (design-system main efa639b, the 42 Pq page boards rebuilt locally with
 - pipelinq#4707 PqPipeline: a late card (overdue or stale) gets a 1px border in the error tint, rgb(239,179,179) against the board's #ebb3b0. The 3px stripe is gone: it was drawn in `--color-error`, which on NC34 is the pale #FFE7E7, on a rounded card. An overdue card on the board look now gets the tint too.
 - pipelinq#4709 PqLeads: the columns take the board's widths. The table is 1273px against the board's 1270 and scrolls inside its card as drawn. It now pairs with the board's table; before, compdiff reported it missing on live. Win chance, score band and stage pill are no longer cut. The score column is named "Score" (REQ-LSCORE-001 and the board).
 - pipelinq#4710 PqContactMoments: the columns take the board's widths (table 1242px, scrolls). The status pill and channel read whole.
+- pipelinq#4714 PqProducts + PqOrganisations: barcode/price and legal form/last contact whole (Organisations sized to 1096 in its card).
 - pipelinq#4713 PqAppointments + PqTillShifts: widths only on the columns that were cut (status, location, handler; cashier, status, opening float, difference).
 
 ## Lesson for whoever takes the other index pages
 The board look fits every index table to its card and splits the width evenly (`look-board-index.css`, `table-layout: fixed`), and a declared `columns[].width` wins over that. Where the board's table is wider than its card (PqLeads 1270, PqContactMoments 1305), the board's widths can be copied as they are. Where the board fits (1118), copying every width cut more on live: the board pads cells 10px and wraps its titles, while live pads 12px and keeps one line. There, set widths only on the pill, amount and date columns that are cut, measured from live content.
 
-Live cells still cut at 1440px, text columns with a tooltip left out: Products Barcode (137 needed, 111 given), Organisations Rechtsvorm (200/122), BI export Schema and Dataset (161/156), Newsletters "Verstuurd of gepland" (155/130), Services "Geboekt op" (206/111).
+Live cells still cut at 1440px, text columns with a tooltip left out: BI export Schema and Dataset (161/156), Newsletters "Verstuurd of gepland" (155/130), Services "Geboekt op" (206/111).
 
 ## Notes for other lanes
 - nextcloud-vue: a board-look head with a sort chevron and a filter button uses about 70px beside its label, so a 90-111px column cuts its head ("Ge…", "Kass", "Leadsc"). The boards draw the same controls in about 40px.
