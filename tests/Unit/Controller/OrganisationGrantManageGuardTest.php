@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\TenantLifecycleService;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -90,10 +91,10 @@ class OrganisationGrantManageGuardTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * @dataProvider changes
 	 *
 	 * @param array<string, mixed> $authorization The authorization block a member sends.
 	 */
+	#[DataProvider('changes')]
 	public function testAMemberMayNotChangeWhoHoldsTheRight(array $authorization): void {
 		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);

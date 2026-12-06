@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\ContextChat;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -100,9 +101,8 @@ class ContextChatVersionGuardTest extends TestCase {
 	 * @param string $className Fully-qualified class name.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider containerResolvedClassProvider
 	 */
+	#[DataProvider('containerResolvedClassProvider')]
 	public function testNoConstructorNamesAContextChatType(string $className): void {
 		$constructor = (new ReflectionClass($className))->getConstructor();
 		self::assertNotNull(actual: $constructor, message: $className . ' has no constructor');

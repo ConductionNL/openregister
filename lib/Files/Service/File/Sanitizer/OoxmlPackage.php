@@ -241,7 +241,7 @@ final class OoxmlPackage {
 	public static function relsName(string $part): string {
 		$directory = dirname($part);
 		$prefix    = '';
-		// The package root ('') has dirname '' and its rels part is `_rels/.rels`, not `/_rels/.rels`.
+		// The package itself is the part '' and dirname('') is '', not '.': its relationships live in `_rels/.rels`.
 		if ($directory !== '.' && $directory !== '') {
 			$prefix = $directory . '/';
 		}

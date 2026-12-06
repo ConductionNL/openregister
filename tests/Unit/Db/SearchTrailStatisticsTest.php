@@ -26,6 +26,7 @@ use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\SearchTrail\CreatedRange;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -90,9 +91,8 @@ class SearchTrailStatisticsTest extends TestCase {
 	 * @param string           $expected The period expression selected.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider periods
 	 */
+	#[DataProvider('periods')]
 	public function testActivityByTimeSelectsThePeriodForTheDatabase(AbstractPlatform $platform, string $interval, string $expected): void {
 		$this->queuedRows = [[['date_period' => '2026-46', 'search_count' => '3', 'avg_results' => '1.555', 'avg_response_time' => '20']]];
 

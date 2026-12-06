@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ExAppJsonRequester;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -82,9 +83,7 @@ final class AnonymiqRegionDetectorTest extends TestCase {
 		];
 	}//end malformed()
 
-	/**
-	 * @dataProvider malformed
-	 */
+	#[DataProvider('malformed')]
 	public function testAMalformedResponseIsRecordedAsFailed(array $answer, string $message): void {
 		$this->requester->method('request')->willReturn($answer);
 

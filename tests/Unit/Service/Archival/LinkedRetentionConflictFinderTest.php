@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\LinkedRetentionConflictFinder;
 use OCA\OpenRegister\Service\Archival\ReferencingSchema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -154,10 +155,10 @@ class LinkedRetentionConflictFinderTest extends TestCase {
 	 * @param array<string, mixed> $retention The linked record's retention.
 	 * @param string|null          $kind      The expected kind, or null for none.
 	 *
-	 * @dataProvider kinds
 	 *
 	 * @return void
 	 */
+	#[DataProvider('kinds')]
 	public function testEachKind(array $retention, ?string $kind): void {
 		$this->record(uuid: 'doc-1', retention: $retention);
 		$this->schemas->method('find')->willReturn(new Schema());

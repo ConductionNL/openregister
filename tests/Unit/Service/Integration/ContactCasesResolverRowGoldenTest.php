@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Integration;
 
 use OCA\OpenRegister\Service\Integration\ContactCasesPanel;
 use OCA\OpenRegister\Service\Integration\ContactCasesResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -93,7 +94,6 @@ class ContactCasesResolverRowGoldenTest extends TestCase {
 	}//end cases()
 
 	/**
-	 * @dataProvider cases
 	 *
 	 * @param array<string,mixed>            $link     The link.
 	 * @param mixed                          $object   What the reader returns, or 'throw'.
@@ -101,6 +101,7 @@ class ContactCasesResolverRowGoldenTest extends TestCase {
 	 * @param array<int,array<int,string>>   $reads    The identifiers the reader is called with.
 	 * @param array<int,array<int,mixed>>    $warnings The warnings logged.
 	 */
+	#[DataProvider('cases')]
 	public function testARowMatchesGolden(array $link, mixed $object, array $expected, array $reads, array $warnings): void {
 		$logged = [];
 		$logger = $this->createMock(LoggerInterface::class);

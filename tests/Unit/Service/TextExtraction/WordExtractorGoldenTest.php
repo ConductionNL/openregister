@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Service\File\Office\ConversionManagerConverter;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCP\Files\File;
 use OCP\Files\NotPermittedException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionMethod;
@@ -104,9 +105,7 @@ class WordExtractorGoldenTest extends TestCase {
 		];
 	}//end scenarios()
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testWordExtractorMatchesGolden(string $name): void {
 		$recorded = $this->record(scenario: self::scenarios()[$name]);
 

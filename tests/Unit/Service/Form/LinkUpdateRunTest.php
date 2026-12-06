@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -212,10 +213,10 @@ class LinkUpdateRunTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unfitLinks
 	 *
 	 * @param array<string, mixed> $journeyChange
 	 */
+	#[DataProvider('unfitLinks')]
 	public function testALinkThatCannotRunTheJourneyAnswersTheOne404(string $capabilities, ?string $journey, string $subject, array $journeyChange): void {
 		$this->journey = array_merge($this->journey, $journeyChange);
 		$this->objects->expects($this->never())->method('saveObject');

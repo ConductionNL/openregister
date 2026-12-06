@@ -41,6 +41,7 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
@@ -116,9 +117,8 @@ final class ObjectReadAccessGoldenTest extends TestCase {
 	 * @param array<string, mixed> $expected  The recorded outcome.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider scenarios
 	 */
+	#[DataProvider('scenarios')]
 	public function testAccessOutcomeMatchesTheRecording(array $context, bool $readFails, array $expected): void {
 		$reads = [];
 		$node = $this->node(reads: $reads, readFails: $readFails);

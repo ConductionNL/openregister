@@ -40,6 +40,7 @@ use OCP\Files\IRootFolder;
 use OCP\FilesMetadata\IFilesMetadataManager;
 use OCP\FilesMetadata\Model\IFilesMetadata;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use ReflectionProperty;
@@ -282,9 +283,7 @@ class AnonymiseVerificationTest extends TestCase {
 		];
 	}//end formats()
 
-	/**
-	 * @dataProvider formats
-	 */
+	#[DataProvider('formats')]
 	public function testTheVerdictIsTakenOnTheWrittenBytes(string $name, string $mime, string $mode): void {
 		$content = $mode === 'pdf' ? self::pdf() : $this->docx();
 		$service = $this->fileService();

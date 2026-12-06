@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Formats;
 
 use OCA\OpenRegister\Formats\CronFormat;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -109,10 +110,10 @@ class CronFormatTest extends TestCase {
 	 *
 	 * @param string $expression The expression.
 	 *
-	 * @dataProvider validExpressions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('validExpressions')]
 	public function testAcceptsValidExpressions(string $expression): void {
 		$this->assertTrue($this->format->validate($expression), $expression);
 	}//end testAcceptsValidExpressions()
@@ -122,10 +123,10 @@ class CronFormatTest extends TestCase {
 	 *
 	 * @param mixed $expression The expression.
 	 *
-	 * @dataProvider invalidExpressions
 	 *
 	 * @return void
 	 */
+	#[DataProvider('invalidExpressions')]
 	public function testRefusesInvalidExpressions(mixed $expression): void {
 		$this->assertFalse($this->format->validate($expression));
 	}//end testRefusesInvalidExpressions()

@@ -35,6 +35,7 @@ use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -215,10 +216,10 @@ class MagicMapperUnionRowProbeTest extends TestCase {
 	}//end refusableQueries()
 
 	/**
-	 * @dataProvider refusableQueries
 	 *
 	 * @param array<string, mixed> $query The query.
 	 */
+	#[DataProvider('refusableQueries')]
 	public function testAnyOtherQueryKeyKeepsEveryArm(array $query): void {
 		$mapper = $this->makeMapper(holding: [], known: $this->allKnown());
 

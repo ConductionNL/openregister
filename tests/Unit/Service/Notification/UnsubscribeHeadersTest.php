@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingSymfonyMessage;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -68,9 +69,7 @@ class UnsubscribeHeadersTest extends TestCase {
 		$this->assertSame([], $message->headers);
 	}
 
-	/**
-	 * @dataProvider unsafeUrls
-	 */
+	#[DataProvider('unsafeUrls')]
 	public function testAnUnsafeOrMissingUrlSetsNothing(array $material): void {
 		$message = new RecordingSymfonyMessage();
 

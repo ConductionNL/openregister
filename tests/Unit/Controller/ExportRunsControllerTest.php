@@ -33,6 +33,7 @@ use OCP\Files\File;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -80,9 +81,8 @@ class ExportRunsControllerTest extends TestCase {
 	/**
 	 * The scope comes from the authorization layer, not from a rule written
 	 * for this page: what ExportRightService answers is what listFor gets.
-	 *
-	 * @dataProvider scopes
 	 */
+	#[DataProvider('scopes')]
 	public function testTheScopeIsAnsweredByTheExportRight(bool $seesAll): void {
 		$this->rights->expects($this->once())->method('seesEveryExportRun')->with('alice')->willReturn($seesAll);
 		$this->runs->expects($this->once())

@@ -11,6 +11,7 @@ use OCA\OpenRegister\Migration\Version1Date20260423100000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,9 +48,8 @@ class Version1Date20260423100000Test extends TestCase {
 	 * @param array<int, string>       $relaxed The columns expected to be relaxed.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider columnsProvider
 	 */
+	#[DataProvider('columnsProvider')]
 	public function testOnlyNotNullColumnsAreRelaxed(array $state, array $relaxed): void {
 		$changed = [];
 		$columns = [];

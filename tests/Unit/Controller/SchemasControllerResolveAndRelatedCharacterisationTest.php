@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\SchemasControllerFactory;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -161,9 +162,7 @@ class SchemasControllerResolveAndRelatedCharacterisationTest extends TestCase {
 		$this->assertSame(['resolved' => false], $this->controller($resolver)->resolveByImplements()->getData());
 	}//end testNoProviderIsUnresolved()
 
-	/**
-	 * @dataProvider registerHints
-	 */
+	#[DataProvider('registerHints')]
 	public function testTheRegisterHintIsPassedOnlyWhenNumeric(mixed $hint, ?int $expected): void {
 		$this->params = ['uri' => 'https://schema.org/Organization', 'register' => $hint];
 		$resolver = $this->createMock(SemanticTypeResolverInterface::class);

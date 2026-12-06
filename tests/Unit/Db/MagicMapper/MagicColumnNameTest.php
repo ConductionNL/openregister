@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -88,9 +89,8 @@ class MagicColumnNameTest extends TestCase {
 	 * @param string       $method Its private column-name method.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider readers
 	 */
+	#[DataProvider('readers')]
 	public function testEveryReaderNamesTheColumnTheWriterCreates(string $class, string $method): void {
 		$subject = (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$call    = (new ReflectionClass($class))->getMethod($method);

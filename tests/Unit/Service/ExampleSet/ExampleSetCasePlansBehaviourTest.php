@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetCasePlans;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRow;
 use OCA\OpenRegister\Service\Party\PartyService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -102,9 +103,7 @@ class ExampleSetCasePlansBehaviourTest extends TestCase {
 		$this->assertSame('case plan', $this->subject()->noun());
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testAPlanIsRefusedForItsFirstFault(array $data, string $refusal): void {
 		$this->assertSame($refusal, $this->subject()->refusal($data, []));
 	}

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ApiVersion;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionLifecycle;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,9 +76,7 @@ class ApiVersionTest extends TestCase {
 		$this->assertFalse($version->isServed());
 	}//end testWithdrawnVersionIsNotServed()
 
-	/**
-	 * @dataProvider provideRefusedDeclarations
-	 */
+	#[DataProvider('provideRefusedDeclarations')]
 	public function testMalformedDeclarationIsRefused(array $declaration): void {
 		$this->expectException(InvalidArgumentException::class);
 

@@ -31,6 +31,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\DB\Exception as DBException;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -1079,10 +1080,10 @@ class SchemasControllerTest extends TestCase {
 	}//end orphanCleanupBodies()
 
 	/**
-	 * @dataProvider orphanCleanupBodies
 	 *
 	 * @param mixed $configuration The body's configuration.
 	 */
+	#[DataProvider('orphanCleanupBodies')]
 	public function testANonAdminManagerMayNotSetOrphanCleanupOnUpdate(mixed $configuration): void {
 		$this->asNonAdminManager();
 		$this->request->method('getParams')->willReturn(['configuration' => $configuration]);

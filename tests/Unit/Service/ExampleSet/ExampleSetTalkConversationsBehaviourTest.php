@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkRoom;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetTalkStore;
 use OCA\OpenRegister\Service\ExampleSet\HeldTalkCall;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -96,9 +97,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 		$this->assertSame('talk conversation', $this->subject()->noun());
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testARowIsRefusedForItsFirstFault(array $data, string $refusal): void {
 		$this->assertSame($refusal, $this->subject()->refusal($data, ['anna', 'bob', 'cleo']));
 	}
@@ -271,9 +270,7 @@ class ExampleSetTalkConversationsBehaviourTest extends TestCase {
 		$this->assertSame('removed', $this->subject()->revert(['token' => 'tok-1', 'object' => 'obj-1', 'createdRoom' => true]));
 	}
 
-	/**
-	 * @dataProvider keptEntries
-	 */
+	#[DataProvider('keptEntries')]
 	public function testRevertKeepsARoomTheSetDidNotCreate(array $entry): void {
 		$this->links->expects($this->once())->method('deleteByObjectAndRoom')->with('obj-1', 'tok-1');
 		$this->talk->expects($this->never())->method('roomExists');

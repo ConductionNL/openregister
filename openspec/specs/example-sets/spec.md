@@ -767,6 +767,11 @@ with the set.
 - GIVEN a flow with a line to a step it does not have
 - THEN the check refuses it and nothing is written
 
+#### Scenario: A flow whose publish is refused
+- GIVEN a flow with a step the flow publish gate refuses
+- WHEN the set is installed
+- THEN the flow is reported failed and no draft of it is left behind
+
 #### Scenario: Removing the set
 - WHEN the set is removed
 - THEN the flow is deleted with its versions

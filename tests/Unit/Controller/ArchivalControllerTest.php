@@ -369,8 +369,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListPartial(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 			'items' => ['obj-1', 'obj-2', 'obj-3'],
 		]);
@@ -404,8 +404,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testApproveDestructionListDualApprovalConflict(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_AWAITING_SECOND,
 		]);
 
@@ -457,8 +457,8 @@ class ArchivalControllerTest extends TestCase {
 	public function testRejectDestructionListOk(): void {
 		$this->setUpArchivist();
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getObject')->willReturn([
+		$object = new ObjectEntity();
+		$object->setObject([
 			'status' => DestructionService::STATUS_IN_REVIEW,
 		]);
 
@@ -548,9 +548,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Lopende rechtszaak',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => true, 'reason' => 'Lopende rechtszaak'],
 		]);
 
@@ -673,9 +673,9 @@ class ArchivalControllerTest extends TestCase {
 			'reason' => 'Rechtszaak afgerond',
 		]);
 
-		$object = $this->createObjectEntityMock();
-		$object->method('getUuid')->willReturn('obj-1');
-		$object->method('getRetention')->willReturn([
+		$object = new ObjectEntity();
+		$object->setUuid('obj-1');
+		$object->setRetention([
 			'legalHold' => ['active' => false],
 		]);
 

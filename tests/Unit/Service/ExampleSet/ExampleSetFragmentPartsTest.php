@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ExampleSetInstallInput;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetCatalogue;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetInstaller
@@ -300,9 +301,7 @@ class ExampleSetFragmentPartsTest extends ExampleSetTestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unsafePaths
-	 */
+	#[DataProvider('unsafePaths')]
 	public function testAPathOutsideTheFragmentsFolderRefusesTheSet(string $path): void {
 		$this->alpha(['objects' => [['key' => 'pub-1', 'register' => 'pub', 'schema' => 'publication', 'data' => [], 'files' => [['path' => $path]]]]]);
 

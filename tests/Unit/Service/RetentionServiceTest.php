@@ -38,6 +38,7 @@ use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCP\IAppConfig;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -454,11 +455,11 @@ class RetentionServiceTest extends TestCase {
 	 * there is no migration, so a guard that only knew `transferred` would
 	 * unlock every record an existing install had already handed to an e-Depot.
 	 *
-	 * @dataProvider immutableSpellings
 	 *
 	 * @param string $stored   The spelling held in storage
 	 * @param string $expected The error code it must still produce
 	 */
+	#[DataProvider('immutableSpellings')]
 	public function testTheImmutabilityGuardKnowsBothVocabularies(string $stored, string $expected): void {
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefstatus' => $stored]);
@@ -486,10 +487,10 @@ class RetentionServiceTest extends TestCase {
 	 * The mirror of the test above: widening the guard until it matched
 	 * everything would pass that one and freeze every record in the install.
 	 *
-	 * @dataProvider liveSpellings
 	 *
 	 * @param string $stored The spelling held in storage
 	 */
+	#[DataProvider('liveSpellings')]
 	public function testALiveRecordIsNotImmutableInEitherVocabulary(string $stored): void {
 		$object = new ObjectEntity();
 		$object->setRetention(['archiefstatus' => $stored]);

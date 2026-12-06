@@ -44,6 +44,7 @@ use OCA\OpenRegister\Tests\Support\ShutdownFunctionSpy;
 use OCP\BackgroundJob\IJobList;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -230,10 +231,10 @@ class DeferredChunksFitTheJobLimitTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider limits
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
+	#[DataProvider('limits')]
 	public function testAChunkOfLargeUpdatesIsSpreadOverJobsTheListTakes(int $limit, int $length): void {
 		$deferral = $this->deferral(limit: $limit);
 		$listener = $this->listener(deferral: $deferral);

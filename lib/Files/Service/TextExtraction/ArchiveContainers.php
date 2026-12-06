@@ -67,14 +67,20 @@ final class ArchiveContainers {
 	 */
 	public function openNested(string $path): void {
 		$source = $this->outer->getStream($path);
-		$copy   = tempnam(sys_get_temp_dir(), 'or-archive-');
-		if ($source === false || $copy === false) {
+		if ($source === false) {
+			return;
+		}
+
+		$copy = tempnam(sys_get_temp_dir(), 'or-archive-');
+		if ($copy === false) {
+			fclose($source);
 			return;
 		}
 
 		$this->copies[] = $copy;
 		$target         = fopen($copy, 'w');
 		if ($target === false) {
+			fclose($source);
 			return;
 		}
 
