@@ -257,3 +257,61 @@ describe('RegisterDetail managing configuration', () => {
 		expect(vm.managingConfiguration).toBeNull()
 	})
 })
+
+describe('RegisterDetail schema cards in batches', () => {
+	/**
+	 * A page whose watcher and computed run against a plain `this`.
+	 *
+	 * @param {number} count How many schemas the register lists
+	 * @return {object} The instance
+	 */
+	function withSchemas(count) {
+		const vm = page({ loadedSchemas: Array.from({ length: count }, (_, i) => ({ id: i + 1 })) })
+		Object.defineProperty(vm, 'renderedSchemas', { get: () => RegisterDetail.computed.renderedSchemas.call(vm), configurable: true })
+		return vm
+	}
+
+	beforeEach(() => {
+		window.requestIdleCallback = jest.fn(() => 1)
+		window.cancelIdleCallback = jest.fn()
+	})
+
+	afterEach(() => {
+		delete window.requestIdleCallback
+		delete window.cancelIdleCallback
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
+	it('mounts the first 24 cards at once and the rest in idle-time batches', () => {
+		const vm = withSchemas(60)
+
+		RegisterDetail.watch.loadedSchemas.call(vm)
+		expect(vm.renderedSchemas.map((s) => s.id)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1))
+
+		window.requestIdleCallback.mock.calls[0][0]()
+		window.requestIdleCallback.mock.calls[1][0]()
+		expect(vm.renderedSchemas).toHaveLength(60)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
+	it('keeps the cards it had when the schema list is refreshed', () => {
+		const vm = withSchemas(60)
+		vm.renderedSchemaCount = 60
+
+		vm.loadedSchemas = [...vm.loadedSchemas]
+		RegisterDetail.watch.loadedSchemas.call(vm)
+
+		expect(vm.renderedSchemas).toHaveLength(60)
+	})
+
+	/** @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-register-page-mounts-its-schema-cards-in-batches */
+	it('stops mounting cards when the page goes away', () => {
+		const vm = withSchemas(60)
+		RegisterDetail.watch.loadedSchemas.call(vm)
+
+		RegisterDetail.beforeUnmount.call(vm)
+
+		expect(window.cancelIdleCallback).toHaveBeenCalledWith(1)
+		expect(vm.renderedSchemas).toHaveLength(24)
+	})
+})

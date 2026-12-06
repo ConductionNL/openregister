@@ -368,11 +368,11 @@ class MagicTableDdlUnitsGoldenTest extends TestCase {
 	 *
 	 * @param array|null $configuration The configuration.
 	 *
-	 * @return Schema&MockObject
+	 * @return Schema
 	 */
-	private function schemaWith(?array $configuration): Schema&MockObject {
-		$schema = $this->createMock(Schema::class);
-		$schema->method('getConfiguration')->willReturn($configuration);
+	private function schemaWith(?array $configuration): Schema {
+		$schema = new Schema();
+		$schema->setConfiguration($configuration);
 		return $schema;
 	}//end schemaWith()
 

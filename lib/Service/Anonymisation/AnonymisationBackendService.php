@@ -206,7 +206,7 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 		}
 
 		return new BackendState(
-			entityRecognitionEnabled: $enabled,
+			recognitionEnabled: $enabled,
 			activeMethod: $activeMethod,
 			effectiveMethod: $effectiveMethod,
 			backends: $backends,

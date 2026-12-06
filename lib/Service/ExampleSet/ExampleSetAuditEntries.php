@@ -303,6 +303,9 @@ class ExampleSetAuditEntries extends ExampleSetEngineRows {
 	 * @return string `removed`: the record lets go of it.
 	 *
 	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-give-its-objects-a-history-by-named-people
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The example-set row contract passes the entry;
+	 *     every audit row is reverted by removing it, whatever it holds.
 	 */
 	public function revert(array $entry): string {
 		return 'removed';

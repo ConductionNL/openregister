@@ -40,7 +40,17 @@ use Psr\Log\NullLogger;
 use stdClass;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FlowRun
+ * @covers \OCA\OpenRegister\Service\Flow\FlowRunAdvancer
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowExecution
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowRunOrigin
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowRunPass
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowStreamAdvance
+ * @uses   \OCA\OpenRegister\Service\Rbac\RevealingProcess
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowItemOptions
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowItemShape
+ * @uses   \OCA\OpenRegister\Service\Flow\FlowItems
  */
 final class FlowRunAdvancerResolutionGoldenTest extends TestCase {
 	/**

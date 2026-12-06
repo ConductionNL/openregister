@@ -118,7 +118,7 @@ class AnonymisationLogVersionTest extends TestCase {
 	public function testTheRecordIsTheEffectiveBackendsNotTheActiveOnes(): void {
 		$presidio = new DetectorVersion(fields: ['engine' => 'presidio', 'modelVersion' => '1.5', 'changedAt' => '2026-11-01T00:00:00+00:00']);
 		$state = new BackendState(
-			entityRecognitionEnabled: true,
+			recognitionEnabled: true,
 			activeMethod: BackendState::METHOD_OPENANONYMISER,
 			effectiveMethod: BackendState::METHOD_PRESIDIO,
 			backends: [
@@ -171,7 +171,7 @@ class AnonymisationLogVersionTest extends TestCase {
 
 	private function state(string $effective, ?DetectorVersion $detector): BackendState {
 		return new BackendState(
-			entityRecognitionEnabled: false,
+			recognitionEnabled: false,
 			activeMethod: $effective,
 			effectiveMethod: $effective,
 			backends: [$effective => $this->info(method: $effective, detector: $detector)]

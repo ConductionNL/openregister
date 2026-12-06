@@ -375,9 +375,7 @@ export default {
 		overdueLabel(task) {
 			const days = Number(task.daysOverdue)
 			if (Number.isFinite(days) && days > 0) {
-				return days === 1
-					? this.t('openregister', 'Overdue by 1 day')
-					: this.t('openregister', 'Overdue by {days} days', { days })
+				return this.n('openregister', 'Overdue by {days} day', 'Overdue by {days} days', days, { days })
 			}
 			return this.t('openregister', 'Overdue')
 		},
@@ -400,7 +398,7 @@ export default {
 			}
 			return until === 1
 				? this.t('openregister', 'Due tomorrow')
-				: this.t('openregister', 'Due in {days} days', { days: until })
+				: this.n('openregister', 'Due in {days} day', 'Due in {days} days', until, { days: until })
 		},
 
 		/**

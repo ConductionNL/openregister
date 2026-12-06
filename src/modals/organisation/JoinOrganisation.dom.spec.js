@@ -13,6 +13,8 @@ import JoinOrganisation from './JoinOrganisation.vue'
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		`t:${text.replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match))}`,
+	translatePlural: (app, one, many, count, vars) =>
+		`t:${(count === 1 ? one : many).replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match))}`,
 }))
 jest.mock('@nextcloud/vue', () => {
 	const { h } = require('vue')
@@ -87,8 +89,8 @@ async function dialog() {
 		ok: true,
 		json: () => Promise.resolve({ ocs: { data: { users: ['bob', 'carl'] } } }),
 	}))
-	const { translate: t } = jest.requireMock('@nextcloud/l10n')
-	const bindings = { ...JoinOrganisation.components, ...stores, t }
+	const { translate: t, translatePlural: n } = jest.requireMock('@nextcloud/l10n')
+	const bindings = { ...JoinOrganisation.components, ...stores, t, n }
 	const wrapper = mount({ ...JoinOrganisation, setup: () => bindings }, {
 		global: { config: { warnHandler: () => {} } },
 	})

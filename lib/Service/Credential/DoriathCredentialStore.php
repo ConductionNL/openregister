@@ -143,6 +143,9 @@ class DoriathCredentialStore implements CredentialStore, DoriathCredentialKeys {
 	 * @throws RuntimeException When the store is unprovisioned or Doriath rejects the write.
 	 *
 	 * @spec openspec/specs/credential-broker/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) CredentialStore::put() declares the scope; the
+	 *     Doriath vault keys on the uuid alone.
 	 */
 	public function put(string $uuid, #[\SensitiveParameter] string $secret, string $scope = 'personal'): void {
 		$applicationId = $this->requireApplicationId();

@@ -12,7 +12,7 @@
 
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
 import {
@@ -483,12 +483,12 @@ function confirmed(job) {
 function cacheSizeChange(oldSize, newSize) {
 	const sizes = { old: oldSize, new: newSize }
 	if (newSize > oldSize) {
-		return t('openregister', 'Cache grew from {old} to {new} entries.', sizes)
+		return n('openregister', 'Cache grew from {old} to {new} entry.', 'Cache grew from {old} to {new} entries.', newSize, sizes)
 	}
 	if (newSize < oldSize) {
-		return t('openregister', 'Cache shrunk from {old} to {new} entries.', sizes)
+		return n('openregister', 'Cache shrunk from {old} to {new} entry.', 'Cache shrunk from {old} to {new} entries.', newSize, sizes)
 	}
-	return t('openregister', 'Cache stayed the same at {size} entries.', {
+	return n('openregister', 'Cache stayed the same at {size} entry.', 'Cache stayed the same at {size} entries.', newSize, {
 		size: newSize,
 	})
 }

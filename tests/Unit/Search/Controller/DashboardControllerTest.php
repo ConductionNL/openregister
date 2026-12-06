@@ -160,9 +160,35 @@ class DashboardControllerTest extends TestCase {
 		$this->request->method('getParams')->willReturn([]);
 		$this->dashboardService->expects($this->never())->method('getDashboardTotals');
 		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
-			->with(null, null)->willReturn([]);
+			->with(null, null, false)->willReturn([]);
 
 		$this->controller->index();
+	}
+
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public function testIndexHandsTheSchemaStatsOnlyFlagToTheService(): void {
+		$this->request->method('getParams')->willReturn(['_schemas' => 'stats', 'schemaId' => 7]);
+		$this->dashboardService->expects($this->never())->method('getDashboardTotals');
+		$this->dashboardService->expects($this->once())->method('getRegistersWithSchemas')
+			->with(null, 7, true)->willReturn([['id' => 'totals']]);
+
+		$result = $this->controller->index();
+
+		$this->assertSame(['registers' => [['id' => 'totals']]], $result->getData());
+	}
+
+	/**
+	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-the-dashboard-read-can-carry-schema-ids-with-their-statistics-only
+	 */
+	public function testSchemaStatsOnlyAcceptsOnlyStats(): void {
+		foreach (['stats', 'STATS', ' stats '] as $yes) {
+			$this->assertTrue(DashboardController::isSchemaStatsOnly($yes), $yes);
+		}
+		foreach (['', '1', 'true', 'ids', 'full'] as $no) {
+			$this->assertFalse(DashboardController::isSchemaStatsOnly($no), $no);
+		}
 	}
 
 	/**

@@ -28,7 +28,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\OriginalCustodyMapper
+ * @covers \OCA\OpenRegister\Db\RedactionReviewMarkMapper
+ * @uses   \OCA\OpenRegister\Db\OriginalCustody
+ * @uses   \OCA\OpenRegister\Db\RedactionReviewMark
  */
 final class CustodyAndRedactionMarkMappersTest extends TestCase {
 	use RecordsQueries;

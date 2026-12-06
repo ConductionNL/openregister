@@ -114,7 +114,7 @@ final class EvaluateDetectorCommandTest extends TestCase {
 		$backends = $this->createMock(AnonymisationBackendService::class);
 		$backends->method('getState')->willReturn(
 			new BackendState(
-				entityRecognitionEnabled: true,
+				recognitionEnabled: true,
 				activeMethod: 'regex',
 				effectiveMethod: 'regex',
 				backends: ['regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, detector: $record)]

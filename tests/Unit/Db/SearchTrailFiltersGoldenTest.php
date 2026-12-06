@@ -36,7 +36,11 @@ use Psr\Log\NullLogger;
 use ReflectionMethod;
 
 /**
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\SearchTrailMapper
+ * @uses   \OCA\OpenRegister\Db\SearchTrail
+ * @uses   \OCA\OpenRegister\Db\SearchTrailCriteria
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
+ * @uses   \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
  */
 final class SearchTrailFiltersGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
