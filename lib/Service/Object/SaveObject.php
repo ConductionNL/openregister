@@ -69,6 +69,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Service\DeclaredRow;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectValueHandlers;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectTenancy;
 use OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPropertyHandlers;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeItem;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRules;
@@ -120,7 +121,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSource;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
-use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\Organisation\OrganisationFromProperty;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
@@ -136,7 +136,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface;
 use OCA\OpenRegister\Service\File\FolderAccessCheck;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use InvalidArgumentException;
@@ -437,11 +436,11 @@ class SaveObject implements SaveObjectInterface {
 	private readonly IURLGenerator $urlGenerator;
 
 	/**
-	 * Collaborator, taken from the services bundle.
+	 * Tenancy collaborators (organisations, groups, app config), the services bundle's own group.
 	 *
-	 * @var OrganisationServiceInterface
+	 * @var SaveObjectTenancy
 	 */
-	private readonly OrganisationServiceInterface $organisationService;
+	private readonly SaveObjectTenancy $tenancy;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -470,20 +469,6 @@ class SaveObject implements SaveObjectInterface {
 	 * @var ObjectArchivalMetadataInterface
 	 */
 	private readonly ObjectArchivalMetadataInterface $tmloService;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var IGroupManager|null
-	 */
-	private readonly ?IGroupManager $groupManager;
-
-	/**
-	 * Collaborator, taken from the services bundle.
-	 *
-	 * @var IAppConfig|null
-	 */
-	private readonly ?IAppConfig $appConfig;
 
 	/**
 	 * Collaborator, taken from the services bundle.
@@ -546,7 +531,7 @@ class SaveObject implements SaveObjectInterface {
 		$this->properties = $services->handlers->properties;
 		$this->values = $services->handlers->values;
 		$platform = $services->platform;
-		$tenancy = $services->tenancy;
+		$this->tenancy = $services->tenancy;
 		$this->objectEntityMapper = $mappers->catalog->tables();
 		$this->unifiedObjectMapper = $mappers->unifiedObjectMapper;
 		$this->schemaMapper = $mappers->catalog->schemas();
@@ -564,9 +549,6 @@ class SaveObject implements SaveObjectInterface {
 		$this->logger = $platform->logger;
 		$this->eventDispatcher = $platform->eventDispatcher;
 		$this->nestedSave = new NestedSaveTransaction(db: $platform->db);
-		$this->organisationService = $tenancy->organisationService;
-		$this->groupManager = $tenancy->groupManager;
-		$this->appConfig = $tenancy->appConfig;
 
 		$this->versionHandler = new ObjectVersionHandler();
 		$slugLog = new ObjectSlugLog(logger: $this->logger);
@@ -614,7 +596,7 @@ class SaveObject implements SaveObjectInterface {
 
 		$activeOrgUuids = [];
 		try {
-			$activeOrgUuids = $this->organisationService->getUserActiveOrganisations();
+			$activeOrgUuids = $this->tenancy->organisationService->getUserActiveOrganisations();
 		} catch (\Throwable $e) {
 			// No resolvable organisation means no share can be consumed, so
 			// there is nothing for this guard to refuse. The ordinary tenancy
@@ -664,7 +646,7 @@ class SaveObject implements SaveObjectInterface {
 		$registerId = $target->registerId;
 		$schemaId   = $target->schemaId;
 		$uuid       = $target->uuid;
-		$redactor = new TenantLogRedactor(appConfig: $this->appConfig);
+		$redactor = new TenantLogRedactor(appConfig: $this->tenancy->appConfig);
 
 		$actorId = null;
 		$user = $this->userSession->getUser();
@@ -934,9 +916,9 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function organisationFromProperty(): OrganisationFromProperty {
 		return new OrganisationFromProperty(
-			organisations: $this->organisationService,
+			organisations: $this->tenancy->organisationService,
 			userSession: $this->userSession,
-			groupManager: $this->groupManager
+			groupManager: $this->tenancy->groupManager
 		);
 	}//end organisationFromProperty()
 
@@ -2278,7 +2260,7 @@ class SaveObject implements SaveObjectInterface {
 			return false;
 		}
 
-		return $this->appConfig?->getValueString('openregister', self::WRITE_TRANSACTION_SETTING, '1') !== '0';
+		return $this->tenancy->appConfig?->getValueString('openregister', self::WRITE_TRANSACTION_SETTING, '1') !== '0';
 	}//end opensWriteTransaction()
 
 	/**
@@ -3961,7 +3943,7 @@ class SaveObject implements SaveObjectInterface {
 		// If setOrganisation() was NOT called there (non-member caller, or no @self.organisation
 		// provided at all), stamp the caller's active organisation here as the authoritative value.
 		if ($objectEntity->getOrganisation() === null || $objectEntity->getOrganisation() === '') {
-			$organisationUuid = $this->organisationService->getOrganisationForNewEntity();
+			$organisationUuid = $this->tenancy->organisationService->getOrganisationForNewEntity();
 			$objectEntity->setOrganisation($organisationUuid);
 		}
 
@@ -4049,7 +4031,7 @@ class SaveObject implements SaveObjectInterface {
 		// REST list path's RBAC filter even for admins (openregister#1617), so
 		// "no owner" has to mean the system, not nobody.
 		if ($_unowned === true) {
-			return $this->organisationService->getSystemUserId();
+			return $this->tenancy->organisationService->getSystemUserId();
 		}
 
 		return $this->userSession->getUser()?->getUID();
@@ -4070,7 +4052,7 @@ class SaveObject implements SaveObjectInterface {
 		// owner (e.g. set by the caller) is preserved.
 		$currentOwner = $objectEntity->getOwner();
 		if ($currentOwner === null || $currentOwner === '') {
-			return $this->organisationService->getSystemUserId();
+			return $this->tenancy->organisationService->getSystemUserId();
 		}
 
 		return null;
@@ -4345,7 +4327,7 @@ class SaveObject implements SaveObjectInterface {
 		) {
 			// Only allow admin, or callers who actually belong to the requested organisation.
 			if ($this->callerIsAdmin() === true
-				|| $this->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
+				|| $this->tenancy->organisationService->hasAccessToOrganisation($selfData['organisation']) === true
 			) {
 				$objectEntity->setOrganisation($selfData['organisation']);
 			}
@@ -4544,12 +4526,12 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function callerIsAdmin(): bool {
 		$user = $this->userSession->getUser();
-		if ($user === null || $this->groupManager === null) {
+		if ($user === null || $this->tenancy->groupManager === null) {
 			return false;
 		}
 
 		try {
-			return $this->groupManager->isAdmin($user->getUID());
+			return $this->tenancy->groupManager->isAdmin($user->getUID());
 		} catch (\Throwable $e) {
 			return false;
 		}
@@ -5011,8 +4993,8 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function referenceAdminBypass(): ReferenceAdminBypass {
 		return new ReferenceAdminBypass(
-			adminGate: new AdminGate(userSession: $this->userSession, groupManager: $this->groupManager),
-			appConfig: $this->appConfig
+			adminGate: new AdminGate(userSession: $this->userSession, groupManager: $this->tenancy->groupManager),
+			appConfig: $this->tenancy->appConfig
 		);
 	}//end referenceAdminBypass()
 
