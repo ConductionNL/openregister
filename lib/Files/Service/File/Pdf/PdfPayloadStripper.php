@@ -105,48 +105,18 @@ class PdfPayloadStripper {
 	 */
 	private function stripCatalog(PDFDoc $doc, PDFObject $root, bool $isPdfA3, array $counts): array {
 		$catalog = $root->get_value();
-		$changed = false;
-		if (isset($catalog['OpenAction']) === true) {
-			unset($catalog['OpenAction']);
-			$counts['openActionsRemoved']++;
-			$changed = true;
-		}
-
-		if (isset($catalog['AA']) === true) {
-			unset($catalog['AA']);
-			$counts['additionalActionsRemoved']++;
-			$changed = true;
-		}
-
-		$kept = [];
+		$changed = self::stripActions(catalog: $catalog, counts: $counts);
+		$kept    = [];
 		if (isset($catalog['Names']) === true) {
-			[$names, $namesObject] = $this->dictionary(doc: $doc, value: $catalog['Names']);
-			if ($names !== null) {
-				if (isset($names['JavaScript']) === true) {
-					$counts['javascriptRemoved'] += max(1, count($this->namePairs(doc: $doc, node: $names['JavaScript'])));
-					unset($names['JavaScript']);
-					$changed = true;
-				}
-
-				if (isset($names['EmbeddedFiles']) === true) {
-					[$kept, $removed] = $this->partitionEmbeddedFiles(doc: $doc, node: $names['EmbeddedFiles'], isPdfA3: $isPdfA3, af: $catalog['AF'] ?? null);
-					$counts['embeddedFilesRemoved'] += $removed;
-					if ($kept === []) {
-						unset($names['EmbeddedFiles']);
-					}
-
-					if ($kept !== []) {
-						$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
-					}
-
-					$changed = true;
-				}
-
-				if ($namesObject !== null) {
-					$doc->add_object(pdf_object: $namesObject);
-				}
-			}
-		}//end if
+			[$kept, $namesChanged] = $this->stripNames(
+				doc: $doc,
+				value: $catalog['Names'],
+				isPdfA3: $isPdfA3,
+				attachedFiles: ($catalog['AF'] ?? null),
+				counts: $counts
+			);
+			$changed = ($changed || $namesChanged);
+		}
 
 		if (isset($catalog['AF']) === true) {
 			$keptRefs = array_column($kept, 'reference');
@@ -172,6 +142,77 @@ class PdfPayloadStripper {
 		return $counts;
 
 	}//end stripCatalog()
+
+	/**
+	 * Remove the catalog's OpenAction and additional actions, counting each.
+	 *
+	 * @param mixed                $catalog The catalog dictionary.
+	 * @param array<string, mixed> $counts  The counts, updated in place.
+	 *
+	 * @return bool Whether anything was removed.
+	 */
+	private static function stripActions(mixed $catalog, array &$counts): bool {
+		$changed = false;
+		if (isset($catalog['OpenAction']) === true) {
+			unset($catalog['OpenAction']);
+			$counts['openActionsRemoved']++;
+			$changed = true;
+		}
+
+		if (isset($catalog['AA']) === true) {
+			unset($catalog['AA']);
+			$counts['additionalActionsRemoved']++;
+			$changed = true;
+		}
+
+		return $changed;
+	}//end stripActions()
+
+	/**
+	 * Remove the JavaScript name tree and the embedded files a PDF/A-3 does not keep, counting each.
+	 *
+	 * @param PDFDoc               $doc     The document.
+	 * @param mixed                $value   The catalog's Names value.
+	 * @param bool                 $isPdfA3 Whether the document declares PDF/A-3.
+	 * @param mixed                $attachedFiles The catalog's /AF value.
+	 * @param array<string, mixed> $counts  The counts, updated in place.
+	 *
+	 * @return array{0: array<int, array<string, mixed>>, 1: bool} The kept attachments and whether anything changed.
+	 */
+	private function stripNames(PDFDoc $doc, mixed $value, bool $isPdfA3, mixed $attachedFiles, array &$counts): array {
+		[$names, $namesObject] = $this->dictionary(doc: $doc, value: $value);
+		if ($names === null) {
+			return [[], false];
+		}
+
+		$kept    = [];
+		$changed = false;
+		if (isset($names['JavaScript']) === true) {
+			$counts['javascriptRemoved'] += max(1, count($this->namePairs(doc: $doc, node: $names['JavaScript'])));
+			unset($names['JavaScript']);
+			$changed = true;
+		}
+
+		if (isset($names['EmbeddedFiles']) === true) {
+			[$kept, $removed] = $this->partitionEmbeddedFiles(doc: $doc, node: $names['EmbeddedFiles'], isPdfA3: $isPdfA3, af: $attachedFiles);
+			$counts['embeddedFilesRemoved'] += $removed;
+			if ($kept === []) {
+				unset($names['EmbeddedFiles']);
+			}
+
+			if ($kept !== []) {
+				$names['EmbeddedFiles'] = new PDFValueObject(['Names' => new PDFValueList($this->pairValues(kept: $kept))]);
+			}
+
+			$changed = true;
+		}
+
+		if ($namesObject !== null) {
+			$doc->add_object(pdf_object: $namesObject);
+		}
+
+		return [$kept, $changed];
+	}//end stripNames()
 
 	/**
 	 * Strip one page: non-widget annotations go, widgets lose their actions, /AA goes.
