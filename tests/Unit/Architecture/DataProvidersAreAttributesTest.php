@@ -26,7 +26,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
- * No file under tests/Unit carries a `@dataProvider` or `@testWith` docblock tag.
+ * No file under tests/Unit carries a `@dataProvider`, `@testWith` or `@test` docblock tag.
  *
  * PHPUnit 10 reads a method's docblock tags only when the method has no
  * attribute at all, and PHPUnit 11 stops reading them. A docblock provider
@@ -38,9 +38,9 @@ use RecursiveIteratorIterator;
 class DataProvidersAreAttributesTest extends TestCase {
 
 	/**
-	 * A docblock line that declares test data.
+	 * A docblock line that declares test data or marks a test.
 	 */
-	private const DOCBLOCK_DATA = '/^\s*(?:\/\*\*)?\s*\*?\s*@(dataProvider|testWith)\b/m';
+	private const DOCBLOCK_DATA = '/^\s*(?:\/\*\*)?\s*\*?\s*@(dataProvider|testWith|test)\b/m';
 
 	/**
 	 * Every unit test file declares its data sets with attributes.
@@ -64,6 +64,6 @@ class DataProvidersAreAttributesTest extends TestCase {
 
 		sort($found);
 		// Positional: PHPUnit's API is @no-named-arguments.
-		$this->assertSame([], $found, 'Use #[DataProvider(...)] instead of a docblock tag in: '.implode('; ', $found));
+		$this->assertSame([], $found, 'Use #[DataProvider(...)] or a test-prefixed name instead of a docblock tag in: '.implode('; ', $found));
 	}//end testNoUnitTestDeclaresDataInItsDocblock()
 }//end class
