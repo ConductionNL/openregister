@@ -23,3 +23,5 @@ PHASE 1 BUILD
 - 2026-12-06T17:24:41Z run end (dossiq-5). Open, MERGE PLEASE queued: dossiq#8566 (company-record-details + company-record-last-changed measured and archived; kvk set adds incorporatedOn/registeredOn/employees), portaliq#3869 (four kvk measure changes archived). NOTE queued for the workspace-demo seed PATCH. Not taken: case-status edges / lifecycle-edge-inputs (dossiq-1's leases; a takeover was refused by this session's permission check, left for dossiq-1). Rest of dossiq still blocked on drains, releases, external systems, the baarn licence. Leases released.
 PHASE 1 BUILD
 - 2026-12-06T17:25:16Z MERGED by coordinator: dossiq#8566. Open: portaliq#3869 (mergeable, no reviews, no CI by design), MERGE PLEASE queued.
+- 2026-12-06T17:53:28Z MERGED by coordinator: portaliq#3869. Nothing of this run left open.
+- 2026-12-06T17:58:28Z run start (app-dossiq-5-20261206T175817). PHASE 1 BUILD
