@@ -132,3 +132,4 @@
 - 2026-12-06T07:17:49Z MERGED openregister#12870 (89498cf0): unit-test-coverage indirect-only 1: AddressListSplitter, RecurrenceOccurrences, ViewPatch, DocxTextReplacer direct (29 tests). Inventory: 515 lib classes tests name but never construct/@covers; list regenerable with the python scan in this run
 - 2026-12-06T07:19:22Z MERGED openregister#12875 (dcac08f0): unit-test-coverage indirect-only 2: MappingTwigSandbox (real Twig, refusals), DeferredChunkPacking, SlideParagraphReader (16 tests)
 - 2026-12-06T07:20:45Z MERGED openregister#12879 (ffee64b7): unit-test-coverage indirect-only 3: RuleTraceValue, VtodoScope, DbalColumnCriterion (20 tests)
+- 2026-12-06T07:21:58Z MERGED openregister#12882 (21249845): unit-test-coverage indirect-only 4: RecipientEntry, ObjectChange, RegisterSchemaPair (9 tests)
