@@ -5463,3 +5463,4 @@ Service/Lifecycle/TransitionAnnouncer.php,,Service,,,,,Processes
 Service/Lifecycle/TransitionEventScope.php,,Service,,,,,Processes
 Service/Observability/RequestMetricSources.php,,Service,,,,,Integrations
 Service/Observability/WebhookMetricSources.php,,Service,,,,,Integrations
+Service/Import/BaseImportExtras.php,,Service,,,,,Configuration

@@ -90,6 +90,27 @@ class BaseImportRun {
 	private const FILE_SKIPS_REPORTED = 50;
 
 	/**
+	 * Saves the base's record views, or null where a test built the run without it.
+	 *
+	 * @var BaseImportViews|null
+	 */
+	private readonly ?BaseImportViews $views;
+
+	/**
+	 * Writes the base's attachments as files, or null where a test built the run without it.
+	 *
+	 * @var BaseImportFiles|null
+	 */
+	private readonly ?BaseImportFiles $files;
+
+	/**
+	 * Writes history tables onto the audit trail, or null where a test built the run without it.
+	 *
+	 * @var BaseImportHistory|null
+	 */
+	private readonly ?BaseImportHistory $history;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RunRecordsInterface             $records        The bulk job records.
@@ -99,9 +120,7 @@ class BaseImportRun {
 	 * @param ConfigurationMapperInterface    $configurations Tracks what the import wrote.
 	 * @param ImportPreviewServiceInterface   $previews       Previews and commits each table.
 	 * @param ImportPreviewRowMapperInterface $rows           Reads which object each row became.
-	 * @param BaseImportViews|null            $views          Saves the base's record views, or null where a test built the run without it.
-	 * @param BaseImportFiles|null            $files          Writes the base's attachments as files, or null where a test built the run without it.
-	 * @param BaseImportHistory|null          $history        Writes history tables onto the audit trail, or null where a test built the run without it.
+	 * @param BaseImportExtras|null           $extras         Views, attachments and history writers; null where a test built the run without them.
 	 */
 	public function __construct(
 		private readonly RunRecordsInterface $records,
@@ -111,10 +130,11 @@ class BaseImportRun {
 		private readonly ConfigurationMapperInterface $configurations,
 		private readonly ImportPreviewServiceInterface $previews,
 		private readonly ImportPreviewRowMapperInterface $rows,
-		private readonly ?BaseImportViews $views=null,
-		private readonly ?BaseImportFiles $files=null,
-		private readonly ?BaseImportHistory $history=null,
+		?BaseImportExtras $extras=null,
 	) {
+		$this->views   = $extras?->views;
+		$this->files   = $extras?->files;
+		$this->history = $extras?->history;
 	}//end __construct()
 
 	/**

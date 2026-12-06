@@ -2308,6 +2308,7 @@ components:
       - ".*/lib/Service/Import/BaseColumn[.]php"
       - ".*/lib/Service/Import/BaseExportDocuments[.]php"
       - ".*/lib/Service/Import/BaseHistoryTables[.]php"
+      - ".*/lib/Service/Import/BaseImportExtras[.]php"
       - ".*/lib/Service/Import/BaseImportFiles[.]php"
       - ".*/lib/Service/Import/BaseImportHistory[.]php"
       - ".*/lib/Service/Import/BaseImportPass[.]php"
