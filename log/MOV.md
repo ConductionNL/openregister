@@ -16,3 +16,4 @@
 - 2026-12-06T13:55Z movie session: handled BHP corrected line (launchpad 4232fc9d, thematiq a2071a60, dossiq e36420b7). DISPATCHED zuiddrecht+baarn run 47649323013 on 15a9840. Open also: 47645792656 (previous set).
 - 2026-12-06T14:50Z movie session: PUBLISHED zuiddrecht+baarn 47649323013. Open runs: none. Only remaining: KPB #13b -> kvk take (thematiq >= a6653e86, portaliq >= d3b11f57).
 - 2026-12-06T15:00Z movie session: DISPATCHED ministry run 47661993584 (EO load mask fix). Report READY-FOR-REVIEW or FAILED.
+- 2026-12-06T14:49Z MOV cloud: ministry run 47661993584 (15a9840) still in_progress; stopped. No new FOR workspace-demo lines (KC 52, KPB 76/no #13b yet, BHP 516, RHP 338, FD3 395). Open runs: 47661993584 (ministry).
