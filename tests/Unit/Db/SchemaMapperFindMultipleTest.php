@@ -40,7 +40,12 @@ use RuntimeException;
 /**
  * findMultiple() keeps the order, skips ids that cannot be loaded, and lets other failures through.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\SchemaMapper
+ * @uses   \OCA\OpenRegister\Db\Schema
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices
+ * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache
+ * @uses   \OCA\OpenRegister\Db\Tenancy\TenancyServices
  */
 final class SchemaMapperFindMultipleTest extends TestCase {
 

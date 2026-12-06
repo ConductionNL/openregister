@@ -30,7 +30,12 @@ use PHPUnit\Framework\TestCase;
  * The viewer filter (applyViewer through findAllFlows), findScheduled, findByUuid,
  * findDeclared and findWithRetentionOverride.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FlowMapper
+ * @uses   \OCA\OpenRegister\Db\Flow
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowSelection
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowShares
+ * @uses   \OCA\OpenRegister\Db\Flow\FlowViewer
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
 final class FlowMapperViewerAndScheduleTest extends TestCase {
 	use RecordsQueries;

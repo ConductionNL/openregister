@@ -28,7 +28,10 @@ use PHPUnit\Framework\TestCase;
 /**
  * Neither mapper had a test that built it: the services that use them mock them.
  *
- * @coversNothing
+ * @covers \OCA\OpenRegister\Db\FlowMomentMapper
+ * @covers \OCA\OpenRegister\Db\UploadSessionMapper
+ * @uses   \OCA\OpenRegister\Db\FlowMoment
+ * @uses   \OCA\OpenRegister\Db\UploadSession
  */
 final class FlowMomentAndUploadSessionMappersTest extends TestCase {
 	use RecordsQueries;
