@@ -46,3 +46,4 @@
 - 2026-12-06T01:42:15Z run start (or-x10 run 4, or-x10-20261206T014147-628abb0c). Continuing OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 (lease re-taken).
 - 2026-12-06T01:54:13Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 slice 21 branch app-lane/or-x10/openregister-legacy-quality-cleanup-21
 - 2026-12-06T01:54:59Z MERGED OVERFLOW openregister#12601 (3b87bcbb; legacy-quality-cleanup 4.2 slice 21: baseline 52 -> 51, ExportHandler::exportSchema documented as array<string, mixed> (hand-copied psalm shape had drifted from Schema::jsonSerialize); phpstan on file clean, phpcs 0, docblock only).
+- 2026-12-06T01:57:37Z START OVERFLOW openregister/openregister-legacy-quality-cleanup 4.2 slice 22 branch app-lane/or-x10/openregister-legacy-quality-cleanup-22
