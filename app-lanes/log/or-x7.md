@@ -196,3 +196,4 @@
 - 2026-12-06T07:50:19Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12918 (c03c8b37): ScheduleFlowStore::ofApplication, ConfidentialityReadGate::logFailClosed direct tests (5 tests, 7/7 mutations); progress line for this PR in this log only.
 - 2026-12-06T07:51:53Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12919 (0a158b94): ReferenceLoops::pointers direct tests (8 tests, 7/8 mutations, 1 equivalent); progress line in this log only.
 - 2026-12-06T07:53:36Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12924 (be20b560): ExampleSetVouchedAccounts::vouchFor, ScheduleAuditTrail::recordRunAs direct tests (6 tests, 8/8 mutations); progress line in this log only.
+- 2026-12-06T07:55:14Z MERGED OVERFLOW openregister/unit-test-coverage openregister#12928 (f4857792): RedactionPdfRouteReader::regions direct tests (6 tests, 8/8 mutations); progress line in this log only.
