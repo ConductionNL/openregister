@@ -63,12 +63,20 @@ final class ShapeAndOrderHelpersTest extends TestCase {
 
 	public function testNormaliseMetricEntryKeepsOnlyMeaningfulParts(): void {
 		$this->assertSame(['metric' => 'count', 'field' => null], AggregationQueryShape::normaliseMetricEntry(['metric' => 'count']));
-		$this->assertSame(['metric' => 'count', 'field' => null], AggregationQueryShape::normaliseMetricEntry(['metric' => 'count', 'field' => '', 'condition' => [], 'as' => '']));
+		$this->assertSame(
+			['metric' => 'count', 'field' => null],
+			AggregationQueryShape::normaliseMetricEntry(['metric' => 'count', 'field' => '', 'condition' => [], 'as' => ''])
+		);
 		$this->assertSame(
 			['metric' => 'sum', 'field' => 'amount', 'condition' => ['status' => 'open'], 'as' => 'openTotal'],
-			AggregationQueryShape::normaliseMetricEntry(['as' => 'openTotal', 'condition' => ['status' => 'open'], 'field' => 'amount', 'metric' => 'sum', 'extra' => 1])
+			AggregationQueryShape::normaliseMetricEntry(
+				['as' => 'openTotal', 'condition' => ['status' => 'open'], 'field' => 'amount', 'metric' => 'sum', 'extra' => 1]
+			)
 		);
-		$this->assertSame(['metric' => 'avg', 'field' => 'n'], AggregationQueryShape::normaliseMetricEntry(['metric' => 'avg', 'field' => 'n', 'condition' => 'status=open', 'as' => 7]));
+		$this->assertSame(
+			['metric' => 'avg', 'field' => 'n'],
+			AggregationQueryShape::normaliseMetricEntry(['metric' => 'avg', 'field' => 'n', 'condition' => 'status=open', 'as' => 7])
+		);
 	}
 
 	private function organisation(string $uuid, ?string $environment): Organisation {
