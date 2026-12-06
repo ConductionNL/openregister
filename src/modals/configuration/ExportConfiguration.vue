@@ -8,8 +8,7 @@ import { configurationStore, navigationStore } from '../../store/store.js'
 <template>
 	<CnDialog
 		v-if="navigationStore.modal === 'exportConfiguration'"
-		name="export-configuration-dialog"
-		:title="t('openregister', 'Export Configuration')"
+		:name="t('openregister', 'Export Configuration')"
 		size="small"
 		noClose>
 		<NcNoteCard v-if="errorMessage" type="error">
