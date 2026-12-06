@@ -53,10 +53,30 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 	private array $calls = [];
 
 	/**
+	 * Filtered schema preloads asked of the schema mapper.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
+	private array $preloaded = [];
+
+	/**
 	 * Every scenario matches the recorded golden.
 	 *
 	 * @return void
 	 */
+	/**
+	 * The magic-table warm-up reads every register schema in one preload before it walks them.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testTheMagicTableWarmupPreloadsTheRegisterSchemasOnce(): void {
+		$this->handler(['findAll' => [], 'rows' => [], 'brokenSecondRegister' => true])->warmupNameCache();
+
+		$this->assertSame([[5]], $this->preloaded);
+	}
+
 	public function testScenariosMatchTheGolden(): void {
 		$actual = [];
 		foreach ($this->scenarios() as $name => $scenario) {
@@ -464,6 +484,9 @@ class CacheHandlerNameWarmupGoldenTest extends TestCase {
 		$schema = new Schema();
 		$schema->setSlug('person');
 		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('preloadFiltered')->willReturnCallback(function (array $ids): void {
+			$this->preloaded[] = $ids;
+		});
 		$schemas->method('find')->willReturnCallback(fn () => self::answer(($setup['schemaMissing'] ?? false) ? new RuntimeException('gone') : $schema));
 
 		$logger = $this->createMock(LoggerInterface::class);

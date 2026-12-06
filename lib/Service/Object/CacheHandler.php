@@ -2413,7 +2413,10 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 		$loadedCount = 0;
 
 		try {
-			foreach ($this->stores->registerMapper->findAll() as $register) {
+			$registers = $this->stores->registerMapper->findAll();
+			// One read for every schema isMagicNameTable() finds below.
+			$this->stores->schemaMapper->preloadFiltered(ids: self::schemaIdsOfRegisters(registers: $registers));
+			foreach ($registers as $register) {
 				foreach ($register->getSchemas() ?? [] as $schemaId) {
 					if ($this->isMagicNameTable(register: $register, schemaId: (int)$schemaId) === true) {
 						$loadedCount += $this->loadNamesFromMagicTable(registerId: $register->getId(), schemaId: $schemaId);
@@ -2429,6 +2432,35 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 
 		return $loadedCount;
 	}//end loadNamesFromMagicTables()
+
+	/**
+	 * The schema ids the registers name, each once.
+	 *
+	 * @param array<int, Register> $registers The registers.
+	 *
+	 * @return array<int, int> The ids.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 */
+	private static function schemaIdsOfRegisters(array $registers): array {
+		$ids = [];
+		foreach ($registers as $register) {
+			try {
+				$schemaIds = ($register->getSchemas() ?? []);
+			} catch (\Throwable) {
+				// The walk below meets this register and handles it as before; the preload only skips it.
+				continue;
+			}
+
+			foreach ($schemaIds as $schemaId) {
+				if (is_numeric($schemaId) === true) {
+					$ids[(int)$schemaId] = (int)$schemaId;
+				}
+			}
+		}
+
+		return array_values($ids);
+	}//end schemaIdsOfRegisters()
 
 	/**
 	 * Whether a register keeps a schema's objects in a magic table; an unknown schema is looked up without a slug.

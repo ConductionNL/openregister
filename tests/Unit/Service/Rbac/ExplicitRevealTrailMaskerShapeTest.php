@@ -67,6 +67,31 @@ class ExplicitRevealTrailMaskerShapeTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * The schemas the entries name are preloaded once, each id once, and not again once read.
+	 *
+	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-reading-many-schemas-by-id-loads-them-in-one-query
+	 *
+	 * @return void
+	 */
+	public function testTheEntriesSchemasArePreloadedOnceBeforeTheyAreRead(): void {
+		$trail = new \OCA\OpenRegister\Db\AuditTrail();
+		$trail->setSchema(4);
+		$trail->setChanged(['name' => 'Jan Jansen']);
+		$mapper  = $this->createMock(SchemaMapperInterface::class);
+		$preload = [];
+		$mapper->method('preloadUnfiltered')->willReturnCallback(static function (array $ids) use (&$preload): void {
+			$preload[] = $ids;
+		});
+		$mapper->method('find')->willThrowException(new RuntimeException('deleted'));
+		$masker = new ExplicitRevealTrailMasker(schemaMapper: $mapper);
+
+		$masker->mask(entries: [['schema' => 9, 'changed' => []], ['schema' => '9', 'changed' => []], $trail, ['schema' => 'slug'], ['changed' => []]]);
+		$masker->mask(entries: [['schema' => 9, 'changed' => []], ['schema' => 7, 'changed' => []]]);
+
+		$this->assertSame([[9, 4], [7]], $preload);
+	}
+
 	public function testSerialisableEntryWithoutSchemaIsMasked(): void {
 		$mapper = $this->createMock(SchemaMapperInterface::class);
 		$mapper->expects($this->never())->method('find');
