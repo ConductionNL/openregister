@@ -102,6 +102,13 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       SystemOperationContext, OrganisationContext, ReadOnlyStamp, ...) say so. StaticAccess is gone from the baseline. Left (67): the
       class-level WeightedMethodCount, CouplingBetweenObjects, LongClass, TooManyFields/Methods and ExcessivePublicCount entries and BackendState,
       which need classes split, not suppressions.
+      Slice (or-x5, 6 Dec run 16): fresh scan of lib on main bdaf8bfe (both PHPMD legs, with the baseline; list in
+      cache/or-phpmd-outside-baseline-2026-12-06T07.txt on the state branch): CC/NPath/method length outside the baseline 0, 1,863
+      findings in all (StaticAccess 929, CouplingBetweenObjects 274, BooleanArgumentFlag 166, ExcessiveClassComplexity 143,
+      TooManyMethods 113, UnusedFormalParameter 49, ShortVariable 40, ShortMethodName 39). UnusedFormalParameter 49 -> 15: the 34 whose
+      signature a parent fixes (TimedJob::run, Symfony execute/initialize, IRequest::getUploadedFile, Middleware hooks,
+      graphql-php parseLiteral, providers called by name through IntegrationProviderInvoker) carry a reasoned per-method suppression.
+      Left: 15 on the app's own signatures (public controller and service methods; each a caller check before removal).
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

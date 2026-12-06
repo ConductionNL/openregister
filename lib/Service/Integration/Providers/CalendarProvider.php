@@ -154,6 +154,7 @@ class CalendarProvider extends AbstractIntegrationProvider {
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/specs/calendar-integration/spec.md
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) IntegrationProviderInvoker calls list() by name with the RefIntegrationProvider shape.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
 		return $this->linkedEventsOf(ref: $ref);
