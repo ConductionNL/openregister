@@ -26,3 +26,4 @@ DONE
 - 2026-12-06T17:17:37Z PR OVERFLOW dossiq#8565 (contact-persons-link-word-forms, local green; merge refused, MERGE PLEASE queued). Closes the follow-up owed since 16:11Z.
 - 2026-12-06T17:20:32Z START OVERFLOW pipelinq/view-all-singular (client page 'View all 1 tickets' / 'View all 1 cases', same as dossiq#8554) branch app-lane/integriq-4/view-all-singular-pipelinq (lease overflow-pipelinq-view-all-singular)
 - 2026-12-06T17:21:24Z PR OVERFLOW pipelinq#4689 (view-all-singular, local green; MERGE PLEASE queued)
+- 2026-12-06T17:23:20Z START OVERFLOW pipelinq/count-word-forms ('1 leads', '1 recipients', '1 cards updated' through t(): to n()) branch app-lane/integriq-4/count-word-forms-pipelinq
