@@ -115,7 +115,6 @@
 		"objectType: object\naction: created": "Literal CloudEvents payload example; the field names are protocol tokens and are never translated.",
 		"Bucket": "Object-storage term, used unchanged in this locale's technical language.",
 		"Driver": "Database-driver term, used unchanged in this locale's technical language.",
-		"Golden record": "Master-data-management term with no established local equivalent; used unchanged in data-governance language.",
 		"Host": "Networking term, used unchanged in this locale.",
 		"Host *": "Networking term, used unchanged in this locale, with the required-field marker.",
 		"Model": "Same spelling and meaning in this locale.",
@@ -223,7 +222,7 @@
 		"Aggregated across schemas": "SENSE (entre = between; the sibling renders across as en/de tots) (value re-applied 7 Dec 2026 by or-x12: the recorded fix was not in ca.js on main)",
 		"No data-subject-request cases are tracked for you yet.": "SENSE (the Catalan made the USER the thing tracked)",
 		"Reset changes": "SENSE (the button discards pending edits; Restableix reads as restoring them) (value re-applied 7 Dec 2026 by or-x12: the recorded fix was not in ca.js on main)",
-		"Golden record": "TERM-RECORD",
+		"Golden record": "TERM-RECORD: `Golden record` left in English while its three siblings on the same panel (Post-merge golden record, No golden-record provenance, View golden record) say registre daurat; now Registre daurat, cognate record dropped. or-x12 7 Dec 2026.",
 		"Post-merge golden record": "TERM-RECORD",
 		"No golden-record provenance": "TERM-RECORD",
 		"View golden record": "TERM-RECORD + CONSISTENCY-VIEW",
@@ -261,7 +260,7 @@
 		"Uses": "CONSISTENCY (an AppTab title; the 3sg verb Utilitza is indistinguishable from the imperative button form)",
 		"Loading organisations...": "ELLIPSIS (single U+2026 where the English key and 34 siblings use three dots) (value re-applied 7 Dec 2026 by or-x12: the recorded fix was not in ca.js on main)",
 		"Manage and restore soft deleted items from your registers": "REGISTER (bare imperative Gestiona i restaura mixed with the formal possessive vostres inside one value) (value re-applied 7 Dec 2026 by or-x12: the recorded fix was not in ca.js on main)",
-		"notify_push is installed but OpenRegister has not yet confirmed a successful push. Trigger an object save to activate, or check your notify_push configuration.": "IDIOM (you do not 'activate a save', and activar then repeated as the purpose clause)",
+		"notify_push is installed but OpenRegister has not yet confirmed a successful push. Trigger an object save to activate, or check your notify_push configuration.": "IDIOM (you do not 'activate a save', and activar then repeated as the purpose clause): `Activeu el desat d'un objecte per activar-lo` -> Deseu un objecte per activar-lo; re-applied 7 Dec 2026 (or-x12).",
 		"Request account deactivation. This will notify administrators for review.": "PLEONASM (the clitic ho had no antecedent distinct from the subject Això)",
 		"View and manage authorization across registers and schemas": "CONSISTENCY-VIEW + SENSE (entre = between, where the sense is across all)",
 		"Operators you can use": "register: ca prose is formal (selfcheck zero-informal-forms); this value used the informal form, rewritten in the measured register",
@@ -307,7 +306,7 @@
 		"What sort of place this is. The poller for that kind reads the location and the settings.": "TERM-SETTINGS",
 		"ConfigSets define the schema and configuration for your SOLR collections. They contain field definitions, analyzers, and other search settings.": "TERM-SETTINGS",
 		"Configure a scanner for the Antivirus for files app in the administration settings, under Security.": "TERM-SETTINGS",
-		"Configure API tokens in settings": "TERM-SETTINGS",
+		"Configure API tokens in settings": "TERM-TOKEN: `Configureu els testimonis d'API als paràmetres` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
 		"Configure default organisation and organisation-related settings": "TERM-SETTINGS",
 		"Enable or disable SOLR search integration. Configure connection settings using the connection settings button above.": "TERM-SETTINGS",
 		"This agent has no configurable views or tools, but you can still adjust RAG settings below.": "TERM-SETTINGS",
@@ -636,6 +635,11 @@
 		"View logs": "BUTTON-FORM: action label back to the bare 2sg imperative that ca.json buttons records; the bundle had reverted to the infinitive. Delete/Remove go to Suprimeix (lexiconNote), View to Mostra (CONSISTENCY-VIEW), Hide to Oculta. or-x12 7 Dec 2026.",
 		"View {count} more": "BUTTON-FORM: action label back to the bare 2sg imperative that ca.json buttons records; the bundle had reverted to the infinitive. Delete/Remove go to Suprimeix (lexiconNote), View to Mostra (CONSISTENCY-VIEW), Hide to Oculta. or-x12 7 Dec 2026.",
 		"View {name}": "BUTTON-FORM: action label back to the bare 2sg imperative that ca.json buttons records; the bundle had reverted to the infinitive. Delete/Remove go to Suprimeix (lexiconNote), View to Mostra (CONSISTENCY-VIEW), Hide to Oculta. or-x12 7 Dec 2026.",
-		"Warmup names cache": "BUTTON-FORM: action label back to the bare 2sg imperative that ca.json buttons records; the bundle had reverted to the infinitive. Delete/Remove go to Suprimeix (lexiconNote), View to Mostra (CONSISTENCY-VIEW), Hide to Oculta. or-x12 7 Dec 2026."
+		"Warmup names cache": "BUTTON-FORM: action label back to the bare 2sg imperative that ca.json buttons records; the bundle had reverted to the infinitive. Delete/Remove go to Suprimeix (lexiconNote), View to Mostra (CONSISTENCY-VIEW), Hide to Oculta. or-x12 7 Dec 2026.",
+		"Connect a social or analytics account once. OpenRegister keeps the token and refreshes it, so apps never hold it.": "TERM-TOKEN: `desa el testimoni` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
+		"GitHub token not configured, search disabled": "TERM-TOKEN: `El testimoni de GitHub no està configurat` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
+		"GitLab token not configured, search disabled": "TERM-TOKEN: `El testimoni de GitLab no està configurat` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
+		"Personal token": "TERM-TOKEN: `Testimoni personal` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12).",
+		"Token split": "TERM-TOKEN: `Divisió per testimonis` -> token, the bundle's own term in 50+ token keys (core ca and this bundle's GitHub/GitLab siblings); re-applied 7 Dec 2026 (or-x12)."
 	}
 }
