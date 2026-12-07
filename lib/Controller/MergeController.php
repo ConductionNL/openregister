@@ -94,7 +94,7 @@ class MergeController extends Controller {
 
 		try {
 			$result = $this->mergeService->previewMerge(from: $from, into: $into);
-		} catch (MergeNotFullyReadableException | NotAuthorizedException | RuntimeException $e) {
+		} catch (MergeNotFullyReadableException | RuntimeException $e) {
 			return $this->refused(error: $e);
 		}
 

@@ -25,7 +25,6 @@ use OCA\OpenRegister\Controller\MergeController;
 use OCA\OpenRegister\Controller\Support\MergeControllerServices;
 use OCA\OpenRegister\Exception\MergeDecisionException;
 use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergeService;
 use OCP\AppFramework\Http;
@@ -34,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * Refusal answers of MergeController.
@@ -42,7 +42,6 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\OpenRegister\Controller\Support\MergeControllerServices
  * @uses   \OCA\OpenRegister\Exception\MergeDecisionException
  * @uses   \OCA\OpenRegister\Exception\MergeNotFullyReadableException
- * @uses   \OCA\OpenRegister\Exception\NotAuthorizedException
  * @uses   \OCA\OpenRegister\Kernel\Contracts\MergeInstruction
  */
 final class MergeControllerRefusalTest extends TestCase {
@@ -96,14 +95,19 @@ final class MergeControllerRefusalTest extends TestCase {
 		);
 	}//end testAPreviewOverUnreadablePropertiesIsForbiddenAndNamesThem()
 
-	public function testAPreviewForADeniedCallerIsForbidden(): void {
-		$this->merges->method('previewMerge')->willThrowException(new NotAuthorizedException('not yours'));
+	/**
+	 * ObjectMergerInterface::previewMerge() reports an object the caller may not read as a
+	 * RuntimeException (MergeService::loadReadable wraps the RBAC refusal), never as
+	 * NotAuthorizedException, so a denied preview answers 404 like a missing object.
+	 */
+	public function testAPreviewOfAnObjectTheCallerCannotReadIsNotFound(): void {
+		$this->merges->method('previewMerge')->willThrowException(new RuntimeException('Object "a" is not readable: not yours'));
 
 		$response = $this->controller(params: ['from' => 'a', 'into' => 'b'])->preview();
 
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-		$this->assertSame(['error' => 'not yours'], $response->getData());
-	}//end testAPreviewForADeniedCallerIsForbidden()
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Object "a" is not readable: not yours'], $response->getData());
+	}//end testAPreviewOfAnObjectTheCallerCannotReadIsNotFound()
 
 	public function testAMismatchedDecisionMapIsUnprocessableAndNamesTheProperties(): void {
 		$this->merges->method('merge')->willThrowException(new MergeDecisionException(properties: ['email']));
