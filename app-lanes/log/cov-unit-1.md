@@ -156,3 +156,4 @@
 - 2026-12-07T14:18:16Z MERGED stackiq#2520 phpunit-stackiq-contact-handler-dead-branches (merged by the coordinator from the queue): ContactPersonHandler 100%, .coverage-baseline 98.31 on development
 - 2026-12-07T14:39:23Z RUN START cov-unit-1 phpunit stackiq: unit lines 98.81% (38684/39151, pcov) at start
 - 2026-12-07T14:39:23Z START phpunit-stackiq-pack-edit-link branch app-lane/cov-unit-1/phpunit-stackiq-pack-edit-link
+- 2026-12-07T14:40:26Z MERGED stackiq#2537 phpunit-stackiq-pack-edit-link: testAnUnknownRouteGivesNoLink never reached the router (vacuous), fixed + boundedReason empty line; unit lines 98.81% -> 98.82%, .coverage-baseline 98.32
