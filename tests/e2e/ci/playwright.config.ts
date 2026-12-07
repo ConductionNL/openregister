@@ -209,6 +209,9 @@ export default defineConfig({
 		// Every settings read and write is answered by `page.route()`, so the
 		// instance's settings and caches are never touched.
 		'spec-coverage/platform-administration-views.spec.ts',
+		// Admitted 2026-12-07. Mass validate dialog (platform-administration-modals):
+		// the mass-validate request is answered by `page.route()`, no object is re-saved.
+		'spec-coverage/mass-validate-dialog.spec.ts',
 		// Admitted 2026-12-07. Action menus mounted on demand (admin-list-views):
 		// register and schema cards, and an Audit trails row. Writes one
 		// register, three schemas and one object in beforeAll, removed in
