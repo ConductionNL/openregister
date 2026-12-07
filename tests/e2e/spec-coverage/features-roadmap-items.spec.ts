@@ -207,15 +207,10 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 	})
 
 	/**
-	 * A relative image in a body renders verbatim.
-	 *
-	 * ⚠️ NOT ANCHORED to `#external-image-is-stripped` or
-	 * `#data-url-image-is-stripped`, deliberately: run live on 7 Dec 2026 an
-	 * `<img src="https://tracker.example/pixel.gif">` in a body STILL RENDERED.
-	 * `SAFE_MARKDOWN_DOMPURIFY_CONFIG` in @conduction/nextcloud-vue allows
-	 * `https:` image sources, and a `data:` source loses its `src` but keeps
-	 * its `<img>`. That is a defect in nextcloud-vue, filed there; the two
-	 * scenarios get their test when the fix ships.
+	 * A relative image in a body renders verbatim. This is also the control
+	 * for the two stripping tests below: the same card, renderer and policy
+	 * keep an `<img>` when its source is relative, so their zero counts are
+	 * the policy at work and not a body that never rendered images.
 	 *
 	 * @e2e features-roadmap-menu::relative-image-is-permitted
 	 */
@@ -233,5 +228,55 @@ test.describe('features-roadmap — what the roadmap tab draws', () => {
 		await expect(kept).toHaveCount(1)
 		await expect(kept).toHaveAttribute('src', './assets/diagram.png')
 		await expect(kept).toHaveAttribute('alt', 'diagram')
+	})
+
+	/**
+	 * An external tracking pixel never reaches the DOM (and so never loads):
+	 * the body around it renders, the `<img>` does not. Red on
+	 * nextcloud-vue 2.312.0-dev.43 (the image rendered), green from dev.66
+	 * (nextcloud-vue#3209, roadmapImagePolicy).
+	 *
+	 * @e2e features-roadmap-menu::external-image-is-stripped
+	 */
+	test('an external image in a body is stripped and never requested', async ({ page }) => {
+		const title = 'E2E external image'
+		const pixelRequests: string[] = []
+		page.on('request', (request) => {
+			if (request.url().includes('tracker.example')) {
+				pixelRequests.push(request.url())
+			}
+		})
+		await openRoadmapWith(page, [{
+			number: 9151,
+			title,
+			body: 'before <img src="https://tracker.example/pixel.gif" alt="pixel"> after',
+		}])
+
+		const body = card(page, title).locator('.cn-roadmap-item__body')
+		await expect(body).toContainText('before')
+		await expect(body).toContainText('after')
+		await expect(body.locator('img')).toHaveCount(0)
+		await expect(card(page, title).locator('img[src*="tracker.example"]')).toHaveCount(0)
+		expect(pixelRequests, 'the tracking pixel was requested').toHaveLength(0)
+	})
+
+	/**
+	 * An inline `data:` image is removed as a whole element, not left behind
+	 * as an empty `<img>` without its source (what dev.43 rendered).
+	 *
+	 * @e2e features-roadmap-menu::data-url-image-is-stripped
+	 */
+	test('a data: URL image in a body is stripped', async ({ page }) => {
+		const title = 'E2E data image'
+		await openRoadmapWith(page, [{
+			number: 9152,
+			title,
+			body: 'before <img src="data:image/png;base64,iVBORw0KGgo=" alt="inline"> after',
+		}])
+
+		const body = card(page, title).locator('.cn-roadmap-item__body')
+		await expect(body).toContainText('before')
+		await expect(body).toContainText('after')
+		await expect(body.locator('img')).toHaveCount(0)
 	})
 })
