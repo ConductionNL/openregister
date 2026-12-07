@@ -517,3 +517,5 @@
 2026-12-07T03:19:24Z LEASE-HELD prs=- main=ee9a6c025d integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 06:48:41Z; this run took nothing)
 2026-12-07T03:43:11Z RED prs=13536,13543,13598 main=dd98bbb014 integrator-cloud (tree b6a8b0bc8f: only reds are RunLockAndDraftMappersMigratedTest::testRecordInsertsThenRefreshes and PreviewAuditFireMappersMigratedTest (Call to undefined method OC\DB\Exceptions\DbalException::wrap() at tests/Support/MigratedSqliteDatabase.php:419), both red on plain main 3d0cc99b since #13651 (68790fd3); NOT failed-solo. Earlier tree 5233edf110 on 7a09d85c GREEN but stale; #13607 dropped by build (conflict))
 2026-12-07T03:48:40Z LEASE-HELD prs=- main=e207472a4a integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 06:48:41Z; this run took nothing)
+2026-12-07T04:18:14Z LEASE-HELD prs=- main=88172a02f1 integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 06:48:41Z; this run took nothing)
+2026-12-07T04:19:57Z LEASE-HELD prs=- main=88172a02f1 integrator-cloud (lease held by integrator-20261207T014819-c2cf2c8f until 06:48:41Z; this run took nothing)

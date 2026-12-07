@@ -1,0 +1,12 @@
+# portaliq live site e2e, live-9 run 5, 2026-12-07 03:55-04:27Z: NC 34.0.6 + PostgreSQL 16, php -S :8095 (8 workers), firstrunwizard off, ci-seed.sh
+# Apps: OpenRegister main 39eb0e7f; portaliq development 77468d2c (built here, nc-vue from lockfile); thematiq d9c33fd, opencatalogi 6e68c2c, decidiq 49315da (development, backend only); no dossiq, no mail server, no antivirus
+# Why: regression check after portaliq#3897 (portal API, ways-in strings, acting-for state moved out of the public entry)
+# S18 first load: portaliq-site.js 321,212 + portaliq-site-markdown.js 81,129 = 402,341 B < 409,600 B (was 445,717 B on eefe3841). GREEN.
+# Run A: site-content, site-security, site-language, identity-ways-in-screens, site-mijn-switching: 25/25 passed.
+# Run B: every other site-*.spec + signin-session-idle-warning: 84 passed, 22 failed, 10 skipped, 1 did not run. 7 reds were the first-run wizard over the designer (rig, not app); green on rerun with it off.
+# After adding thematiq: site-theme + site-design-system 13/13 passed. After opencatalogi + reseed: site-without-javascript 7/8. After decidiq + reseed (zuiddrecht site must be installed after decidiq: the council page is requiresApp decidiq): site-member-voting-record 3/3.
+# signin-session-idle-warning passed (was on the 6 Dec still-red list).
+# No app reds found. SANDBOX, not app reds:
+[chromium] › tests/e2e/site-without-javascript.spec.ts:218 -- DiWoo category metadata and the publication PDF not seedable here (ci-seed: "Could not add the PDF"); as 30 Nov / 6 Dec.
+[chromium] › tests/e2e/site-mandates-the-represented-manage.spec.ts:215 -- POST mandates/invitations 502: the invitation mail cannot be sent (no SMTP); green with mailcatch on 6 Dec.
+[chromium] › tests/e2e/site-message-page.spec.ts:202, :262 -- "OpenRegister must attach Besluit Woo-verzoek 2026-0082.pdf": the spec's fixture upload needs dossiq + the files setup of the 6 Dec rig; not on this stack.
