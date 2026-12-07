@@ -546,7 +546,8 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		}
 
 		$reduced = $entry;
-		unset($reduced['oldData']);
+		// The change set only means something beside the data it changes.
+		unset($reduced['oldData'], $reduced['changes']);
 		$reducedLength = $this->jobArgumentLength(entry: $reduced);
 		if ($reducedLength > $budget->room) {
 			return ['entry' => $entry, 'length' => $length];

@@ -105,6 +105,9 @@ class AnnotationNotificationListenerTest extends TestCase {
 					// The old state is unrecoverable later — snapshot it now.
 					// (ObjectEntity::getObject() prepends the uuid as `id`.)
 					$this->assertSame(['id' => 'obj-1', 'title' => 'before'], $entry['oldData']);
+					// What this update changed, so the job compares this update
+					// and not a later one queued before it runs.
+					$this->assertSame(['set' => ['title' => 'after'], 'unset' => []], $entry['changes']);
 				}
 			);
 
