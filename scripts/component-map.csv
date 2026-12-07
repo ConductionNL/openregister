@@ -5516,3 +5516,4 @@ Kernel/Contracts/Core/RevealInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/RequestSecurityInterface.php,,Kernel,,,,,Core
 Service/Rbac/ObjectGrants.php,,Service,,,,,Core
 Service/Rbac/GrantServices.php,,Service,,,,,Core
+Service/Search/TextSearchSql.php,,Service,,,,,Core

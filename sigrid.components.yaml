@@ -1854,6 +1854,7 @@ components:
       - ".*/lib/Service/Calendar/ObjectDateLayout[.]php"
       - ".*/lib/Service/Calendar/ObjectDateOccurrence[.]php"
       - ".*/lib/Service/Calendar/ObjectDateTerm[.]php"
+      - ".*/lib/Service/Calendar/PublicLinkedEvents[.]php"
       - ".*/lib/Service/Case/[^/]*"
       - ".*/lib/Service/Case/Nodes/[^/]*"
       - ".*/lib/Service/Decision/DecisionOwnedException[.]php"
