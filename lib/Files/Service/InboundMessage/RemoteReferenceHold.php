@@ -32,6 +32,8 @@ use DOMXPath;
  * handler attributes and `javascript:` links. Held unless allowed: every `src`, `srcset`,
  * `background`, `poster` and `data` attribute and every CSS `url()` that points outside the
  * message (anything but `data:` and `cid:`), so a tracking pixel does not fire on opening.
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class RemoteReferenceHold {
 
@@ -40,7 +42,10 @@ final class RemoteReferenceHold {
 	 *
 	 * @var list<string>
 	 */
-	private const DROPPED = ['script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet', 'form', 'base', 'link', 'meta', 'noscript', 'template'];
+	private const DROPPED = [
+		'script', 'iframe', 'frame', 'frameset', 'object', 'embed', 'applet',
+		'form', 'base', 'link', 'meta', 'noscript', 'template',
+	];
 
 	/**
 	 * Attributes that fetch what they name.
@@ -74,7 +79,7 @@ final class RemoteReferenceHold {
 		$this->dropElements(xpath: $xpath);
 
 		$held = 0;
-		foreach (iterator_to_array($xpath->query('//*') ?: []) as $element) {
+		foreach ($this->nodes(xpath: $xpath, query: '//*') as $element) {
 			if ($element instanceof DOMElement) {
 				$held += $this->cleanElement(element: $element, allowRemote: $allowRemote);
 			}
@@ -110,10 +115,27 @@ final class RemoteReferenceHold {
 	 */
 	private function dropElements(DOMXPath $xpath): void {
 		$query = '//' . implode(' | //', self::DROPPED);
-		foreach (iterator_to_array($xpath->query($query) ?: []) as $node) {
+		foreach ($this->nodes(xpath: $xpath, query: $query) as $node) {
 			$node->parentNode?->removeChild($node);
 		}
 	}//end dropElements()
+
+	/**
+	 * The nodes a query finds, as a list that survives removing them.
+	 *
+	 * @param DOMXPath $xpath The document's xpath.
+	 * @param string   $query The query.
+	 *
+	 * @return list<\DOMNode>
+	 */
+	private function nodes(DOMXPath $xpath, string $query): array {
+		$found = $xpath->query($query);
+		if ($found === false) {
+			return [];
+		}
+
+		return array_values(iterator_to_array($found));
+	}//end nodes()
 
 	/**
 	 * Strip one element's active attributes and hold its remote ones.
@@ -126,33 +148,10 @@ final class RemoteReferenceHold {
 	private function cleanElement(DOMElement $element, bool $allowRemote): int {
 		$held = 0;
 		foreach (iterator_to_array($element->attributes) as $attribute) {
-			if ($attribute instanceof DOMAttr === false) {
-				continue;
+			if ($attribute instanceof DOMAttr === true) {
+				$held += $this->cleanAttribute(element: $element, attribute: $attribute, allowRemote: $allowRemote);
 			}
-
-			$name  = strtolower($attribute->nodeName);
-			$value = (string) $attribute->value;
-			if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
-				$element->removeAttribute($attribute->nodeName);
-				continue;
-			}
-
-			if ($allowRemote === true) {
-				continue;
-			}
-
-			if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
-				$element->removeAttribute($attribute->nodeName);
-				$held++;
-				continue;
-			}
-
-			if ($name === 'style') {
-				[$style, $count] = $this->holdCssUrls(css: $value);
-				$held += $count;
-				$element->setAttribute('style', $style);
-			}
-		}//end foreach
+		}
 
 		if (strtolower($element->nodeName) === 'a' && $element->hasAttribute('href') === true) {
 			$element->setAttribute('target', '_blank');
@@ -161,13 +160,47 @@ final class RemoteReferenceHold {
 
 		if ($allowRemote === false && strtolower($element->nodeName) === 'style') {
 			[$css, $count] = $this->holdCssUrls(css: (string) $element->textContent);
-			$css           = preg_replace('/@import[^;]*;?/i', '', $css) ?? '';
-			$element->textContent = $css;
+			$element->textContent = (preg_replace('/@import[^;]*;?/i', '', $css) ?? '');
 			$held += $count;
 		}
 
 		return $held;
 	}//end cleanElement()
+
+	/**
+	 * Strip an active attribute; hold a remote one unless allowed.
+	 *
+	 * @param DOMElement $element     The element.
+	 * @param DOMAttr    $attribute   One of its attributes.
+	 * @param bool       $allowRemote Whether remote references stay.
+	 *
+	 * @return int The references held by this attribute.
+	 */
+	private function cleanAttribute(DOMElement $element, DOMAttr $attribute, bool $allowRemote): int {
+		$name  = strtolower($attribute->nodeName);
+		$value = (string) $attribute->value;
+		if (str_starts_with($name, 'on') === true || $name === 'ping' || $this->isScriptLink(name: $name, value: $value) === true) {
+			$element->removeAttribute($attribute->nodeName);
+			return 0;
+		}
+
+		if ($allowRemote === true) {
+			return 0;
+		}
+
+		if ($this->isFetching(element: $element, name: $name) === true && $this->fetchesRemote(name: $name, value: $value) === true) {
+			$element->removeAttribute($attribute->nodeName);
+			return 1;
+		}
+
+		if ($name !== 'style') {
+			return 0;
+		}
+
+		[$style, $count] = $this->holdCssUrls(css: $value);
+		$element->setAttribute('style', $style);
+		return $count;
+	}//end cleanAttribute()
 
 	/**
 	 * Whether an attribute makes the element fetch what it names.

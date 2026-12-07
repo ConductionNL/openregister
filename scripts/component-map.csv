@@ -5514,3 +5514,9 @@ Controller/InboundMessageController.php,,Controller,,,,,Files
 Files/Service/InboundMessage/InboundMessageView.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteContentConsent.php,,Files,,,,,Files
 Files/Service/InboundMessage/RemoteReferenceHold.php,,Files,,,,,Files
+Db/AuditTrail/ExportOutcome.php,,Db,,,,,Core
+Db/AuditTrail/PurposeRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusal.php,,Db,,,,,Core
+Db/AuditTrail/SharedMasterDataRefusalOptions.php,,Db,,,,,Core
+Db/AuditTrail/ToolInvocation.php,,Db,,,,,Core
+Service/Calculation/CalculationPayload.php,,Service,,,,,Core

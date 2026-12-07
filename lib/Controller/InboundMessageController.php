@@ -34,6 +34,8 @@ use Throwable;
 
 /**
  * `GET /api/files/{fileId}/message` and `POST /api/files/{fileId}/message/remote-content`.
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 class InboundMessageController extends Controller {
 

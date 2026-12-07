@@ -56,8 +56,18 @@
       sentence, sign in to read it) with the unsubscribe link: no subject, body or name of the
       case. Tests: `PartyNotificationServiceTest::testAnUnverifiedAddressLearnsOnlyThatThereIsSomethingToRead`,
       `testAVerifiedAddressGetsTheMessage`.
-- [ ] 4.2 Remote references in an inbound message are held until the reader allows them, per message, recorded.
-      Blocked (5 Dec, or-11): no fleet surface renders an inbound message's HTML. OpenRegister files a mail as an `.eml` whose body is read as text (`EmlBody`) and the Files sidebar mail tab shows headers only; dossiq renders no message body. The one reader that renders it is Nextcloud Mail, which already holds remote content per message; recording the choice is Mail's, outside the fleet.
+- [x] 4.2 Remote references in an inbound message are held until the reader allows them, per message, recorded.
+      Built (7 Dec, or-p1, per Ruben's 7 Dec decision 'BUILD a minimal inbound message viewer'): the Files sidebar
+      tab `Message` (`MailMessageTab.vue`, on every `.eml`) renders a collected mail from
+      `GET /api/files/{fileId}/message` (`InboundMessageController`, same 404-not-403 file check as the other file tabs).
+      `RemoteReferenceHold` always drops script, frames, forms, `<base>`, `<link>`, `<meta>`, event handlers and
+      `javascript:` links, and holds every `src`, `srcset`, `background`, `poster`, SVG `href` and CSS `url()` that points
+      outside the message (`cid:` and `data:` stay) until the reader allows it. The body renders in a frame without
+      scripts or same-origin, behind a content security policy that allows no remote fetch while held.
+      `POST /api/files/{fileId}/message/remote-content` allows it for that message only: kept per user
+      (`inbound_remote_content_allowed`) and written to the audit trail as `message.remote_content_allowed`
+      (file id, references held). Tests: `RemoteReferenceHoldTest`, `RemoteContentConsentTest`,
+      `InboundMessageViewTest` (the tracking pixel scenario), `InboundMessageControllerTest`, `MailMessageTab.spec.js`.
 - [x] 4.3 A published surface declares whether it may be indexed, and the robots answer follows.
       A form, the published surface OpenRegister serves itself, declares `indexable` (forms register
       1.2.0). Nextcloud owns `/robots.txt` and answers `X-Robots-Tag: noindex, nofollow` on every page,

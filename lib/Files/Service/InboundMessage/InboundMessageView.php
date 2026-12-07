@@ -27,6 +27,8 @@ use OCP\Files\IRootFolder;
 
 /**
  * Reads a collected `.eml` file and answers what the message viewer renders.
+ *
+ * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
  */
 final class InboundMessageView {
 
@@ -52,7 +54,7 @@ final class InboundMessageView {
 	 * @param int    $fileId The `.eml` file; the caller checked the reader may open it.
 	 * @param string $uid    The reader.
 	 *
-	 * @return array{subject: string, from: string, to: string, date: string, html: string|null, plainText: string|null, remoteHeld: int, remoteAllowed: bool}|null Null when the file is no message.
+	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
@@ -72,7 +74,7 @@ final class InboundMessageView {
 	 * @param int    $fileId The `.eml` file; the caller checked the reader may open it.
 	 * @param string $uid    The reader.
 	 *
-	 * @return array{subject: string, from: string, to: string, date: string, html: string|null, plainText: string|null, remoteHeld: int, remoteAllowed: bool}|null Null when the file is no message.
+	 * @return array<string, mixed>|null The message (subject, from, to, date, html, plainText, remoteHeld, remoteAllowed), or null for no message.
 	 *
 	 * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-content-does-not-leave-to-an-unverified-address-or-fetch-remote-references-unasked-req-ihc-004
 	 */
@@ -110,7 +112,7 @@ final class InboundMessageView {
 	 * @param EmlStructure $structure The parsed message.
 	 * @param bool         $allowed   Whether remote references stay.
 	 *
-	 * @return array{subject: string, from: string, to: string, date: string, html: string|null, plainText: string|null, remoteHeld: int, remoteAllowed: bool}
+	 * @return array<string, mixed> The message: subject, from, to, date, html, plainText, remoteHeld, remoteAllowed.
 	 */
 	private function render(EmlStructure $structure, bool $allowed): array {
 		$html = null;
@@ -144,9 +146,24 @@ final class InboundMessageView {
 	private function header(EmlStructure $structure, string $name): string {
 		$value = $structure->headers[$name] ?? '';
 		if (is_array($value) === true) {
-			return implode(', ', array_map(static fn ($part): string => is_scalar($part) === true ? (string) $part : '', $value));
+			return implode(', ', array_map(static fn ($part): string => self::text(value: $part), $value));
 		}
 
-		return is_scalar($value) === true ? (string) $value : '';
+		return self::text(value: $value);
 	}//end header()
+
+	/**
+	 * A scalar as text; anything else as nothing.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string
+	 */
+	private static function text(mixed $value): string {
+		if (is_scalar($value) === false) {
+			return '';
+		}
+
+		return (string) $value;
+	}//end text()
 }//end class
