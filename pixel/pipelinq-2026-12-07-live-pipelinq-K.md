@@ -12,6 +12,11 @@ Stack: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main, pipelinq developmen
 - nextcloud-vue#3177: CnObjectDataWidget passes an override's formatterOptions to its formatter; PqTask Termijn reads "vandaag, 12:00" (needs pipelinq's next @dev bump, no manifest change).
 - pipelinq#4760 PqCampaign: "In deze campagne" links were all 404 (/apps/pipelinq/index.php/apps/pipelinq/blasts: an /index.php url plus the router base); now router paths. The article line is no longer a link (pipelinq has no articles page).
 
+- pipelinq#4762 side History cards (Task, Product, Z report, Programme): "Aangemaakt door ...", "Bijgewerkt", Z report "Doorgegeven aan shillinq" (were raw "create System").
+- pipelinq#4763 PqMailingList: subscriber pills one lowercase vocabulary (bevestigd / wacht / afgemeld / onbestelbaar; live mixed "Bevestigd" with "wacht"), "Naam afzender".
+- pipelinq#4764 PqSocialPost: Berichtgegevens drew the whole _extend'ed campaign object and the article uuid; now campaign name (new `objectName` formatter), article title, board order, dates "28 nov 2026, 09:00", status pill. Outcome chips translated (were always English).
+- pipelinq#4765 PqContactPerson: Correspondentietaal "Nederlands" (was "nl"), new `languageName` formatter.
+
 ## Checked, no app change needed
 - PqTillShift, PqResource: match the board (data differs only).
 - PqContactMoment: is the ticket detail in simple mode, passed by live-pipelinq-1 (#4740, #4742).
@@ -19,7 +24,8 @@ Stack: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main, pipelinq developmen
 ## Open (library or larger)
 - PqCampaign "In deze campagne": the menu widget's items read as plain nav rows, the board draws underlined links. Header budget "€ 2.500,00" vs board "€ 2.500".
 - PqQuote: per-rate VAT table and Korting % / Regeltotaal columns cut at 1440px (known head-control width issue); "Voorbeeld pdf" hidden without a document template (sandbox).
-- PqContactPerson: correspondence language shows the tag "nl" (board "Nederlands", needs a language-name formatter); Klant and e-mail not links.
+- PqContactPerson: Klant and e-mail not links.
+- PqMailingList: the board's "Openbare pagina's van deze lijst" side card is not built.
+- PqSocialPost: the board's per-network variant cards (character counts, too-long warning) and the owner-share block differ from the live variants widget ("Dit bericht noemt nog geen accounts" on a published post).
 - PqJourney: header meta "flow samengesteld · 4 contacten bereikt" missing; `compiled` reads "Gecompileerd", board "Samengesteld".
-- Side history cards on several pages write raw audit actions ("create System", "update").
-- e2e on a Zuiddrecht-seeded stack, seed-caused: marketing-campaigns "listing the seeded campaign" (ci campaign on page 2), marketing-journeys "Weekly review" x2 red on a Zuiddrecht-seeded stack (seed data adds watch events), green on ci-seed only per earlier runs.
+- e2e on a Zuiddrecht-seeded stack, seed-caused: social-publishing "account no application may post to" (two Instagram accounts), marketing-campaigns "listing the seeded campaign" (ci campaign on page 2), marketing-journeys "Weekly review" x2 red on a Zuiddrecht-seeded stack (seed data adds watch events), green on ci-seed only per earlier runs.

@@ -97,3 +97,5 @@
 - 2026-12-07T04:26:36Z MERGED openregister#13715 (2e80eb01): six Tables-page specs at 1600x1000 (stacked cards at 1280); records-table, case-insensitive-ordering, bulk-transition, recompute-selection red -> 9 passed, 1 skipped
 - 2026-12-07T04:26:36Z LIVE run-10 red files re-run on main: 65 -> 21 red (list appended to e2e-red/openregister-ci-2026-12-07.txt); now 17 after #13715
 - 2026-12-07T04:29:49Z MERGED openregister#13716 (91e2b49d): coordinator DECISION (a) on shared-master-data built: spec asserts on A's rows via the tenant-scoped list, admin declares sharedWith from inside A; 1 failed + 4 not run -> 6/6. All three run-10 QUESTIONs now acted on (#13687 #13711 #13716)
+- 2026-12-07T04:32:10Z MERGED openregister#13719: concept broader/narrower linked by object uuid now reaches the concept (branch filter expanded to the root only); code-list-lifecycle 1 failed + 3 not run -> 11/11
+- 2026-12-07T04:34:40Z MERGED openregister#13720: rules vocabulary expects administeredValidation; admin-ui clicks the rule row's Open (app-menu button matched first); rules-engine 2 red -> 1 (queued DECISION)
