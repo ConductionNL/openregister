@@ -9,6 +9,7 @@
 	"cognates": {
 		"3": "Numeric literal; identical in every locale.",
 		"30": "Numeric literal; identical in every locale.",
+		"Role": "Czech role (feminine, Příruční slovník) is spelled like the English; the bundle's Roles family (Správa rolí, rolí) inflects the same noun. or-x12 7 Dec 2026.",
 		"CSV": "File-format acronym, unchanged in Czech and used as-is in Czech technical writing. All 37 bundles carry exactly one distinct value.",
 		"Data": "`data` IS the Czech word — a neuter plural borrowed from Latin that declines fully, and the bundle uses it declined throughout (`Kopírovat data`, `Surová data změn`, `žádná data`, `Konfigurační data`). Note that sk chose `Údaje` and pl `Dane`, so this is a real per-language difference and not cs copying English: Czech `data` is standard where Slovak prefers `údaje`.",
 		"Deck": "The Nextcloud Deck app's own name, a product name that is not translated in any of the 37 bundles.",
