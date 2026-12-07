@@ -238,7 +238,7 @@ final class FlowCommitWrite {
 		foreach (array_values($firing->taken) as $to) {
 			$path = FlowStream::childPath(parentPath: (string)$carrier->getOrdinalPath(), index: $index);
 			$child = new FlowStreamRef(
-				streamId: FlowRunCommit::streamIdFor(runUuid: $this->runUuid, path: $path),
+				streamId: FlowRunValues::streamIdFor(runUuid: $this->runUuid, path: $path),
 				path: $path,
 				parent: (string)$carrier->getStreamId(),
 				place: $to

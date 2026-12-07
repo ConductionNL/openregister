@@ -40,6 +40,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\OpenRegister\Repair\ProtectStoredSecrets
  * @uses   \OCA\OpenRegister\Db\Support\SecretAtRest
+ * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
 class ProtectStoredSecretsTest extends TestCase {
 

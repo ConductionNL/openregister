@@ -30,24 +30,26 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHost;
+use OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceHostInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceHost
+ * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
  */
 class OAuth2InstanceHostTest extends TestCase {
 	public function testAPublicHttpsOriginIsNormalised(): void {
-		$this->assertSame('https://mastodon.example', OAuth2InstanceHost::normalise(candidate: 'https://mastodon.example/'));
-		$this->assertSame('https://mastodon.example', OAuth2InstanceHost::normalise(candidate: ' https://Mastodon.Example '));
-		$this->assertSame('https://mastodon.example', OAuth2InstanceHost::normalise(candidate: 'https://mastodon.example:443'));
+		$this->assertSame('https://mastodon.example', OAuth2InstanceOrigin::normalise(candidate: 'https://mastodon.example/'));
+		$this->assertSame('https://mastodon.example', OAuth2InstanceOrigin::normalise(candidate: ' https://Mastodon.Example '));
+		$this->assertSame('https://mastodon.example', OAuth2InstanceOrigin::normalise(candidate: 'https://mastodon.example:443'));
 	}
 
 	#[DataProvider('unsafeHosts')]
 	public function testAnUnsafeHostIsRefused(string $candidate): void {
 		$this->expectException(InvalidArgumentException::class);
-		OAuth2InstanceHost::normalise(candidate: $candidate);
+		OAuth2InstanceOrigin::normalise(candidate: $candidate);
 	}
 
 	/**
