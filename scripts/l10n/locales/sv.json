@@ -89,7 +89,10 @@
 		"Multipolygon": "Swedish GIS uses 'multipolygon'; QGIS sv renders it identically.",
 		"Session": "Swedish uses the same word for a login or browser session; Nextcloud core sv renders it identically.",
 		"Administration": "Menu section label. 'Administration' is the standard Swedish word for administration, spelled the same as the English.",
-		"Integration": "Menu section label. 'Integration' is the standard Swedish word, spelled the same as the English."
+		"Integration": "Menu section label. 'Integration' is the standard Swedish word, spelled the same as the English.",
+		"_register_::_registers_": "Plural key: 'register' in both forms. Swedish 'register' (ett register, flera register; SAOL), as recorded for 'Register'; the Swedish plural is unchanged. or-x12 7 Dec 2026.",
+		"_schema_::_schemas_": "Plural key: 'schema' / 'scheman'. Swedish 'schema' (SAOL), as recorded for 'Schema'; the plural is Swedish. or-x12 7 Dec 2026.",
+		"_{count} schema_::_{count} schemas_": "Plural key: '{count} schema' / '{count} scheman'. Swedish 'schema' (SAOL), as recorded for 'Schema'. or-x12 7 Dec 2026."
 	},
 	"corrections": {
 		"Credential (UUID from the credential store)": "WRONG COGNATE: English prose had been recorded as a technical token and left untranslated. Translated to Swedish; or-x12 6 Dec 2026.",
