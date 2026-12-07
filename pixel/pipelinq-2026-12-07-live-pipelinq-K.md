@@ -30,4 +30,4 @@ Stack: NC 34.0.6 + PostgreSQL 16, php -S, OpenRegister main, pipelinq developmen
 - PqMailingList: the board's "Openbare pagina's van deze lijst" side card is not built.
 - PqSocialPost: the board's per-network variant cards (character counts, too-long warning) and the owner-share block differ from the live variants widget ("Dit bericht noemt nog geen accounts" on a published post).
 - PqJourney: header meta "flow samengesteld · 4 contacten bereikt" missing; `compiled` reads "Gecompileerd", board "Samengesteld".
-- e2e on a Zuiddrecht-seeded stack, seed-caused: social-publishing "account no application may post to" (two Instagram accounts), marketing-campaigns "listing the seeded campaign" (ci campaign on page 2), marketing-journeys "Weekly review" x2 red on a Zuiddrecht-seeded stack (seed data adds watch events), green on ci-seed only per earlier runs.
+- e2e on a Zuiddrecht-seeded stack, still seed-caused: incoming-call-card (the set enables CTI), marketing-journeys Weekly review x2, marketing-search-intelligence audit empty state; they assert an empty or unconfigured instance.
