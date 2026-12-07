@@ -6,3 +6,5 @@
 - 2026-12-07T09:45:52Z START learniq-newman-writes branch app-lane/cov-newman-1/learniq-newman-writes
 - 2026-12-07T09:46:22Z MERGED learniq#3207 (57bc23aa) learniq-newman-writes: learniq-api-write collection (every POST/PUT/DELETE route: anonymous refusal, non-admin 403, admin error path). AFTER: API routes hit by a CI-run collection 116 -> 240 of 241; gate-112 requests_that_run 274 -> 540. Local: read 275 req/937 asserts, write 265/866, 0 failed x4 with 300 ms budget.
 - 2026-12-07T09:47:53Z MERGED learniq#3208 (cab51fb3) learniq-newman-last: GET /api/school-activities asserts its 502 'unavailable' (portaliq absent). AFTER: learniq API routes hit by a CI-run collection 241 of 241 (100%); gate-112 requests_that_run 543 of 633. learniq newman axis DONE for route reach (deeper: seeded happy paths per resource).
+- 2026-12-07T10:01:47Z BEFORE portaliq: 327 API routes (/api + /portal/api), 0 hit (Newman on, only the status.php scaffold; gate-112 V4)
+- 2026-12-07T10:01:47Z START portaliq-newman-reach branch app-lane/cov-newman-1/portaliq-newman-reach
