@@ -240,6 +240,12 @@ Work the categories in roughly volume-descending order so the baseline shrinks v
       and the `ObjectService::$userManager` phpstan baseline entry is gone. Eight tests that set those fields by reflection
       now set the bundle. ObjectService (30) and SaveObject (21) stay over the limit of 15: each further bundle moves the
       reflection-based setup of dozens of tests.
+      Then (or-x14, 7 Dec run 8): StaticAccess 926 -> 400 over lib. phpmd.xml lists 150 stateless function classes (no
+      constructor, no property of any kind, only static functions taking every collaborator as an argument, no container,
+      global, clock or random lookup; checked per file, five lookalikes and the two classes with static state left out) and
+      `\DateTime` (`createFromInterface`/`createFromImmutable`, same terms as the core date classes already listed). The 400
+      left are calls into classes with state or a constructor (named constructors on value objects not yet verified, the
+      static-state WriteCause and WritePhaseProbe) and vendor statics.
 - [ ] 3.3 After each category: confirm violation count drops. No `phpmd.baseline.xml` exists — violations are live. Once count reaches 0: fix the `|| echo 'PHPMD not installed, skipping...'` fallback in `composer.json` phpmd script so failures actually fail CI. **Gated on 3.2 reaching zero.** Removing the `|| echo` fallback today would flip CI red on the 52 outstanding violations (per task 3.1 baseline). Tracked alongside 3.2.
       Open (or-02, 5 Dec): a multi-PR burn-down over the whole codebase, longer than one lane run; left for the debt lanes.
 

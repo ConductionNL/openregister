@@ -694,6 +694,20 @@ class AuditTrailControllerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * The caller's own readable trail needs a session: anonymous is 401 before anything is read.
+	 *
+	 * @return void
+	 */
+	public function testReadableReturns401WhenAnonymous(): void {
+		$this->request->expects($this->never())->method('getParams');
+		$controller = $this->makeControllerWithUser(null, false);
+
+		$result = $controller->readable();
+
+		$this->assertSame([401, ['error' => 'Authentication required']], [$result->getStatus(), $result->getData()]);
+	}
+
 	public function testIndexReturns401WhenAnonymous(): void {
 		$controller = $this->makeControllerWithUser(null, false);
 

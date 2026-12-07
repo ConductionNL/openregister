@@ -204,12 +204,193 @@
          implementations work on stored rows, and StoredEntity turns the
          interface back into the row or refuses it. It holds no state and takes
          the one value it narrows as its argument; every implementation must
-         refuse a foreign implementation the same way. -->
+         refuse a foreign implementation the same way.
+
+    ===================================================================
+         StaticAccess: stateless function classes, on the FleetAppId terms.
+
+         Every class below is a class of static functions and nothing else:
+         no constructor, no property of any kind (instance or static), no
+         instance method. Each function takes everything it needs as
+         arguments (a collaborator such as IAppManager or an
+         IRegistrationContext is passed in, never looked up) and reads no
+         container, global, clock, environment or random source. A call into
+         one is a call to a pure function that happens to live in a class for
+         autoloading; there is no instance to inject and nothing to stub.
+
+         Checked mechanically per class before it was listed (or-x14, 7 Dec):
+         the file declares no __construct, no property and no non-static
+         method, and does not mention Server::get, \OC::, \OC_, a static
+         variable, $GLOBALS, getenv, a superglobal, file or curl I/O, time(),
+         a bare new DateTime() or a random source. Five classes that
+         matched the shape but touched one of those were left out
+         (BaseExportDocuments, FormsAppRows, ExampleSetTaskDates,
+         MapperWiring, AppHost\Bootstrap), as were the classes with static
+         state (WriteCause, WritePhaseProbe). A class that later gains state
+         or a lookup leaves this list.
+
+           - AppHost\AppHostWiring
+           - AppHost\FeatureToggleWiring
+           - AppHost\ObservabilityWiring
+           - AppHost\Observability\DescriptorValue
+           - BulkAction\BulkActionWiring
+           - Capabilities\PlatformIntegrations
+           - Command\RegisterRepairOptions
+           - ContextChat\ContextChatRegistrar
+           - Controller\IntegrationControllersRegistrar
+           - Controller\IntegrationControllersWiring
+           - Controller\Support\AdminGroupMembership
+           - Controller\Support\FormerSlugSignal
+           - Controller\Support\HeldGrantAnswer
+           - Controller\Support\LinkedSourceResponses
+           - Controller\Support\RevalidatedJson
+           - Controller\Support\TrimmedRequestParam
+           - Db\ApiCallKeys
+           - Db\DbRegistrar
+           - Db\Flow\FlowShares
+           - Db\HydrationKey
+           - Db\IdentifierArms
+           - Db\LikeOperators
+           - Db\MagicMapper\JsonArrayContainment
+           - Db\Schema\PreviewUrlTemplate
+           - Db\SyncRecordInputs
+           - Exception\DatabaseConstraintMessages
+           - Exception\DatabaseErrorChain
+           - Files\Service\File\MaskForm
+           - Files\Service\File\Pdf\PdfInfoText
+           - Formats\IdentifierFormats
+           - Kernel\Contracts\AdministratorCheck
+           - Kernel\Contracts\CsvCell
+           - Kernel\Contracts\LastAdministratorGuard
+           - Listener\CoreListenerRegistrar
+           - Listener\ListenerRegistrar
+           - Listener\Registrar\ComplianceListenerRegistrar
+           - Mcp\BuiltIn\ToolInvocationDigest
+           - Mcp\Db\AgentColumns
+           - Mcp\McpWiring
+           - Mcp\ReflectionJsonType
+           - Mcp\Service\Chat\FireworksBaseUrl
+           - Mcp\Service\Chat\StreamYieldChannels
+           - Mcp\ToolDeclarationCheck
+           - Mcp\ToolDescriptorExtras
+           - Mcp\ToolDocblock
+           - Mcp\Tool\ToolFunctionTable
+           - Middleware\MiddlewareWiring
+           - Middleware\Support\ApiPathAliases
+           - Middleware\Support\StandardProtocolPaths
+           - Notifications\Listener\Registrar\NotificationsListenerWiring
+           - Notifications\NotificationsWiring
+           - Notifications\Service\Notification\TaskObjectAdapters
+           - Repair\AdminUserIds
+           - Search\Db\ViewFormatting
+           - Search\Listener\Registrar\SearchListenerRegistrar
+           - Search\SearchWiring
+           - Search\Service\Aggregation\AggregateReportEnvelope
+           - Search\Service\Aggregation\AggregateReportPeriods
+           - Search\Service\Aggregation\AggregationQueryRules
+           - Search\Service\Aggregation\AggregationQueryShape
+           - Search\Service\Reporting\ReportMetricLevel
+           - Search\Service\Search\PlaceholderResolvers
+           - Service\Anonymisation\OfficialsSource
+           - Service\Anonymisation\RedactionRunFingerprint
+           - Service\ApiCaller\ApiClientName
+           - Service\Archival\ArchivalContainment
+           - Service\Archival\ArchivalParties
+           - Service\Archival\ArchivalText
+           - Service\Audit\AuditCategory
+           - Service\Audit\RuleDigest
+           - Service\AutomationOutcome
+           - Service\CalendarEvent\CalendarLinkListenerRegistrar
+           - Service\Calendar\CalendarDateDeclarationCheck
+           - Service\ContractBindings
+           - Service\Edepot\SipLayout
+           - Service\ExampleSet\ExampleSetDateValue
+           - Service\Export\SheetTitle
+           - Service\Export\SpreadsheetCell
+           - Service\Federation\ShareCrosses
+           - Service\File\OcrWords
+           - Service\FlowJsonColumn
+           - Service\Flow\FlowErrorPolicy
+           - Service\Flow\FlowFieldPath
+           - Service\Flow\FlowItemShape
+           - Service\Flow\FlowItems
+           - Service\Flow\FlowScalarText
+           - Service\Flow\FlowStateDelta
+           - Service\Flow\FlowStepAttempts
+           - Service\Flow\FlowStepOutcome
+           - Service\Flow\FlowSubjectItems
+           - Service\Flow\FlowValueRenderer
+           - Service\Flow\FlowValueTemplate
+           - Service\Flow\FlowWebhookRequest
+           - Service\Flow\FlowWebhookResponse
+           - Service\Flow\FlowWiring
+           - Service\Flow\Timer\MomentShift
+           - Service\Gdpr\Case\CasePayload
+           - Service\Gdpr\Erasure\ErasureBucket
+           - Service\Gdpr\GdprRegistrar
+           - Service\Hardening\AddressAllowlist
+           - Service\Import\BaseAttachments
+           - Service\Import\BaseHistoryTables
+           - Service\Import\BundleObjectRouting
+           - Service\Import\ConflictPolicy
+           - Service\Integration\BuiltinIntegrationServices
+           - Service\Integration\IntegrationAdminView
+           - Service\Integration\IntegrationWiring
+           - Service\Integration\PaginatedResults
+           - Service\JsonLd\JsonLdRouteSlug
+           - Service\Lifecycle\ConditionUser
+           - Service\MdiIconRenderer
+           - Service\Oas\OasByKeyPaths
+           - Service\Oas\OasExtendedTypes
+           - Service\ObjectAction\ObjectActionDeclarations
+           - Service\ObjectSource\AtomMoment
+           - Service\ObjectSource\ObjectSourceWiring
+           - Service\Object\SaveObject\RevealRelations
+           - Service\Observability\HistogramPoints
+           - Service\Organisation\OrganisationAnnotation
+           - Service\ProcessesServiceRegistrar
+           - Service\PropertyAccessCollaborators
+           - Service\Quality\ObjectEntities
+           - Service\Rbac\AccessDeclarationValidators
+           - Service\Rbac\McpScope
+           - Service\Rbac\RbacChecks
+           - Service\Rbac\RbacRuleChecks
+           - Service\Rbac\RbacWiring
+           - Service\Rbac\TokenGrantRenewals
+           - Service\RegisterScopedSchemaResolvers
+           - Service\Rules\NamedConditionScope
+           - Service\Schemas\ApprovalChainDeclarations
+           - Service\Schemas\ArchivalDeclarationValidators
+           - Service\Schemas\GeneratedIdentifierDeclarationReader
+           - Service\Schemas\ProcessDeclarationValidators
+           - Service\Schemas\ReferenceOptionsReaders
+           - Service\Schemas\SchemaCatalogue
+           - Service\Schemas\SchemaDeclarationValidators
+           - Service\Search\SearchGrammar
+           - Service\Search\SearchIndex\SearchIndexText
+           - Service\ServiceRegistrar
+           - Service\Settings\AnonymisationSettingsNormaliser
+           - Service\ShippedBaseline\LiveDescriptor
+           - Service\Survivorship\SurvivorshipDate
+           - Service\Task\ApprovalPositionForm
+           - Service\Task\TaskVtodoStatusMapping
+           - Service\TenancyCollaborators
+           - Support\AppConfigValue
+           - Support\FleetApp\FleetAppCatalogue
+           - Support\FleetApp\FleetAppNames
+           - Support\FleetApp\FleetAppProbe
+
+    ===================================================================
+         StaticAccess: `\DateTime`, on the terms of the date classes above.
+
+         `\DateTime::createFromInterface` and `::createFromImmutable` convert
+         a date the caller already holds into the mutable type an Entity
+         setter takes. Language-level, nothing to inject. -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
             <property
                 name="exceptions"
-                value="\OCA\OpenRegister\Support\FleetAppId,\OCA\OpenRegister\Support\QueryLimit,\OCA\OpenRegister\Support\FilterParams,\OCA\OpenRegister\Service\Rbac\PermissionBit,\OCA\OpenRegister\Formats\UuidFormat,\OCA\OpenRegister\Service\View\ViewAlert,\OCA\OpenRegister\Service\Flow\MacroActionBinding,\OCA\OpenRegister\Service\Flow\FlowNextHint,\OCA\OpenRegister\Service\Flow\Timer\ServiceHours,\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar,\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration,\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration,\OCA\OpenRegister\Service\Search\HistoryPredicate,\OCA\OpenRegister\Service\Search\DictionaryExpansion,\OCA\OpenRegister\Service\Search\SearchDictionary,\OCA\OpenRegister\Service\Rules\RuleDescriptor,\OCA\OpenRegister\Service\Rbac\TokenGrant,\OCA\OpenRegister\Service\Edepot\MdtoBegrip,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun,\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy,\OCA\OpenRegister\Service\File\ArchiveBounds,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource,\OCA\OpenRegister\Db\StoredEntity,\DateTimeImmutable,\DateTimeZone"/>
+                value="\OCA\OpenRegister\Support\FleetAppId,\OCA\OpenRegister\Support\QueryLimit,\OCA\OpenRegister\Support\FilterParams,\OCA\OpenRegister\Service\Rbac\PermissionBit,\OCA\OpenRegister\Formats\UuidFormat,\OCA\OpenRegister\Service\View\ViewAlert,\OCA\OpenRegister\Service\Flow\MacroActionBinding,\OCA\OpenRegister\Service\Flow\FlowNextHint,\OCA\OpenRegister\Service\Flow\Timer\ServiceHours,\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar,\OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration,\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration,\OCA\OpenRegister\Service\Search\HistoryPredicate,\OCA\OpenRegister\Service\Search\DictionaryExpansion,\OCA\OpenRegister\Service\Search\SearchDictionary,\OCA\OpenRegister\Service\Rules\RuleDescriptor,\OCA\OpenRegister\Service\Rbac\TokenGrant,\OCA\OpenRegister\Service\Edepot\MdtoBegrip,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun,\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy,\OCA\OpenRegister\Service\File\ArchiveBounds,\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource,\OCA\OpenRegister\Db\StoredEntity,\DateTimeImmutable,\DateTimeZone,\DateTime,\OCA\OpenRegister\AppHost\AppHostWiring,\OCA\OpenRegister\AppHost\FeatureToggleWiring,\OCA\OpenRegister\AppHost\ObservabilityWiring,\OCA\OpenRegister\AppHost\Observability\DescriptorValue,\OCA\OpenRegister\BulkAction\BulkActionWiring,\OCA\OpenRegister\Capabilities\PlatformIntegrations,\OCA\OpenRegister\Command\RegisterRepairOptions,\OCA\OpenRegister\ContextChat\ContextChatRegistrar,\OCA\OpenRegister\Controller\IntegrationControllersRegistrar,\OCA\OpenRegister\Controller\IntegrationControllersWiring,\OCA\OpenRegister\Controller\Support\AdminGroupMembership,\OCA\OpenRegister\Controller\Support\FormerSlugSignal,\OCA\OpenRegister\Controller\Support\HeldGrantAnswer,\OCA\OpenRegister\Controller\Support\LinkedSourceResponses,\OCA\OpenRegister\Controller\Support\RevalidatedJson,\OCA\OpenRegister\Controller\Support\TrimmedRequestParam,\OCA\OpenRegister\Db\ApiCallKeys,\OCA\OpenRegister\Db\DbRegistrar,\OCA\OpenRegister\Db\Flow\FlowShares,\OCA\OpenRegister\Db\HydrationKey,\OCA\OpenRegister\Db\IdentifierArms,\OCA\OpenRegister\Db\LikeOperators,\OCA\OpenRegister\Db\MagicMapper\JsonArrayContainment,\OCA\OpenRegister\Db\Schema\PreviewUrlTemplate,\OCA\OpenRegister\Db\SyncRecordInputs,\OCA\OpenRegister\Exception\DatabaseConstraintMessages,\OCA\OpenRegister\Exception\DatabaseErrorChain,\OCA\OpenRegister\Files\Service\File\MaskForm,\OCA\OpenRegister\Files\Service\File\Pdf\PdfInfoText,\OCA\OpenRegister\Formats\IdentifierFormats,\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck,\OCA\OpenRegister\Kernel\Contracts\CsvCell,\OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard,\OCA\OpenRegister\Listener\CoreListenerRegistrar,\OCA\OpenRegister\Listener\ListenerRegistrar,\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar,\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest,\OCA\OpenRegister\Mcp\Db\AgentColumns,\OCA\OpenRegister\Mcp\McpWiring,\OCA\OpenRegister\Mcp\ReflectionJsonType,\OCA\OpenRegister\Mcp\Service\Chat\FireworksBaseUrl,\OCA\OpenRegister\Mcp\Service\Chat\StreamYieldChannels,\OCA\OpenRegister\Mcp\ToolDeclarationCheck,\OCA\OpenRegister\Mcp\ToolDescriptorExtras,\OCA\OpenRegister\Mcp\ToolDocblock,\OCA\OpenRegister\Mcp\Tool\ToolFunctionTable,\OCA\OpenRegister\Middleware\MiddlewareWiring,\OCA\OpenRegister\Middleware\Support\ApiPathAliases,\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths,\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring,\OCA\OpenRegister\Notifications\NotificationsWiring,\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapters,\OCA\OpenRegister\Repair\AdminUserIds,\OCA\OpenRegister\Search\Db\ViewFormatting,\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar,\OCA\OpenRegister\Search\SearchWiring,\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope,\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods,\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules,\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape,\OCA\OpenRegister\Search\Service\Reporting\ReportMetricLevel,\OCA\OpenRegister\Search\Service\Search\PlaceholderResolvers,\OCA\OpenRegister\Service\Anonymisation\OfficialsSource,\OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint,\OCA\OpenRegister\Service\ApiCaller\ApiClientName,\OCA\OpenRegister\Service\Archival\ArchivalContainment,\OCA\OpenRegister\Service\Archival\ArchivalParties,\OCA\OpenRegister\Service\Archival\ArchivalText,\OCA\OpenRegister\Service\Audit\AuditCategory,\OCA\OpenRegister\Service\Audit\RuleDigest,\OCA\OpenRegister\Service\AutomationOutcome,\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar,\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck,\OCA\OpenRegister\Service\ContractBindings,\OCA\OpenRegister\Service\Edepot\SipLayout,\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue,\OCA\OpenRegister\Service\Export\SheetTitle,\OCA\OpenRegister\Service\Export\SpreadsheetCell,\OCA\OpenRegister\Service\Federation\ShareCrosses,\OCA\OpenRegister\Service\File\OcrWords,\OCA\OpenRegister\Service\FlowJsonColumn,\OCA\OpenRegister\Service\Flow\FlowErrorPolicy,\OCA\OpenRegister\Service\Flow\FlowFieldPath,\OCA\OpenRegister\Service\Flow\FlowItemShape,\OCA\OpenRegister\Service\Flow\FlowItems,\OCA\OpenRegister\Service\Flow\FlowScalarText,\OCA\OpenRegister\Service\Flow\FlowStateDelta,\OCA\OpenRegister\Service\Flow\FlowStepAttempts,\OCA\OpenRegister\Service\Flow\FlowStepOutcome,\OCA\OpenRegister\Service\Flow\FlowSubjectItems,\OCA\OpenRegister\Service\Flow\FlowValueRenderer,\OCA\OpenRegister\Service\Flow\FlowValueTemplate,\OCA\OpenRegister\Service\Flow\FlowWebhookRequest,\OCA\OpenRegister\Service\Flow\FlowWebhookResponse,\OCA\OpenRegister\Service\Flow\FlowWiring,\OCA\OpenRegister\Service\Flow\Timer\MomentShift,\OCA\OpenRegister\Service\Gdpr\Case\CasePayload,\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket,\OCA\OpenRegister\Service\Gdpr\GdprRegistrar,\OCA\OpenRegister\Service\Hardening\AddressAllowlist,\OCA\OpenRegister\Service\Import\BaseAttachments,\OCA\OpenRegister\Service\Import\BaseHistoryTables,\OCA\OpenRegister\Service\Import\BundleObjectRouting,\OCA\OpenRegister\Service\Import\ConflictPolicy,\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices,\OCA\OpenRegister\Service\Integration\IntegrationAdminView,\OCA\OpenRegister\Service\Integration\IntegrationWiring,\OCA\OpenRegister\Service\Integration\PaginatedResults,\OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug,\OCA\OpenRegister\Service\Lifecycle\ConditionUser,\OCA\OpenRegister\Service\MdiIconRenderer,\OCA\OpenRegister\Service\Oas\OasByKeyPaths,\OCA\OpenRegister\Service\Oas\OasExtendedTypes,\OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations,\OCA\OpenRegister\Service\ObjectSource\AtomMoment,\OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring,\OCA\OpenRegister\Service\Object\SaveObject\RevealRelations,\OCA\OpenRegister\Service\Observability\HistogramPoints,\OCA\OpenRegister\Service\Organisation\OrganisationAnnotation,\OCA\OpenRegister\Service\ProcessesServiceRegistrar,\OCA\OpenRegister\Service\PropertyAccessCollaborators,\OCA\OpenRegister\Service\Quality\ObjectEntities,\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators,\OCA\OpenRegister\Service\Rbac\McpScope,\OCA\OpenRegister\Service\Rbac\RbacChecks,\OCA\OpenRegister\Service\Rbac\RbacRuleChecks,\OCA\OpenRegister\Service\Rbac\RbacWiring,\OCA\OpenRegister\Service\Rbac\TokenGrantRenewals,\OCA\OpenRegister\Service\RegisterScopedSchemaResolvers,\OCA\OpenRegister\Service\Rules\NamedConditionScope,\OCA\OpenRegister\Service\Schemas\ApprovalChainDeclarations,\OCA\OpenRegister\Service\Schemas\ArchivalDeclarationValidators,\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationReader,\OCA\OpenRegister\Service\Schemas\ProcessDeclarationValidators,\OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaders,\OCA\OpenRegister\Service\Schemas\SchemaCatalogue,\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators,\OCA\OpenRegister\Service\Search\SearchGrammar,\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText,\OCA\OpenRegister\Service\ServiceRegistrar,\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser,\OCA\OpenRegister\Service\ShippedBaseline\LiveDescriptor,\OCA\OpenRegister\Service\Survivorship\SurvivorshipDate,\OCA\OpenRegister\Service\Task\ApprovalPositionForm,\OCA\OpenRegister\Service\Task\TaskVtodoStatusMapping,\OCA\OpenRegister\Service\TenancyCollaborators,\OCA\OpenRegister\Support\AppConfigValue,\OCA\OpenRegister\Support\FleetApp\FleetAppCatalogue,\OCA\OpenRegister\Support\FleetApp\FleetAppNames,\OCA\OpenRegister\Support\FleetApp\FleetAppProbe"/>
         </properties>
     </rule>
 </ruleset>
