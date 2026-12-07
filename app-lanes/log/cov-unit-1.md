@@ -244,3 +244,4 @@
 - 2026-12-07T17:30:58Z MERGED integriq#4467 phpunit-integriq-soap-loader (merged by the coordinator from MERGE PLEASE): SOAPService entity loader accepts libxml's null public id; SOAPServiceTest setUp resets the loader
 - 2026-12-07T17:52:41Z MERGED learniq#3216 65 risky tests declare used classes, PortalOutcome @uses qualified, RegisterSeedObjectsTest admits own WCAG record (#3181); unit lines 92.46% -> 94.50%, risky 60-65 -> 0, failures 1 -> 0; .coverage-baseline 80.00 -> 94.00
 - 2026-12-07T17:53:35Z START learniq branches cov/phpunit-learniq-{first-today,mentor-credential-migration,intake-settings-csv,portal-exam-today,grading-guards} (5 helper subagents, one worktree each)
+- 2026-12-07T18:08:50Z MERGED learniq#3217 #3218 #3219 #3220 #3221 (wave 1, 5 helper subagents, test-only): 27 classes to 100% or near; unit lines 94.50% -> 96.45% (50408/52262), 8252 tests, 0 risky
